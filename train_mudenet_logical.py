@@ -1073,7 +1073,7 @@ def logical_anomaly_map(
     image: Tensor,
     output_size: tuple[int, int] | None = None,
 ) -> Tensor:
-    """Compute the A-R2 channel-L2 logical heat map and average all levels."""
+    """Compute the raw A-R2 channel-L2 logical map and average all levels."""
     autoencoder.eval()
     r2.eval()
     autoencoder_maps = coerce_three_feature_maps(autoencoder(image))
@@ -1094,6 +1094,66 @@ def logical_anomaly_map(
         )
         maps.append(level_map)
     return torch.stack(maps, dim=0).mean(dim=0)
+
+
+def normalize_for_visualization(anomaly_map: Tensor, eps: float = 1e-8) -> Tensor:
+    """Normalize each validation anomaly map independently to [0, 1]."""
+    if anomaly_map.ndim != 4 or anomaly_map.shape[1] != 1:
+        raise ValueError(
+            "Anomaly maps must have shape [B, 1, H, W]; "
+            f"received {tuple(anomaly_map.shape)}."
+        )
+    anomaly_map = torch.nan_to_num(anomaly_map, nan=0.0, posinf=0.0, neginf=0.0)
+    minimum = anomaly_map.amin(dim=(1, 2, 3), keepdim=True)
+    maximum = anomaly_map.amax(dim=(1, 2, 3), keepdim=True)
+    return ((anomaly_map - minimum) / (maximum - minimum + eps)).clamp(0.0, 1.0)
+
+
+def colorize_anomaly_map(normalized_map: Tensor) -> Tensor:
+    """Convert [0, 1] maps to RGB cold-to-hot color maps."""
+    if normalized_map.ndim != 4 or normalized_map.shape[1] != 1:
+        raise ValueError(
+            "Normalized maps must have shape [B, 1, H, W]; "
+            f"received {tuple(normalized_map.shape)}."
+        )
+    values = normalized_map.clamp(0.0, 1.0)
+    red = (1.5 - (4.0 * values - 3.0).abs()).clamp(0.0, 1.0)
+    green = (1.5 - (4.0 * values - 2.0).abs()).clamp(0.0, 1.0)
+    blue = (1.5 - (4.0 * values - 1.0).abs()).clamp(0.0, 1.0)
+    return torch.cat((red, green, blue), dim=1)
+
+
+def denormalize_image(image: Tensor) -> Tensor:
+    """Undo ImageNet normalization for validation-image overlays."""
+    mean = torch.tensor(IMAGENET_MEAN, device=image.device).view(3, 1, 1)
+    std = torch.tensor(IMAGENET_STD, device=image.device).view(3, 1, 1)
+    return (image * std + mean).clamp(0.0, 1.0)
+
+
+def save_validation_visualization(
+    output_dir: Path,
+    epoch: int,
+    normalized_map: Tensor,
+    image: Tensor,
+    overlay_alpha: float = 0.6,
+) -> None:
+    """Save the first validation heat map and its image overlay."""
+    normalized_map = normalized_map.detach().float().cpu()
+    image = image.detach().float().cpu()
+    color_map = colorize_anomaly_map(normalized_map.unsqueeze(0))[0]
+    overlay = (
+        overlay_alpha * denormalize_image(image)
+        + (1.0 - overlay_alpha) * color_map
+    ).clamp(0.0, 1.0)
+
+    heat_map_dir = output_dir / "heat_maps"
+    heat_map_dir.mkdir(parents=True, exist_ok=True)
+    heat_map_path = heat_map_dir / f"epoch_{epoch:03d}_heatmap.png"
+    overlay_path = heat_map_dir / f"epoch_{epoch:03d}_overlay.png"
+    heat_map_image = color_map.mul(255).byte().permute(1, 2, 0).numpy()
+    overlay_image = overlay.mul(255).byte().permute(1, 2, 0).numpy()
+    Image.fromarray(heat_map_image, mode="RGB").save(heat_map_path)
+    Image.fromarray(overlay_image, mode="RGB").save(overlay_path)
 
 
 def autocast_context(device: torch.device, enabled: bool):
@@ -1258,22 +1318,6 @@ def write_metrics_row(csv_path: Path, row: Mapping[str, Any]) -> None:
         writer.writerow(row)
 
 
-def save_heat_map(path: Path, heat_map: Tensor) -> None:
-    """Save a viewable PNG for the first validation heat map."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    heat_map_cpu = heat_map.detach().float().cpu()
-
-    first_map = torch.nan_to_num(heat_map_cpu[0, 0], nan=0.0, posinf=0.0, neginf=0.0)
-    minimum = first_map.min()
-    maximum = first_map.max()
-    if maximum > minimum:
-        first_map = (first_map - minimum) / (maximum - minimum)
-    else:
-        first_map = torch.zeros_like(first_map)
-    image = (first_map.mul(255).clamp(0, 255)).byte().numpy()
-    Image.fromarray(image, mode="L").save(path.with_suffix(".png"))
-
-
 def infer_teacher_specs(
     teacher: FrozenTeacherAdapter,
     image_size: int,
@@ -1324,6 +1368,14 @@ def train(args: argparse.Namespace) -> None:
         json.dump(vars(args), handle, indent=2, default=str)
 
     train_loader, validation_loader = build_loaders(args)
+    validation_visual_image: Tensor | None = None
+    if validation_loader is not None and args.vis_every > 0:
+        # validation_loader is not shuffled, so this permanently selects the
+        # first held-out validation image for all visualization epochs.
+        validation_visual_image = next(iter(validation_loader))[:1].to(
+            device,
+            non_blocking=True,
+        )
     teacher = load_frozen_teacher(args, device)
     specs = infer_teacher_specs(teacher, args.image_size, device)
     autoencoder, r2 = create_logical_models(args, specs, device)
@@ -1392,12 +1444,19 @@ def train(args: argparse.Namespace) -> None:
                 description=f"valid {epoch + 1}/{args.epochs}",
             )
 
-            validation_images = next(iter(validation_loader)).to(device, non_blocking=True)
-            heat_map = logical_anomaly_map(autoencoder, r2, validation_images)
-            save_heat_map(
-                output_dir / "heat_maps" / f"epoch_{epoch + 1:03d}",
-                heat_map,
-            )
+            if validation_visual_image is not None and (epoch + 1) % args.vis_every == 0:
+                raw_heat_map = logical_anomaly_map(
+                    autoencoder,
+                    r2,
+                    validation_visual_image,
+                )
+                normalized_heat_map = normalize_for_visualization(raw_heat_map)
+                save_validation_visualization(
+                    output_dir=output_dir,
+                    epoch=epoch + 1,
+                    normalized_map=normalized_heat_map[0],
+                    image=validation_visual_image[0],
+                )
 
         selection_metric = (
             validation_metrics.loss if validation_metrics is not None else train_metrics.loss
@@ -1620,6 +1679,12 @@ def parse_args() -> argparse.Namespace:
         help="Optional A-only warm-up before enabling L_R2.",
     )
     parser.add_argument("--validation-fraction", type=float, default=0.1)
+    parser.add_argument(
+        "--vis-every",
+        type=int,
+        default=10,
+        help="Save validation heat-map visualizations every N epochs; 0 disables them.",
+    )
     parser.add_argument("--augmentation", choices=("none", "light"), default="light")
     parser.add_argument("--num-workers", type=int, default=min(8, os.cpu_count() or 1))
     parser.add_argument("--amp", action=argparse.BooleanOptionalAction, default=True)
@@ -1648,6 +1713,8 @@ def parse_args() -> argparse.Namespace:
         parser.error("--lambda-r2 must be non-negative.")
     if args.a_warmup_epochs < 0:
         parser.error("--a-warmup-epochs must be non-negative.")
+    if args.vis_every < 0:
+        parser.error("--vis-every must be non-negative.")
     return args
 
 
