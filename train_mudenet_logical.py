@@ -1258,6 +1258,22 @@ def write_metrics_row(csv_path: Path, row: Mapping[str, Any]) -> None:
         writer.writerow(row)
 
 
+def save_heat_map(path: Path, heat_map: Tensor) -> None:
+    """Save a viewable PNG for the first validation heat map."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    heat_map_cpu = heat_map.detach().float().cpu()
+
+    first_map = torch.nan_to_num(heat_map_cpu[0, 0], nan=0.0, posinf=0.0, neginf=0.0)
+    minimum = first_map.min()
+    maximum = first_map.max()
+    if maximum > minimum:
+        first_map = (first_map - minimum) / (maximum - minimum)
+    else:
+        first_map = torch.zeros_like(first_map)
+    image = (first_map.mul(255).clamp(0, 255)).byte().numpy()
+    Image.fromarray(image, mode="L").save(path.with_suffix(".png"))
+
+
 def infer_teacher_specs(
     teacher: FrozenTeacherAdapter,
     image_size: int,
@@ -1374,6 +1390,13 @@ def train(args: argparse.Namespace) -> None:
                 amp=args.amp,
                 max_steps=args.max_validation_steps,
                 description=f"valid {epoch + 1}/{args.epochs}",
+            )
+
+            validation_images = next(iter(validation_loader)).to(device, non_blocking=True)
+            heat_map = logical_anomaly_map(autoencoder, r2, validation_images)
+            save_heat_map(
+                output_dir / "heat_maps" / f"epoch_{epoch + 1:03d}",
+                heat_map,
             )
 
         selection_metric = (
