@@ -69,6 +69,9 @@ from torchvision.transforms import InterpolationMode
 from tqdm import tqdm
 from torchvision.models import ResNet18_Weights, resnet18
 
+from ultralytics.nn.modules.conv import Conv
+from ultralytics.nn.modules.block import PSABlock
+
 
 IMAGE_EXTENSIONS = {".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
@@ -683,6 +686,26 @@ class TransposeDecoder(nn.Module):
         return output
 
 
+
+class YOLOv11BackboneVariantV25(nn.Module):
+    def __init__(self, in_channels=3, latent_dim=32):
+        super().__init__()
+        self.model = nn.Sequential(
+            Conv(in_channels, 8, 3, 2),
+            Conv(8, 16, 3, 2),
+            Conv(16, 32, 3, 2),
+            Conv(32, 64, 3, 2),
+            Conv(64, 64, 3, 2),
+            PSABlock(64, 0.5, 4, True),
+            Conv(64, 32, k=3, s=2),
+            Conv(32, latent_dim, k=3, s=2),
+            nn.AdaptiveAvgPool2d((1, 1)),
+        )
+
+    def forward(self, x):
+        return self.model(x)
+
+
 class AsymmetricLogicalAutoencoder(nn.Module):
     """A = {shared encoder E, independent decoders G1, G2, G3}."""
 
@@ -699,12 +722,17 @@ class AsymmetricLogicalAutoencoder(nn.Module):
         if len(output_specs) != 3:
             raise ValueError("A requires exactly three decoder output specifications.")
 
-        self.encoder = StridedEncoder(
-            image_size=image_size,
+        # self.encoder = StridedEncoder(
+        #     image_size=image_size,
+        #     latent_dim=latent_dim,
+        #     base_channels=encoder_base_channels,
+        #     max_channels=max_channels,
+        # )
+        self.encoder = YOLOv11BackboneVariantV25(
+            in_channels=3,
             latent_dim=latent_dim,
-            base_channels=encoder_base_channels,
-            max_channels=max_channels,
         )
+
         self.decoders = nn.ModuleList(
             [
                 TransposeDecoder(

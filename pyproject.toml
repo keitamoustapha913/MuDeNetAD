@@ -14,6 +14,10 @@ dependencies = [
   "torch==2.5.1",
   "torchvision==0.20.1",
   "tqdm>=4.66",
+  "ultralytics==8.4.110",
+  "scikit-image==0.22.0",
+  "scikit-learn>=1.6.1"
+
 ]
 
 
