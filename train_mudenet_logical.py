@@ -536,7 +536,7 @@ def load_frozen_teacher(args: argparse.Namespace, device: torch.device) -> Froze
         else:
             raise ValueError(f"Unsupported teacher architecture: {args.teacher_arch}")
         if args.teacher_checkpoint is None:
-            if not args.allow_random_teacher:
+            if not args.allow_missing_teacher_checkpoint:
                 raise ValueError(
                     "A distilled frozen teacher checkpoint is required. Provide "
                     "--teacher-checkpoint, or use --smoke-test for synthetic wiring validation."
@@ -1658,7 +1658,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--teacher-channels", type=int, default=128)
     parser.add_argument("--teacher-width", type=int, default=128)
     parser.add_argument("--teacher-nonstrict", action="store_true")
-    parser.add_argument("--allow-random-teacher", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument(
+        "--allow-missing-teacher-checkpoint",
+        action="store_true",
+        help=argparse.SUPPRESS,
+    )
 
     parser.add_argument("--image-size", type=int, default=256)
     parser.add_argument("--latent-dim", type=int, default=32)
