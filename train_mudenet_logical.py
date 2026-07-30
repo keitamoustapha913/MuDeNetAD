@@ -14,8 +14,12 @@ Core logical-module dependency implemented here:
     frozen teacher T  --> targets for asymmetric autoencoder A
     A                 --> stop-gradient targets for R2
 
-    L_A  = mean_l MSE(A_l(x), T_l(x))
-    L_R2 = mean_l MSE(R2_l(x), stopgrad(A_l(x)))
+    ND(P, Y) = mean error
+               + 0.05 * global worst
+               + 0.25 * top-k worst
+               + 0.05 * per-image worst
+    L_A  = mean_l ND(A_l(x), T_l(x))
+    L_R2 = mean_l ND(R2_l(x), stopgrad(A_l(x)))
     L    = L_A + lambda_r2 * L_R2
 
 Reproducibility boundary
@@ -76,6 +80,7 @@ from ultralytics.nn.modules.block import PSABlock
 IMAGE_EXTENSIONS = {".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
+LOSS_OBJECTIVE = "weighted_non_dilutable_mean_global_topk_per_image_v2"
 
 
 @dataclass(frozen=True)
@@ -1071,21 +1076,105 @@ def build_loaders(args: argparse.Namespace) -> tuple[DataLoader[Tensor], DataLoa
 # -----------------------------------------------------------------------------
 
 
+def non_dilutable_reconstruction_loss(
+    prediction: Tensor,
+    target: Tensor,
+    topk_fraction: float,
+    mean_weight: float,
+    global_worst_weight: float,
+    topk_weight: float,
+    per_group_worst_weight: float,
+) -> Tensor:
+    """
+    Combine global and hard-location reconstruction objectives.
+
+    Channels are reduced to one mean-squared error per spatial location.
+    The resulting loss is a weighted combination of:
+      1. the mean over every image and location;
+      2. the single worst location in the full batch;
+      3. the mean of the worst ``topk_fraction`` locations in the batch; and
+      4. the mean of each image's worst location.
+
+    The hard terms prevent sparse, large residuals from disappearing inside
+    the global mean while the mean term preserves full-map reconstruction.
+    """
+    if prediction.shape != target.shape:
+        raise ValueError(
+            "Non-dilutable loss requires aligned tensors; "
+            f"received {tuple(prediction.shape)} and {tuple(target.shape)}."
+        )
+    if prediction.ndim != 4:
+        raise ValueError(
+            "Non-dilutable loss expects BCHW tensors; "
+            f"received {tuple(prediction.shape)}."
+        )
+    if not 0.0 < topk_fraction <= 1.0:
+        raise ValueError("topk_fraction must be in (0, 1].")
+    weights = (
+        mean_weight,
+        global_worst_weight,
+        topk_weight,
+        per_group_worst_weight,
+    )
+    if any(weight < 0.0 for weight in weights):
+        raise ValueError("Non-dilutable loss weights must be non-negative.")
+    if not any(weight > 0.0 for weight in weights):
+        raise ValueError("At least one non-dilutable loss weight must be positive.")
+
+    spatial_error = (prediction - target).square().mean(dim=1)
+    flattened_batch = spatial_error.flatten()
+    flattened_groups = spatial_error.flatten(start_dim=1)
+
+    mean_error = flattened_batch.mean()
+    global_worst = flattened_batch.max()
+    topk_count = max(1, math.ceil(flattened_batch.numel() * topk_fraction))
+    topk_worst = flattened_batch.topk(topk_count, sorted=False).values.mean()
+    per_group_worst = flattened_groups.max(dim=1).values.mean()
+
+    return (
+        mean_weight * mean_error
+        + global_worst_weight * global_worst
+        + topk_weight * topk_worst
+        + per_group_worst_weight * per_group_worst
+    )
+
+
 def logical_losses(
     teacher_maps: Sequence[Tensor],
     autoencoder_maps: Sequence[Tensor],
     r2_maps: Sequence[Tensor],
     lambda_r2: float,
+    loss_topk_fraction: float,
+    loss_mean_weight: float,
+    loss_global_worst_weight: float,
+    loss_topk_weight: float,
+    loss_per_group_worst_weight: float,
 ) -> tuple[Tensor, Tensor, Tensor, list[Tensor], list[Tensor]]:
     assert_aligned_feature_maps(autoencoder_maps, teacher_maps, "A", "T")
     assert_aligned_feature_maps(r2_maps, autoencoder_maps, "R2", "A")
 
     level_a = [
-        F.mse_loss(autoencoder_map, teacher_map)
+        non_dilutable_reconstruction_loss(
+            autoencoder_map,
+            teacher_map,
+            topk_fraction=loss_topk_fraction,
+            mean_weight=loss_mean_weight,
+            global_worst_weight=loss_global_worst_weight,
+            topk_weight=loss_topk_weight,
+            per_group_worst_weight=loss_per_group_worst_weight,
+        )
         for autoencoder_map, teacher_map in zip(autoencoder_maps, teacher_maps)
     ]
     level_r2 = [
-        F.mse_loss(r2_map, autoencoder_map.detach())
+        non_dilutable_reconstruction_loss(
+            r2_map,
+            autoencoder_map.detach(),
+            topk_fraction=loss_topk_fraction,
+            mean_weight=loss_mean_weight,
+            global_worst_weight=loss_global_worst_weight,
+            topk_weight=loss_topk_weight,
+            per_group_worst_weight=loss_per_group_worst_weight,
+        )
         for r2_map, autoencoder_map in zip(r2_maps, autoencoder_maps)
     ]
     loss_a = torch.stack(level_a).mean()
@@ -1198,6 +1287,11 @@ def run_epoch(
     loader: DataLoader[Tensor],
     device: torch.device,
     lambda_r2: float,
+    loss_topk_fraction: float,
+    loss_mean_weight: float,
+    loss_global_worst_weight: float,
+    loss_topk_weight: float,
+    loss_per_group_worst_weight: float,
     optimizer: torch.optim.Optimizer | None,
     scaler: torch.amp.GradScaler | None,
     amp: bool,
@@ -1237,6 +1331,11 @@ def run_epoch(
                 autoencoder_maps=autoencoder_maps,
                 r2_maps=r2_maps,
                 lambda_r2=lambda_r2,
+                loss_topk_fraction=loss_topk_fraction,
+                loss_mean_weight=loss_mean_weight,
+                loss_global_worst_weight=loss_global_worst_weight,
+                loss_topk_weight=loss_topk_weight,
+                loss_per_group_worst_weight=loss_per_group_worst_weight,
             )
 
         if not torch.isfinite(loss):
@@ -1308,6 +1407,7 @@ def save_checkpoint(
         "scaler": scaler.state_dict(),
         "feature_specs": [asdict(spec) for spec in specs],
         "best_metric": best_metric,
+        "loss_objective": LOSS_OBJECTIVE,
         "configuration": vars(args),
     }
     torch.save(checkpoint, path)
@@ -1321,8 +1421,42 @@ def load_training_checkpoint(
     optimizer: torch.optim.Optimizer,
     scaler: torch.amp.GradScaler,
     specs: Sequence[FeatureSpec],
+    loss_topk_fraction: float,
+    loss_mean_weight: float,
+    loss_global_worst_weight: float,
+    loss_topk_weight: float,
+    loss_per_group_worst_weight: float,
 ) -> tuple[int, float]:
     checkpoint = torch.load(path, map_location="cpu", weights_only=False)
+    saved_loss_objective = checkpoint.get("loss_objective")
+    if saved_loss_objective != LOSS_OBJECTIVE:
+        raise ValueError(
+            "Checkpoint loss objective is incompatible with the current "
+            f"{LOSS_OBJECTIVE!r} objective; received {saved_loss_objective!r}."
+        )
+    saved_configuration = checkpoint.get("configuration", {})
+    saved_topk_fraction = saved_configuration.get("loss_topk_fraction")
+    if saved_topk_fraction is None or not math.isclose(
+        float(saved_topk_fraction),
+        loss_topk_fraction,
+    ):
+        raise ValueError(
+            "Checkpoint loss_topk_fraction does not match the current run: "
+            f"{saved_topk_fraction!r} != {loss_topk_fraction!r}."
+        )
+    expected_weights = {
+        "loss_mean_weight": loss_mean_weight,
+        "loss_global_worst_weight": loss_global_worst_weight,
+        "loss_topk_weight": loss_topk_weight,
+        "loss_per_group_worst_weight": loss_per_group_worst_weight,
+    }
+    for name, expected in expected_weights.items():
+        saved = saved_configuration.get(name)
+        if saved is None or not math.isclose(float(saved), expected):
+            raise ValueError(
+                f"Checkpoint {name} does not match the current run: "
+                f"{saved!r} != {expected!r}."
+            )
     saved_specs = tuple(FeatureSpec(**item) for item in checkpoint["feature_specs"])
     if tuple(specs) != saved_specs:
         raise ValueError(
@@ -1425,6 +1559,11 @@ def train(args: argparse.Namespace) -> None:
             optimizer=optimizer,
             scaler=scaler,
             specs=specs,
+            loss_topk_fraction=args.loss_topk_fraction,
+            loss_mean_weight=args.loss_mean_weight,
+            loss_global_worst_weight=args.loss_global_worst_weight,
+            loss_topk_weight=args.loss_topk_weight,
+            loss_per_group_worst_weight=args.loss_per_group_worst_weight,
         )
 
     print(f"Device: {device}")
@@ -1435,6 +1574,13 @@ def train(args: argparse.Namespace) -> None:
     print(
         f"Paper-level defaults: Adam, lr={args.learning_rate:g}, "
         f"batch={args.batch_size}, epochs={args.epochs}, Z={args.latent_dim}."
+    )
+    print(
+        "Reconstruction loss: "
+        f"{args.loss_mean_weight:g} * mean + "
+        f"{args.loss_global_worst_weight:g} * global worst + "
+        f"{args.loss_topk_weight:g} * top {args.loss_topk_fraction:.2%} worst + "
+        f"{args.loss_per_group_worst_weight:g} * per-image worst."
     )
 
     metrics_path = output_dir / "metrics.csv"
@@ -1449,6 +1595,11 @@ def train(args: argparse.Namespace) -> None:
             loader=train_loader,
             device=device,
             lambda_r2=effective_lambda_r2,
+            loss_topk_fraction=args.loss_topk_fraction,
+            loss_mean_weight=args.loss_mean_weight,
+            loss_global_worst_weight=args.loss_global_worst_weight,
+            loss_topk_weight=args.loss_topk_weight,
+            loss_per_group_worst_weight=args.loss_per_group_worst_weight,
             optimizer=optimizer,
             scaler=scaler,
             amp=args.amp,
@@ -1465,6 +1616,11 @@ def train(args: argparse.Namespace) -> None:
                 loader=validation_loader,
                 device=device,
                 lambda_r2=args.lambda_r2,
+                loss_topk_fraction=args.loss_topk_fraction,
+                loss_mean_weight=args.loss_mean_weight,
+                loss_global_worst_weight=args.loss_global_worst_weight,
+                loss_topk_weight=args.loss_topk_weight,
+                loss_per_group_worst_weight=args.loss_per_group_worst_weight,
                 optimizer=None,
                 scaler=None,
                 amp=args.amp,
@@ -1602,6 +1758,11 @@ def run_smoke_test(args: argparse.Namespace) -> None:
         loader=loader,
         device=device,
         lambda_r2=1.0,
+        loss_topk_fraction=args.loss_topk_fraction,
+        loss_mean_weight=args.loss_mean_weight,
+        loss_global_worst_weight=args.loss_global_worst_weight,
+        loss_topk_weight=args.loss_topk_weight,
+        loss_per_group_worst_weight=args.loss_per_group_worst_weight,
         optimizer=optimizer,
         scaler=scaler,
         amp=False,
@@ -1705,6 +1866,39 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--weight-decay", type=float, default=0.0)
     parser.add_argument("--lambda-r2", type=float, default=1.0)
     parser.add_argument(
+        "--loss-topk-fraction",
+        type=float,
+        default=0.05,
+        help=(
+            "Fraction of spatial residuals included in the top-k term of the "
+            "non-dilutable reconstruction loss."
+        ),
+    )
+    parser.add_argument(
+        "--loss-mean-weight",
+        type=float,
+        default=1.0,
+        help="Weight of the global mean spatial reconstruction error.",
+    )
+    parser.add_argument(
+        "--loss-global-worst-weight",
+        type=float,
+        default=0.05,
+        help="Weight of the single worst spatial error in the batch.",
+    )
+    parser.add_argument(
+        "--loss-topk-weight",
+        type=float,
+        default=0.25,
+        help="Weight of the mean top-k spatial error.",
+    )
+    parser.add_argument(
+        "--loss-per-group-worst-weight",
+        type=float,
+        default=0.05,
+        help="Weight of the average per-image worst spatial error.",
+    )
+    parser.add_argument(
         "--a-warmup-epochs",
         type=int,
         default=0,
@@ -1743,6 +1937,18 @@ def parse_args() -> argparse.Namespace:
         parser.error("--batch-size must be positive.")
     if args.lambda_r2 < 0:
         parser.error("--lambda-r2 must be non-negative.")
+    if not 0.0 < args.loss_topk_fraction <= 1.0:
+        parser.error("--loss-topk-fraction must be in (0, 1].")
+    loss_weights = (
+        args.loss_mean_weight,
+        args.loss_global_worst_weight,
+        args.loss_topk_weight,
+        args.loss_per_group_worst_weight,
+    )
+    if any(weight < 0.0 for weight in loss_weights):
+        parser.error("Non-dilutable loss weights must be non-negative.")
+    if not any(weight > 0.0 for weight in loss_weights):
+        parser.error("At least one non-dilutable loss weight must be positive.")
     if args.a_warmup_epochs < 0:
         parser.error("--a-warmup-epochs must be non-negative.")
     if args.vis_every < 0:
