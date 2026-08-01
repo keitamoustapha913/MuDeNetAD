@@ -53,6 +53,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import csv
+import hashlib
 import json
 import math
 import os
@@ -81,6 +82,10 @@ IMAGE_EXTENSIONS = {".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
 LOSS_OBJECTIVE = "weighted_non_dilutable_mean_global_topk_per_image_v2"
+NORMAL_MAP_MEAN_KEY = "normal_map_mean"
+NORMAL_MAP_STD_KEY = "normal_map_std"
+NORMAL_MAP_COUNT_KEY = "normal_map_count"
+VISUALIZATION_Z_MAX_KEY = "visualization_z_max"
 
 
 @dataclass(frozen=True)
@@ -98,6 +103,7 @@ class EpochMetrics:
     level_a: list[float]
     level_r2: list[float]
     batches: int
+    samples: int
 
 
 # -----------------------------------------------------------------------------
@@ -1071,6 +1077,25 @@ def build_loaders(args: argparse.Namespace) -> tuple[DataLoader[Tensor], DataLoa
     return train_loader, validation_loader
 
 
+def build_normal_calibration_loader(args: argparse.Namespace) -> DataLoader[Tensor]:
+    """Load the normal training split deterministically without augmentation."""
+    files = discover_normal_images(args.data_root)
+    train_files, _ = split_files(files, args.validation_fraction, args.seed)
+    dataset = NormalImageDataset(
+        train_files,
+        transform=build_transform(args.image_size, "none"),
+    )
+    return DataLoader(
+        dataset,
+        batch_size=args.batch_size,
+        shuffle=False,
+        drop_last=False,
+        num_workers=args.num_workers,
+        pin_memory=torch.cuda.is_available(),
+        persistent_workers=args.num_workers > 0,
+    )
+
+
 # -----------------------------------------------------------------------------
 # Losses, anomaly map, training and validation
 # -----------------------------------------------------------------------------
@@ -1213,17 +1238,195 @@ def logical_anomaly_map(
     return torch.stack(maps, dim=0).mean(dim=0)
 
 
-def normalize_for_visualization(anomaly_map: Tensor, eps: float = 1e-8) -> Tensor:
-    """Normalize each validation anomaly map independently to [0, 1]."""
+def _calibration_images(batch: Any) -> Tensor:
+    if torch.is_tensor(batch):
+        return batch
+    if isinstance(batch, Sequence) and batch and torch.is_tensor(batch[0]):
+        return batch[0]
+    raise TypeError("Normal-map calibration batches must contain image tensors.")
+
+
+@torch.no_grad()
+def calculate_normal_map_statistics(
+    autoencoder: nn.Module,
+    r2: nn.Module,
+    loader: DataLoader,
+    device: torch.device,
+    output_size: tuple[int, int] | None = None,
+    max_steps: int | None = None,
+) -> tuple[Tensor, Tensor, int]:
+    """Calculate spatial population mean/std from raw normal A-R2 maps."""
+    running_mean: Tensor | None = None
+    running_m2: Tensor | None = None
+    count = 0
+
+    for step, batch in enumerate(loader):
+        if max_steps is not None and step >= max_steps:
+            break
+        images = _calibration_images(batch).to(device, non_blocking=True)
+        raw_maps = logical_anomaly_map(
+            autoencoder,
+            r2,
+            images,
+            output_size=output_size,
+        ).double()
+        if not bool(torch.isfinite(raw_maps).all()):
+            raise FloatingPointError("Normal calibration produced a non-finite anomaly map.")
+
+        batch_count = int(raw_maps.shape[0])
+        batch_mean = raw_maps.mean(dim=0, keepdim=True)
+        batch_m2 = (raw_maps - batch_mean).square().sum(dim=0, keepdim=True)
+        if running_mean is None:
+            running_mean = batch_mean
+            running_m2 = batch_m2
+            count = batch_count
+            continue
+
+        assert running_m2 is not None
+        combined_count = count + batch_count
+        delta = batch_mean - running_mean
+        running_mean = running_mean + delta * (batch_count / combined_count)
+        running_m2 = (
+            running_m2
+            + batch_m2
+            + delta.square() * (count * batch_count / combined_count)
+        )
+        count = combined_count
+
+    if running_mean is None or running_m2 is None or count == 0:
+        raise RuntimeError("Normal-map calibration loader produced no images.")
+
+    population_std = (running_m2 / count).clamp_min(0.0).sqrt()
+    return running_mean.float(), population_std.float(), count
+
+
+def standardize_anomaly_map(
+    anomaly_map: Tensor,
+    normal_mean: Tensor,
+    normal_std: Tensor,
+    eps: float = 1e-8,
+) -> Tensor:
+    """Apply one checkpoint-owned spatial normal ruler to raw anomaly maps."""
     if anomaly_map.ndim != 4 or anomaly_map.shape[1] != 1:
         raise ValueError(
             "Anomaly maps must have shape [B, 1, H, W]; "
             f"received {tuple(anomaly_map.shape)}."
         )
-    anomaly_map = torch.nan_to_num(anomaly_map, nan=0.0, posinf=0.0, neginf=0.0)
-    minimum = anomaly_map.amin(dim=(1, 2, 3), keepdim=True)
-    maximum = anomaly_map.amax(dim=(1, 2, 3), keepdim=True)
-    return ((anomaly_map - minimum) / (maximum - minimum + eps)).clamp(0.0, 1.0)
+    expected_shape = (1, 1, int(anomaly_map.shape[-2]), int(anomaly_map.shape[-1]))
+    if tuple(normal_mean.shape) != expected_shape or tuple(normal_std.shape) != expected_shape:
+        raise ValueError(
+            "Normal mean/std must have shape "
+            f"{expected_shape}; received {tuple(normal_mean.shape)} and "
+            f"{tuple(normal_std.shape)}."
+        )
+    if eps <= 0.0:
+        raise ValueError("Standardization epsilon must be positive.")
+    if not bool(torch.isfinite(normal_mean).all()) or not bool(torch.isfinite(normal_std).all()):
+        raise ValueError("Normal mean/std must contain only finite values.")
+    if bool((normal_std < 0).any()):
+        raise ValueError("Normal standard deviation must be non-negative.")
+    standardized = (anomaly_map - normal_mean) / (normal_std + eps)
+    return torch.nan_to_num(standardized, nan=0.0, posinf=0.0, neginf=0.0)
+
+
+def standardized_map_for_display(z_map: Tensor, display_max: float = 6.0) -> Tensor:
+    """Map positive z-scores to one fixed [0, 1] visualization range."""
+    if z_map.ndim != 4 or z_map.shape[1] != 1:
+        raise ValueError(
+            "Standardized maps must have shape [B, 1, H, W]; "
+            f"received {tuple(z_map.shape)}."
+        )
+    if not math.isfinite(display_max) or display_max <= 0.0:
+        raise ValueError("Visualization z-score maximum must be positive and finite.")
+    return (torch.relu(z_map) / display_max).clamp(0.0, 1.0)
+
+
+def normal_statistics_from_checkpoint(
+    checkpoint: Mapping[str, Any],
+    expected_size: tuple[int, int],
+    device: torch.device,
+) -> tuple[Tensor, Tensor, int, float]:
+    """Load and strictly validate spatial normal-map checkpoint calibration."""
+    required = (
+        NORMAL_MAP_MEAN_KEY,
+        NORMAL_MAP_STD_KEY,
+        NORMAL_MAP_COUNT_KEY,
+        VISUALIZATION_Z_MAX_KEY,
+    )
+    missing = [key for key in required if key not in checkpoint]
+    if missing:
+        raise KeyError(
+            "Checkpoint is missing normal-map calibration fields: "
+            + ", ".join(missing)
+        )
+
+    normal_mean = checkpoint[NORMAL_MAP_MEAN_KEY]
+    normal_std = checkpoint[NORMAL_MAP_STD_KEY]
+    if not torch.is_tensor(normal_mean) or not torch.is_tensor(normal_std):
+        raise TypeError("Checkpoint normal-map calibration mean/std must be tensors.")
+    normal_mean = normal_mean.detach().float().to(device)
+    normal_std = normal_std.detach().float().to(device)
+    expected_shape = (1, 1, int(expected_size[0]), int(expected_size[1]))
+    if tuple(normal_mean.shape) != expected_shape or tuple(normal_std.shape) != expected_shape:
+        raise ValueError(
+            "Checkpoint normal-map calibration has incompatible shape: expected "
+            f"{expected_shape}, received {tuple(normal_mean.shape)} and "
+            f"{tuple(normal_std.shape)}."
+        )
+    if not bool(torch.isfinite(normal_mean).all()) or not bool(torch.isfinite(normal_std).all()):
+        raise ValueError("Checkpoint normal-map calibration must be finite.")
+    if bool((normal_std < 0).any()):
+        raise ValueError("Checkpoint normal-map standard deviation must be non-negative.")
+
+    count = int(checkpoint[NORMAL_MAP_COUNT_KEY])
+    if count <= 0:
+        raise ValueError("Checkpoint normal-map calibration count must be positive.")
+    display_max = float(checkpoint[VISUALIZATION_Z_MAX_KEY])
+    if not math.isfinite(display_max) or display_max <= 0.0:
+        raise ValueError("Checkpoint visualization z-score maximum must be positive and finite.")
+    return normal_mean, normal_std, count, display_max
+
+
+def write_normal_statistics_to_checkpoint(
+    checkpoint_path: Path,
+    *,
+    normal_mean: Tensor,
+    normal_std: Tensor,
+    count: int,
+    display_max: float,
+) -> None:
+    """Atomically attach validated spatial calibration to a checkpoint."""
+    checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+    if not isinstance(checkpoint, dict):
+        raise TypeError("Training checkpoint must contain a mutable mapping.")
+    calibration = {
+        NORMAL_MAP_MEAN_KEY: normal_mean.detach().float().cpu(),
+        NORMAL_MAP_STD_KEY: normal_std.detach().float().cpu(),
+        NORMAL_MAP_COUNT_KEY: int(count),
+        VISUALIZATION_Z_MAX_KEY: float(display_max),
+    }
+    normal_statistics_from_checkpoint(
+        calibration,
+        expected_size=(int(normal_mean.shape[-2]), int(normal_mean.shape[-1])),
+        device=torch.device("cpu"),
+    )
+    checkpoint.update(calibration)
+
+    temporary_path = checkpoint_path.with_suffix(checkpoint_path.suffix + ".tmp")
+    try:
+        torch.save(checkpoint, temporary_path)
+        os.replace(temporary_path, checkpoint_path)
+    finally:
+        temporary_path.unlink(missing_ok=True)
+
+
+def should_visualize(epoch_number: int, vis_every: int) -> bool:
+    """Return whether a one-based epoch is a requested visualization interval."""
+    if epoch_number <= 0:
+        raise ValueError("Visualization epoch numbers must be positive.")
+    if vis_every < 0:
+        raise ValueError("Visualization interval must be non-negative.")
+    return vis_every > 0 and epoch_number % vis_every == 0
 
 
 def colorize_anomaly_map(normalized_map: Tensor) -> Tensor:
@@ -1247,17 +1450,36 @@ def denormalize_image(image: Tensor) -> Tensor:
     return (image * std + mean).clamp(0.0, 1.0)
 
 
+def tensor_sha256(tensor: Tensor) -> str:
+    """Return a stable identity for the fixed validation visualization tensor."""
+    array = tensor.detach().float().cpu().contiguous().numpy()
+    return hashlib.sha256(array.tobytes()).hexdigest()
+
+
 def save_validation_visualization(
     output_dir: Path,
     epoch: int,
-    normalized_map: Tensor,
+    display_map: Tensor,
+    raw_map: Tensor,
+    z_map: Tensor,
     image: Tensor,
+    normal_mean: Tensor,
+    normal_std: Tensor,
+    calibration_count: int,
+    validation_evaluated_count: int,
+    validation_population_count: int,
+    display_max: float,
+    validation_image_id: str,
     overlay_alpha: float = 0.6,
 ) -> None:
-    """Save the first validation heat map and its image overlay."""
-    normalized_map = normalized_map.detach().float().cpu()
+    """Save a calibrated validation heat map, overlay, and ruler metadata."""
+    display_map = display_map.detach().float().cpu()
+    raw_map = raw_map.detach().float().cpu()
+    z_map = z_map.detach().float().cpu()
+    normal_mean = normal_mean.detach().float().cpu()
+    normal_std = normal_std.detach().float().cpu()
     image = image.detach().float().cpu()
-    color_map = colorize_anomaly_map(normalized_map.unsqueeze(0))[0]
+    color_map = colorize_anomaly_map(display_map.unsqueeze(0))[0]
     overlay = (
         overlay_alpha * denormalize_image(image)
         + (1.0 - overlay_alpha) * color_map
@@ -1267,10 +1489,37 @@ def save_validation_visualization(
     heat_map_dir.mkdir(parents=True, exist_ok=True)
     heat_map_path = heat_map_dir / f"epoch_{epoch:03d}_heatmap.png"
     overlay_path = heat_map_dir / f"epoch_{epoch:03d}_overlay.png"
+    metadata_path = heat_map_dir / f"epoch_{epoch:03d}_calibration.json"
     heat_map_image = color_map.mul(255).byte().permute(1, 2, 0).numpy()
     overlay_image = overlay.mul(255).byte().permute(1, 2, 0).numpy()
     Image.fromarray(heat_map_image, mode="RGB").save(heat_map_path)
     Image.fromarray(overlay_image, mode="RGB").save(overlay_path)
+    with metadata_path.open("w", encoding="utf-8") as handle:
+        json.dump(
+            {
+                "epoch": epoch,
+                "normalization": "spatial normal-training z-score",
+                "normal_images": calibration_count,
+                "validation_images_evaluated": validation_evaluated_count,
+                "validation_population_images": validation_population_count,
+                "validation_images_visualized": 1,
+                "normal_mean_min": float(normal_mean.min()),
+                "normal_mean_max": float(normal_mean.max()),
+                "normal_mean_average": float(normal_mean.mean()),
+                "normal_std_min": float(normal_std.min()),
+                "normal_std_max": float(normal_std.max()),
+                "normal_std_average": float(normal_std.mean()),
+                "validation_raw_min": float(raw_map.min()),
+                "validation_raw_max": float(raw_map.max()),
+                "validation_z_min": float(z_map.min()),
+                "validation_z_max": float(z_map.max()),
+                "display_z_min": 0.0,
+                "display_z_max": display_max,
+                "validation_image_id": validation_image_id,
+            },
+            handle,
+            indent=2,
+        )
 
 
 def autocast_context(device: torch.device, enabled: bool):
@@ -1309,6 +1558,7 @@ def run_epoch(
     level_a_sums = [0.0, 0.0, 0.0]
     level_r2_sums = [0.0, 0.0, 0.0]
     batches = 0
+    samples = 0
 
     progress = tqdm(loader, desc=description, leave=False)
     for step, image in enumerate(progress):
@@ -1366,6 +1616,7 @@ def run_epoch(
             level_a_sums[index] += float(level_a[index].detach())
             level_r2_sums[index] += float(level_r2[index].detach())
         batches += 1
+        samples += int(image.shape[0])
 
         progress.set_postfix(
             loss=f"{float(loss.detach()):.4f}",
@@ -1383,6 +1634,7 @@ def run_epoch(
         level_a=[value / batches for value in level_a_sums],
         level_r2=[value / batches for value in level_r2_sums],
         batches=batches,
+        samples=samples,
     )
 
 
@@ -1470,6 +1722,41 @@ def load_training_checkpoint(
     return int(checkpoint["epoch"]) + 1, float(checkpoint.get("best_metric", math.inf))
 
 
+@torch.no_grad()
+def calibrate_saved_checkpoint(
+    checkpoint_path: Path,
+    *,
+    autoencoder: AsymmetricLogicalAutoencoder,
+    r2: LogicalReconstructionNetR2,
+    loader: DataLoader,
+    device: torch.device,
+    display_max: float,
+) -> tuple[Tensor, Tensor, int]:
+    """Calculate and attach calibration matching one saved A/R2 checkpoint."""
+    checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+    if not isinstance(checkpoint, Mapping):
+        raise TypeError("Training checkpoint must contain a mapping.")
+    try:
+        autoencoder.load_state_dict(checkpoint["autoencoder"])
+        r2.load_state_dict(checkpoint["r2"])
+    except KeyError as error:
+        raise KeyError("Checkpoint must contain autoencoder and r2 states.") from error
+    normal_mean, normal_std, count = calculate_normal_map_statistics(
+        autoencoder,
+        r2,
+        loader,
+        device=device,
+    )
+    write_normal_statistics_to_checkpoint(
+        checkpoint_path,
+        normal_mean=normal_mean,
+        normal_std=normal_std,
+        count=count,
+        display_max=display_max,
+    )
+    return normal_mean, normal_std, count
+
+
 def write_metrics_row(csv_path: Path, row: Mapping[str, Any]) -> None:
     csv_path.parent.mkdir(parents=True, exist_ok=True)
     exists = csv_path.exists()
@@ -1530,7 +1817,9 @@ def train(args: argparse.Namespace) -> None:
         json.dump(vars(args), handle, indent=2, default=str)
 
     train_loader, validation_loader = build_loaders(args)
+    calibration_loader = build_normal_calibration_loader(args)
     validation_visual_image: Tensor | None = None
+    validation_visual_image_id: str | None = None
     if validation_loader is not None and args.vis_every > 0:
         # validation_loader is not shuffled, so this permanently selects the
         # first held-out validation image for all visualization epochs.
@@ -1538,6 +1827,7 @@ def train(args: argparse.Namespace) -> None:
             device,
             non_blocking=True,
         )
+        validation_visual_image_id = tensor_sha256(validation_visual_image[0])
     teacher = load_frozen_teacher(args, device)
     specs = infer_teacher_specs(teacher, args.image_size, device)
     autoencoder, r2 = create_logical_models(args, specs, device)
@@ -1608,6 +1898,7 @@ def train(args: argparse.Namespace) -> None:
         )
 
         validation_metrics = None
+        epoch_calibration: tuple[Tensor, Tensor, int] | None = None
         if validation_loader is not None:
             validation_metrics = run_epoch(
                 teacher=teacher,
@@ -1628,18 +1919,48 @@ def train(args: argparse.Namespace) -> None:
                 description=f"valid {epoch + 1}/{args.epochs}",
             )
 
-            if validation_visual_image is not None and (epoch + 1) % args.vis_every == 0:
+            if validation_visual_image is not None and should_visualize(
+                epoch + 1,
+                args.vis_every,
+            ):
+                normal_mean, normal_std, calibration_count = (
+                    calculate_normal_map_statistics(
+                        autoencoder,
+                        r2,
+                        calibration_loader,
+                        device=device,
+                    )
+                )
+                epoch_calibration = normal_mean, normal_std, calibration_count
                 raw_heat_map = logical_anomaly_map(
                     autoencoder,
                     r2,
                     validation_visual_image,
                 )
-                normalized_heat_map = normalize_for_visualization(raw_heat_map)
+                z_heat_map = standardize_anomaly_map(
+                    raw_heat_map,
+                    normal_mean,
+                    normal_std,
+                )
+                display_heat_map = standardized_map_for_display(
+                    z_heat_map,
+                    display_max=args.visualization_z_max,
+                )
+                assert validation_visual_image_id is not None
                 save_validation_visualization(
                     output_dir=output_dir,
                     epoch=epoch + 1,
-                    normalized_map=normalized_heat_map[0],
+                    display_map=display_heat_map[0],
+                    raw_map=raw_heat_map[0],
+                    z_map=z_heat_map[0],
                     image=validation_visual_image[0],
+                    normal_mean=normal_mean,
+                    normal_std=normal_std,
+                    calibration_count=calibration_count,
+                    validation_evaluated_count=validation_metrics.samples,
+                    validation_population_count=len(validation_loader.dataset),
+                    display_max=args.visualization_z_max,
+                    validation_image_id=validation_visual_image_id,
                 )
 
         selection_metric = (
@@ -1654,6 +1975,9 @@ def train(args: argparse.Namespace) -> None:
             "train_loss": train_metrics.loss,
             "train_loss_a": train_metrics.loss_a,
             "train_loss_r2": train_metrics.loss_r2,
+            "normal_map_count": "",
+            "normal_map_mean_average": "",
+            "normal_map_std_average": "",
         }
         for level in range(3):
             row[f"train_a_l{level + 1}"] = train_metrics.level_a[level]
@@ -1669,8 +1993,18 @@ def train(args: argparse.Namespace) -> None:
             for level in range(3):
                 row[f"validation_a_l{level + 1}"] = validation_metrics.level_a[level]
                 row[f"validation_r2_l{level + 1}"] = validation_metrics.level_r2[level]
+        if epoch_calibration is not None:
+            normal_mean, normal_std, calibration_count = epoch_calibration
+            row.update(
+                {
+                    "normal_map_count": calibration_count,
+                    "normal_map_mean_average": float(normal_mean.mean()),
+                    "normal_map_std_average": float(normal_std.mean()),
+                }
+            )
         write_metrics_row(metrics_path, row)
 
+        is_best = selection_metric < best_metric
         save_checkpoint(
             output_dir / "last.pt",
             epoch=epoch,
@@ -1682,7 +2016,7 @@ def train(args: argparse.Namespace) -> None:
             args=args,
             best_metric=min(best_metric, selection_metric),
         )
-        if selection_metric < best_metric:
+        if is_best:
             best_metric = selection_metric
             save_checkpoint(
                 output_dir / "best.pt",
@@ -1695,6 +2029,19 @@ def train(args: argparse.Namespace) -> None:
                 args=args,
                 best_metric=best_metric,
             )
+        if epoch_calibration is not None:
+            normal_mean, normal_std, calibration_count = epoch_calibration
+            calibrated_paths = [output_dir / "last.pt"]
+            if is_best:
+                calibrated_paths.append(output_dir / "best.pt")
+            for checkpoint_path in calibrated_paths:
+                write_normal_statistics_to_checkpoint(
+                    checkpoint_path,
+                    normal_mean=normal_mean,
+                    normal_std=normal_std,
+                    count=calibration_count,
+                    display_max=args.visualization_z_max,
+                )
 
         validation_text = (
             f", valid={validation_metrics.loss:.6f}" if validation_metrics is not None else ""
@@ -1705,6 +2052,22 @@ def train(args: argparse.Namespace) -> None:
             f"(A={train_metrics.loss_a:.6f}, R2={train_metrics.loss_r2:.6f})"
             f"{validation_text}, {elapsed:.1f}s"
         )
+
+    for checkpoint_name in ("best.pt", "last.pt"):
+        checkpoint_path = output_dir / checkpoint_name
+        if checkpoint_path.is_file():
+            _, _, calibration_count = calibrate_saved_checkpoint(
+                checkpoint_path,
+                autoencoder=autoencoder,
+                r2=r2,
+                loader=calibration_loader,
+                device=device,
+                display_max=args.visualization_z_max,
+            )
+            print(
+                f"Calibrated {checkpoint_name} with {calibration_count} "
+                "normal training images."
+            )
 
 
 # -----------------------------------------------------------------------------
@@ -1911,6 +2274,15 @@ def parse_args() -> argparse.Namespace:
         default=10,
         help="Save validation heat-map visualizations every N epochs; 0 disables them.",
     )
+    parser.add_argument(
+        "--visualization-z-max",
+        type=float,
+        default=6.0,
+        help=(
+            "Fixed positive z-score mapped to the hottest validation and "
+            "inference display color."
+        ),
+    )
     parser.add_argument("--augmentation", choices=("none", "light"), default="light")
     parser.add_argument("--num-workers", type=int, default=min(8, os.cpu_count() or 1))
     parser.add_argument("--amp", action=argparse.BooleanOptionalAction, default=True)
@@ -1953,6 +2325,8 @@ def parse_args() -> argparse.Namespace:
         parser.error("--a-warmup-epochs must be non-negative.")
     if args.vis_every < 0:
         parser.error("--vis-every must be non-negative.")
+    if not math.isfinite(args.visualization_z_max) or args.visualization_z_max <= 0.0:
+        parser.error("--visualization-z-max must be positive and finite.")
     return args
 
 

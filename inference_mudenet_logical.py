@@ -4,8 +4,9 @@
 The checkpoint must be produced by ``train_mudenet_logical.py`` and contain
 the trained asymmetric autoencoder, R2 network, feature specifications, and
 training configuration. Inference does not require the frozen teacher because
-the logical anomaly map uses only the trained A-R2 pair. Raw anomaly scores
-remain separate from per-image display normalization and colorization.
+the logical anomaly map uses only the trained A-R2 pair. Every displayed map
+uses the checkpoint's spatial normal-training mean/std and fixed z-score range;
+raw anomaly scores remain available separately.
 
 Example:
     uv run python inference_mudenet_logical.py \
@@ -39,6 +40,9 @@ from train_mudenet_logical import (
     LogicalReconstructionNetR2,
     create_logical_models,
     logical_anomaly_map,
+    normal_statistics_from_checkpoint,
+    standardize_anomaly_map,
+    standardized_map_for_display,
 )
 
 
@@ -100,7 +104,15 @@ def configuration_mapping(checkpoint: Mapping[str, Any]) -> Mapping[str, Any]:
 def load_logical_models(
     checkpoint_path: Path,
     device: torch.device,
-) -> tuple[AsymmetricLogicalAutoencoder, LogicalReconstructionNetR2, int]:
+) -> tuple[
+    AsymmetricLogicalAutoencoder,
+    LogicalReconstructionNetR2,
+    int,
+    Tensor,
+    Tensor,
+    int,
+    float,
+]:
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
     if not isinstance(checkpoint, Mapping):
         raise TypeError("The checkpoint must contain a mapping.")
@@ -128,20 +140,20 @@ def load_logical_models(
     r2.load_state_dict(r2_state)
     autoencoder.eval()
     r2.eval()
-    return autoencoder, r2, image_size
-
-
-def normalize_for_visualization(anomaly_map: Tensor, eps: float = 1e-8) -> Tensor:
-    """Normalize each raw anomaly map independently to [0, 1] for display."""
-    if anomaly_map.ndim != 4 or anomaly_map.shape[1] != 1:
-        raise ValueError(
-            "Anomaly maps must have shape [B, 1, H, W]; "
-            f"received {tuple(anomaly_map.shape)}."
-        )
-    anomaly_map = torch.nan_to_num(anomaly_map, nan=0.0, posinf=0.0, neginf=0.0)
-    minimum = anomaly_map.amin(dim=(1, 2, 3), keepdim=True)
-    maximum = anomaly_map.amax(dim=(1, 2, 3), keepdim=True)
-    return ((anomaly_map - minimum) / (maximum - minimum + eps)).clamp(0.0, 1.0)
+    normal_mean, normal_std, normal_count, display_max = normal_statistics_from_checkpoint(
+        checkpoint,
+        expected_size=(image_size, image_size),
+        device=device,
+    )
+    return (
+        autoencoder,
+        r2,
+        image_size,
+        normal_mean,
+        normal_std,
+        normal_count,
+        display_max,
+    )
 
 
 def colorize_anomaly_map(normalized_map: Tensor) -> Tensor:
@@ -211,7 +223,15 @@ def run_inference(args: argparse.Namespace) -> None:
         raise RuntimeError("CUDA was requested but is not available.")
 
     files = discover_images(input_path)
-    autoencoder, r2, image_size = load_logical_models(checkpoint_path, device)
+    (
+        autoencoder,
+        r2,
+        image_size,
+        normal_mean,
+        normal_std,
+        normal_count,
+        display_max,
+    ) = load_logical_models(checkpoint_path, device)
     dataset = InferenceImageDataset(files, image_size)
     loader = DataLoader(
         dataset,
@@ -228,15 +248,21 @@ def run_inference(args: argparse.Namespace) -> None:
     for images, image_paths in tqdm(loader, desc="inference"):
         images = images.to(device, non_blocking=True)
         raw_heat_maps = logical_anomaly_map(autoencoder, r2, images)
-        normalized_heat_maps = normalize_for_visualization(raw_heat_maps)
+        z_heat_maps = standardize_anomaly_map(raw_heat_maps, normal_mean, normal_std)
+        display_heat_maps = standardized_map_for_display(
+            z_heat_maps,
+            display_max=display_max,
+        )
         original_images = denormalize_images(images)
-        for image_path, raw_heat_map, normalized_map, original_image in zip(
+        for image_path, raw_heat_map, z_heat_map, display_map, original_image in zip(
             image_paths,
             raw_heat_maps,
-            normalized_heat_maps,
+            z_heat_maps,
+            display_heat_maps,
             original_images,
         ):
             raw_heat_map = raw_heat_map.squeeze(0)
+            z_heat_map = z_heat_map.squeeze(0)
             heat_map_path = output_path_for(
                 Path(image_path), input_path, output_dir, "_heatmap"
             )
@@ -246,11 +272,12 @@ def run_inference(args: argparse.Namespace) -> None:
             save_visualization(
                 heat_map_path,
                 overlay_path,
-                normalized_map,
+                display_map,
                 original_image,
                 args.overlay_alpha,
             )
             flat = raw_heat_map.detach().float().flatten()
+            z_flat = z_heat_map.detach().float().flatten()
             rows.append(
                 {
                     "image": image_path,
@@ -259,6 +286,9 @@ def run_inference(args: argparse.Namespace) -> None:
                     "mean_score": float(flat.mean()),
                     "max_score": float(flat.max()),
                     "p95_score": float(torch.quantile(flat, 0.95)),
+                    "z_mean_score": float(z_flat.mean()),
+                    "z_max_score": float(z_flat.max()),
+                    "z_p95_score": float(torch.quantile(z_flat, 0.95)),
                 }
             )
 
@@ -276,7 +306,10 @@ def run_inference(args: argparse.Namespace) -> None:
                 "device": str(device),
                 "image_size": image_size,
                 "images": len(rows),
-                "normalization": "per-image min-max for visualization only",
+                "normalization": "spatial normal-training z-score",
+                "normal_calibration_images": normal_count,
+                "display_z_min": 0.0,
+                "display_z_max": display_max,
                 "overlay_alpha": args.overlay_alpha,
             },
             handle,
