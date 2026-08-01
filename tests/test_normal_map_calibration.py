@@ -191,13 +191,13 @@ class NormalMapCalibrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             checkpoint_path = Path(directory) / "model.pt"
             specs = (
-                training.FeatureSpec(channels=2, height=16, width=16),
-                training.FeatureSpec(channels=2, height=8, width=8),
-                training.FeatureSpec(channels=2, height=4, width=4),
+                training.FeatureSpec(channels=8, height=16, width=16),
+                training.FeatureSpec(channels=8, height=8, width=8),
+                training.FeatureSpec(channels=8, height=4, width=4),
             )
             model_args = argparse.Namespace(
                 image_size=32,
-                latent_dim=4,
+                latent_dim=8,
                 a_base_channels=4,
                 a_max_channels=16,
                 r2_width=4,

@@ -39,6 +39,7 @@ from train_mudenet_logical import (
     FeatureSpec,
     LogicalReconstructionNetR2,
     create_logical_models,
+    load_autoencoder_checkpoint_state,
     logical_anomaly_map,
     normal_statistics_from_checkpoint,
     standardize_anomaly_map,
@@ -136,7 +137,12 @@ def load_logical_models(
         r2_width=int(configuration.get("r2_width", 128)),
     )
     autoencoder, r2 = create_logical_models(model_args, specs, device)
-    autoencoder.load_state_dict(autoencoder_state)
+    migrated_keys = load_autoencoder_checkpoint_state(autoencoder, autoencoder_state)
+    if migrated_keys:
+        print(
+            "Migrated legacy grouped decoder checkpoint for inference: "
+            f"expanded {len(migrated_keys)} kernel(s) to dense block-diagonal weights."
+        )
     r2.load_state_dict(r2_state)
     autoencoder.eval()
     r2.eval()

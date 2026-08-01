@@ -31,10 +31,14 @@ uv run python train_mudenet_logical.py \
 Select `ResNet-18` to use `FrozenMuDeNetTeacher`, or `MuDeNetReplicate` to use
 `LightweightMuDeNetTeacherReplication`.
 
-Training uses a weighted non-dilutable reconstruction loss for both `A -> T`
-and `R2 -> A`. At each feature level it combines the global mean spatial error,
-the single worst spatial error in the batch, the mean of the worst 5% of
-spatial errors, and the average of each image's worst spatial error:
+The V4 autoencoder decoder uses dense transpose convolutions at every spatial
+stage. In particular, its 64x64 and 128x128 stages use `groups=1`, allowing
+every output channel to combine every input channel.
+
+Training uses a weighted, mutually exclusive non-dilutable reconstruction loss
+for both `A -> T` and `R2 -> A`. At each feature level, locations are assigned
+in this order: global worst, per-image worst, top 5% of still-unassigned
+locations, then the mean of all remaining locations:
 
 ```text
 loss = 1.00 * mean
@@ -43,14 +47,21 @@ loss = 1.00 * mean
      + 0.05 * per-image worst
 ```
 
-This keeps sparse, large reconstruction errors from disappearing while the
-global mean remains dominant. Change the hard-location fraction with
+Each spatial location contributes to at most one enabled term, preventing the
+same worst pixel from being counted repeatedly. A disabled term reserves no
+locations, so setting all hard weights to zero produces the ordinary full-map
+mean. Change the hard-location fraction with
 `--loss-topk-fraction`; for example, `--loss-topk-fraction 0.01` uses the worst
 1%. The four coefficients are configurable with `--loss-mean-weight`,
 `--loss-global-worst-weight`, `--loss-topk-weight`, and
 `--loss-per-group-worst-weight`.
-Because this objective has a different scale from the previous mean-MSE loss,
-start a new run instead of resuming a checkpoint created with the old loss.
+
+When resuming a compatible legacy V4 checkpoint, grouped decoder kernels are
+expanded block-diagonally into dense kernels. Because both the architecture and
+loss semantics changed, Adam state, AMP scaler state and the old incomparable
+best metric are reset automatically. Native dense checkpoints preserve their
+optimizer state. Inference applies the same grouped-to-dense weight migration
+without changing the represented legacy connections.
 
 When validation is enabled, every tenth validation epoch saves a color heat map
 and denormalized-image overlay under `output-dir/heat_maps/` by default. Use

@@ -14,7 +14,7 @@ Core logical-module dependency implemented here:
     frozen teacher T  --> targets for asymmetric autoencoder A
     A                 --> stop-gradient targets for R2
 
-    ND(P, Y) = mean error
+    ND(P, Y) = mutually exclusive easy-location mean
                + 0.05 * global worst
                + 0.25 * top-k worst
                + 0.05 * per-image worst
@@ -81,7 +81,11 @@ from ultralytics.nn.modules.block import PSABlock
 IMAGE_EXTENSIONS = {".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
-LOSS_OBJECTIVE = "weighted_non_dilutable_mean_global_topk_per_image_v2"
+LEGACY_OVERLAPPING_LOSS_OBJECTIVE = (
+    "weighted_non_dilutable_mean_global_topk_per_image_v2"
+)
+LOSS_OBJECTIVE = "exclusive_non_dilutable_mean_global_topk_per_image_v3"
+AUTOENCODER_ARCHITECTURE = "yolov11_v31_transpose_decoder_v4_dense_v1"
 NORMAL_MAP_MEAN_KEY = "normal_map_mean"
 NORMAL_MAP_STD_KEY = "normal_map_std"
 NORMAL_MAP_COUNT_KEY = "normal_map_count"
@@ -716,6 +720,166 @@ class YOLOv11BackboneVariantV25(nn.Module):
     def forward(self, x):
         return self.model(x)
 
+class YOLOv11BackboneVariantV31(nn.Module):
+    def __init__(self, in_channels=3, latent_dim=32):
+        super().__init__()
+
+        self.model = nn.Sequential(
+            Conv(in_channels, 8, 3, 2),
+            Conv(8, 16, 3, 2),
+            Conv(16, 32, 3, 2),
+            Conv(32, 64, 3, 2),
+            Conv(64, latent_dim, 3, 2),
+            PSABlock(latent_dim, 0.5, 4, True),
+            nn.AdaptiveAvgPool2d((1, 1))
+        )
+
+    def forward(self, x):
+        return self.model(x)
+
+
+def _build_progressive_stage_channels(
+    latent_dim: int,
+    output_channels: int,
+    num_stages: int,
+) -> list[int]:
+    """Create a gradual channel schedule for progressive decoder stages.
+
+    Each entry describes the output-channel count of one spatial decoder
+    stage. The schedule begins at ``latent_dim``, grows by powers of two, and
+    finishes at exactly ``output_channels``. Growth levels are distributed as
+    evenly as possible across ``num_stages``; repeated channel counts are
+    intentional because they avoid increasing channel width too early at
+    expensive spatial resolutions.
+
+    This helper only constructs model configuration during ``__init__``. It
+    does not process tensors and adds no inference-time operations.
+
+    Args:
+        latent_dim: Number of channels in the latent input. Must be positive.
+        output_channels: Required channels in the final decoder output. It
+            must be greater than or equal to ``latent_dim``.
+        num_stages: Number of spatial decoder stages, including the initial
+            stage that generates the first feature map. Must be positive.
+
+    Returns:
+        A list of ``num_stages`` non-decreasing channel counts. Its final
+        entry is always exactly ``output_channels``.
+
+    Raises:
+        ValueError: If a dimension is non-positive or if ``output_channels``
+            is smaller than ``latent_dim``.
+
+    Example:
+        A six-stage decoder growing from 32 latent channels to 128 output
+        channels receives the following schedule:
+
+        >>> _build_progressive_stage_channels(32, 128, 6)
+        [32, 32, 32, 64, 64, 128]
+    """
+    if latent_dim < 1:
+        raise ValueError(f"latent_dim must be positive, got {latent_dim}.")
+    if output_channels < latent_dim:
+        raise ValueError(
+            "output_channels must be greater than or equal to latent_dim, "
+            f"got {output_channels} and {latent_dim}."
+        )
+    if num_stages < 1:
+        raise ValueError(f"num_stages must be positive, got {num_stages}.")
+    if num_stages == 1:
+        return [output_channels]
+
+    # Number of channel doublings needed to reach or pass the target width.
+    growth_levels = math.ceil(math.log2(output_channels / latent_dim))
+    channels: list[int] = []
+    for stage_index in range(num_stages):
+        # Map the spatial stage onto a channel-growth level. Using floor keeps
+        # channels narrow until the next complete growth level is reached.
+        level = math.floor(stage_index * growth_levels / (num_stages - 1))
+        channels.append(min(output_channels, latent_dim * (2**level)))
+
+    # Handle non-power-of-two targets such as 96 channels exactly.
+    channels[-1] = output_channels
+    return channels
+
+
+
+class TransposeDecoderV4(nn.Module):
+    """Progressive 3x3 decoder with lightweight high-resolution stages."""
+
+    def __init__(self, latent_dim: int, output_spec: FeatureSpec) -> None:
+        super().__init__()
+        self.output_spec = output_spec
+
+        if latent_dim <= 0:
+            raise ValueError(f"latent_dim must be positive, got {latent_dim}.")
+        if output_spec.channels < latent_dim:
+            raise ValueError(
+                "TransposeDecoderV3 requires output channels to be greater "
+                f"than or equal to latent_dim, got {output_spec.channels} "
+                f"and {latent_dim}."
+            )
+
+        target_extent = max(output_spec.height, output_spec.width)
+        generated_extent = max(4, 2 ** math.ceil(math.log2(target_extent)))
+        num_spatial_stages = int(math.log2(generated_extent)) - 1
+        stage_channels = _build_progressive_stage_channels(
+            latent_dim=latent_dim,
+            output_channels=output_spec.channels,
+            num_stages=num_spatial_stages,
+        )
+
+        # A 3x3 transpose convolution with stride 2 and output_padding 1
+        # expands the 1x1 latent map directly to 4x4.
+        layers: list[nn.Module] = [
+            nn.ConvTranspose2d(
+                latent_dim,
+                stage_channels[0],
+                kernel_size=3,
+                stride=2,
+                padding=0,
+                output_padding=1,
+                bias=True,
+            )
+        ]
+        if num_spatial_stages > 1:
+            layers.append(nn.ReLU(inplace=True))
+
+        channel_pairs = list(zip(stage_channels[:-1], stage_channels[1:]))
+        for index, (in_channels, out_channels) in enumerate(channel_pairs):
+            layers.append(
+                nn.ConvTranspose2d(
+                    in_channels,
+                    out_channels,
+                    kernel_size=3,
+                    stride=2,
+                    padding=1,
+                    output_padding=1,
+                    # Every output channel can combine every input channel.
+                    # Grouped high-resolution stages caused the measured A-loss
+                    # plateau by exposing only 1/64 of these connections.
+                    groups=1,
+                    bias=True,
+                )
+            )
+            if index < len(channel_pairs) - 1:
+                layers.append(nn.ReLU(inplace=True))
+
+        self.stage_channels = tuple(stage_channels)
+        self.network = nn.Sequential(*layers)
+
+    def forward(self, latent: Tensor) -> Tensor:
+        output = self.network(latent)
+        target_size = (self.output_spec.height, self.output_spec.width)
+        if output.shape[-2:] != target_size:
+            output = F.interpolate(
+                output,
+                size=target_size,
+                mode="bilinear",
+                align_corners=False,
+            )
+        return output
+
 
 class AsymmetricLogicalAutoencoder(nn.Module):
     """A = {shared encoder E, independent decoders G1, G2, G3}."""
@@ -739,22 +903,40 @@ class AsymmetricLogicalAutoencoder(nn.Module):
         #     base_channels=encoder_base_channels,
         #     max_channels=max_channels,
         # )
-        self.encoder = YOLOv11BackboneVariantV25(
+        # self.encoder = YOLOv11BackboneVariantV25(
+        #     in_channels=3,
+        #     latent_dim=latent_dim,
+        # )
+
+        self.encoder = YOLOv11BackboneVariantV31(
             in_channels=3,
             latent_dim=latent_dim,
         )
 
+
+        # self.decoders = nn.ModuleList(
+        #     [
+        #         TransposeDecoder(
+        #             latent_dim=latent_dim,
+        #             output_spec=spec,
+        #             base_channels=decoder_base_channels,
+        #             max_channels=max_channels,
+        #         )
+        #         for spec in output_specs
+        #     ]
+        # )
+
+
         self.decoders = nn.ModuleList(
             [
-                TransposeDecoder(
+                TransposeDecoderV4(
                     latent_dim=latent_dim,
-                    output_spec=spec,
-                    base_channels=decoder_base_channels,
-                    max_channels=max_channels,
+                    output_spec=spec
                 )
                 for spec in output_specs
             ]
         )
+
 
     def forward(self, image: Tensor) -> tuple[Tensor, Tensor, Tensor]:
         latent = self.encoder(image)
@@ -1111,17 +1293,15 @@ def non_dilutable_reconstruction_loss(
     per_group_worst_weight: float,
 ) -> Tensor:
     """
-    Combine global and hard-location reconstruction objectives.
+    Combine mutually exclusive global and hard-location objectives.
 
     Channels are reduced to one mean-squared error per spatial location.
-    The resulting loss is a weighted combination of:
-      1. the mean over every image and location;
-      2. the single worst location in the full batch;
-      3. the mean of the worst ``topk_fraction`` locations in the batch; and
-      4. the mean of each image's worst location.
-
-    The hard terms prevent sparse, large residuals from disappearing inside
-    the global mean while the mean term preserves full-map reconstruction.
+    Each spatial location belongs to at most one enabled category. Selection
+    proceeds from global worst, to per-image worst, to top-k, and finally to
+    the mean of all remaining locations. Disabled categories reserve no
+    locations, so a mean-only configuration remains the ordinary full-map
+    mean. This prevents sparse residuals from being counted repeatedly while
+    preserving explicit hard-location emphasis.
     """
     if prediction.shape != target.shape:
         raise ValueError(
@@ -1149,12 +1329,51 @@ def non_dilutable_reconstruction_loss(
     spatial_error = (prediction - target).square().mean(dim=1)
     flattened_batch = spatial_error.flatten()
     flattened_groups = spatial_error.flatten(start_dim=1)
+    available = torch.ones_like(spatial_error, dtype=torch.bool)
+    zero = flattened_batch.new_zeros(())
 
-    mean_error = flattened_batch.mean()
-    global_worst = flattened_batch.max()
-    topk_count = max(1, math.ceil(flattened_batch.numel() * topk_fraction))
-    topk_worst = flattened_batch.topk(topk_count, sorted=False).values.mean()
-    per_group_worst = flattened_groups.max(dim=1).values.mean()
+    global_worst = zero
+    if global_worst_weight > 0.0:
+        global_index = int(flattened_batch.detach().argmax())
+        global_worst = flattened_batch[global_index]
+        available.flatten()[global_index] = False
+
+    per_group_values: list[Tensor] = []
+    if per_group_worst_weight > 0.0:
+        for group_index, group_errors in enumerate(flattened_groups):
+            group_available = available[group_index].flatten()
+            candidate_indices = group_available.nonzero(as_tuple=False).flatten()
+            if candidate_indices.numel() == 0:
+                continue
+            candidate_errors = group_errors[candidate_indices]
+            selected = candidate_indices[int(candidate_errors.detach().argmax())]
+            per_group_values.append(group_errors[selected])
+            available[group_index].flatten()[selected] = False
+    per_group_worst = (
+        torch.stack(per_group_values).mean() if per_group_values else zero
+    )
+
+    topk_worst = zero
+    if topk_weight > 0.0:
+        remaining_indices = available.flatten().nonzero(as_tuple=False).flatten()
+        if remaining_indices.numel() > 0:
+            remaining_errors = flattened_batch[remaining_indices]
+            topk_count = min(
+                remaining_errors.numel(),
+                max(1, math.ceil(flattened_batch.numel() * topk_fraction)),
+            )
+            topk_values, topk_positions = remaining_errors.topk(
+                topk_count,
+                sorted=False,
+            )
+            topk_worst = topk_values.mean()
+            available.flatten()[remaining_indices[topk_positions]] = False
+
+    mean_error = zero
+    if mean_weight > 0.0:
+        mean_values = flattened_batch[available.flatten()]
+        if mean_values.numel() > 0:
+            mean_error = mean_values.mean()
 
     return (
         mean_weight * mean_error
@@ -1660,9 +1879,76 @@ def save_checkpoint(
         "feature_specs": [asdict(spec) for spec in specs],
         "best_metric": best_metric,
         "loss_objective": LOSS_OBJECTIVE,
+        "autoencoder_architecture": AUTOENCODER_ARCHITECTURE,
         "configuration": vars(args),
     }
     torch.save(checkpoint, path)
+
+
+def migrate_grouped_decoder_state_dict(
+    state_dict: Mapping[str, Tensor],
+    expected_state_dict: Mapping[str, Tensor],
+) -> tuple[dict[str, Tensor], tuple[str, ...]]:
+    """Expand legacy grouped decoder kernels into dense block-diagonal kernels.
+
+    A grouped ``ConvTranspose2d`` stores weights as
+    ``[in_channels, out_channels / groups, kH, kW]``. The dense equivalent is
+    initialized to zero and receives each legacy group in its corresponding
+    input/output block. This preserves every existing connection while making
+    all previously absent cross-group connections trainable.
+
+    Only decoder transpose-convolution weights with a compatible grouped-to-
+    dense shape are migrated. Every other key is left unchanged so strict
+    ``load_state_dict`` validation still exposes unrelated incompatibilities.
+    """
+    migrated = dict(state_dict)
+    migrated_keys: list[str] = []
+    for key, expected in expected_state_dict.items():
+        source = state_dict.get(key)
+        if source is None or source.shape == expected.shape:
+            continue
+        if not (
+            key.startswith("decoders.")
+            and key.endswith(".weight")
+            and source.ndim == 4
+            and expected.ndim == 4
+            and source.shape[0] == expected.shape[0]
+            and source.shape[2:] == expected.shape[2:]
+            and expected.shape[1] > source.shape[1]
+            and expected.shape[1] % source.shape[1] == 0
+        ):
+            continue
+
+        groups = expected.shape[1] // source.shape[1]
+        if groups <= 1 or source.shape[0] % groups != 0:
+            continue
+        input_channels_per_group = source.shape[0] // groups
+        output_channels_per_group = source.shape[1]
+        expanded = torch.zeros_like(expected, device=source.device)
+        for group in range(groups):
+            input_start = group * input_channels_per_group
+            output_start = group * output_channels_per_group
+            expanded[
+                input_start : input_start + input_channels_per_group,
+                output_start : output_start + output_channels_per_group,
+            ].copy_(source[input_start : input_start + input_channels_per_group])
+        migrated[key] = expanded
+        migrated_keys.append(key)
+
+    return migrated, tuple(migrated_keys)
+
+
+def load_autoencoder_checkpoint_state(
+    autoencoder: AsymmetricLogicalAutoencoder,
+    state_dict: Mapping[str, Tensor],
+) -> tuple[str, ...]:
+    """Load A state, migrating compatible legacy grouped decoder kernels."""
+    migrated_state, migrated_keys = migrate_grouped_decoder_state_dict(
+        state_dict,
+        autoencoder.state_dict(),
+    )
+    autoencoder.load_state_dict(migrated_state)
+    return migrated_keys
 
 
 def load_training_checkpoint(
@@ -1681,10 +1967,15 @@ def load_training_checkpoint(
 ) -> tuple[int, float]:
     checkpoint = torch.load(path, map_location="cpu", weights_only=False)
     saved_loss_objective = checkpoint.get("loss_objective")
-    if saved_loss_objective != LOSS_OBJECTIVE:
+    if saved_loss_objective not in {
+        LOSS_OBJECTIVE,
+        LEGACY_OVERLAPPING_LOSS_OBJECTIVE,
+    }:
         raise ValueError(
             "Checkpoint loss objective is incompatible with the current "
-            f"{LOSS_OBJECTIVE!r} objective; received {saved_loss_objective!r}."
+            f"{LOSS_OBJECTIVE!r} objective and supported migration from "
+            f"{LEGACY_OVERLAPPING_LOSS_OBJECTIVE!r}; received "
+            f"{saved_loss_objective!r}."
         )
     saved_configuration = checkpoint.get("configuration", {})
     saved_topk_fraction = saved_configuration.get("loss_topk_fraction")
@@ -1714,8 +2005,28 @@ def load_training_checkpoint(
         raise ValueError(
             f"Checkpoint feature specs {saved_specs} do not match current teacher specs {tuple(specs)}."
         )
-    autoencoder.load_state_dict(checkpoint["autoencoder"])
+    migrated_keys = load_autoencoder_checkpoint_state(
+        autoencoder,
+        checkpoint["autoencoder"],
+    )
     r2.load_state_dict(checkpoint["r2"])
+    objective_migrated = saved_loss_objective == LEGACY_OVERLAPPING_LOSS_OBJECTIVE
+    if migrated_keys or objective_migrated:
+        reasons: list[str] = []
+        if migrated_keys:
+            reasons.append(
+                f"expanded {len(migrated_keys)} grouped decoder kernel(s) to dense"
+            )
+        if objective_migrated:
+            reasons.append("changed overlapping hard-loss membership to exclusive")
+        print(
+            "Migrated training checkpoint: "
+            + "; ".join(reasons)
+            + ". Adam state, AMP scaler state, and the incomparable best metric "
+            "were reset."
+        )
+        return int(checkpoint["epoch"]) + 1, math.inf
+
     optimizer.load_state_dict(checkpoint["optimizer"])
     if "scaler" in checkpoint:
         scaler.load_state_dict(checkpoint["scaler"])
@@ -1737,7 +2048,7 @@ def calibrate_saved_checkpoint(
     if not isinstance(checkpoint, Mapping):
         raise TypeError("Training checkpoint must contain a mapping.")
     try:
-        autoencoder.load_state_dict(checkpoint["autoencoder"])
+        load_autoencoder_checkpoint_state(autoencoder, checkpoint["autoencoder"])
         r2.load_state_dict(checkpoint["r2"])
     except KeyError as error:
         raise KeyError("Checkpoint must contain autoencoder and r2 states.") from error
@@ -1866,7 +2177,7 @@ def train(args: argparse.Namespace) -> None:
         f"batch={args.batch_size}, epochs={args.epochs}, Z={args.latent_dim}."
     )
     print(
-        "Reconstruction loss: "
+        "Exclusive reconstruction loss: "
         f"{args.loss_mean_weight:g} * mean + "
         f"{args.loss_global_worst_weight:g} * global worst + "
         f"{args.loss_topk_weight:g} * top {args.loss_topk_fraction:.2%} worst + "
@@ -2233,33 +2544,33 @@ def parse_args() -> argparse.Namespace:
         type=float,
         default=0.05,
         help=(
-            "Fraction of spatial residuals included in the top-k term of the "
-            "non-dilutable reconstruction loss."
+            "Fraction of still-unassigned spatial residuals included in the "
+            "exclusive top-k term of the non-dilutable reconstruction loss."
         ),
     )
     parser.add_argument(
         "--loss-mean-weight",
         type=float,
         default=1.0,
-        help="Weight of the global mean spatial reconstruction error.",
+        help="Weight of the mean over locations not assigned to a hard term.",
     )
     parser.add_argument(
         "--loss-global-worst-weight",
         type=float,
         default=0.05,
-        help="Weight of the single worst spatial error in the batch.",
+        help="Weight of the exclusive single worst spatial error in the batch.",
     )
     parser.add_argument(
         "--loss-topk-weight",
         type=float,
         default=0.25,
-        help="Weight of the mean top-k spatial error.",
+        help="Weight of the exclusive mean top-k spatial error.",
     )
     parser.add_argument(
         "--loss-per-group-worst-weight",
         type=float,
         default=0.05,
-        help="Weight of the average per-image worst spatial error.",
+        help="Weight of the exclusive average per-image worst spatial error.",
     )
     parser.add_argument(
         "--a-warmup-epochs",
