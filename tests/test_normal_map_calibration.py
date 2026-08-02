@@ -226,11 +226,11 @@ class NormalMapCalibrationTests(unittest.TestCase):
             )
             torch.save(checkpoint, checkpoint_path)
             loaded = inference.load_logical_models(checkpoint_path, torch.device("cpu"))
-            self.assertEqual(len(loaded), 7)
+            self.assertEqual(len(loaded), 8)
             self.assertEqual(loaded[2], 32)
             self.assertEqual(tuple(loaded[3].shape), (1, 1, 32, 32))
             self.assertEqual(tuple(loaded[4].shape), (1, 1, 32, 32))
-            self.assertEqual(loaded[5:], (13, 6.0))
+            self.assertEqual(loaded[5:], (13, 6.0, False))
 
     def test_validation_metadata_records_the_fixed_ruler(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

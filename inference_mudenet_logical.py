@@ -113,6 +113,7 @@ def load_logical_models(
     Tensor,
     int,
     float,
+    bool,
 ]:
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
     if not isinstance(checkpoint, Mapping):
@@ -129,6 +130,7 @@ def load_logical_models(
 
     configuration = configuration_mapping(checkpoint)
     image_size = int(configuration.get("image_size", max(spec.height for spec in specs) * 2))
+    stage_normalized = configuration.get("teacher_arch") == "ResNet-18V2"
     model_args = argparse.Namespace(
         image_size=image_size,
         latent_dim=int(configuration.get("latent_dim", 32)),
@@ -159,6 +161,7 @@ def load_logical_models(
         normal_std,
         normal_count,
         display_max,
+        stage_normalized,
     )
 
 
@@ -237,6 +240,7 @@ def run_inference(args: argparse.Namespace) -> None:
         normal_std,
         normal_count,
         display_max,
+        stage_normalized,
     ) = load_logical_models(checkpoint_path, device)
     dataset = InferenceImageDataset(files, image_size)
     loader = DataLoader(
@@ -253,7 +257,12 @@ def run_inference(args: argparse.Namespace) -> None:
     rows: list[dict[str, Any]] = []
     for images, image_paths in tqdm(loader, desc="inference"):
         images = images.to(device, non_blocking=True)
-        raw_heat_maps = logical_anomaly_map(autoencoder, r2, images)
+        raw_heat_maps = logical_anomaly_map(
+            autoencoder,
+            r2,
+            images,
+            stage_normalized=stage_normalized,
+        )
         z_heat_maps = standardize_anomaly_map(raw_heat_maps, normal_mean, normal_std)
         display_heat_maps = standardized_map_for_display(
             z_heat_maps,
@@ -314,6 +323,7 @@ def run_inference(args: argparse.Namespace) -> None:
                 "images": len(rows),
                 "normalization": "spatial normal-training z-score",
                 "normal_calibration_images": normal_count,
+                "stage_normalized_anomaly_map": stage_normalized,
                 "display_z_min": 0.0,
                 "display_z_max": display_max,
                 "overlay_alpha": args.overlay_alpha,

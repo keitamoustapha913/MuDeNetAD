@@ -90,6 +90,7 @@ NORMAL_MAP_MEAN_KEY = "normal_map_mean"
 NORMAL_MAP_STD_KEY = "normal_map_std"
 NORMAL_MAP_COUNT_KEY = "normal_map_count"
 VISUALIZATION_Z_MAX_KEY = "visualization_z_max"
+DEFAULT_STAGE_LOSS_WEIGHTS = (1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0)
 
 
 @dataclass(frozen=True)
@@ -151,10 +152,12 @@ def is_power_of_two(value: int) -> bool:
 
 
 def validate_image_size(image_size: int) -> None:
-    if image_size < 32 or not is_power_of_two(image_size):
+    if image_size < 32 or image_size % 32 != 0:
         raise ValueError(
-            f"image_size must be a power of two and >= 32; received {image_size}."
+            "image_size must be a multiple of 32 and >= 32; "
+            f"received {image_size}."
         )
+
 
 
 def freeze_module(module: nn.Module) -> nn.Module:
@@ -514,6 +517,510 @@ class LightweightMuDeNetTeacherReplication(nn.Module):
         return self.head1(level1), self.head2(level2), self.head3(level3)
 
 
+
+class FrozenResNet18PyramidV2(nn.Module):
+    """
+    Frozen ImageNet-pretrained ResNet-18 used only to create
+    pre-distillation targets.
+
+    Expected input:
+        [B, 3, 640, 640]
+
+    Returned features:
+        layer1: [B,  64, 160, 160]
+        layer2: [B, 128,  80,  80]
+        layer3: [B, 256,  40,  40]
+    """
+
+    def __init__(self) -> None:
+        super().__init__()
+
+        backbone = resnet18(weights=ResNet18_Weights.DEFAULT)
+
+        self.conv1 = backbone.conv1
+        self.bn1 = backbone.bn1
+        self.relu = backbone.relu
+        self.maxpool = backbone.maxpool
+
+        self.layer1 = backbone.layer1
+        self.layer2 = backbone.layer2
+        self.layer3 = backbone.layer3
+
+        self.eval()
+
+        for parameter in self.parameters():
+            parameter.requires_grad_(False)
+
+    @torch.inference_mode()
+    def forward(self, image: Tensor) -> Tuple[Tensor, Tensor, Tensor]:
+        # Initial ResNet stem, before max pooling.
+        f1 = self.relu(self.bn1(self.conv1(image)))
+
+        # First residual stage.
+        x = self.maxpool(f1)
+        layer1 = self.layer1(x)
+
+        # Second residual stage.
+        layer2 = self.layer2(layer1)
+
+        # Third residual stage.
+        layer3 = self.layer3(layer2)
+
+        return layer1, layer2, layer3
+
+
+
+class UnifiedEmbeddingBuilderV2(nn.Module):
+    """
+    Creates the MuDeNet-style unified target embedding E.
+
+    Steps:
+        1. Spatially align ResNet feature maps.
+        2. Concatenate along the channel dimension.
+        3. Select a fixed random subset of channels.
+        4. Apply channel-wise z-score normalization.
+    """
+
+    def __init__(
+        self,
+        output_channels: int = 128,
+        random_seed: int = 42,
+        epsilon: float = 1e-6,
+    ) -> None:
+        super().__init__()
+
+        # f1: 64 channels
+        # f2: 128 channels
+        # f3: 256 channels
+
+        ######################################
+
+        # Exact spatial reduction by two:
+        # 160 -> 80
+        # 80  -> 40
+        # 40  -> 20
+        self.spatial_downsample = nn.AvgPool2d(
+            kernel_size=2,
+            stride=2,
+        )
+
+        self.epsilon = float(epsilon)
+
+        # -------------------------------------------------
+        # Create fixed channel indices.
+        #
+        # These are generated only once and are saved in
+        # the model state_dict as buffers.
+        # -------------------------------------------------
+
+        generator = torch.Generator(device="cpu")
+        generator.manual_seed(random_seed)
+
+        # layer2: select 64 from 128 channels.
+        layer2_indices = torch.randperm(
+            128,
+            generator=generator,
+        )[:64]
+
+        # layer3: select 128 from 256 channels.
+        layer3_indices = torch.randperm(
+            256,
+            generator=generator,
+        )[:128]
+
+        # Sorting does not change which channels were chosen.
+        # It gives a more regular channel-access pattern.
+        layer2_indices = layer2_indices.sort().values
+        layer3_indices = layer3_indices.sort().values
+
+        self.register_buffer(
+            "layer2_indices",
+            layer2_indices,
+            persistent=True,
+        )
+
+        self.register_buffer(
+            "layer3_indices",
+            layer3_indices,
+            persistent=True,
+        )
+
+        # -------------------------------------------------
+        # Normalization statistics.
+        #
+        # They are initialized as identity normalization:
+        # mean = 0
+        # std  = 1
+        #
+        # They are replaced during calibration.
+        # -------------------------------------------------
+
+        self.register_buffer(
+            "t1_mean",
+            torch.zeros(1, 64, 1, 1),
+            persistent=True,
+        )
+        self.register_buffer(
+            "t1_std",
+            torch.ones(1, 64, 1, 1),
+            persistent=True,
+        )
+
+        self.register_buffer(
+            "t2_mean",
+            torch.zeros(1, 64, 1, 1),
+            persistent=True,
+        )
+        self.register_buffer(
+            "t2_std",
+            torch.ones(1, 64, 1, 1),
+            persistent=True,
+        )
+
+        self.register_buffer(
+            "t3_mean",
+            torch.zeros(1, 128, 1, 1),
+            persistent=True,
+        )
+        self.register_buffer(
+            "t3_std",
+            torch.ones(1, 128, 1, 1),
+            persistent=True,
+        )
+
+        self.register_buffer(
+            "statistics_ready",
+            torch.tensor(False),
+            persistent=True,
+        )
+
+    def raw_embedding_descriptors(
+        self,
+        features: Tuple[Tensor, Tensor, Tensor],
+    ) -> Tensor:
+        f1, f2, f3 = features
+
+        ########################################
+
+        # -----------------------------------------------
+        # T1
+        #
+        # layer1 already has 64 channels, so no selection.
+        # [B,64,160,160] -> [B,64,80,80]
+        # -----------------------------------------------
+
+        t1 = self.spatial_downsample(f1)
+
+        # -----------------------------------------------
+        # T2
+        #
+        # Select before resizing:
+        # [B,128,80,80]
+        #     -> [B,64,80,80]
+        #     -> [B,64,40,40]
+        # -----------------------------------------------
+
+        f2_selected = torch.index_select(
+            f2,
+            dim=1,
+            index=self.layer2_indices,
+        )
+
+        t2 = self.spatial_downsample(f2_selected)
+
+        # -----------------------------------------------
+        # T3
+        #
+        # Select before resizing:
+        # [B,256,40,40]
+        #     -> [B,128,40,40]
+        #     -> [B,128,20,20]
+        # -----------------------------------------------
+
+        f3_selected = torch.index_select(
+            f3,
+            dim=1,
+            index=self.layer3_indices,
+        )
+
+        t3 = self.spatial_downsample(f3_selected)
+
+        return t1, t2, t3
+
+    def normalize_descriptors(
+        self,
+        descriptors: Tuple[Tensor, Tensor, Tensor],
+    ) -> Tuple[Tensor, Tensor, Tensor]:
+        """
+        Apply independently calibrated channel-wise statistics.
+        """
+
+        # if not bool(self.statistics_ready.item()):
+        #     raise RuntimeError(
+        #         "Teacher statistics have not been calibrated. "
+        #         "Run calibrate_teacher_statistics() first, or call "
+        #         "forward(..., normalize=False)."
+        #     )
+
+        t1, t2, t3 = descriptors
+
+        t1_normalized = (
+            t1 - self.t1_mean
+        ) / self.t1_std.clamp_min(self.epsilon)
+
+        t2_normalized = (
+            t2 - self.t2_mean
+        ) / self.t2_std.clamp_min(self.epsilon)
+
+        t3_normalized = (
+            t3 - self.t3_mean
+        ) / self.t3_std.clamp_min(self.epsilon)
+
+        return (
+            t1_normalized,
+            t2_normalized,
+            t3_normalized,
+        )
+
+    def forward(
+        self,
+        features: Tuple[Tensor, Tensor, Tensor],
+        normalize: bool = True,
+    ) -> Tensor:
+        descriptors = self.raw_embedding_descriptors(features)
+        if normalize:
+            return self.normalize_descriptors(descriptors)
+        return descriptors
+
+
+
+class FrozenMuDeNetTeacherV2(nn.Module):
+    """
+    Frozen teacher architecture compatible with the prior ResNet-18
+    distillation replication used in this project.
+
+    Input:  [B, 3, H, W]
+    Output: three [B, embedding_channels, H/2, W/2] maps.
+    """
+
+    def __init__(self, embedding_channels: int = 128, random_seed: int = 42) -> None:
+        super().__init__()
+        self.backbone = FrozenResNet18PyramidV2()
+        self.embedding_builder = UnifiedEmbeddingBuilderV2(
+            output_channels=embedding_channels,
+            random_seed=random_seed,
+        )
+
+    @torch.inference_mode()
+    def forward(self, image: Tensor, normalize: bool = True) -> tuple[Tensor, Tensor, Tensor]:
+        features = self.backbone(image)
+        embedding = self.embedding_builder(features, normalize=normalize)
+        return embedding
+
+
+
+
+def extract_images_from_batch(batch: Any) -> Tensor:
+    """
+    Supports common DataLoader batch formats:
+
+        images
+        (images, labels)
+        [images, labels]
+        {"image": images}
+        {"images": images}
+    """
+
+    if isinstance(batch, Tensor):
+        return batch
+
+    if isinstance(batch, (tuple, list)):
+        if len(batch) == 0:
+            raise ValueError("Received an empty batch.")
+
+        if not isinstance(batch[0], Tensor):
+            raise TypeError(
+                "The first item in the batch must be an image tensor."
+            )
+
+        return batch[0]
+
+    if isinstance(batch, dict):
+        if "image" in batch:
+            return batch["image"]
+
+        if "images" in batch:
+            return batch["images"]
+
+        raise KeyError(
+            "Dictionary batch must contain 'image' or 'images'."
+        )
+
+    raise TypeError(
+        f"Unsupported batch type: {type(batch)!r}"
+    )
+
+
+@torch.no_grad()
+def calibrate_teacher_statistics(
+    teacher: nn.Module,
+    data_loader: Iterable,
+    device: torch.device,
+    *,
+    maximum_batches: int | None = None,
+) -> Tensor:
+    """
+    Calculate independent per-channel population mean/std for:
+
+        T1: [B,  64, 80, 80]
+        T2: [B,  64, 40, 40]
+        T3: [B, 128, 20, 20]
+
+    The calculation occurs after:
+        1. ResNet extraction
+        2. fixed channel selection
+        3. average pooling
+    """
+
+    teacher.eval()
+
+    wrapped_teacher = getattr(teacher, "teacher", teacher)
+    statistics_owner = getattr(wrapped_teacher, "embedding_builder", None)
+    required_buffers = (
+        "t1_mean",
+        "t1_std",
+        "t2_mean",
+        "t2_std",
+        "t3_mean",
+        "t3_std",
+        "statistics_ready",
+    )
+    if statistics_owner is None or any(
+        not hasattr(statistics_owner, name) for name in required_buffers
+    ):
+        raise TypeError(
+            "Teacher calibration requires an embedding_builder that owns "
+            "t1/t2/t3 mean and standard-deviation buffers plus "
+            "statistics_ready."
+        )
+
+    stage_channels = (64, 64, 128)
+
+    # Use float64 accumulation for numerical stability.
+    channel_sums = [
+        torch.zeros(
+            channels,
+            dtype=torch.float64,
+            device=device,
+        )
+        for channels in stage_channels
+    ]
+
+    channel_squared_sums = [
+        torch.zeros(
+            channels,
+            dtype=torch.float64,
+            device=device,
+        )
+        for channels in stage_channels
+    ]
+
+    observation_counts = [0, 0, 0]
+
+    for batch_number, batch in enumerate(data_loader):
+        if (
+            maximum_batches is not None
+            and batch_number >= maximum_batches
+        ):
+            break
+
+        images = extract_images_from_batch(batch)
+
+        images = images.to(
+            device=device,
+            non_blocking=True,
+        )
+
+        # normalize=False is critical:
+        # statistics must be calculated from raw descriptors.
+        raw_descriptors = teacher(
+            images,
+            normalize=False,
+        )
+
+        for stage_index, descriptor in enumerate(raw_descriptors):
+            descriptor_64 = descriptor.to(torch.float64)
+
+            # Sum over:
+            # batch, height, width
+            #
+            # Keep the channel dimension.
+            channel_sums[stage_index] += descriptor_64.sum(
+                dim=(0, 2, 3)
+            )
+
+            channel_squared_sums[
+                stage_index
+            ] += descriptor_64.square().sum(
+                dim=(0, 2, 3)
+            )
+
+            observation_counts[stage_index] += (
+                descriptor.shape[0]
+                * descriptor.shape[2]
+                * descriptor.shape[3]
+            )
+
+    if any(count == 0 for count in observation_counts):
+        raise RuntimeError(
+            "No calibration images were processed."
+        )
+
+    buffer_names = (
+        ("t1_mean", "t1_std"),
+        ("t2_mean", "t2_std"),
+        ("t3_mean", "t3_std"),
+    )
+
+    for stage_index, (
+        mean_name,
+        std_name,
+    ) in enumerate(buffer_names):
+
+        count = observation_counts[stage_index]
+
+        mean = channel_sums[stage_index] / count
+
+        # Population variance:
+        # E[x²] - E[x]²
+        variance = (
+            channel_squared_sums[stage_index] / count
+            - mean.square()
+        ).clamp_min(1e-12)
+
+        standard_deviation = variance.sqrt()
+
+        mean_buffer = getattr(statistics_owner, mean_name)
+        std_buffer = getattr(statistics_owner, std_name)
+
+        mean_buffer.copy_(
+            mean.to(
+                device=mean_buffer.device,
+                dtype=mean_buffer.dtype,
+            ).view(1, -1, 1, 1)
+        )
+
+        std_buffer.copy_(
+            standard_deviation.to(
+                device=std_buffer.device,
+                dtype=std_buffer.dtype,
+            ).view(1, -1, 1, 1)
+        )
+
+    statistics_owner.statistics_ready.fill_(True)
+    return statistics_owner.statistics_ready
+
+
 class FrozenTeacherAdapter(nn.Module):
     """Keeps the wrapped teacher frozen and normalizes its output contract."""
 
@@ -526,13 +1033,27 @@ class FrozenTeacherAdapter(nn.Module):
         self.teacher.eval()
         return self
 
-    def forward(self, image: Tensor) -> tuple[Tensor, Tensor, Tensor]:
+    def forward(self, image: Tensor, normalize: bool = True) -> tuple[Tensor, Tensor, Tensor]:
         # Some frozen teachers use inference_mode(), whose tensors cannot be
         # saved by autograd when they are used as loss targets. Clone the
         # detached maps into ordinary tensors before returning them.
+        embedding_builder = getattr(self.teacher, "embedding_builder", None)
+        supports_stage_statistics = embedding_builder is not None and hasattr(
+            embedding_builder,
+            "statistics_ready",
+        )
+        if supports_stage_statistics:
+            output = self.teacher(image, normalize=normalize)
+        else:
+            if not normalize:
+                raise ValueError(
+                    "Raw descriptor output is only supported by "
+                    "FrozenMuDeNetTeacherV2."
+                )
+            output = self.teacher(image)
         return tuple(
             feature.detach().clone()
-            for feature in coerce_three_feature_maps(self.teacher(image))
+            for feature in coerce_three_feature_maps(output)
         )  # type: ignore[return-value]
 
 
@@ -550,6 +1071,10 @@ def load_frozen_teacher(args: argparse.Namespace, device: torch.device) -> Froze
             teacher = LightweightMuDeNetTeacherReplication(
                 embedding_channels=args.teacher_channels,
                 hidden_channels=args.teacher_width,
+            )
+        elif args.teacher_arch == "ResNet-18V2":
+            teacher = FrozenMuDeNetTeacherV2(
+                embedding_channels=args.teacher_channels,
             )
         else:
             raise ValueError(f"Unsupported teacher architecture: {args.teacher_arch}")
@@ -881,6 +1406,149 @@ class TransposeDecoderV4(nn.Module):
         return output
 
 
+
+class TransposeDecoderV5(nn.Module):
+    """Generate square power-of-two and odd-base feature maps exactly.
+
+    Power-of-two targets retain the V4 spatial architecture::
+
+        1 -> 4 -> 8 -> 16 -> ... -> target
+
+    A non-power-of-two target divisible by two is decomposed into an odd base
+    multiplied by a power of two. The decoder learns the odd-sized seed
+    directly and then doubles it until it reaches the requested extent. For
+    example, 80 is ``5 * 2**4``, which produces::
+
+        1 -> 5 -> 10 -> 20 -> 40 -> 80
+
+    This avoids generating a larger power-of-two map and resizing it back to
+    the requested shape. Every channel-changing stage remains dense
+    (``groups=1``), as in V4.
+    """
+
+    def __init__(self, latent_dim: int, output_spec: FeatureSpec) -> None:
+        super().__init__()
+        self.output_spec = output_spec
+
+        if latent_dim <= 0:
+            raise ValueError(f"latent_dim must be positive, got {latent_dim}.")
+        if output_spec.channels < latent_dim:
+            raise ValueError(
+                "TransposeDecoderV5 requires output channels to be greater "
+                f"than or equal to latent_dim, got {output_spec.channels} "
+                f"and {latent_dim}."
+            )
+        if output_spec.height != output_spec.width:
+            raise ValueError(
+                "TransposeDecoderV5 requires a square output so it can reach "
+                "the requested size without interpolation, got "
+                f"{output_spec.height}x{output_spec.width}."
+            )
+
+        target_extent = output_spec.height
+        if target_extent < 4:
+            raise ValueError(
+                "TransposeDecoderV5 requires an output extent of at least 4, "
+                f"got {target_extent}."
+            )
+
+        power_of_two_target = is_power_of_two(target_extent)
+        if power_of_two_target:
+            seed_extent = 4
+            num_doublings = int(math.log2(target_extent)) - 2
+        else:
+            if target_extent % 2 != 0:
+                raise ValueError(
+                    "TransposeDecoderV5 requires the output extent to be a "
+                    "power of two or divisible by 2, got "
+                    f"{target_extent}."
+                )
+
+            # Remove every factor of two. The remaining odd factor is the
+            # smallest exact seed from which repeated doubling reaches the
+            # target. For 80 this yields a 5x5 seed and four doublings.
+            seed_extent = target_extent
+            num_doublings = 0
+            while seed_extent % 2 == 0:
+                seed_extent //= 2
+                num_doublings += 1
+
+            if seed_extent == 1:
+                raise RuntimeError(
+                    "Internal V5 extent decomposition failed for a "
+                    "non-power-of-two target."
+                )
+
+        num_spatial_stages = num_doublings + 1
+        stage_channels = _build_progressive_stage_channels(
+            latent_dim=latent_dim,
+            output_channels=output_spec.channels,
+            num_stages=num_spatial_stages,
+        )
+
+        if power_of_two_target:
+            # Match V4 exactly: a dense 3x3 transposed convolution maps the
+            # latent 1x1 tensor to the initial 4x4 feature map.
+            first_stage = nn.ConvTranspose2d(
+                latent_dim,
+                stage_channels[0],
+                kernel_size=3,
+                stride=2,
+                padding=0,
+                output_padding=1,
+                groups=1,
+                bias=True,
+            )
+        else:
+            # A stride-1 transposed convolution maps 1x1 directly to the odd
+            # seed extent. For an 80x80 target, kernel_size=5 creates 5x5.
+            first_stage = nn.ConvTranspose2d(
+                latent_dim,
+                stage_channels[0],
+                kernel_size=seed_extent,
+                stride=1,
+                padding=0,
+                output_padding=0,
+                groups=1,
+                bias=True,
+            )
+
+        layers: list[nn.Module] = [first_stage]
+        if num_spatial_stages > 1:
+            layers.append(nn.ReLU(inplace=True))
+
+        channel_pairs = list(zip(stage_channels[:-1], stage_channels[1:]))
+        for index, (in_channels, out_channels) in enumerate(channel_pairs):
+            layers.append(
+                nn.ConvTranspose2d(
+                    in_channels,
+                    out_channels,
+                    kernel_size=3,
+                    stride=2,
+                    padding=1,
+                    output_padding=1,
+                    groups=1,
+                    bias=True,
+                )
+            )
+            if index < len(channel_pairs) - 1:
+                layers.append(nn.ReLU(inplace=True))
+
+        self.seed_extent = seed_extent
+        self.stage_channels = tuple(stage_channels)
+        self.model = nn.Sequential(*layers)
+
+    def forward(self, latent: Tensor) -> Tensor:
+        output = self.model(latent)
+        expected_size = (self.output_spec.height, self.output_spec.width)
+        if output.shape[-2:] != expected_size:
+            raise RuntimeError(
+                "TransposeDecoderV5 failed to generate its requested output "
+                f"size {expected_size}; got {output.shape[-2:]}."
+            )
+        return output
+
+
 class AsymmetricLogicalAutoencoder(nn.Module):
     """A = {shared encoder E, independent decoders G1, G2, G3}."""
 
@@ -929,7 +1597,7 @@ class AsymmetricLogicalAutoencoder(nn.Module):
 
         self.decoders = nn.ModuleList(
             [
-                TransposeDecoderV4(
+                TransposeDecoderV5(
                     latent_dim=latent_dim,
                     output_spec=spec
                 )
@@ -1069,9 +1737,109 @@ class LogicalReconstructionNetR2(nn.Module):
         return tuple(outputs)  # type: ignore[return-value]
 
 
+
+class LogicalReconstructionNetR2V5(nn.Module):
+    """Native-resolution reconstruction from a compact sequential encoder.
+
+    For a 640x640 input, the encoder and selected stage outputs are::
+
+        Conv(3,  8, 3, 4) -> [B,  8, 160, 160]
+        Conv(8, 16, 3, 2) -> [B, 16,  80,  80]  stage 1
+        Conv(16,32, 3, 2) -> [B, 32,  40,  40]  stage 2
+        Conv(32,64, 3, 2) -> [B, 64,  20,  20]  stage 3
+
+    Each selected stage has an independent dense 1x1 output head. Outputs stay
+    at their native resolutions, so the network performs no interpolation,
+    transposed convolution, or dilated convolution.
+    """
+
+    def __init__(
+        self,
+        image_size: int,
+        output_specs: Sequence[FeatureSpec],
+    ) -> None:
+        super().__init__()
+        if image_size < 32 or image_size % 32 != 0:
+            raise ValueError(
+                "image_size must be a positive multiple of 32, "
+                f"got {image_size}."
+            )
+        if len(output_specs) != 3:
+            raise ValueError("R2 V5 requires exactly three output specifications.")
+        if any(
+            spec.channels < 1 or spec.height < 1 or spec.width < 1
+            for spec in output_specs
+        ):
+            raise ValueError("All output feature dimensions must be positive.")
+
+        native_sizes = (
+            (image_size // 8, image_size // 8),
+            (image_size // 16, image_size // 16),
+            (image_size // 32, image_size // 32),
+        )
+        for index, (spec, native_size) in enumerate(
+            zip(output_specs, native_sizes),
+            start=1,
+        ):
+            if (spec.height, spec.width) != native_size:
+                raise ValueError(
+                    f"R2 V5 output {index} must use its native stage size "
+                    f"{native_size}, got {(spec.height, spec.width)}."
+                )
+
+        self.image_size = image_size
+        self.output_specs = tuple(output_specs)
+        self.encoder = nn.Sequential(
+            Conv(3, 8, 3, 4),
+            Conv(8, 16, 3, 2),
+            Conv(16, 32, 3, 2),
+            Conv(32, 64, 3, 2),
+        )
+        self.heads = nn.ModuleList(
+            [
+                nn.Conv2d(
+                    stage_channels,
+                    spec.channels,
+                    kernel_size=1,
+                    stride=1,
+                    padding=0,
+                    groups=1,
+                    bias=True,
+                )
+                for stage_channels, spec in zip(
+                    (16, 32, 64),
+                    self.output_specs,
+                )
+            ]
+        )
+
+    def forward(self, image: Tensor) -> tuple[Tensor, Tensor, Tensor]:
+        expected_size = (self.image_size, self.image_size)
+        if image.ndim != 4 or image.shape[1] != 3:
+            raise ValueError(
+                "Expected an RGB image tensor shaped [B, 3, H, W], "
+                f"got {tuple(image.shape)}."
+            )
+        if image.shape[-2:] != expected_size:
+            raise ValueError(
+                f"Expected spatial size {expected_size}, got {image.shape[-2:]}."
+            )
+
+        outputs: list[Tensor] = []
+        feature = image
+        for index, layer in enumerate(self.encoder):
+            feature = layer(feature)
+            if index > 0:
+                outputs.append(self.heads[index - 1](feature))
+
+        return outputs[0], outputs[1], outputs[2]
+
+
+
 # -----------------------------------------------------------------------------
 # Dataset preparation and preprocessing
 # -----------------------------------------------------------------------------
+
 
 
 class NormalImageDataset(Dataset[Tensor]):
@@ -1383,6 +2151,26 @@ def non_dilutable_reconstruction_loss(
     )
 
 
+def validate_stage_loss_weights(
+    stage_loss_weights: Sequence[float],
+) -> tuple[float, float, float]:
+    """Validate three normalized coefficients used to fuse stage losses."""
+    if len(stage_loss_weights) != 3:
+        raise ValueError(
+            "Exactly three stage loss weights are required; "
+            f"received {len(stage_loss_weights)}."
+        )
+    weights = tuple(float(weight) for weight in stage_loss_weights)
+    if any(not math.isfinite(weight) or weight < 0.0 for weight in weights):
+        raise ValueError("Stage loss weights must be finite and non-negative.")
+    if not math.isclose(sum(weights), 1.0, rel_tol=0.0, abs_tol=1e-6):
+        raise ValueError(
+            "Stage loss weights must sum to 1.0; "
+            f"received {sum(weights):.9g}."
+        )
+    return weights  # type: ignore[return-value]
+
+
 def logical_losses(
     teacher_maps: Sequence[Tensor],
     autoencoder_maps: Sequence[Tensor],
@@ -1393,6 +2181,7 @@ def logical_losses(
     loss_global_worst_weight: float,
     loss_topk_weight: float,
     loss_per_group_worst_weight: float,
+    stage_loss_weights: Sequence[float] = DEFAULT_STAGE_LOSS_WEIGHTS,
 ) -> tuple[Tensor, Tensor, Tensor, list[Tensor], list[Tensor]]:
     assert_aligned_feature_maps(autoencoder_maps, teacher_maps, "A", "T")
     assert_aligned_feature_maps(r2_maps, autoencoder_maps, "R2", "A")
@@ -1421,8 +2210,14 @@ def logical_losses(
         )
         for r2_map, autoencoder_map in zip(r2_maps, autoencoder_maps)
     ]
-    loss_a = torch.stack(level_a).mean()
-    loss_r2 = torch.stack(level_r2).mean()
+    stage_weights = validate_stage_loss_weights(stage_loss_weights)
+    weight_tensor = torch.tensor(
+        stage_weights,
+        device=level_a[0].device,
+        dtype=level_a[0].dtype,
+    )
+    loss_a = (torch.stack(level_a) * weight_tensor).sum()
+    loss_r2 = (torch.stack(level_r2) * weight_tensor).sum()
     total = loss_a + lambda_r2 * loss_r2
     return total, loss_a, loss_r2, level_a, level_r2
 
@@ -1433,8 +2228,15 @@ def logical_anomaly_map(
     r2: nn.Module,
     image: Tensor,
     output_size: tuple[int, int] | None = None,
+    stage_normalized: bool = False,
 ) -> Tensor:
-    """Compute the raw A-R2 channel-L2 logical map and average all levels."""
+    """Compute and fuse raw A-R2 discrepancy maps.
+
+    V2 stage-normalized maps reduce each native feature map with channel mean
+    squared error, align only the resulting one-channel maps to stage 1, fuse
+    them equally, and resize the single fused map for display. Legacy teachers
+    retain their previous channel-L2 behavior.
+    """
     autoencoder.eval()
     r2.eval()
     autoencoder_maps = coerce_three_feature_maps(autoencoder(image))
@@ -1445,8 +2247,36 @@ def logical_anomaly_map(
         output_size = (int(image.shape[-2]), int(image.shape[-1]))
 
     maps: list[Tensor] = []
+    if stage_normalized:
+        fusion_size = tuple(int(value) for value in autoencoder_maps[0].shape[-2:])
+        for autoencoder_map, r2_map in zip(autoencoder_maps, r2_maps):
+            level_map = (autoencoder_map - r2_map).square().mean(
+                dim=1,
+                keepdim=True,
+            )
+            if level_map.shape[-2:] != fusion_size:
+                level_map = F.interpolate(
+                    level_map,
+                    size=fusion_size,
+                    mode="bilinear",
+                    align_corners=False,
+                )
+            maps.append(level_map)
+        combined_map = torch.stack(maps, dim=0).mean(dim=0)
+        if combined_map.shape[-2:] != output_size:
+            combined_map = F.interpolate(
+                combined_map,
+                size=output_size,
+                mode="bilinear",
+                align_corners=False,
+            )
+        return combined_map
+
     for autoencoder_map, r2_map in zip(autoencoder_maps, r2_maps):
-        level_map = (autoencoder_map - r2_map).square().sum(dim=1, keepdim=True).sqrt()
+        level_map = (autoencoder_map - r2_map).square().sum(
+            dim=1,
+            keepdim=True,
+        ).sqrt()
         level_map = F.interpolate(
             level_map,
             size=output_size,
@@ -1473,6 +2303,7 @@ def calculate_normal_map_statistics(
     device: torch.device,
     output_size: tuple[int, int] | None = None,
     max_steps: int | None = None,
+    stage_normalized: bool = False,
 ) -> tuple[Tensor, Tensor, int]:
     """Calculate spatial population mean/std from raw normal A-R2 maps."""
     running_mean: Tensor | None = None
@@ -1488,6 +2319,7 @@ def calculate_normal_map_statistics(
             r2,
             images,
             output_size=output_size,
+            stage_normalized=stage_normalized,
         ).double()
         if not bool(torch.isfinite(raw_maps).all()):
             raise FloatingPointError("Normal calibration produced a non-finite anomaly map.")
@@ -1751,7 +2583,7 @@ def run_epoch(
     *,
     teacher: FrozenTeacherAdapter,
     autoencoder: AsymmetricLogicalAutoencoder,
-    r2: LogicalReconstructionNetR2,
+    r2: LogicalReconstructionNetR2V5,
     loader: DataLoader[Tensor],
     device: torch.device,
     lambda_r2: float,
@@ -1760,6 +2592,7 @@ def run_epoch(
     loss_global_worst_weight: float,
     loss_topk_weight: float,
     loss_per_group_worst_weight: float,
+    stage_loss_weights: Sequence[float],
     optimizer: torch.optim.Optimizer | None,
     scaler: torch.amp.GradScaler | None,
     amp: bool,
@@ -1805,6 +2638,7 @@ def run_epoch(
                 loss_global_worst_weight=loss_global_worst_weight,
                 loss_topk_weight=loss_topk_weight,
                 loss_per_group_worst_weight=loss_per_group_worst_weight,
+                stage_loss_weights=stage_loss_weights,
             )
 
         if not torch.isfinite(loss):
@@ -1862,7 +2696,7 @@ def save_checkpoint(
     *,
     epoch: int,
     autoencoder: AsymmetricLogicalAutoencoder,
-    r2: LogicalReconstructionNetR2,
+    r2: LogicalReconstructionNetR2V5,
     optimizer: torch.optim.Optimizer,
     scaler: torch.amp.GradScaler,
     specs: Sequence[FeatureSpec],
@@ -1955,7 +2789,7 @@ def load_training_checkpoint(
     path: Path,
     *,
     autoencoder: AsymmetricLogicalAutoencoder,
-    r2: LogicalReconstructionNetR2,
+    r2: LogicalReconstructionNetR2V5,
     optimizer: torch.optim.Optimizer,
     scaler: torch.amp.GradScaler,
     specs: Sequence[FeatureSpec],
@@ -1964,6 +2798,7 @@ def load_training_checkpoint(
     loss_global_worst_weight: float,
     loss_topk_weight: float,
     loss_per_group_worst_weight: float,
+    stage_loss_weights: Sequence[float] = DEFAULT_STAGE_LOSS_WEIGHTS,
 ) -> tuple[int, float]:
     checkpoint = torch.load(path, map_location="cpu", weights_only=False)
     saved_loss_objective = checkpoint.get("loss_objective")
@@ -2000,6 +2835,22 @@ def load_training_checkpoint(
                 f"Checkpoint {name} does not match the current run: "
                 f"{saved!r} != {expected!r}."
             )
+    expected_stage_weights = validate_stage_loss_weights(stage_loss_weights)
+    saved_stage_weights = saved_configuration.get("stage_loss_weights")
+    if saved_stage_weights is None:
+        raise ValueError("Checkpoint does not define stage_loss_weights.")
+    validated_saved_stage_weights = validate_stage_loss_weights(saved_stage_weights)
+    if any(
+        not math.isclose(saved, expected, rel_tol=0.0, abs_tol=1e-9)
+        for saved, expected in zip(
+            validated_saved_stage_weights,
+            expected_stage_weights,
+        )
+    ):
+        raise ValueError(
+            "Checkpoint stage_loss_weights do not match the current run: "
+            f"{validated_saved_stage_weights!r} != {expected_stage_weights!r}."
+        )
     saved_specs = tuple(FeatureSpec(**item) for item in checkpoint["feature_specs"])
     if tuple(specs) != saved_specs:
         raise ValueError(
@@ -2038,7 +2889,7 @@ def calibrate_saved_checkpoint(
     checkpoint_path: Path,
     *,
     autoencoder: AsymmetricLogicalAutoencoder,
-    r2: LogicalReconstructionNetR2,
+    r2: LogicalReconstructionNetR2V5,
     loader: DataLoader,
     device: torch.device,
     display_max: float,
@@ -2052,11 +2903,19 @@ def calibrate_saved_checkpoint(
         r2.load_state_dict(checkpoint["r2"])
     except KeyError as error:
         raise KeyError("Checkpoint must contain autoencoder and r2 states.") from error
+    configuration = checkpoint.get("configuration", {})
+    if isinstance(configuration, argparse.Namespace):
+        configuration = vars(configuration)
+    stage_normalized = (
+        isinstance(configuration, Mapping)
+        and configuration.get("teacher_arch") == "ResNet-18V2"
+    )
     normal_mean, normal_std, count = calculate_normal_map_statistics(
         autoencoder,
         r2,
         loader,
         device=device,
+        stage_normalized=stage_normalized,
     )
     write_normal_statistics_to_checkpoint(
         checkpoint_path,
@@ -2098,7 +2957,10 @@ def create_logical_models(
     args: argparse.Namespace,
     specs: Sequence[FeatureSpec],
     device: torch.device,
-) -> tuple[AsymmetricLogicalAutoencoder, LogicalReconstructionNetR2]:
+) -> tuple[
+    AsymmetricLogicalAutoencoder,
+    LogicalReconstructionNetR2 | LogicalReconstructionNetR2V5,
+]:
     autoencoder = AsymmetricLogicalAutoencoder(
         image_size=args.image_size,
         output_specs=specs,
@@ -2107,13 +2969,57 @@ def create_logical_models(
         decoder_base_channels=args.a_base_channels,
         max_channels=args.a_max_channels,
     ).to(device)
-    r2 = LogicalReconstructionNetR2(
-        image_size=args.image_size,
-        output_specs=specs,
-        hidden_channels=args.r2_width,
-    ).to(device)
+    native_v2_sizes = (
+        (args.image_size // 8, args.image_size // 8),
+        (args.image_size // 16, args.image_size // 16),
+        (args.image_size // 32, args.image_size // 32),
+    )
+    uses_native_v2_layout = tuple(
+        (spec.height, spec.width) for spec in specs
+    ) == native_v2_sizes
+    if uses_native_v2_layout:
+        r2 = LogicalReconstructionNetR2V5(
+            image_size=args.image_size,
+            output_specs=specs,
+        ).to(device)
+    else:
+        r2 = LogicalReconstructionNetR2(
+            image_size=args.image_size,
+            output_specs=specs,
+            hidden_channels=args.r2_width,
+        ).to(device)
     return autoencoder, r2
 
+
+@torch.no_grad()
+def inspect_normalized_batch(
+    teacher: FrozenMuDeNetTeacherV2,
+    images: Tensor,
+) -> None:
+    teacher.eval()
+
+    t1, t2, t3 = teacher(images)
+
+    for name, descriptor in zip(
+        ("T1", "T2", "T3"),
+        (t1, t2, t3),
+    ):
+        channel_means = descriptor.mean(
+            dim=(0, 2, 3)
+        )
+
+        channel_stds = descriptor.std(
+            dim=(0, 2, 3),
+            unbiased=False,
+        )
+
+        print(
+            f"{name}: "
+            f"average channel mean="
+            f"{channel_means.mean().item():.4f}, "
+            f"average channel std="
+            f"{channel_stds.mean().item():.4f}"
+        )
 
 def train(args: argparse.Namespace) -> None:
     validate_image_size(args.image_size)
@@ -2141,6 +3047,21 @@ def train(args: argparse.Namespace) -> None:
         validation_visual_image_id = tensor_sha256(validation_visual_image[0])
     teacher = load_frozen_teacher(args, device)
     specs = infer_teacher_specs(teacher, args.image_size, device)
+    stage_normalized_v2 = args.teacher_arch == "ResNet-18V2"
+
+    if stage_normalized_v2:
+        statistics_ready = calibrate_teacher_statistics(
+            teacher=teacher,
+            data_loader=calibration_loader,
+            device=device,
+            maximum_batches=None,
+        )
+        print(f"Calibrated teacher statistics: {statistics_ready}")
+        inspect_normalized_batch(
+            teacher,
+            next(iter(calibration_loader)).to(device, non_blocking=True),
+        )
+
     autoencoder, r2 = create_logical_models(args, specs, device)
 
     optimizer = torch.optim.Adam(
@@ -2165,6 +3086,7 @@ def train(args: argparse.Namespace) -> None:
             loss_global_worst_weight=args.loss_global_worst_weight,
             loss_topk_weight=args.loss_topk_weight,
             loss_per_group_worst_weight=args.loss_per_group_worst_weight,
+            stage_loss_weights=args.stage_loss_weights,
         )
 
     print(f"Device: {device}")
@@ -2182,6 +3104,13 @@ def train(args: argparse.Namespace) -> None:
         f"{args.loss_global_worst_weight:g} * global worst + "
         f"{args.loss_topk_weight:g} * top {args.loss_topk_fraction:.2%} worst + "
         f"{args.loss_per_group_worst_weight:g} * per-image worst."
+    )
+    print(
+        "Stage loss weights: "
+        + ", ".join(
+            f"L{index}={weight:g}"
+            for index, weight in enumerate(args.stage_loss_weights, start=1)
+        )
     )
 
     metrics_path = output_dir / "metrics.csv"
@@ -2201,6 +3130,7 @@ def train(args: argparse.Namespace) -> None:
             loss_global_worst_weight=args.loss_global_worst_weight,
             loss_topk_weight=args.loss_topk_weight,
             loss_per_group_worst_weight=args.loss_per_group_worst_weight,
+            stage_loss_weights=args.stage_loss_weights,
             optimizer=optimizer,
             scaler=scaler,
             amp=args.amp,
@@ -2223,6 +3153,7 @@ def train(args: argparse.Namespace) -> None:
                 loss_global_worst_weight=args.loss_global_worst_weight,
                 loss_topk_weight=args.loss_topk_weight,
                 loss_per_group_worst_weight=args.loss_per_group_worst_weight,
+                stage_loss_weights=args.stage_loss_weights,
                 optimizer=None,
                 scaler=None,
                 amp=args.amp,
@@ -2240,6 +3171,7 @@ def train(args: argparse.Namespace) -> None:
                         r2,
                         calibration_loader,
                         device=device,
+                        stage_normalized=stage_normalized_v2,
                     )
                 )
                 epoch_calibration = normal_mean, normal_std, calibration_count
@@ -2247,6 +3179,7 @@ def train(args: argparse.Namespace) -> None:
                     autoencoder,
                     r2,
                     validation_visual_image,
+                    stage_normalized=stage_normalized_v2,
                 )
                 z_heat_map = standardize_anomaly_map(
                     raw_heat_map,
@@ -2394,6 +3327,8 @@ def run_smoke_test(args: argparse.Namespace) -> None:
 
     if args.teacher_arch == "ResNet-18":
         smoke_teacher = FrozenMuDeNetTeacher(embedding_channels=8)
+    if args.teacher_arch == "ResNet-18V2":
+        smoke_teacher = FrozenMuDeNetTeacherV2(embedding_channels=8)
     elif args.teacher_arch == "MuDeNetReplicate":
         smoke_teacher = LightweightMuDeNetTeacherReplication(
             embedding_channels=8,
@@ -2437,6 +3372,7 @@ def run_smoke_test(args: argparse.Namespace) -> None:
         loss_global_worst_weight=args.loss_global_worst_weight,
         loss_topk_weight=args.loss_topk_weight,
         loss_per_group_worst_weight=args.loss_per_group_worst_weight,
+        stage_loss_weights=args.stage_loss_weights,
         optimizer=optimizer,
         scaler=scaler,
         amp=False,
@@ -2453,7 +3389,12 @@ def run_smoke_test(args: argparse.Namespace) -> None:
         teacher_maps = teacher(sample)
         autoencoder_maps = autoencoder(sample)
         r2_maps = r2(sample)
-        heat_map = logical_anomaly_map(autoencoder, r2, sample)
+        heat_map = logical_anomaly_map(
+            autoencoder,
+            r2,
+            sample,
+            stage_normalized=args.teacher_arch == "ResNet-18V2",
+        )
 
     assert_aligned_feature_maps(autoencoder_maps, teacher_maps, "A", "T")
     assert_aligned_feature_maps(r2_maps, autoencoder_maps, "R2", "A")
@@ -2505,12 +3446,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--teacher-checkpoint", type=Path, default=None)
     parser.add_argument(
         "--teacher-arch",
-        choices=("ResNet-18", "MuDeNetReplicate"),
+        choices=("ResNet-18V2","ResNet-18", "MuDeNetReplicate"),
         required=True,
         help=(
             "Teacher architecture used for state-dict checkpoints: ResNet-18 "
             "selects FrozenMuDeNetTeacher; MuDeNetReplicate selects "
-            "LightweightMuDeNetTeacherReplication."
+            "LightweightMuDeNetTeacherReplication. ResNet-18V2 selects FrozenMuDeNetTeacherV2."
         ),
     )
     parser.add_argument(
@@ -2527,7 +3468,7 @@ def parse_args() -> argparse.Namespace:
         help=argparse.SUPPRESS,
     )
 
-    parser.add_argument("--image-size", type=int, default=256)
+    parser.add_argument("--image-size", type=int, default=640)
     parser.add_argument("--latent-dim", type=int, default=32)
     parser.add_argument("--a-base-channels", type=int, default=32)
     parser.add_argument("--a-max-channels", type=int, default=256)
@@ -2571,6 +3512,17 @@ def parse_args() -> argparse.Namespace:
         type=float,
         default=0.05,
         help="Weight of the exclusive average per-image worst spatial error.",
+    )
+    parser.add_argument(
+        "--stage-loss-weights",
+        type=float,
+        nargs=3,
+        metavar=("L1", "L2", "L3"),
+        default=DEFAULT_STAGE_LOSS_WEIGHTS,
+        help=(
+            "Normalized weights for the independently averaged stage 1, 2, "
+            "and 3 reconstruction losses."
+        ),
     )
     parser.add_argument(
         "--a-warmup-epochs",
@@ -2632,6 +3584,12 @@ def parse_args() -> argparse.Namespace:
         parser.error("Non-dilutable loss weights must be non-negative.")
     if not any(weight > 0.0 for weight in loss_weights):
         parser.error("At least one non-dilutable loss weight must be positive.")
+    try:
+        args.stage_loss_weights = validate_stage_loss_weights(
+            args.stage_loss_weights
+        )
+    except ValueError as error:
+        parser.error(str(error))
     if args.a_warmup_epochs < 0:
         parser.error("--a-warmup-epochs must be non-negative.")
     if args.vis_every < 0:

@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 import torch
 from torch import nn
@@ -87,7 +88,154 @@ def checkpoint_configuration() -> dict[str, object]:
         "loss_global_worst_weight": 0.05,
         "loss_topk_weight": 0.25,
         "loss_per_group_worst_weight": 0.05,
+        "stage_loss_weights": training.DEFAULT_STAGE_LOSS_WEIGHTS,
     }
+
+
+class FakeEmbeddingBuilder(nn.Module):
+    def __init__(self) -> None:
+        super().__init__()
+        for level, channels in ((1, 64), (2, 64), (3, 128)):
+            self.register_buffer(f"t{level}_mean", torch.zeros(1, channels, 1, 1))
+            self.register_buffer(f"t{level}_std", torch.ones(1, channels, 1, 1))
+        self.register_buffer("statistics_ready", torch.tensor(False))
+
+
+class FakeCalibratedTeacher(nn.Module):
+    def __init__(self) -> None:
+        super().__init__()
+        self.embedding_builder = FakeEmbeddingBuilder()
+
+    def forward(
+        self,
+        image: torch.Tensor,
+        normalize: bool = True,
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        sample_value = image[:, :1, :1, :1]
+        descriptors = (
+            sample_value.expand(-1, 64, 2, 2),
+            (2.0 * sample_value).expand(-1, 64, 1, 1),
+            (3.0 * sample_value).expand(-1, 128, 1, 1),
+        )
+        if not normalize:
+            return descriptors
+
+        owner = self.embedding_builder
+        return tuple(
+            (descriptor - getattr(owner, f"t{level}_mean"))
+            / getattr(owner, f"t{level}_std")
+            for level, descriptor in enumerate(descriptors, start=1)
+        )
+
+
+class TeacherStatisticsOwnershipTests(unittest.TestCase):
+    def test_calibration_updates_nested_embedding_builder_buffers(self) -> None:
+        teacher = training.FrozenTeacherAdapter(FakeCalibratedTeacher())
+        images = torch.tensor([1.0, 3.0]).view(2, 1, 1, 1).expand(-1, 3, 2, 2)
+
+        statistics_ready = training.calibrate_teacher_statistics(
+            teacher=teacher,
+            data_loader=[images],
+            device=torch.device("cpu"),
+        )
+
+        owner = teacher.teacher.embedding_builder
+        self.assertIs(statistics_ready, owner.statistics_ready)
+        self.assertTrue(bool(statistics_ready.item()))
+        torch.testing.assert_close(owner.t1_mean, torch.full_like(owner.t1_mean, 2.0))
+        torch.testing.assert_close(owner.t1_std, torch.full_like(owner.t1_std, 1.0))
+        torch.testing.assert_close(owner.t2_mean, torch.full_like(owner.t2_mean, 4.0))
+        torch.testing.assert_close(owner.t2_std, torch.full_like(owner.t2_std, 2.0))
+        torch.testing.assert_close(owner.t3_mean, torch.full_like(owner.t3_mean, 6.0))
+        torch.testing.assert_close(owner.t3_std, torch.full_like(owner.t3_std, 3.0))
+
+        normalized = teacher(images)
+        for descriptor in normalized:
+            torch.testing.assert_close(descriptor.mean(), torch.tensor(0.0))
+            torch.testing.assert_close(descriptor.std(unbiased=False), torch.tensor(1.0))
+
+
+class V2StageBalancedObjectiveTests(unittest.TestCase):
+    @staticmethod
+    def _constant_maps(values: tuple[float, float, float]) -> tuple[torch.Tensor, ...]:
+        shapes = ((64, 80, 80), (64, 40, 40), (128, 20, 20))
+        return tuple(
+            torch.full((1, channels, height, width), value)
+            for value, (channels, height, width) in zip(values, shapes)
+        )
+
+    def test_stage_losses_are_combined_with_explicit_normalized_weights(self) -> None:
+        teacher_maps = self._constant_maps((0.0, 0.0, 0.0))
+        autoencoder_maps = self._constant_maps((1.0, 2.0, 3.0))
+        r2_maps = tuple(feature.clone() for feature in autoencoder_maps)
+
+        total, loss_a, loss_r2, level_a, _ = training.logical_losses(
+            teacher_maps=teacher_maps,
+            autoencoder_maps=autoencoder_maps,
+            r2_maps=r2_maps,
+            lambda_r2=1.0,
+            loss_topk_fraction=0.05,
+            loss_mean_weight=1.0,
+            loss_global_worst_weight=0.0,
+            loss_topk_weight=0.0,
+            loss_per_group_worst_weight=0.0,
+            stage_loss_weights=(0.25, 0.35, 0.40),
+        )
+
+        expected_levels = (1.0, 4.0, 9.0)
+        for actual, expected in zip(level_a, expected_levels):
+            torch.testing.assert_close(actual, torch.tensor(expected))
+        expected_a = torch.tensor(0.25 * 1.0 + 0.35 * 4.0 + 0.40 * 9.0)
+        torch.testing.assert_close(loss_a, expected_a)
+        torch.testing.assert_close(loss_r2, torch.tensor(0.0))
+        torch.testing.assert_close(total, expected_a)
+
+    def test_anomaly_map_uses_native_channel_means_before_final_resize(self) -> None:
+        autoencoder_maps = self._constant_maps((1.0, 2.0, 3.0))
+        r2_maps = self._constant_maps((0.0, 0.0, 0.0))
+
+        class StaticMaps(nn.Module):
+            def __init__(self, maps: tuple[torch.Tensor, ...]) -> None:
+                super().__init__()
+                self.maps = maps
+
+            def forward(self, _image: torch.Tensor) -> tuple[torch.Tensor, ...]:
+                return self.maps
+
+        interpolation_inputs: list[tuple[int, ...]] = []
+        real_interpolate = training.F.interpolate
+
+        def record_interpolate(inputs: torch.Tensor, *args, **kwargs) -> torch.Tensor:
+            interpolation_inputs.append(tuple(inputs.shape))
+            return real_interpolate(inputs, *args, **kwargs)
+
+        image = torch.zeros(1, 3, 640, 640)
+        with mock.patch.object(
+            training.F,
+            "interpolate",
+            side_effect=record_interpolate,
+        ):
+            anomaly_map = training.logical_anomaly_map(
+                StaticMaps(autoencoder_maps),
+                StaticMaps(r2_maps),
+                image,
+                output_size=(640, 640),
+                stage_normalized=True,
+            )
+
+        self.assertEqual(tuple(anomaly_map.shape), (1, 1, 640, 640))
+        torch.testing.assert_close(
+            anomaly_map,
+            torch.full_like(anomaly_map, (1.0 + 4.0 + 9.0) / 3.0),
+        )
+        self.assertEqual(
+            interpolation_inputs,
+            [
+                (1, 1, 40, 40),
+                (1, 1, 20, 20),
+                (1, 1, 80, 80),
+            ],
+        )
 
 
 class DenseTransposeDecoderV4Tests(unittest.TestCase):
