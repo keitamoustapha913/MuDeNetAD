@@ -109,6 +109,21 @@ METRICS_SCORE_FIELDS = (
 )
 
 
+def _finite_metric_scores(
+    rows: list[Mapping[str, Any]],
+    score_field: str,
+) -> list[float]:
+    try:
+        scores = [float(row[score_field]) for row in rows]
+    except KeyError as error:
+        raise KeyError(f"Every score row must contain {score_field!r}.") from error
+    if not all(math.isfinite(score) for score in scores):
+        raise ValueError(
+            f"Cannot calculate metrics from non-finite {score_field} values."
+        )
+    return scores
+
+
 def calculate_metrics_report(
     rows: list[Mapping[str, Any]],
 ) -> dict[str, Any]:
@@ -140,28 +155,30 @@ def calculate_metrics_report(
             f"folder is {METRICS_NEGATIVE_FOLDER!r}."
         )
 
+    class_score_means: dict[str, Any] = {}
+    for category, category_rows in categorized.items():
+        if not category_rows:
+            raise ValueError(
+                "AUROC metrics require at least one image whose immediate "
+                f"parent folder is {category!r}."
+            )
+        score_means: dict[str, float] = {}
+        for report_name, score_field in METRICS_SCORE_FIELDS:
+            values = _finite_metric_scores(category_rows, score_field)
+            score_means[report_name] = sum(values) / len(values)
+        class_score_means[category] = {
+            "images": len(category_rows),
+            "scores": score_means,
+        }
+
     tasks: dict[str, Any] = {}
     for anomaly_folder in METRICS_ANOMALY_FOLDERS:
         anomaly_rows = categorized[anomaly_folder]
-        if not anomaly_rows:
-            raise ValueError(
-                "AUROC metrics require at least one image whose immediate "
-                f"parent folder is {anomaly_folder!r}."
-            )
         selected_rows = [*good_rows, *anomaly_rows]
         labels = [0] * len(good_rows) + [1] * len(anomaly_rows)
         auroc: dict[str, float] = {}
         for report_name, score_field in METRICS_SCORE_FIELDS:
-            try:
-                scores = [float(row[score_field]) for row in selected_rows]
-            except KeyError as error:
-                raise KeyError(
-                    f"Every score row must contain {score_field!r}."
-                ) from error
-            if not all(math.isfinite(score) for score in scores):
-                raise ValueError(
-                    f"Cannot calculate AUROC from non-finite {score_field} values."
-                )
+            scores = _finite_metric_scores(selected_rows, score_field)
             auroc[report_name] = float(roc_auc_score(labels, scores))
 
         tasks[anomaly_folder] = {
@@ -178,6 +195,7 @@ def calculate_metrics_report(
         "score_source": "raw_anomaly_map",
         "total_images": len(rows),
         "ignored_images": ignored_images,
+        "class_score_means": class_score_means,
         "tasks": tasks,
     }
 
@@ -194,6 +212,20 @@ def print_metrics_report(report: Mapping[str, Any]) -> None:
         )
         for score_name, _ in METRICS_SCORE_FIELDS:
             print(f"    {score_name}: {task['auroc'][score_name]:.6f}")
+
+    class_means = report["class_score_means"]
+    print("Average raw image scores (lower is more normal):")
+    print(
+        f"  {'score':<10} {'good':>12} "
+        f"{'logical':>12} {'structural':>12}"
+    )
+    for score_name, _ in METRICS_SCORE_FIELDS:
+        print(
+            f"  {score_name:<10} "
+            f"{class_means['good']['scores'][score_name]:>12.6f} "
+            f"{class_means['logical_anomalies']['scores'][score_name]:>12.6f} "
+            f"{class_means['structural_anomalies']['scores'][score_name]:>12.6f}"
+        )
 
 
 def configuration_mapping(checkpoint: Mapping[str, Any]) -> Mapping[str, Any]:

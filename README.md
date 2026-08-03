@@ -163,4 +163,6 @@ test/
 The two anomaly categories are evaluated independently against `good`. Images
 in other folders are ignored. All three required folders must contain at least
 one image. The machine-readable result is saved as `metrics_report.json` next
-to `scores.csv`.
+to `scores.csv`. The report also includes the per-class average raw mean,
+maximum and P95 image scores under `class_score_means`; these values are raw
+feature-disagreement magnitudes, not probabilities.

@@ -41,6 +41,19 @@ class InferenceMetricsReportTests(unittest.TestCase):
             structural["auroc"],
             {"mean": 1.0, "maximum": 1.0, "p95": 1.0},
         )
+        class_means = report["class_score_means"]
+        expected = {
+            "good": 0.15,
+            "logical_anomalies": 0.85,
+            "structural_anomalies": 0.825,
+        }
+        for category, expected_value in expected.items():
+            self.assertEqual(class_means[category]["images"], 2)
+            for score_name in ("mean", "maximum", "p95"):
+                self.assertAlmostEqual(
+                    class_means[category]["scores"][score_name],
+                    expected_value,
+                )
 
     def test_each_task_ignores_the_other_anomaly_folder(self) -> None:
         rows = [
