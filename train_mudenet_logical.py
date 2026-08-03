@@ -86,7 +86,7 @@ LEGACY_OVERLAPPING_LOSS_OBJECTIVE = (
 )
 LOSS_OBJECTIVE = "exclusive_non_dilutable_mean_global_topk_per_image_v3"
 GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE = (
-    "yolov11_v55_transpose_decoder_v6_dense_v1"
+    "yolov11_v68_transpose_decoder_v9_dense_v1"
 )
 SPATIAL_LATENT_AUTOENCODER_ARCHITECTURE = (
     "yolov11_v32_spatial20_decoder_v6_v1"
@@ -1352,7 +1352,46 @@ class YOLOv11BackboneVariantV60(nn.Module):
             Conv(64, 128, k=3, s=2),
             nn.Flatten(1),
             nn.Linear(128 * 5 * 5 , latent_dim),
+            nn.ReLU(inplace=True),
             nn.Unflatten(1, (latent_dim, 1, 1))
+        )
+
+    def forward(self, x):
+        return self.model(x)
+
+
+class YOLOv11BackboneVariantV68(nn.Module):
+    def __init__(self, in_channels=3, latent_dim=1024):
+        super().__init__()
+
+        self.model = nn.Sequential(
+            Conv(in_channels, 8, 3, 2),
+            Conv(8, 16, 3, 2),
+            Conv(16, 32, 3, 2),
+            Conv(32, 64, 3, 4),
+            Conv(64, 64, 3, 4),
+
+            PSABlock(64, 1.0, 8, True),
+
+            Conv(64, 128, 3, 2),
+
+            nn.Conv2d(
+                in_channels=128,
+                out_channels=256,
+                kernel_size=3,
+                stride=2,
+                padding=0,
+                bias=True,
+            ),
+
+            nn.Conv2d(
+                in_channels=256,
+                out_channels=latent_dim,
+                kernel_size=1,
+                stride=2,
+                padding=0,
+                bias=True,
+            ),
         )
 
     def forward(self, x):
@@ -1510,6 +1549,77 @@ def _build_progressive_reduction_stage_channels(
     # or overshooting the requested final channel count.
     channels[-1] = output_channels
     return channels
+
+
+def _build_contract_expand_stage_channels(
+    latent_dim: int,
+    output_channels: int,
+    num_stages: int,
+) -> list[int]:
+    """Build a channel hourglass for progressive spatial reconstruction.
+
+    The schedule halves channels whenever possible, but reserves enough
+    remaining spatial stages to reach ``output_channels`` using at most one
+    channel doubling per stage. The final stage is always exactly the requested
+    output width. This avoids holding every spatial stage at the final width
+    while also preventing an unrecoverably narrow channel bottleneck.
+
+    Args:
+        latent_dim: Number of channels in the 1x1 latent tensor.
+        output_channels: Required channels in the final feature map.
+        num_stages: Number of learned spatial stages, including the seed.
+
+    Returns:
+        One channel count per spatial stage. Values contract toward the
+        narrowest safe width and expand again when required to reach the final
+        output width.
+
+    Examples:
+        A 20x20 decoder has three stages at 5x5, 10x10, and 20x20::
+
+            >>> _build_contract_expand_stage_channels(256, 128, 3)
+            [128, 64, 128]
+
+        An 80x80 decoder has five stages and can contract further::
+
+            >>> _build_contract_expand_stage_channels(256, 64, 5)
+            [128, 64, 32, 32, 64]
+    """
+
+    if latent_dim < 1:
+        raise ValueError(f"latent_dim must be positive, got {latent_dim}.")
+    if output_channels < 1:
+        raise ValueError(
+            f"output_channels must be positive, got {output_channels}."
+        )
+    if num_stages < 1:
+        raise ValueError(f"num_stages must be positive, got {num_stages}.")
+    if num_stages == 1:
+        return [output_channels]
+
+    channels: list[int] = []
+    previous_channels = latent_dim
+    for stage_index in range(num_stages):
+        remaining_stages = num_stages - stage_index - 1
+        if remaining_stages == 0:
+            stage_channels = output_channels
+        else:
+            halved_channels = max(1, previous_channels // 2)
+            # If R stages remain, C must be at least ceil(target / 2**R)
+            # so repeated doubling can still reach the requested output.
+            minimum_recoverable_channels = math.ceil(
+                output_channels / (2**remaining_stages)
+            )
+            stage_channels = max(
+                halved_channels,
+                minimum_recoverable_channels,
+            )
+
+        channels.append(stage_channels)
+        previous_channels = stage_channels
+
+    return channels
+
 
 class TransposeDecoderV4(nn.Module):
     """Progressive 3x3 decoder with lightweight high-resolution stages."""
@@ -1875,6 +1985,165 @@ class TransposeDecoderV6(nn.Module):
             )
         return output
 
+
+class TransposeDecoderV9(nn.Module):
+    """Minimum-cost hourglass decoder with an at-most-32-channel seed.
+
+    V9 prioritizes parameters and latency. If ``latent_dim`` is at least 32,
+    the complete latent tensor maps directly into a learned 32-channel spatial
+    seed. If the latent is narrower than 32 channels, V9 keeps that width and
+    lets the recoverable hourglass schedule determine all following stages.
+
+    With a 256-channel latent, the requested reference paths are::
+
+        FeatureSpec(128, 20, 20)
+        spatial:   1 ->  5 -> 10 ->  20
+        channels: 256 -> 32 -> 64 -> 128
+
+        FeatureSpec(64, 80, 80)
+        spatial:   1 ->  5 -> 10 -> 20 -> 40 -> 80
+        channels: 256 -> 32 -> 16 -> 16 -> 32 -> 64
+
+    Every convolution uses ``groups=1``. Spatial growth remains fully learned
+    and exact, with no interpolation or sub-pixel rearrangement.
+    """
+
+    maximum_seed_channels = 32
+
+    def __init__(self, latent_dim: int, output_spec: FeatureSpec) -> None:
+        super().__init__()
+        self.output_spec = output_spec
+
+        if latent_dim <= 0:
+            raise ValueError(f"latent_dim must be positive, got {latent_dim}.")
+        if output_spec.channels <= 0:
+            raise ValueError(
+                "TransposeDecoderV9 requires positive output channels, got "
+                f"{output_spec.channels}."
+            )
+        if output_spec.height != output_spec.width:
+            raise ValueError(
+                "TransposeDecoderV9 requires a square output so it can reach "
+                "the requested size without interpolation, got "
+                f"{output_spec.height}x{output_spec.width}."
+            )
+
+        target_extent = output_spec.height
+        if target_extent < 4:
+            raise ValueError(
+                "TransposeDecoderV9 requires an output extent of at least 4, "
+                f"got {target_extent}."
+            )
+
+        seed_channels = min(latent_dim, self.maximum_seed_channels)
+        power_of_two_target = is_power_of_two(target_extent)
+        if power_of_two_target:
+            seed_extent = 4
+            num_doublings = int(math.log2(target_extent)) - 2
+        else:
+            if target_extent % 2 != 0:
+                raise ValueError(
+                    "TransposeDecoderV9 requires the output extent to be a "
+                    "power of two or divisible by 2, got "
+                    f"{target_extent}."
+                )
+
+            seed_extent = target_extent
+            num_doublings = 0
+            while seed_extent % 2 == 0:
+                seed_extent //= 2
+                num_doublings += 1
+
+            if seed_extent == 1:
+                raise RuntimeError(
+                    "Internal V9 extent decomposition failed for a "
+                    "non-power-of-two target."
+                )
+
+        num_spatial_stages = num_doublings + 1
+        if num_spatial_stages == 1:
+            stage_channels = [output_spec.channels]
+        else:
+            stage_channels = [seed_channels]
+            stage_channels.extend(
+                _build_contract_expand_stage_channels(
+                    latent_dim=seed_channels,
+                    output_channels=output_spec.channels,
+                    num_stages=num_spatial_stages - 1,
+                )
+            )
+
+        if power_of_two_target:
+            first_stage = nn.ConvTranspose2d(
+                latent_dim,
+                stage_channels[0],
+                kernel_size=3,
+                stride=2,
+                padding=0,
+                output_padding=1,
+                groups=1,
+                bias=True,
+            )
+        else:
+            first_stage = nn.ConvTranspose2d(
+                latent_dim,
+                stage_channels[0],
+                kernel_size=seed_extent,
+                stride=1,
+                padding=0,
+                output_padding=0,
+                groups=1,
+                bias=True,
+            )
+
+        layers: list[nn.Module] = [first_stage]
+        if num_spatial_stages > 1:
+            layers.append(nn.ReLU(inplace=True))
+
+        channel_pairs = list(zip(stage_channels[:-1], stage_channels[1:]))
+        for index, (in_channels, out_channels) in enumerate(channel_pairs):
+            layers.append(
+                nn.ConvTranspose2d(
+                    in_channels,
+                    out_channels,
+                    kernel_size=3,
+                    stride=2,
+                    padding=1,
+                    output_padding=1,
+                    groups=1,
+                    bias=True,
+                )
+            )
+            if index < len(channel_pairs) - 1:
+                layers.append(nn.ReLU(inplace=True))
+
+        self.latent_dim = latent_dim
+        self.seed_channels = seed_channels
+        self.seed_extent = seed_extent
+        self.stage_channels = tuple(stage_channels)
+        self.model = nn.Sequential(*layers)
+
+    def forward(self, latent: Tensor) -> Tensor:
+        if (
+            latent.ndim != 4
+            or latent.shape[1] != self.latent_dim
+            or latent.shape[-2:] != (1, 1)
+        ):
+            raise ValueError(
+                "TransposeDecoderV9 expects a latent tensor shaped "
+                f"[B, {self.latent_dim}, 1, 1], got {tuple(latent.shape)}."
+            )
+
+        output = self.model(latent)
+        expected_size = (self.output_spec.height, self.output_spec.width)
+        if output.shape[-2:] != expected_size:
+            raise RuntimeError(
+                "TransposeDecoderV9 failed to generate its requested output "
+                f"size {expected_size}; got {output.shape[-2:]}."
+            )
+        return output
+
+
 class SpatialDecoderV6(nn.Module):
     """Decode a spatial latent without recreating positions from a 1x1 seed."""
 
@@ -1998,13 +2267,13 @@ class AsymmetricLogicalAutoencoder(nn.Module):
 
         self.architecture = architecture
         if architecture == GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE:
-            self.encoder = YOLOv11BackboneVariantV60(
+            self.encoder = YOLOv11BackboneVariantV68(
                 in_channels=3,
                 latent_dim=latent_dim,
             )
             self.decoders = nn.ModuleList(
                 [
-                    TransposeDecoderV6(
+                    TransposeDecoderV9(
                         latent_dim=latent_dim,
                         output_spec=spec,
                     )
