@@ -1317,6 +1317,48 @@ class YOLOv11BackboneVariantV58(nn.Module):
     def forward(self, x):
         return self.model(x)
 
+
+class YOLOv11BackboneVariantV59(nn.Module):
+    def __init__(self, in_channels=3, latent_dim=256):
+        super().__init__()
+
+        self.model = nn.Sequential(
+            Conv(in_channels, 8, 3, 2),
+            Conv(8, 16, 3, 2),
+            Conv(16, 32, 3, 2),
+            Conv(32, 64, 3, 2),
+            Conv(64, 32, 3, 2),
+            PSABlock(32, 0.5, 4, True),
+            nn.Flatten(1),
+            nn.Linear(32 * 20 * 20, latent_dim),
+            nn.Unflatten(1, (latent_dim, 1, 1))
+        )
+
+    def forward(self, x):
+        return self.model(x)
+
+class YOLOv11BackboneVariantV60(nn.Module):
+    def __init__(self, in_channels=3, latent_dim=256):
+        super().__init__()
+
+        self.model = nn.Sequential(
+            Conv(in_channels, 8, 3, 2),
+            Conv(8, 16, 3, 2),
+            Conv(16, 32, 3, 2),
+            Conv(32, 64, 3, 2),
+            Conv(64, 32, 3, 2),
+            PSABlock(32, 0.5, 4, True),
+            Conv(32, 64, k=3, s=2),
+            Conv(64, 128, k=3, s=2),
+            nn.Flatten(1),
+            nn.Linear(128 * 5 * 5 , latent_dim),
+            nn.Unflatten(1, (latent_dim, 1, 1))
+        )
+
+    def forward(self, x):
+        return self.model(x)
+
+
 class YOLOv11BackboneVariantV32Spatial(nn.Module):
     """Preserve the stride-32 encoder feature grid as the latent tensor."""
 
@@ -1956,7 +1998,7 @@ class AsymmetricLogicalAutoencoder(nn.Module):
 
         self.architecture = architecture
         if architecture == GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE:
-            self.encoder = YOLOv11BackboneVariantV58(
+            self.encoder = YOLOv11BackboneVariantV60(
                 in_channels=3,
                 latent_dim=latent_dim,
             )
