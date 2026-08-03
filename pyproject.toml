@@ -16,7 +16,8 @@ dependencies = [
   "tqdm>=4.66",
   "ultralytics==8.4.110",
   "scikit-image==0.22.0",
-  "scikit-learn>=1.6.1"
+  "scikit-learn>=1.6.1",
+  "scipy>=1.15",
 
 ]
 

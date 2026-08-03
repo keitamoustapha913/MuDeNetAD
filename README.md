@@ -140,16 +140,30 @@ uv run python inference_mudenet_logical.py \
   --output-dir runs/mudenet_logical_inference
 ```
 
-Add `--calculate-metrics-report` to print and save raw-score AUROC metrics for
-the mean, maximum and P95 image scores:
+Before calculating localization metrics, export the test masks into a sibling
+`ground_truth` directory:
+
+```bash
+uv run python scripts/export_juice_bottle_ground_truth_masks.py \
+  --test "$HOME/Downloads/juice_bottle_dataset_AD/test" \
+  --ground-truth "$HOME/Downloads/juice_bottle/ground_truth" \
+  --output "$HOME/Downloads/juice_bottle_dataset_AD/ground_truth"
+```
+
+Add `--calculate-metrics-report` to print and save both image-level and
+localization metrics. When `--input` is the `test` directory, inference finds
+the exported masks in the sibling `ground_truth` directory automatically:
 
 ```bash
 uv run python inference_mudenet_logical.py \
   --checkpoint runs/mudenet_logical/best_contextual_heads.pt \
-  --input /data/mvtec_loco/breakfast_box/test \
+  --input "$HOME/Downloads/juice_bottle_dataset_AD/test" \
   --output-dir runs/mudenet_logical_inference \
   --calculate-metrics-report
 ```
+
+Use `--ground-truth-dir /path/to/exported/ground_truth` when the masks are not
+the sibling of the input directory.
 
 Metric labels come from each image's immediate parent directory:
 
@@ -166,3 +180,34 @@ one image. The machine-readable result is saved as `metrics_report.json` next
 to `scores.csv`. The report also includes the per-class average raw mean,
 maximum and P95 image scores under `class_score_means`; these values are raw
 feature-disagreement magnitudes, not probabilities.
+
+The report's primary localization result is
+`yellow_to_red_visual_overlap`. It applies the same checkpoint z-score
+normalization used by the saved PNG and classifies normalized display values
+greater than or equal to `0.625` as anomalous. In the jet color map, `0.625` is
+yellow and larger values progress through orange to red. The report compares
+that binary prediction with the exported mask using:
+
+- precision: how much of the yellow/red prediction is inside ground truth;
+- recall: how much ground truth is covered by yellow/red pixels;
+- Dice and IoU: overall predicted-versus-ground-truth overlap.
+
+Both pooled and macro-per-image values are included. Anomaly images are also
+reported by the number of source masks merged for that image. This prevents a
+large one-mask group from hiding failures on two-mask logical arrangements.
+Per-image values are available under `per_image`.
+
+Continuous ranking metrics remain separate under `display_ranking`:
+
+- `pixel_auroc` and `pixel_average_precision` rank the visible display scores;
+- `aupro_0_30_fpr` measures connected-region overlap up to 30% background FPR.
+
+`raw_ranking_diagnostic` retains equivalent metrics for the unnormalized raw
+map, but those values do not describe yellow/red visualization overlap.
+
+Exported grayscale values greater than zero are ground-truth foreground.
+Binary visual overlap is evaluated at the saved 640×640 display resolution.
+Continuous display and raw ranking metrics use the native fused map resolution
+(80×80 for ResNet-18V2) to avoid treating interpolated display pixels as new
+evidence. AUPRO uses 8-connected regions. Ground-truth masks are used only
+after inference for evaluation; they are never passed to A or R2.
