@@ -32,6 +32,7 @@ from torchvision.transforms import InterpolationMode
 from tqdm import tqdm
 
 from train_mudenet_logical import (
+    GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE,
     IMAGE_EXTENSIONS,
     IMAGENET_MEAN,
     IMAGENET_STD,
@@ -40,6 +41,7 @@ from train_mudenet_logical import (
     LogicalReconstructionNetR2,
     create_logical_models,
     load_autoencoder_checkpoint_state,
+    load_r2_checkpoint_state,
     logical_anomaly_map,
     normal_statistics_from_checkpoint,
     standardize_anomaly_map,
@@ -131,12 +133,17 @@ def load_logical_models(
     configuration = configuration_mapping(checkpoint)
     image_size = int(configuration.get("image_size", max(spec.height for spec in specs) * 2))
     stage_normalized = configuration.get("teacher_arch") == "ResNet-18V2"
+    autoencoder_architecture = checkpoint.get(
+        "autoencoder_architecture",
+        GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE,
+    )
     model_args = argparse.Namespace(
         image_size=image_size,
         latent_dim=int(configuration.get("latent_dim", 32)),
         a_base_channels=int(configuration.get("a_base_channels", 32)),
         a_max_channels=int(configuration.get("a_max_channels", 256)),
         r2_width=int(configuration.get("r2_width", 128)),
+        autoencoder_architecture=autoencoder_architecture,
     )
     autoencoder, r2 = create_logical_models(model_args, specs, device)
     migrated_keys = load_autoencoder_checkpoint_state(autoencoder, autoencoder_state)
@@ -145,7 +152,12 @@ def load_logical_models(
             "Migrated legacy grouped decoder checkpoint for inference: "
             f"expanded {len(migrated_keys)} kernel(s) to dense block-diagonal weights."
         )
-    r2.load_state_dict(r2_state)
+    migrated_r2_keys = load_r2_checkpoint_state(r2, r2_state)
+    if migrated_r2_keys:
+        print(
+            "Migrated legacy linear R2 heads for inference: installed three "
+            "zero-initialized contextual residual corrections."
+        )
     autoencoder.eval()
     r2.eval()
     normal_mean, normal_std, normal_count, display_max = normal_statistics_from_checkpoint(

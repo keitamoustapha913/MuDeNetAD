@@ -85,12 +85,19 @@ LEGACY_OVERLAPPING_LOSS_OBJECTIVE = (
     "weighted_non_dilutable_mean_global_topk_per_image_v2"
 )
 LOSS_OBJECTIVE = "exclusive_non_dilutable_mean_global_topk_per_image_v3"
-AUTOENCODER_ARCHITECTURE = "yolov11_v31_transpose_decoder_v4_dense_v1"
+GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE = (
+    "yolov11_v55_transpose_decoder_v6_dense_v1"
+)
+SPATIAL_LATENT_AUTOENCODER_ARCHITECTURE = (
+    "yolov11_v32_spatial20_decoder_v6_v1"
+)
+AUTOENCODER_ARCHITECTURE = GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE
 NORMAL_MAP_MEAN_KEY = "normal_map_mean"
 NORMAL_MAP_STD_KEY = "normal_map_std"
 NORMAL_MAP_COUNT_KEY = "normal_map_count"
 VISUALIZATION_Z_MAX_KEY = "visualization_z_max"
 DEFAULT_STAGE_LOSS_WEIGHTS = (1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0)
+CONTEXTUAL_R2_HEAD_ARCHITECTURE = "r2_v5_contextual_residual_3x3_v1"
 
 
 @dataclass(frozen=True)
@@ -1263,6 +1270,71 @@ class YOLOv11BackboneVariantV31(nn.Module):
         return self.model(x)
 
 
+
+class YOLOv11BackboneVariantV55(nn.Module):
+    def __init__(self, in_channels=3, latent_dim=256):
+        super().__init__()
+
+        self.model = nn.Sequential(
+            Conv(in_channels, 8, 3, 2),
+            Conv(8, 16, 3, 2),
+            Conv(16, 32, 3, 2),
+            Conv(32, 64, 3, 2),
+            Conv(64, 32, 3, 2),
+            PSABlock(32, 0.5, 4, True),
+            Conv(32, 64, k=3, s=2),
+            Conv(64, 128, k=3, s=2),
+            nn.Conv2d(
+                128,
+                latent_dim,
+                kernel_size=5,
+                stride=1,
+                padding=0,
+            ),
+        )
+
+    def forward(self, x):
+        return self.model(x)
+
+
+class YOLOv11BackboneVariantV58(nn.Module):
+    def __init__(self, in_channels=3, latent_dim=256):
+        super().__init__()
+
+        self.model = nn.Sequential(
+            Conv(in_channels, 8, 3, 2),
+            Conv(8, 16, 3, 2),
+            Conv(16, 32, 3, 2),
+            Conv(32, 64, 3, 2),
+            Conv(64, 32, 3, 2),
+            PSABlock(32, 0.5, 4, True),
+            Conv(32, 64, k=3, s=2),
+            Conv(64, 128, k=3, s=2),
+            nn.AdaptiveAvgPool2d((1, 1)),
+            Conv(128, latent_dim, 1, 2),
+        )
+
+    def forward(self, x):
+        return self.model(x)
+
+class YOLOv11BackboneVariantV32Spatial(nn.Module):
+    """Preserve the stride-32 encoder feature grid as the latent tensor."""
+
+    def __init__(self, in_channels: int = 3, latent_dim: int = 32) -> None:
+        super().__init__()
+        self.model = nn.Sequential(
+            Conv(in_channels, 8, 3, 2),
+            Conv(8, 16, 3, 2),
+            Conv(16, 32, 3, 2),
+            Conv(32, 64, 3, 2),
+            Conv(64, latent_dim, 3, 2),
+            PSABlock(latent_dim, 0.5, 4, True),
+        )
+
+    def forward(self, image: Tensor) -> Tensor:
+        return self.model(image)
+
+
 def _build_progressive_stage_channels(
     latent_dim: int,
     output_channels: int,
@@ -1328,6 +1400,74 @@ def _build_progressive_stage_channels(
     return channels
 
 
+
+def _build_progressive_reduction_stage_channels(
+    latent_dim: int,
+    output_channels: int,
+    num_stages: int,
+) -> list[int]:
+    """Create the reverse of the progressive V5 channel-growth schedule.
+
+    Each entry is the output-channel count of one spatial decoder stage. The
+    schedule starts at ``latent_dim``, progressively halves channel width, and
+    finishes at exactly ``output_channels``. Reductions occur early enough to
+    mirror the increasing schedule in reverse, limiting wide channel tensors
+    at the largest and most expensive spatial resolutions.
+
+    This helper only builds decoder configuration during ``__init__`` and adds
+    no inference-time operations.
+
+    Args:
+        latent_dim: Number of channels entering the decoder. It must be
+            greater than or equal to ``output_channels``.
+        output_channels: Required number of channels in the final output.
+        num_stages: Number of spatial decoder stages, including the initial
+            learned seed stage.
+
+    Returns:
+        A non-increasing list containing one channel count per stage. The last
+        entry is always exactly ``output_channels``.
+
+    Example:
+        Reversing a five-stage 64-to-256 growth schedule gives:
+
+        >>> _build_progressive_reduction_stage_channels(256, 64, 5)
+        [256, 128, 128, 64, 64]
+    """
+
+    if latent_dim < 1:
+        raise ValueError(f"latent_dim must be positive, got {latent_dim}.")
+    if output_channels < 1:
+        raise ValueError(
+            f"output_channels must be positive, got {output_channels}."
+        )
+    if latent_dim < output_channels:
+        raise ValueError(
+            "latent_dim must be greater than or equal to output_channels, "
+            f"got {latent_dim} and {output_channels}."
+        )
+    if num_stages < 1:
+        raise ValueError(f"num_stages must be positive, got {num_stages}.")
+    if num_stages == 1:
+        return [output_channels]
+
+    reduction_levels = math.ceil(math.log2(latent_dim / output_channels))
+    channels: list[int] = []
+    for stage_index in range(num_stages):
+        # Ceil applies reductions toward the beginning of the spatial path.
+        # This is the temporal reverse of V5 growth, which uses floor to delay
+        # channel increases until later stages.
+        level = math.ceil(
+            stage_index * reduction_levels / (num_stages - 1)
+        )
+        channels.append(
+            max(output_channels, latent_dim // (2**level))
+        )
+
+    # Support ratios that are not exact powers of two without undershooting
+    # or overshooting the requested final channel count.
+    channels[-1] = output_channels
+    return channels
 
 class TransposeDecoderV4(nn.Module):
     """Progressive 3x3 decoder with lightweight high-resolution stages."""
@@ -1549,6 +1689,254 @@ class TransposeDecoderV5(nn.Module):
         return output
 
 
+class TransposeDecoderV6(nn.Module):
+    """Increase spatial size while adapting channel width progressively.
+
+    V6 includes both channel directions. When ``latent_dim`` is smaller than
+    the requested output channels, it uses V5's progressive growth schedule.
+    When ``latent_dim`` is greater than or equal to the output channels, it
+    uses the reverse progressive reduction schedule. Power-of-two spatial
+    targets retain V4's ``1 -> 4`` seed path; even non-power-of-two targets
+    use V5's exact odd-base path and therefore require no interpolation.
+
+    For a 256-channel latent tensor and a 64x80x80 output, the complete learned
+    schedule is::
+
+        spatial:  1 ->   5 ->  10 ->  20 -> 40 -> 80
+        channels: 256 -> 256 -> 128 -> 128 -> 64 -> 64
+
+    All transposed convolutions use ``groups=1`` for dense channel mixing.
+    """
+
+    def __init__(self, latent_dim: int, output_spec: FeatureSpec) -> None:
+        super().__init__()
+        self.output_spec = output_spec
+
+        if latent_dim <= 0:
+            raise ValueError(f"latent_dim must be positive, got {latent_dim}.")
+        if output_spec.channels <= 0:
+            raise ValueError(
+                "TransposeDecoderV6 requires positive output channels, got "
+                f"{output_spec.channels}."
+            )
+        if output_spec.height != output_spec.width:
+            raise ValueError(
+                "TransposeDecoderV6 requires a square output so it can reach "
+                "the requested size without interpolation, got "
+                f"{output_spec.height}x{output_spec.width}."
+            )
+
+        target_extent = output_spec.height
+        if target_extent < 4:
+            raise ValueError(
+                "TransposeDecoderV6 requires an output extent of at least 4, "
+                f"got {target_extent}."
+            )
+
+        power_of_two_target = is_power_of_two(target_extent)
+        if power_of_two_target:
+            seed_extent = 4
+            num_doublings = int(math.log2(target_extent)) - 2
+        else:
+            if target_extent % 2 != 0:
+                raise ValueError(
+                    "TransposeDecoderV6 requires the output extent to be a "
+                    "power of two or divisible by 2, got "
+                    f"{target_extent}."
+                )
+
+            # Factor target_extent into odd_seed * 2**num_doublings. This
+            # reaches targets such as 80 exactly through 5, 10, 20, 40, 80.
+            seed_extent = target_extent
+            num_doublings = 0
+            while seed_extent % 2 == 0:
+                seed_extent //= 2
+                num_doublings += 1
+
+            if seed_extent == 1:
+                raise RuntimeError(
+                    "Internal V6 extent decomposition failed for a "
+                    "non-power-of-two target."
+                )
+
+        num_spatial_stages = num_doublings + 1
+        if latent_dim < output_spec.channels:
+            stage_channels = _build_progressive_stage_channels(
+                latent_dim=latent_dim,
+                output_channels=output_spec.channels,
+                num_stages=num_spatial_stages,
+            )
+            self.channel_direction = "growth"
+        else:
+            stage_channels = _build_progressive_reduction_stage_channels(
+                latent_dim=latent_dim,
+                output_channels=output_spec.channels,
+                num_stages=num_spatial_stages,
+            )
+            self.channel_direction = "reduction"
+
+        if power_of_two_target:
+            first_stage = nn.ConvTranspose2d(
+                latent_dim,
+                stage_channels[0],
+                kernel_size=3,
+                stride=2,
+                padding=0,
+                output_padding=1,
+                groups=1,
+                bias=True,
+            )
+        else:
+            first_stage = nn.ConvTranspose2d(
+                latent_dim,
+                stage_channels[0],
+                kernel_size=seed_extent,
+                stride=1,
+                padding=0,
+                output_padding=0,
+                groups=1,
+                bias=True,
+            )
+
+        layers: list[nn.Module] = [first_stage]
+        if num_spatial_stages > 1:
+            layers.append(nn.ReLU(inplace=True))
+
+        channel_pairs = list(zip(stage_channels[:-1], stage_channels[1:]))
+        for index, (in_channels, out_channels) in enumerate(channel_pairs):
+            layers.append(
+                nn.ConvTranspose2d(
+                    in_channels,
+                    out_channels,
+                    kernel_size=3,
+                    stride=2,
+                    padding=1,
+                    output_padding=1,
+                    groups=1,
+                    bias=True,
+                )
+            )
+            if index < len(channel_pairs) - 1:
+                layers.append(nn.ReLU(inplace=True))
+
+        self.seed_extent = seed_extent
+        self.stage_channels = tuple(stage_channels)
+        self.model = nn.Sequential(*layers)
+
+    def forward(self, latent: Tensor) -> Tensor:
+        output = self.model(latent)
+        expected_size = (self.output_spec.height, self.output_spec.width)
+        if output.shape[-2:] != expected_size:
+            raise RuntimeError(
+                "TransposeDecoderV6 failed to generate its requested output "
+                f"size {expected_size}; got {output.shape[-2:]}."
+            )
+        return output
+
+class SpatialDecoderV6(nn.Module):
+    """Decode a spatial latent without recreating positions from a 1x1 seed."""
+
+    def __init__(
+        self,
+        latent_dim: int,
+        latent_extent: int,
+        output_spec: FeatureSpec,
+    ) -> None:
+        super().__init__()
+        if latent_dim < 1 or latent_extent < 1:
+            raise ValueError("Spatial decoder latent dimensions must be positive.")
+        if output_spec.height != output_spec.width:
+            raise ValueError("SpatialDecoderV6 requires square output maps.")
+        if output_spec.height < latent_extent:
+            raise ValueError(
+                "SpatialDecoderV6 cannot downsample its latent grid; "
+                f"received {latent_extent} -> {output_spec.height}."
+            )
+        if output_spec.height % latent_extent != 0:
+            raise ValueError("Spatial decoder output size must divide the latent size exactly.")
+
+        ratio = output_spec.height // latent_extent
+        if not is_power_of_two(ratio):
+            raise ValueError(
+                "Spatial decoder output/latent ratio must be a power of two; "
+                f"received {ratio}."
+            )
+
+        layers: list[nn.Module] = [
+            nn.Conv2d(
+                latent_dim,
+                latent_dim,
+                kernel_size=3,
+                stride=1,
+                padding=1,
+                groups=1,
+                bias=True,
+            ),
+            nn.ReLU(inplace=True),
+        ]
+        current_channels = latent_dim
+        current_extent = latent_extent
+        while current_extent < output_spec.height:
+            next_extent = current_extent * 2
+            is_final = next_extent == output_spec.height
+            next_channels = output_spec.channels if is_final else latent_dim
+            layers.extend(
+                [
+                    nn.Upsample(
+                        scale_factor=2.0,
+                        mode="bilinear",
+                        align_corners=False,
+                    ),
+                    nn.Conv2d(
+                        current_channels,
+                        next_channels,
+                        kernel_size=3,
+                        stride=1,
+                        padding=1,
+                        groups=1,
+                        bias=True,
+                    ),
+                ]
+            )
+            if not is_final:
+                layers.append(nn.ReLU(inplace=True))
+            current_channels = next_channels
+            current_extent = next_extent
+
+        if current_extent == latent_extent:
+            layers.append(
+                nn.Conv2d(
+                    current_channels,
+                    output_spec.channels,
+                    kernel_size=1,
+                    stride=1,
+                    padding=0,
+                    groups=1,
+                    bias=True,
+                )
+            )
+
+        self.latent_extent = latent_extent
+        self.output_spec = output_spec
+        self.model = nn.Sequential(*layers)
+
+    def forward(self, latent: Tensor) -> Tensor:
+        expected_latent_size = (self.latent_extent, self.latent_extent)
+        if latent.shape[-2:] != expected_latent_size:
+            raise ValueError(
+                f"Expected spatial latent size {expected_latent_size}, "
+                f"got {tuple(latent.shape[-2:])}."
+            )
+        output = self.model(latent)
+        expected_output_size = (self.output_spec.height, self.output_spec.width)
+        if output.shape[-2:] != expected_output_size:
+            raise RuntimeError(
+                f"Spatial decoder expected {expected_output_size}, "
+                f"got {tuple(output.shape[-2:])}."
+            )
+        return output
+
+
 class AsymmetricLogicalAutoencoder(nn.Module):
     """A = {shared encoder E, independent decoders G1, G2, G3}."""
 
@@ -1556,54 +1944,49 @@ class AsymmetricLogicalAutoencoder(nn.Module):
         self,
         image_size: int,
         output_specs: Sequence[FeatureSpec],
-        latent_dim: int = 32,
+        latent_dim: int = 256,
         encoder_base_channels: int = 32,
         decoder_base_channels: int = 32,
         max_channels: int = 256,
+        architecture: str = GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE,
     ) -> None:
         super().__init__()
         if len(output_specs) != 3:
             raise ValueError("A requires exactly three decoder output specifications.")
 
-        # self.encoder = StridedEncoder(
-        #     image_size=image_size,
-        #     latent_dim=latent_dim,
-        #     base_channels=encoder_base_channels,
-        #     max_channels=max_channels,
-        # )
-        # self.encoder = YOLOv11BackboneVariantV25(
-        #     in_channels=3,
-        #     latent_dim=latent_dim,
-        # )
-
-        self.encoder = YOLOv11BackboneVariantV31(
-            in_channels=3,
-            latent_dim=latent_dim,
-        )
-
-
-        # self.decoders = nn.ModuleList(
-        #     [
-        #         TransposeDecoder(
-        #             latent_dim=latent_dim,
-        #             output_spec=spec,
-        #             base_channels=decoder_base_channels,
-        #             max_channels=max_channels,
-        #         )
-        #         for spec in output_specs
-        #     ]
-        # )
-
-
-        self.decoders = nn.ModuleList(
-            [
-                TransposeDecoderV5(
-                    latent_dim=latent_dim,
-                    output_spec=spec
-                )
-                for spec in output_specs
-            ]
-        )
+        self.architecture = architecture
+        if architecture == GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE:
+            self.encoder = YOLOv11BackboneVariantV58(
+                in_channels=3,
+                latent_dim=latent_dim,
+            )
+            self.decoders = nn.ModuleList(
+                [
+                    TransposeDecoderV6(
+                        latent_dim=latent_dim,
+                        output_spec=spec,
+                    )
+                    for spec in output_specs
+                ]
+            )
+        elif architecture == SPATIAL_LATENT_AUTOENCODER_ARCHITECTURE:
+            latent_extent = image_size // 32
+            self.encoder = YOLOv11BackboneVariantV32Spatial(
+                in_channels=3,
+                latent_dim=latent_dim,
+            )
+            self.decoders = nn.ModuleList(
+                [
+                    SpatialDecoderV6(
+                        latent_dim=latent_dim,
+                        latent_extent=latent_extent,
+                        output_spec=spec,
+                    )
+                    for spec in output_specs
+                ]
+            )
+        else:
+            raise ValueError(f"Unsupported autoencoder architecture: {architecture}")
 
 
     def forward(self, image: Tensor) -> tuple[Tensor, Tensor, Tensor]:
@@ -1738,6 +2121,43 @@ class LogicalReconstructionNetR2(nn.Module):
 
 
 
+class ContextualResidualR2Head(nn.Module):
+    """Add neighboring-stage context before the terminal channel projection.
+
+    The correction starts at exactly zero, so a newly migrated contextual head
+    initially computes the same function as its legacy 1x1 projection. The
+    3x3 layer is deliberately linear and residual to match the architecture
+    proven by the probe-only investigation.
+    """
+
+    def __init__(self, input_channels: int, output_channels: int) -> None:
+        super().__init__()
+        if input_channels < 1 or output_channels < 1:
+            raise ValueError("Contextual head channel counts must be positive.")
+        self.correction = nn.Conv2d(
+            input_channels,
+            input_channels,
+            kernel_size=3,
+            stride=1,
+            padding=1,
+            groups=1,
+            bias=False,
+        )
+        self.projection = nn.Conv2d(
+            input_channels,
+            output_channels,
+            kernel_size=1,
+            stride=1,
+            padding=0,
+            groups=1,
+            bias=True,
+        )
+        nn.init.zeros_(self.correction.weight)
+
+    def forward(self, features: Tensor) -> Tensor:
+        return self.projection(features + self.correction(features))
+
+
 class LogicalReconstructionNetR2V5(nn.Module):
     """Native-resolution reconstruction from a compact sequential encoder.
 
@@ -1748,9 +2168,10 @@ class LogicalReconstructionNetR2V5(nn.Module):
         Conv(16,32, 3, 2) -> [B, 32,  40,  40]  stage 2
         Conv(32,64, 3, 2) -> [B, 64,  20,  20]  stage 3
 
-    Each selected stage has an independent dense 1x1 output head. Outputs stay
-    at their native resolutions, so the network performs no interpolation,
-    transposed convolution, or dilated convolution.
+    Each selected stage has an independent zero-initialized 3x3 residual
+    correction followed by a dense 1x1 output projection. Outputs stay at
+    their native resolutions, so the network performs no interpolation or
+    transposed convolution.
     """
 
     def __init__(
@@ -1797,14 +2218,9 @@ class LogicalReconstructionNetR2V5(nn.Module):
         )
         self.heads = nn.ModuleList(
             [
-                nn.Conv2d(
-                    stage_channels,
-                    spec.channels,
-                    kernel_size=1,
-                    stride=1,
-                    padding=0,
-                    groups=1,
-                    bias=True,
+                ContextualResidualR2Head(
+                    input_channels=stage_channels,
+                    output_channels=spec.channels,
                 )
                 for stage_channels, spec in zip(
                     (16, 32, 64),
@@ -2043,6 +2459,28 @@ def build_normal_calibration_loader(args: argparse.Namespace) -> DataLoader[Tens
         num_workers=args.num_workers,
         pin_memory=torch.cuda.is_available(),
         persistent_workers=args.num_workers > 0,
+    )
+
+
+def build_contextual_r2_head_loader(args: argparse.Namespace) -> DataLoader[Tensor]:
+    """Build the clean, deterministically shuffled terminal-head loader."""
+    files = discover_normal_images(args.data_root)
+    train_files, _ = split_files(files, args.validation_fraction, args.seed)
+    dataset = NormalImageDataset(
+        train_files,
+        transform=build_transform(args.image_size, "none"),
+    )
+    generator = torch.Generator()
+    generator.manual_seed(args.seed)
+    return DataLoader(
+        dataset,
+        batch_size=args.batch_size,
+        shuffle=True,
+        drop_last=False,
+        num_workers=args.num_workers,
+        pin_memory=torch.cuda.is_available(),
+        persistent_workers=args.num_workers > 0,
+        generator=generator,
     )
 
 
@@ -2691,6 +3129,178 @@ def run_epoch(
     )
 
 
+def contextual_r2_head_loss(
+    r2_maps: Sequence[Tensor],
+    autoencoder_maps: Sequence[Tensor],
+) -> tuple[Tensor, list[Tensor]]:
+    """Equal-stage plain MSE used only by terminal contextual-head fitting."""
+    assert_aligned_feature_maps(r2_maps, autoencoder_maps, "R2", "A")
+    stage_losses = [
+        (r2_map - autoencoder_map.detach()).square().mean()
+        for r2_map, autoencoder_map in zip(r2_maps, autoencoder_maps)
+    ]
+    return torch.stack(stage_losses).mean(), stage_losses
+
+
+@torch.no_grad()
+def evaluate_contextual_r2_heads(
+    *,
+    autoencoder: nn.Module,
+    r2: LogicalReconstructionNetR2V5,
+    loader: DataLoader[Tensor],
+    device: torch.device,
+    amp: bool,
+) -> dict[str, Any]:
+    """Evaluate every held-out image with the terminal head objective."""
+    autoencoder.eval()
+    r2.eval()
+    loss_sum = 0.0
+    stage_sums = [0.0, 0.0, 0.0]
+    batches = 0
+    images_evaluated = 0
+    for images in loader:
+        images = images.to(device, non_blocking=True)
+        with autocast_context(device, amp):
+            autoencoder_maps = autoencoder(images)
+            r2_maps = r2(images)
+            loss, stage_losses = contextual_r2_head_loss(
+                r2_maps,
+                autoencoder_maps,
+            )
+        loss_sum += float(loss)
+        for index, stage_loss in enumerate(stage_losses):
+            stage_sums[index] += float(stage_loss)
+        batches += 1
+        images_evaluated += int(images.shape[0])
+    if batches == 0:
+        raise RuntimeError("The contextual-head validation loader produced no batches.")
+    return {
+        "validation_loss": loss_sum / batches,
+        "validation_stage_mse": [value / batches for value in stage_sums],
+        "validation_batches": batches,
+        "validation_images": images_evaluated,
+    }
+
+
+def calibrate_contextual_r2_heads(
+    *,
+    autoencoder: nn.Module,
+    r2: LogicalReconstructionNetR2V5,
+    train_loader: DataLoader[Tensor],
+    validation_loader: DataLoader[Tensor],
+    device: torch.device,
+    epochs: int,
+    learning_rate: float,
+    weight_decay: float,
+    amp: bool,
+) -> list[dict[str, Any]]:
+    """Fit only contextual R2 heads on clean normal images with plain MSE."""
+    if epochs < 1:
+        raise ValueError("Contextual R2 head calibration epochs must be positive.")
+    if not isinstance(r2, LogicalReconstructionNetR2V5) or not all(
+        isinstance(head, ContextualResidualR2Head) for head in r2.heads
+    ):
+        raise TypeError(
+            "Contextual head calibration requires LogicalReconstructionNetR2V5 "
+            "with ContextualResidualR2Head outputs."
+        )
+
+    for parameter in autoencoder.parameters():
+        parameter.requires_grad_(False)
+    for parameter in r2.parameters():
+        parameter.requires_grad_(False)
+    for parameter in r2.heads.parameters():
+        parameter.requires_grad_(True)
+    autoencoder.eval()
+    r2.eval()
+
+    head_parameters = list(r2.heads.parameters())
+    optimizer = torch.optim.Adam(
+        head_parameters,
+        lr=learning_rate,
+        weight_decay=weight_decay,
+    )
+    scaler = torch.amp.GradScaler(
+        "cuda",
+        enabled=amp and device.type == "cuda",
+    )
+    history: list[dict[str, Any]] = [
+        {
+            "epoch": 0,
+            "objective": "equal_stage_plain_mean_mse",
+            "train_loss": None,
+            **evaluate_contextual_r2_heads(
+                autoencoder=autoencoder,
+                r2=r2,
+                loader=validation_loader,
+                device=device,
+                amp=amp,
+            ),
+        }
+    ]
+
+    for epoch in range(1, epochs + 1):
+        train_loss_sum = 0.0
+        train_batches = 0
+        train_images = 0
+        progress = tqdm(
+            train_loader,
+            desc=f"R2 contextual heads {epoch}/{epochs}",
+            leave=False,
+        )
+        for images in progress:
+            images = images.to(device, non_blocking=True)
+            optimizer.zero_grad(set_to_none=True)
+            with torch.no_grad():
+                autoencoder_maps = autoencoder(images)
+            with autocast_context(device, amp):
+                r2_maps = r2(images)
+                loss, _ = contextual_r2_head_loss(r2_maps, autoencoder_maps)
+            if not torch.isfinite(loss):
+                raise FloatingPointError(
+                    "Non-finite contextual R2 head loss encountered: "
+                    f"{float(loss.detach())}"
+                )
+            if scaler.is_enabled():
+                scaler.scale(loss).backward()
+                scaler.unscale_(optimizer)
+                torch.nn.utils.clip_grad_norm_(head_parameters, max_norm=10.0)
+                scaler.step(optimizer)
+                scaler.update()
+            else:
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(head_parameters, max_norm=10.0)
+                optimizer.step()
+            train_loss_sum += float(loss.detach())
+            train_batches += 1
+            train_images += int(images.shape[0])
+            progress.set_postfix(loss=f"{float(loss.detach()):.4f}")
+        if train_batches == 0:
+            raise RuntimeError("The contextual-head training loader produced no batches.")
+
+        row = {
+            "epoch": epoch,
+            "objective": "equal_stage_plain_mean_mse",
+            "train_loss": train_loss_sum / train_batches,
+            "train_batches": train_batches,
+            "train_images": train_images,
+            **evaluate_contextual_r2_heads(
+                autoencoder=autoencoder,
+                r2=r2,
+                loader=validation_loader,
+                device=device,
+                amp=amp,
+            ),
+        }
+        history.append(row)
+        print(
+            f"R2 contextual head epoch {epoch:03d}/{epochs:03d}: "
+            f"train={row['train_loss']:.6f}, "
+            f"valid={row['validation_loss']:.6f}"
+        )
+    return history
+
+
 def save_checkpoint(
     path: Path,
     *,
@@ -2713,10 +3323,61 @@ def save_checkpoint(
         "feature_specs": [asdict(spec) for spec in specs],
         "best_metric": best_metric,
         "loss_objective": LOSS_OBJECTIVE,
-        "autoencoder_architecture": AUTOENCODER_ARCHITECTURE,
+        "autoencoder_architecture": autoencoder.architecture,
+        "r2_head_architecture": (
+            CONTEXTUAL_R2_HEAD_ARCHITECTURE
+            if isinstance(r2, LogicalReconstructionNetR2V5)
+            else "legacy_multireceptive_1x1"
+        ),
         "configuration": vars(args),
     }
     torch.save(checkpoint, path)
+
+
+def file_sha256(path: Path) -> str:
+    """Return a stable SHA-256 digest for checkpoint preservation checks."""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def write_contextual_r2_checkpoint(
+    *,
+    source_path: Path,
+    output_path: Path,
+    r2: LogicalReconstructionNetR2V5,
+    history: Sequence[Mapping[str, Any]],
+) -> None:
+    """Write a separate inference checkpoint with calibrated contextual heads."""
+    if not history:
+        raise ValueError("Contextual R2 checkpoint history must not be empty.")
+    source_hash = file_sha256(source_path)
+    checkpoint = torch.load(source_path, map_location="cpu", weights_only=False)
+    if not isinstance(checkpoint, Mapping):
+        raise TypeError("The source checkpoint must contain a mapping.")
+    calibrated = dict(checkpoint)
+    calibrated["r2"] = {
+        key: value.detach().cpu() for key, value in r2.state_dict().items()
+    }
+    calibrated.pop("optimizer", None)
+    calibrated.pop("scaler", None)
+    calibrated["checkpoint_role"] = "inference_contextual_r2_heads"
+    calibrated["r2_head_architecture"] = CONTEXTUAL_R2_HEAD_ARCHITECTURE
+    calibrated["r2_head_calibration"] = {
+        "epochs": int(history[-1]["epoch"]),
+        "objective": "equal_stage_plain_mean_mse",
+        "augmentation": "none",
+        "frozen": ["autoencoder", "r2.encoder"],
+        "source_checkpoint": str(source_path.resolve()),
+        "source_checkpoint_sha256": source_hash,
+        "history": [dict(row) for row in history],
+    }
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    torch.save(calibrated, output_path)
+    if file_sha256(source_path) != source_hash:
+        raise RuntimeError("The source checkpoint changed during contextual calibration.")
 
 
 def migrate_grouped_decoder_state_dict(
@@ -2785,6 +3446,58 @@ def load_autoencoder_checkpoint_state(
     return migrated_keys
 
 
+def migrate_contextual_r2_head_state_dict(
+    state_dict: Mapping[str, Tensor],
+    expected_state_dict: Mapping[str, Tensor],
+) -> tuple[dict[str, Tensor], tuple[str, ...]]:
+    """Move legacy linear R2V5 heads into zero-residual contextual heads.
+
+    Legacy heads store ``heads.N.weight`` and ``heads.N.bias``. Contextual
+    heads store the same projection under ``heads.N.projection`` and add a
+    zero-initialized ``heads.N.correction.weight``. Only this exact key-layout
+    transition is accepted; strict ``load_state_dict`` validation remains
+    responsible for every unrelated missing key or shape mismatch.
+    """
+    migrated = dict(state_dict)
+    migrated_keys: list[str] = []
+    contextual_indices = sorted(
+        {
+            key.split(".")[1]
+            for key in expected_state_dict
+            if key.startswith("heads.") and ".projection." in key
+        }
+    )
+    for index in contextual_indices:
+        correction_key = f"heads.{index}.correction.weight"
+        moved_projection = False
+        for parameter_name in ("weight", "bias"):
+            legacy_key = f"heads.{index}.{parameter_name}"
+            projection_key = f"heads.{index}.projection.{parameter_name}"
+            if legacy_key not in migrated or projection_key in migrated:
+                continue
+            migrated[projection_key] = migrated.pop(legacy_key)
+            migrated_keys.append(legacy_key)
+            moved_projection = True
+        if moved_projection and correction_key not in migrated:
+            migrated[correction_key] = torch.zeros_like(
+                expected_state_dict[correction_key]
+            )
+    return migrated, tuple(migrated_keys)
+
+
+def load_r2_checkpoint_state(
+    r2: nn.Module,
+    state_dict: Mapping[str, Tensor],
+) -> tuple[str, ...]:
+    """Strictly load R2, migrating only legacy linear V5 output heads."""
+    migrated_state, migrated_keys = migrate_contextual_r2_head_state_dict(
+        state_dict,
+        r2.state_dict(),
+    )
+    r2.load_state_dict(migrated_state)
+    return migrated_keys
+
+
 def load_training_checkpoint(
     path: Path,
     *,
@@ -2801,6 +3514,16 @@ def load_training_checkpoint(
     stage_loss_weights: Sequence[float] = DEFAULT_STAGE_LOSS_WEIGHTS,
 ) -> tuple[int, float]:
     checkpoint = torch.load(path, map_location="cpu", weights_only=False)
+    saved_autoencoder_architecture = checkpoint.get(
+        "autoencoder_architecture",
+        GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE,
+    )
+    if saved_autoencoder_architecture != autoencoder.architecture:
+        raise ValueError(
+            "Checkpoint autoencoder architecture does not match the current "
+            f"model: {saved_autoencoder_architecture!r} != "
+            f"{autoencoder.architecture!r}."
+        )
     saved_loss_objective = checkpoint.get("loss_objective")
     if saved_loss_objective not in {
         LOSS_OBJECTIVE,
@@ -2860,9 +3583,9 @@ def load_training_checkpoint(
         autoencoder,
         checkpoint["autoencoder"],
     )
-    r2.load_state_dict(checkpoint["r2"])
+    migrated_r2_keys = load_r2_checkpoint_state(r2, checkpoint["r2"])
     objective_migrated = saved_loss_objective == LEGACY_OVERLAPPING_LOSS_OBJECTIVE
-    if migrated_keys or objective_migrated:
+    if migrated_keys or migrated_r2_keys or objective_migrated:
         reasons: list[str] = []
         if migrated_keys:
             reasons.append(
@@ -2870,6 +3593,11 @@ def load_training_checkpoint(
             )
         if objective_migrated:
             reasons.append("changed overlapping hard-loss membership to exclusive")
+        if migrated_r2_keys:
+            reasons.append(
+                "moved three linear R2 projections into zero-residual "
+                "contextual heads"
+            )
         print(
             "Migrated training checkpoint: "
             + "; ".join(reasons)
@@ -2900,7 +3628,7 @@ def calibrate_saved_checkpoint(
         raise TypeError("Training checkpoint must contain a mapping.")
     try:
         load_autoencoder_checkpoint_state(autoencoder, checkpoint["autoencoder"])
-        r2.load_state_dict(checkpoint["r2"])
+        load_r2_checkpoint_state(r2, checkpoint["r2"])
     except KeyError as error:
         raise KeyError("Checkpoint must contain autoencoder and r2 states.") from error
     configuration = checkpoint.get("configuration", {})
@@ -2968,6 +3696,11 @@ def create_logical_models(
         encoder_base_channels=args.a_base_channels,
         decoder_base_channels=args.a_base_channels,
         max_channels=args.a_max_channels,
+        architecture=getattr(
+            args,
+            "autoencoder_architecture",
+            GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE,
+        ),
     ).to(device)
     native_v2_sizes = (
         (args.image_size // 8, args.image_size // 8),
@@ -3092,6 +3825,7 @@ def train(args: argparse.Namespace) -> None:
     print(f"Device: {device}")
     print(f"Teacher feature specs: {[asdict(spec) for spec in specs]}")
     print(f"Teacher parameters (frozen): {count_parameters(teacher):,}")
+    print(f"A architecture: {autoencoder.architecture}")
     print(f"A parameters: {count_parameters(autoencoder):,}")
     print(f"R2 parameters: {count_parameters(r2):,}")
     print(
@@ -3112,6 +3846,11 @@ def train(args: argparse.Namespace) -> None:
             for index, weight in enumerate(args.stage_loss_weights, start=1)
         )
     )
+    if args.r2_head_calibration_epochs > 0:
+        print(
+            "Terminal R2 contextual-head calibration: "
+            f"{args.r2_head_calibration_epochs} clean mean-only epochs from best.pt."
+        )
 
     metrics_path = output_dir / "metrics.csv"
     for epoch in range(start_epoch, args.epochs):
@@ -3313,6 +4052,68 @@ def train(args: argparse.Namespace) -> None:
                 "normal training images."
             )
 
+    if args.r2_head_calibration_epochs > 0:
+        if not isinstance(r2, LogicalReconstructionNetR2V5):
+            raise TypeError(
+                "Terminal contextual-head calibration is available only for "
+                "the native three-stage R2V5 architecture."
+            )
+        if validation_loader is None:
+            raise ValueError(
+                "Terminal contextual-head calibration requires held-out "
+                "validation images."
+            )
+        source_path = output_dir / "best.pt"
+        if not source_path.is_file():
+            raise FileNotFoundError(
+                f"Cannot calibrate contextual heads because {source_path} is missing."
+            )
+        source_checkpoint = torch.load(
+            source_path,
+            map_location="cpu",
+            weights_only=False,
+        )
+        load_autoencoder_checkpoint_state(
+            autoencoder,
+            source_checkpoint["autoencoder"],
+        )
+        load_r2_checkpoint_state(r2, source_checkpoint["r2"])
+        contextual_train_loader = build_contextual_r2_head_loader(args)
+        history = calibrate_contextual_r2_heads(
+            autoencoder=autoencoder,
+            r2=r2,
+            train_loader=contextual_train_loader,
+            validation_loader=validation_loader,
+            device=device,
+            epochs=args.r2_head_calibration_epochs,
+            learning_rate=args.learning_rate,
+            weight_decay=args.weight_decay,
+            amp=args.amp,
+        )
+        history_path = output_dir / "r2_head_calibration_metrics.json"
+        with history_path.open("w", encoding="utf-8") as handle:
+            json.dump(history, handle, indent=2)
+        contextual_checkpoint_path = output_dir / "best_contextual_heads.pt"
+        write_contextual_r2_checkpoint(
+            source_path=source_path,
+            output_path=contextual_checkpoint_path,
+            r2=r2,
+            history=history,
+        )
+        _, _, calibration_count = calibrate_saved_checkpoint(
+            contextual_checkpoint_path,
+            autoencoder=autoencoder,
+            r2=r2,
+            loader=calibration_loader,
+            device=device,
+            display_max=args.visualization_z_max,
+        )
+        print(
+            "Saved terminally calibrated contextual R2 checkpoint to "
+            f"{contextual_checkpoint_path} using {calibration_count} normal "
+            "calibration images."
+        )
+
 
 # -----------------------------------------------------------------------------
 # Smoke test
@@ -3345,6 +4146,7 @@ def run_smoke_test(args: argparse.Namespace) -> None:
         a_base_channels=8,
         a_max_channels=32,
         r2_width=8,
+        autoencoder_architecture=args.autoencoder_architecture,
     )
     autoencoder, r2 = create_logical_models(smoke_args, specs, device)
     optimizer = torch.optim.Adam(
@@ -3469,10 +4271,24 @@ def parse_args() -> argparse.Namespace:
     )
 
     parser.add_argument("--image-size", type=int, default=640)
-    parser.add_argument("--latent-dim", type=int, default=32)
+    parser.add_argument("--latent-dim", type=int, default=256)
     parser.add_argument("--a-base-channels", type=int, default=32)
     parser.add_argument("--a-max-channels", type=int, default=256)
     parser.add_argument("--r2-width", type=int, default=128)
+    parser.add_argument(
+        "--autoencoder-architecture",
+        choices=(
+            SPATIAL_LATENT_AUTOENCODER_ARCHITECTURE,
+            GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE,
+        ),
+        default=GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE,
+        help=(
+            "A architecture. The default uses YOLOv11BackboneVariantV55 to "
+            "produce a 1x1 global latent and TransposeDecoderV6 to reconstruct "
+            "the three feature stages; the spatial option preserves the "
+            "stride-32 feature grid."
+        ),
+    )
 
     # Paper-reported defaults: Adam, 1e-3, batch 8, 500 epochs.
     parser.add_argument("--epochs", type=int, default=500)
@@ -3529,6 +4345,16 @@ def parse_args() -> argparse.Namespace:
         type=int,
         default=0,
         help="Optional A-only warm-up before enabling L_R2.",
+    )
+    parser.add_argument(
+        "--r2-head-calibration-epochs",
+        type=int,
+        default=argparse.SUPPRESS,
+        help=(
+            "Clean mean-only terminal epochs that freeze A and the R2 encoder "
+            "and fit only contextual R2 heads from best.pt. Defaults to 50 for "
+            "ResNet-18V2 and 0 for other teachers."
+        ),
     )
     parser.add_argument("--validation-fraction", type=float, default=0.1)
     parser.add_argument(
@@ -3592,6 +4418,12 @@ def parse_args() -> argparse.Namespace:
         parser.error(str(error))
     if args.a_warmup_epochs < 0:
         parser.error("--a-warmup-epochs must be non-negative.")
+    if not hasattr(args, "r2_head_calibration_epochs"):
+        args.r2_head_calibration_epochs = (
+            50 if args.teacher_arch == "ResNet-18V2" else 0
+        )
+    if args.r2_head_calibration_epochs < 0:
+        parser.error("--r2-head-calibration-epochs must be non-negative.")
     if args.vis_every < 0:
         parser.error("--vis-every must be non-negative.")
     if not math.isfinite(args.visualization_z_max) or args.visualization_z_max <= 0.0:

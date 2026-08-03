@@ -31,6 +31,23 @@ uv run python train_mudenet_logical.py \
 Select `ResNet-18` to use `FrozenMuDeNetTeacher`, or `MuDeNetReplicate` to use
 `LightweightMuDeNetTeacherReplication`.
 
+`ResNet-18V2` uses native `80x80`, `40x40`, and `20x20` teacher stages. Its
+R2V5 outputs use contextual residual heads:
+
+```text
+R2 stage feature
+    -> feature + zero-initialized 3x3 correction
+    -> dense 1x1 output projection
+    -> R2 stage output
+```
+
+After normal joint training, V2 runs 50 clean, mean-only terminal epochs by
+default. During this terminal phase A and the R2 encoder are frozen; only the
+three contextual heads update. The original `best.pt` remains unchanged, and
+the inference-oriented result is written to `best_contextual_heads.pt`. Change
+the duration with `--r2-head-calibration-epochs N`, or set it to `0` to disable
+the terminal phase.
+
 The V4 autoencoder decoder uses dense transpose convolutions at every spatial
 stage. In particular, its 64x64 and 128x128 stages use `groups=1`, allowing
 every output channel to combine every input channel.
@@ -107,7 +124,9 @@ own A/R2 weights, even when its epoch is not a visualization interval.
 
 ## Inference
 
-Run inference with a calibrated `best.pt` or `last.pt` checkpoint. The command
+Run inference with a calibrated `best.pt` or `last.pt` checkpoint. For a V2
+run with terminal contextual-head calibration, use `best_contextual_heads.pt`.
+The command
 saves one color PNG heat map, one image overlay, aggregate raw scores, and
 standardized `z_*` scores in `scores.csv` per input image. All inputs use the
 same checkpoint-owned spatial mean/std and fixed z-score display range.

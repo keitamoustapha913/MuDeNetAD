@@ -9,6 +9,8 @@ from unittest import mock
 
 import torch
 from torch import nn
+from torch.nn import functional as F
+from torch.utils.data import DataLoader
 
 import inference_mudenet_logical as inference
 import train_mudenet_logical as training
@@ -236,6 +238,475 @@ class V2StageBalancedObjectiveTests(unittest.TestCase):
                 (1, 1, 80, 80),
             ],
         )
+
+
+class SpatialLatentAutoencoderTests(unittest.TestCase):
+    def test_encoder_preserves_the_20_by_20_spatial_latent(self) -> None:
+        encoder = training.YOLOv11BackboneVariantV32Spatial(
+            in_channels=3,
+            latent_dim=32,
+        )
+
+        latent = encoder(torch.zeros(1, 3, 640, 640))
+
+        self.assertEqual(tuple(latent.shape), (1, 32, 20, 20))
+        self.assertFalse(
+            any(isinstance(layer, nn.AdaptiveAvgPool2d) for layer in encoder.modules())
+        )
+
+    def test_spatial_decoders_generate_native_v2_stage_shapes(self) -> None:
+        specs = (
+            training.FeatureSpec(channels=64, height=80, width=80),
+            training.FeatureSpec(channels=64, height=40, width=40),
+            training.FeatureSpec(channels=128, height=20, width=20),
+        )
+        args = argparse.Namespace(
+            image_size=640,
+            latent_dim=32,
+            a_base_channels=32,
+            a_max_channels=256,
+            r2_width=128,
+            autoencoder_architecture=training.SPATIAL_LATENT_AUTOENCODER_ARCHITECTURE,
+        )
+        autoencoder, _ = training.create_logical_models(
+            args,
+            specs,
+            torch.device("cpu"),
+        )
+        latent_shapes: list[tuple[int, ...]] = []
+        hook = autoencoder.encoder.register_forward_hook(
+            lambda _module, _inputs, output: latent_shapes.append(tuple(output.shape))
+        )
+        try:
+            outputs = autoencoder(torch.zeros(1, 3, 640, 640))
+        finally:
+            hook.remove()
+
+        self.assertEqual(latent_shapes, [(1, 32, 20, 20)])
+        self.assertEqual(
+            [tuple(output.shape) for output in outputs],
+            [(1, 64, 80, 80), (1, 64, 40, 40), (1, 128, 20, 20)],
+        )
+
+    def test_global_latent_architecture_remains_available_as_control(self) -> None:
+        specs = (
+            training.FeatureSpec(channels=64, height=80, width=80),
+            training.FeatureSpec(channels=64, height=40, width=40),
+            training.FeatureSpec(channels=128, height=20, width=20),
+        )
+        args = argparse.Namespace(
+            image_size=640,
+            latent_dim=32,
+            a_base_channels=32,
+            a_max_channels=256,
+            r2_width=128,
+            autoencoder_architecture=training.GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE,
+        )
+        autoencoder, _ = training.create_logical_models(
+            args,
+            specs,
+            torch.device("cpu"),
+        )
+        autoencoder.eval()
+
+        latent = autoencoder.encoder(torch.zeros(1, 3, 640, 640))
+
+        self.assertEqual(
+            training.GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE,
+            "yolov11_v55_transpose_decoder_v6_dense_v1",
+        )
+        self.assertEqual(
+            autoencoder.architecture,
+            training.GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE,
+        )
+        self.assertIsInstance(
+            autoencoder.encoder,
+            training.YOLOv11BackboneVariantV58,
+        )
+        self.assertTrue(
+            all(
+                isinstance(decoder, training.TransposeDecoderV6)
+                for decoder in autoencoder.decoders
+            )
+        )
+        self.assertEqual(tuple(latent.shape), (1, 32, 1, 1))
+
+
+def native_v2_specs(
+    image_size: int = 32,
+) -> tuple[training.FeatureSpec, training.FeatureSpec, training.FeatureSpec]:
+    return (
+        training.FeatureSpec(channels=4, height=image_size // 8, width=image_size // 8),
+        training.FeatureSpec(channels=5, height=image_size // 16, width=image_size // 16),
+        training.FeatureSpec(channels=6, height=image_size // 32, width=image_size // 32),
+    )
+
+
+class ContextualResidualR2HeadTests(unittest.TestCase):
+    def test_zero_initialized_correction_preserves_projection_output(self) -> None:
+        torch.manual_seed(11)
+        head = training.ContextualResidualR2Head(3, 5)
+        features = torch.randn(2, 3, 7, 7)
+
+        expected = head.projection(features)
+        actual = head(features)
+
+        torch.testing.assert_close(actual, expected, rtol=0.0, atol=0.0)
+        torch.testing.assert_close(
+            head.correction.weight,
+            torch.zeros_like(head.correction.weight),
+            rtol=0.0,
+            atol=0.0,
+        )
+
+    def test_off_center_kernel_mixes_neighboring_locations(self) -> None:
+        head = training.ContextualResidualR2Head(1, 1)
+        features = torch.zeros(1, 1, 5, 5)
+        features[0, 0, 2, 2] = 1.0
+        with torch.no_grad():
+            head.projection.weight.fill_(1.0)
+            head.projection.bias.zero_()
+            head.correction.weight.zero_()
+            head.correction.weight[0, 0, 1, 0] = 1.0
+
+        output = head(features)
+        expected = head.projection(
+            features
+            + F.conv2d(
+                features,
+                head.correction.weight,
+                padding=1,
+            )
+        )
+
+        torch.testing.assert_close(output, expected)
+        self.assertEqual(int(torch.count_nonzero(output)), 2)
+
+    def test_r2_v5_uses_contextual_heads_at_all_native_stages(self) -> None:
+        model = training.LogicalReconstructionNetR2V5(
+            image_size=32,
+            output_specs=native_v2_specs(),
+        ).eval()
+
+        outputs = model(torch.zeros(2, 3, 32, 32))
+
+        self.assertTrue(
+            all(
+                isinstance(head, training.ContextualResidualR2Head)
+                for head in model.heads
+            )
+        )
+        self.assertEqual(
+            [tuple(output.shape) for output in outputs],
+            [(2, 4, 4, 4), (2, 5, 2, 2), (2, 6, 1, 1)],
+        )
+
+
+def legacy_linear_r2_state(
+    contextual_state: dict[str, torch.Tensor],
+) -> dict[str, torch.Tensor]:
+    legacy: dict[str, torch.Tensor] = {}
+    for key, value in contextual_state.items():
+        if ".correction." in key:
+            continue
+        if ".projection." in key:
+            key = key.replace(".projection.", ".")
+        legacy[key] = value.clone()
+    return legacy
+
+
+class ContextualR2CheckpointMigrationTests(unittest.TestCase):
+    def test_linear_heads_migrate_to_zero_residual_contextual_heads(self) -> None:
+        source = training.LogicalReconstructionNetR2V5(
+            image_size=32,
+            output_specs=native_v2_specs(),
+        ).eval()
+        with torch.no_grad():
+            for head in source.heads:
+                head.projection.weight.normal_()
+                head.projection.bias.normal_()
+        legacy = legacy_linear_r2_state(dict(source.state_dict()))
+        destination = training.LogicalReconstructionNetR2V5(
+            image_size=32,
+            output_specs=native_v2_specs(),
+        ).eval()
+
+        migrated_keys = training.load_r2_checkpoint_state(destination, legacy)
+
+        self.assertEqual(
+            set(migrated_keys),
+            {
+                "heads.0.weight",
+                "heads.0.bias",
+                "heads.1.weight",
+                "heads.1.bias",
+                "heads.2.weight",
+                "heads.2.bias",
+            },
+        )
+        for index, head in enumerate(destination.heads):
+            torch.testing.assert_close(
+                head.projection.weight,
+                legacy[f"heads.{index}.weight"],
+            )
+            torch.testing.assert_close(
+                head.projection.bias,
+                legacy[f"heads.{index}.bias"],
+            )
+            torch.testing.assert_close(
+                head.correction.weight,
+                torch.zeros_like(head.correction.weight),
+                rtol=0.0,
+                atol=0.0,
+            )
+
+    def test_unrelated_r2_state_mismatch_remains_strict(self) -> None:
+        model = training.LogicalReconstructionNetR2V5(
+            image_size=32,
+            output_specs=native_v2_specs(),
+        )
+        state = dict(model.state_dict())
+        encoder_key = next(
+            key
+            for key in state
+            if key.startswith("encoder.") and key.endswith("weight")
+        )
+        state[encoder_key] = state[encoder_key][:-1].clone()
+
+        with self.assertRaises(RuntimeError):
+            training.load_r2_checkpoint_state(model, state)
+
+    def test_inference_loader_uses_contextual_head_migration(self) -> None:
+        source_r2 = training.LogicalReconstructionNetR2V5(
+            image_size=32,
+            output_specs=native_v2_specs(),
+        ).eval()
+        legacy = legacy_linear_r2_state(dict(source_r2.state_dict()))
+        destination_r2 = training.LogicalReconstructionNetR2V5(
+            image_size=32,
+            output_specs=native_v2_specs(),
+        ).eval()
+
+        class EmptyAutoencoder(nn.Module):
+            architecture = training.GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE
+
+        autoencoder = EmptyAutoencoder()
+        checkpoint = {
+            "feature_specs": [vars(spec) for spec in native_v2_specs()],
+            "autoencoder": autoencoder.state_dict(),
+            "r2": legacy,
+            "autoencoder_architecture": autoencoder.architecture,
+            "configuration": {
+                "image_size": 32,
+                "latent_dim": 8,
+                "a_base_channels": 4,
+                "a_max_channels": 16,
+                "r2_width": 8,
+                "teacher_arch": "ResNet-18V2",
+            },
+            "normal_map_mean": torch.zeros(1, 1, 32, 32),
+            "normal_map_std": torch.ones(1, 1, 32, 32),
+            "normal_map_count": 3,
+            "visualization_z_max": 6.0,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "linear_heads.pt"
+            torch.save(checkpoint, path)
+            with mock.patch.object(
+                inference,
+                "create_logical_models",
+                return_value=(autoencoder, destination_r2),
+            ):
+                loaded_r2 = inference.load_logical_models(
+                    path,
+                    torch.device("cpu"),
+                )[1]
+
+        for index, head in enumerate(loaded_r2.heads):
+            torch.testing.assert_close(
+                head.projection.weight,
+                legacy[f"heads.{index}.weight"],
+            )
+            torch.testing.assert_close(
+                head.correction.weight,
+                torch.zeros_like(head.correction.weight),
+            )
+
+
+class ToyStageAutoencoder(nn.Module):
+    def __init__(self, specs: tuple[training.FeatureSpec, ...]) -> None:
+        super().__init__()
+        self.specs = specs
+        self.scale = nn.Parameter(torch.tensor(0.75))
+
+    def forward(self, image: torch.Tensor) -> tuple[torch.Tensor, ...]:
+        base = image.mean(dim=1, keepdim=True) * self.scale
+        return tuple(
+            F.interpolate(
+                base,
+                size=(spec.height, spec.width),
+                mode="bilinear",
+                align_corners=False,
+            ).expand(-1, spec.channels, -1, -1)
+            for spec in self.specs
+        )
+
+
+class ContextualR2HeadCalibrationTests(unittest.TestCase):
+    def make_models_and_loaders(self):
+        torch.manual_seed(19)
+        specs = native_v2_specs()
+        autoencoder = ToyStageAutoencoder(specs)
+        r2 = training.LogicalReconstructionNetR2V5(
+            image_size=32,
+            output_specs=specs,
+        )
+        images = torch.randn(6, 3, 32, 32)
+        train_loader = DataLoader(images[:4], batch_size=2, shuffle=False)
+        validation_loader = DataLoader(images[4:], batch_size=2, shuffle=False)
+        return specs, autoencoder, r2, train_loader, validation_loader
+
+    def test_calibration_updates_only_contextual_heads(self) -> None:
+        _, autoencoder, r2, train_loader, validation_loader = (
+            self.make_models_and_loaders()
+        )
+        a_before = {key: value.clone() for key, value in autoencoder.state_dict().items()}
+        encoder_before = {key: value.clone() for key, value in r2.encoder.state_dict().items()}
+        heads_before = {key: value.clone() for key, value in r2.heads.state_dict().items()}
+
+        history = training.calibrate_contextual_r2_heads(
+            autoencoder=autoencoder,
+            r2=r2,
+            train_loader=train_loader,
+            validation_loader=validation_loader,
+            device=torch.device("cpu"),
+            epochs=2,
+            learning_rate=1e-3,
+            weight_decay=0.0,
+            amp=False,
+        )
+
+        for key, expected in a_before.items():
+            torch.testing.assert_close(autoencoder.state_dict()[key], expected)
+        for key, expected in encoder_before.items():
+            torch.testing.assert_close(r2.encoder.state_dict()[key], expected)
+        self.assertTrue(
+            any(
+                not torch.equal(value, heads_before[key])
+                for key, value in r2.heads.state_dict().items()
+            )
+        )
+        self.assertEqual(len(history), 3)
+        self.assertEqual([row["epoch"] for row in history], [0, 1, 2])
+        self.assertFalse(autoencoder.training)
+        self.assertFalse(r2.encoder.training)
+
+    def test_calibration_uses_plain_equal_stage_mean(self) -> None:
+        _, autoencoder, r2, train_loader, validation_loader = (
+            self.make_models_and_loaders()
+        )
+
+        with mock.patch.object(
+            training,
+            "non_dilutable_reconstruction_loss",
+            side_effect=AssertionError("hard loss must not be used"),
+        ):
+            history = training.calibrate_contextual_r2_heads(
+                autoencoder=autoencoder,
+                r2=r2,
+                train_loader=train_loader,
+                validation_loader=validation_loader,
+                device=torch.device("cpu"),
+                epochs=1,
+                learning_rate=1e-3,
+                weight_decay=0.0,
+                amp=False,
+            )
+
+        self.assertEqual(history[-1]["objective"], "equal_stage_plain_mean_mse")
+        self.assertEqual(len(history[-1]["validation_stage_mse"]), 3)
+        self.assertEqual(history[-1]["validation_images"], 2)
+
+    def test_calibrated_checkpoint_is_inference_only_and_loadable(self) -> None:
+        specs, autoencoder, r2, _, _ = self.make_models_and_loaders()
+        optimizer = torch.optim.Adam(
+            list(autoencoder.parameters()) + list(r2.parameters()),
+            lr=1e-3,
+        )
+        source = {
+            "epoch": 4,
+            "autoencoder": autoencoder.state_dict(),
+            "r2": r2.state_dict(),
+            "optimizer": optimizer.state_dict(),
+            "scaler": {},
+            "feature_specs": [vars(spec) for spec in specs],
+            "autoencoder_architecture": training.GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE,
+            "configuration": {
+                "image_size": 32,
+                "latent_dim": 8,
+                "a_base_channels": 4,
+                "a_max_channels": 16,
+                "r2_width": 8,
+                "teacher_arch": "ResNet-18V2",
+            },
+            "normal_map_mean": torch.zeros(1, 1, 32, 32),
+            "normal_map_std": torch.ones(1, 1, 32, 32),
+            "normal_map_count": 4,
+            "visualization_z_max": 6.0,
+        }
+        history = [{"epoch": 0}, {"epoch": 1}]
+        with tempfile.TemporaryDirectory() as directory:
+            source_path = Path(directory) / "best.pt"
+            output_path = Path(directory) / "best_contextual_heads.pt"
+            torch.save(source, source_path)
+            source_hash = training.file_sha256(source_path)
+
+            training.write_contextual_r2_checkpoint(
+                source_path=source_path,
+                output_path=output_path,
+                r2=r2,
+                history=history,
+            )
+
+            saved = torch.load(output_path, map_location="cpu", weights_only=False)
+            self.assertEqual(training.file_sha256(source_path), source_hash)
+
+        self.assertNotIn("optimizer", saved)
+        self.assertNotIn("scaler", saved)
+        self.assertEqual(saved["checkpoint_role"], "inference_contextual_r2_heads")
+        self.assertEqual(saved["r2_head_calibration"]["epochs"], 1)
+        for key, expected in r2.state_dict().items():
+            torch.testing.assert_close(saved["r2"][key], expected.cpu())
+
+
+class ContextualR2CliTests(unittest.TestCase):
+    def test_v2_defaults_to_fifty_terminal_head_epochs(self) -> None:
+        with mock.patch(
+            "sys.argv",
+            [
+                "train_mudenet_logical.py",
+                "--smoke-test",
+                "--teacher-arch",
+                "ResNet-18V2",
+            ],
+        ):
+            args = training.parse_args()
+
+        self.assertEqual(args.r2_head_calibration_epochs, 50)
+
+    def test_non_v2_defaults_to_no_terminal_head_epochs(self) -> None:
+        with mock.patch(
+            "sys.argv",
+            [
+                "train_mudenet_logical.py",
+                "--smoke-test",
+                "--teacher-arch",
+                "ResNet-18",
+            ],
+        ):
+            args = training.parse_args()
+
+        self.assertEqual(args.r2_head_calibration_epochs, 0)
 
 
 class DenseTransposeDecoderV4Tests(unittest.TestCase):
