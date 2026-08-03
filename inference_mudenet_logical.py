@@ -20,11 +20,13 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 from pathlib import Path
 from typing import Any, Mapping
 
 import torch
 from PIL import Image
+from sklearn.metrics import roc_auc_score
 from torch import Tensor
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
@@ -93,6 +95,105 @@ def discover_images(input_path: Path) -> list[Path]:
     if not files:
         raise FileNotFoundError(f"No supported images found under {input_path}")
     return files
+
+
+METRICS_NEGATIVE_FOLDER = "good"
+METRICS_ANOMALY_FOLDERS = (
+    "logical_anomalies",
+    "structural_anomalies",
+)
+METRICS_SCORE_FIELDS = (
+    ("mean", "mean_score"),
+    ("maximum", "max_score"),
+    ("p95", "p95_score"),
+)
+
+
+def calculate_metrics_report(
+    rows: list[Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Calculate binary AUROC tasks from immediate parent-folder labels.
+
+    ``good`` is the negative class for both tasks. ``logical_anomalies`` and
+    ``structural_anomalies`` are evaluated independently as positive classes,
+    so the other anomaly category never enters a task's AUROC calculation.
+    """
+    categorized: dict[str, list[Mapping[str, Any]]] = {
+        METRICS_NEGATIVE_FOLDER: [],
+        **{folder: [] for folder in METRICS_ANOMALY_FOLDERS},
+    }
+    ignored_images = 0
+    for row in rows:
+        try:
+            category = Path(str(row["image"])).parent.name
+        except KeyError as error:
+            raise KeyError("Every score row must contain an image path.") from error
+        if category in categorized:
+            categorized[category].append(row)
+        else:
+            ignored_images += 1
+
+    good_rows = categorized[METRICS_NEGATIVE_FOLDER]
+    if not good_rows:
+        raise ValueError(
+            "AUROC metrics require at least one image whose immediate parent "
+            f"folder is {METRICS_NEGATIVE_FOLDER!r}."
+        )
+
+    tasks: dict[str, Any] = {}
+    for anomaly_folder in METRICS_ANOMALY_FOLDERS:
+        anomaly_rows = categorized[anomaly_folder]
+        if not anomaly_rows:
+            raise ValueError(
+                "AUROC metrics require at least one image whose immediate "
+                f"parent folder is {anomaly_folder!r}."
+            )
+        selected_rows = [*good_rows, *anomaly_rows]
+        labels = [0] * len(good_rows) + [1] * len(anomaly_rows)
+        auroc: dict[str, float] = {}
+        for report_name, score_field in METRICS_SCORE_FIELDS:
+            try:
+                scores = [float(row[score_field]) for row in selected_rows]
+            except KeyError as error:
+                raise KeyError(
+                    f"Every score row must contain {score_field!r}."
+                ) from error
+            if not all(math.isfinite(score) for score in scores):
+                raise ValueError(
+                    f"Cannot calculate AUROC from non-finite {score_field} values."
+                )
+            auroc[report_name] = float(roc_auc_score(labels, scores))
+
+        tasks[anomaly_folder] = {
+            "negative_folder": METRICS_NEGATIVE_FOLDER,
+            "positive_folder": anomaly_folder,
+            "images": len(selected_rows),
+            "good_images": len(good_rows),
+            "anomaly_images": len(anomaly_rows),
+            "auroc": auroc,
+        }
+
+    return {
+        "label_source": "immediate_parent_folder",
+        "score_source": "raw_anomaly_map",
+        "total_images": len(rows),
+        "ignored_images": ignored_images,
+        "tasks": tasks,
+    }
+
+
+def print_metrics_report(report: Mapping[str, Any]) -> None:
+    """Print the saved AUROC report in a compact human-readable form."""
+    print("AUROC metrics from raw anomaly scores (good = negative class):")
+    tasks = report["tasks"]
+    for anomaly_folder in METRICS_ANOMALY_FOLDERS:
+        task = tasks[anomaly_folder]
+        print(
+            f"  {anomaly_folder}: {task['good_images']} good, "
+            f"{task['anomaly_images']} anomalous"
+        )
+        for score_name, _ in METRICS_SCORE_FIELDS:
+            print(f"    {score_name}: {task['auroc'][score_name]:.6f}")
 
 
 def configuration_mapping(checkpoint: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -324,6 +425,14 @@ def run_inference(args: argparse.Namespace) -> None:
         writer.writeheader()
         writer.writerows(rows)
 
+    metrics_report_path: Path | None = None
+    if args.calculate_metrics_report:
+        metrics_report = calculate_metrics_report(rows)
+        metrics_report_path = output_dir / "metrics_report.json"
+        with metrics_report_path.open("w", encoding="utf-8") as handle:
+            json.dump(metrics_report, handle, indent=2)
+        print_metrics_report(metrics_report)
+
     with (output_dir / "inference_configuration.json").open("w", encoding="utf-8") as handle:
         json.dump(
             {
@@ -339,12 +448,18 @@ def run_inference(args: argparse.Namespace) -> None:
                 "display_z_min": 0.0,
                 "display_z_max": display_max,
                 "overlay_alpha": args.overlay_alpha,
+                "calculate_metrics_report": args.calculate_metrics_report,
+                "metrics_report": (
+                    str(metrics_report_path) if metrics_report_path is not None else None
+                ),
             },
             handle,
             indent=2,
         )
     print(f"Saved {len(rows)} heat maps to {output_dir}")
     print(f"Scores: {scores_path}")
+    if metrics_report_path is not None:
+        print(f"Metrics report: {metrics_report_path}")
 
 
 def parse_args() -> argparse.Namespace:
@@ -358,6 +473,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--num-workers", type=int, default=0)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    parser.add_argument(
+        "--calculate-metrics-report",
+        action="store_true",
+        help=(
+            "Calculate mean, maximum, and P95 AUROC using immediate parent "
+            "folders named good, logical_anomalies, and structural_anomalies; "
+            "save metrics_report.json."
+        ),
+    )
     parser.add_argument(
         "--overlay-alpha",
         type=float,

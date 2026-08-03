@@ -139,3 +139,28 @@ uv run python inference_mudenet_logical.py \
   --input /data/mvtec_loco/breakfast_box/test \
   --output-dir runs/mudenet_logical_inference
 ```
+
+Add `--calculate-metrics-report` to print and save raw-score AUROC metrics for
+the mean, maximum and P95 image scores:
+
+```bash
+uv run python inference_mudenet_logical.py \
+  --checkpoint runs/mudenet_logical/best_contextual_heads.pt \
+  --input /data/mvtec_loco/breakfast_box/test \
+  --output-dir runs/mudenet_logical_inference \
+  --calculate-metrics-report
+```
+
+Metric labels come from each image's immediate parent directory:
+
+```text
+test/
+├── good/                    negative class for both reports
+├── logical_anomalies/       positive class for logical AUROC
+└── structural_anomalies/    positive class for structural AUROC
+```
+
+The two anomaly categories are evaluated independently against `good`. Images
+in other folders are ignored. All three required folders must contain at least
+one image. The machine-readable result is saved as `metrics_report.json` next
+to `scores.csv`.
