@@ -75,7 +75,7 @@ from tqdm import tqdm
 from torchvision.models import ResNet18_Weights, resnet18
 
 from ultralytics.nn.modules.conv import Conv
-from ultralytics.nn.modules.block import PSABlock
+from ultralytics.nn.modules.block import PSABlock, ABlock
 
 
 IMAGE_EXTENSIONS = {".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
@@ -86,7 +86,7 @@ LEGACY_OVERLAPPING_LOSS_OBJECTIVE = (
 )
 LOSS_OBJECTIVE = "exclusive_non_dilutable_mean_global_topk_per_image_v3"
 GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE = (
-    "yolov11_v68_transpose_decoder_v9_dense_v1"
+    "yolov11_v70_transpose_decoder_v9_dense_v1"
 )
 SPATIAL_LATENT_AUTOENCODER_ARCHITECTURE = (
     "yolov11_v32_spatial20_decoder_v6_v1"
@@ -1398,6 +1398,48 @@ class YOLOv11BackboneVariantV68(nn.Module):
         return self.model(x)
 
 
+class YOLOv11BackboneVariantV70(nn.Module):
+    def __init__(self, in_channels=3, latent_dim = 1024):
+        super().__init__()
+
+        self.model = nn.Sequential(
+            Conv(in_channels, 8, 3, 2),
+            Conv(8, 16, 3, 2),
+            Conv(16, 32, 3, 2),
+            Conv(32, 64, 3, 2),
+            Conv(64, 64, 3, 2),
+
+            ABlock(64, 8, 1.2, 4),
+
+            Conv(64, 64, 3, 2),
+
+            PSABlock(64, 1.0, 8, True),
+
+            Conv(64, 64, 3, 2),
+
+            nn.Conv2d(
+                in_channels=64,
+                out_channels=128,
+                kernel_size=2,
+                stride=2,
+                padding=0,
+                bias=True,
+            ),
+
+            nn.Conv2d(
+                in_channels=128,
+                out_channels=latent_dim,
+                kernel_size=1,
+                stride=2,
+                padding=0,
+                bias=True,
+            ),
+        )
+
+    def forward(self, x):
+        return self.model(x)
+
+
 class YOLOv11BackboneVariantV32Spatial(nn.Module):
     """Preserve the stride-32 encoder feature grid as the latent tensor."""
 
@@ -2267,7 +2309,7 @@ class AsymmetricLogicalAutoencoder(nn.Module):
 
         self.architecture = architecture
         if architecture == GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE:
-            self.encoder = YOLOv11BackboneVariantV68(
+            self.encoder = YOLOv11BackboneVariantV70(
                 in_channels=3,
                 latent_dim=latent_dim,
             )
