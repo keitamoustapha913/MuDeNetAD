@@ -86,7 +86,7 @@ LEGACY_OVERLAPPING_LOSS_OBJECTIVE = (
 )
 LOSS_OBJECTIVE = "exclusive_non_dilutable_mean_global_topk_per_image_v3"
 GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE = (
-    "yolov11_v70_transpose_decoder_v9_dense_v1"
+    "yolov11_v72_transpose_decoder_v9_dense_v1"
 )
 SPATIAL_LATENT_AUTOENCODER_ARCHITECTURE = (
     "yolov11_v32_spatial20_decoder_v6_v1"
@@ -1440,6 +1440,232 @@ class YOLOv11BackboneVariantV70(nn.Module):
         return self.model(x)
 
 
+def generate_patch_mask(
+    batch_size: int,
+    num_patches: int,
+    mask_ratio: float,
+    device: torch.device,
+) -> torch.Tensor:
+    """
+    Returns a Boolean mask with shape [B, N].
+
+    True  = patch is masked
+    False = patch remains visible
+    """
+
+    if batch_size < 0:
+        raise ValueError("batch_size must be non-negative")
+    if num_patches <= 0:
+        raise ValueError("num_patches must be positive")
+    if not torch.isfinite(torch.tensor(mask_ratio)):
+        raise ValueError("mask_ratio must be finite")
+    if not 0.0 <= mask_ratio <= 1.0:
+        raise ValueError("mask_ratio must be between 0 and 1")
+
+    if mask_ratio == 0:
+        return torch.zeros(
+            batch_size,
+            num_patches,
+            dtype=torch.bool,
+            device=device,
+        )
+
+    num_masked = max(1, round(mask_ratio * num_patches))
+
+    # Give every patch a random score.
+    random_scores = torch.rand(
+        batch_size,
+        num_patches,
+        device=device,
+    )
+
+    # Randomly order the patch indices.
+    patch_indices = random_scores.argsort(dim=1)
+
+    # Start with every patch visible.
+    mask = torch.zeros(
+        batch_size,
+        num_patches,
+        dtype=torch.bool,
+        device=device,
+    )
+
+    # Mask the first num_masked random indices.
+    mask.scatter_(
+        dim=1,
+        index=patch_indices[:, :num_masked],
+        value=True,
+    )
+
+    return mask
+
+
+class PatchFeatureExtractorV2(nn.Module):
+    """Flatten an existing spatial feature map into patch tokens.
+
+    Input:
+        feature_map: [B, C, H, W]
+
+    Output:
+        patch_features: [B, H * W, C]
+        grid_size: (H, W)
+    """
+
+    def forward(
+        self,
+        feature_map: torch.Tensor,
+    ) -> tuple[torch.Tensor, tuple[int, int]]:
+        if feature_map.ndim != 4:
+            raise ValueError("feature_map must have shape [B, C, H, W]")
+
+        height, width = feature_map.shape[-2:]
+
+        # [B, C, H, W] -> [B, C, H * W] -> [B, H * W, C]
+        patch_features = feature_map.flatten(start_dim=2).transpose(1, 2)
+
+        return patch_features, (height, width)
+
+
+
+class TeacherFeatureAdapter(nn.Module):
+    def __init__(
+        self,
+        teacher_dim: int = 384,
+        adapter_dim: int = 384,
+        dropout: float = 0.0,
+    ):
+        super().__init__()
+
+        self.adapter = nn.Sequential(
+            nn.LayerNorm(teacher_dim),
+            nn.Linear(teacher_dim, adapter_dim),
+            nn.GELU(),
+            nn.Dropout(dropout),
+            nn.Linear(adapter_dim, adapter_dim),
+        )
+
+        # Learned replacement vector for masked patches.
+        self.mask_token = nn.Parameter(
+            torch.zeros(1, 1, adapter_dim)
+        )
+
+    def forward(
+        self,
+        features: torch.Tensor,
+        patch_mask: torch.Tensor | None = None,
+    ) -> torch.Tensor:
+        """
+        features:   [B, N, teacher_dim]
+        patch_mask: [B, N], where True means masked
+        """
+
+        adapted = self.adapter(features)
+        # [B, N, adapter_dim]
+
+        if patch_mask is not None:
+            adapted = torch.where(
+                patch_mask.unsqueeze(-1),
+                self.mask_token,
+                adapted,
+            )
+
+        return adapted
+
+
+class YOLOv11BackboneVariantV72(nn.Module):
+    def __init__(self, in_channels=3, latent_dim = 1024):
+        super().__init__()
+
+        self.model_backbone = nn.Sequential(
+            Conv(in_channels, 8, 3, 2),
+            Conv(8, 16, 3, 2),
+            Conv(16, 32, 3, 2),
+            Conv(32, 64, 3, 2),
+            Conv(64, 64, 3, 2),
+
+
+        )
+
+        self.feature_extractor = PatchFeatureExtractorV2()
+
+        self.teacher_adapter = TeacherFeatureAdapter(64, 64, 0.0)
+
+
+        self.model = nn.Sequential(
+            nn.Identity(),
+
+
+            ABlock(64, 8, 1.2, 4),
+
+            Conv(64, 64, 3, 2),
+
+            PSABlock(64, 1.0, 8, True),
+
+            Conv(64, 64, 3, 2),
+
+            nn.Conv2d(
+                in_channels=64,
+                out_channels=128,
+                kernel_size=2,
+                stride=2,
+                padding=0,
+                bias=True,
+            ),
+
+            nn.Conv2d(
+                in_channels=128,
+                out_channels=latent_dim,
+                kernel_size=2,
+                stride=2,
+                padding=0,
+                bias=True,
+            ),
+        )
+
+
+
+    def forward(self, x):
+
+        # x: [B, C, H, W]
+        # B = x.shape[0]
+
+        x = self.model_backbone(x)
+
+        B , C , H, W = x.shape
+        teacher_tokens, grid_size = self.feature_extractor(x)
+        # [B, N, C] teacher_tokens
+
+        num_patches = teacher_tokens.shape[1]
+
+        patch_mask = generate_patch_mask(
+                batch_size=B,
+                num_patches=num_patches,
+                mask_ratio=0.1,
+                device=x.device
+            )
+
+        patch_mask = patch_mask.to(
+                device=x.device,
+                dtype=torch.bool,
+            )
+
+        adapted_tokens = self.teacher_adapter(
+            teacher_tokens,
+            patch_mask,
+        )
+
+        # height, width = grid_size
+        reconstruction_map = adapted_tokens.reshape(
+            B,
+            H,
+            W,
+            C,
+        )
+
+
+        return self.model(reconstruction_map.permute(0, 3, 1, 2))
+
+
 class YOLOv11BackboneVariantV32Spatial(nn.Module):
     """Preserve the stride-32 encoder feature grid as the latent tensor."""
 
@@ -2309,7 +2535,7 @@ class AsymmetricLogicalAutoencoder(nn.Module):
 
         self.architecture = architecture
         if architecture == GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE:
-            self.encoder = YOLOv11BackboneVariantV70(
+            self.encoder = YOLOv11BackboneVariantV72(
                 in_channels=3,
                 latent_dim=latent_dim,
             )

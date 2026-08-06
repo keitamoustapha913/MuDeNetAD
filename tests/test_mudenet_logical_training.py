@@ -288,7 +288,7 @@ class SpatialLatentAutoencoderTests(unittest.TestCase):
             [(1, 64, 80, 80), (1, 64, 40, 40), (1, 128, 20, 20)],
         )
 
-    def test_global_latent_architecture_uses_v70_encoder_and_v9_decoders(self) -> None:
+    def test_global_latent_architecture_uses_v72_encoder_and_v9_decoders(self) -> None:
         specs = (
             training.FeatureSpec(channels=64, height=80, width=80),
             training.FeatureSpec(channels=64, height=40, width=40),
@@ -313,7 +313,7 @@ class SpatialLatentAutoencoderTests(unittest.TestCase):
 
         self.assertEqual(
             training.GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE,
-            "yolov11_v70_transpose_decoder_v9_dense_v1",
+            "yolov11_v72_transpose_decoder_v9_dense_v1",
         )
         self.assertEqual(
             autoencoder.architecture,
@@ -321,7 +321,7 @@ class SpatialLatentAutoencoderTests(unittest.TestCase):
         )
         self.assertIsInstance(
             autoencoder.encoder,
-            training.YOLOv11BackboneVariantV70,
+            training.YOLOv11BackboneVariantV72,
         )
         self.assertTrue(
             all(
