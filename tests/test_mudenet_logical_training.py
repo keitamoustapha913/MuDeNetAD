@@ -14,6 +14,8 @@ from torch.utils.data import DataLoader
 
 import inference_mudenet_logical as inference
 import train_mudenet_logical as training
+from slot_attention_v3.slot_attention_v3_loss import full_feature_prediction_loss
+from slot_attention_v3.slot_attention_v3_visualisation import save_slot_visualization
 
 
 def small_specs() -> tuple[training.FeatureSpec, training.FeatureSpec, training.FeatureSpec]:
@@ -288,7 +290,7 @@ class SpatialLatentAutoencoderTests(unittest.TestCase):
             [(1, 64, 80, 80), (1, 64, 40, 40), (1, 128, 20, 20)],
         )
 
-    def test_global_latent_architecture_uses_v72_encoder_and_v9_decoders(self) -> None:
+    def test_global_latent_architecture_uses_v73_encoder_and_v9_decoders(self) -> None:
         specs = (
             training.FeatureSpec(channels=64, height=80, width=80),
             training.FeatureSpec(channels=64, height=40, width=40),
@@ -307,13 +309,19 @@ class SpatialLatentAutoencoderTests(unittest.TestCase):
             specs,
             torch.device("cpu"),
         )
-        autoencoder.eval()
+        autoencoder.train()
 
-        latent = autoencoder.encoder(torch.zeros(1, 3, 640, 640))
+        # Reproduce the mixed-precision boundary used by CUDA training. The
+        # Slot Attention submodel must retain one float32 dtype even when its
+        # convolutional input was produced under autocast.
+        with torch.autocast(device_type="cpu", dtype=torch.bfloat16):
+            latent, target_tokens, reconstructed_tokens, slot_types, alpha_masks = (
+                autoencoder.encoder(torch.zeros(1, 3, 640, 640))
+            )
 
         self.assertEqual(
             training.GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE,
-            "yolov11_v72_transpose_decoder_v9_dense_v1",
+            "yolov11_v73_1_transpose_decoder_v9_dense_v1",
         )
         self.assertEqual(
             autoencoder.architecture,
@@ -321,7 +329,7 @@ class SpatialLatentAutoencoderTests(unittest.TestCase):
         )
         self.assertIsInstance(
             autoencoder.encoder,
-            training.YOLOv11BackboneVariantV72,
+            training.YOLOv11BackboneVariantV73,
         )
         self.assertTrue(
             all(
@@ -330,6 +338,43 @@ class SpatialLatentAutoencoderTests(unittest.TestCase):
             )
         )
         self.assertEqual(tuple(latent.shape), (1, 32, 1, 1))
+        self.assertEqual(target_tokens.dtype, torch.float32)
+        self.assertEqual(reconstructed_tokens.dtype, torch.float32)
+        self.assertEqual(slot_types.dtype, torch.long)
+        self.assertEqual(alpha_masks.dtype, torch.float32)
+        slot_loss = full_feature_prediction_loss(reconstructed_tokens, target_tokens)
+        self.assertTrue(bool(torch.isfinite(slot_loss)))
+
+        maps, slot_output = autoencoder.forward_with_slot_output(
+            torch.zeros(1, 3, 640, 640)
+        )
+        self.assertEqual(
+            [tuple(value.shape) for value in maps],
+            [(1, 64, 80, 80), (1, 64, 40, 40), (1, 128, 20, 20)],
+        )
+        self.assertIsNotNone(slot_output)
+        assert slot_output is not None
+        self.assertEqual(set(slot_output), {
+            "teacher_tokens",
+            "reconstruction",
+            "slot_types",
+            "alpha_masks",
+        })
+
+    def test_slot_visualization_accepts_a_single_fixed_validation_image(self) -> None:
+        out = {
+            "slot_types": torch.tensor([0, 1, 2]),
+            "alpha_masks": torch.rand(1, 3, 4, 4),
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "epoch_010_slot_vis.png"
+            save_slot_visualization(
+                torch.zeros(3, 16, 16),
+                out,
+                path,
+                max_slots=12,
+            )
+            self.assertTrue(path.is_file())
 
 
 def native_v2_specs(

@@ -77,6 +77,9 @@ from torchvision.models import ResNet18_Weights, resnet18
 from ultralytics.nn.modules.conv import Conv
 from ultralytics.nn.modules.block import PSABlock, ABlock
 
+from slot_attention_v3.slot_attention_v3 import ObjectCentricModelConfig, SlotAttentionObjectCentricModel
+from slot_attention_v3.slot_attention_v3_loss import full_feature_prediction_loss
+from slot_attention_v3.slot_attention_v3_visualisation import save_slot_visualization
 
 IMAGE_EXTENSIONS = {".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
@@ -86,7 +89,7 @@ LEGACY_OVERLAPPING_LOSS_OBJECTIVE = (
 )
 LOSS_OBJECTIVE = "exclusive_non_dilutable_mean_global_topk_per_image_v3"
 GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE = (
-    "yolov11_v72_transpose_decoder_v9_dense_v1"
+    "yolov11_v73_1_transpose_decoder_v9_dense_v1"
 )
 SPATIAL_LATENT_AUTOENCODER_ARCHITECTURE = (
     "yolov11_v32_spatial20_decoder_v6_v1"
@@ -112,6 +115,7 @@ class EpochMetrics:
     loss: float
     loss_a: float
     loss_r2: float
+    slot_loss: float
     level_a: list[float]
     level_r2: list[float]
     batches: int
@@ -1637,16 +1641,25 @@ class YOLOv11BackboneVariantV72(nn.Module):
 
         num_patches = teacher_tokens.shape[1]
 
-        patch_mask = generate_patch_mask(
-                batch_size=B,
-                num_patches=num_patches,
-                mask_ratio=0.1,
-                device=x.device
-            )
+        if self.training:
+            patch_mask = generate_patch_mask(
+                    batch_size=B,
+                    num_patches=num_patches,
+                    mask_ratio=0.1,
+                    device=x.device
+                )
 
-        patch_mask = patch_mask.to(
-                device=x.device,
+            patch_mask = patch_mask.to(
+                    device=x.device,
+                    dtype=torch.bool,
+                )
+
+        else :
+            patch_mask = torch.zeros(
+                B,
+                num_patches,
                 dtype=torch.bool,
+                device=x.device,
             )
 
         adapted_tokens = self.teacher_adapter(
@@ -1664,6 +1677,84 @@ class YOLOv11BackboneVariantV72(nn.Module):
 
 
         return self.model(reconstruction_map.permute(0, 3, 1, 2))
+
+
+
+class YOLOv11BackboneVariantV73(nn.Module):
+    def __init__(self, in_channels=3, latent_dim=1024):
+        super().__init__()
+
+        self.model_backbone = nn.Sequential(
+            Conv(in_channels, 8, 3, 2),
+            Conv(8, 16, 3, 2),
+            Conv(16, 32, 3, 2),
+            Conv(32, 64, 3, 2),
+            Conv(64, 64, 3, 2),
+        )
+
+        slot_config = ObjectCentricModelConfig(
+            patch_feature_extractor="v2",
+            patch_mask_ratio=0.1,
+            feature_dim=64,
+            num_object_slots=3,
+            num_background_slots=1,
+            num_register_slots=1,
+            proposal_hidden_dim=32,
+            num_iterations=3,
+            num_attention_heads=8,
+            decoder_hidden_dim=32,
+            diffusion_max_steps=2,
+            diffusion_steps=2,
+            use_slot_correction=False,
+        )
+
+        self.slot_model = SlotAttentionObjectCentricModel(slot_config)
+
+        self.model = nn.Sequential(
+            nn.Identity(),
+            ABlock(64, 8, 1.2, 4),
+            Conv(64, 64, 3, 2),
+            PSABlock(64, 1.0, 8, True),
+            Conv(64, 64, 3, 2),
+            nn.Conv2d(
+                in_channels=64,
+                out_channels=128,
+                kernel_size=2,
+                stride=2,
+                padding=0,
+                bias=True,
+            ),
+
+            nn.Conv2d(
+                in_channels=128,
+                out_channels=latent_dim,
+                kernel_size=2,
+                stride=2,
+                padding=0,
+                bias=True,
+            ),
+        )
+
+    def forward(self, x):
+
+        x = self.model_backbone(x) # [B, 64, 20, 20]
+
+        # Slot Attention owns float32 learned priors, embeddings, and
+        # normalization parameters. Keep its complete iterative routing path
+        # in float32 so AMP cannot produce float16 patch updates for float32
+        # slots. The following convolutional encoder path remains AMP-eligible.
+        with torch.autocast(device_type=x.device.type, enabled=False):
+            slot_out = self.slot_model(x.float())
+
+        target_tokens = slot_out["teacher_tokens"] # [B, N, C]
+        reconstructed_tokens = slot_out["reconstruction"] # [B, N, C]
+
+        slot_types = slot_out["slot_types"] # [B, N] 0=object, 1=background, 2=register
+        alpha_masks = slot_out["alpha_masks"] # [B, N, H, W]
+        
+        latent = self.model(slot_out["reconstruction_map_chw"])
+
+        return  latent , target_tokens, reconstructed_tokens, slot_types, alpha_masks
 
 
 class YOLOv11BackboneVariantV32Spatial(nn.Module):
@@ -2535,7 +2626,7 @@ class AsymmetricLogicalAutoencoder(nn.Module):
 
         self.architecture = architecture
         if architecture == GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE:
-            self.encoder = YOLOv11BackboneVariantV72(
+            self.encoder = YOLOv11BackboneVariantV73(
                 in_channels=3,
                 latent_dim=latent_dim,
             )
@@ -2567,11 +2658,30 @@ class AsymmetricLogicalAutoencoder(nn.Module):
         else:
             raise ValueError(f"Unsupported autoencoder architecture: {architecture}")
 
+    def forward_with_slot_output(
+        self,
+        image: Tensor,
+    ) -> tuple[tuple[Tensor, Tensor, Tensor], dict[str, Tensor] | None]:
+        """Return A maps plus V73 Slot Attention outputs when available."""
+        encoder_output = self.encoder(image)
+        slot_output: dict[str, Tensor] | None = None
+        if isinstance(encoder_output, tuple):
+            latent, target_tokens, reconstructed_tokens, slot_types, alpha_masks = encoder_output
+            slot_output = {
+                "teacher_tokens": target_tokens,
+                "reconstruction": reconstructed_tokens,
+                "slot_types": slot_types,
+                "alpha_masks": alpha_masks,
+            }
+        else:
+            latent = encoder_output
+        outputs = tuple(decoder(latent) for decoder in self.decoders)
+        return outputs, slot_output  # type: ignore[return-value]
 
     def forward(self, image: Tensor) -> tuple[Tensor, Tensor, Tensor]:
-        latent = self.encoder(image)
-        outputs = tuple(decoder(latent) for decoder in self.decoders)
-        return outputs  # type: ignore[return-value]
+        """Return A feature maps and preserve the established inference API."""
+        outputs, _ = self.forward_with_slot_output(image)
+        return outputs
 
 
 # -----------------------------------------------------------------------------
@@ -3624,6 +3734,7 @@ def run_epoch(
     total_loss = 0.0
     total_loss_a = 0.0
     total_loss_r2 = 0.0
+    total_slot_loss = 0.0
     level_a_sums = [0.0, 0.0, 0.0]
     level_r2_sums = [0.0, 0.0, 0.0]
     batches = 0
@@ -3643,9 +3754,9 @@ def run_epoch(
 
         grad_context = torch.enable_grad() if training else torch.no_grad()
         with grad_context, autocast_context(device, amp):
-            autoencoder_maps = autoencoder(image)
+            autoencoder_maps, slot_output = autoencoder.forward_with_slot_output(image)
             r2_maps = r2(image)
-            loss, loss_a, loss_r2, level_a, level_r2 = logical_losses(
+            logical_loss, loss_a, loss_r2, level_a, level_r2 = logical_losses(
                 teacher_maps=teacher_maps,
                 autoencoder_maps=autoencoder_maps,
                 r2_maps=r2_maps,
@@ -3657,6 +3768,15 @@ def run_epoch(
                 loss_per_group_worst_weight=loss_per_group_worst_weight,
                 stage_loss_weights=stage_loss_weights,
             )
+            slot_loss = (
+                full_feature_prediction_loss(
+                    slot_output["reconstruction"],
+                    slot_output["teacher_tokens"],
+                )
+                if slot_output is not None
+                else logical_loss.new_zeros(())
+            )
+            loss = logical_loss + slot_loss
 
         if not torch.isfinite(loss):
             raise FloatingPointError(f"Non-finite loss encountered: {float(loss.detach())}")
@@ -3682,6 +3802,7 @@ def run_epoch(
         total_loss += float(loss.detach())
         total_loss_a += float(loss_a.detach())
         total_loss_r2 += float(loss_r2.detach())
+        total_slot_loss += float(slot_loss.detach())
         for index in range(3):
             level_a_sums[index] += float(level_a[index].detach())
             level_r2_sums[index] += float(level_r2[index].detach())
@@ -3692,6 +3813,7 @@ def run_epoch(
             loss=f"{float(loss.detach()):.4f}",
             A=f"{float(loss_a.detach()):.4f}",
             R2=f"{float(loss_r2.detach()):.4f}",
+            Slot=f"{float(slot_loss.detach()):.4f}",
         )
 
     if batches == 0:
@@ -3701,6 +3823,7 @@ def run_epoch(
         loss=total_loss / batches,
         loss_a=total_loss_a / batches,
         loss_r2=total_loss_r2 / batches,
+        slot_loss=total_slot_loss / batches,
         level_a=[value / batches for value in level_a_sums],
         level_r2=[value / batches for value in level_r2_sums],
         batches=batches,
@@ -4524,6 +4647,21 @@ def train(args: argparse.Namespace) -> None:
                     display_max=args.visualization_z_max,
                     validation_image_id=validation_visual_image_id,
                 )
+                with torch.no_grad(), autocast_context(device, args.amp):
+                    _, slot_output = autoencoder.forward_with_slot_output(
+                        validation_visual_image,
+                    )
+                if slot_output is not None:
+                    out = {
+                        "slot_types": slot_output["slot_types"],
+                        "alpha_masks": slot_output["alpha_masks"],
+                    }
+                    save_slot_visualization(
+                        validation_visual_image[0],
+                        out,
+                        output_dir / "heat_maps" / f"epoch_{epoch + 1:03d}_slot_vis.png",
+                        max_slots=12,
+                    )
 
         selection_metric = (
             validation_metrics.loss if validation_metrics is not None else train_metrics.loss
@@ -4537,6 +4675,7 @@ def train(args: argparse.Namespace) -> None:
             "train_loss": train_metrics.loss,
             "train_loss_a": train_metrics.loss_a,
             "train_loss_r2": train_metrics.loss_r2,
+            "train_slot_loss": train_metrics.slot_loss,
             "normal_map_count": "",
             "normal_map_mean_average": "",
             "normal_map_std_average": "",
@@ -4550,6 +4689,7 @@ def train(args: argparse.Namespace) -> None:
                     "validation_loss": validation_metrics.loss,
                     "validation_loss_a": validation_metrics.loss_a,
                     "validation_loss_r2": validation_metrics.loss_r2,
+                    "validation_slot_loss": validation_metrics.slot_loss,
                 }
             )
             for level in range(3):
@@ -4611,7 +4751,8 @@ def train(args: argparse.Namespace) -> None:
         print(
             f"Epoch {epoch + 1:03d}/{args.epochs:03d}: "
             f"train={train_metrics.loss:.6f} "
-            f"(A={train_metrics.loss_a:.6f}, R2={train_metrics.loss_r2:.6f})"
+            f"(A={train_metrics.loss_a:.6f}, R2={train_metrics.loss_r2:.6f}, "
+            f"Slot={train_metrics.slot_loss:.6f})"
             f"{validation_text}, {elapsed:.1f}s"
         )
 
@@ -4796,6 +4937,7 @@ def run_smoke_test(args: argparse.Namespace) -> None:
         "loss": metrics.loss,
         "loss_a": metrics.loss_a,
         "loss_r2": metrics.loss_r2,
+        "slot_loss": metrics.slot_loss,
         "teacher_specs": [asdict(spec) for spec in specs],
         "heat_map_shape": list(heat_map.shape),
         "checks": checks,
