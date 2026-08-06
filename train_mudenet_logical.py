@@ -1696,8 +1696,8 @@ class YOLOv11BackboneVariantV73(nn.Module):
             patch_feature_extractor="v2",
             patch_mask_ratio=0.1,
             feature_dim=64,
-            num_object_slots=3,
-            num_background_slots=1,
+            num_object_slots=16,
+            num_background_slots=2,
             num_register_slots=1,
             proposal_hidden_dim=32,
             num_iterations=3,
@@ -1705,7 +1705,7 @@ class YOLOv11BackboneVariantV73(nn.Module):
             decoder_hidden_dim=32,
             diffusion_max_steps=2,
             diffusion_steps=2,
-            use_slot_correction=False,
+            use_slot_correction=True,
         )
 
         self.slot_model = SlotAttentionObjectCentricModel(slot_config)
@@ -4660,7 +4660,7 @@ def train(args: argparse.Namespace) -> None:
                         validation_visual_image[0],
                         out,
                         output_dir / "heat_maps" / f"epoch_{epoch + 1:03d}_slot_vis.png",
-                        max_slots=12,
+                        max_slots=20,
                     )
 
         selection_metric = (

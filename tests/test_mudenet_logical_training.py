@@ -342,6 +342,11 @@ class SpatialLatentAutoencoderTests(unittest.TestCase):
         self.assertEqual(reconstructed_tokens.dtype, torch.float32)
         self.assertEqual(slot_types.dtype, torch.long)
         self.assertEqual(alpha_masks.dtype, torch.float32)
+        self.assertEqual(tuple(slot_types.shape), (19,))
+        self.assertEqual(tuple(alpha_masks.shape), (1, 19, 20, 20))
+        self.assertEqual(int((slot_types == 0).sum()), 16)
+        self.assertEqual(int((slot_types == 1).sum()), 2)
+        self.assertEqual(int((slot_types == 2).sum()), 1)
         slot_loss = full_feature_prediction_loss(reconstructed_tokens, target_tokens)
         self.assertTrue(bool(torch.isfinite(slot_loss)))
 
