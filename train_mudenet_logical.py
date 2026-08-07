@@ -77,7 +77,7 @@ from torchvision.models import ResNet18_Weights, resnet18
 from ultralytics.nn.modules.conv import Conv
 from ultralytics.nn.modules.block import PSABlock, ABlock
 
-from slot_attention_v3.slot_attention_v3 import ObjectCentricModelConfig, SlotAttentionObjectCentricModel
+from slot_attention_v3.slot_attention_v3 import ObjectCentricModelConfig, SlotAttentionObjectCentricModel, SlotAttentionObjectCentricModelV2
 from slot_attention_v3.slot_attention_v3_loss import full_feature_prediction_loss
 from slot_attention_v3.slot_attention_v3_visualisation import save_slot_visualization
 
@@ -89,7 +89,7 @@ LEGACY_OVERLAPPING_LOSS_OBJECTIVE = (
 )
 LOSS_OBJECTIVE = "exclusive_non_dilutable_mean_global_topk_per_image_v3"
 GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE = (
-    "yolov11_v73_1_transpose_decoder_v9_dense_v1"
+    "yolov11_v76_transpose_decoder_v9_dense_v1"
 )
 SPATIAL_LATENT_AUTOENCODER_ARCHITECTURE = (
     "yolov11_v32_spatial20_decoder_v6_v1"
@@ -1757,6 +1757,265 @@ class YOLOv11BackboneVariantV73(nn.Module):
         return  latent , target_tokens, reconstructed_tokens, slot_types, alpha_masks
 
 
+
+class YOLOv11BackboneVariantV75(nn.Module):
+    def __init__(self, in_channels=3, latent_dim=1024):
+        super().__init__()
+
+        self.stage1 = Conv(in_channels, 8, 3, 2)
+        # 640 -> 320
+
+        self.stage2 = Conv(8, 16, 3, 2)
+        # 320 -> 160
+
+        self.stage3 = Conv(16, 32, 3, 2)
+        # 160 -> 80
+
+        self.stage4 = Conv(32, 64, 3, 2)
+        # 80 -> 40
+
+        self.stage5 = Conv(64, 64, 3, 2)
+        # 40 -> 20
+
+        # Regional attention block
+        self.regional_attention = ABlock(
+            dim=64,
+            num_heads=8,
+            mlp_ratio=1.2,
+            area=4,
+        )
+
+        self.stage6 = Conv(64, 64, 3, 2)
+        # 20 -> 10
+
+        self.global_context = PSABlock(
+            c=64,
+            attn_ratio=1.0,
+            num_heads=8,
+            shortcut=True,
+        )
+
+        self.stage7 = Conv(64, 64, 3, 2)
+        # 10 -> 5
+
+
+        self.latent_tail = nn.Sequential(
+            Conv(64, 128, 3, 2),
+            nn.AdaptiveAvgPool2d((1, 1)),
+            nn.Conv2d(
+                128,
+                latent_dim,
+                kernel_size=1,
+                stride=1,
+            ),
+        )
+
+        self.slot_feature_teacher_dim = 192
+
+        slot_config = ObjectCentricModelConfig(
+            patch_feature_extractor="v2",
+            patch_mask_ratio=0.1,
+            feature_dim=self.slot_feature_teacher_dim,
+            num_object_slots=16,
+            num_background_slots=2,
+            num_register_slots=1,
+            proposal_hidden_dim=32,
+            num_iterations=2,
+            num_attention_heads=8,
+            decoder_hidden_dim=32,
+            diffusion_max_steps=2,
+            diffusion_steps=2,
+            use_slot_correction=False,
+        )
+
+        self.slot_model = SlotAttentionObjectCentricModelV2(slot_config)
+
+
+    def forward(self, x):
+
+        x = self.stage1(x)
+        # [B,8,320,320]
+
+        x = self.stage2(x)
+        # [B,16,160,160]
+
+        f8 = self.stage3(x)
+        # [B,32,80,80]
+
+        f16 = self.stage4(f8)
+        # [B,64,40,40]
+
+        f32 = self.stage5(f16)
+        # [B,64,20,20]
+
+        f32 = self.regional_attention(f32)
+        # [B,64,20,20]
+
+        f64 = self.stage6(f32)
+        # [B,64,10,10]
+
+        f64 = self.global_context(f64)
+        # [B,64,10,10]
+
+        f128 = self.stage7(f64)
+        # [B,64,5,5]
+
+        latent = self.latent_tail(f128)
+        # [B,latent_dim,1,1]
+
+        f16_at_20 = F.interpolate(
+            f16,
+            size=f32.shape[-2:],
+            mode="bilinear",
+            align_corners=False,
+        ) # [B,64,20,20]
+
+        f64_at_20 = F.interpolate(
+            f64,
+            size=f32.shape[-2:],
+            mode="bilinear",
+            align_corners=False,
+        ) # [B,64,20,20]
+
+        # Fixed multiscale feature target for Phase 3.
+        #
+        # No randomly initialized frozen fusion module.
+        slot_teacher_features = torch.cat(
+            [
+                f16_at_20,
+                f32,
+                f64_at_20,
+            ],
+            dim=1,
+        )
+        # [B,64+64+64,20,20]
+        # [B,192,20,20]
+
+        # return f8, f16, f32, f64, f128, latent, slot_teacher_features
+        with torch.autocast(device_type=slot_teacher_features.device.type, enabled=False):
+            slot_out = self.slot_model(slot_teacher_features.float())
+
+
+        target_tokens = slot_out["slot_teacher_tokens"] # [B, N, C]
+        reconstructed_tokens = slot_out["slot_teacher_reconstructed_tokens"] # [B, N, C]
+
+        slot_types = slot_out["slot_types"] # [B, N]
+        alpha_masks = slot_out["alpha_masks"] # [B, N, H, W]
+
+
+        return latent , target_tokens, reconstructed_tokens, slot_types, alpha_masks
+
+
+class YOLOv11BackboneVariantV76(nn.Module):
+    def __init__(self, in_channels=3, latent_dim=1024):
+        super().__init__()
+
+        self.stage1 = Conv(in_channels, 8, 3, 2)
+        # 640 -> 320
+
+        self.stage2 = Conv(8, 16, 3, 2)
+        # 320 -> 160
+
+        self.stage3 = Conv(16, 32, 3, 2)
+        # 160 -> 80
+
+        self.stage4 = Conv(32, 64, 3, 2)
+        # 80 -> 40
+
+        self.stage5 = Conv(64, 64, 3, 2)
+        # 40 -> 20
+
+        self.stage6 = Conv(64, 64, 3, 2)
+        # 20 -> 10
+
+        self.global_context = PSABlock(
+            c=64,
+            attn_ratio=1.0,
+            num_heads=8,
+            shortcut=True,
+        )
+
+        self.stage7 = Conv(64, 64, 3, 2)
+        # 10 -> 5
+
+
+        self.latent_tail = nn.Sequential(
+            Conv(64, 128, 3, 2),
+            nn.AdaptiveAvgPool2d((1, 1)),
+            nn.Conv2d(
+                128,
+                latent_dim,
+                kernel_size=1,
+                stride=1,
+            ),
+        )
+
+        self.slot_feature_teacher_dim = 64
+
+        slot_config = ObjectCentricModelConfig(
+            patch_feature_extractor="v2",
+            patch_mask_ratio=0.1,
+            feature_dim=self.slot_feature_teacher_dim,
+            num_object_slots=16,
+            num_background_slots=2,
+            num_register_slots=1,
+            proposal_hidden_dim=32,
+            num_iterations=2,
+            num_attention_heads=8,
+            decoder_hidden_dim=32,
+            diffusion_max_steps=2,
+            diffusion_steps=2,
+            use_slot_correction=False,
+        )
+
+        self.slot_model = SlotAttentionObjectCentricModelV2(slot_config)
+
+
+    def forward(self, x):
+
+        x = self.stage1(x)
+        # [B,8,320,320]
+
+        x = self.stage2(x)
+        # [B,16,160,160]
+
+        f8 = self.stage3(x)
+        # [B,32,80,80]
+
+        f16 = self.stage4(f8)
+        # [B,64,40,40]
+
+        f32 = self.stage5(f16)
+        # [B,64,20,20]
+
+
+        f32 = self.global_context(f32)
+
+        with torch.autocast(device_type=f32.device.type, enabled=False):
+            slot_out = self.slot_model(f32.float())
+
+        f64 = self.stage6( slot_out["slot_teacher_reconstructed_map_chw"])
+        # [B,64,10,10]
+
+        f64 = self.global_context(f64)
+        # [B,64,10,10]
+
+        f128 = self.stage7(f64)
+        # [B,64,5,5]
+
+        latent = self.latent_tail(f128)
+        # [B,latent_dim,1,1]
+
+        target_tokens = slot_out["slot_teacher_tokens"] # [B, N, C]
+        reconstructed_tokens = slot_out["slot_teacher_reconstructed_tokens"] # [B, N, C]
+
+        slot_types = slot_out["slot_types"] # [B, N]
+        alpha_masks = slot_out["alpha_masks"] # [B, N, H, W]
+
+
+        return latent , target_tokens, reconstructed_tokens, slot_types, alpha_masks
+
+
 class YOLOv11BackboneVariantV32Spatial(nn.Module):
     """Preserve the stride-32 encoder feature grid as the latent tensor."""
 
@@ -2626,7 +2885,7 @@ class AsymmetricLogicalAutoencoder(nn.Module):
 
         self.architecture = architecture
         if architecture == GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE:
-            self.encoder = YOLOv11BackboneVariantV73(
+            self.encoder = YOLOv11BackboneVariantV76(
                 in_channels=3,
                 latent_dim=latent_dim,
             )
