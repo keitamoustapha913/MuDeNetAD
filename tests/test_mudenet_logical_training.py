@@ -11,10 +11,11 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 from torch.utils.data import DataLoader
+from PIL import Image
 
 import inference_mudenet_logical as inference
 import train_mudenet_logical as training
-from slot_attention_v3.slot_attention_v3_loss import full_feature_prediction_loss
+from slot_attention_v3.slot_attention_v3_loss import SlotAttentionLoss, full_feature_prediction_loss
 from slot_attention_v3.slot_attention_v3_visualisation import save_slot_visualization
 
 
@@ -315,7 +316,15 @@ class SpatialLatentAutoencoderTests(unittest.TestCase):
         # Slot Attention submodel must retain one float32 dtype even when its
         # convolutional input was produced under autocast.
         with torch.autocast(device_type="cpu", dtype=torch.bfloat16):
-            latent, target_tokens, reconstructed_tokens, slot_types, alpha_masks = (
+            (
+                latent,
+                target_tokens,
+                reconstructed_tokens,
+                slot_types,
+                alpha_masks,
+                slots,
+                primary_assignments,
+            ) = (
                 autoencoder.encoder(torch.zeros(1, 3, 640, 640))
             )
 
@@ -344,6 +353,8 @@ class SpatialLatentAutoencoderTests(unittest.TestCase):
         self.assertEqual(alpha_masks.dtype, torch.float32)
         self.assertEqual(tuple(slot_types.shape), (19,))
         self.assertEqual(tuple(alpha_masks.shape), (1, 19, 20, 20))
+        self.assertEqual(tuple(slots.shape), (1, 19, 64))
+        self.assertEqual(tuple(primary_assignments.shape), (1, 19, 400))
         self.assertEqual(int((slot_types == 0).sum()), 16)
         self.assertEqual(int((slot_types == 1).sum()), 2)
         self.assertEqual(int((slot_types == 2).sum()), 1)
@@ -364,7 +375,27 @@ class SpatialLatentAutoencoderTests(unittest.TestCase):
             "reconstruction",
             "slot_types",
             "alpha_masks",
+            "slots",
+            "assign",
+            "primary_assignments",
         })
+        terms = SlotAttentionLoss().components(slot_output, slot_output)
+        self.assertTrue(bool(torch.isfinite(terms["total"])))
+
+    def test_paired_slot_views_share_geometry_without_augmentation(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            image_path = Path(directory) / "normal.png"
+            Image.new("RGB", (16, 24), (64, 128, 192)).save(image_path)
+            spatial, view1, view2 = training.build_paired_slot_transforms(32, "none")
+            dataset = training.PairedNormalImageDataset(
+                [image_path],
+                spatial_transform=spatial,
+                view1_transform=view1,
+                view2_transform=view2,
+            )
+            first, second = dataset[0]
+        self.assertEqual(tuple(first.shape), (3, 32, 32))
+        self.assertTrue(torch.equal(first, second))
 
     def test_slot_visualization_accepts_a_single_fixed_validation_image(self) -> None:
         out = {

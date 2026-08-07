@@ -78,7 +78,7 @@ from ultralytics.nn.modules.conv import Conv
 from ultralytics.nn.modules.block import PSABlock, ABlock
 
 from slot_attention_v3.slot_attention_v3 import ObjectCentricModelConfig, SlotAttentionObjectCentricModel, SlotAttentionObjectCentricModelV2
-from slot_attention_v3.slot_attention_v3_loss import full_feature_prediction_loss
+from slot_attention_v3.slot_attention_v3_loss import SlotAttentionLoss
 from slot_attention_v3.slot_attention_v3_visualisation import save_slot_visualization
 
 IMAGE_EXTENSIONS = {".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
@@ -116,6 +116,7 @@ class EpochMetrics:
     loss_a: float
     loss_r2: float
     slot_loss: float
+    slot_terms: dict[str, float]
     level_a: list[float]
     level_r2: list[float]
     batches: int
@@ -1990,6 +1991,7 @@ class YOLOv11BackboneVariantV76(nn.Module):
 
 
         f32 = self.global_context(f32)
+        # [B,64,20,20] 
 
         with torch.autocast(device_type=f32.device.type, enabled=False):
             slot_out = self.slot_model(f32.float())
@@ -2013,7 +2015,15 @@ class YOLOv11BackboneVariantV76(nn.Module):
         alpha_masks = slot_out["alpha_masks"] # [B, N, H, W]
 
 
-        return latent , target_tokens, reconstructed_tokens, slot_types, alpha_masks
+        return (
+            latent,
+            target_tokens,
+            reconstructed_tokens,
+            slot_types,
+            alpha_masks,
+            slot_out["slots"],
+            slot_out["primary_assignments"],
+        )
 
 
 class YOLOv11BackboneVariantV32Spatial(nn.Module):
@@ -2925,13 +2935,35 @@ class AsymmetricLogicalAutoencoder(nn.Module):
         encoder_output = self.encoder(image)
         slot_output: dict[str, Tensor] | None = None
         if isinstance(encoder_output, tuple):
-            latent, target_tokens, reconstructed_tokens, slot_types, alpha_masks = encoder_output
+            if len(encoder_output) == 5:
+                latent, target_tokens, reconstructed_tokens, slot_types, alpha_masks = encoder_output
+                slots = None
+                primary_assignments = None
+            elif len(encoder_output) == 7:
+                (
+                    latent,
+                    target_tokens,
+                    reconstructed_tokens,
+                    slot_types,
+                    alpha_masks,
+                    slots,
+                    primary_assignments,
+                ) = encoder_output
+            else:
+                raise RuntimeError(
+                    "Slot-enabled encoders must return five legacy values or "
+                    "seven values including slots and primary assignments."
+                )
             slot_output = {
                 "teacher_tokens": target_tokens,
                 "reconstruction": reconstructed_tokens,
                 "slot_types": slot_types,
                 "alpha_masks": alpha_masks,
             }
+            if slots is not None and primary_assignments is not None:
+                slot_output["slots"] = slots
+                slot_output["assign"] = primary_assignments
+                slot_output["primary_assignments"] = primary_assignments
         else:
             latent = encoder_output
         outputs = tuple(decoder(latent) for decoder in self.decoders)
@@ -3226,6 +3258,46 @@ class NormalImageDataset(Dataset[Tensor]):
             raise RuntimeError(f"Failed to load image: {path}") from error
 
 
+class PairedNormalImageDataset(Dataset[tuple[Tensor, Tensor]]):
+    """Return two photometric views sharing one sampled spatial transform.
+
+    Slot-mask consistency is only valid when both masks refer to the same
+    coordinates.  Flips and rotations are sampled once here, then each view
+    receives independent colour-only processing.  This keeps the original
+    light spatial augmentation while avoiding an invalid same-coordinate mask
+    comparison after a different geometric transform.
+    """
+
+    def __init__(
+        self,
+        files: Sequence[Path],
+        spatial_transform: transforms.Compose,
+        view1_transform: transforms.Compose,
+        view2_transform: transforms.Compose,
+    ) -> None:
+        if not files:
+            raise ValueError("PairedNormalImageDataset received an empty file list.")
+        self.files = list(files)
+        self.spatial_transform = spatial_transform
+        self.view1_transform = view1_transform
+        self.view2_transform = view2_transform
+
+    def __len__(self) -> int:
+        return len(self.files)
+
+    def __getitem__(self, index: int) -> tuple[Tensor, Tensor]:
+        path = self.files[index]
+        try:
+            with Image.open(path) as source:
+                spatial_image = self.spatial_transform(source.convert("RGB"))
+                return (
+                    self.view1_transform(spatial_image.copy()),
+                    self.view2_transform(spatial_image.copy()),
+                )
+        except Exception as error:
+            raise RuntimeError(f"Failed to load image pair: {path}") from error
+
+
 class SyntheticNormalDataset(Dataset[Tensor]):
     """Structured nominal images for the self-contained smoke run."""
 
@@ -3260,6 +3332,22 @@ class SyntheticNormalDataset(Dataset[Tensor]):
                 outline=(20, 20, 20),
             )
         return self.transform(image)
+
+
+class SyntheticPairedNormalDataset(Dataset[tuple[Tensor, Tensor]]):
+    """Two-view smoke data with a tiny photometric-only second-view change."""
+
+    def __init__(self, length: int, image_size: int, seed: int) -> None:
+        self.base = SyntheticNormalDataset(length=length, image_size=image_size, seed=seed)
+
+    def __len__(self) -> int:
+        return len(self.base)
+
+    def __getitem__(self, index: int) -> tuple[Tensor, Tensor]:
+        view1 = self.base[index]
+        # A uniform intensity shift is deliberately photometric: it preserves
+        # every pixel coordinate while exercising two-view Slot consistency.
+        return view1, view1.add(0.01)
 
 
 def discover_normal_images(data_root: Path) -> list[Path]:
@@ -3343,18 +3431,78 @@ def build_transform(image_size: int, augmentation: str) -> transforms.Compose:
     return transforms.Compose(operations)
 
 
-def build_loaders(args: argparse.Namespace) -> tuple[DataLoader[Tensor], DataLoader[Tensor] | None]:
+def build_paired_slot_transforms(
+    image_size: int,
+    augmentation: str,
+) -> tuple[transforms.Compose, transforms.Compose, transforms.Compose]:
+    """Build aligned spatial and independent photometric Slot Attention views."""
+    spatial_operations: list[Any] = [
+        transforms.Resize((image_size, image_size), interpolation=InterpolationMode.BILINEAR),
+    ]
+    if augmentation == "light":
+        spatial_operations.extend(
+            [
+                transforms.RandomHorizontalFlip(p=0.5),
+                transforms.RandomVerticalFlip(p=0.5),
+                transforms.RandomRotation(
+                    degrees=5.0,
+                    interpolation=InterpolationMode.BILINEAR,
+                    fill=0,
+                ),
+            ]
+        )
+    elif augmentation != "none":
+        raise ValueError(f"Unsupported augmentation policy: {augmentation}")
+
+    normalize = [
+        transforms.ToTensor(),
+        transforms.Normalize(IMAGENET_MEAN, IMAGENET_STD),
+    ]
+    view1 = transforms.Compose(normalize)
+    # Photometric only: no independent crop, flip, or rotation is allowed
+    # here because the two masks are compared at the same grid coordinates.
+    view2_operations: list[Any] = []
+    if augmentation == "light":
+        view2_operations.append(
+            transforms.RandomApply(
+                [
+                    transforms.ColorJitter(
+                        brightness=0.10,
+                        contrast=0.10,
+                        saturation=0.10,
+                    )
+                ],
+                p=0.5,
+            )
+        )
+    view2_operations.extend(normalize)
+    return transforms.Compose(spatial_operations), view1, transforms.Compose(view2_operations)
+
+
+def build_loaders(args: argparse.Namespace) -> tuple[DataLoader[Any], DataLoader[Any] | None]:
     files = discover_normal_images(args.data_root)
     train_files, validation_files = split_files(files, args.validation_fraction, args.seed)
 
-    train_dataset = NormalImageDataset(
+    train_spatial, train_view1, train_view2 = build_paired_slot_transforms(
+        args.image_size,
+        args.augmentation,
+    )
+    train_dataset = PairedNormalImageDataset(
         train_files,
-        transform=build_transform(args.image_size, args.augmentation),
+        spatial_transform=train_spatial,
+        view1_transform=train_view1,
+        view2_transform=train_view2,
+    )
+    validation_spatial, validation_view1, validation_view2 = build_paired_slot_transforms(
+        args.image_size,
+        "none",
     )
     validation_dataset = (
-        NormalImageDataset(
+        PairedNormalImageDataset(
             validation_files,
-            transform=build_transform(args.image_size, "none"),
+            spatial_transform=validation_spatial,
+            view1_transform=validation_view1,
+            view2_transform=validation_view2,
         )
         if validation_files
         else None
@@ -3979,6 +4127,7 @@ def run_epoch(
     loss_topk_weight: float,
     loss_per_group_worst_weight: float,
     stage_loss_weights: Sequence[float],
+    slot_loss_fn: SlotAttentionLoss | None,
     optimizer: torch.optim.Optimizer | None,
     scaler: torch.amp.GradScaler | None,
     amp: bool,
@@ -3994,27 +4143,50 @@ def run_epoch(
     total_loss_a = 0.0
     total_loss_r2 = 0.0
     total_slot_loss = 0.0
+    slot_term_sums = {
+        "feature_prediction": 0.0,
+        "object_diversity": 0.0,
+        "object_overlap": 0.0,
+        "object_consistency": 0.0,
+        "object_commitment": 0.0,
+        "mask_consistency": 0.0,
+        "smoothness": 0.0,
+        "dead_slot": 0.0,
+    }
     level_a_sums = [0.0, 0.0, 0.0]
     level_r2_sums = [0.0, 0.0, 0.0]
     batches = 0
     samples = 0
 
     progress = tqdm(loader, desc=description, leave=False)
-    for step, image in enumerate(progress):
+    for step, batch in enumerate(progress):
         if max_steps is not None and step >= max_steps:
             break
-        image = image.to(device, non_blocking=True)
+        if isinstance(batch, (tuple, list)):
+            if len(batch) != 2:
+                raise ValueError("Paired Slot Attention batches must contain exactly two views.")
+            view1, view2 = batch
+        else:
+            # Smoke tests and programmatic callers may still provide one view.
+            # Reusing it is geometrically valid and disables only appearance
+            # variation, not the two-view loss path.
+            view1 = batch
+            view2 = batch
+        if not isinstance(view1, Tensor) or not isinstance(view2, Tensor):
+            raise TypeError("Training batches must contain image tensors.")
+        view1 = view1.to(device, non_blocking=True)
+        view2 = view2.to(device, non_blocking=True)
 
         if training:
             optimizer.zero_grad(set_to_none=True)
 
         with torch.no_grad():
-            teacher_maps = teacher(image)
+            teacher_maps = teacher(view1)
 
         grad_context = torch.enable_grad() if training else torch.no_grad()
         with grad_context, autocast_context(device, amp):
-            autoencoder_maps, slot_output = autoencoder.forward_with_slot_output(image)
-            r2_maps = r2(image)
+            autoencoder_maps, slot_output_1 = autoencoder.forward_with_slot_output(view1)
+            r2_maps = r2(view1)
             logical_loss, loss_a, loss_r2, level_a, level_r2 = logical_losses(
                 teacher_maps=teacher_maps,
                 autoencoder_maps=autoencoder_maps,
@@ -4027,14 +4199,19 @@ def run_epoch(
                 loss_per_group_worst_weight=loss_per_group_worst_weight,
                 stage_loss_weights=stage_loss_weights,
             )
-            slot_loss = (
-                full_feature_prediction_loss(
-                    slot_output["reconstruction"],
-                    slot_output["teacher_tokens"],
-                )
-                if slot_output is not None
-                else logical_loss.new_zeros(())
-            )
+            if slot_output_1 is None:
+                slot_terms = {
+                    name: logical_loss.new_zeros(())
+                    for name in slot_term_sums
+                }
+                slot_loss = logical_loss.new_zeros(())
+            else:
+                _, slot_output_2 = autoencoder.forward_with_slot_output(view2)
+                if slot_output_2 is None:
+                    raise RuntimeError("The second Slot Attention view did not produce slot outputs.")
+                active_slot_loss = slot_loss_fn or SlotAttentionLoss()
+                slot_terms = active_slot_loss.components(slot_output_1, slot_output_2)
+                slot_loss = slot_terms["total"]
             loss = logical_loss + slot_loss
 
         if not torch.isfinite(loss):
@@ -4062,11 +4239,13 @@ def run_epoch(
         total_loss_a += float(loss_a.detach())
         total_loss_r2 += float(loss_r2.detach())
         total_slot_loss += float(slot_loss.detach())
+        for name in slot_term_sums:
+            slot_term_sums[name] += float(slot_terms[name].detach())
         for index in range(3):
             level_a_sums[index] += float(level_a[index].detach())
             level_r2_sums[index] += float(level_r2[index].detach())
         batches += 1
-        samples += int(image.shape[0])
+        samples += int(view1.shape[0])
 
         progress.set_postfix(
             loss=f"{float(loss.detach()):.4f}",
@@ -4083,11 +4262,30 @@ def run_epoch(
         loss_a=total_loss_a / batches,
         loss_r2=total_loss_r2 / batches,
         slot_loss=total_slot_loss / batches,
+        slot_terms={name: value / batches for name, value in slot_term_sums.items()},
         level_a=[value / batches for value in level_a_sums],
         level_r2=[value / batches for value in level_r2_sums],
         batches=batches,
         samples=samples,
     )
+
+
+def build_slot_attention_loss(
+    args: argparse.Namespace,
+    device: torch.device,
+) -> SlotAttentionLoss:
+    """Create the configured two-view Slot Attention objective."""
+    return SlotAttentionLoss(
+        feature_prediction_weight=args.slot_feature_prediction_weight,
+        object_diversity_weight=args.slot_object_diversity_weight,
+        object_overlap_weight=args.slot_object_overlap_weight,
+        object_consistency_weight=args.slot_object_consistency_weight,
+        object_commitment_weight=args.slot_object_commitment_weight,
+        mask_consistency_weight=args.slot_mask_consistency_weight,
+        smoothness_weight=args.slot_smoothness_weight,
+        dead_slot_weight=args.slot_dead_slot_weight,
+        minimum_mass=args.slot_minimum_mass,
+    ).to(device)
 
 
 def contextual_r2_head_loss(
@@ -4101,6 +4299,17 @@ def contextual_r2_head_loss(
         for r2_map, autoencoder_map in zip(r2_maps, autoencoder_maps)
     ]
     return torch.stack(stage_losses).mean(), stage_losses
+
+
+def primary_image_view(batch: Tensor | tuple[Tensor, Tensor] | list[Tensor]) -> Tensor:
+    """Select the reconstruction view from either single or paired batches."""
+    if isinstance(batch, (tuple, list)):
+        if len(batch) != 2:
+            raise ValueError("Paired image batches must contain exactly two views.")
+        batch = batch[0]
+    if not isinstance(batch, Tensor):
+        raise TypeError("Expected an image tensor or an image-view pair.")
+    return batch
 
 
 @torch.no_grad()
@@ -4119,7 +4328,8 @@ def evaluate_contextual_r2_heads(
     stage_sums = [0.0, 0.0, 0.0]
     batches = 0
     images_evaluated = 0
-    for images in loader:
+    for batch in loader:
+        images = primary_image_view(batch)
         images = images.to(device, non_blocking=True)
         with autocast_context(device, amp):
             autoencoder_maps = autoencoder(images)
@@ -4734,7 +4944,9 @@ def train(args: argparse.Namespace) -> None:
     if validation_loader is not None and args.vis_every > 0:
         # validation_loader is not shuffled, so this permanently selects the
         # first held-out validation image for all visualization epochs.
-        validation_visual_image = next(iter(validation_loader))[:1].to(
+        validation_batch = next(iter(validation_loader))
+        validation_view = validation_batch[0] if isinstance(validation_batch, (tuple, list)) else validation_batch
+        validation_visual_image = validation_view[:1].to(
             device,
             non_blocking=True,
         )
@@ -4757,6 +4969,7 @@ def train(args: argparse.Namespace) -> None:
         )
 
     autoencoder, r2 = create_logical_models(args, specs, device)
+    slot_loss_fn = build_slot_attention_loss(args, device)
 
     optimizer = torch.optim.Adam(
         list(autoencoder.parameters()) + list(r2.parameters()),
@@ -4807,6 +5020,18 @@ def train(args: argparse.Namespace) -> None:
             for index, weight in enumerate(args.stage_loss_weights, start=1)
         )
     )
+    print(
+        "Slot Attention loss: "
+        f"feature={args.slot_feature_prediction_weight:g}, "
+        f"diversity={args.slot_object_diversity_weight:g}, "
+        f"overlap={args.slot_object_overlap_weight:g}, "
+        f"area-consistency={args.slot_object_consistency_weight:g}, "
+        f"commitment={args.slot_object_commitment_weight:g}, "
+        f"mask-consistency={args.slot_mask_consistency_weight:g}, "
+        f"smoothness={args.slot_smoothness_weight:g}, "
+        f"dead-slot={args.slot_dead_slot_weight:g} "
+        f"(minimum mass={args.slot_minimum_mass:.2%})."
+    )
     if args.r2_head_calibration_epochs > 0:
         print(
             "Terminal R2 contextual-head calibration: "
@@ -4831,6 +5056,7 @@ def train(args: argparse.Namespace) -> None:
             loss_topk_weight=args.loss_topk_weight,
             loss_per_group_worst_weight=args.loss_per_group_worst_weight,
             stage_loss_weights=args.stage_loss_weights,
+            slot_loss_fn=slot_loss_fn,
             optimizer=optimizer,
             scaler=scaler,
             amp=args.amp,
@@ -4854,6 +5080,7 @@ def train(args: argparse.Namespace) -> None:
                 loss_topk_weight=args.loss_topk_weight,
                 loss_per_group_worst_weight=args.loss_per_group_worst_weight,
                 stage_loss_weights=args.stage_loss_weights,
+                slot_loss_fn=slot_loss_fn,
                 optimizer=None,
                 scaler=None,
                 amp=args.amp,
@@ -4942,6 +5169,8 @@ def train(args: argparse.Namespace) -> None:
         for level in range(3):
             row[f"train_a_l{level + 1}"] = train_metrics.level_a[level]
             row[f"train_r2_l{level + 1}"] = train_metrics.level_r2[level]
+        for name, value in train_metrics.slot_terms.items():
+            row[f"train_slot_{name}"] = value
         if validation_metrics is not None:
             row.update(
                 {
@@ -4954,6 +5183,8 @@ def train(args: argparse.Namespace) -> None:
             for level in range(3):
                 row[f"validation_a_l{level + 1}"] = validation_metrics.level_a[level]
                 row[f"validation_r2_l{level + 1}"] = validation_metrics.level_r2[level]
+            for name, value in validation_metrics.slot_terms.items():
+                row[f"validation_slot_{name}"] = value
         if epoch_calibration is not None:
             normal_mean, normal_std, calibration_count = epoch_calibration
             row.update(
@@ -5103,11 +5334,13 @@ def run_smoke_test(args: argparse.Namespace) -> None:
     smoke_seed = 123
     seed_everything(smoke_seed, deterministic=True)
     device = torch.device("cpu")
-    image_size = 32
+    # ResNet-18V2 emits a deepest target at image_size / 32.  V9 requires that
+    # target to be at least 4 x 4, so 128 is the smallest valid full-path size.
+    image_size = 128
 
     if args.teacher_arch == "ResNet-18":
         smoke_teacher = FrozenMuDeNetTeacher(embedding_channels=8)
-    if args.teacher_arch == "ResNet-18V2":
+    elif args.teacher_arch == "ResNet-18V2":
         smoke_teacher = FrozenMuDeNetTeacherV2(embedding_channels=8)
     elif args.teacher_arch == "MuDeNetReplicate":
         smoke_teacher = LightweightMuDeNetTeacherReplication(
@@ -5133,8 +5366,9 @@ def run_smoke_test(args: argparse.Namespace) -> None:
         lr=1e-3,
     )
     scaler = torch.amp.GradScaler("cuda", enabled=False)
+    slot_loss_fn = build_slot_attention_loss(args, device)
 
-    dataset = SyntheticNormalDataset(length=4, image_size=image_size, seed=smoke_seed)
+    dataset = SyntheticPairedNormalDataset(length=4, image_size=image_size, seed=smoke_seed)
     loader = DataLoader(dataset, batch_size=2, shuffle=False, num_workers=0)
 
     teacher_before = tensor_state_checksum(teacher)
@@ -5154,6 +5388,7 @@ def run_smoke_test(args: argparse.Namespace) -> None:
         loss_topk_weight=args.loss_topk_weight,
         loss_per_group_worst_weight=args.loss_per_group_worst_weight,
         stage_loss_weights=args.stage_loss_weights,
+        slot_loss_fn=slot_loss_fn,
         optimizer=optimizer,
         scaler=scaler,
         amp=False,
@@ -5165,7 +5400,7 @@ def run_smoke_test(args: argparse.Namespace) -> None:
     autoencoder_after = tensor_state_checksum(autoencoder)
     r2_after = tensor_state_checksum(r2)
 
-    sample = next(iter(loader)).to(device)
+    sample = primary_image_view(next(iter(loader))).to(device)
     with torch.no_grad():
         teacher_maps = teacher(sample)
         autoencoder_maps = autoencoder(sample)
@@ -5197,6 +5432,7 @@ def run_smoke_test(args: argparse.Namespace) -> None:
         "loss_a": metrics.loss_a,
         "loss_r2": metrics.loss_r2,
         "slot_loss": metrics.slot_loss,
+        "slot_terms": metrics.slot_terms,
         "teacher_specs": [asdict(spec) for spec in specs],
         "heat_map_shape": list(heat_map.shape),
         "checks": checks,
@@ -5336,6 +5572,60 @@ def parse_args() -> argparse.Namespace:
             "ResNet-18V2 and 0 for other teachers."
         ),
     )
+    parser.add_argument(
+        "--slot-feature-prediction-weight",
+        type=float,
+        default=1.0,
+        help="Weight for Slot Attention feature reconstruction/prediction.",
+    )
+    parser.add_argument(
+        "--slot-object-diversity-weight",
+        type=float,
+        default=0.05,
+        help="Weight penalizing similar object-slot vectors.",
+    )
+    parser.add_argument(
+        "--slot-object-overlap-weight",
+        type=float,
+        default=0.05,
+        help="Weight penalizing overlapping object masks.",
+    )
+    parser.add_argument(
+        "--slot-object-consistency-weight",
+        type=float,
+        default=0.10,
+        help="Weight for combined object-area consistency between photometric views.",
+    )
+    parser.add_argument(
+        "--slot-object-commitment-weight",
+        type=float,
+        default=0.10,
+        help="Weight for Hungarian-matched object-slot vector consistency.",
+    )
+    parser.add_argument(
+        "--slot-mask-consistency-weight",
+        type=float,
+        default=0.10,
+        help="Weight for Hungarian-matched object-mask IoU consistency.",
+    )
+    parser.add_argument(
+        "--slot-smoothness-weight",
+        type=float,
+        default=0.01,
+        help="Weak weight for spatial total-variation mask smoothness.",
+    )
+    parser.add_argument(
+        "--slot-dead-slot-weight",
+        type=float,
+        default=0.05,
+        help="Weight preventing completely unused object slots.",
+    )
+    parser.add_argument(
+        "--slot-minimum-mass",
+        type=float,
+        default=0.01,
+        help="Minimum average object-mask mass used only by the dead-slot penalty.",
+    )
     parser.add_argument("--validation-fraction", type=float, default=0.1)
     parser.add_argument(
         "--vis-every",
@@ -5404,6 +5694,22 @@ def parse_args() -> argparse.Namespace:
         )
     if args.r2_head_calibration_epochs < 0:
         parser.error("--r2-head-calibration-epochs must be non-negative.")
+    slot_weights = (
+        args.slot_feature_prediction_weight,
+        args.slot_object_diversity_weight,
+        args.slot_object_overlap_weight,
+        args.slot_object_consistency_weight,
+        args.slot_object_commitment_weight,
+        args.slot_mask_consistency_weight,
+        args.slot_dead_slot_weight,
+        args.slot_smoothness_weight,
+    )
+    if any(not math.isfinite(weight) or weight < 0.0 for weight in slot_weights):
+        parser.error("Slot Attention loss weights must be finite and non-negative.")
+    if not any(weight > 0.0 for weight in slot_weights):
+        parser.error("At least one Slot Attention loss weight must be positive.")
+    if not math.isfinite(args.slot_minimum_mass) or args.slot_minimum_mass < 0.0:
+        parser.error("--slot-minimum-mass must be finite and non-negative.")
     if args.vis_every < 0:
         parser.error("--vis-every must be non-negative.")
     if not math.isfinite(args.visualization_z_max) or args.visualization_z_max <= 0.0:

@@ -122,6 +122,22 @@ After training, matching spatial mean/std tensors are attached to both
 `best.pt` and `last.pt`. This final calibration always uses each checkpoint's
 own A/R2 weights, even when its epoch is not a visualization interval.
 
+## Slot Attention two-view objective
+
+V76 trains Slot Attention with two views of each normal image. One random
+spatial transform is shared by both views; the second view adds only a small
+photometric change. This keeps Slot Attention mask coordinates aligned for
+cross-view mask comparison.
+
+The slot objective combines feature prediction with object-slot diversity,
+mask-overlap, combined-area consistency, Hungarian-matched slot and mask
+consistency, weak mask smoothness, and a minimum-mass dead-slot penalty. The
+individual terms are written to `metrics.csv` as `train_slot_*` and
+`validation_slot_*` columns. The defaults are conservative; all weights and
+the minimum mass are explicit `--slot-*` training arguments. Do not use
+independent rotations, flips, or crops for the two views unless the second
+mask is transformed back into the first view's coordinates before comparison.
+
 ## Inference
 
 Run inference with a calibrated `best.pt` or `last.pt` checkpoint. For a V2
