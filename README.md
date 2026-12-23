@@ -227,3 +227,10 @@ Continuous display and raw ranking metrics use the native fused map resolution
 (80×80 for ResNet-18V2) to avoid treating interpolated display pixels as new
 evidence. AUPRO uses 8-connected regions. Ground-truth masks are used only
 after inference for evaluation; they are never passed to A or R2.
+
+## Juice bottle component experiment
+
+See [component relationships in juice bottles](BOTTLE_RESEARCH.md) for a
+CPU-only detector, the icon–liquid ablation, split limitations, evaluation
+commands and single-image inference. This experiment runs independently
+of the V76 checkpoint pipeline.
