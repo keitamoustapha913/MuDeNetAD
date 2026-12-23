@@ -323,9 +323,9 @@ class SimpleSlotInitializer(nn.Module):
         tokens: [B, N, 384]
 
     Output:
-        slots:       [B, 16, 384]
-        slot_types:  [16]
-        object_idx:  [B, 13]
+        slots:             [B, 16, 384]
+        slot_types:        [16]
+        object_attention:  [B, 13, N]
     """
 
     OBJECT = 0
@@ -338,27 +338,23 @@ class SimpleSlotInitializer(nn.Module):
         num_object_slots: int = 13,
         num_background_slots: int = 2,
         num_register_slots: int = 1,
-        hidden_dim: int = 416,
+        temperature: float = 0.1,
     ):
         super().__init__()
+
+        if not math.isfinite(temperature) or temperature <= 0.0:
+            raise ValueError("temperature must be positive and finite")
 
         self.dim = dim
         self.num_object_slots = num_object_slots
         self.num_background_slots = num_background_slots
         self.num_register_slots = num_register_slots
+        self.temperature = temperature
 
         # Normalizes the adapted patch tokens.
         self.input_norm = nn.LayerNorm(dim)
 
-        # Gives every patch one learned score.
-        self.patch_scorer = nn.Sequential(
-            nn.LayerNorm(dim),
-            nn.Linear(dim, hidden_dim),
-            nn.GELU(),
-            nn.Linear(hidden_dim, 1),
-        )
-
-        # Converts selected patch vectors into slot vectors.
+        # Converts each softly aggregated patch summary into a slot vector.
         self.object_projection = nn.Sequential(
             nn.LayerNorm(dim),
             nn.Linear(dim, dim),
@@ -409,12 +405,6 @@ class SimpleSlotInitializer(nn.Module):
                 f"received {feature_dim}"
             )
 
-        if num_patches < self.num_object_slots:
-            raise ValueError(
-                "This simple version requires at least as many patches "
-                "as object slots."
-            )
-
         # ---------------------------------------------------------
         # 1. Normalize the patch tokens
         # ---------------------------------------------------------
@@ -425,38 +415,30 @@ class SimpleSlotInitializer(nn.Module):
         # 2. Create the object slots
         # ---------------------------------------------------------
 
-        # One score for every patch.
-        patch_scores = self.patch_scorer(tokens).squeeze(-1)
-        # Shape: [B, N]
-
-        # Find the 13 highest-scoring patches.
-        object_idx = patch_scores.topk(
-            k=self.num_object_slots,
-            dim=1,
-        ).indices
-        # Shape: [B, 13]
-
-        # Expand the indices so torch.gather can retrieve full vectors.
-        gather_idx = object_idx.unsqueeze(-1).expand(
-            -1,
-            -1,
-            feature_dim,
-        )
-        # Shape: [B, 13, 384]
-
-        selected_patches = torch.gather(
-            tokens,
-            dim=1,
-            index=gather_idx,
-        )
-        # Shape: [B, 13, 384]
-
-        object_slots = self.object_projection(selected_patches)
-
-        object_slots = object_slots + self.object_priors.expand(
+        object_priors = self.object_priors.expand(
             batch_size,
             -1,
             -1,
+        )
+
+        # Every learned object prior attends smoothly over every patch. This
+        # removes the discontinuous rank-K cutoff and keeps the complete
+        # proposal path differentiable.
+        attention_logits = torch.einsum(
+            "bkd,bnd->bkn",
+            F.normalize(object_priors, dim=-1),
+            F.normalize(tokens, dim=-1),
+        ) / self.temperature
+        object_attention = F.softmax(attention_logits, dim=-1)
+        patch_summaries = torch.einsum(
+            "bkn,bnd->bkd",
+            object_attention,
+            tokens,
+        )
+
+        object_slots = (
+            self.object_projection(patch_summaries)
+            + object_priors
         )
         # Shape: [B, 13, 384]
 
@@ -513,7 +495,7 @@ class SimpleSlotInitializer(nn.Module):
         )
         # Shape: [B, 16, 384]
 
-        return slots, self.slot_types, object_idx
+        return slots, self.slot_types, object_attention
 
 
 
@@ -569,22 +551,14 @@ class MinimalSlotRouter(nn.Module):
     def __init__(
         self,
         dim: int = 384,
-        balance_steps: int = 3,
-        balance_mix: float = 0.5,
         register_budget: float = 0.05,
     ):
         super().__init__()
 
-        if balance_steps < 0:
-            raise ValueError("balance_steps must be non-negative")
-        if not 0.0 <= balance_mix <= 1.0:
-            raise ValueError("balance_mix must be between 0 and 1")
         if not 0.0 <= register_budget <= 1.0:
             raise ValueError("register_budget must be between 0 and 1")
 
         self.dim = dim
-        self.balance_steps = balance_steps
-        self.balance_mix = balance_mix
         self.register_budget = register_budget
 
         # Query, key and value projections.
@@ -629,52 +603,6 @@ class MinimalSlotRouter(nn.Module):
         yy, xx = torch.meshgrid(y, x, indexing="ij")
 
         return torch.stack([xx, yy], dim=-1).reshape(-1, 2)
-
-    def balance_object_assignments(
-        self,
-        assignments,
-        foreground_mass,
-        eps=1e-8,
-    ):
-        """
-        Simple balancing procedure.
-
-        assignments:
-            [B, O, N]
-
-        foreground_mass:
-            [B, N]
-        """
-        number_of_objects = assignments.shape[1]
-
-        if number_of_objects == 0:
-            return assignments
-
-        # Give every object slot roughly the same target mass.
-        total_foreground = foreground_mass.sum(dim=-1, keepdim=True)
-
-        demand = total_foreground / number_of_objects
-        demand = demand.unsqueeze(-1)  # [B, 1, 1]
-
-        balanced = assignments
-
-        for _ in range(self.balance_steps):
-            # Balance total mass received by each object slot.
-            slot_mass = balanced.sum(dim=-1, keepdim=True)
-
-            balanced = balanced * (
-                demand / (slot_mass + eps)
-            )
-
-            # Restore the required foreground mass for every patch.
-            patch_mass = balanced.sum(dim=1, keepdim=True)
-
-            balanced = balanced * (
-                foreground_mass[:, None, :]
-                / (patch_mass + eps)
-            )
-
-        return balanced
 
     def forward(
         self,
@@ -864,28 +792,14 @@ class MinimalSlotRouter(nn.Module):
         object_logits = routing_logits[:, object_mask, :]
 
         # Divide each patch across object slots.
-        ordinary_object_assignments = F.softmax(
+        object_assignments = F.softmax(
             object_logits,
             dim=1,
         )
 
-        ordinary_object_assignments = (
-            ordinary_object_assignments
-            * foreground_mass[:, None, :]
-        )
-
-        balanced_object_assignments = (
-            self.balance_object_assignments(
-                ordinary_object_assignments,
-                foreground_mass,
-            )
-        )
-
         object_assignments = (
-            (1.0 - self.balance_mix)
-            * ordinary_object_assignments
-            + self.balance_mix
-            * balanced_object_assignments
+            object_assignments
+            * foreground_mass[:, None, :]
         )
 
         primary_assignments[:, object_mask, :] = (
@@ -2398,4 +2312,3 @@ class ReconstructedPatchFeatures(nn.Module):
 
         # Output: [B, 196, 384]
         return feature_recon
-

@@ -89,7 +89,7 @@ LEGACY_OVERLAPPING_LOSS_OBJECTIVE = (
 )
 LOSS_OBJECTIVE = "exclusive_non_dilutable_mean_global_topk_per_image_v3"
 GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE = (
-    "yolov11_v76_transpose_decoder_v9_dense_v1"
+    "yolov11_v76_soft_slot_initializer_v1_transpose_decoder_v9_dense_v1"
 )
 SPATIAL_LATENT_AUTOENCODER_ARCHITECTURE = (
     "yolov11_v32_spatial20_decoder_v6_v1"
@@ -1700,7 +1700,6 @@ class YOLOv11BackboneVariantV73(nn.Module):
             num_object_slots=16,
             num_background_slots=2,
             num_register_slots=1,
-            proposal_hidden_dim=32,
             num_iterations=3,
             num_attention_heads=8,
             decoder_hidden_dim=32,
@@ -1820,7 +1819,6 @@ class YOLOv11BackboneVariantV75(nn.Module):
             num_object_slots=16,
             num_background_slots=2,
             num_register_slots=1,
-            proposal_hidden_dim=32,
             num_iterations=2,
             num_attention_heads=8,
             decoder_hidden_dim=32,
@@ -1957,10 +1955,9 @@ class YOLOv11BackboneVariantV76(nn.Module):
             patch_feature_extractor="v2",
             patch_mask_ratio=0.1,
             feature_dim=self.slot_feature_teacher_dim,
-            num_object_slots=16,
-            num_background_slots=2,
+            num_object_slots=6,
+            num_background_slots=1,
             num_register_slots=1,
-            proposal_hidden_dim=32,
             num_iterations=2,
             num_attention_heads=8,
             decoder_hidden_dim=32,
@@ -5618,7 +5615,10 @@ def parse_args() -> argparse.Namespace:
         "--slot-dead-slot-weight",
         type=float,
         default=0.05,
-        help="Weight preventing completely unused object slots.",
+        help=(
+            "Weight for the object-slot minimum-mass penalty; this prevents "
+            "dead slots without requiring equal-area masks."
+        ),
     )
     parser.add_argument(
         "--slot-minimum-mass",

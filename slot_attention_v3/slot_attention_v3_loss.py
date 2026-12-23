@@ -188,9 +188,7 @@ class SlotAttentionLoss(nn.Module):
             return first.new_zeros(())
         first = first.clamp(0.0, 1.0)
         second = second.clamp(0.0, 1.0)
-        intersection = (first * second).sum(dim=(2, 3))
-        union = first.sum(dim=(2, 3)) + second.sum(dim=(2, 3)) - intersection
-        return 1.0 - (intersection / union.clamp_min(self.eps)).mean()
+        return F.mse_loss(first, second)
 
     def mask_smoothness(self, out: Mapping[str, Any]) -> torch.Tensor:
         masks = self._objects(out, "alpha_masks")
@@ -201,6 +199,12 @@ class SlotAttentionLoss(nn.Module):
         return horizontal + vertical
 
     def dead_slot_loss(self, out: Mapping[str, Any]) -> torch.Tensor:
+        """Apply only a lower occupancy floor to object-slot masks.
+
+        This deliberately does not compare slots with one another and does
+        not push their masses toward ``1 / K``. Components may therefore
+        retain naturally different spatial sizes.
+        """
         masks = self._objects(out, "alpha_masks")
         if masks.size(1) == 0:
             return masks.new_zeros(())

@@ -330,7 +330,7 @@ class SpatialLatentAutoencoderTests(unittest.TestCase):
 
         self.assertEqual(
             training.GLOBAL_LATENT_AUTOENCODER_ARCHITECTURE,
-            "yolov11_v76_transpose_decoder_v9_dense_v1",
+            "yolov11_v76_soft_slot_initializer_v1_transpose_decoder_v9_dense_v1",
         )
         self.assertEqual(
             autoencoder.architecture,

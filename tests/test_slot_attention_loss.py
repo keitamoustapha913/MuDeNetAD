@@ -95,8 +95,34 @@ class SlotAttentionLossTests(unittest.TestCase):
         self.assertLess(self.loss.mask_consistency(first, second), 1e-7)
         self.assertLess(self.loss.object_consistency(first, second), 1e-7)
 
+    def test_mask_consistency_is_zero_for_identical_soft_masks(self) -> None:
+        soft_masks = torch.tensor(
+            [[
+                [[0.10, 0.25], [0.70, 0.90]],
+                [[0.90, 0.75], [0.30, 0.10]],
+                [[0.00, 0.00], [0.00, 0.00]],
+                [[0.00, 0.00], [0.00, 0.00]],
+            ]],
+            requires_grad=True,
+        )
+        first = slot_output(alpha_masks=soft_masks)
+        identical = slot_output(alpha_masks=soft_masks.detach().clone())
+        shifted = slot_output(alpha_masks=torch.roll(soft_masks.detach(), shifts=1, dims=-1))
+
+        self.assertEqual(self.loss.mask_consistency(first, identical).item(), 0.0)
+        self.assertGreater(self.loss.mask_consistency(first, shifted).item(), 0.0)
+
     def test_dead_slot_penalty_only_targets_unused_object_slots(self) -> None:
-        healthy = slot_output()
+        healthy = slot_output(
+            alpha_masks=torch.tensor(
+                [[
+                    [[0.70, 0.70], [0.70, 0.70]],
+                    [[0.20, 0.20], [0.20, 0.20]],
+                    [[0.10, 0.10], [0.10, 0.10]],
+                    [[0.00, 0.00], [0.00, 0.00]],
+                ]]
+            ),
+        )
         collapsed = slot_output(
             alpha_masks=torch.tensor(
                 [[
@@ -105,9 +131,18 @@ class SlotAttentionLossTests(unittest.TestCase):
                     [[0.0, 0.0], [0.0, 0.0]],
                     [[0.0, 0.0], [0.0, 0.0]],
                 ]]
-            ),
+            ).requires_grad_(),
         )
-        self.assertLess(self.loss.dead_slot_loss(healthy), self.loss.dead_slot_loss(collapsed))
+        healthy_loss = self.loss.dead_slot_loss(healthy)
+        collapsed_loss = self.loss.dead_slot_loss(collapsed)
+
+        self.assertEqual(healthy_loss.item(), 0.0)
+        self.assertGreater(collapsed_loss.item(), 0.0)
+
+        collapsed_loss.backward()
+        object_gradients = collapsed["alpha_masks"].grad[:, :2]
+        self.assertEqual(object_gradients[0, 0].abs().max().item(), 0.0)
+        self.assertTrue(bool((object_gradients[0, 1] < 0.0).all()))
 
     def test_forward_returns_terms_and_backpropagates(self) -> None:
         out1 = slot_output()

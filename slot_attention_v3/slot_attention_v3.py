@@ -41,14 +41,12 @@ class ObjectCentricModelConfig:
     num_object_slots: int = 13
     num_background_slots: int = 2
     num_register_slots: int = 1
-    proposal_hidden_dim: int = 416
+    initializer_temperature: float = 0.1
 
     num_iterations: int = 3
     num_attention_heads: int = 8
     transformer_dropout: float = 0.0
 
-    router_balance_steps: int = 3
-    router_balance_mix: float = 0.5
     router_register_budget: float = 0.05
 
     decoder_hidden_dim: int = 256
@@ -89,8 +87,8 @@ class ObjectCentricModelConfig:
             raise ValueError("num_background_slots must be positive")
         if self.num_register_slots < 0:
             raise ValueError("num_register_slots must be non-negative")
-        if self.proposal_hidden_dim <= 0:
-            raise ValueError("proposal_hidden_dim must be positive")
+        if self.initializer_temperature <= 0.0:
+            raise ValueError("initializer_temperature must be positive")
         if self.num_iterations <= 0:
             raise ValueError("num_iterations must be positive")
         if not 0.0 <= self.adapter_dropout <= 1.0:
@@ -99,10 +97,6 @@ class ObjectCentricModelConfig:
             raise ValueError("patch_mask_ratio must be between 0 and 1")
         if not 0.0 <= self.transformer_dropout <= 1.0:
             raise ValueError("transformer_dropout must be between 0 and 1")
-        if self.router_balance_steps < 0:
-            raise ValueError("router_balance_steps must be non-negative")
-        if not 0.0 <= self.router_balance_mix <= 1.0:
-            raise ValueError("router_balance_mix must be between 0 and 1")
         if not 0.0 <= self.router_register_budget <= 1.0:
             raise ValueError("router_register_budget must be between 0 and 1")
         if self.decoder_hidden_dim <= 0:
@@ -162,15 +156,13 @@ class SlotAttentionObjectCentricModel(nn.Module):
             num_object_slots=cfg.num_object_slots,
             num_background_slots=cfg.num_background_slots,
             num_register_slots=cfg.num_register_slots,
-            hidden_dim=cfg.proposal_hidden_dim,
+            temperature=cfg.initializer_temperature,
         )
 
         # Steps 8 through 12, repeated by this module as Step 7.
         self.pose_head = SlotPoseHead(slot_dim=cfg.feature_dim)
         self.slot_router = MinimalSlotRouter(
             dim=cfg.feature_dim,
-            balance_steps=cfg.router_balance_steps,
-            balance_mix=cfg.router_balance_mix,
             register_budget=cfg.router_register_budget,
         )
         self.slot_transformer = TypedSlotTransformerBlock(
@@ -338,7 +330,7 @@ class SlotAttentionObjectCentricModel(nn.Module):
         )
 
         # Step 6.
-        slots, slot_types, selected_indices = self.slot_initializer(
+        slots, slot_types, object_proposal_attention = self.slot_initializer(
             adapted_tokens
         )
         initial_slots = slots
@@ -474,7 +466,8 @@ class SlotAttentionObjectCentricModel(nn.Module):
             "patch_mask": patch_mask,
             "objectness": objectness,
             "initial_slots": initial_slots,
-            "selected_object_indices": selected_indices,
+            "object_proposal_attention": object_proposal_attention,
+            "object_proposal_peak_indices": object_proposal_attention.argmax(dim=-1),
             "slot_types": slot_types,
             "slots": slot_outputs["slots"],
             "primary_assignments": slot_outputs["assign"],
@@ -532,15 +525,13 @@ class SlotAttentionObjectCentricModelV2(nn.Module):
             num_object_slots=cfg.num_object_slots,
             num_background_slots=cfg.num_background_slots,
             num_register_slots=cfg.num_register_slots,
-            hidden_dim=cfg.proposal_hidden_dim,
+            temperature=cfg.initializer_temperature,
         )
 
         # Steps 8 through 12, repeated by this module as Step 7.
         self.pose_head = SlotPoseHead(slot_dim=cfg.feature_dim)
         self.slot_router = MinimalSlotRouter(
             dim=cfg.feature_dim,
-            balance_steps=cfg.router_balance_steps,
-            balance_mix=cfg.router_balance_mix,
             register_budget=cfg.router_register_budget,
         )
         self.slot_transformer = TypedSlotTransformerBlock(
@@ -708,7 +699,7 @@ class SlotAttentionObjectCentricModelV2(nn.Module):
         )
 
         # Step 6.
-        slots, slot_types, selected_indices = self.slot_initializer(
+        slots, slot_types, object_proposal_attention = self.slot_initializer(
             adapted_slot_tokens
         )
         initial_slots = slots
@@ -844,7 +835,8 @@ class SlotAttentionObjectCentricModelV2(nn.Module):
             "patch_mask": patch_mask,
             "objectness": objectness,
             "initial_slots": initial_slots,
-            "selected_object_indices": selected_indices,
+            "object_proposal_attention": object_proposal_attention,
+            "object_proposal_peak_indices": object_proposal_attention.argmax(dim=-1),
             "slot_types": slot_types,
             "slots": slot_outputs["slots"],
             "primary_assignments": slot_outputs["assign"],
@@ -870,7 +862,6 @@ if __name__ == "__main__":
         num_object_slots=3,
         num_background_slots=1,
         num_register_slots=1,
-        proposal_hidden_dim=32,
         num_iterations=2,
         num_attention_heads=3,
         decoder_hidden_dim=32,
@@ -902,7 +893,6 @@ if __name__ == "__main__":
         num_object_slots=3,
         num_background_slots=1,
         num_register_slots=1,
-        proposal_hidden_dim=32,
         num_iterations=2,
         num_attention_heads=8,
         decoder_hidden_dim=32,
@@ -930,7 +920,6 @@ if __name__ == "__main__":
         num_object_slots=3,
         num_background_slots=1,
         num_register_slots=1,
-        proposal_hidden_dim=32,
         num_iterations=2,
         num_attention_heads=8,
         decoder_hidden_dim=32,
