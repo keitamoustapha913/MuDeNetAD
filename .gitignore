@@ -44,5 +44,6 @@ diagnostics/**
 *.dll
 *.lock
 *.json
+!/normal_parts_transfer_results.json
 *.csv
 **/*.pt*

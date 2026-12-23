@@ -1,0 +1,215 @@
+{
+  "juice_bottle": {
+    "model": "Detector",
+    "seed": 42,
+    "train_images": 335,
+    "validation_images": 54,
+    "audit": {
+      "logical_anomalies": {
+        "dice": 0.8711355654724701,
+        "passed": true,
+        "hits": 2752622,
+        "predicted": 3028534,
+        "foreground": 3291084,
+        "images_with_no_overlap": 6,
+        "anomalous_images": 142
+      },
+      "combined": {
+        "dice": 0.8698161644756538,
+        "passed": true,
+        "hits": 3171211,
+        "predicted": 3507340,
+        "foreground": 3784341
+      },
+      "structural_anomalies": {
+        "dice": 0.8610488574758016,
+        "passed": true,
+        "hits": 418589,
+        "predicted": 479020,
+        "foreground": 493257,
+        "images_with_no_overlap": 1,
+        "anomalous_images": 94
+      }
+    },
+    "results": {
+      "logical_anomalies": {
+        "images": 236,
+        "image_auroc": 0.999475576865448,
+        "macro_anomaly_dice": 0.8246666738317127,
+        "dice": 0.8711355654724701,
+        "precision": 0.9088958552223617,
+        "recall": 0.8363876461372606,
+        "iou": 0.7716919222785784,
+        "pixel_auroc": 0.9614507573282091,
+        "pixel_ap": 0.82311081991866,
+        "aupro_30": 0.9103904751509692
+      },
+      "structural_anomalies": {
+        "images": 188,
+        "image_auroc": 0.9926437301946582,
+        "macro_anomaly_dice": 0.7262855664379264,
+        "dice": 0.8610488574758016,
+        "precision": 0.8738445158866018,
+        "recall": 0.8486225233498967,
+        "iou": 0.7560015748941642,
+        "pixel_auroc": 0.9839111390171595,
+        "pixel_ap": 0.8321488207696095,
+        "aupro_30": 0.9166333493919029
+      },
+      "combined": {
+        "images": 330,
+        "image_auroc": 0.996754417598269,
+        "macro_anomaly_dice": 0.7854809785138487,
+        "dice": 0.8698161644756538,
+        "precision": 0.9041641243791592,
+        "recall": 0.8379823594121143,
+        "iou": 0.7696236108987567,
+        "pixel_auroc": 0.9642057458536235,
+        "pixel_ap": 0.8227785712676489,
+        "aupro_30": 0.9106194438599918
+      }
+    }
+  },
+  "breakfast_box": {
+    "model": "Materials",
+    "seed": 42,
+    "train_images": 351,
+    "validation_images": 62,
+    "audit": {
+      "logical_anomalies": {
+        "dice": 0.8181522033256137,
+        "passed": true,
+        "hits": 3588922,
+        "predicted": 4206340,
+        "foreground": 4566898,
+        "images_with_no_overlap": 9,
+        "anomalous_images": 83
+      },
+      "combined": {
+        "dice": 0.8290404301292813,
+        "passed": true,
+        "hits": 4810767,
+        "predicted": 5591102,
+        "foreground": 6014525
+      },
+      "structural_anomalies": {
+        "dice": 0.8627663784882655,
+        "passed": true,
+        "hits": 1221845,
+        "predicted": 1384762,
+        "foreground": 1447627,
+        "images_with_no_overlap": 69,
+        "anomalous_images": 90
+      }
+    },
+    "results": {
+      "logical_anomalies": {
+        "images": 185,
+        "image_auroc": 0.9530474840538625,
+        "macro_anomaly_dice": 0.7351512646533549,
+        "dice": 0.8181522033256137,
+        "precision": 0.8532172862868908,
+        "recall": 0.7858555194357307,
+        "iou": 0.6922652862981346,
+        "pixel_auroc": 0.9261297308423952,
+        "pixel_ap": 0.7680461061330937,
+        "aupro_30": 0.8635254644554524
+      },
+      "structural_anomalies": {
+        "images": 192,
+        "image_auroc": 0.6474400871459696,
+        "macro_anomaly_dice": 0.1942190318270014,
+        "dice": 0.8627663784882655,
+        "precision": 0.8823501800309367,
+        "recall": 0.8440330278448799,
+        "iou": 0.7586535977905602,
+        "pixel_auroc": 0.9326832783606142,
+        "pixel_ap": 0.7924743561319935,
+        "aupro_30": 0.3413567025815941
+      },
+      "combined": {
+        "images": 275,
+        "image_auroc": 0.7940609769919529,
+        "macro_anomaly_dice": 0.4537414325471595,
+        "dice": 0.8290404301292813,
+        "precision": 0.8604327018179958,
+        "recall": 0.7998581766639926,
+        "iou": 0.7080009006808087,
+        "pixel_auroc": 0.9273018079507006,
+        "pixel_ap": 0.773225037101321,
+        "aupro_30": 0.5940633295327321
+      }
+    }
+  },
+  "screw_bag": {
+    "model": "Inventory",
+    "seed": 42,
+    "train_images": 360,
+    "validation_images": 60,
+    "audit": {
+      "logical_anomalies": {
+        "dice": 0.9343850225607803,
+        "passed": true,
+        "hits": 6543161,
+        "predicted": 7030437,
+        "foreground": 6974841,
+        "images_with_no_overlap": 67,
+        "anomalous_images": 137
+      },
+      "combined": {
+        "dice": 0.932724288041412,
+        "passed": true,
+        "hits": 6668253,
+        "predicted": 7175525,
+        "foreground": 7122919
+      },
+      "structural_anomalies": {
+        "dice": 0.8533868183895813,
+        "passed": true,
+        "hits": 125092,
+        "predicted": 145088,
+        "foreground": 148078,
+        "images_with_no_overlap": 7,
+        "anomalous_images": 82
+      }
+    },
+    "results": {
+      "logical_anomalies": {
+        "images": 259,
+        "image_auroc": 0.7868254158190738,
+        "macro_anomaly_dice": 0.43161672491809217,
+        "dice": 0.9343850225607803,
+        "precision": 0.9306905104191958,
+        "recall": 0.9381089834162528,
+        "iou": 0.8768504969836308,
+        "pixel_auroc": 0.9658982386271557,
+        "pixel_ap": 0.8800530209728686,
+        "aupro_30": 0.47980829738988884
+      },
+      "structural_anomalies": {
+        "images": 204,
+        "image_auroc": 0.9644642143142743,
+        "macro_anomaly_dice": 0.7457380764304538,
+        "dice": 0.8533868183895813,
+        "precision": 0.8621801940891045,
+        "recall": 0.8447709990680587,
+        "iou": 0.7442674060235372,
+        "pixel_auroc": 0.9240977776482459,
+        "pixel_ap": 0.7706470160682335,
+        "aupro_30": 0.7985007466843043
+      },
+      "combined": {
+        "images": 341,
+        "image_auroc": 0.8533385732465004,
+        "macro_anomaly_dice": 0.5492329387263737,
+        "dice": 0.932724288041412,
+        "precision": 0.9293052424735472,
+        "recall": 0.9361685848175446,
+        "iou": 0.8739300235079306,
+        "pixel_auroc": 0.965935528618954,
+        "pixel_ap": 0.8766698224823994,
+        "aupro_30": 0.5717539527093384
+      }
+    }
+  }
+}

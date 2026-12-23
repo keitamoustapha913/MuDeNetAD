@@ -27,43 +27,62 @@ def run(args):
     out = args.output
     out.mkdir(exist_ok=True, parents=True)
     normal = load_normals(root / "train/good")
-    model = Detector.fit(normal, args.seed)
+    if args.transfer:
+        from .transfer import fit
+
+        model = fit(normal, args.seed)
+    else:
+        model = Detector.fit(normal, args.seed)
     validation = load_normals(root / "validation/good")
     model.calibrate(validation)
-    overview = np.uint8(np.mean(model.avg, 0))
-    boxes = []
-    for j, a in enumerate(model.atlases):
-        x, y, w, h = a.box
-        boxes.append([x, y, w, h])
-        cv.rectangle(overview, (x, y), (x + w, y + h), (0, 255, 255), 2)
-        cv.putText(
-            overview,
-            str(j + 1),
-            (x + 3, y + 22),
-            cv.FONT_HERSHEY_SIMPLEX,
-            0.6,
-            (0, 255, 255),
-            2,
+    if hasattr(model, "boxes"):
+        overview = np.uint8(np.mean(normal, 0))
+        for x, y, w, h in model.boxes:
+            cv.rectangle(overview, (x, y), (x + w, y + h), (0, 255, 255), 2)
+        save_image(out / "regions.png", overview)
+        info = {
+            "seed": args.seed,
+            "train_images": len(normal),
+            "validation_images": len(validation),
+            "regions": model.boxes,
+            "relations": not args.no_relations,
+        }
+    else:
+        overview = np.uint8(np.mean(model.avg, 0))
+        boxes = []
+        for j, a in enumerate(model.atlases):
+            x, y, w, h = a.box
+            boxes.append([x, y, w, h])
+            cv.rectangle(overview, (x, y), (x + w, y + h), (0, 255, 255), 2)
+            cv.putText(
+                overview,
+                str(j + 1),
+                (x + 3, y + 22),
+                cv.FONT_HERSHEY_SIMPLEX,
+                0.6,
+                (0, 255, 255),
+                2,
+            )
+        save_image(out / "regions.png", overview)
+        save_image(
+            out / "slots.png",
+            np.hstack(
+                [
+                    cv.applyColorMap(np.uint8(m * 255), cv.COLORMAP_TURBO)
+                    for m in model.masks.transpose(2, 0, 1)
+                ]
+            ),
         )
-    save_image(out / "regions.png", overview)
-    save_image(
-        out / "slots.png",
-        np.hstack(
-            [
-                cv.applyColorMap(np.uint8(m * 255), cv.COLORMAP_TURBO)
-                for m in model.masks.transpose(2, 0, 1)
-            ]
-        ),
-    )
-    info = {
-        "seed": args.seed,
-        "train_images": len(normal),
-        "validation_images": len(validation),
-        "modes": len(model.avg),
-        "regions": boxes,
-        "relations": not args.no_relations,
-        "context_gain": model.context.gain.tolist() if model.context else [],
-    }
+        info = {
+            "seed": args.seed,
+            "train_images": len(normal),
+            "validation_images": len(validation),
+            "modes": len(model.avg),
+            "regions": boxes,
+            "relations": not args.no_relations,
+            "context_gain": model.context.gain.tolist() if model.context else [],
+        }
+    info["model"] = type(model).__name__
     print(json.dumps(info), flush=True)
     if args.image:
         im = read(args.image)
@@ -118,4 +137,5 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--image", type=Path)
     parser.add_argument("--no-relations", action="store_true")
+    parser.add_argument("--transfer", action="store_true")
     run(parser.parse_args())

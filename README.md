@@ -244,3 +244,10 @@ predictor and pixel classifier on normal views. It discovers moving regions
 without product-specific coordinates. The guide covers reproduction,
 ablations, calibration and limitations. Run `python -m normal_parts --help`
 for the evaluation and single-image interface.
+
+[Three-category transfer experiment](TRANSFER.md) describes the shared
+`--transfer` command, streamed dataset preparation and saved-map audit
+for juice bottles, breakfast boxes and screw bags.
+
+[How the three-product detector works](TRANSFER_EXPLAINED.md) walks through
+the learning strategies, experiments and missed defects with illustrated examples.
