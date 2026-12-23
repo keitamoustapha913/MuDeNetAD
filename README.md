@@ -234,3 +234,13 @@ See [component relationships in juice bottles](BOTTLE_RESEARCH.md) for a
 CPU-only detector, the icon–liquid ablation, split limitations, evaluation
 commands and single-image inference. This experiment runs independently
 of the V76 checkpoint pipeline.
+
+## Learned normal components
+
+Read the [beginner’s guide](NORMAL_PARTS_EXPLAINED.md) for a step-by-step explanation of the experiment.
+
+[Normal parts](NORMAL_PARTS.md) trains a motion autoencoder, masked component
+predictor and pixel classifier on normal views. It discovers moving regions
+without product-specific coordinates. The guide covers reproduction,
+ablations, calibration and limitations. Run `python -m normal_parts --help`
+for the evaluation and single-image interface.

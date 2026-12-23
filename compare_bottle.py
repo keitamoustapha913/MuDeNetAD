@@ -8,7 +8,12 @@ import numpy as np
 
 
 def bootstrap(full, ablated, repeats=10000, *, surface=False, all_images=False):
-    for option in ("surface", "relations", "closed_set"):
+    options = ("surface", "relations", "closed_set")
+    if "regions" in full:
+        if surface:
+            raise ValueError("Surface ablation applies only to the fixed-region baseline")
+        options = ("seed", "regions", "validation_images", "modes", "relations")
+    for option in options:
         changed = option == ("surface" if surface else "relations")
         if changed:
             if not full[option] or ablated[option]:
