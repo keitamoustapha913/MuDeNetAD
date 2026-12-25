@@ -39,3 +39,35 @@ class ContextRouteTests(unittest.TestCase):
         self.record["images"]["x"][2]["path"] = [0, 12]
         with self.assertRaises(ValueError):
             compare(self.prior, self.record)
+
+    def test_selected_scans_reproduce_historical_pixel_counts(self):
+        import json
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1]
+        earlier = json.loads(
+            (root / "normal_parts_linked_scan_results.json").read_text()
+        )
+        data = json.loads(
+            (root / "normal_parts_context_route_results.json").read_text()
+        )
+        for seed, products in data.items():
+            selected = {p for p, v in products.items() if v and "images" in v}
+            self.assertEqual(selected, {"juice_bottle", "splicing_connectors"})
+            for product in selected:
+                reference = earlier[product][seed]
+                images = products[product]["images"]
+                self.assertEqual(
+                    set(images),
+                    {
+                        k
+                        for k in reference
+                        if k.startswith(("logical_anomalies/", "good/"))
+                    },
+                )
+                for k, (truth, area, maps) in images.items():
+                    expected = reference[k]
+                    self.assertEqual(
+                        [truth, area, maps.get("path", [0, 0])],
+                        [expected["truth"], expected["area"], expected["path"]],
+                    )

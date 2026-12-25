@@ -15,24 +15,21 @@ from .context_route import ContextRoute
 from .data import load_normals, read
 
 
-def run(root, seed, cache=None):
+def run(root, seed):
     train = load_normals(root / "train/good")
     val = load_normals(root / "validation/good")
-    if cache is None:
-        detector = learn_landmarks(train, seed, refine=True)
-        if detector is None:
-            return None
+    detector = learn_landmarks(train, seed, refine=True)
+    if detector is None:
+        return None
 
-        def locate(im):
-            return np.column_stack(detector.locate(im))
+    def locate(im):
+        return np.column_stack(detector.locate(im))
 
-        rows = {
-            "radius": getattr(detector, "radius", 3),
-            "train": np.stack([locate(im) for im in train]),
-            "val": np.stack([locate(im) for im in val]),
-        }
-    else:
-        rows = {"radius": cache["radius"], "train": cache["train"], "val": cache["cal"]}
+    rows = {
+        "radius": getattr(detector, "radius", 3),
+        "train": np.stack([locate(im) for im in train]),
+        "val": np.stack([locate(im) for im in val]),
+    }
     model, result = ContextRoute.learn(train, val, rows, seed)
     if model is None:
         return result
@@ -40,11 +37,7 @@ def run(root, seed, cache=None):
     for group in ("good", "logical_anomalies"):
         for path in sorted((root / "test" / group).glob("*.png")):
             im = read(path)
-            row = (
-                locate(im)
-                if cache is None
-                else cache["good" if group == "good" else "logical"][int(path.stem)]
-            )
+            row = locate(im)
             masks = model.scan.masks(im, row)
             truth = (
                 load_mask(root, group, path, im.shape[:2])
@@ -68,14 +61,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", type=int)
     parser.add_argument("root", type=Path)
-    parser.add_argument("--cache", type=Path)
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    cache = np.load(args.cache) if args.cache else None
     print(
         json.dumps(
-            {args.root.name: run(args.root, args.seed, cache)},
+            {args.root.name: run(args.root, args.seed)},
             separators=(",", ":"),
             allow_nan=False,
         )

@@ -311,6 +311,7 @@ of the V76 checkpoint pipeline.
 [Learning two inventories](DUAL_INVENTORY.md) examines missing parts in freely moving groups.
 [Checking a third candidate](RANK_SURPLUS.md) tests whether an apparent extra part belongs to a learned pair.
 [Learning material regions](ADAPTIVE_ORIGIN.md) selects the region count from normal images and checks the contents of each region.
+[Testing component relationships](CONTEXT_ROUTE.md) checks which landmarks predict the rest of the product.
 
 [Resolving multiple parts in one position](PEAK_OVERFLOW.md) tests whether the detector can recover overlooked parts and trace visible duplicates.
 
