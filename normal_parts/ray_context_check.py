@@ -44,7 +44,7 @@ def check(root, seed):
         return torch.from_numpy((net.measure(data)[0] > 0).astype("f"))
 
     y, v = roles(train), roles(held)
-    losses = compare((x, y), (u, v), seed)
+    losses, brier = compare((x, y), (u, v), seed)
     inventory = LandmarkInventory.learn(model, val)
     fixed = inventory is not None and inventory.fixed
     rows = {}
@@ -65,6 +65,7 @@ def check(root, seed):
                     ]
     return {
         "losses": losses,
+        "brier": brier,
         "fixed": fixed,
         "images": rows,
         "target": int(y.sum(1).long().bincount().argmax()),

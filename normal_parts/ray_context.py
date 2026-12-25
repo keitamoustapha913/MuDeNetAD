@@ -15,12 +15,12 @@ def inputs(points, labels, context):
 
 
 def compare(train, held, seed, steps=300):
-    """Compare per-photo log losses on unseen normal images."""
+    """Compare per-photo log and Brier losses on unseen normal images."""
     x, y = train
     u, v = held
     mean, scale = x.mean((0, 1)), x.std((0, 1)).clamp_min(1)
     x, u = (x - mean) / scale, (u - mean) / scale
-    losses = []
+    losses, brier = [], []
     for context in (False, True):
         with torch.random.fork_rng(devices=[]):
             torch.manual_seed(seed)
@@ -34,12 +34,13 @@ def compare(train, held, seed, steps=300):
                 opt.step()
             with torch.no_grad():
                 logits = net(inputs(u, v, context)).squeeze(-1)
+                brier.append((logits.sigmoid() - v).square().mean(1).tolist())
                 losses.append(
                     F.binary_cross_entropy_with_logits(logits, v, reduction="none")
                     .mean(1)
                     .tolist()
                 )
-    return losses
+    return losses, brier
 
 
 def supported(losses):

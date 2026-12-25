@@ -20,7 +20,8 @@ class ContextTest(unittest.TestCase):
     def test_unordered_complements_generalize(self):
         x = torch.zeros(20, 2, 2)
         y = torch.tensor([[1.0, 0.0], [0.0, 1.0]] * 10)
-        self.assertTrue(supported(compare((x, y), (x, 1 - y), 7, steps=50)))
+        for losses in compare((x, y), (x, 1 - y), 7, steps=50):
+            self.assertTrue(supported(losses))
         self.assertFalse(supported([[1.0, 1.0], [1.0, 1.0]]))
         self.assertFalse(supported([[1.0, 1.0], [0.0, 1.0]]))
 
@@ -36,6 +37,7 @@ class ContextTest(unittest.TestCase):
             "evidence": {"learned": {"target": 1, "agreement": 1.0}},
         }
         record = {
+            "brier": [[0.25, 0.25], [0.25, 0.25]],
             "losses": [[1.0, 1.0], [1.0, 1.0]],
             "target": 1,
             "counts": [1, 1],
@@ -45,6 +47,11 @@ class ContextTest(unittest.TestCase):
         scores = replay(record, base)["scores"]
         self.assertEqual(scores["choice"]["logical_anomalies"]["dice"], 100)
         self.assertEqual(scores["choice"]["clean"], 0)
+        record["brier"][1] = [0.1, 0.1]
+        scores = replay(record, base)["scores"]
+        self.assertEqual(scores["choice"], scores["rays"])
+        self.assertEqual(scores["log"], scores["spatial"])
+        self.assertEqual(scores["fixed_first"], scores["spatial"])
         record["counts"][0] = 2
         with self.assertRaises(ValueError):
             replay(record, base)
