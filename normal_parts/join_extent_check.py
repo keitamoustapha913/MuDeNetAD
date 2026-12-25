@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import cv2 as cv
@@ -37,7 +38,8 @@ def probe(net, traces):
         record = {"alarms": int(selected.any(1).sum()), "total": len(batch)}
         if name in ("step", "overlap"):
             # Integrate interval lengths in units of the normal width.
-            truth = (u >= start - 2) & (u < start + length + 2)
+            margin = 1 if length else 2
+            truth = (u >= start - margin) & (u < start + length + margin)
             center = x[:, 1] - batch[:, 1]
             lo = center + d.clamp_max(0) - 0.5
             hi = center + d.clamp_min(0) + 0.5
@@ -74,12 +76,24 @@ def run(root, seed):
     model = JoinDetector.learn(train, val, seed)
     if model.model is None:
         raise ValueError("No linked profile")
+    controls = {
+        key: replace(model, model=JoinExtent.learn(model.model.gap, seed, margin=m))
+        for key, m in (("narrow", 0), ("wide", 2))
+    }
+    for trial in (11, 19, 37):
+        controls[f"refit_{trial}"] = replace(
+            model, model=JoinExtent.learn(model.model.gap, trial)
+        )
     images = {}
     for group in GROUPS:
         for path in sorted((root / "test" / group).glob("*.png")):
             im = read(path)
             before = model.prior.predict(im)
             masks = model.refinements(im, before)
+            for key, control in controls.items():
+                proposal = control.refinements(im, before)
+                if "learned" in proposal:
+                    masks[key] = proposal["learned"]
             truth = (
                 load_mask(root, group, path, im.shape[:2])
                 if group != "good"

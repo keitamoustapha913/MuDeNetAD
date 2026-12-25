@@ -12,7 +12,18 @@ from .verified_pair_results import validate
 def audit(rows, study):
     if rows.keys() != study["images"].keys():
         raise ValueError("Incomplete join study")
-    changes = {"observed": {}, "learned": {}}
+    changes = {
+        k: {}
+        for k in (
+            "observed",
+            "learned",
+            "narrow",
+            "wide",
+            "refit_11",
+            "refit_19",
+            "refit_37",
+        )
+    }
     for key, (before, masks) in study["images"].items():
         validate(before, rows[key][0])
         if before != rows[key]:

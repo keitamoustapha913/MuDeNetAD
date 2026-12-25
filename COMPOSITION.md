@@ -12738,3 +12738,61 @@ python -m normal_parts.spot_context_results "$out" | cmp - normal_parts_spot_con
 python -m normal_parts.spot_context_results
 python -m unittest tests.test_spot_context
 ```
+
+## Learning both ends of a displaced join
+
+Every logical defect had some overlap with the earlier prediction, but on connector 007 the second seed located only 22 of 90 annotated pixels. The two sides of the break were offset by about half a wire width. A mask centered on the material visible in each column could miss the end on the opposite side.
+
+[JoinExtent](normal_parts/join_extent.py) trains a one-dimensional convolutional network on the normal width and center traces between learned landmarks. Synthetic examples shift one end of the trace, sometimes with an interval where the ends overlap. The network predicts which columns contain the join and how far its upper and lower boundaries extend from each observed center. The loss combines column classification with absolute boundary error on the affected columns. All distances across the connection are relative to its typical width.
+
+The network also sees normal traces, brief deviations that return to the original center and intervals with little material. Those examples have no join target. The detector skips spans with abnormal median widths, incompatible attachment positions or less than half the usual material at any sampled column. A replacement must be larger than the previous mask and cover more than half of it. This prevents a second finding elsewhere from replacing a prior detection. The eligibility rules and synthetic changes remain design choices.
+
+### Simulated offsets on normal validation images
+
+I shifted the trace by half a width in both directions on 60 normal validation images. In one test the ends met at a step. In another they overlapped for six samples. Each control used the same predicted columns. The observed-width control centered the mask at the measured position with a minimum of one normal width. The learned alternative predicted both boundaries. Dice here integrates the interval lengths on the sampled trace before projection to image pixels.
+
+| Change | Observed width, 42 / 7 | Learned boundaries, 42 / 7 |
+|---|---:|---:|
+| Step | 77.65% / 78.20% | 93.93% / 95.32% |
+| Overlap | 86.47% / 90.22% | 87.75% / 92.65% |
+
+Training with temporary changes lasting one to four samples reduced alarms on two-sample excursions from 80 to 26 and 117 to 29 out of 120 compared with training on one to seventeen samples. This change also shortened the simulated gaps. Each fit still marked one of 60 intact validation traces, counted twice because both directions use the same intact inputs. The network therefore only refines existing detections.
+
+### Connector benchmark
+
+| Method | Mean logical Dice, 42 / 7 | Pooled logical Dice, 42 / 7 |
+|---|---:|---:|
+| Previous predictor | 85.18 / 84.46 | 94.35324 / 94.35146 |
+| Observed width | 85.32 / 84.95 | 94.35351 / 94.35233 |
+| Learned boundaries, no overlap margin | 85.29 / 85.11 | 94.35330 / 94.35314 |
+| Learned boundaries, two extra samples per side | 85.45 / 84.92 | 94.35313 / 94.35199 |
+| Learned boundaries, one extra sample per side | 85.40 / 85.08 | 94.35379 / 94.35334 |
+
+All scores are percentages. I chose one extra sample on each side of an overlap after examining these results. The wider target reduced pooled Dice slightly at seed 42. A stricter rule requiring a proposal twice as large as the original mask discarded useful corrections. For a step with no overlap the training target always includes two samples on each side.
+
+| Logical image | Seed 42 before → after | Seed 7 before → after |
+|---|---:|---:|
+| 000 | 52.17 → 62.72 | 60.38 → 80.67 |
+| 001 | 87.82 → 91.65 | 86.79 → 90.66 |
+| 007 | 62.35 → 71.54 | 30.99 → 70.78 |
+| 010 | 90.42 → 89.94 | 88.75 → 91.22 |
+
+The largest gain was on 007 at seed 7. The replacement covered 86 of 90 annotated pixels but also included 67 extra pixels. On 010 at seed 42 the additional false positives outweighed the recovered pixels. The small areas explain why the pooled scores moved by less than 0.002 percentage points despite larger changes in the means across 108 images.
+
+### Sensitivity to initialization
+
+Holding the landmarks, normal profiles and earlier masks fixed, I retrained the join network with seeds 11, 19 and 37. All six comparisons selected the same four logical images. Mean logical Dice ranged from 85.42% to 85.61% on the seed-42 pipeline and from 85.14% to 85.24% on the seed-7 pipeline. Each refit improved the corresponding prior mean and pooled Dice. The seed-42 regression on 010 also repeated in all three refits. These checks measure sensitivity to the new network's initialization and generated examples. They do not measure performance on new products.
+
+Fresh full connector fits reproduced the prior pixel counts and both the observed-width and learned-boundary corrections on all 312 test images at each seed. The [archive](normal_parts_join_extent_results.json) includes the earlier mask counts and the candidate replacements. Agreement here means identical true area, predicted area and overlap, which cannot prove pixel-for-pixel identity. I ran the margin and initialization controls separately on saved landmark rows and previous masks. The other four products retained their archived predictions. No clean or structural counts changed and all 15 pooled goals passed at both seeds. The benchmark informed the choice of training examples and margin, so the results remain retrospective.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for seed in 42 7; do
+    python -m normal_parts.join_extent_check "$WORK/splicing_connectors" "$seed" > "$out/$seed.json"
+done
+python -m normal_parts.join_extent_results "$out" | cmp - normal_parts_join_extent_results.json
+python -m normal_parts.join_extent_results
+python -m unittest tests.test_join_extent
+```

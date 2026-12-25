@@ -12,7 +12,7 @@ from .span_profile import profile
 from .span_step import features as inputs
 
 
-def simulate(samples, n=64, *, brief=True):
+def simulate(samples, n=64, *, brief=True, margin=1):
     """Simulate overlapping ends, lasting shifts, short excursions, gaps and intact spans."""
     x = samples[torch.randint(len(samples), (n,))].clone()
     length = x.shape[-1]
@@ -35,14 +35,16 @@ def simulate(samples, n=64, *, brief=True):
     x[:, 0] = torch.where(
         (event == 4) & temporary, torch.rand_like(center) * 0.4, x[:, 0]
     )
-    # Include two samples on each side so both ends are visible.
-    target = (event < 3) & (column >= start - 2) & (column < end + 2)
+    # An offset with no overlap needs support on both sides of the cut.
+    # An overlap already supplies a visible interval between the two ends.
+    padding = torch.where(width == 0, 2, margin)
+    target = (event < 3) & (column >= start - padding) & (column < end + padding)
     lo = center + shift.clamp_max(0) - x[:, 1] - 0.5
     hi = center + shift.clamp_min(0) - x[:, 1] + 0.5
     return inputs(x), target, torch.stack([lo, hi], 1)
 
 
-def fit(samples, seed, *, brief=True):
+def fit(samples, seed, *, brief=True, margin=1):
     torch.manual_seed(seed)
     net = nn.Sequential(
         nn.Conv1d(3, 16, 5, padding=2),
@@ -55,7 +57,7 @@ def fit(samples, seed, *, brief=True):
     )
     opt = torch.optim.AdamW(net.parameters(), lr=0.007)
     for _ in range(600):
-        x, target, bounds = simulate(samples, brief=brief)
+        x, target, bounds = simulate(samples, brief=brief, margin=margin)
         y = net(x)
         loss = (
             F.binary_cross_entropy_with_logits(y[:, 0], target.float())
@@ -82,14 +84,16 @@ class JoinExtent:
     net: nn.Module
 
     @classmethod
-    def learn(cls, gap, seed, *, brief=True):
+    def learn(cls, gap, seed, *, brief=True, margin=1):
         if gap is None or gap.section.stop - gap.section.start <= 32:
             return None
         samples = np.stack(
             [profile(m[:, gap.section], gap.width) for m in gap.span.samples]
         )
         with torch.random.fork_rng(devices=[]):
-            return cls(gap, fit(torch.tensor(samples), seed, brief=brief))
+            return cls(
+                gap, fit(torch.tensor(samples), seed, brief=brief, margin=margin)
+            )
 
     @torch.no_grad()
     def predict(self, image, row):
