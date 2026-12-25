@@ -29,6 +29,23 @@ def refine_counts(prior, inventory, evidence):
     return out
 
 
+def errors(rows):
+    """Separate no prediction from an alarm in the wrong place."""
+    damaged = [v for k, v in rows.items() if k.startswith("structural_anomalies/")]
+    # Diagnostic upper bound only. No replacements enter the detector.
+    clean = sum(n for k, (_, _, n) in rows.items() if k.startswith("good/"))
+    hits = sum(h if n else t for t, h, n in damaged)
+    denominator = clean + sum(t + (n or t) for t, h, n in damaged)
+    return {
+        "empty": sum(n == 0 for _, _, n in damaged),
+        "wrong_location": sum(n > 0 and h == 0 for _, h, n in damaged),
+        "unmarked_pixels": sum(t - h for t, h, _ in damaged),
+        "excess_pixels": sum(n - h for _, h, n in damaged),
+        "clean_pixels": clean,
+        "empty_only_ceiling": 200 * hits / denominator if denominator else None,
+    }
+
+
 def run(root, archive, live=None):
     base = read(root / "normal_parts_registered_live.json.xz")
     angles = read(root / "normal_parts_role_rotation_results.json.xz")
@@ -60,6 +77,7 @@ def run(root, archive, live=None):
                         raise ValueError("Integrated material predictions differ")
             comparisons["narrow"] = selected
             results[s][p] = {m: summarize(rows) for m, rows in comparisons.items()}
+            results[s][p]["error_analysis"] = errors(selected)
             results[s][p]["changed"] = [k for k in prior if selected[k] != prior[k]]
             for m, rows in comparisons.items():
                 total.setdefault(m, {}).update(

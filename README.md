@@ -2,6 +2,10 @@
 
 [Five-product progress in plain language](FIVE_PRODUCT_PROGRESS.md)
 
+[Correcting an oversized warning](STABLE_DETAIL.md) explains why filling empty predictions alone cannot meet all five structural targets.
+
+[Scratch detection experiments](FINE_SURFACE.md) compare additional defects found with false alarms on good products.
+
 [Variant-specific normal references](VARIANT_RESIDUAL.md) bring all five shared logical and combined Dice scores above 80% in the retrospective evaluation.
 
 [Learning component orientation](ROLE_ROTATION.md) tests whether rotating an unfamiliar patch restores a normal match.

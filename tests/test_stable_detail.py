@@ -59,3 +59,20 @@ class TestDetail(unittest.TestCase):
         event[3] = [0, 0]
         with self.assertRaises(ValueError):
             refine_counts({"a": [10, 2, 3]}, inv, evidence)
+
+    def test_empty_ceiling(self):
+        from normal_parts.stable_detail_results import errors
+
+        d = errors(
+            {
+                "good/0": [0, 0, 2],
+                "structural_anomalies/1": [10, 0, 0],
+                "structural_anomalies/2": [3, 0, 5],
+                "logical_anomalies/3": [20, 0, 0],
+            }
+        )
+        self.assertEqual(d["empty"], 1)
+        self.assertEqual(d["wrong_location"], 1)
+        self.assertEqual(d["unmarked_pixels"], 13)
+        self.assertEqual(d["excess_pixels"], 5)
+        self.assertAlmostEqual(d["empty_only_ceiling"], 2000 / 30)
