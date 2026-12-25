@@ -22,7 +22,7 @@ from .role_vacancy_check import GROUPS
 from .span_break import SpanBreak
 
 
-def run(root, seed, cache=None):
+def prepare(root, seed, cache=None):
     train, val = [load_normals(root / g / "good") for g in ("train", "validation")]
     if cache is None:
         detector = learn_landmarks(train, seed, refine=True)
@@ -42,6 +42,15 @@ def run(root, seed, cache=None):
     colors = response([m["neural"] for m in pixels.neural.values()])
     span = MaterialSpan.learn(code, colors, train, val, rows, seed)
     gap = SpanBreak.learn(span, val, rows, seed)
+
+    def positions(group, index, im):
+        return locate(im) if cache is None else rows[group][index]
+
+    return train, val, rows, gap, positions
+
+
+def run(root, seed, cache=None):
+    train, val, rows, gap, positions = prepare(root, seed, cache)
     models = {
         name: InnerContact.learn(gap, train, val, rows, seed, **kw)
         for name, kw in [
@@ -56,7 +65,7 @@ def run(root, seed, cache=None):
     for group in GROUPS:
         for i, path in enumerate(sorted((root / "test" / group).glob("*.png"))):
             im = read(path)
-            row = locate(im) if cache is None else rows[group][i]
+            row = positions(group, i, im)
             truth = (
                 load_mask(root, group, path, im.shape[:2])
                 if group != "good"

@@ -222,6 +222,11 @@ def track(gap, frame, mask, side, y, shape):
     return frame.project(shape, out[:, :: 1 - 2 * side])
 
 
+def confident(scores, margin=1.0):
+    """Require opposite evidence beyond the peak margin used during training."""
+    return min(scores) < -margin and max(scores) > margin
+
+
 def reliable(validation):
     """Require a visible peak and useful localization on normal endpoint pairs."""
     return (
@@ -261,5 +266,5 @@ class ContactDetector:
         if self.model is None or before.any():
             return before
         row = np.column_stack(self.detector.locate(image))
-        _, masks = self.model.proposals(image, row)
-        return masks.get("expected_track", before)
+        scores, masks = self.model.proposals(image, row)
+        return masks.get("expected_track", before) if confident(scores) else before
