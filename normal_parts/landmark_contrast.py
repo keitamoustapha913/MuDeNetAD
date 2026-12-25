@@ -30,9 +30,16 @@ class Pairing(nn.Module):
             if shuffled:
                 y = y[order]
             opt = torch.optim.AdamW(net.parameters(), lr=0.003)
+            # For multi-exposure data draw each view independently, keeping
+            # batch order and initial parameters matched to the single view.
+            generator = torch.Generator().manual_seed(seed + 1)
             for _ in range(steps):
                 ids = torch.randperm(len(x))[:32]
-                scores = net(x[ids], y[ids]) * 5
+                if x.ndim == 4:
+                    a, b = torch.randint(x.size(1), (2, len(ids)), generator=generator)
+                    scores = net(x[ids, a], y[ids, b]) * 5
+                else:
+                    scores = net(x[ids], y[ids]) * 5
                 loss = -F.log_softmax(scores, -1).diagonal(dim1=1, dim2=2).mean()
                 opt.zero_grad()
                 loss.backward()
