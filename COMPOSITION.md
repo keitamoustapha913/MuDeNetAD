@@ -12163,3 +12163,36 @@ done
 python -m normal_parts.embedding_extent_results "$out" | cmp - normal_parts_embedding_extent_results.json
 python -m unittest tests.test_embedding_extent
 ```
+
+## Learning which way a component extends
+
+The previous detector missed 3 of 137 logical screw-bag defects at seed 42 and 4 at seed 7. The misses involved shortened parts with nearby attachment points. The existing alignment used the expected appearance of a whole intact part. A shortened part can make that alignment unreliable. At seed 7 two predictions already contained pixels, but none landed on the defect. Simply filling empty masks could never fix those two cases.
+
+### Learning from the attached end
+
+I used the existing alignment to obtain training examples from normal images. Both measured lengths had to agree with the learned pair of lengths within six pixels. That retained 334 of 360 training images at seed 42 and 330 at seed 7. A small convolutional network learned to rank 120 directions using only a 17 × 30 patch near each attachment. The detector then measured where the part ended along the predicted direction and used the previous joint length model to infer which interval was missing.
+
+One problem remained. When the direction was reversed, the back of the attachment could look like the end of a very short part. I trained another network on 49 × 24 patches around proposed ends. Positive examples came from the measured normal tips with two pixels of jitter. For half the negative examples I turned the view around by 180 degrees and ran the endpoint detector again. This gave the network examples of the exact mistake it needed to recognize.
+
+| Held-out normal probe | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Intact tips accepted | 101/102 | 99/100 |
+| Reversed views accepted with random negatives alone | 12/102 | 11/100 |
+| Reversed views accepted with reverse negatives included | 1/102 | 1/100 |
+| Artificially shortened to 45%, end measured within tolerance | 79/102 | 96/100 |
+| Artificially shortened to 45%, measured and accepted | 50/102 | 54/100 |
+| Artificially shortened to 70%, measured and accepted | 99/102 | 97/100 |
+
+For the shortening probe I removed an interior strip after alignment, keeping the attachment and tip. Percentages refer to the shorter normal length. A simple half-length cutoff also rejected all but one reversed view at each seed and matched the learned check when filling empty masks on this benchmark. It rejected every measured 45% example. The synthetic probe tests the endpoint decision in isolation. It provides no evidence about how reliably the detector would find and align such short parts in new photographs.
+
+### Which predictions should change?
+
+| Filling empty masks only | Structural Dice at 42 | Structural Dice at 7 |
+|---|---:|---:|
+| Previous detector | 85.281% | 85.115% |
+| Local direction alone | 83.860% | 83.771% |
+| Restrict to unusually short components | 83.885% | 84.005% |
+| Also check the tip with random negatives | 84.703% | 84.547% |
+| Include reversed negatives | 85.281% | 85.115% |
+
+The direction model alone triggered three additional alarms on good images at each seed. Restricting the repair to short parts and learning to reject reversed views removed all three. Giving every verified proposal priority over existing predictions still reduced structural Dice to 79.798% and 83.864%. The tip classifier can tell us that a part ends somewhere without telling us whether the old prediction was wrong.
