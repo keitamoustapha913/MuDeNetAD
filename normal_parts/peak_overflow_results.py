@@ -12,15 +12,18 @@ from .verified_pair_results import validate
 METHODS = ("original", "vacant", "extra", "longer", "short_net", "nearest", "learned")
 
 
-def replay(record, old, prior):
+SURFACE = (*METHODS, "surface", "resized")
+
+
+def replay(record, old, prior, methods=METHODS):
     expected = {k: v for k, v in old["images"].items() if v[2]}
     if record.keys() != expected.keys():
         raise ValueError("Different extra alarm keys")
-    rows = {m: prior.copy() for m in METHODS}
+    rows = {m: prior.copy() for m in methods}
     for key, (t, added, missing, extra, marked, variants) in record.items():
         _, ids, count, previous = expected[key]
         if (
-            set(variants) != set(METHODS)
+            set(variants) != set(methods)
             or variants["original"] != previous["learned"]
             or [t, *variants["original"]] != prior[key]
         ):
@@ -69,16 +72,26 @@ def run(root, archive):
         data[s].keys() != b.keys() for s, b in base.items()
     ):
         raise ValueError("Incomplete evaluation")
+    methods = (
+        SURFACE
+        if any(
+            "surface" in entry[-1]
+            for products in data.values()
+            for record in products.values()
+            for entry in record.values()
+        )
+        else METHODS
+    )
     out = {}
     for s, products in base.items():
         out[s] = {}
-        total = {m: {} for m in METHODS}
+        total = {m: {} for m in methods}
         for p, b in products.items():
             _, earlier = audit(exposure[s][p], b, context[s][p], old[s][p])
             prior = replace(
                 density[s][p], earlier["augmented_joint"], context[s][p], b["count"]
             )["learned"]
-            rows = replay(data[s][p], density[s][p], prior)
+            rows = replay(data[s][p], density[s][p], prior, methods)
             out[s][p] = {m: metrics(r) for m, r in rows.items()}
             for mode, r in rows.items():
                 total[mode].update({(p, k): v for k, v in r.items()})

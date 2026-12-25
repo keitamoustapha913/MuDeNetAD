@@ -18,7 +18,7 @@ from .peak_overflow import candidates, duplicates, learn
 from .slot_density import align, footprints
 
 
-def check(root, seed):
+def check(root, seed, *, surface=False):
     train = load_normals(root / "train/good")
     model = learn_landmarks(train, seed, refine=True)
     shape = train.shape[1:3]
@@ -33,6 +33,12 @@ def check(root, seed):
         )
 
     a, b = matched(train), matched(val)
+    if surface:
+        from .peak_surface import learn as learn_surface
+        from .peak_surface import trace
+
+        points = np.stack([model.locate(im)[0][:-1] for im in train])
+        foreground = learn_surface(train, points, inv.radius, seed)
     del train, val
     masks = footprints(a, b, inv.centers, shape, inv.radius, seed)["learned"]
     classify = learn(a, inv.centers, inv.radius, seed)
@@ -76,6 +82,9 @@ def check(root, seed):
                 "nearest": w | draw(nearest),
                 "learned": w | draw(both),
             }
+            if surface:
+                obj, disk = trace(im, both, inv.radius, foreground)
+                predictions.update(surface=w | obj, resized=w | disk)
             truth = (
                 load_mask(root, group, path, shape)
                 if group != "good"
@@ -99,12 +108,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", type=int)
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument("--surface", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     print(
         json.dumps(
-            {r.name: check(r, args.seed) for r in args.roots},
+            {r.name: check(r, args.seed, surface=args.surface) for r in args.roots},
             allow_nan=False,
             separators=(",", ":"),
         )

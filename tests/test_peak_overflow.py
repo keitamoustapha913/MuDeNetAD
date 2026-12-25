@@ -42,3 +42,22 @@ class OverflowTest(unittest.TestCase):
         record["good/0"][3] = 1
         with self.assertRaises(ValueError):
             replay(record, old, prior)
+
+    def test_surface_selects_only_connected_center_pixels(self):
+        from normal_parts.peak_surface import trace
+
+        im = np.zeros((32, 32, 3), np.uint8)
+        im[14:19, 14:19] = 255
+        im[21:23, 16] = 255
+        obj, disk = trace(im, [[16, 16]], 8, lambda x: x[:, :, 0] > 0)
+        self.assertEqual(obj.sum(), 25)
+        self.assertFalse(obj[21, 16])
+        self.assertGreaterEqual(disk.sum(), 25)
+
+    def test_surface_fallback_clips_at_edges(self):
+        from normal_parts.peak_surface import trace
+
+        im = np.zeros((32, 32, 3), np.uint8)
+        obj, _ = trace(im, [[0, 0]], 8, lambda x: x[:, :, 0] > 0)
+        self.assertTrue(obj[0, 0])
+        self.assertFalse(obj[-1, -1])
