@@ -14,13 +14,18 @@ from .data import load_normals, read
 from .separate_body import BodyAwareComposition
 
 
-def run(root, seed, *, exchange=False, guard=False, registered=False):
+def run(root, seed, *, exchange=False, guard=False, registered=False, detail=False):
+    from .stable_detail import DetailFallback
+
+    registered = registered or detail
     exchange = exchange or guard
     from .material_exchange import ExchangeDetector
     from .variant_residual import RegisteredFallback
 
     cls = (
-        RegisteredFallback
+        DetailFallback
+        if detail
+        else RegisteredFallback
         if registered
         else ExchangeDetector
         if exchange
@@ -29,7 +34,8 @@ def run(root, seed, *, exchange=False, guard=False, registered=False):
     model = cls.learn(
         load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
     )
-    original = model.prior if registered else model
+    registered_model = model.prior.prior if detail else model
+    original = registered_model.prior if registered else model
     route = (
         original.prior if exchange or registered else original
     ).joint.composition.route
@@ -57,8 +63,8 @@ def run(root, seed, *, exchange=False, guard=False, registered=False):
             ]
     result = {"route": route, "images": images}
     if registered:
-        result["support"] = model.support
-        result["active"] = model.residual is not None
+        result["support"] = registered_model.support
+        result["active"] = registered_model.residual is not None
     return result
 
 
@@ -72,6 +78,7 @@ if __name__ == "__main__":
                 int(sys.argv[1]),
                 exchange="--exchange" in sys.argv[3:],
                 guard="--guard" in sys.argv[3:],
+                detail="--detail" in sys.argv[3:],
                 registered="--registered" in sys.argv[3:],
             ),
             separators=(",", ":"),

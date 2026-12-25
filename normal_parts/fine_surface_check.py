@@ -15,14 +15,16 @@ from .data import load_normals, read
 from .fine_surface import FineSurface, TurnSurface
 
 
-def run(root, seed, turns=False):
-    detector = (TurnSurface if turns else FineSurface).learn(
-        load_normals(root / "train/good"),
-        load_normals(root / "validation/good"),
-        seed,
+def run(root, seed, turns=False, detail=False):
+    from .stable_detail import StableDetail
+
+    train = load_normals(root / "train/good")
+    val = load_normals(root / "validation/good")
+    detector = (
+        StableDetail.learn(train, val)
+        if detail
+        else (TurnSurface if turns else FineSurface).learn(train, val, seed)
     )
-    if detector is None:
-        return None
     data = {
         "limits": detector.limits,
         "images": {},
@@ -54,8 +56,10 @@ if __name__ == "__main__":
     parser.add_argument("seed", type=int)
     parser.add_argument("root", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument("--turns", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--turns", action="store_true")
+    mode.add_argument("--detail", action="store_true")
     args = parser.parse_args()
-    data = run(args.root, args.seed, args.turns)
+    data = run(args.root, args.seed, args.turns, args.detail)
     with lzma.open(args.out / f"{args.seed}-{args.root.name}.json.xz", "wt") as stream:
         json.dump(data, stream, separators=(",", ":"), allow_nan=False)
