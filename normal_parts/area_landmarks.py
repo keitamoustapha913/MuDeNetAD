@@ -230,9 +230,13 @@ class AreaNet(nn.Module):
 
     @torch.no_grad()
     def locate(self, image, *, linear=False, adjacent=False):
+        return self.candidates(image, self.count + 1, linear=linear, adjacent=adjacent)
+
+    @torch.no_grad()
+    def candidates(self, image, count, *, linear=False, adjacent=False):
         color = thumbnail(image)
         if linear:
-            rows = self.proposal.predict(features(color)[None])[0, : self.count + 1]
+            rows = self.proposal.predict(features(color)[None])[0, :count]
             points = rows[:, :2]
             values = np.where(rows[:, 2] > 0, rows[:, 2], -np.inf)
         else:
@@ -240,9 +244,7 @@ class AreaNet(nn.Module):
             size = 1 if adjacent else int(np.ceil(self.radius))
             pool = F.max_pool2d(field, 2 * size + 1, 1, size)
             scores, ids = (
-                field.masked_fill(field < pool, -torch.inf)
-                .flatten()
-                .topk(self.count + 1)
+                field.masked_fill(field < pool, -torch.inf).flatten().topk(count)
             )
             y, x = np.unravel_index(ids.numpy(), color.shape[:2])
             points = np.stack([x, y], 1)
