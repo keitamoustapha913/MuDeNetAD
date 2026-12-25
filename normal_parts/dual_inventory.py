@@ -7,6 +7,7 @@ import numpy as np
 from .area_landmarks import learn_landmarks
 from .axis_balance import AxisBalance
 from .landmark_inventory import LandmarkInventory
+from .rank_surplus import RankSurplus
 from .set_balance import BalancedParts
 
 
@@ -21,9 +22,10 @@ class DualInventory:
     detector: object = None
     minimum: float | None = None
     axis: AxisBalance | None = None
+    surplus: RankSurplus | None = None
 
     @classmethod
-    def learn(cls, train, val, seed):
+    def learn(cls, train, val, seed, *, check_surplus=False):
         compact = BalancedParts.learn(train, val, seed)
         if compact is None or not supported(compact.validation):
             return None
@@ -51,6 +53,8 @@ class DualInventory:
                 "val": checks,
             }
             result.axis = AxisBalance.learn(train, val, rows, seed)
+            if check_surplus and result.axis is not None:
+                result.surplus = RankSurplus.learn(result.axis, train, val, rows, seed)
         return result
 
     def masks(self, image):
@@ -61,6 +65,14 @@ class DualInventory:
             if row[-2, 2] < self.minimum:
                 masks["short"] = self.compact.space.predict(image)
             if self.axis is not None:
+                if (
+                    self.surplus is not None
+                    and not masks["restore"].any()
+                    and "short" not in masks
+                ):
+                    options, _ = self.surplus.inspect(image, row)
+                    if "combined" in options:
+                        masks["surplus"] = options["combined"]
                 masks["axis"] = self.axis.masks(image, row)["ranked"]
         return masks
 
@@ -82,6 +94,8 @@ def select(active, paired, mode="joint"):
         return compact
     if mode in ("shortage", "joint") and "short" in active:
         return "short"
+    if paired and mode == "joint" and "surplus" in active:
+        return "surplus"
     if paired and mode in ("pair", "joint"):
         return "axis"
     return "prior"

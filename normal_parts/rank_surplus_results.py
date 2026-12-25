@@ -11,6 +11,7 @@ from .verified_pair_results import validate
 
 METHODS = (
     "prior",
+    "combined",
     *(k + suffix for k in ("raw", "verified") for suffix in ("", "_core", "_strict")),
 )
 
@@ -40,8 +41,13 @@ def compare(prior, base, record):
             or prior[key][0] != t
         ):
             raise ValueError("Inconsistent scores or truth")
+        if (
+            "verified_strict" in maps
+            and maps.get("combined") != maps["verified_strict"]
+        ):
+            raise ValueError("Missing or altered strict prediction")
         for mode, (h, p) in maps.items():
-            name = mode.split("_")[0]
+            name = "verified" if mode == "combined" else mode.split("_")[0]
             if (
                 mode not in METHODS[1:]
                 or scores[name] <= limits[name]

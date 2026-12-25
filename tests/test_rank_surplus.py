@@ -22,6 +22,16 @@ class SurplusTests(unittest.TestCase):
             },
         }
 
+    def test_live_priority(self):
+        from normal_parts.dual_inventory import select
+
+        for expected, active in (
+            ("surplus", {"surplus", "axis"}),
+            ("short", {"short", "surplus"}),
+            ("restore", {"restore", "surplus"}),
+        ):
+            self.assertEqual(select(active, True), expected)
+
     def test_preserve_shortage(self):
         rows = compare(self.prior, self.base, self.record)
         self.assertEqual(rows["verified"], {"x": [10, 8, 12], "y": [10, 6, 9]})
@@ -80,7 +90,9 @@ class SurplusTests(unittest.TestCase):
             patch("normal_parts.rank_surplus.aligned", return_value=(views, grid)),
         ):
             masks, _ = model.inspect(np.zeros((180, 106, 3), "uint8"), np.zeros((3, 3)))
-        self.assertEqual(set(masks), {"verified", "verified_core", "verified_strict"})
+        self.assertEqual(
+            set(masks), {"verified", "verified_core", "verified_strict", "combined"}
+        )
         np.testing.assert_array_equal(
             masks["verified_core"][[20, 80, 140], 50], [True, False, True]
         )

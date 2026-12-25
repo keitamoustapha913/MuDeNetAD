@@ -1,12 +1,14 @@
 """Recognize excess members of a learned pair from three candidate landmarks."""
 
 from dataclasses import dataclass
+from types import SimpleNamespace
 
 import cv2 as cv
 import numpy as np
 import torch
 
 from .axis_inventory import fit_verifier, patches, scores
+from .moving_surplus import Surplus
 from .paired_extent import adjust, lengths
 from .surplus_views import excess, project, silhouette
 
@@ -26,6 +28,7 @@ class RankSurplus:
     verifier: torch.nn.Module
     masks: np.ndarray
     limits: dict
+    fallback: Surplus | None = None
 
     @classmethod
     def learn(cls, axis, train, val, rows, seed):
@@ -54,7 +57,9 @@ class RankSurplus:
         masks = [silhouette(group) for group in groups]
         if any(m is None for m in masks):
             return None
-        return cls(axis, verifier, np.stack(masks), limits)
+        modes = abs(sizes[..., None] - axis.expected).argmin(-1)
+        fallback = Surplus.learn(views, modes, np.finfo(float).min)
+        return cls(axis, verifier, np.stack(masks), limits, fallback)
 
     def inspect(self, image, row):
         axis = self.axis
@@ -92,4 +97,17 @@ class RankSurplus:
             out[name + "_core"] = mask
             if errors.min(1).max() <= axis.tolerance:
                 out[name + "_strict"] = wide
+        if "verified_strict" in out:
+            out["combined"] = out["verified_strict"]
+        elif "verified" in out and self.fallback is not None:
+            length = SimpleNamespace(
+                radius=axis.pose.radius,
+                template=axis.pose.template,
+                model=SimpleNamespace(
+                    net=axis.endpoint, expected=axis.expected, tolerance=axis.tolerance
+                ),
+            )
+            alternative = self.fallback.predict(image, row, length)
+            if "ranked" in alternative:
+                out["combined"] = alternative["ranked"]
         return out, confidence

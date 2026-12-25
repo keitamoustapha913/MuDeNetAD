@@ -309,6 +309,7 @@ of the V76 checkpoint pipeline.
 
 [Finding missing dividers](NEIGHBOR_STRIP.md) explains how the detector can find a logical defect when all the expected parts are present.
 [Learning two inventories](DUAL_INVENTORY.md) examines missing parts in freely moving groups.
+[Checking a third candidate](RANK_SURPLUS.md) tests whether an apparent extra part belongs to a learned pair.
 
 [Resolving multiple parts in one position](PEAK_OVERFLOW.md) tests whether the detector can recover overlooked parts and trace visible duplicates.
 
