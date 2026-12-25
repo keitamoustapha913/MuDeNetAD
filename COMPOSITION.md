@@ -12366,3 +12366,19 @@ python -m normal_parts.component_shadow_results "$out" | cmp - normal_parts_comp
 python -m normal_parts.component_shadow_results
 python -m unittest tests.test_component_shadow
 ```
+
+## Where structural localization loses pixels
+
+I separated the structural cases in the component shadow replay by whether the predicted mask had any overlap with the annotation and, when it did, which mask was larger. The comparison uses all 432 structural images at each seed. It excludes good images, so the error totals below cannot reconstruct pooled Dice on their own.
+
+| Prediction | Cases at 42 / 7 | Extra pixels at 42 / 7 | Missed pixels at 42 / 7 | Sum of per-image Dice losses at 42 / 7 |
+|---|---:|---:|---:|---:|
+| Empty | 42 / 51 | 0 / 0 | 61,819 / 78,653 | 42 / 51 |
+| Nonempty with no overlap | 2 / 2 | 12,944 / 6,712 | 1,974 / 7,038 | 2 / 2 |
+| Overlap, smaller prediction | 218 / 207 | 70,164 / 39,635 | 269,908 / 231,901 | 58.63 / 55.24 |
+| Overlap, larger prediction | 170 / 171 | 141,171 / 160,929 | 45,616 / 68,962 | 35.43 / 33.09 |
+| Overlap, equal areas | 0 / 1 | 0 / 40 | 0 / 40 | 0 / 0.45 |
+
+The loss in the final column is the sum of one minus Dice on each image, using Dice on a zero-to-one scale. Smaller predictions account for more of this loss than all zero-overlap cases combined at both seeds. On breakfast boxes alone these predictions missed 174,807 and 136,224 pixels. Some also contained substantial areas outside the annotation. Simply enlarging every mask could increase false positives. This motivated testing whether local image evidence can guide a correction.
+
+Run `python -m normal_parts.extent_audit` to reproduce the partition by product. The tests in `tests.test_extent_audit` check that each partition reconstructs the earlier defect count, miss count and mean Dice.
