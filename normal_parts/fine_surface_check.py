@@ -25,6 +25,10 @@ def run(root, seed, turns=False, detail=False):
         if detail
         else (TurnSurface if turns else FineSurface).learn(train, val, seed)
     )
+    return evaluate_detector(root, detector)
+
+
+def evaluate_detector(root, detector):
     data = {
         "limits": detector.limits,
         "images": {},

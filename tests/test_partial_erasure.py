@@ -1,0 +1,63 @@
+import unittest
+from unittest.mock import Mock
+
+import numpy as np
+
+from normal_parts.partial_erasure import Underweight, restrict, sample
+from normal_parts.partial_erasure_results import restricted
+
+
+class TestErasure(unittest.TestCase):
+    def test_erasure(self):
+        image = np.zeros((100, 100, 3), np.uint8)
+        image[42:58, 24:76] = 200
+        args = (
+            image,
+            np.zeros_like(image),
+            np.array([50.0, 50.0]),
+            np.array([1.0, 0.0]),
+            600,
+        )
+        clean, empty = sample(*args, np.random.default_rng(42), False)
+        edited, target = sample(*args, np.random.default_rng(42), True)
+        self.assertFalse(empty.any())
+        self.assertGreater(target.sum(), 0)
+        self.assertTrue((edited[target > 0.5] < clean[target > 0.5]).all())
+        self.assertTrue((image[42:58, 24:76] == 200).all())
+
+    def test_restrict(self):
+        logits = np.float32([[-1, 0, 1], [2, 3, 4]])
+        region = np.array([[1, 1, 1], [1, 1, 0]], bool)
+        masks = restrict(logits, np.ones_like(region), region, logits > 1)
+        self.assertEqual([m.sum() for m in masks.values()], [5, 3, 3, 2, 1])
+
+    def test_mass_veto(self):
+        mass = Mock()
+        assignment = Mock()
+        mass.assignments = {"learned": assignment}
+        mass.features.return_value = (None, None)
+        assignment.observe.return_value = (None, np.array([1, 0.8]))
+        model = Underweight(Mock(), mass, 0.8)
+        self.assertEqual(model.masks(None), {})
+        model.model.fields.assert_not_called()
+
+    def test_counts(self):
+        prior = {"x": [5, 0, 0], "y": [4, 2, 4]}
+        raw = {
+            "limits": {},
+            "images": {"x": [5, {"0.9": [3, 7]}], "y": [4, {"0.9": [2, 4]}]},
+        }
+        data = {
+            "limits": {},
+            "limit": 0.8,
+            "images": {
+                "x": [5, {"region": [3, 6], "positive": [2, 3]}],
+                "y": [4, {"region": [2, 3]}],
+            },
+        }
+        out = restricted(prior, raw, data)
+        self.assertEqual(out["region"]["x"], [5, 3, 6])
+        self.assertEqual(out["region"]["y"], prior["y"])
+        data["images"]["x"][1]["two"] = [2, 2]
+        with self.assertRaises(ValueError):
+            restricted(prior, raw, data)
