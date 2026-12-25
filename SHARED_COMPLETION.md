@@ -1,0 +1,88 @@
+# Predicting a missing component from the visible ones
+
+A fixed position can be misleading. In one normal breakfast-box fit, two component centers had a horizontal correlation of −0.83. If one moved right, the other often moved left. The two juice-bottle landmarks instead had a correlation of +0.90. We asked whether one network could use normal examples to learn which changes matter when a part disappears.
+
+## What is learned
+
+[LayoutAttention](normal_parts/shared_completion.py) scores complete normal layouts. We remove one detected point from a query and give the model the remaining coordinates in arbitrary order. A minimum-distance assignment matches the survivors to typical positions and identifies an unoccupied position. The hidden coordinate is used only as a training target or to evaluate the prediction.
+
+Each product supplies a memory of normal layouts. To compare a query with each example we use the following information.
+
+- How closely the visible positions match after accounting for the normal spread of each part.
+- How closely the layouts match after a linear regression projects those positions onto the two coordinates of the missing part.
+- How much the regression predictions vary, and how many parts are visible.
+
+The network converts six measurements into one weight per reference photograph. It predicts the missing position by averaging the corresponding normal positions with these weights. The first two thirds of each normal training set supply the examples during learning. The remaining third supplies queries. At evaluation the memory uses all training layouts. No defective photograph or annotated mask enters training.
+
+In the transfer comparison, the network learns from the other four products. The target still supplies its own normal landmark detector, spatial assignments, regression and layout memory. The shared network learns how to use that evidence. The assignment, regression features and removal of exactly one part are designed into this experiment.
+
+## Hidden positions on normal test photographs
+
+We removed each landmark in turn from 575 normal photographs. This gives 3,046 predictions per seed. The table shows root mean squared distance in pixels, averaged equally across products. Lower is better.
+
+| Method | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Typical location of the unassigned role | 40.22 | 42.72 |
+| Local linear regression | 35.43 | 38.60 |
+| Distance weighting calibrated on normal validation images | 35.09 | 38.14 |
+| Existing slot network | 36.14 | **37.32** |
+| Shared attention trained on five products | **34.99** | 37.99 |
+| Attention trained on the other four products | 35.02 | 37.98 |
+| Same four-product network with shuffled target layouts | 40.52 | 43.03 |
+
+The shuffle independently permutes each component's positions across the normal photographs. It preserves where each part tends to appear while breaking which positions occurred together. The transferred network had lower error with intact relationships on all five products at both seeds. The distance-weighted control came close to shared attention, so the results do not isolate a large advantage from neural scoring alone.
+
+| Product | Typical location | Existing slots | Shared attention | Other four products |
+|---|---:|---:|---:|---:|
+| Juice bottle | 14.71 / 15.04 | 9.53 / 10.21 | 9.76 / 10.42 | 9.77 / 10.41 |
+| Breakfast box | 33.17 / 35.64 | 23.38 / 24.01 | 20.47 / 24.12 | 20.46 / 24.12 |
+| Screw bag | 79.75 / 77.96 | 82.18 / 79.58 | 75.46 / 74.01 | 75.48 / 74.03 |
+| Pushpins | 46.64 / 58.41 | 42.49 / 49.64 | 45.81 / 57.73 | 45.78 / 57.71 |
+| Splicing connectors | 26.85 / 26.55 | 23.11 / 23.14 | 23.48 / 23.65 | 23.60 / 23.65 |
+
+Each pair shows seeds 42 / 7. The target is a point detected on a complete photograph. It is not a manually verified component center. The large errors on screw bags illustrate the limit of inferring an exact position for freely moving parts.
+
+## Real logical defects
+
+The [vacancy study](normal_parts/shared_completion_check.py) holds learned mask shapes fixed and varies the predicted center. It considers images where the detected count is one below normal. Each method must also find little evidence of a component at the proposed center, calibrated on normal validation photographs. The vacancy model did not qualify on screw bags. The table reports mean Dice over the qualifying logical candidates, including zero for rejected proposals. These scores cover only the indicated subset of logical anomalies.
+
+| Product | Candidates | Typical location | Existing slots | Shared attention | Other four products |
+|---|---:|---:|---:|---:|---:|
+| Juice bottle | 25 / 24 | 83.87 / 74.49 | 86.85 / 77.18 | 86.84 / 77.18 | 86.83 / 77.22 |
+| Breakfast box | 4 / 4 | 69.30 / 71.06 | 70.93 / 71.88 | 70.58 / 71.65 | 70.67 / 71.66 |
+| Pushpins | 16 / 18 | 77.08 / 72.65 | 73.63 / 71.03 | 76.01 / 71.73 | 75.77 / 71.76 |
+| Splicing connectors | 12 / 12 | 66.41 / 66.32 | 66.93 / 66.93 | 67.08 / 67.25 | 67.11 / 67.19 |
+
+The shared vacancy model made no predictions on good images. At seed 42 it also fired on one structurally damaged connector. At seed 7 it fired on eight damaged connectors and one damaged pushpin. The full detector already has stronger predictions for many of these cases. We therefore kept the new integration experimental.
+
+## Effect on the existing detector
+
+[ContextualVacancy](normal_parts/contextual_vacancy.py) checks existing nonempty alarms on the learned region inventory route. It needs one missing landmark and low evidence of occupancy both at the typical location and at the network prediction. It does not create new alarms. Only breakfast boxes used this route with a learned inventory. The [replay](normal_parts/contextual_vacancy_results.py) changes four logical masks at each seed, using previously archived pixel counts for the earlier stages.
+
+| Breakfast-box metric | Previous 42 / 7 | With shared attention 42 / 7 |
+|---|---:|---:|
+| Pooled logical Dice | 88.46 / 88.56 | 88.48 / 88.57 |
+| Mean logical Dice per image | 85.26 / 85.48 | 85.32 / 85.51 |
+| Pooled combined Dice | 88.28 / 88.43 | 88.30 / 88.44 |
+
+The gains are small. One changed mask at seed 42 and two at seed 7 lost overlap. Structural and clean results stayed unchanged. All 15 pooled goals passed at each seed. The existing slot predictor and local regression both scored slightly higher than shared attention on the four breakfast-box cases. The benchmark influenced development and does not establish blind generalization.
+
+## Reproduce
+
+Run from the repository root in the five-product environment. The order of the normal sets controls the order of the training batches.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+roots=("$HOME/Downloads/juice_bottle" .artifacts/cross/{breakfast_box,screw_bag} .artifacts/five/{pushpins,splicing_connectors})
+out=$(mktemp -d)
+for seed in 42 7; do
+    python -m normal_parts.shared_completion_check "$seed" "${roots[@]}" > "$out/$seed.json"
+done
+python -m normal_parts.shared_completion_results "$out" | cmp - normal_parts_shared_completion_results.json
+python -m normal_parts.shared_completion_results
+python -m normal_parts.contextual_vacancy_results
+python -m unittest tests.test_shared_completion
+```
+
+The [archive](normal_parts_shared_completion_results.json) matched byte for byte between freshly fitted landmarks and cached landmarks at both seeds. The audit checks the previous slot errors, candidate identities, mask counts and calibration scores. The earlier full detector was replayed from counts. A separate check ran the new correction on all 275 breakfast-box images per seed using cached landmarks and the earlier mask areas. It reproduced every changed mask's overlap and area.
