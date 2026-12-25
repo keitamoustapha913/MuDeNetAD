@@ -1,0 +1,672 @@
+{
+  "juice_bottle": {
+    "42": {
+      "usable": true,
+      "limit": 0.9051140546798706,
+      "threshold": -0.2208615779876708,
+      "good": {
+        "images": 94,
+        "candidates": 0,
+        "accepted": 0
+      },
+      "logical_anomalies": {
+        "images": 142,
+        "candidates": 25,
+        "accepted": 25
+      },
+      "disk": {
+        "mean_dice": 0.8068111669140982,
+        "dice": 0.8000011878001051,
+        "zero_overlap": 0
+      },
+      "footprint": {
+        "mean_dice": 0.8684672402552142,
+        "dice": 0.8654309137134852,
+        "zero_overlap": 0
+      },
+      "matching": {
+        "mean_dice": 0.27265126043081356,
+        "dice": 0.2527377400062531,
+        "zero_overlap": 0
+      },
+      "ownership": {
+        "mean_dice": 0.2733507324761085,
+        "dice": 0.25308135859337866,
+        "zero_overlap": 0
+      },
+      "structural_anomalies": {
+        "images": 94,
+        "candidates": 0,
+        "accepted": 0
+      },
+      "learned": {
+        "mean_dice": 0.26955119861043186,
+        "dice": 0.2530060042961601,
+        "zero_overlap": 0
+      },
+      "learned_match": {
+        "mean_dice": 0.2693723117002088,
+        "dice": 0.2529611118374079,
+        "zero_overlap": 0
+      },
+      "static": {
+        "mean_dice": 0.27187636043497615,
+        "dice": 0.25281458339611773,
+        "zero_overlap": 0
+      },
+      "learned_static": {
+        "mean_dice": 0.26885921810786695,
+        "dice": 0.25283717806637246,
+        "zero_overlap": 0
+      },
+      "learned_footprint": {
+        "mean_dice": 0.8684781612865041,
+        "dice": 0.8654429887144895,
+        "zero_overlap": 0
+      },
+      "ownership_footprint": {
+        "mean_dice": 0.8684672402552142,
+        "dice": 0.8654309137134852,
+        "zero_overlap": 0
+      },
+      "static_footprint": {
+        "mean_dice": 0.8684672402552142,
+        "dice": 0.8654309137134852,
+        "zero_overlap": 0
+      },
+      "background": {
+        "mean_dice": 0.8524441340328859,
+        "dice": 0.8477534183710719,
+        "zero_overlap": 0
+      }
+    },
+    "7": {
+      "usable": true,
+      "limit": 0.9014556407928467,
+      "threshold": -0.4067859172821042,
+      "good": {
+        "images": 94,
+        "candidates": 0,
+        "accepted": 0
+      },
+      "logical_anomalies": {
+        "images": 142,
+        "candidates": 24,
+        "accepted": 24
+      },
+      "disk": {
+        "mean_dice": 0.8230878702603436,
+        "dice": 0.8219555137933816,
+        "zero_overlap": 0
+      },
+      "footprint": {
+        "mean_dice": 0.771792700956406,
+        "dice": 0.7786772765636611,
+        "zero_overlap": 0
+      },
+      "matching": {
+        "mean_dice": 0.2761036953976863,
+        "dice": 0.2565936611123574,
+        "zero_overlap": 0
+      },
+      "ownership": {
+        "mean_dice": 0.2768992664089089,
+        "dice": 0.2572036785226615,
+        "zero_overlap": 0
+      },
+      "structural_anomalies": {
+        "images": 94,
+        "candidates": 0,
+        "accepted": 0
+      },
+      "learned": {
+        "mean_dice": 0.274053444181901,
+        "dice": 0.25651539479024293,
+        "zero_overlap": 0
+      },
+      "learned_match": {
+        "mean_dice": 0.2738938982270403,
+        "dice": 0.25639375264856,
+        "zero_overlap": 0
+      },
+      "static": {
+        "mean_dice": 0.27474770099875084,
+        "dice": 0.2560942855794623,
+        "zero_overlap": 0
+      },
+      "learned_static": {
+        "mean_dice": 0.27324032171760165,
+        "dice": 0.2560942855794623,
+        "zero_overlap": 0
+      },
+      "learned_footprint": {
+        "mean_dice": 0.8458781239804966,
+        "dice": 0.8517428537284581,
+        "zero_overlap": 0
+      },
+      "ownership_footprint": {
+        "mean_dice": 0.8491306960317427,
+        "dice": 0.8539082351392272,
+        "zero_overlap": 0
+      },
+      "static_footprint": {
+        "mean_dice": 0.8453019606906628,
+        "dice": 0.8505543935112027,
+        "zero_overlap": 0
+      },
+      "background": {
+        "mean_dice": 0.8565906553574889,
+        "dice": 0.8558375518310044,
+        "zero_overlap": 0
+      }
+    }
+  },
+  "breakfast_box": {
+    "42": {
+      "usable": true,
+      "limit": 0.849658727645874,
+      "threshold": -0.5595384836196899,
+      "good": {
+        "images": 102,
+        "candidates": 1,
+        "accepted": 0
+      },
+      "logical_anomalies": {
+        "images": 83,
+        "candidates": 4,
+        "accepted": 4
+      },
+      "disk": {
+        "mean_dice": 0.6957015892640184,
+        "dice": 0.668175033600562,
+        "zero_overlap": 0
+      },
+      "footprint": {
+        "mean_dice": 0.7084918666806994,
+        "dice": 0.6936844224703014,
+        "zero_overlap": 0
+      },
+      "matching": {
+        "mean_dice": 0.35160112575492386,
+        "dice": 0.3590409659203942,
+        "zero_overlap": 0
+      },
+      "ownership": {
+        "mean_dice": 0.3608325575407929,
+        "dice": 0.36637690249615334,
+        "zero_overlap": 0
+      },
+      "structural_anomalies": {
+        "images": 90,
+        "candidates": 0,
+        "accepted": 0
+      },
+      "learned": {
+        "mean_dice": 0.48894356429995256,
+        "dice": 0.42429850719253553,
+        "zero_overlap": 0
+      },
+      "learned_match": {
+        "mean_dice": 0.48653145614236326,
+        "dice": 0.4045480686491138,
+        "zero_overlap": 0
+      },
+      "static": {
+        "mean_dice": 0.34866840819584544,
+        "dice": 0.3533862947054024,
+        "zero_overlap": 0
+      },
+      "learned_static": {
+        "mean_dice": 0.4849954420345144,
+        "dice": 0.3912633197264486,
+        "zero_overlap": 0
+      },
+      "learned_footprint": {
+        "mean_dice": 0.7649278501090621,
+        "dice": 0.742803018729567,
+        "zero_overlap": 0
+      },
+      "ownership_footprint": {
+        "mean_dice": 0.7697001083472861,
+        "dice": 0.7476298905445911,
+        "zero_overlap": 0
+      },
+      "static_footprint": {
+        "mean_dice": 0.7468177700662423,
+        "dice": 0.726308612061513,
+        "zero_overlap": 0
+      },
+      "background": {
+        "mean_dice": 0.8020280008324738,
+        "dice": 0.7826998596229365,
+        "zero_overlap": 0
+      }
+    },
+    "7": {
+      "usable": true,
+      "limit": 0.8861127495765686,
+      "threshold": -0.9639352560043335,
+      "good": {
+        "images": 102,
+        "candidates": 1,
+        "accepted": 0
+      },
+      "logical_anomalies": {
+        "images": 83,
+        "candidates": 4,
+        "accepted": 4
+      },
+      "disk": {
+        "mean_dice": 0.6941735731707036,
+        "dice": 0.6667252117756731,
+        "zero_overlap": 0
+      },
+      "footprint": {
+        "mean_dice": 0.7205579127765153,
+        "dice": 0.7061431850085786,
+        "zero_overlap": 0
+      },
+      "matching": {
+        "mean_dice": 0.3529197145448403,
+        "dice": 0.36043226037113496,
+        "zero_overlap": 0
+      },
+      "ownership": {
+        "mean_dice": 0.3588046671746728,
+        "dice": 0.36442116987289086,
+        "zero_overlap": 0
+      },
+      "structural_anomalies": {
+        "images": 90,
+        "candidates": 0,
+        "accepted": 0
+      },
+      "learned": {
+        "mean_dice": 0.35416975181732246,
+        "dice": 0.3392258529544397,
+        "zero_overlap": 0
+      },
+      "learned_match": {
+        "mean_dice": 0.34344384223621316,
+        "dice": 0.3356713390756772,
+        "zero_overlap": 0
+      },
+      "static": {
+        "mean_dice": 0.3493370871543108,
+        "dice": 0.35400918226152267,
+        "zero_overlap": 0
+      },
+      "learned_static": {
+        "mean_dice": 0.33799732751019146,
+        "dice": 0.3372418114330313,
+        "zero_overlap": 0
+      },
+      "learned_footprint": {
+        "mean_dice": 0.7838096412188348,
+        "dice": 0.7603165802509002,
+        "zero_overlap": 0
+      },
+      "ownership_footprint": {
+        "mean_dice": 0.7799357655061194,
+        "dice": 0.7581732603994403,
+        "zero_overlap": 0
+      },
+      "static_footprint": {
+        "mean_dice": 0.759110451991077,
+        "dice": 0.738958923939924,
+        "zero_overlap": 0
+      },
+      "background": {
+        "mean_dice": 0.774734664475097,
+        "dice": 0.7528595122550525,
+        "zero_overlap": 0
+      }
+    }
+  },
+  "screw_bag": {
+    "42": {
+      "usable": false
+    },
+    "7": {
+      "usable": false
+    }
+  },
+  "pushpins": {
+    "42": {
+      "usable": true,
+      "limit": 0.6086176037788391,
+      "threshold": -2.8882840991020204,
+      "good": {
+        "images": 138,
+        "candidates": 1,
+        "accepted": 0
+      },
+      "logical_anomalies": {
+        "images": 91,
+        "candidates": 16,
+        "accepted": 16
+      },
+      "disk": {
+        "mean_dice": 0.18523761431777813,
+        "dice": 0.18500731417846594,
+        "zero_overlap": 0
+      },
+      "footprint": {
+        "mean_dice": 0.7362728541333903,
+        "dice": 0.7360311154126424,
+        "zero_overlap": 0
+      },
+      "matching": {
+        "mean_dice": 0.7480983996735006,
+        "dice": 0.7435268923955473,
+        "zero_overlap": 0
+      },
+      "ownership": {
+        "mean_dice": 0.7345297967595819,
+        "dice": 0.7308195135007154,
+        "zero_overlap": 0
+      },
+      "structural_anomalies": {
+        "images": 81,
+        "candidates": 1,
+        "accepted": 0
+      },
+      "learned": {
+        "mean_dice": 0.7672595581268219,
+        "dice": 0.762465869094319,
+        "zero_overlap": 0
+      },
+      "learned_match": {
+        "mean_dice": 0.7733495574848182,
+        "dice": 0.7681956720834364,
+        "zero_overlap": 0
+      },
+      "static": {
+        "mean_dice": 0.8023066477254148,
+        "dice": 0.7954142082793687,
+        "zero_overlap": 0
+      },
+      "learned_static": {
+        "mean_dice": 0.7980417526334661,
+        "dice": 0.7915090300652681,
+        "zero_overlap": 0
+      },
+      "learned_footprint": {
+        "mean_dice": 0.785134085282896,
+        "dice": 0.7855017581823099,
+        "zero_overlap": 0
+      },
+      "ownership_footprint": {
+        "mean_dice": 0.7632728415276636,
+        "dice": 0.7634664422364306,
+        "zero_overlap": 0
+      },
+      "static_footprint": {
+        "mean_dice": 0.8110820417926665,
+        "dice": 0.8119553437357185,
+        "zero_overlap": 0
+      },
+      "background": {
+        "mean_dice": 0.6701029273217229,
+        "dice": 0.6693823108257433,
+        "zero_overlap": 0
+      }
+    },
+    "7": {
+      "usable": true,
+      "limit": 0.7142949104309082,
+      "threshold": -1.6902440071105955,
+      "good": {
+        "images": 138,
+        "candidates": 8,
+        "accepted": 0
+      },
+      "logical_anomalies": {
+        "images": 91,
+        "candidates": 18,
+        "accepted": 17
+      },
+      "disk": {
+        "mean_dice": 0.17376871806995656,
+        "dice": 0.17150286720947683,
+        "zero_overlap": 1
+      },
+      "footprint": {
+        "mean_dice": 0.7102784454934866,
+        "dice": 0.7067064008524414,
+        "zero_overlap": 1
+      },
+      "matching": {
+        "mean_dice": 0.7245676369847663,
+        "dice": 0.7181586958016135,
+        "zero_overlap": 0
+      },
+      "ownership": {
+        "mean_dice": 0.6742417334844313,
+        "dice": 0.6707610260483522,
+        "zero_overlap": 1
+      },
+      "structural_anomalies": {
+        "images": 81,
+        "candidates": 12,
+        "accepted": 2,
+        "ids": [
+          "000",
+          "042"
+        ]
+      },
+      "learned": {
+        "mean_dice": 0.7273470782580322,
+        "dice": 0.7199225422630617,
+        "zero_overlap": 1
+      },
+      "learned_match": {
+        "mean_dice": 0.7688948464712282,
+        "dice": 0.7613872925584941,
+        "zero_overlap": 0
+      },
+      "static": {
+        "mean_dice": 0.7529056645829869,
+        "dice": 0.7441540498862054,
+        "zero_overlap": 1
+      },
+      "learned_static": {
+        "mean_dice": 0.7524619117972805,
+        "dice": 0.7429745513319,
+        "zero_overlap": 1
+      },
+      "learned_footprint": {
+        "mean_dice": 0.7624033707488419,
+        "dice": 0.7566725086539887,
+        "zero_overlap": 1
+      },
+      "ownership_footprint": {
+        "mean_dice": 0.7221816493877117,
+        "dice": 0.7187756792186867,
+        "zero_overlap": 1
+      },
+      "static_footprint": {
+        "mean_dice": 0.7838136379356848,
+        "dice": 0.7772246379908803,
+        "zero_overlap": 1
+      },
+      "background": {
+        "mean_dice": 0.6100069259816685,
+        "dice": 0.6040473598338334,
+        "zero_overlap": 1
+      }
+    }
+  },
+  "splicing_connectors": {
+    "42": {
+      "usable": true,
+      "limit": 0.9083730578422546,
+      "threshold": -1.0465302467346191,
+      "good": {
+        "images": 119,
+        "candidates": 0,
+        "accepted": 0
+      },
+      "logical_anomalies": {
+        "images": 108,
+        "candidates": 12,
+        "accepted": 12
+      },
+      "disk": {
+        "mean_dice": 0.6508646472737866,
+        "dice": 0.6426435022588234,
+        "zero_overlap": 0
+      },
+      "footprint": {
+        "mean_dice": 0.6663305319382092,
+        "dice": 0.6675199363962705,
+        "zero_overlap": 0
+      },
+      "matching": {
+        "mean_dice": 0.2072462346994842,
+        "dice": 0.20912984832298917,
+        "zero_overlap": 0
+      },
+      "ownership": {
+        "mean_dice": 0.20685547596169832,
+        "dice": 0.20884219866306786,
+        "zero_overlap": 0
+      },
+      "structural_anomalies": {
+        "images": 85,
+        "candidates": 5,
+        "accepted": 0
+      },
+      "learned": {
+        "mean_dice": 0.20720418724495074,
+        "dice": 0.2090441573352947,
+        "zero_overlap": 0
+      },
+      "learned_match": {
+        "mean_dice": 0.20724850307322784,
+        "dice": 0.20915261941352672,
+        "zero_overlap": 0
+      },
+      "static": {
+        "mean_dice": 0.20639083625531496,
+        "dice": 0.20862101138272066,
+        "zero_overlap": 0
+      },
+      "learned_static": {
+        "mean_dice": 0.20669136425586868,
+        "dice": 0.20862101138272066,
+        "zero_overlap": 0
+      },
+      "learned_footprint": {
+        "mean_dice": 0.6663305319382092,
+        "dice": 0.6675199363962705,
+        "zero_overlap": 0
+      },
+      "ownership_footprint": {
+        "mean_dice": 0.6663305319382092,
+        "dice": 0.6675199363962705,
+        "zero_overlap": 0
+      },
+      "static_footprint": {
+        "mean_dice": 0.6663305319382092,
+        "dice": 0.6675199363962705,
+        "zero_overlap": 0
+      },
+      "background": {
+        "mean_dice": 0.6308454732395421,
+        "dice": 0.6360138504525461,
+        "zero_overlap": 0
+      }
+    },
+    "7": {
+      "usable": true,
+      "limit": 0.9153673052787781,
+      "threshold": -1.0693402767181395,
+      "good": {
+        "images": 119,
+        "candidates": 0,
+        "accepted": 0
+      },
+      "logical_anomalies": {
+        "images": 108,
+        "candidates": 12,
+        "accepted": 12
+      },
+      "disk": {
+        "mean_dice": 0.6560612049433813,
+        "dice": 0.6465880107891888,
+        "zero_overlap": 0
+      },
+      "footprint": {
+        "mean_dice": 0.6691618367491055,
+        "dice": 0.6671561270958394,
+        "zero_overlap": 0
+      },
+      "matching": {
+        "mean_dice": 0.20728564170139455,
+        "dice": 0.2092091865264863,
+        "zero_overlap": 0
+      },
+      "ownership": {
+        "mean_dice": 0.2067629686567021,
+        "dice": 0.2088097447660404,
+        "zero_overlap": 0
+      },
+      "structural_anomalies": {
+        "images": 85,
+        "candidates": 8,
+        "accepted": 8,
+        "ids": [
+          "056",
+          "057",
+          "060",
+          "061",
+          "062",
+          "063",
+          "064",
+          "066"
+        ]
+      },
+      "learned": {
+        "mean_dice": 0.2067344044326521,
+        "dice": 0.20890317221767657,
+        "zero_overlap": 0
+      },
+      "learned_match": {
+        "mean_dice": 0.20690121228597444,
+        "dice": 0.20907592048908663,
+        "zero_overlap": 0
+      },
+      "static": {
+        "mean_dice": 0.20638795060302195,
+        "dice": 0.20862101138272066,
+        "zero_overlap": 0
+      },
+      "learned_static": {
+        "mean_dice": 0.20642616571901629,
+        "dice": 0.20862101138272066,
+        "zero_overlap": 0
+      },
+      "learned_footprint": {
+        "mean_dice": 0.6691618367491055,
+        "dice": 0.6671561270958394,
+        "zero_overlap": 0
+      },
+      "ownership_footprint": {
+        "mean_dice": 0.6691618367491055,
+        "dice": 0.6671561270958394,
+        "zero_overlap": 0
+      },
+      "static_footprint": {
+        "mean_dice": 0.6691618367491055,
+        "dice": 0.6671561270958394,
+        "zero_overlap": 0
+      },
+      "background": {
+        "mean_dice": 0.6384205780174772,
+        "dice": 0.642466778199426,
+        "zero_overlap": 0
+      }
+    }
+  }
+}

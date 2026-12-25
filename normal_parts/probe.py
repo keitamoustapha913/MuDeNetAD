@@ -29,7 +29,7 @@ def probe(model, images):
     for part in range(1, len(model.atlases) + 1):
         for other in (False, True):
             swapped = codes.copy()
-            inspect_pixels = bool(model.context.gain[part] > 0.5)
+            inspect_pixels = bool(model.context.selected[part].any())
             half = model.atlases[part - 1].half
             conflicts = 0
             for i in range(len(images)):

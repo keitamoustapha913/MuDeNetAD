@@ -5,7 +5,9 @@ import numpy as np
 import torch
 from scipy.cluster.vq import kmeans2
 
+from .multiplicity import MultiplicityNet
 from .radial import (
+    RadialSupport,
     TypeNet,
     damaged_sector,
     inner_boundary,
@@ -17,6 +19,8 @@ from .radial import (
 )
 from .surface import Surface, surrounding_damage
 from .texture import (
+    SAMPLES_PER_RADIUS,
+    STRIP_SIZE,
     end_contrast,
     extension_mask,
     frequencies,
@@ -95,8 +99,12 @@ def stable_inventory(features, seed):
 
 
 class Inventory:
+    extent = None
+    radial = None
+    landmarks = None
+
     @classmethod
-    def learn(cls, images, seed=42):
+    def learn(cls, images, seed=42, *, learn_support=False):
         ims = [gray(im) for im in images[:: max(1, len(images) // 90)]]
         level = np.percentile(np.array(ims)[:, ::4, ::4], 95)
         proposals = [(i, *p) for i, im in enumerate(ims) for p in isolated(im, level)]
@@ -144,7 +152,13 @@ class Inventory:
         self.boxes = [[x, y, x2 - x, y2 - y]]
         candidates = np.stack([votes(gray(im), radius, self.area) for im in images])
         scores = candidates[:, :, 0]
-        self.count = int(np.argmax(np.mean(scores[:, :-1] - scores[:, 1:], 0)) + 1)
+        if learn_support:
+            multiplicity = MultiplicityNet.learn(scores, seed)
+            if multiplicity is None:
+                return None
+            self.count = multiplicity.count
+        else:
+            self.count = int(np.argmax(np.mean(scores[:, :-1] - scores[:, 1:], 0)) + 1)
         self.floor = float(np.percentile(scores[:, self.count], 99) * 1.15)
         if self.floor > np.percentile(scores[:, self.count - 1], 1):
             return None
@@ -154,7 +168,18 @@ class Inventory:
         features = np.stack([row[0] for row in data])
         aux = np.concatenate([row[1] for row in data])
         self.damage_limit = np.maximum(aux.max(0) * 1.05, 1e-4)
-        kinds, self.expected = stable_inventory(features[:, :, :20], seed)
+        if learn_support:
+            from .nested import CountNet
+
+            grouping = CountNet.discover(features, seed)
+            if grouping is None:
+                kinds = np.zeros(features.shape[:2], dtype=int)
+                self.expected = np.array([self.count])
+            else:
+                kinds, _ = grouping.identify(features)
+                self.expected = grouping.expected.astype(int)
+        else:
+            kinds, self.expected = stable_inventory(features[:, :, :20], seed)
         self.surface = Surface(images)
         samples = []
         for im in ims[::3]:
@@ -163,6 +188,8 @@ class Inventory:
                 samples.append(spectrum(strips(im, matches[:1], radius)))
         self.periods = frequencies(np.concatenate(samples)) if samples else []
         self.net = TypeNet.learn(features, kinds, self.expected, seed)
+        if learn_support:
+            self.radial = RadialSupport(self.net, features, self.r)
         return self
 
     @torch.no_grad()
@@ -195,14 +222,54 @@ class Inventory:
             residual.append(int(bright.sum()))
         return confidence, disks, lines, residual, damage
 
-    def refine(self, im, disks):
+    def refine(self, im, disks, limit=2):
         clean = im.copy()
         for _, x, y in disks:
             cv.circle(clean, (int(x), int(y)), round(self.r * 1.13), 0, -1)
         candidates = line_candidates(
             clean, self.templates, self.r, self.limits, all_poses=True
         )
-        return rerank(clean, candidates, self.r, self.periods)
+        return rerank(clean, candidates, self.r, self.periods, limit)
+
+    def learn_extents(self, normal, seed):
+        from .extent import ExtentNet, recurring_count
+
+        if len(self.templates) != 2:
+            return
+        lengths = [
+            (t.shape[1] - 2 * self.r) * SAMPLES_PER_RADIUS / self.r
+            for t in self.templates
+        ]
+        if max(lengths) > STRIP_SIZE or np.ptp(lengths) < 10:
+            return
+        rows = []
+        for image in normal:
+            im = gray(image)
+            peaks = votes(im, self.r, self.area)
+            disks = peaks[peaks[:, 0] >= self.floor]
+            lines = np.asarray(self.refine(im, disks, limit=None))
+            rows.append((lines, strips(im, lines, self.r)) if len(lines) else None)
+        count = recurring_count(rows, self.periods, seed)
+        if count < len(lengths):
+            return
+        selected = [
+            (pair[0][:count], pair[1][:count])
+            if pair is not None and len(pair[0]) >= count
+            else None
+            for pair in rows
+        ]
+        self.extent = ExtentNet.fit(selected, lengths, seed)
+        if self.extent is not None:
+            from .landmarks import LandmarkNet
+            from .pose import PoseNet
+
+            landmarks = LandmarkNet.learn(normal, seed)
+            if landmarks is not None and landmarks.count == count:
+                self.landmarks = landmarks
+
+            self.extent.pose = PoseNet.fit(
+                map(gray, normal), selected, self.extent.expected, lengths, self.r, seed
+            )
 
     def calibrate(self, validation):
         measurements = [self.measure(image) for image in validation]
@@ -211,24 +278,49 @@ class Inventory:
         fades = []
         extensions = []
         reflections_seen = []
+        extent_samples = []
+        endpoints = []
+        extras = []
+        count = int(self.extent.expected.sum()) if self.extent is not None else 2
         for image, row in zip(validation, measurements):
             im = gray(image)
-            matches = self.refine(im, row[1])
+            proposals = self.refine(
+                im, row[1], limit=count + int(self.extent is not None)
+            )
+            matches = proposals[:count]
+            if self.landmarks is not None:
+                starts = np.asarray([line[2:4] for line in matches]) + self.r / 10
+                endpoints.append((image, starts))
+            if self.extent is not None and len(proposals) > len(matches):
+                extended = np.asarray(proposals)
+                extras.append((extended, strips(im, extended, self.r)))
+            if self.extent is not None and len(matches) == count:
+                pair = np.asarray(matches)
+                extent_samples.append((pair, strips(im, pair, self.r)))
             reflections_seen.append(reflections(im, row[1], self.r, self.interior)[0])
             extensions.extend(d for d, *_ in periodic_extension(im, matches, self.r))
             fades.extend(f for f, *_ in terminal_color(image, matches, self.r))
             changes.extend(d for d, _, _ in surface_changes(image, matches, self.r))
             contrast.extend(value for value, _ in end_contrast(im, matches, self.r))
+        if self.extent is not None:
+            if len(extent_samples) >= 0.9 * len(validation):
+                self.extent.calibrate(extent_samples, extras)
+            else:
+                self.extent = None
+        if self.landmarks is not None and not self.landmarks.bind(endpoints, self.r):
+            self.landmarks = None
         self.reflection_limit = min(reflections_seen) * 0.95
         self.extension_limit = max(extensions, default=1) * 1.5
         self.fade_limit = max(fades, default=1) * 1.5
         self.change_limit = max(changes, default=1) * 1.1
         self.end_limit = min(contrast, default=0) * 0.9
         left = np.array([row[3] for row in measurements])
-        # Stop once additional matches have little effect on normal residuals.
-        self.n_lines = (
-            1 + int(np.argmax(np.diff(np.median(left, 0), prepend=np.inf)[1:] * -1)) + 1
-        )
+        # Use the learned inventory for both absence and identity checks.
+        # The older transfer path has no extent predictor.
+        if self.extent is not None and 2 <= count <= left.shape[1]:
+            self.n_lines = count
+        else:
+            self.n_lines = 2 + int(np.argmax(-np.diff(np.median(left, 0))))
         self.min_energy = float(left[:, self.n_lines - 2].min() * 0.73)
         shapes = [oversized(gray(im), self.r, self.area) for im in validation]
         holes = [
@@ -327,7 +419,14 @@ class Inventory:
                 )
             ] = 0.95
             return score, ["intrusion"]
-        refined = self.refine(im, disks)
+        if relations and self.extent is not None:
+            count = int(self.extent.expected.sum())
+            proposals = self.refine(im, disks, limit=count + 1)
+            if self.extent.surplus(im, proposals, self.r, self.templates, score):
+                return score, ["surplus_length"]
+            refined = proposals[:count]
+        else:
+            refined = self.refine(im, disks)
         contrast, center = small_annulus(im, disks, self.r, self.interior)
         if contrast > self.small_limit:
             cv.circle(score, center, round(0.73 * self.r), 0.94, -1)
@@ -365,6 +464,19 @@ class Inventory:
             return score, ["surface_change"]
         end = low_contrast_end(im, refined, self.r, self.end_limit)
         if end is not None:
+            # An intact landmark can look faint in a misaligned template.
+            # Resolve the conflict only if the independent length model
+            # also finds a violation of the learned inventory.
+            if (
+                relations
+                and self.extent is not None
+                and self.landmarks is not None
+                and self.landmarks.present(image, end, self.r)
+                and self.extent.localize(
+                    im, self.landmarks.orient(image, refined, self.r), self.r, score
+                )
+            ):
+                return score, ["landmark_extent_mismatch"]
             cv.circle(score, end, self.r, 0.93, -1)
             return score, ["atypical_end"]
         absent = missing_end(
@@ -385,6 +497,14 @@ class Inventory:
             if core.std() > 30 and core.mean() > 95:
                 cv.circle(score, center, round(self.r * 0.54), 0.94, -1)
                 return score, ["filled_center"]
+        if (
+            relations
+            and self.radial is not None
+            and not uncertain
+            and len(disks) > self.count
+            and self.radial.excess(image, disks, self.r, kinds, self.expected, score)
+        ):
+            return score, ["surplus_compact"]
         for fade, q, u, v in terminal_color(image, refined, self.r):
             if fade > self.fade_limit:
                 box = np.array(
@@ -395,29 +515,45 @@ class Inventory:
                 )
                 cv.fillConvexPoly(score, np.rint(box).astype(int), 0.93)
                 return score, ["terminal_color"]
+        if relations and len(disks) > self.count:
+            # Once the normal inventory is accounted for, an unknown extra
+            # object need not resemble any known type to warrant an alarm.
+            if self.radial is not None:
+                present = np.bincount(kinds[: self.count], minlength=len(self.expected))
+                unusual = np.array_equal(
+                    present, self.expected
+                ) and self.radial.unfamiliar(image, disks[self.count], self.r)
+            else:
+                unusual = (
+                    not uncertain
+                    and disks[self.count, 0] < 0.75 * disks[self.count - 1, 0]
+                )
+            if unusual:
+                _, u, v = disks[self.count]
+                center = (int(u), int(v))
+                width = round(0.7 * self.r)
+                core = cv.getRectSubPix(im, (width, width), center)
+                if core.std() > 30:
+                    cv.circle(score, center, round(self.r * 1.1), 0.92, -1)
+                else:
+                    cv.circle(score, center, self.r, 0.92, -1)
+                    cv.circle(score, center, round(0.54 * self.r), 0, -1)
+                return score, ["unusual_instance"]
         for (_, x, y), k, error in zip(disks, kinds, damage):
             point = (int(x), int(y))
             if relations and counts[k] > self.expected[k] and not uncertain:
-                if (
-                    len(disks) > self.count
-                    and disks[self.count, 0] < 0.75 * disks[self.count - 1, 0]
-                ):
-                    _, u, v = disks[self.count]
-                    center = (int(u), int(v))
-                    width = round(0.7 * self.r)
-                    core = cv.getRectSubPix(im, (width, width), center)
-                    if core.std() > 30:
-                        cv.circle(score, center, round(self.r * 1.1), 0.92, -1)
-                    else:
-                        cv.circle(score, center, self.r, 0.92, -1)
-                        cv.circle(score, center, round(0.54 * self.r), 0, -1)
-                    events.append("unusual_instance")
-                    break
                 cv.circle(score, point, self.r, 0.88, -1)
                 cv.circle(score, point, round(self.r * 0.60), 0, -1)
                 events.append("excess_instance")
             else:
                 cv.circle(score, point, self.r, min(0.6, float(error * 0.6)), -1)
+        if (
+            relations
+            and not events
+            and self.extent is not None
+            and self.extent.localize(im, refined, self.r, score)
+        ):
+            events.append("extent_mismatch")
         return score, events
 
 

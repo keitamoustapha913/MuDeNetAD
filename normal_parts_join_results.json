@@ -1,0 +1,676 @@
+{
+  "baseline": "normal_parts_unified_results.json",
+  "category": "splicing_connectors",
+  "changes_format": [
+    "baseline_counts",
+    "new_counts",
+    "baseline_events"
+  ],
+  "counts_format": [
+    "hits",
+    "predicted",
+    "foreground"
+  ],
+  "normal_alarms_order": [
+    "profile",
+    "field",
+    "both"
+  ],
+  "probes_order": [
+    "primary",
+    "alternate"
+  ],
+  "runs": {
+    "42": {
+      "options": {
+        "shared_components": true,
+        "patch_search": true,
+        "recover_pair": true,
+        "aligned_types": true,
+        "aligned_surplus": true,
+        "isolated_texture": true,
+        "local_evidence": true,
+        "patch_deformation": true,
+        "free_space": "direct",
+        "material_field": true,
+        "material_extent": true,
+        "region_texture": true,
+        "rank_material": true,
+        "contact_occupancy": true,
+        "contact_track": true,
+        "vacancy": true,
+        "pixel_owner": true,
+        "learn_joins": true,
+        "respect_surplus": true,
+        "predict_layout": true
+      },
+      "join": {
+        "width": 9.881364446605089,
+        "profile_limit": 1.1632897853851318,
+        "field_limit": 0.966947615146637
+      },
+      "layout_prediction": {
+        "fixed": true,
+        "validation": {
+          "slots": 21.529718544780394,
+          "pooled": 23.99139530059368,
+          "mean": 189.95932642584074
+        },
+        "deletions": 120
+      },
+      "seed": 42,
+      "method": "joint",
+      "train_images": 360,
+      "validation_images": 60,
+      "test_images": 312,
+      "png_sha256": "4d0caa3e6ae277c72039ffc12ea8d9f5c73ab03c8d130f7c844193909ddc12b9",
+      "results": {
+        "logical_anomalies": {
+          "images": 227,
+          "image_auroc": 1.0,
+          "macro_anomaly_dice": 0.8791817441448018,
+          "dice": 0.9596264415062744,
+          "precision": 0.9606037733854959,
+          "recall": 0.9586510963083572,
+          "iou": 0.9223864194469164,
+          "pixel_auroc": 0.977192360493967,
+          "pixel_ap": 0.924931582975327,
+          "aupro_30": 0.6724768295454023,
+          "hits": 4362778,
+          "predicted": 4541704,
+          "foreground": 4550955,
+          "defective_images": 108,
+          "zero_overlap": 0,
+          "passed": true
+        },
+        "structural_anomalies": {
+          "images": 204,
+          "image_auroc": 0.9352941176470588,
+          "macro_anomaly_dice": 0.6326437670024179,
+          "dice": 0.8788569685573687,
+          "precision": 0.8814759164452843,
+          "recall": 0.876253536850615,
+          "iou": 0.7838937083937445,
+          "pixel_auroc": 0.9377581940456224,
+          "pixel_ap": 0.7731657914328985,
+          "aupro_30": 0.6202913915046966,
+          "hits": 227620,
+          "predicted": 258226,
+          "foreground": 259765,
+          "defective_images": 85,
+          "zero_overlap": 11,
+          "passed": true
+        },
+        "combined": {
+          "images": 312,
+          "image_auroc": 0.9715025906735751,
+          "macro_anomaly_dice": 0.7706028422945288,
+          "dice": 0.9552731605042323,
+          "precision": 0.9563468633917578,
+          "recall": 0.9542018658329731,
+          "iou": 0.9143760114034116,
+          "pixel_auroc": 0.9753278489425147,
+          "pixel_ap": 0.9159960095589298,
+          "aupro_30": 0.6618717278851851,
+          "hits": 4590398,
+          "predicted": 4799930,
+          "foreground": 4810720,
+          "defective_images": 193,
+          "zero_overlap": 11,
+          "passed": true
+        }
+      },
+      "changes": {
+        "logical_anomalies/000": [
+          [
+            0,
+            0,
+            217
+          ],
+          [
+            213,
+            285,
+            217
+          ],
+          []
+        ],
+        "logical_anomalies/001": [
+          [
+            0,
+            17,
+            929
+          ],
+          [
+            898,
+            1048,
+            929
+          ],
+          [
+            "link_surface"
+          ]
+        ],
+        "logical_anomalies/007": [
+          [
+            0,
+            0,
+            90
+          ],
+          [
+            74,
+            153,
+            90
+          ],
+          []
+        ],
+        "logical_anomalies/010": [
+          [
+            128,
+            128,
+            781
+          ],
+          [
+            770,
+            846,
+            781
+          ],
+          [
+            "link_surface"
+          ]
+        ],
+        "structural_anomalies/045": [
+          [
+            0,
+            636,
+            764
+          ],
+          [
+            405,
+            696,
+            764
+          ],
+          [
+            "link_surface"
+          ]
+        ]
+      },
+      "baseline_sha256": "3b804166b00bfe46af90904b5a7a54bdc4951c3a878e13865bc8742345a96352",
+      "controls": {
+        "primary": {
+          "profile_limit": 1.1632897853851318,
+          "field_limit": 0.966947615146637,
+          "normal_candidates": 119,
+          "eligible": 248,
+          "profile": 8,
+          "field": 21,
+          "normal_alarms": [
+            0,
+            0,
+            0
+          ],
+          "both": [
+            "logical_anomalies/000",
+            "logical_anomalies/001",
+            "logical_anomalies/007",
+            "logical_anomalies/010",
+            "structural_anomalies/045",
+            "structural_anomalies/046"
+          ]
+        },
+        "alternate": {
+          "profile_limit": 1.1281983852386475,
+          "field_limit": 0.0,
+          "normal_candidates": 119,
+          "eligible": 248,
+          "profile": 13,
+          "field": 26,
+          "normal_alarms": [
+            2,
+            1,
+            0
+          ],
+          "both": [
+            "logical_anomalies/000",
+            "logical_anomalies/001",
+            "logical_anomalies/002",
+            "logical_anomalies/004",
+            "logical_anomalies/005",
+            "logical_anomalies/007",
+            "logical_anomalies/010",
+            "structural_anomalies/045",
+            "structural_anomalies/046"
+          ]
+        },
+        "alternate_seed": 11,
+        "probes": [
+          {
+            "intact": {
+              "images": 60,
+              "alarms": 0
+            },
+            "translated": {
+              "images": 60,
+              "alarms": 0
+            },
+            "overlap": {
+              "images": 60,
+              "alarms": 60,
+              "mean_dice": 0.8061127930970184
+            },
+            "fragment": {
+              "images": 60,
+              "alarms": 60,
+              "mean_dice": 0.8289945367586243
+            },
+            "small_step": {
+              "images": 60,
+              "alarms": 0
+            },
+            "step": {
+              "images": 60,
+              "alarms": 20
+            }
+          },
+          {
+            "intact": {
+              "images": 60,
+              "alarms": 0
+            },
+            "translated": {
+              "images": 60,
+              "alarms": 0
+            },
+            "overlap": {
+              "images": 60,
+              "alarms": 60,
+              "mean_dice": 0.847726192902095
+            },
+            "fragment": {
+              "images": 60,
+              "alarms": 60,
+              "mean_dice": 0.843161902783309
+            },
+            "small_step": {
+              "images": 60,
+              "alarms": 0
+            },
+            "step": {
+              "images": 60,
+              "alarms": 26
+            }
+          }
+        ],
+        "step_trial": {
+          "intact": {
+            "images": 60,
+            "alarms": 0
+          },
+          "translated": {
+            "images": 60,
+            "alarms": 0
+          },
+          "overlap": {
+            "images": 60,
+            "alarms": 60,
+            "mean_dice": 0.8061127930970184
+          },
+          "fragment": {
+            "images": 60,
+            "alarms": 60,
+            "mean_dice": 0.8289945367586243
+          },
+          "small_step": {
+            "images": 60,
+            "alarms": 0
+          },
+          "step": {
+            "images": 60,
+            "alarms": 30
+          }
+        },
+        "step_trial_candidates": {
+          "profile_limit": 6.582917213439941,
+          "field_limit": 0.966947615146637,
+          "normal_candidates": 119,
+          "eligible": 248,
+          "profile": 6,
+          "field": 21,
+          "normal_alarms": [
+            1,
+            0,
+            0
+          ],
+          "both": [
+            "logical_anomalies/000",
+            "logical_anomalies/001",
+            "logical_anomalies/010",
+            "structural_anomalies/045",
+            "structural_anomalies/046"
+          ]
+        }
+      }
+    },
+    "7": {
+      "options": {
+        "shared_components": true,
+        "patch_search": true,
+        "recover_pair": true,
+        "aligned_types": true,
+        "aligned_surplus": true,
+        "isolated_texture": true,
+        "local_evidence": true,
+        "patch_deformation": true,
+        "free_space": "direct",
+        "material_field": true,
+        "material_extent": true,
+        "region_texture": true,
+        "rank_material": true,
+        "contact_occupancy": true,
+        "contact_track": true,
+        "vacancy": true,
+        "pixel_owner": true,
+        "learn_joins": true,
+        "respect_surplus": true,
+        "predict_layout": true
+      },
+      "join": {
+        "width": 9.875342734038387,
+        "profile_limit": 0.7370092868804932,
+        "field_limit": 1.164705753326416
+      },
+      "layout_prediction": {
+        "fixed": true,
+        "validation": {
+          "slots": 21.53819482347875,
+          "pooled": 25.550942556009442,
+          "mean": 189.51316681910313
+        },
+        "deletions": 120
+      },
+      "seed": 7,
+      "method": "joint",
+      "train_images": 360,
+      "validation_images": 60,
+      "test_images": 312,
+      "png_sha256": "8d5639950a29639dee00747be47220ef1c557f4a90817704720a377038d37724",
+      "results": {
+        "logical_anomalies": {
+          "images": 227,
+          "image_auroc": 0.9953314659197011,
+          "macro_anomaly_dice": 0.8612739427241619,
+          "dice": 0.9591169245102281,
+          "precision": 0.9631981998652204,
+          "recall": 0.9550700896844728,
+          "iou": 0.9214454025577562,
+          "pixel_auroc": 0.9755551287052224,
+          "pixel_ap": 0.9243200651517759,
+          "aupro_30": 0.6622122577976224,
+          "hits": 4346481,
+          "predicted": 4512551,
+          "foreground": 4550955,
+          "defective_images": 108,
+          "zero_overlap": 1,
+          "passed": true
+        },
+        "structural_anomalies": {
+          "images": 204,
+          "image_auroc": 0.9463173504695995,
+          "macro_anomaly_dice": 0.6357546954386897,
+          "dice": 0.8751312494951943,
+          "precision": 0.874337623012869,
+          "recall": 0.8759263180182087,
+          "iou": 0.7779852085876355,
+          "pixel_auroc": 0.9375693434381556,
+          "pixel_ap": 0.7666267713347442,
+          "aupro_30": 0.6253538266467721,
+          "hits": 227535,
+          "predicted": 260237,
+          "foreground": 259765,
+          "defective_images": 85,
+          "zero_overlap": 9,
+          "passed": true
+        },
+        "combined": {
+          "images": 312,
+          "image_auroc": 0.9737449383898638,
+          "macro_anomaly_dice": 0.7619519944378141,
+          "dice": 0.9545677230978599,
+          "precision": 0.9583689263267465,
+          "recall": 0.950796554361925,
+          "iou": 0.913084227633058,
+          "pixel_auroc": 0.9737169140763274,
+          "pixel_ap": 0.9149183000423414,
+          "aupro_30": 0.6546530469298444,
+          "hits": 4574016,
+          "predicted": 4772709,
+          "foreground": 4810720,
+          "defective_images": 193,
+          "zero_overlap": 10,
+          "passed": true
+        }
+      },
+      "changes": {
+        "logical_anomalies/000": [
+          [
+            0,
+            0,
+            217
+          ],
+          [
+            202,
+            243,
+            217
+          ],
+          []
+        ],
+        "logical_anomalies/001": [
+          [
+            0,
+            0,
+            929
+          ],
+          [
+            912,
+            1049,
+            929
+          ],
+          []
+        ],
+        "logical_anomalies/007": [
+          [
+            0,
+            0,
+            90
+          ],
+          [
+            83,
+            156,
+            90
+          ],
+          []
+        ],
+        "logical_anomalies/010": [
+          [
+            143,
+            143,
+            781
+          ],
+          [
+            771,
+            826,
+            781
+          ],
+          [
+            "link_surface"
+          ]
+        ],
+        "structural_anomalies/045": [
+          [
+            0,
+            651,
+            764
+          ],
+          [
+            621,
+            788,
+            764
+          ],
+          [
+            "link_surface"
+          ]
+        ]
+      },
+      "baseline_sha256": "58f79648800949192d94968cad11065ab5a82c0e41418062a2e2a66d3f621065",
+      "controls": {
+        "primary": {
+          "profile_limit": 0.7370092868804932,
+          "field_limit": 1.164705753326416,
+          "normal_candidates": 119,
+          "eligible": 245,
+          "profile": 8,
+          "field": 12,
+          "normal_alarms": [
+            0,
+            0,
+            0
+          ],
+          "both": [
+            "logical_anomalies/000",
+            "logical_anomalies/001",
+            "logical_anomalies/007",
+            "logical_anomalies/010",
+            "structural_anomalies/045",
+            "structural_anomalies/046"
+          ]
+        },
+        "alternate": {
+          "profile_limit": 1.1327545642852783,
+          "field_limit": 0.143185093998909,
+          "normal_candidates": 119,
+          "eligible": 245,
+          "profile": 6,
+          "field": 23,
+          "normal_alarms": [
+            0,
+            0,
+            0
+          ],
+          "both": [
+            "logical_anomalies/000",
+            "logical_anomalies/001",
+            "logical_anomalies/010",
+            "structural_anomalies/045",
+            "structural_anomalies/046"
+          ]
+        },
+        "alternate_seed": 123,
+        "probes": [
+          {
+            "intact": {
+              "images": 60,
+              "alarms": 0
+            },
+            "translated": {
+              "images": 60,
+              "alarms": 0
+            },
+            "overlap": {
+              "images": 60,
+              "alarms": 60,
+              "mean_dice": 0.8517557025077684
+            },
+            "fragment": {
+              "images": 60,
+              "alarms": 60,
+              "mean_dice": 0.9065550435216163
+            },
+            "small_step": {
+              "images": 60,
+              "alarms": 0
+            },
+            "step": {
+              "images": 60,
+              "alarms": 5
+            }
+          },
+          {
+            "intact": {
+              "images": 60,
+              "alarms": 0
+            },
+            "translated": {
+              "images": 60,
+              "alarms": 0
+            },
+            "overlap": {
+              "images": 60,
+              "alarms": 60,
+              "mean_dice": 0.8620556874966745
+            },
+            "fragment": {
+              "images": 60,
+              "alarms": 60,
+              "mean_dice": 0.8692858083655712
+            },
+            "small_step": {
+              "images": 60,
+              "alarms": 0
+            },
+            "step": {
+              "images": 60,
+              "alarms": 11
+            }
+          }
+        ],
+        "step_trial": {
+          "intact": {
+            "images": 60,
+            "alarms": 0
+          },
+          "translated": {
+            "images": 60,
+            "alarms": 0
+          },
+          "overlap": {
+            "images": 60,
+            "alarms": 60,
+            "mean_dice": 0.8517557025077684
+          },
+          "fragment": {
+            "images": 60,
+            "alarms": 60,
+            "mean_dice": 0.9065550435216163
+          },
+          "small_step": {
+            "images": 60,
+            "alarms": 1
+          },
+          "step": {
+            "images": 60,
+            "alarms": 30
+          }
+        },
+        "step_trial_candidates": {
+          "profile_limit": 6.548797130584717,
+          "field_limit": 1.164705753326416,
+          "normal_candidates": 119,
+          "eligible": 245,
+          "profile": 7,
+          "field": 12,
+          "normal_alarms": [
+            0,
+            0,
+            0
+          ],
+          "both": [
+            "logical_anomalies/000",
+            "logical_anomalies/001",
+            "logical_anomalies/010",
+            "structural_anomalies/003",
+            "structural_anomalies/045",
+            "structural_anomalies/046"
+          ]
+        }
+      }
+    }
+  }
+}

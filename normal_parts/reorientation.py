@@ -8,7 +8,7 @@ import cv2 as cv
 import numpy as np
 import torch
 
-from .data import load_normals
+from .data import load_normals, read
 from .detector import Detector
 
 
@@ -35,13 +35,63 @@ def check(images, reference, seed):
     }
 
 
+def check_maps(root, report):
+    """Refit in the rotated frame and compare only after restoring each map."""
+    from .composition import fit
+
+    reference = json.loads(report.read_text())
+    if reference.get("split", "all") != "all":
+        raise ValueError("A full reference run is required")
+
+    def rotated(split):
+        return np.ascontiguousarray(
+            np.rot90(load_normals(root / split), k=-1, axes=(1, 2))
+        )
+
+    model = fit(
+        rotated("train/good"),
+        reference["seed"],
+        straight_strip=reference.get("straight_strip", False),
+    )
+    model.calibrate(rotated("validation/good"))
+    total = exact = changed = 0
+    for group in ("good", "logical_anomalies", "structural_anomalies"):
+        images = sorted((root / "test" / group).glob("*.png"))
+        maps = sorted((report.parent / "maps" / group).glob("*.png"))
+        if not images or [p.name for p in images] != [p.name for p in maps]:
+            raise ValueError(f"Incomplete or stale maps for {group}")
+        for path, baseline in zip(images, maps):
+            image = cv.rotate(read(path), cv.ROTATE_90_CLOCKWISE)
+            score, _ = model.predict(image, relations=reference["relations"])
+            restored = cv.rotate(
+                np.uint8(np.rint(score * 255)), cv.ROTATE_90_COUNTERCLOCKWISE
+            )
+            before = cv.imread(str(baseline), cv.IMREAD_UNCHANGED)
+            if before is None or before.shape != restored.shape:
+                raise ValueError(baseline)
+            difference = np.count_nonzero(restored != before)
+            total += 1
+            exact += int(difference == 0)
+            changed += difference
+    return {
+        "model": type(model).__name__,
+        "images": total,
+        "identical_maps": exact,
+        "changed_pixels": changed,
+    }
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("report", type=Path)
+    parser.add_argument("--composition", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(2)
+    if args.composition:
+        print(json.dumps(check_maps(args.root, args.report)))
+        raise SystemExit(0)
     normals = load_normals(args.root / "train/good")
     reference = json.loads(args.report.read_text())
     print(json.dumps(check(normals, reference["regions"], reference["seed"])))

@@ -77,3 +77,15 @@ class Atlas:
             )
             peaks.append(np.max(gap))
         self.limit = max(1.0, np.percentile(peaks, 99))
+
+
+def pad_mask(mask, width):
+    kernel = cv.getStructuringElement(cv.MORPH_ELLIPSE, (2 * width + 1, 2 * width + 1))
+    return cv.dilate(mask.astype("uint8"), kernel).astype(bool)
+
+
+def salient(values):
+    scale = np.percentile(values, 99.9)
+    normalized = np.uint8(np.clip(values * (255 / max(scale, 1e-4)), 0, 255))
+    threshold, _ = cv.threshold(normalized, 0, 255, cv.THRESH_OTSU)
+    return normalized > threshold

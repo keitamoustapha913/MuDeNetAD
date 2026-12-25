@@ -1,0 +1,54 @@
+"""Compare completion of repeated components with and without direction regression."""
+
+import argparse
+import json
+from pathlib import Path
+
+import cv2 as cv
+import numpy as np
+import torch
+
+from localization_metrics import load_mask
+
+from .axis_completion import AxisCompletion
+from .data import load_normals, read
+from .logical_scan_check import count
+from .role_vacancy_check import GROUPS
+
+
+def check(root, seed):
+    model = AxisCompletion.learn(
+        load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
+    )
+    if model.model is None:
+        raise ValueError("This comparison requires repeated components")
+    images = {}
+    for group in GROUPS:
+        for path in sorted((root / "test" / group).glob("*.png")):
+            im = read(path)
+            outputs = model.masks(im)
+            truth = (
+                load_mask(root, group, path, im.shape[:2])
+                if group != "good"
+                else np.zeros(im.shape[:2], bool)
+            )
+            images[group + "/" + path.stem] = {
+                k: count(mask, truth) for k, mask in outputs.items()
+            }
+    return {
+        "calibration": [model.model.short, model.model.weak],
+        "span": [model.model.atlas.start, model.model.atlas.end],
+        "images": images,
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("seed", type=int)
+    args = parser.parse_args()
+    torch.set_num_threads(1)
+    cv.setNumThreads(1)
+    print(
+        json.dumps(check(args.root, args.seed), separators=(",", ":"), allow_nan=False)
+    )

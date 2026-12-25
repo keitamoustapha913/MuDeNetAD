@@ -20,10 +20,15 @@ def descriptor(im):
     return np.concatenate([cv.blur(layers, (k, k))[::4, ::4] for k in (13, 39, 71)], -1)
 
 
-def compartments(images):
+def coverage_level(images):
     sample = images[:: max(1, len(images) // 48)]
     sat = np.stack([saturation(im) for im in sample])
     level, _ = cv.threshold(sat[:, ::4, ::4].reshape(-1, 1), 0, 255, cv.THRESH_OTSU)
+    return level, sat
+
+
+def compartments(images):
+    level, sat = coverage_level(images)
     prob = cv.blur((sat > level).mean(0).astype("f"), (15, 15))
     _, labels, stats, _ = cv.connectedComponentsWithStats(np.uint8(prob > 0.23))
     parts = [
@@ -54,9 +59,16 @@ def split(mask, mean):
 
 
 class Materials:
+    spatial = None
+    nested = None
+
     @classmethod
-    def learn(cls, images, seed=42):
-        level, parts = compartments(images)
+    def learn(cls, images, seed=42, *, learn_regions=False, regions=None):
+        if regions is None:
+            level, parts = compartments(images)
+        else:
+            level, _ = coverage_level(images)
+            parts = regions
         if len(parts) < 2:
             return None
         self = cls()
@@ -65,8 +77,27 @@ class Materials:
         self.parts = [p[::4, ::4] for p in parts]
         self.boxes = [list(cv.boundingRect(np.uint8(p))) for p in parts]
         data = np.stack([descriptor(im) for im in images[:: max(1, len(images) // 70)]])
-        mean = data.mean(0)
-        self.groups = [split(p, mean) for p in self.parts]
+        if learn_regions:
+            from .conditional_texture import ConditionalTexture
+            from .discontinuity import SurfaceNet
+            from .nested import NestedInventory
+            from .spatial import LocalRange, SpatialNet, separate
+
+            self.surface = SurfaceNet.learn(images, seed)
+            self.conditional = ConditionalTexture.learn(images, seed)
+            self.spatial = SpatialNet.learn(images, seed)
+            self.local_range = LocalRange(self.spatial, images)
+            field = self.spatial.appearance_field(images, self.parts[0].shape)
+            self.groups = [separate(p, field) for p in self.parts]
+            self.nested = [
+                NestedInventory.learn(images, part, level, seed)
+                if len(group) == 1
+                else None
+                for part, group in zip(parts, self.groups)
+            ]
+        else:
+            mean = data.mean(0)
+            self.groups = [split(p, mean) for p in self.parts]
         self.masks = [m for group in self.groups for m in group]
         self.masks.append(~np.logical_or.reduce(self.parts))
         rng = np.random.default_rng(seed)
@@ -130,8 +161,58 @@ class Materials:
             ]
         )
 
-    def calibrate(self, validation):
-        values = np.stack([self.measure(im)[1] for im in validation])
+    def calibrate(self, validation, *, learn_interface=False, profile_train=None, learn_displacement=False, seed=42):
+        if self.spatial is not None:
+            self.spatial.calibrate(validation)
+            self.local_range.calibrate(validation)
+            self.surface.calibrate(validation)
+            self.conditional.calibrate(validation)
+            for inventory in self.nested:
+                if inventory is not None:
+                    inventory.calibrate(validation)
+        observations = [self.measure(im) for im in validation]
+        self.interfaces = {}
+        if learn_interface and profile_train is not None:
+            raise ValueError("Choose only one material interface model")
+        self.learn_displacement = learn_displacement
+        self.profile_interface = profile_train is not None
+        if learn_interface or self.profile_interface:
+            from .interface_profile import InterfaceProfile
+            from .material_interface import MaterialInterface
+
+            start = 0
+            for index, group in enumerate(self.groups):
+                if len(group) == 2:
+                    columns = slice(start, start + 2)
+                    fields = [p[:, :, columns] for p, _ in observations]
+                    if self.profile_interface:
+                        stride = max(1, len(profile_train) // 70)
+                        from .displacement import Displacement
+
+                        estimator = Displacement if learn_displacement else InterfaceProfile
+                        model = estimator.learn(
+                            group,
+                            (self.classify(im)[:, :, columns] for im in profile_train[::stride]),
+                            fields,
+                            seed,
+                        )
+                    else:
+                        model = MaterialInterface.learn(group, fields)
+                    if model is not None:
+                        self.interfaces[index] = model
+                start += len(group)
+        values = np.stack([ratios for _, ratios in observations])
+        if self.spatial is not None:
+            areas = np.array(
+                [
+                    [
+                        self.foreign(prob, mask, [j]).sum()
+                        for j, mask in enumerate(self.masks[:-1])
+                    ]
+                    for prob, _ in observations
+                ]
+            )
+            self.foreign_limit = areas.max(0) + 3 * areas.std(0)
         self.mean = values.mean(0)
         self.std = values.std(0)
         self.low = values.min(0)
@@ -141,13 +222,20 @@ class Materials:
         self.top = stats.max(0)
         self.spread = stats.std(0)
 
+    @staticmethod
+    def foreign(prob, part, ids):
+        # Exclude background and every material native to this compartment.
+        other = prob[:, :, :-1].sum(-1) - prob[:, :, ids].sum(-1)
+        return part & (other > 0.5)
+
     def predict(self, im, relations=True):
         prob, ratios = self.measure(im)
         stats = self.statistics(im)
         score = np.zeros(prob.shape[:2], "f")
         events = []
+        evidence = []
         offset = 0
-        for group, part in zip(self.groups, self.parts):
+        for index, (group, part) in enumerate(zip(self.groups, self.parts)):
             ids = list(range(offset, offset + len(group)))
             offset += len(group)
             for j in ids:
@@ -158,6 +246,14 @@ class Materials:
                 continue
             if len(group) == 1:
                 j = ids[0]
+                inventory = self.nested[index] if self.nested else None
+                if inventory is not None:
+                    mismatch = inventory.predict(im)
+                    if mismatch is not None:
+                        score[mismatch[::4, ::4]] = 0.96
+                        events.append("inventory_mismatch")
+                        continue
+                misplaced = self.foreign(prob, part, ids)
                 if ratios[j, j] < 0.4:
                     score[part] = 0.96
                     events.append("replaced_region")
@@ -194,6 +290,11 @@ class Materials:
                             & (saturation(im)[::4, ::4] < self.level * 1.35)
                         ] = 0.9
                     events.append("dark_region")
+                elif (
+                    self.spatial is not None and misplaced.sum() > self.foreign_limit[j]
+                ):
+                    score[misplaced] = 0.94
+                    events.append("misplaced_material")
                 elif stats[j, 5] > self.top[j, 5] + 0.005:
                     texture = self.detail(im)
                     changed = (
@@ -215,6 +316,8 @@ class Materials:
                 score[part & (foreign > 0.4)] = 0.9
                 events.append("foreign_material")
                 continue
+            direct = self.learn_displacement and index in self.interfaces
+            before = len(events)
             dominant = max(
                 ids,
                 key=lambda i: (
@@ -227,16 +330,28 @@ class Materials:
                 distance = cv.distanceTransform(np.uint8(~other), cv.DIST_L2, 5)
                 core = m & (distance > np.max(distance[m]) * 0.55)
                 probability = prob[:, :, j]
+                # A mixture moves material in both directions. Local confidence
+                # can remain high even when a large amount crosses the boundary.
+                crossed = self.spatial is not None and any(
+                    ratios[k, j] > self.high[k, j] + 3 * self.std[k, j]
+                    for k in ids
+                    if k != j
+                )
                 if (
                     j == dominant
-                    and probability[core].mean() < 0.8 * self.mean[j, j]
                     and probability[part].mean() > 0.04
-                    and ratios[j, j] < self.mean[j, j] - 0.15
+                    and (
+                        (crossed and ratios[j, j] < self.low[j, j] - 3 * self.std[j, j])
+                        or (
+                            probability[core].mean() < 0.8 * self.mean[j, j]
+                            and ratios[j, j] < self.mean[j, j] - 0.15
+                        )
+                    )
                 ):
                     score[part] = 0.95
                     events.append("mixed_materials")
                     break
-                if ratios[j, j] < self.mean[j, j] - 0.18:
+                if not direct and ratios[j, j] < self.mean[j, j] - 0.18:
                     change = cv.blur(probability, (9, 9)) < 0.45
                     if (
                         probability[core].mean() < self.mean[j, j] * 0.55
@@ -255,4 +370,55 @@ class Materials:
                 ):
                     score[m] = 0.92
                     events.append("changed_mixture")
+            if direct and "mixed_materials" not in events[before:]:
+                result = self.interfaces[index].predict(prob[:, :, ids])
+                if result is not None:
+                    band, field, event = result
+                    score[part] = 0
+                    score[band] = 0.94 if field is None else 0.95
+                    if field is not None:
+                        evidence.append((part, field))
+                    events[before:] = [event]
+            if "displaced_boundary" in events[before:] and index in self.interfaces:
+                if self.profile_interface:
+                    result = self.interfaces[index].predict(prob[:, :, ids])
+                    if result is not None:
+                        band, field = result
+                        score[part] = 0
+                        score[band] = 0.95
+                        evidence.append((part, field))
+                        events[before:] = ["profiled_interface"]
+                    continue
+                band = self.interfaces[index].predict(prob[:, :, ids])
+                if band is not None:
+                    score[part] = 0
+                    score[band] = 0.95
+                    events[before:] = ["shifted_interface"]
+        if not events and self.spatial is not None:
+            local = self.spatial.predict(im)
+            if local.any():
+                return local, ["patch_mismatch"]
+            damage = self.surface.predict(im)
+            if damage.any():
+                return damage, ["surface_damage"]
+            for inventory in self.nested:
+                if inventory is not None:
+                    damage = inventory.damage(im)
+                    if damage.any():
+                        return damage, ["component_damage"]
+            damage = self.local_range.predict(im)
+            if damage.any():
+                return damage, ["unusual_patch"]
+            damage = self.conditional.predict(im)
+            if damage.any():
+                return damage, ["unexpected_texture"]
+            for inventory in self.nested:
+                if inventory is not None:
+                    damage = inventory.gap_damage(im)
+                    if damage.any():
+                        return damage, ["unexpected_gap_color"]
+        if evidence:
+            from .interface_profile import resize_ranked
+
+            return resize_ranked(score, self.shape, evidence), events
         return cv.resize(score, self.shape[::-1]), events

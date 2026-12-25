@@ -3,23 +3,12 @@
 import cv2 as cv
 import numpy as np
 
-from .atlas import Atlas, detail, locate, patch
+from .atlas import Atlas, detail, locate, pad_mask, patch, salient
 from .context import ContextNet
 from .data import pose, register, translate
 from .discovery import appearance_modes, discover, regions, track
+from .relative import RelativeMotion, rotated_frame
 from .residual import PixelNet
-
-
-def pad_mask(mask, width):
-    kernel = cv.getStructuringElement(cv.MORPH_ELLIPSE, (2 * width + 1, 2 * width + 1))
-    return cv.dilate(mask.astype("uint8"), kernel).astype(bool)
-
-
-def salient(values):
-    scale = np.percentile(values, 99.9)
-    normalized = np.uint8(np.clip(values * (255 / max(scale, 1e-4)), 0, 255))
-    threshold, _ = cv.threshold(normalized, 0, 255, cv.THRESH_OTSU)
-    return normalized > threshold
 
 
 def box_mask(shape, center, half):
@@ -27,7 +16,19 @@ def box_mask(shape, center, half):
     return (abs(x - center[0]) < half[0]) & (abs(y - center[1]) < half[1])
 
 
+def displaced(atlas, point):
+    return np.any(abs(atlas.anchor - point) > atlas.displacement * 1.5 + 3)
+
+
+def divided_evidence(distances):
+    """Check whether different parts of the scene favor different variants."""
+    votes = np.bincount(distances.argmin(0), minlength=len(distances))
+    return votes.max() * 2 <= votes.sum()
+
+
 class Detector:
+    resolve_variant = False
+
     @classmethod
     def fit(cls, normal, seed=42):
         aligned, template, _ = register(normal)
@@ -106,15 +107,25 @@ class Detector:
             ]
         )
         model.context = ContextNet.fit(codes, seed) if len(model.atlases) else None
+        model.relative = {}
+        for i, atlas in enumerate(model.atlases, 1):
+            if model.context.selected[i].any():
+                motion = RelativeMotion.learn(aligned, atlas, labels, seed)
+                if motion is not None:
+                    model.relative[i] = motion
         return model
 
     def calibrate(self, validation):
         """Estimate location-dependent uncertainty using independent clean views."""
         maps = []
+        registered = []
         for image in validation:
             im = translate(image, pose(image, self.template))
+            registered.append(im)
             mode = self.global_code(im).argmax()
             maps.append(self.pixel.score(im, self.avg[mode], self.scale[mode]))
+        for i, motion in self.relative.items():
+            motion.calibrate(registered, self.atlases[i - 1])
         maps = np.stack(maps)
         self.calibration = np.maximum(
             maps.mean(0) + 3 * maps.std(0), cv.blur(maps.max(0), (15, 15))
@@ -141,11 +152,37 @@ class Detector:
         shift = pose(image, self.template)
         im = translate(image, shift)
         codes, positions = self.encode(im)
+        if relations:
+            for i, motion in self.relative.items():
+                atlas = self.atlases[i - 1]
+                point = positions[i - 1]
+                whole_candidate = (
+                    codes[i].max() >= atlas.floor * 0.7 and displaced(atlas, point)
+                )
+                mask = motion.predict(
+                    im, point, codes[i].argmax(), whole_candidate=whole_candidate
+                )
+                if mask is not None:
+                    return translate(np.float32(mask), -np.array(shift)), [
+                        f"relative_shift_{i}"
+                    ]
         # Reconstruct the global code from distributed evidence so an
         # anomalous subregion cannot erase the state of the entire object.
         distances = np.abs(self.avg - im).mean(-1)[:, self.stable]
         evidence = np.exp(-distances / 15).mean(1)
         mode = evidence.argmax()
+        if (
+            relations
+            and self.resolve_variant
+            and self.context is not None
+            and self.context.selected[0].any()
+            and divided_evidence(distances)
+        ):
+            # When a partial color change splits the pixel votes, use the
+            # prediction from the other components to break a close tie.
+            expected = self.context.expected_variant(codes)
+            if evidence[expected] >= 0.9 * evidence.max():
+                mode = expected
         codes[0] = np.exp(
             -np.linalg.norm(self.palette - self.palette[mode], axis=1) / self.bandwidth
         )
@@ -165,7 +202,7 @@ class Detector:
                 events.append(f"{self._unmatched(a, im, response, expected)}_{i}")
                 continue
             context[actual] = False
-            if np.any(abs(a.anchor - p) > a.displacement * 1.5 + 3):
+            if displaced(a, p):
                 response[expected | actual] = 10
                 events.append(f"moved_{i}")
                 continue
@@ -174,7 +211,7 @@ class Detector:
             if x < w or y < h or x + w > im.shape[1] or y + h > im.shape[0]:
                 continue
             local = patch(im, p, a.extent)
-            k = codes[i].argmax() if self.context.gain[i] > 0.5 else mode
+            k = codes[i].argmax() if self.context.selected[i].any() else mode
             local_score = self._local_score(a, local, k)
             patch(response, p, a.extent)[:] = local_score
             if relations and errors[i] > 1 and confidence >= a.floor * 0.9:
@@ -248,6 +285,9 @@ class Detector:
     def _unmatched(a, im, response, expected):
         """Distinguish rotations, unfamiliar patterns and absent parts."""
         reference = a.avg.mean(0)
+        region = getattr(a, "interior", None)
+        if region is None:
+            region = a.support
         best = (-np.inf, None, 0)
         f = detail(im)
         for kernel in a.kernels:
@@ -259,6 +299,10 @@ class Detector:
                 best = max(best, (value, point, rotation))
         if best[0] > a.floor * 0.9:
             _, q, angle = best
+            frame = getattr(a, "footprint", None)
+            if frame is not None and angle != 180:
+                response[rotated_frame(frame, q, angle, expected)] = 10
+                return "rotated"
             target = box_mask(response.shape, q, a.extent)
             transform = cv.getRotationMatrix2D(tuple(map(float, q)), angle, 1)
             turned = cv.warpAffine(
@@ -269,24 +313,22 @@ class Detector:
             # region beyond the internal pattern.
             if (
                 angle == 180
-                and a.support.any()
-                and patch(response, q, a.extent).shape == a.support.shape
+                and region.any()
+                and patch(response, q, a.extent).shape == region.shape
             ):
-                n, l, stats, _ = cv.connectedComponentsWithStats(
-                    a.support.astype("uint8")
-                )
+                n, l, stats, _ = cv.connectedComponentsWithStats(region.astype("uint8"))
                 local = l == (1 + stats[1:, cv.CC_STAT_AREA].argmax())
                 patch(response, q, a.extent)[pad_mask(local, 3)] = 10
             else:
                 response[union] = 10
             return "rotated"
         kernel = detail(reference.astype("uint8"))
-        kernel[a.support] = 0
+        kernel[region] = 0
         _, q = locate(detail(im), kernel, a.anchor, int(a.displacement.max() * 1.5))
         sample = patch(im, q, a.extent)
         if sample.shape == reference.shape and np.median(abs(sample - reference)) < 25:
             patch(response, q, a.extent)[:] = 0
-            n, l, stats, _ = cv.connectedComponentsWithStats(a.support.astype("uint8"))
+            n, l, stats, _ = cv.connectedComponentsWithStats(region.astype("uint8"))
             if n > 1:
                 mask = l == (1 + stats[1:, cv.CC_STAT_AREA].argmax())
                 mask = cv.morphologyEx(

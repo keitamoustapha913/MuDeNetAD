@@ -237,6 +237,97 @@ of the V76 checkpoint pipeline.
 
 ## Learned normal components
 
+[Five-product evaluation with local depth and color confirmation](COMPOSITION.md#five-product-evaluation-with-local-depth-and-color-confirmation) met **all 15 pooled Dice targets** at seeds 42 and 7 across 1,568 test images per seed. Checking the packaging outline and color evidence raised screw-bag structural Dice from 83.594% to 85.281% and from 84.223% to 85.115%, respectively.
+
+These retrospective results are sensitive to image selection. The detector missed 29 and 32 of 90 breakfast-box structural defects. The pipeline still uses manually designed rules for choosing strategies and combining evidence.
+
+[Results](normal_parts_evidence_context_results.json) · [Image sensitivity](normal_parts_evidence_sensitivity.json) · [Predictor](normal_parts/evidence_context.py)
+
+### Earlier component experiments
+
+[Follow-up screw-bag experiments](COMPOSITION.md#combining-outline-and-attachment-recovery) raised structural Dice from 74.64% and 74.43% to 75.85% and 76.14% in fresh fits. A subsequent [patch comparison](COMPOSITION.md#comparing-local-appearance-at-two-scales) reached 76.54% and 76.98% by replaying whole-mask choices. Both remain below the 85% target. The five-product results below use the earlier predictor.
+
+[Five-product replay](COMPOSITION.md#replaying-one-predictor-across-five-products) reproduced the archived overlap counts on all 1,568 images at each of two seeds. The shared predictor met 14 of 15 pooled Dice targets at each seed. Screw-bag structural Dice reached 74.64% and 74.43% against a target above 85%. A [separate attachment experiment](COMPOSITION.md#recovering-missing-attachments-in-screw-bags) recovered one and two additional defects respectively. [Replay results](normal_parts_component_replay_results.json)
+
+[Checking the ends](COMPOSITION.md#checking-individual-ends-and-short-fragments), [excluding stationary boundaries](COMPOSITION.md#separating-stationary-boundaries-from-bent-extensions) and [aligning the surviving centerline](COMPOSITION.md#aligning-missing-material-to-the-surviving-centerline) raised pushpin structural Dice to 85.53% and 85.33% at seeds 42 and 7. Both runs had some overlap on every defect and no clean alarms. Mean structural Dice was 80.87% and 80.84%. The evaluation is retrospective. [End checks](normal_parts_terminal_completion_results.json) · [Background checks](normal_parts_axis_backdrop_results.json) · [Alignment results](normal_parts_axis_refinement_results.json)
+
+[Completing partial foreign-object masks](COMPOSITION.md#completing-partial-foreign-object-masks) raised pushpin structural Dice to 81.98% and 81.88% at seeds 42 and 7. Both seeds changed 18 structural predictions, preserved the logical results and left all clean images unmarked. Four of 81 structural defects still had no overlap. [Per-image comparison](normal_parts_foreign_completion_results.json)
+
+[Predicting missing and bent parts from the visible body](COMPOSITION.md#predicting-missing-and-bent-parts-from-the-visible-body) reduced pushpin structural misses from 45 to 4 out of 81 at both seeds. Pooled structural Dice reached 73.45% and 71.55%, below the 85% target. The neural direction correction added about half a point over a straight continuation. Logical predictions and clean results stayed unchanged. [Per-image comparison](normal_parts_axis_completion_results.json)
+
+[Checking apparent vacancies and duplicates against normal shapes](COMPOSITION.md#checking-apparent-vacancies-and-duplicates-against-normal-shapes) raised pushpin structural Dice from 29.19% and 15.10% to 60.67% and 58.46% at seeds 42 and 7. Both runs retained overlap on all 91 logical defects and flagged none of the 138 clean images. Both missed 45 of 81 structural defects. [Per-image comparison](normal_parts_repeated_material_results.json)
+
+[Discovering repeated sections within a support](COMPOSITION.md#discovering-repeated-sections-within-a-support) raised connector structural Dice to 86.25% and 86.35% at seeds 42 and 7. Both runs passed all three pooled targets. Mean structural Dice reached 56.29% and 55.26%, with 21 and 23 of 85 defects missed. Removing a single false alarm moved seed 7 above the structural threshold. [Per-image comparison](normal_parts_repeat_surface_results.json)
+
+[Checking visible supports and loose material](COMPOSITION.md#separating-loose-material-from-a-patterned-backdrop) raised connector structural Dice to 78.66% and 75.82% at seeds 42 and 7. Mean structural Dice reached 48.65% and 47.54%, with 26 and 27 of 85 structural defects missed. The scan preserved all logical defect counts and removed one clean false alarm at seed 42. [Per-image comparison](normal_parts_path_backdrop_results.json)
+
+[Following the appearance of a connection](COMPOSITION.md#following-the-appearance-of-a-connection) raised connector structural Dice to 70.96% and 74.71% at seeds 42 and 7. The scan missed 27 and 30 of 85 structural defects, down from 45 and 49. Logical and clean pixel counts stayed unchanged on every image. [Per-image comparison](normal_parts_path_scan_results.json)
+
+[Learning support boundaries from landmarks](COMPOSITION.md#learning-surface-boundaries-from-nearby-landmarks) raised connector structural Dice from 11.38% and 16.69% to 62.50% and 66.10% at seeds 42 and 7. Logical Dice stayed at 94.04% and 94.09%. The scan still missed 45 and 49 of 85 structural defects. [Per-image comparison](normal_parts_surface_scan_results.json)
+
+[Tracking moving surfaces](COMPOSITION.md#tracking-moving-surfaces-in-the-component-scan) raised juice-bottle structural Dice from 25.06% and 28.04% to 86.63% and 86.55% at seeds 42 and 7. Both runs passed all three pooled targets. Mean structural Dice was 73.30% and 73.21%. The system flagged 5 and 6 of 94 clean bottles. [Per-image comparison](normal_parts_variant_scan_results.json)
+
+[Verifying object size](COMPOSITION.md#verifying-object-identity-and-size-in-breakfast-boxes), [calibrating patch scores by material](COMPOSITION.md#calibrating-unusual-patches-by-learned-material) and [checking the spaces between objects](COMPOSITION.md#checking-evidence-around-visible-objects) brought breakfast-box structural Dice to 86.38% and 86.59% at seeds 42 and 7. Both runs passed all three pooled targets on this category. Mean structural Dice was 46.53% and 45.40%, with 29 and 32 of 90 structural defects missed. [Per-image comparison](normal_parts_region_context_results.json)
+
+[Checking for mixed materials](COMPOSITION.md#detecting-mixed-materials-in-learned-regions) and [finding surface damage](COMPOSITION.md#finding-surface-damage-in-learned-regions) raised breakfast-box combined Dice from 79.50% and 79.30% to 85.59% and 85.30% at seeds 42 and 7. Structural Dice reached 82.03% and 79.18%, below the 85% target. The detector missed 39 and 43 of 90 structural defects and flagged 7 and 5 of 102 clean boxes. [Contact results](normal_parts_region_contact_results.json) · [Surface results](normal_parts_region_damage_results.json)
+
+[Checking surface damage before changing a length prediction](COMPOSITION.md#distinguishing-a-damaged-surface-from-a-length-violation) and [examining the edges of gaps](COMPOSITION.md#using-texture-around-a-predicted-gap) raised screw-bag structural Dice to 69.23% and 67.33% at seeds 42 and 7. Logical Dice stayed at 96.57% and 95.09%. The scan still missed 22 and 20 of 82 structural defects. [Per-image results](normal_parts_gap_texture_results.json)
+
+[Refining component edges and learning faint insertions](COMPOSITION.md#recovering-faint-and-oversized-parts) raised screw-bag structural Dice to 74.64% and 74.43% at seeds 42 and 7. Edge alignment improved both runs. The wider scoring window recovered the same additional defect at both seeds. The 85% structural target remains open for this scan. [Per-image comparison](normal_parts_part_contrast_results.json)
+
+[Learning normal texture](COMPOSITION.md#learning-which-texture-the-normal-parts-explain) and [checking individual parts](COMPOSITION.md#looking-for-damage-within-an-expected-part) reduced screw-bag structural misses from 43 and 42 to 25 and 24 at seeds 42 and 7. Structural Dice reached 65.51% and 61.52%, below the 85% goal. [Per-image results](normal_parts_compact_completion_results.json)
+
+[Learning to recognize oversized parts](COMPOSITION.md#learning-to-segment-oversized-components) and [checking their shapes](COMPOSITION.md#verifying-size-predictions-against-learned-components) raised screw-bag structural Dice to 55.71% and 50.90%. The scan still missed 43 and 42 of 82 structural defects. [Per-image comparison](normal_parts_scale_match_results.json)
+
+[Learning outlines and abnormal colors](COMPOSITION.md#reconstructing-missing-foreground-in-mobile-scenes) reduced structural misses from 79 to 47 of 82 screw bags at both seeds. Structural Dice reached 36.20% and 33.28% in this experimental scan. The [paired counts](normal_parts_mobile_repair_results.json) include all 341 images per seed.
+
+[Five-product logical localization](COMPOSITION.md#running-the-learned-logical-checks-together) exceeded 80% pooled and mean per-image logical Dice for every product at both seeds. The logical scan missed 79 of 82 structural screw-bag defects at each seed. The [per-image counts](normal_parts_logical_scan_results.json) include both defect types and normal images.
+
+[Learning a material boundary](COMPOSITION.md#learning-a-material-boundary-from-normal-variant-differences) and [recognizing exchanged labels](COMPOSITION.md#recognizing-labels-independently-of-location) raised experimental bottle logical Dice to 82.18% and 83.79%. The scan overlapped all 142 logical defects at each seed but also raised logical alarms on 24 of 94 structurally damaged bottles.
+
+[Checking both sides of a learned relationship](COMPOSITION.md#checking-both-sides-of-a-single-learned-relationship) and [locating patterns inside visible components](COMPOSITION.md#locating-a-pattern-inside-a-visible-component) improved 37 logical bottle cases at each seed. The experimental scan reached 74.44% and 76.00% pooled logical Dice. The [archive](normal_parts_partial_context_results.json) compares the visibility and appearance checks.
+
+[Finding small spills around visible components](COMPOSITION.md#finding-small-spills-around-visible-components) raised mean logical Dice per breakfast-box defect to 81.16% and 82.04%. The experimental scan overlapped 82 of 83 defects at each seed, with six additional logical alarms on structurally damaged boxes.
+
+[Learning where patches belong](COMPOSITION.md#learning-where-patches-belong) raised breakfast-box logical Dice in the experimental landmark scan from 15.07% to 85.29% at seed 42 and from 15.45% to 85.64% at seed 7. The [per-image results](normal_parts_patch_origin_results.json) show four misses and 22 logical alarms on structurally damaged boxes per seed.
+
+[Checking for a third moving part](COMPOSITION.md#checking-for-a-third-moving-part) raised mean logical Dice per screw-bag defect to 83.48% and 82.09% at seeds 42 and 7. The scan recovered nine missed cases per seed and added one false alarm on a damaged bag at seed 7. The [per-image counts](normal_parts_mobile_scan_results.json) include the single-direction comparison.
+
+[Learning alignment and length](COMPOSITION.md#learning-alignment-and-length-from-mobile-landmarks) increased mean logical Dice per screw-bag defect from 41.49% to 75.95% at seed 42 and from 40.63% to 74.53% at seed 7. The [recount](normal_parts_mobile_scan_results.json) includes false alarms and separate results for smaller defects.
+
+[Learning the mix of freely moving parts](COMPOSITION.md#learning-the-mix-of-freely-moving-parts-from-image-patches) raised screw-bag logical Dice to 95.22% and 93.69% in the experimental scan. Only 11 of 89 smaller logical defects had overlap. The [archive](normal_parts_mobile_scan_results.json) compares total counts, learned types and surplus masks.
+
+[Learning to check a shortage of moving parts](COMPOSITION.md#learning-to-check-a-shortage-of-moving-parts) adds a screw-bag fallback to the experimental spatial scan. It avoided shortage alarms on normal and damaged bags at both seeds but covered just 12 and 11 of 137 logical defects. The [controls](normal_parts_mobile_scan_results.json) show the cost of stricter calibration.
+
+[Learning where a missing connection could run](COMPOSITION.md#learning-where-a-missing-connection-could-run) raised connector logical Dice to 83.55% at both seeds after excluding whole-frame annotations. A grayscale texture check removed three false logical alarms per seed. The [per-image archive](normal_parts_linked_scan_results.json) includes straight interpolation and shuffled training controls.
+
+[Predicting a missing attachment](COMPOSITION.md#predicting-the-missing-attachment-from-the-visible-one) raised mean logical Dice on connectors to 81.90% and 81.42%. Excluding whole-frame annotations, both means remain below 80%. The [per-image counts](normal_parts_linked_scan_results.json) include constant and shuffled-pair controls.
+
+[Finding gaps in noisy material profiles](COMPOSITION.md#finding-gaps-in-noisy-material-profiles) improved mean logical Dice on connectors at both seeds. The experimental scan still missed one defect at seed 42 and raised more logical alarms on structural defects.
+
+The [five-product benchmark](COMPOSITION.md#five-products-with-all-four-updates) tests the four updates together and reports per-image limitations. The [hidden-part experiment](COMPOSITION.md#combining-predictions-of-a-missing-part) tests whether combining predictions helps after camera shifts.
+The [translucent strip experiment](COMPOSITION.md#finding-a-translucent-strip-across-a-component) measures how a learned foreground mask changes localization on breakfast boxes.
+The [faint strip experiment](COMPOSITION.md#learning-to-recognize-faint-surface-bands) replaces the fixed edge cutoff with three learned classifiers and evaluates their agreement.
+The [camera alignment experiment](COMPOSITION.md#learning-where-the-camera-frame-belongs) tests a learned spatial model across all five products and measures the effect on missing-part masks.
+The [component compatibility experiment](COMPOSITION.md#learning-which-parts-match-their-surroundings) tests whether parts that look normal individually belong together, without specifying the number of product variants.
+The [context pixel experiment](COMPOSITION.md#learning-which-surrounding-pixels-explain-a-conflict) learns to highlight the liquid or wire involved in a mismatch and checks when extending the mask is reliable.
+The [missing material experiment](COMPOSITION.md#finding-missing-material-between-visible-parts) tests how normal photos can reveal a missing wire or liquid even when the remaining parts look plausible.
+The [linked material experiment](COMPOSITION.md#learning-where-a-connection-belongs) measures missing, extra and misplaced material relative to learned landmarks. It reports whole-frame cases separately.
+The [background prediction experiment](COMPOSITION.md#distinguishing-exposed-background-from-surface-damage) tests whether visible texture supports a missing connection and measures the effect of overlapping ends.
+The [local compatibility experiment](COMPOSITION.md#learning-compatible-attachments-and-component-sizes) learns which attachment positions agree and which end sizes go with the material between them.
+
+See the [missing-component experiment](COMPOSITION.md#missing-component-masks-after-camera-shifts) for results on shifted images and the effect of cropping.
+The [crop experiment](COMPOSITION.md#learning-when-a-part-is-cropped) compares a learned visibility check with a fixed cutoff.
+The [spatial experiment](COMPOSITION.md#where-should-the-center-of-a-visible-part-be) learns where to look for evidence inside each missing part’s predicted region.
+The [role scan](COMPOSITION.md#checking-several-missing-components-in-one-photograph) checks all expected positions, including when several parts are missing.
+The [surplus experiment](COMPOSITION.md#learning-compartment-boundaries-from-normal-counts) learns boundaries by observing how parts move across normal photographs.
+The [joint vacancy experiment](COMPOSITION.md#when-the-whole-inventory-looks-empty) tests whether the visible parts of a tray help explain a cropped compartment.
+The [surface contrast experiment](COMPOSITION.md#learning-which-surface-changes-are-unusual) covers structural defects. The [material boundary experiment](COMPOSITION.md#learning-how-far-a-material-boundary-moved) tests how precisely the detector can locate a change in the amount of each material.
+The [neural boundary check](COMPOSITION.md#learning-when-a-material-boundary-is-visible) compares a learned decision with the width rule on real breakfast boxes and simulated thin strips.
+The [directional material experiment](COMPOSITION.md#learning-which-material-expanded) learns the initial displacement alarm and improves breakfast-box logical Dice to 90.52% and 90.77% across two seeds.
+The [narrow mark experiment](COMPOSITION.md#detecting-a-narrow-mark-in-a-textured-material) recovers one structural miss and compares neural scoring with a simple contrast ratio.
+See the [screw-bag experiment](COMPOSITION.md#finding-a-small-extra-part) for the optional check for smaller extra parts.
+
 Read the [beginner’s guide](NORMAL_PARTS_EXPLAINED.md) for a step-by-step explanation of the experiment.
 
 [Normal parts](NORMAL_PARTS.md) trains a motion autoencoder, masked component
@@ -244,6 +335,48 @@ predictor and pixel classifier on normal views. It discovers moving regions
 without product-specific coordinates. The guide covers reproduction,
 ablations, calibration and limitations. Run `python -m normal_parts --help`
 for the evaluation and single-image interface.
+
+[Predicting a missing location from visible patches](COMPOSITION.md#predicting-a-missing-location-from-visible-component-appearance) reduced average position error from 91.92 to 77.80 pixels in a [shifted photograph experiment](normal_parts_role_camera_results.json) across five products and two seeds. This measures hidden landmarks in normal images. The [coordinate controls](normal_parts_role_completion_results.json) separate the effects of appearance and geometry. Anomaly-mask Dice remains a separate evaluation.
+
+The [integrated five-product benchmark](COMPOSITION.md#five-product-refits-with-all-three-localization-changes) passed all 15 pooled Dice targets at seeds 42 and 7. [Recounts of all 1,568 images per seed](normal_parts_integrated_benchmark_results.json) show 23 structural defects with zero overlap at both seeds, down from 27. Breakfast boxes account for 15 of those misses. Development used benchmark feedback.
+
+A [separate learned compartment counter](COMPOSITION.md#learning-counts-in-repeated-compartments) replaced the fixed missing and extra area cutoffs. The [pushpin refits](normal_parts_zone_count_results.json) reproduced all final masks at both seeds. The standalone count stage showed mixed results under simulated brightness changes.
+
+The [five-product surface benchmark](COMPOSITION.md#five-product-refits-with-component-surface-and-alignment-checks) passed all 15 pooled Dice targets at seeds 42 and 7. The [pixel recount](normal_parts_surface_benchmark_results.json) covers 1,568 test images per seed. All logical defects had some overlap, while 27 structural defects were missed at both seeds. [Resampling whole images](COMPOSITION.md#sensitivity-to-the-test-image-mix) shows how sensitive the structural results are to which images are included.
+
+[Learning where unusual material appears](COMPOSITION.md#locating-unusual-material-inside-a-learned-subdivision) recovered breakfast-box structural image 028 at both seeds. The [two full refits](normal_parts_material_tail_results.json) improved mean structural Dice by 0.96 percentage points without changing any other image's pixel counts. Fifteen structural misses persisted at both seeds.
+
+[Trimming background from mobile component outlines](COMPOSITION.md#trimming-background-from-mobile-component-outlines) raised screw-bag structural Dice from 85.16% to 85.50% and from 85.25% to 85.48% in [two refits](normal_parts_outline_results.json). The option remains off by default because pixel AUROC and AUPRO declined and the same defects were missed.
+
+A [separate connector experiment](COMPOSITION.md#learning-how-much-color-can-vary-on-a-moving-component) learned how color varies across aligned components. The [connector refits](normal_parts_registered_color_results.json) reduced shared structural misses from six to three without new clean alarms. Both studies used feedback from benchmark failures during development.
+
+[Predicting hidden color on a component surface](COMPOSITION.md#predicting-hidden-color-on-a-component-surface) recovered a previously missed cut on breakfast-box image 052 at both seeds. Mean Dice per structural defect improved by 0.63 and 0.62 percentage points. The [full breakfast-box refits](normal_parts_ring_results.json) show 17 structural misses shared across seeds. Add `--learn-rings` to the relationship benchmark to enable this experimental check.
+
+[Distinguishing a shifted detail from a shifted frame](COMPOSITION.md#distinguishing-a-shifted-detail-from-a-shifted-frame) explains how `--rank-frames` recovered a displaced bottle label. Dice on image 053 rose from about 17.5% to over 93% at both seeds. The [bottle refits and controls](normal_parts_frame_rank_results.json) show unchanged structural results. A simple template comparison also chose the correct frame on this example.
+
+[Predicting the missing end of a component](COMPOSITION.md#predicting-the-missing-end-of-a-component) uses partially hidden normal parts to learn where a shortened part should extend. With `--learn-continuation`, mean logical Dice per defective screw bag improved by 0.77 and 0.74 percentage points. The [two full refits](normal_parts_continuation_results.json) include the per-image counts and the validation comparison against two simpler methods.
+
+[Predicting a hidden strip from its two sides](COMPOSITION.md#predicting-a-hidden-strip-from-its-two-sides) recovered a narrow cut on breakfast-box image 034. Adding `--learn-stripes` raised mean structural Dice per defective image by 0.86 percentage points at both seeds. The [full refits and controls](normal_parts_stripe_results.json) show 16 structural defects still missed at both seeds.
+
+[Five-product refits with independent relationship checks](COMPOSITION.md#five-product-refits-with-independent-relationship-checks) passed all 15 pooled Dice targets at seeds 42 and 7. The detector overlapped all 561 logical defects at both seeds after learning to check material substitutions and using attachment compatibility independently of distance. The [per-image recount](normal_parts_relationship_benchmark_results.json) still shows 29 structural misses shared across seeds, including 18 breakfast boxes. These results are retrospective.
+
+[Choosing relationships from held-out predictions](COMPOSITION.md#choosing-relationships-from-held-out-predictions) removes the requirement for perfect validation accuracy when selecting context links. With 16 validation examples the old rule often trusted the lower bottle label. The new selector rejected it at both seeds. The [normal-image audit](normal_parts_link_evidence_results.json) tests smaller validation sets, shuffled links and rotations. Add `--cross-fit-links` to `--context-views` in the benchmark.
+
+[Predicting hidden pixels along a connection](COMPOSITION.md#predicting-hidden-pixels-along-a-connection) recovered three previously missed structural connector defects at both seeds. Mean Dice per structural defect rose by about 2.7 percentage points. Six defects still had no overlap at either seed. The [connector refits](normal_parts_section_results.json) used `--context-views --learn-sections`.
+
+[Five-product benchmark with masked context](COMPOSITION.md#five-product-refits-with-masked-context) passed all 15 pooled Dice targets at seeds 42 and 7. A neural classifier learns which parts predict their surroundings. The revised masks improved all 22 fruit–liquid mismatches at both seeds. Bottle logical Dice reached 90.32% and 89.36%, with lower precision and higher recall. The other four products retained identical maps. [Per-image results](normal_parts_view_benchmark_results.json) still show 32 structural misses shared across seeds. Run `python -m normal_parts.benchmark views.json "$root1" "$root2" --context-views --seeds 42 7` on prepared product directories.
+
+[Five-product benchmark with learned directions](COMPOSITION.md#five-product-refits-with-learned-directions) passed all 15 pooled Dice targets at seeds 42 and 7. The [direction network](COMPOSITION.md#learning-which-direction-a-part-extends) recovered every previously missed logical screw-bag defect. Across all five products, 32 structural defects still had zero overlap at both seeds. The [per-image results](normal_parts_benchmark_results.json) include both full refits for every product. Run `python -m normal_parts.benchmark result.json "$root1" "$root2" --seeds 42 7` with prepared product directories. The same options apply to each directory.
+
+[Learning when to keep a whole color change](COMPOSITION.md#learning-when-to-keep-a-whole-color-change) recovered the last completely missed logical bottle defect at both seeds. The [audit](normal_parts_region_results.json) includes a controlled comparison of four ways to select regions. Use `--region-evidence` with the unified evaluator.
+
+[Learning to localize overlapping ends](COMPOSITION.md#learning-to-localize-overlapping-ends) recovered three logical misses and one structural miss on splicing connectors at both seeds. Add `--learn-joins` to the unified evaluator. The [pixel recount and controls](normal_parts_join_results.json) include the remaining sensitivity to small shifts.
+
+[Learning the layout decision](COMPOSITION.md#choosing-a-spatial-model-by-hiding-one-part) replaces the 95% spatial agreement cutoff with a comparison of two neural predictors on normal validation images. Add `--predict-layout` to the unified evaluator. The [separate surplus correction](COMPOSITION.md#when-a-surface-alarm-hides-an-extra-part) recovered two pushpin defects missed at seed 7. [Results and controls](normal_parts_layout_results.json) include both experiments.
+
+[One fixed configuration across products](COMPOSITION.md#one-fixed-configuration-across-products) reproduced all 15 pooled Dice targets at seeds 42 and 7 across 1,568 test images. Run `python -m normal_parts.unified "$root" result-42.json --seed 42` on a prepared product directory. [The per-image counts](normal_parts_unified_results.json) show 40 defective images with zero overlap at both seeds. The detector still uses hand-designed rules to select learned models. All five categories informed development.
+
+[Five-product localization experiment](COMPOSITION.md) reports the added pushpin and connector results, split history, per-image failures and reproduction steps. The [shared component experiment](COMPOSITION.md#shared-component-results-at-seed-42) compares learned landmarks, material regions and relationships across all five products.
 
 [Three-category transfer experiment](TRANSFER.md) describes the shared
 `--transfer` command, streamed dataset preparation and saved-map audit

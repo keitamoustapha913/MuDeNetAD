@@ -1,0 +1,2799 @@
+{
+  "refits": {
+    "juice_bottle": {
+      "42": {
+        "options": {
+          "shared_components": true,
+          "patch_search": true,
+          "recover_pair": true,
+          "aligned_types": true,
+          "aligned_surplus": true,
+          "isolated_texture": true,
+          "local_evidence": true,
+          "patch_deformation": true,
+          "free_space": "direct",
+          "material_field": true,
+          "material_extent": true,
+          "region_texture": true,
+          "rank_material": true,
+          "contact_occupancy": true,
+          "contact_track": true,
+          "vacancy": true,
+          "pixel_owner": true,
+          "region_evidence": true,
+          "learn_direction": true,
+          "learn_joins": true,
+          "respect_surplus": true,
+          "predict_views": true,
+          "predict_layout": true
+        },
+        "view_prediction": {
+          "route": "landmark_motion",
+          "links": [
+            0
+          ],
+          "centers": [
+            [
+              159.09452736318403,
+              342.9353233830849
+            ],
+            [
+              159.4328358208955,
+              517.3830845771142
+            ]
+          ],
+          "modes": 3,
+          "accuracy": [
+            1.0,
+            0.9444444444444444
+          ]
+        },
+        "test_images": 330,
+        "png_sha256": "30a4af9aac6bde1e2d1955f74afcca47e5c2bfbb6739e649fca6b7a6490592f4",
+        "method": "landmark_motion"
+      },
+      "7": {
+        "options": {
+          "shared_components": true,
+          "patch_search": true,
+          "recover_pair": true,
+          "aligned_types": true,
+          "aligned_surplus": true,
+          "isolated_texture": true,
+          "local_evidence": true,
+          "patch_deformation": true,
+          "free_space": "direct",
+          "material_field": true,
+          "material_extent": true,
+          "region_texture": true,
+          "rank_material": true,
+          "contact_occupancy": true,
+          "contact_track": true,
+          "vacancy": true,
+          "pixel_owner": true,
+          "region_evidence": true,
+          "learn_direction": true,
+          "learn_joins": true,
+          "respect_surplus": true,
+          "predict_views": true,
+          "predict_layout": true
+        },
+        "view_prediction": {
+          "route": "landmark_motion",
+          "links": [
+            1
+          ],
+          "centers": [
+            [
+              161.1442786069652,
+              515.5920398009949
+            ],
+            [
+              159.41293532338312,
+              343.8905472636817
+            ]
+          ],
+          "modes": 3,
+          "accuracy": [
+            0.9629629629629629,
+            1.0
+          ]
+        },
+        "test_images": 330,
+        "png_sha256": "9962c42110220194e47718b6b274d646d70b3f941436bf589f71335cce9a2115",
+        "method": "landmark_motion"
+      }
+    },
+    "breakfast_box": {
+      "42": {
+        "options": {
+          "shared_components": true,
+          "patch_search": true,
+          "recover_pair": true,
+          "aligned_types": true,
+          "aligned_surplus": true,
+          "isolated_texture": true,
+          "local_evidence": true,
+          "patch_deformation": true,
+          "free_space": "direct",
+          "material_field": true,
+          "material_extent": true,
+          "region_texture": true,
+          "rank_material": true,
+          "contact_occupancy": true,
+          "contact_track": true,
+          "vacancy": true,
+          "pixel_owner": true,
+          "region_evidence": true,
+          "learn_direction": true,
+          "learn_joins": true,
+          "respect_surplus": true,
+          "conflict_pixels": true,
+          "predict_views": true,
+          "predict_layout": true
+        },
+        "view_prediction": {
+          "route": "variable_regions",
+          "links": [],
+          "centers": [
+            [
+              171.74738841405508,
+              247.66463166463174
+            ],
+            [
+              145.15669515669526,
+              112.29067229067222
+            ],
+            [
+              180.48433048433054,
+              372.67621267621143
+            ]
+          ],
+          "modes": 1,
+          "accuracy": []
+        },
+        "test_images": 275,
+        "png_sha256": "866bff60a722e6a6ad88fb24c063927b3c4f0e68832eb0cc038edf692e0cf6f3",
+        "method": "variable_regions"
+      },
+      "7": {
+        "options": {
+          "shared_components": true,
+          "patch_search": true,
+          "recover_pair": true,
+          "aligned_types": true,
+          "aligned_surplus": true,
+          "isolated_texture": true,
+          "local_evidence": true,
+          "patch_deformation": true,
+          "free_space": "direct",
+          "material_field": true,
+          "material_extent": true,
+          "region_texture": true,
+          "rank_material": true,
+          "contact_occupancy": true,
+          "contact_track": true,
+          "vacancy": true,
+          "pixel_owner": true,
+          "region_evidence": true,
+          "learn_direction": true,
+          "learn_joins": true,
+          "respect_surplus": true,
+          "conflict_pixels": true,
+          "predict_views": true,
+          "predict_layout": true
+        },
+        "view_prediction": {
+          "route": "variable_regions",
+          "links": [],
+          "centers": [
+            [
+              143.90313390313398,
+              111.49502349502349
+            ],
+            [
+              172.24121557454882,
+              247.77829577829579
+            ],
+            [
+              181.39601139601157,
+              373.1877011876998
+            ]
+          ],
+          "modes": 1,
+          "accuracy": []
+        },
+        "test_images": 275,
+        "png_sha256": "f5c3fceb15f087389fa93b854eb619579aa6803c08a094928d34008f6bcb54ce",
+        "method": "variable_regions"
+      }
+    },
+    "screw_bag": {
+      "42": {
+        "options": {
+          "shared_components": true,
+          "patch_search": true,
+          "recover_pair": true,
+          "aligned_types": true,
+          "aligned_surplus": true,
+          "isolated_texture": true,
+          "local_evidence": true,
+          "patch_deformation": true,
+          "free_space": "direct",
+          "material_field": true,
+          "material_extent": true,
+          "region_texture": true,
+          "rank_material": true,
+          "contact_occupancy": true,
+          "contact_track": true,
+          "vacancy": true,
+          "pixel_owner": true,
+          "region_evidence": true,
+          "learn_direction": true,
+          "learn_joins": true,
+          "respect_surplus": true,
+          "predict_views": true,
+          "predict_layout": true
+        },
+        "view_prediction": null,
+        "test_images": 341,
+        "png_sha256": "468fbe56efbb26e4e07a294e27592031a02b067c9df272ddbfcc824488d56af0",
+        "method": "mobile"
+      },
+      "7": {
+        "options": {
+          "shared_components": true,
+          "patch_search": true,
+          "recover_pair": true,
+          "aligned_types": true,
+          "aligned_surplus": true,
+          "isolated_texture": true,
+          "local_evidence": true,
+          "patch_deformation": true,
+          "free_space": "direct",
+          "material_field": true,
+          "material_extent": true,
+          "region_texture": true,
+          "rank_material": true,
+          "contact_occupancy": true,
+          "contact_track": true,
+          "vacancy": true,
+          "pixel_owner": true,
+          "region_evidence": true,
+          "learn_direction": true,
+          "learn_joins": true,
+          "respect_surplus": true,
+          "predict_views": true,
+          "predict_layout": true
+        },
+        "view_prediction": null,
+        "test_images": 341,
+        "png_sha256": "3c875e14e2a0356a0938ebe126f86d32d066eab313c709dea89396028ee2f17e",
+        "method": "mobile"
+      }
+    },
+    "pushpins": {
+      "42": {
+        "options": {
+          "shared_components": true,
+          "patch_search": true,
+          "recover_pair": true,
+          "aligned_types": true,
+          "aligned_surplus": true,
+          "isolated_texture": true,
+          "local_evidence": true,
+          "patch_deformation": true,
+          "free_space": "direct",
+          "material_field": true,
+          "material_extent": true,
+          "region_texture": true,
+          "rank_material": true,
+          "contact_occupancy": true,
+          "contact_track": true,
+          "vacancy": true,
+          "pixel_owner": true,
+          "region_evidence": true,
+          "learn_direction": true,
+          "learn_joins": true,
+          "respect_surplus": true,
+          "predict_views": true,
+          "predict_layout": true
+        },
+        "view_prediction": null,
+        "test_images": 310,
+        "png_sha256": "58abbf976b1deb14a247263cc137199c6ef913066fe59b94309f52171181ebd8",
+        "method": "support"
+      },
+      "7": {
+        "options": {
+          "shared_components": true,
+          "patch_search": true,
+          "recover_pair": true,
+          "aligned_types": true,
+          "aligned_surplus": true,
+          "isolated_texture": true,
+          "local_evidence": true,
+          "patch_deformation": true,
+          "free_space": "direct",
+          "material_field": true,
+          "material_extent": true,
+          "region_texture": true,
+          "rank_material": true,
+          "contact_occupancy": true,
+          "contact_track": true,
+          "vacancy": true,
+          "pixel_owner": true,
+          "region_evidence": true,
+          "learn_direction": true,
+          "learn_joins": true,
+          "respect_surplus": true,
+          "predict_views": true,
+          "predict_layout": true
+        },
+        "view_prediction": null,
+        "test_images": 310,
+        "png_sha256": "9bd0748358562a1d1eb294f58cf761f20ae49e543c6c1fcfa69513e11483cf40",
+        "method": "support"
+      }
+    },
+    "splicing_connectors": {
+      "42": {
+        "options": {
+          "shared_components": true,
+          "patch_search": true,
+          "recover_pair": true,
+          "aligned_types": true,
+          "aligned_surplus": true,
+          "isolated_texture": true,
+          "local_evidence": true,
+          "patch_deformation": true,
+          "free_space": "direct",
+          "material_field": true,
+          "material_extent": true,
+          "region_texture": true,
+          "rank_material": true,
+          "contact_occupancy": true,
+          "contact_track": true,
+          "vacancy": true,
+          "pixel_owner": true,
+          "region_evidence": true,
+          "learn_direction": true,
+          "learn_joins": true,
+          "respect_surplus": true,
+          "predict_views": true,
+          "predict_layout": true
+        },
+        "view_prediction": {
+          "route": "joint",
+          "links": [
+            0,
+            1
+          ],
+          "centers": [
+            [
+              506.53703703703684,
+              161.75925925925938
+            ],
+            [
+              129.70370370370367,
+              151.53703703703704
+            ]
+          ],
+          "modes": 3,
+          "accuracy": [
+            1.0,
+            1.0
+          ]
+        },
+        "test_images": 312,
+        "png_sha256": "4d0caa3e6ae277c72039ffc12ea8d9f5c73ab03c8d130f7c844193909ddc12b9",
+        "method": "joint"
+      },
+      "7": {
+        "options": {
+          "shared_components": true,
+          "patch_search": true,
+          "recover_pair": true,
+          "aligned_types": true,
+          "aligned_surplus": true,
+          "isolated_texture": true,
+          "local_evidence": true,
+          "patch_deformation": true,
+          "free_space": "direct",
+          "material_field": true,
+          "material_extent": true,
+          "region_texture": true,
+          "rank_material": true,
+          "contact_occupancy": true,
+          "contact_track": true,
+          "vacancy": true,
+          "pixel_owner": true,
+          "region_evidence": true,
+          "learn_direction": true,
+          "learn_joins": true,
+          "respect_surplus": true,
+          "predict_views": true,
+          "predict_layout": true
+        },
+        "view_prediction": {
+          "route": "joint",
+          "links": [
+            0,
+            1
+          ],
+          "centers": [
+            [
+              131.42592592592604,
+              152.9259259259258
+            ],
+            [
+              507.83333333333303,
+              163.99999999999991
+            ]
+          ],
+          "modes": 3,
+          "accuracy": [
+            1.0,
+            1.0
+          ]
+        },
+        "test_images": 312,
+        "png_sha256": "8d5639950a29639dee00747be47220ef1c557f4a90817704720a377038d37724",
+        "method": "joint"
+      }
+    }
+  },
+  "controls": {
+    "pixel": {
+      "42": {
+        "options": {
+          "shared_components": true,
+          "patch_search": true,
+          "recover_pair": true,
+          "aligned_types": true,
+          "aligned_surplus": true,
+          "isolated_texture": true,
+          "local_evidence": true,
+          "patch_deformation": true,
+          "free_space": "direct",
+          "material_field": true,
+          "material_extent": true,
+          "region_texture": true,
+          "rank_material": true,
+          "contact_occupancy": true,
+          "contact_track": true,
+          "vacancy": true,
+          "pixel_owner": true,
+          "region_evidence": true,
+          "learn_direction": true,
+          "learn_joins": true,
+          "respect_surplus": true,
+          "conflict_pixels": true,
+          "predict_views": true,
+          "predict_layout": true
+        },
+        "region_limit": 4.170206069946289,
+        "view_prediction": {
+          "route": "landmark_motion",
+          "links": [
+            0
+          ],
+          "centers": [
+            [
+              159.09452736318403,
+              342.9353233830849
+            ],
+            [
+              159.4328358208955,
+              517.3830845771142
+            ]
+          ],
+          "modes": 3,
+          "accuracy": [
+            1.0,
+            0.9444444444444444
+          ]
+        },
+        "conflict_pixels": {
+          "0": 16
+        },
+        "layout_prediction": {
+          "fixed": true,
+          "validation": {
+            "slots": 8.922943031424532,
+            "pooled": 11.646300515256737,
+            "mean": 87.62612577267309
+          },
+          "deletions": 108
+        },
+        "seed": 42,
+        "method": "landmark_motion",
+        "train_images": 335,
+        "validation_images": 54,
+        "test_images": 330,
+        "png_sha256": "0ba2a5c6940d3b461182795a74dcbb3987ec9f55c6cc3f518869b499e579f30a",
+        "results": {
+          "logical_anomalies": {
+            "images": 236,
+            "image_auroc": 0.9999250824093497,
+            "macro_anomaly_dice": 0.8891495516206379,
+            "dice": 0.900746038627847,
+            "precision": 0.9371568664478319,
+            "recall": 0.8670586955544131,
+            "iou": 0.8194157767723513,
+            "pixel_auroc": 0.9583992076496003,
+            "pixel_ap": 0.8576610971145425,
+            "aupro_30": 0.8790948548771959,
+            "hits": 2853563,
+            "predicted": 3044915,
+            "foreground": 3291084,
+            "defective_images": 142,
+            "zero_overlap": 0,
+            "passed": true
+          },
+          "structural_anomalies": {
+            "images": 188,
+            "image_auroc": 0.9928700769578995,
+            "macro_anomaly_dice": 0.7329636000065973,
+            "dice": 0.8662897404878444,
+            "precision": 0.8651502958197016,
+            "recall": 0.8674321905213712,
+            "iou": 0.7641191682084765,
+            "pixel_auroc": 0.9855783066414069,
+            "pixel_ap": 0.8443858844409534,
+            "aupro_30": 0.9226168314139842,
+            "hits": 427867,
+            "predicted": 494558,
+            "foreground": 493257,
+            "defective_images": 94,
+            "zero_overlap": 0,
+            "passed": true
+          },
+          "combined": {
+            "images": 330,
+            "image_auroc": 0.997115037865128,
+            "macro_anomaly_dice": 0.8269398929269098,
+            "dice": 0.8962950934615497,
+            "precision": 0.9275162329402906,
+            "recall": 0.8671073774799892,
+            "iou": 0.8120785620792427,
+            "pixel_auroc": 0.961383375728312,
+            "pixel_ap": 0.8558802660331827,
+            "aupro_30": 0.8947218260428319,
+            "hits": 3281430,
+            "predicted": 3537868,
+            "foreground": 3784341,
+            "defective_images": 236,
+            "zero_overlap": 0,
+            "passed": true
+          }
+        },
+        "changes": {
+          "logical_anomalies/120": [
+            [
+              37426,
+              40228,
+              47310
+            ],
+            [
+              39476,
+              42936,
+              47310
+            ]
+          ],
+          "logical_anomalies/121": [
+            [
+              37592,
+              39746,
+              47099
+            ],
+            [
+              42201,
+              45711,
+              47099
+            ]
+          ],
+          "logical_anomalies/122": [
+            [
+              38577,
+              40197,
+              48079
+            ],
+            [
+              41880,
+              44599,
+              48079
+            ]
+          ],
+          "logical_anomalies/123": [
+            [
+              38134,
+              39760,
+              47765
+            ],
+            [
+              40960,
+              44366,
+              47765
+            ]
+          ],
+          "logical_anomalies/124": [
+            [
+              38118,
+              39746,
+              47907
+            ],
+            [
+              40068,
+              42760,
+              47907
+            ]
+          ],
+          "logical_anomalies/125": [
+            [
+              37772,
+              40204,
+              47870
+            ],
+            [
+              39723,
+              43981,
+              47870
+            ]
+          ],
+          "logical_anomalies/126": [
+            [
+              37900,
+              39746,
+              47930
+            ],
+            [
+              42961,
+              47219,
+              47930
+            ]
+          ],
+          "logical_anomalies/127": [
+            [
+              37566,
+              39755,
+              48206
+            ],
+            [
+              43341,
+              47177,
+              48206
+            ]
+          ],
+          "logical_anomalies/128": [
+            [
+              37625,
+              39746,
+              47375
+            ],
+            [
+              43071,
+              47106,
+              47375
+            ]
+          ],
+          "logical_anomalies/129": [
+            [
+              37669,
+              39746,
+              47359
+            ],
+            [
+              42784,
+              47429,
+              47359
+            ]
+          ],
+          "logical_anomalies/130": [
+            [
+              37914,
+              39746,
+              47853
+            ],
+            [
+              43269,
+              47549,
+              47853
+            ]
+          ],
+          "logical_anomalies/131": [
+            [
+              37854,
+              39746,
+              47960
+            ],
+            [
+              42336,
+              45990,
+              47960
+            ]
+          ],
+          "logical_anomalies/132": [
+            [
+              38094,
+              39746,
+              48057
+            ],
+            [
+              40375,
+              44346,
+              48057
+            ]
+          ],
+          "logical_anomalies/133": [
+            [
+              37508,
+              40268,
+              47558
+            ],
+            [
+              42365,
+              46162,
+              47558
+            ]
+          ],
+          "logical_anomalies/134": [
+            [
+              37671,
+              39746,
+              47561
+            ],
+            [
+              44826,
+              48994,
+              47561
+            ]
+          ],
+          "logical_anomalies/135": [
+            [
+              37894,
+              39752,
+              48497
+            ],
+            [
+              43684,
+              46690,
+              48497
+            ]
+          ],
+          "logical_anomalies/136": [
+            [
+              37520,
+              40145,
+              47433
+            ],
+            [
+              41644,
+              45625,
+              47433
+            ]
+          ],
+          "logical_anomalies/137": [
+            [
+              37893,
+              39770,
+              47721
+            ],
+            [
+              42138,
+              46108,
+              47721
+            ]
+          ],
+          "logical_anomalies/138": [
+            [
+              38259,
+              39746,
+              48185
+            ],
+            [
+              43446,
+              47751,
+              48185
+            ]
+          ],
+          "logical_anomalies/139": [
+            [
+              37789,
+              40199,
+              47436
+            ],
+            [
+              43026,
+              46766,
+              47436
+            ]
+          ],
+          "logical_anomalies/140": [
+            [
+              37839,
+              39832,
+              47615
+            ],
+            [
+              41461,
+              45505,
+              47615
+            ]
+          ],
+          "logical_anomalies/141": [
+            [
+              37827,
+              39747,
+              47530
+            ],
+            [
+              40804,
+              44148,
+              47530
+            ]
+          ]
+        }
+      },
+      "7": {
+        "options": {
+          "shared_components": true,
+          "patch_search": true,
+          "recover_pair": true,
+          "aligned_types": true,
+          "aligned_surplus": true,
+          "isolated_texture": true,
+          "local_evidence": true,
+          "patch_deformation": true,
+          "free_space": "direct",
+          "material_field": true,
+          "material_extent": true,
+          "region_texture": true,
+          "rank_material": true,
+          "contact_occupancy": true,
+          "contact_track": true,
+          "vacancy": true,
+          "pixel_owner": true,
+          "region_evidence": true,
+          "learn_direction": true,
+          "learn_joins": true,
+          "respect_surplus": true,
+          "conflict_pixels": true,
+          "predict_views": true,
+          "predict_layout": true
+        },
+        "region_limit": 3.7763516902923584,
+        "view_prediction": {
+          "route": "landmark_motion",
+          "links": [
+            1
+          ],
+          "centers": [
+            [
+              161.1442786069652,
+              515.5920398009949
+            ],
+            [
+              159.41293532338312,
+              343.8905472636817
+            ]
+          ],
+          "modes": 3,
+          "accuracy": [
+            0.9629629629629629,
+            1.0
+          ]
+        },
+        "conflict_pixels": {
+          "1": 8
+        },
+        "layout_prediction": {
+          "fixed": true,
+          "validation": {
+            "slots": 9.46312131119964,
+            "pooled": 15.11579383340849,
+            "mean": 86.41911372379991
+          },
+          "deletions": 108
+        },
+        "seed": 7,
+        "method": "landmark_motion",
+        "train_images": 335,
+        "validation_images": 54,
+        "test_images": 330,
+        "png_sha256": "a340e7576cf9bab11fc55c927e94f97d46c567a72b5e1290679b550a53b445d3",
+        "results": {
+          "logical_anomalies": {
+            "images": 236,
+            "image_auroc": 0.9999250824093497,
+            "macro_anomaly_dice": 0.8788008925402627,
+            "dice": 0.8895114377370679,
+            "precision": 0.9296237799032602,
+            "recall": 0.8527175240741348,
+            "iou": 0.80100909452362,
+            "pixel_auroc": 0.9555929147471597,
+            "pixel_ap": 0.8403381711998297,
+            "aupro_30": 0.8693565088604129,
+            "hits": 2806365,
+            "predicted": 3018818,
+            "foreground": 3291084,
+            "defective_images": 142,
+            "zero_overlap": 0,
+            "passed": true
+          },
+          "structural_anomalies": {
+            "images": 188,
+            "image_auroc": 0.9858533272974197,
+            "macro_anomaly_dice": 0.7321225078929934,
+            "dice": 0.865489564652742,
+            "precision": 0.8690168394073607,
+            "recall": 0.8619908080371895,
+            "iou": 0.7628749262124042,
+            "pixel_auroc": 0.9829641212514069,
+            "pixel_ap": 0.8320336523908031,
+            "aupro_30": 0.9101658290934006,
+            "hits": 425183,
+            "predicted": 489269,
+            "foreground": 493257,
+            "defective_images": 94,
+            "zero_overlap": 1,
+            "passed": true
+          },
+          "combined": {
+            "images": 330,
+            "image_auroc": 0.9943202307969707,
+            "macro_anomaly_dice": 0.8203781461129607,
+            "dice": 0.8865356804392915,
+            "precision": 0.9217345865961274,
+            "recall": 0.8539262185939375,
+            "iou": 0.7961958590546069,
+            "pixel_auroc": 0.9585930240127661,
+            "pixel_ap": 0.8385070355036455,
+            "aupro_30": 0.8842363520340307,
+            "hits": 3231548,
+            "predicted": 3505942,
+            "foreground": 3784341,
+            "defective_images": 236,
+            "zero_overlap": 1,
+            "passed": true
+          }
+        },
+        "changes": {
+          "logical_anomalies/120": [
+            [
+              37744,
+              40845,
+              47310
+            ],
+            [
+              38833,
+              42821,
+              47310
+            ]
+          ],
+          "logical_anomalies/121": [
+            [
+              37736,
+              40267,
+              47099
+            ],
+            [
+              41658,
+              47284,
+              47099
+            ]
+          ],
+          "logical_anomalies/122": [
+            [
+              38810,
+              40832,
+              48079
+            ],
+            [
+              41341,
+              44381,
+              48079
+            ]
+          ],
+          "logical_anomalies/123": [
+            [
+              38278,
+              40283,
+              47765
+            ],
+            [
+              40302,
+              44766,
+              47765
+            ]
+          ],
+          "logical_anomalies/124": [
+            [
+              38207,
+              40267,
+              47907
+            ],
+            [
+              39597,
+              42598,
+              47907
+            ]
+          ],
+          "logical_anomalies/125": [
+            [
+              38130,
+              40884,
+              47870
+            ],
+            [
+              39903,
+              42908,
+              47870
+            ]
+          ],
+          "logical_anomalies/126": [
+            [
+              37794,
+              40267,
+              47930
+            ],
+            [
+              43135,
+              47664,
+              47930
+            ]
+          ],
+          "logical_anomalies/127": [
+            [
+              37696,
+              40313,
+              48206
+            ],
+            [
+              43384,
+              49964,
+              48206
+            ]
+          ],
+          "logical_anomalies/128": [
+            [
+              37740,
+              40267,
+              47375
+            ],
+            [
+              42569,
+              49356,
+              47375
+            ]
+          ],
+          "logical_anomalies/129": [
+            [
+              38018,
+              40267,
+              47359
+            ],
+            [
+              42270,
+              47160,
+              47359
+            ]
+          ],
+          "logical_anomalies/130": [
+            [
+              38086,
+              40267,
+              47853
+            ],
+            [
+              43457,
+              48056,
+              47853
+            ]
+          ],
+          "logical_anomalies/131": [
+            [
+              37910,
+              40267,
+              47960
+            ],
+            [
+              41933,
+              48958,
+              47960
+            ]
+          ],
+          "logical_anomalies/132": [
+            [
+              38230,
+              40267,
+              48057
+            ],
+            [
+              40661,
+              44299,
+              48057
+            ]
+          ],
+          "logical_anomalies/133": [
+            [
+              37937,
+              40902,
+              47558
+            ],
+            [
+              42173,
+              45981,
+              47558
+            ]
+          ],
+          "logical_anomalies/134": [
+            [
+              37815,
+              40267,
+              47561
+            ],
+            [
+              43902,
+              49402,
+              47561
+            ]
+          ],
+          "logical_anomalies/135": [
+            [
+              38030,
+              40308,
+              48497
+            ],
+            [
+              43204,
+              48953,
+              48497
+            ]
+          ],
+          "logical_anomalies/136": [
+            [
+              37714,
+              40772,
+              47433
+            ],
+            [
+              41862,
+              45377,
+              47433
+            ]
+          ],
+          "logical_anomalies/137": [
+            [
+              38095,
+              40321,
+              47721
+            ],
+            [
+              42082,
+              47470,
+              47721
+            ]
+          ],
+          "logical_anomalies/138": [
+            [
+              38433,
+              40267,
+              48185
+            ],
+            [
+              43203,
+              47986,
+              48185
+            ]
+          ],
+          "logical_anomalies/139": [
+            [
+              38110,
+              40819,
+              47436
+            ],
+            [
+              42648,
+              46462,
+              47436
+            ]
+          ],
+          "logical_anomalies/140": [
+            [
+              37973,
+              40374,
+              47615
+            ],
+            [
+              41956,
+              48062,
+              47615
+            ]
+          ],
+          "logical_anomalies/141": [
+            [
+              37913,
+              40288,
+              47530
+            ],
+            [
+              39930,
+              43943,
+              47530
+            ]
+          ]
+        }
+      }
+    },
+    "merge": {
+      "42": {
+        "options": {
+          "shared_components": true,
+          "patch_search": true,
+          "recover_pair": true,
+          "aligned_types": true,
+          "aligned_surplus": true,
+          "isolated_texture": true,
+          "local_evidence": true,
+          "patch_deformation": true,
+          "free_space": "direct",
+          "material_field": true,
+          "material_extent": true,
+          "region_texture": true,
+          "rank_material": true,
+          "contact_occupancy": true,
+          "contact_track": true,
+          "vacancy": true,
+          "pixel_owner": true,
+          "region_evidence": true,
+          "learn_direction": true,
+          "learn_joins": true,
+          "respect_surplus": true,
+          "conflict_pixels": true,
+          "predict_views": true,
+          "predict_layout": true
+        },
+        "region_limit": 4.170206069946289,
+        "view_prediction": {
+          "route": "landmark_motion",
+          "links": [
+            0
+          ],
+          "centers": [
+            [
+              159.09452736318403,
+              342.9353233830849
+            ],
+            [
+              159.4328358208955,
+              517.3830845771142
+            ]
+          ],
+          "modes": 3,
+          "accuracy": [
+            1.0,
+            0.9444444444444444
+          ]
+        },
+        "conflict_pixels": {
+          "0": 16
+        },
+        "layout_prediction": {
+          "fixed": true,
+          "validation": {
+            "slots": 8.922943031424532,
+            "pooled": 11.646300515256737,
+            "mean": 87.62612577267309
+          },
+          "deletions": 108
+        },
+        "seed": 42,
+        "method": "landmark_motion",
+        "train_images": 335,
+        "validation_images": 54,
+        "test_images": 330,
+        "png_sha256": "91e55526bf314649740000154d5108b713ef8581a051736100a0fc575dd9637f",
+        "results": {
+          "logical_anomalies": {
+            "images": 236,
+            "image_auroc": 0.9999250824093497,
+            "macro_anomaly_dice": 0.8891932089118672,
+            "dice": 0.9008097862162505,
+            "precision": 0.9321637119002838,
+            "recall": 0.8714964431172222,
+            "iou": 0.819521293876323,
+            "pixel_auroc": 0.9672147229894218,
+            "pixel_ap": 0.874425052364648,
+            "aupro_30": 0.9238223557864016,
+            "hits": 2868168,
+            "predicted": 3076893,
+            "foreground": 3291084,
+            "defective_images": 142,
+            "zero_overlap": 0,
+            "passed": true
+          },
+          "structural_anomalies": {
+            "images": 188,
+            "image_auroc": 0.9928700769578995,
+            "macro_anomaly_dice": 0.7329636000065973,
+            "dice": 0.8662897404878444,
+            "precision": 0.8651502958197016,
+            "recall": 0.8674321905213712,
+            "iou": 0.7641191682084765,
+            "pixel_auroc": 0.9855783066414069,
+            "pixel_ap": 0.8443858844409534,
+            "aupro_30": 0.9226168314139842,
+            "hits": 427867,
+            "predicted": 494558,
+            "foreground": 493257,
+            "defective_images": 94,
+            "zero_overlap": 0,
+            "passed": true
+          },
+          "combined": {
+            "images": 330,
+            "image_auroc": 0.997115037865128,
+            "macro_anomaly_dice": 0.8269661612970562,
+            "dice": 0.8963696462980885,
+            "precision": 0.9232989322228465,
+            "recall": 0.8709667019964639,
+            "iou": 0.8122009722652084,
+            "pixel_auroc": 0.9691356284838502,
+            "pixel_ap": 0.8702524350586974,
+            "aupro_30": 0.9222265011432356,
+            "hits": 3296035,
+            "predicted": 3569846,
+            "foreground": 3784341,
+            "defective_images": 236,
+            "zero_overlap": 0,
+            "passed": true
+          }
+        },
+        "changes": {
+          "logical_anomalies/120": [
+            [
+              37426,
+              40228,
+              47310
+            ],
+            [
+              40379,
+              44609,
+              47310
+            ]
+          ],
+          "logical_anomalies/121": [
+            [
+              37592,
+              39746,
+              47099
+            ],
+            [
+              42570,
+              46707,
+              47099
+            ]
+          ],
+          "logical_anomalies/122": [
+            [
+              38577,
+              40197,
+              48079
+            ],
+            [
+              42742,
+              46027,
+              48079
+            ]
+          ],
+          "logical_anomalies/123": [
+            [
+              38134,
+              39760,
+              47765
+            ],
+            [
+              41581,
+              45744,
+              47765
+            ]
+          ],
+          "logical_anomalies/124": [
+            [
+              38118,
+              39746,
+              47907
+            ],
+            [
+              41276,
+              44721,
+              47907
+            ]
+          ],
+          "logical_anomalies/125": [
+            [
+              37772,
+              40204,
+              47870
+            ],
+            [
+              40736,
+              45757,
+              47870
+            ]
+          ],
+          "logical_anomalies/126": [
+            [
+              37900,
+              39746,
+              47930
+            ],
+            [
+              43838,
+              48896,
+              47930
+            ]
+          ],
+          "logical_anomalies/127": [
+            [
+              37566,
+              39755,
+              48206
+            ],
+            [
+              43835,
+              48728,
+              48206
+            ]
+          ],
+          "logical_anomalies/128": [
+            [
+              37625,
+              39746,
+              47375
+            ],
+            [
+              43356,
+              48098,
+              47375
+            ]
+          ],
+          "logical_anomalies/129": [
+            [
+              37669,
+              39746,
+              47359
+            ],
+            [
+              43326,
+              48793,
+              47359
+            ]
+          ],
+          "logical_anomalies/130": [
+            [
+              37914,
+              39746,
+              47853
+            ],
+            [
+              44023,
+              49169,
+              47853
+            ]
+          ],
+          "logical_anomalies/131": [
+            [
+              37854,
+              39746,
+              47960
+            ],
+            [
+              42895,
+              47546,
+              47960
+            ]
+          ],
+          "logical_anomalies/132": [
+            [
+              38094,
+              39746,
+              48057
+            ],
+            [
+              41412,
+              46153,
+              48057
+            ]
+          ],
+          "logical_anomalies/133": [
+            [
+              37508,
+              40268,
+              47558
+            ],
+            [
+              43229,
+              48145,
+              47558
+            ]
+          ],
+          "logical_anomalies/134": [
+            [
+              37671,
+              39746,
+              47561
+            ],
+            [
+              45179,
+              50104,
+              47561
+            ]
+          ],
+          "logical_anomalies/135": [
+            [
+              37894,
+              39752,
+              48497
+            ],
+            [
+              44112,
+              47908,
+              48497
+            ]
+          ],
+          "logical_anomalies/136": [
+            [
+              37520,
+              40145,
+              47433
+            ],
+            [
+              42322,
+              46980,
+              47433
+            ]
+          ],
+          "logical_anomalies/137": [
+            [
+              37893,
+              39770,
+              47721
+            ],
+            [
+              42433,
+              47000,
+              47721
+            ]
+          ],
+          "logical_anomalies/138": [
+            [
+              38259,
+              39746,
+              48185
+            ],
+            [
+              44013,
+              48982,
+              48185
+            ]
+          ],
+          "logical_anomalies/139": [
+            [
+              37789,
+              40199,
+              47436
+            ],
+            [
+              43421,
+              47906,
+              47436
+            ]
+          ],
+          "logical_anomalies/140": [
+            [
+              37839,
+              39832,
+              47615
+            ],
+            [
+              42226,
+              47281,
+              47615
+            ]
+          ],
+          "logical_anomalies/141": [
+            [
+              37827,
+              39747,
+              47530
+            ],
+            [
+              41540,
+              45642,
+              47530
+            ]
+          ]
+        }
+      },
+      "7": {
+        "options": {
+          "shared_components": true,
+          "patch_search": true,
+          "recover_pair": true,
+          "aligned_types": true,
+          "aligned_surplus": true,
+          "isolated_texture": true,
+          "local_evidence": true,
+          "patch_deformation": true,
+          "free_space": "direct",
+          "material_field": true,
+          "material_extent": true,
+          "region_texture": true,
+          "rank_material": true,
+          "contact_occupancy": true,
+          "contact_track": true,
+          "vacancy": true,
+          "pixel_owner": true,
+          "region_evidence": true,
+          "learn_direction": true,
+          "learn_joins": true,
+          "respect_surplus": true,
+          "conflict_pixels": true,
+          "predict_views": true,
+          "predict_layout": true
+        },
+        "region_limit": 3.7763516902923584,
+        "view_prediction": {
+          "route": "landmark_motion",
+          "links": [
+            1
+          ],
+          "centers": [
+            [
+              161.1442786069652,
+              515.5920398009949
+            ],
+            [
+              159.41293532338312,
+              343.8905472636817
+            ]
+          ],
+          "modes": 3,
+          "accuracy": [
+            0.9629629629629629,
+            1.0
+          ]
+        },
+        "conflict_pixels": {
+          "1": 8
+        },
+        "layout_prediction": {
+          "fixed": true,
+          "validation": {
+            "slots": 9.46312131119964,
+            "pooled": 15.11579383340849,
+            "mean": 86.41911372379991
+          },
+          "deletions": 108
+        },
+        "seed": 7,
+        "method": "landmark_motion",
+        "train_images": 335,
+        "validation_images": 54,
+        "test_images": 330,
+        "png_sha256": "1105d2988223adb9a73b8d44033f4b0afdb3320688bfae443a85625106d69402",
+        "results": {
+          "logical_anomalies": {
+            "images": 236,
+            "image_auroc": 0.9999250824093497,
+            "macro_anomaly_dice": 0.8789888781021057,
+            "dice": 0.8898693300345665,
+            "precision": 0.9235366907528243,
+            "recall": 0.8585703069262286,
+            "iou": 0.8015897174179276,
+            "pixel_auroc": 0.9625543366536542,
+            "pixel_ap": 0.860362577721113,
+            "aupro_30": 0.9138552110061088,
+            "hits": 2825627,
+            "predicted": 3059572,
+            "foreground": 3291084,
+            "defective_images": 142,
+            "zero_overlap": 0,
+            "passed": true
+          },
+          "structural_anomalies": {
+            "images": 188,
+            "image_auroc": 0.9858533272974197,
+            "macro_anomaly_dice": 0.7321225078929934,
+            "dice": 0.865489564652742,
+            "precision": 0.8690168394073607,
+            "recall": 0.8619908080371895,
+            "iou": 0.7628749262124042,
+            "pixel_auroc": 0.9829641212514069,
+            "pixel_ap": 0.8320336523908031,
+            "aupro_30": 0.9101658290934006,
+            "hits": 425183,
+            "predicted": 489269,
+            "foreground": 493257,
+            "defective_images": 94,
+            "zero_overlap": 1,
+            "passed": true
+          },
+          "combined": {
+            "images": 330,
+            "image_auroc": 0.9943202307969707,
+            "macro_anomaly_dice": 0.8204912560696626,
+            "dice": 0.8868622542758957,
+            "precision": 0.9165741862285349,
+            "recall": 0.8590161404588011,
+            "iou": 0.7967228293916,
+            "pixel_auroc": 0.9647437069122663,
+            "pixel_ap": 0.8561205821077469,
+            "aupro_30": 0.9116411763265205,
+            "hits": 3250810,
+            "predicted": 3546696,
+            "foreground": 3784341,
+            "defective_images": 236,
+            "zero_overlap": 1,
+            "passed": true
+          }
+        },
+        "changes": {
+          "logical_anomalies/120": [
+            [
+              37744,
+              40845,
+              47310
+            ],
+            [
+              40569,
+              45465,
+              47310
+            ]
+          ],
+          "logical_anomalies/121": [
+            [
+              37736,
+              40267,
+              47099
+            ],
+            [
+              42475,
+              48936,
+              47099
+            ]
+          ],
+          "logical_anomalies/122": [
+            [
+              38810,
+              40832,
+              48079
+            ],
+            [
+              42269,
+              46245,
+              48079
+            ]
+          ],
+          "logical_anomalies/123": [
+            [
+              38278,
+              40283,
+              47765
+            ],
+            [
+              41376,
+              46438,
+              47765
+            ]
+          ],
+          "logical_anomalies/124": [
+            [
+              38207,
+              40267,
+              47907
+            ],
+            [
+              41230,
+              45436,
+              47907
+            ]
+          ],
+          "logical_anomalies/125": [
+            [
+              38130,
+              40884,
+              47870
+            ],
+            [
+              40858,
+              45244,
+              47870
+            ]
+          ],
+          "logical_anomalies/126": [
+            [
+              37794,
+              40267,
+              47930
+            ],
+            [
+              43959,
+              49664,
+              47930
+            ]
+          ],
+          "logical_anomalies/127": [
+            [
+              37696,
+              40313,
+              48206
+            ],
+            [
+              43763,
+              51352,
+              48206
+            ]
+          ],
+          "logical_anomalies/128": [
+            [
+              37740,
+              40267,
+              47375
+            ],
+            [
+              43491,
+              51594,
+              47375
+            ]
+          ],
+          "logical_anomalies/129": [
+            [
+              38018,
+              40267,
+              47359
+            ],
+            [
+              42990,
+              48707,
+              47359
+            ]
+          ],
+          "logical_anomalies/130": [
+            [
+              38086,
+              40267,
+              47853
+            ],
+            [
+              43866,
+              49399,
+              47853
+            ]
+          ],
+          "logical_anomalies/131": [
+            [
+              37910,
+              40267,
+              47960
+            ],
+            [
+              42406,
+              50303,
+              47960
+            ]
+          ],
+          "logical_anomalies/132": [
+            [
+              38230,
+              40267,
+              48057
+            ],
+            [
+              41612,
+              46390,
+              48057
+            ]
+          ],
+          "logical_anomalies/133": [
+            [
+              37937,
+              40902,
+              47558
+            ],
+            [
+              42882,
+              47561,
+              47558
+            ]
+          ],
+          "logical_anomalies/134": [
+            [
+              37815,
+              40267,
+              47561
+            ],
+            [
+              44815,
+              51150,
+              47561
+            ]
+          ],
+          "logical_anomalies/135": [
+            [
+              38030,
+              40308,
+              48497
+            ],
+            [
+              43913,
+              50855,
+              48497
+            ]
+          ],
+          "logical_anomalies/136": [
+            [
+              37714,
+              40772,
+              47433
+            ],
+            [
+              42419,
+              46878,
+              47433
+            ]
+          ],
+          "logical_anomalies/137": [
+            [
+              38095,
+              40321,
+              47721
+            ],
+            [
+              42562,
+              48928,
+              47721
+            ]
+          ],
+          "logical_anomalies/138": [
+            [
+              38433,
+              40267,
+              48185
+            ],
+            [
+              43869,
+              49373,
+              48185
+            ]
+          ],
+          "logical_anomalies/139": [
+            [
+              38110,
+              40819,
+              47436
+            ],
+            [
+              43549,
+              48500,
+              47436
+            ]
+          ],
+          "logical_anomalies/140": [
+            [
+              37973,
+              40374,
+              47615
+            ],
+            [
+              42690,
+              49671,
+              47615
+            ]
+          ],
+          "logical_anomalies/141": [
+            [
+              37913,
+              40288,
+              47530
+            ],
+            [
+              41702,
+              46516,
+              47530
+            ]
+          ]
+        }
+      }
+    },
+    "linked": {
+      "42": {
+        "options": {
+          "shared_components": true,
+          "patch_search": true,
+          "recover_pair": true,
+          "aligned_types": true,
+          "aligned_surplus": true,
+          "isolated_texture": true,
+          "local_evidence": true,
+          "patch_deformation": true,
+          "free_space": "direct",
+          "material_field": true,
+          "material_extent": true,
+          "region_texture": true,
+          "rank_material": true,
+          "contact_occupancy": true,
+          "contact_track": true,
+          "vacancy": true,
+          "pixel_owner": true,
+          "region_evidence": true,
+          "learn_direction": true,
+          "learn_joins": true,
+          "respect_surplus": true,
+          "conflict_pixels": true,
+          "predict_views": true,
+          "predict_layout": true
+        },
+        "region_limit": 4.170206069946289,
+        "view_prediction": {
+          "route": "landmark_motion",
+          "links": [
+            0
+          ],
+          "centers": [
+            [
+              159.09452736318403,
+              342.9353233830849
+            ],
+            [
+              159.4328358208955,
+              517.3830845771142
+            ]
+          ],
+          "modes": 3,
+          "accuracy": [
+            1.0,
+            0.9444444444444444
+          ]
+        },
+        "conflict_pixels": {
+          "0": 16
+        },
+        "layout_prediction": {
+          "fixed": true,
+          "validation": {
+            "slots": 8.922943031424532,
+            "pooled": 11.646300515256737,
+            "mean": 87.62612577267309
+          },
+          "deletions": 108
+        },
+        "seed": 42,
+        "method": "landmark_motion",
+        "train_images": 335,
+        "validation_images": 54,
+        "test_images": 330,
+        "png_sha256": "1a35cbe5eb9a0710495f24b5f92c60eff55cc9f3c7d57097276b8cd7c69affb5",
+        "results": {
+          "logical_anomalies": {
+            "images": 236,
+            "image_auroc": 0.9999250824093497,
+            "macro_anomaly_dice": 0.8903210721485493,
+            "dice": 0.9031853408611974,
+            "precision": 0.9409873247909939,
+            "recall": 0.8683032702902752,
+            "iou": 0.8234621349520992,
+            "pixel_auroc": 0.9667324255372287,
+            "pixel_ap": 0.8734667769574276,
+            "aupro_30": 0.9223797398096356,
+            "hits": 2857659,
+            "predicted": 3036873,
+            "foreground": 3291084,
+            "defective_images": 142,
+            "zero_overlap": 0,
+            "passed": true
+          },
+          "structural_anomalies": {
+            "images": 188,
+            "image_auroc": 0.9928700769578995,
+            "macro_anomaly_dice": 0.7329636000065973,
+            "dice": 0.8662897404878444,
+            "precision": 0.8651502958197016,
+            "recall": 0.8674321905213712,
+            "iou": 0.7641191682084765,
+            "pixel_auroc": 0.9855783066414069,
+            "pixel_ap": 0.8443858844409534,
+            "aupro_30": 0.9226168314139842,
+            "hits": 427867,
+            "predicted": 494558,
+            "foreground": 493257,
+            "defective_images": 94,
+            "zero_overlap": 0,
+            "passed": true
+          },
+          "combined": {
+            "images": 330,
+            "image_auroc": 0.997115037865128,
+            "macro_anomaly_dice": 0.82764479087167,
+            "dice": 0.898400597087816,
+            "precision": 0.9307897896383561,
+            "recall": 0.8681897323734833,
+            "iou": 0.8155420152850552,
+            "pixel_auroc": 0.9687017929691175,
+            "pixel_ap": 0.8693442762106947,
+            "aupro_30": 0.921407550848362,
+            "hits": 3285526,
+            "predicted": 3529826,
+            "foreground": 3784341,
+            "defective_images": 236,
+            "zero_overlap": 0,
+            "passed": true
+          }
+        },
+        "changes": {
+          "logical_anomalies/120": [
+            [
+              37426,
+              40228,
+              47310
+            ],
+            [
+              39728,
+              43308,
+              47310
+            ]
+          ],
+          "logical_anomalies/121": [
+            [
+              37592,
+              39746,
+              47099
+            ],
+            [
+              41864,
+              45074,
+              47099
+            ]
+          ],
+          "logical_anomalies/122": [
+            [
+              38577,
+              40197,
+              48079
+            ],
+            [
+              42659,
+              45152,
+              48079
+            ]
+          ],
+          "logical_anomalies/123": [
+            [
+              38134,
+              39760,
+              47765
+            ],
+            [
+              41439,
+              43965,
+              47765
+            ]
+          ],
+          "logical_anomalies/124": [
+            [
+              38118,
+              39746,
+              47907
+            ],
+            [
+              40630,
+              43132,
+              47907
+            ]
+          ],
+          "logical_anomalies/125": [
+            [
+              37772,
+              40204,
+              47870
+            ],
+            [
+              40304,
+              43891,
+              47870
+            ]
+          ],
+          "logical_anomalies/126": [
+            [
+              37900,
+              39746,
+              47930
+            ],
+            [
+              43208,
+              46396,
+              47930
+            ]
+          ],
+          "logical_anomalies/127": [
+            [
+              37566,
+              39755,
+              48206
+            ],
+            [
+              43215,
+              46439,
+              48206
+            ]
+          ],
+          "logical_anomalies/128": [
+            [
+              37625,
+              39746,
+              47375
+            ],
+            [
+              43233,
+              46474,
+              47375
+            ]
+          ],
+          "logical_anomalies/129": [
+            [
+              37669,
+              39746,
+              47359
+            ],
+            [
+              42818,
+              46172,
+              47359
+            ]
+          ],
+          "logical_anomalies/130": [
+            [
+              37914,
+              39746,
+              47853
+            ],
+            [
+              43474,
+              47072,
+              47853
+            ]
+          ],
+          "logical_anomalies/131": [
+            [
+              37854,
+              39746,
+              47960
+            ],
+            [
+              42609,
+              46078,
+              47960
+            ]
+          ],
+          "logical_anomalies/132": [
+            [
+              38094,
+              39746,
+              48057
+            ],
+            [
+              40888,
+              44033,
+              48057
+            ]
+          ],
+          "logical_anomalies/133": [
+            [
+              37508,
+              40268,
+              47558
+            ],
+            [
+              42783,
+              46787,
+              47558
+            ]
+          ],
+          "logical_anomalies/134": [
+            [
+              37671,
+              39746,
+              47561
+            ],
+            [
+              44568,
+              48053,
+              47561
+            ]
+          ],
+          "logical_anomalies/135": [
+            [
+              37894,
+              39752,
+              48497
+            ],
+            [
+              43480,
+              46374,
+              48497
+            ]
+          ],
+          "logical_anomalies/136": [
+            [
+              37520,
+              40145,
+              47433
+            ],
+            [
+              41040,
+              44866,
+              47433
+            ]
+          ],
+          "logical_anomalies/137": [
+            [
+              37893,
+              39770,
+              47721
+            ],
+            [
+              42136,
+              44934,
+              47721
+            ]
+          ],
+          "logical_anomalies/138": [
+            [
+              38259,
+              39746,
+              48185
+            ],
+            [
+              43391,
+              46305,
+              48185
+            ]
+          ],
+          "logical_anomalies/139": [
+            [
+              37789,
+              40199,
+              47436
+            ],
+            [
+              43317,
+              46720,
+              47436
+            ]
+          ],
+          "logical_anomalies/140": [
+            [
+              37839,
+              39832,
+              47615
+            ],
+            [
+              41711,
+              45392,
+              47615
+            ]
+          ],
+          "logical_anomalies/141": [
+            [
+              37827,
+              39747,
+              47530
+            ],
+            [
+              41440,
+              44259,
+              47530
+            ]
+          ]
+        }
+      },
+      "7": {
+        "options": {
+          "shared_components": true,
+          "patch_search": true,
+          "recover_pair": true,
+          "aligned_types": true,
+          "aligned_surplus": true,
+          "isolated_texture": true,
+          "local_evidence": true,
+          "patch_deformation": true,
+          "free_space": "direct",
+          "material_field": true,
+          "material_extent": true,
+          "region_texture": true,
+          "rank_material": true,
+          "contact_occupancy": true,
+          "contact_track": true,
+          "vacancy": true,
+          "pixel_owner": true,
+          "region_evidence": true,
+          "learn_direction": true,
+          "learn_joins": true,
+          "respect_surplus": true,
+          "conflict_pixels": true,
+          "predict_views": true,
+          "predict_layout": true
+        },
+        "region_limit": 3.7763516902923584,
+        "view_prediction": {
+          "route": "landmark_motion",
+          "links": [
+            1
+          ],
+          "centers": [
+            [
+              161.1442786069652,
+              515.5920398009949
+            ],
+            [
+              159.41293532338312,
+              343.8905472636817
+            ]
+          ],
+          "modes": 3,
+          "accuracy": [
+            0.9629629629629629,
+            1.0
+          ]
+        },
+        "conflict_pixels": {
+          "1": 8
+        },
+        "layout_prediction": {
+          "fixed": true,
+          "validation": {
+            "slots": 9.46312131119964,
+            "pooled": 15.11579383340849,
+            "mean": 86.41911372379991
+          },
+          "deletions": 108
+        },
+        "seed": 7,
+        "method": "landmark_motion",
+        "train_images": 335,
+        "validation_images": 54,
+        "test_images": 330,
+        "png_sha256": "a2089efaf9f5c34963e84ca7b17a6290bdd4cbdd983f748ea2f5bd53829c4fa6",
+        "results": {
+          "logical_anomalies": {
+            "images": 236,
+            "image_auroc": 0.9999250824093497,
+            "macro_anomaly_dice": 0.8807115960539136,
+            "dice": 0.8935563847486115,
+            "precision": 0.9354811584482454,
+            "recall": 0.855228246984884,
+            "iou": 0.80759324056978,
+            "pixel_auroc": 0.9619624291847274,
+            "pixel_ap": 0.8595814291623405,
+            "aupro_30": 0.9126502541023984,
+            "hits": 2814628,
+            "predicted": 3008749,
+            "foreground": 3291084,
+            "defective_images": 142,
+            "zero_overlap": 0,
+            "passed": true
+          },
+          "structural_anomalies": {
+            "images": 188,
+            "image_auroc": 0.9858533272974197,
+            "macro_anomaly_dice": 0.7321225078929934,
+            "dice": 0.865489564652742,
+            "precision": 0.8690168394073607,
+            "recall": 0.8619908080371895,
+            "iou": 0.7628749262124042,
+            "pixel_auroc": 0.9829641212514069,
+            "pixel_ap": 0.8320336523908031,
+            "aupro_30": 0.9101658290934006,
+            "hits": 425183,
+            "predicted": 489269,
+            "foreground": 493257,
+            "defective_images": 94,
+            "zero_overlap": 1,
+            "passed": true
+          },
+          "combined": {
+            "images": 330,
+            "image_auroc": 0.9943202307969707,
+            "macro_anomaly_dice": 0.8215278067016826,
+            "dice": 0.8900318040101568,
+            "precision": 0.926753059965279,
+            "recall": 0.8561096899037375,
+            "iou": 0.801853428977258,
+            "pixel_auroc": 0.9642095325450365,
+            "pixel_ap": 0.8553683361451908,
+            "aupro_30": 0.9110311253177805,
+            "hits": 3239811,
+            "predicted": 3495873,
+            "foreground": 3784341,
+            "defective_images": 236,
+            "zero_overlap": 1,
+            "passed": true
+          }
+        },
+        "changes": {
+          "logical_anomalies/120": [
+            [
+              37744,
+              40845,
+              47310
+            ],
+            [
+              39931,
+              44322,
+              47310
+            ]
+          ],
+          "logical_anomalies/121": [
+            [
+              37736,
+              40267,
+              47099
+            ],
+            [
+              41786,
+              45969,
+              47099
+            ]
+          ],
+          "logical_anomalies/122": [
+            [
+              38810,
+              40832,
+              48079
+            ],
+            [
+              42182,
+              45383,
+              48079
+            ]
+          ],
+          "logical_anomalies/123": [
+            [
+              38278,
+              40283,
+              47765
+            ],
+            [
+              41209,
+              44272,
+              47765
+            ]
+          ],
+          "logical_anomalies/124": [
+            [
+              38207,
+              40267,
+              47907
+            ],
+            [
+              40631,
+              43744,
+              47907
+            ]
+          ],
+          "logical_anomalies/125": [
+            [
+              38130,
+              40884,
+              47870
+            ],
+            [
+              40373,
+              43925,
+              47870
+            ]
+          ],
+          "logical_anomalies/126": [
+            [
+              37794,
+              40267,
+              47930
+            ],
+            [
+              43206,
+              46593,
+              47930
+            ]
+          ],
+          "logical_anomalies/127": [
+            [
+              37696,
+              40313,
+              48206
+            ],
+            [
+              43139,
+              48552,
+              48206
+            ]
+          ],
+          "logical_anomalies/128": [
+            [
+              37740,
+              40267,
+              47375
+            ],
+            [
+              43284,
+              47937,
+              47375
+            ]
+          ],
+          "logical_anomalies/129": [
+            [
+              38018,
+              40267,
+              47359
+            ],
+            [
+              42846,
+              46126,
+              47359
+            ]
+          ],
+          "logical_anomalies/130": [
+            [
+              38086,
+              40267,
+              47853
+            ],
+            [
+              43242,
+              47520,
+              47853
+            ]
+          ],
+          "logical_anomalies/131": [
+            [
+              37910,
+              40267,
+              47960
+            ],
+            [
+              42108,
+              46484,
+              47960
+            ]
+          ],
+          "logical_anomalies/132": [
+            [
+              38230,
+              40267,
+              48057
+            ],
+            [
+              40991,
+              44243,
+              48057
+            ]
+          ],
+          "logical_anomalies/133": [
+            [
+              37937,
+              40902,
+              47558
+            ],
+            [
+              42528,
+              46790,
+              47558
+            ]
+          ],
+          "logical_anomalies/134": [
+            [
+              37815,
+              40267,
+              47561
+            ],
+            [
+              44032,
+              48015,
+              47561
+            ]
+          ],
+          "logical_anomalies/135": [
+            [
+              38030,
+              40308,
+              48497
+            ],
+            [
+              43206,
+              48207,
+              48497
+            ]
+          ],
+          "logical_anomalies/136": [
+            [
+              37714,
+              40772,
+              47433
+            ],
+            [
+              41148,
+              44924,
+              47433
+            ]
+          ],
+          "logical_anomalies/137": [
+            [
+              38095,
+              40321,
+              47721
+            ],
+            [
+              42164,
+              45397,
+              47721
+            ]
+          ],
+          "logical_anomalies/138": [
+            [
+              38433,
+              40267,
+              48185
+            ],
+            [
+              43402,
+              46633,
+              48185
+            ]
+          ],
+          "logical_anomalies/139": [
+            [
+              38110,
+              40819,
+              47436
+            ],
+            [
+              43451,
+              47512,
+              47436
+            ]
+          ],
+          "logical_anomalies/140": [
+            [
+              37973,
+              40374,
+              47615
+            ],
+            [
+              41821,
+              45800,
+              47615
+            ]
+          ],
+          "logical_anomalies/141": [
+            [
+              37913,
+              40288,
+              47530
+            ],
+            [
+              41586,
+              45434,
+              47530
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "counts_format": [
+    "hits",
+    "predicted",
+    "foreground"
+  ]
+}

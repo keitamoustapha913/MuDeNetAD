@@ -1,0 +1,2248 @@
+{
+  "42": {
+    "evidence": {
+      "juice_bottle": {
+        "projected": {
+          "logical_anomalies/005": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/012": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/013": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/014": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/015": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/016": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/017": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/018": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/019": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/020": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/021": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/022": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/023": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/072": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/073": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/074": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/075": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/076": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/077": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/078": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/079": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/080": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/081": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/082": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/083": [
+            false,
+            true,
+            true,
+            true
+          ]
+        },
+        "visible": {
+          "logical_anomalies/005": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/012": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/013": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/014": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/015": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/016": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "logical_anomalies/017": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "logical_anomalies/018": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/019": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/020": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/021": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/022": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/023": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/072": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "logical_anomalies/073": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/074": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/075": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/076": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/077": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/078": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "logical_anomalies/079": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/080": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/081": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/082": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/083": [
+            false,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "breakfast_box": {
+        "projected": {
+          "good/023": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/059": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/060": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/062": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/069": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "visible": {
+          "good/023": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/059": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/060": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "logical_anomalies/062": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/069": [
+            true,
+            false,
+            true,
+            true
+          ]
+        }
+      },
+      "screw_bag": {},
+      "pushpins": {
+        "projected": {
+          "good/024": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/027": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/036": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "logical_anomalies/037": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "logical_anomalies/038": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "logical_anomalies/039": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "logical_anomalies/040": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "logical_anomalies/041": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "logical_anomalies/042": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/043": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "logical_anomalies/044": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "logical_anomalies/045": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "logical_anomalies/046": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "logical_anomalies/047": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/048": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "logical_anomalies/049": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "logical_anomalies/050": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "structural_anomalies/023": [
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "visible": {
+          "good/024": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/027": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/036": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/037": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/038": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/039": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/040": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/041": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/042": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/043": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/044": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/045": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/046": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/047": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/048": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/049": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/050": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/023": [
+            false,
+            false,
+            false,
+            true
+          ]
+        }
+      },
+      "splicing_connectors": {
+        "projected": {
+          "logical_anomalies/035": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/036": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/037": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/038": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/039": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/040": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/041": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/042": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/043": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/044": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/045": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/046": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/056": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/057": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/060": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/061": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/064": [
+            true,
+            true,
+            false,
+            true
+          ]
+        },
+        "visible": {
+          "logical_anomalies/035": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/036": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/037": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/038": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/039": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/040": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/041": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/042": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/043": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/044": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/045": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/046": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/056": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/057": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/060": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/061": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/064": [
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      }
+    },
+    "summary": {
+      "visible_classifier": {
+        "hits": 717070,
+        "predicted": 949938,
+        "foreground": 879847,
+        "dice": 0.7837751429812793,
+        "mean_defective_dice": 0.7753772455790596,
+        "misses": 1,
+        "good_alarms": 0
+      },
+      "projected_classifier": {
+        "hits": 717070,
+        "predicted": 949938,
+        "foreground": 879847,
+        "dice": 0.7837751429812793,
+        "mean_defective_dice": 0.7753772455790596,
+        "misses": 1,
+        "good_alarms": 0
+      },
+      "both_classifier": {
+        "hits": 717070,
+        "predicted": 949938,
+        "foreground": 879847,
+        "dice": 0.7837751429812793,
+        "mean_defective_dice": 0.7753772455790596,
+        "misses": 1,
+        "good_alarms": 0
+      },
+      "confirmed_classifier": {
+        "hits": 717070,
+        "predicted": 949938,
+        "foreground": 879847,
+        "dice": 0.7837751429812793,
+        "mean_defective_dice": 0.7753772455790596,
+        "misses": 1,
+        "good_alarms": 0
+      },
+      "selected_classifier": {
+        "hits": 436363,
+        "predicted": 559538,
+        "foreground": 879847,
+        "dice": 0.6063186708212188,
+        "mean_defective_dice": 0.46719756560681375,
+        "misses": 27,
+        "good_alarms": 0
+      },
+      "visible_embedding": {
+        "hits": 717070,
+        "predicted": 949938,
+        "foreground": 879847,
+        "dice": 0.7837751429812793,
+        "mean_defective_dice": 0.7753772455790596,
+        "misses": 1,
+        "good_alarms": 0
+      },
+      "projected_embedding": {
+        "hits": 717070,
+        "predicted": 949938,
+        "foreground": 879847,
+        "dice": 0.7837751429812793,
+        "mean_defective_dice": 0.7753772455790596,
+        "misses": 1,
+        "good_alarms": 0
+      },
+      "both_embedding": {
+        "hits": 717070,
+        "predicted": 949938,
+        "foreground": 879847,
+        "dice": 0.7837751429812793,
+        "mean_defective_dice": 0.7753772455790596,
+        "misses": 1,
+        "good_alarms": 0
+      },
+      "confirmed_embedding": {
+        "hits": 717070,
+        "predicted": 949938,
+        "foreground": 879847,
+        "dice": 0.7837751429812793,
+        "mean_defective_dice": 0.7753772455790596,
+        "misses": 1,
+        "good_alarms": 0
+      },
+      "selected_embedding": {
+        "hits": 564998,
+        "predicted": 717950,
+        "foreground": 879847,
+        "dice": 0.7072212552658441,
+        "mean_defective_dice": 0.6017324569234358,
+        "misses": 16,
+        "good_alarms": 0
+      },
+      "visible_random": {
+        "hits": 717070,
+        "predicted": 949938,
+        "foreground": 879847,
+        "dice": 0.7837751429812793,
+        "mean_defective_dice": 0.7753772455790596,
+        "misses": 1,
+        "good_alarms": 0
+      },
+      "projected_random": {
+        "hits": 710436,
+        "predicted": 942290,
+        "foreground": 879847,
+        "dice": 0.7797832984018216,
+        "mean_defective_dice": 0.7617662344885682,
+        "misses": 2,
+        "good_alarms": 0
+      },
+      "both_random": {
+        "hits": 710436,
+        "predicted": 942290,
+        "foreground": 879847,
+        "dice": 0.7797832984018216,
+        "mean_defective_dice": 0.7617662344885682,
+        "misses": 2,
+        "good_alarms": 0
+      },
+      "confirmed_random": {
+        "hits": 717070,
+        "predicted": 949938,
+        "foreground": 879847,
+        "dice": 0.7837751429812793,
+        "mean_defective_dice": 0.7753772455790596,
+        "misses": 1,
+        "good_alarms": 0
+      },
+      "selected_random": {
+        "hits": 553946,
+        "predicted": 703962,
+        "foreground": 879847,
+        "dice": 0.6995111152923111,
+        "mean_defective_dice": 0.5883873143705796,
+        "misses": 17,
+        "good_alarms": 0
+      },
+      "visible_moments": {
+        "hits": 717070,
+        "predicted": 958477,
+        "foreground": 879847,
+        "dice": 0.7801345138289006,
+        "mean_defective_dice": 0.7753772455790596,
+        "misses": 1,
+        "good_alarms": 0
+      },
+      "projected_moments": {
+        "hits": 717070,
+        "predicted": 949938,
+        "foreground": 879847,
+        "dice": 0.7837751429812793,
+        "mean_defective_dice": 0.7753772455790596,
+        "misses": 1,
+        "good_alarms": 0
+      },
+      "both_moments": {
+        "hits": 717070,
+        "predicted": 949938,
+        "foreground": 879847,
+        "dice": 0.7837751429812793,
+        "mean_defective_dice": 0.7753772455790596,
+        "misses": 1,
+        "good_alarms": 0
+      },
+      "confirmed_moments": {
+        "hits": 717070,
+        "predicted": 958477,
+        "foreground": 879847,
+        "dice": 0.7801345138289006,
+        "mean_defective_dice": 0.7753772455790596,
+        "misses": 1,
+        "good_alarms": 0
+      },
+      "selected_moments": {
+        "hits": 686866,
+        "predicted": 908501,
+        "foreground": 879847,
+        "dice": 0.7681569806324049,
+        "mean_defective_dice": 0.7430761087195981,
+        "misses": 4,
+        "good_alarms": 0
+      }
+    }
+  },
+  "7": {
+    "evidence": {
+      "juice_bottle": {
+        "projected": {
+          "logical_anomalies/012": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/013": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/014": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/015": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/016": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/017": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/018": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/019": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/020": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/021": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/022": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/023": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/072": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/073": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/074": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/075": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/076": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/077": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/078": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/079": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/080": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/081": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/082": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/083": [
+            false,
+            true,
+            true,
+            true
+          ]
+        },
+        "visible": {
+          "logical_anomalies/012": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/013": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/014": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/015": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/016": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "logical_anomalies/017": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/018": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/019": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/020": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/021": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/022": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/023": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/072": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "logical_anomalies/073": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/074": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/075": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/076": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/077": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/078": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "logical_anomalies/079": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/080": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/081": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/082": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/083": [
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "breakfast_box": {
+        "projected": {
+          "good/023": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/059": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/060": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/062": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/069": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "visible": {
+          "good/023": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/059": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/060": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "logical_anomalies/062": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/069": [
+            false,
+            false,
+            true,
+            true
+          ]
+        }
+      },
+      "screw_bag": {},
+      "pushpins": {
+        "projected": {
+          "good/024": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "good/026": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "good/063": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "good/079": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "good/080": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "good/088": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "good/100": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "good/126": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/029": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/033": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/034": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/036": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/037": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/038": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/039": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/040": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/041": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/042": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "logical_anomalies/043": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/044": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/045": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/046": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/047": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "logical_anomalies/048": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "logical_anomalies/049": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/050": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/000": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "structural_anomalies/004": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "structural_anomalies/005": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/015": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "structural_anomalies/017": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "structural_anomalies/023": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "structural_anomalies/031": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "structural_anomalies/032": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "structural_anomalies/042": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "structural_anomalies/044": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "structural_anomalies/061": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "structural_anomalies/065": [
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "visible": {
+          "good/024": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "good/026": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "good/063": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "good/079": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "good/080": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "good/088": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "good/100": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "good/126": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/029": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/033": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/034": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/036": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/037": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/038": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/039": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/040": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/041": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/042": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/043": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/044": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/045": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/046": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/047": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "logical_anomalies/048": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/049": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/050": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/000": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/004": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "structural_anomalies/005": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/015": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "structural_anomalies/017": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/023": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/031": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "structural_anomalies/032": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "structural_anomalies/042": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "structural_anomalies/044": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "structural_anomalies/061": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "structural_anomalies/065": [
+            false,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "splicing_connectors": {
+        "projected": {
+          "logical_anomalies/035": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/036": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/037": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/038": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/039": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/040": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/041": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/042": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/043": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/044": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/045": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/046": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/056": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/057": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/060": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/061": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/062": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/063": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/064": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/066": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "visible": {
+          "logical_anomalies/035": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/036": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/037": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/038": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/039": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/040": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/041": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/042": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/043": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/044": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/045": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "logical_anomalies/046": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/056": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/057": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/060": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/061": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/062": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/063": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/064": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "structural_anomalies/066": [
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      }
+    },
+    "summary": {
+      "visible_classifier": {
+        "hits": 743740,
+        "predicted": 1162123,
+        "foreground": 906711,
+        "dice": 0.7189943707421669,
+        "mean_defective_dice": 0.6380591821873638,
+        "misses": 9,
+        "good_alarms": 2
+      },
+      "projected_classifier": {
+        "hits": 743740,
+        "predicted": 1150796,
+        "foreground": 906711,
+        "dice": 0.7229525829073729,
+        "mean_defective_dice": 0.6380591821873638,
+        "misses": 9,
+        "good_alarms": 1
+      },
+      "both_classifier": {
+        "hits": 743740,
+        "predicted": 1145967,
+        "foreground": 906711,
+        "dice": 0.7246533552754012,
+        "mean_defective_dice": 0.6380591821873638,
+        "misses": 9,
+        "good_alarms": 0
+      },
+      "confirmed_classifier": {
+        "hits": 743479,
+        "predicted": 1133227,
+        "foreground": 906711,
+        "dice": 0.7289231339383844,
+        "mean_defective_dice": 0.6375990716550635,
+        "misses": 10,
+        "good_alarms": 2
+      },
+      "selected_classifier": {
+        "hits": 425506,
+        "predicted": 665271,
+        "foreground": 906711,
+        "dice": 0.5413624329031758,
+        "mean_defective_dice": 0.3925697123685698,
+        "misses": 35,
+        "good_alarms": 2
+      },
+      "visible_embedding": {
+        "hits": 743740,
+        "predicted": 1181982,
+        "foreground": 906711,
+        "dice": 0.7121582731401886,
+        "mean_defective_dice": 0.6380591821873638,
+        "misses": 9,
+        "good_alarms": 4
+      },
+      "projected_embedding": {
+        "hits": 743440,
+        "predicted": 1147655,
+        "foreground": 906711,
+        "dice": 0.7237658722934472,
+        "mean_defective_dice": 0.6367538525263579,
+        "misses": 10,
+        "good_alarms": 0
+      },
+      "both_embedding": {
+        "hits": 743440,
+        "predicted": 1140566,
+        "foreground": 906711,
+        "dice": 0.7262720188816657,
+        "mean_defective_dice": 0.6367538525263579,
+        "misses": 10,
+        "good_alarms": 0
+      },
+      "confirmed_embedding": {
+        "hits": 743479,
+        "predicted": 1153086,
+        "foreground": 906711,
+        "dice": 0.7218954100816731,
+        "mean_defective_dice": 0.6375990716550635,
+        "misses": 10,
+        "good_alarms": 4
+      },
+      "selected_embedding": {
+        "hits": 733269,
+        "predicted": 1120666,
+        "foreground": 906711,
+        "dice": 0.7233671882437258,
+        "mean_defective_dice": 0.6284697106366058,
+        "misses": 12,
+        "good_alarms": 4
+      },
+      "visible_random": {
+        "hits": 743740,
+        "predicted": 1167715,
+        "foreground": 906711,
+        "dice": 0.7170561880732309,
+        "mean_defective_dice": 0.6380591821873638,
+        "misses": 9,
+        "good_alarms": 3
+      },
+      "projected_random": {
+        "hits": 743440,
+        "predicted": 1147655,
+        "foreground": 906711,
+        "dice": 0.7237658722934472,
+        "mean_defective_dice": 0.6367538525263579,
+        "misses": 10,
+        "good_alarms": 0
+      },
+      "both_random": {
+        "hits": 743440,
+        "predicted": 1140566,
+        "foreground": 906711,
+        "dice": 0.7262720188816657,
+        "mean_defective_dice": 0.6367538525263579,
+        "misses": 10,
+        "good_alarms": 0
+      },
+      "confirmed_random": {
+        "hits": 743479,
+        "predicted": 1138819,
+        "foreground": 906711,
+        "dice": 0.7269304287886269,
+        "mean_defective_dice": 0.6375990716550635,
+        "misses": 10,
+        "good_alarms": 3
+      },
+      "selected_random": {
+        "hits": 720233,
+        "predicted": 1069831,
+        "foreground": 906711,
+        "dice": 0.7287808708340121,
+        "mean_defective_dice": 0.6173866950241569,
+        "misses": 14,
+        "good_alarms": 3
+      },
+      "visible_moments": {
+        "hits": 743740,
+        "predicted": 1176886,
+        "foreground": 906711,
+        "dice": 0.7139000488098226,
+        "mean_defective_dice": 0.6380591821873638,
+        "misses": 9,
+        "good_alarms": 4
+      },
+      "projected_moments": {
+        "hits": 743440,
+        "predicted": 1140566,
+        "foreground": 906711,
+        "dice": 0.7262720188816657,
+        "mean_defective_dice": 0.6367538525263579,
+        "misses": 10,
+        "good_alarms": 0
+      },
+      "both_moments": {
+        "hits": 743440,
+        "predicted": 1140566,
+        "foreground": 906711,
+        "dice": 0.7262720188816657,
+        "mean_defective_dice": 0.6367538525263579,
+        "misses": 10,
+        "good_alarms": 0
+      },
+      "confirmed_moments": {
+        "hits": 743479,
+        "predicted": 1147990,
+        "foreground": 906711,
+        "dice": 0.723685830687774,
+        "mean_defective_dice": 0.6375990716550635,
+        "misses": 10,
+        "good_alarms": 4
+      },
+      "selected_moments": {
+        "hits": 742945,
+        "predicted": 1132870,
+        "foreground": 906711,
+        "dice": 0.7285270847296577,
+        "mean_defective_dice": 0.6367243873767763,
+        "misses": 11,
+        "good_alarms": 4
+      }
+    }
+  }
+}

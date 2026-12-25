@@ -51,14 +51,18 @@ def histogram(im):
 
 def appearance_modes(images, seed=42):
     """Select the cluster count by histogram silhouette, including a one-mode fallback."""
+    return feature_modes(np.stack([histogram(im) for im in images]), seed)
+
+
+def feature_modes(features, seed):
+    """Select appearance modes from a whole image or a local descriptor."""
     from scipy.cluster.vq import kmeans2
     from scipy.spatial.distance import cdist
 
-    features = np.stack([histogram(im) for im in images])
     dist = cdist(features, features)
     best = 0.4
-    labels = np.zeros(len(images), dtype=int)
-    for k in range(2, min(9, 1 + len(images) // 8)):
+    labels = np.zeros(len(features), dtype=int)
+    for k in range(2, min(9, 1 + len(features) // 8)):
         _, l = kmeans2(features, k, minit="++", seed=seed, iter=30)
         sizes = np.bincount(l, minlength=k)
         if sizes.min() < 8:

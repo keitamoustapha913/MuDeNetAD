@@ -3,6 +3,10 @@
 import cv2 as cv
 import numpy as np
 
+STRIP_SIZE = 166
+STRIP_LENGTH = 7.5
+SAMPLES_PER_RADIUS = (STRIP_SIZE - 1) / STRIP_LENGTH
+
 
 def strips(image, candidates, r):
     ends = candidates[:, 2:].reshape(-1, 2, 2) + r / 10
@@ -10,7 +14,7 @@ def strips(image, candidates, r):
     direction /= np.maximum(np.linalg.norm(direction, axis=1, keepdims=True), 1)
     normal = direction[:, ::-1] * [-1, 1]
     across = np.linspace(-0.68, 0.68, 31)
-    along = np.linspace(0, 7.5, 166)
+    along = np.linspace(0, STRIP_LENGTH, STRIP_SIZE)
     grid = ends[:, None, None, 0, :] + r * (
         direction[:, None, None, :] * along[None, None, :, None]
         + normal[:, None, None, :] * across[None, :, None, None]
@@ -45,7 +49,7 @@ def frequencies(samples):
     return modes
 
 
-def rerank(image, proposals, r, frequencies):
+def rerank(image, proposals, r, frequencies, limit=2):
     lines = np.array(sorted(proposals, reverse=True)[:45])
     if not len(lines):
         return []
@@ -84,7 +88,7 @@ def rerank(image, proposals, r, frequencies):
         else:
             samples.append(points)
             result.append(p)
-            if len(result) == 2:
+            if len(result) == limit:
                 break
     return result
 

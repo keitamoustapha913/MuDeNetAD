@@ -9,6 +9,8 @@ import numpy as np
 
 from localization_metrics import BIN, load_mask
 
+from .partition import indices
+
 GOALS = {"logical_anomalies": 0.8, "combined": 0.8, "structural_anomalies": 0.85}
 
 
@@ -17,6 +19,7 @@ def audit(root, output):
     counts = {}
     for split in ("good", "logical_anomalies", "structural_anomalies"):
         images = sorted((root / "test" / split).glob("*.png"))
+        images = [images[i] for i in indices(len(images), report.get("split", "all"))]
         maps = sorted((output / "maps" / split).glob("*.png"))
         if not images or [p.name for p in images] != [p.name for p in maps]:
             raise ValueError(f"Incomplete or stale maps for {split}")

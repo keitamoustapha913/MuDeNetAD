@@ -1,0 +1,440 @@
+{
+  "juice_bottle": {
+    "42": {
+      "original": {
+        "classes": 3,
+        "roles": [
+          {
+            "log_ratio": 5.411646051855332,
+            "direct": true,
+            "validation_images": 54,
+            "validation_errors": 0,
+            "original_accepts": {
+              "8": 49,
+              "16": 54,
+              "32": 54,
+              "54": 54
+            },
+            "test_images": 94,
+            "test_errors": 0
+          },
+          {
+            "log_ratio": -56.936344124776085,
+            "direct": false,
+            "validation_images": 54,
+            "validation_errors": 3,
+            "original_accepts": {
+              "8": 33,
+              "16": 19,
+              "32": 0,
+              "54": 0
+            },
+            "test_images": 94,
+            "test_errors": 3
+          }
+        ]
+      },
+      "rotated": {
+        "classes": 3,
+        "roles": [
+          {
+            "log_ratio": 5.411281483959226,
+            "direct": true,
+            "validation_images": 54,
+            "validation_errors": 0,
+            "original_accepts": {
+              "8": 49,
+              "16": 54,
+              "32": 54,
+              "54": 54
+            },
+            "test_images": 94,
+            "test_errors": 2
+          },
+          {
+            "log_ratio": -25.64543753440431,
+            "direct": false,
+            "validation_images": 54,
+            "validation_errors": 2,
+            "original_accepts": {
+              "8": 40,
+              "16": 37,
+              "32": 21,
+              "54": 0
+            },
+            "test_images": 94,
+            "test_errors": 3
+          }
+        ]
+      },
+      "shuffled": {
+        "classes": 3,
+        "roles": [
+          {
+            "log_ratio": -931.1504782047805,
+            "direct": false,
+            "validation_images": 54,
+            "validation_errors": 37,
+            "original_accepts": {
+              "8": 0,
+              "16": 0,
+              "32": 0,
+              "54": 0
+            },
+            "test_images": 94,
+            "test_errors": 65
+          },
+          {
+            "log_ratio": -1387.4471807805514,
+            "direct": false,
+            "validation_images": 54,
+            "validation_errors": 37,
+            "original_accepts": {
+              "8": 0,
+              "16": 0,
+              "32": 0,
+              "54": 0
+            },
+            "test_images": 94,
+            "test_errors": 63
+          }
+        ]
+      }
+    },
+    "7": {
+      "original": {
+        "classes": 3,
+        "roles": [
+          {
+            "log_ratio": -19.003296295014366,
+            "direct": false,
+            "validation_images": 54,
+            "validation_errors": 2,
+            "original_accepts": {
+              "8": 33,
+              "16": 22,
+              "32": 3,
+              "54": 0
+            },
+            "test_images": 94,
+            "test_errors": 3
+          },
+          {
+            "log_ratio": 5.411507974010628,
+            "direct": true,
+            "validation_images": 54,
+            "validation_errors": 0,
+            "original_accepts": {
+              "8": 49,
+              "16": 54,
+              "32": 54,
+              "54": 54
+            },
+            "test_images": 94,
+            "test_errors": 0
+          }
+        ]
+      },
+      "rotated": {
+        "classes": 3,
+        "roles": [
+          {
+            "log_ratio": -7.78643599574724,
+            "direct": false,
+            "validation_images": 54,
+            "validation_errors": 1,
+            "original_accepts": {
+              "8": 41,
+              "16": 38,
+              "32": 22,
+              "54": 0
+            },
+            "test_images": 94,
+            "test_errors": 2
+          },
+          {
+            "log_ratio": 5.411614723950004,
+            "direct": true,
+            "validation_images": 54,
+            "validation_errors": 0,
+            "original_accepts": {
+              "8": 49,
+              "16": 54,
+              "32": 54,
+              "54": 54
+            },
+            "test_images": 94,
+            "test_errors": 0
+          }
+        ]
+      },
+      "shuffled": {
+        "classes": 3,
+        "roles": [
+          {
+            "log_ratio": -1431.2812294156101,
+            "direct": false,
+            "validation_images": 54,
+            "validation_errors": 35,
+            "original_accepts": {
+              "8": 0,
+              "16": 0,
+              "32": 0,
+              "54": 0
+            },
+            "test_images": 94,
+            "test_errors": 74
+          },
+          {
+            "log_ratio": -1202.7572820289242,
+            "direct": false,
+            "validation_images": 54,
+            "validation_errors": 42,
+            "original_accepts": {
+              "8": 0,
+              "16": 0,
+              "32": 0,
+              "54": 0
+            },
+            "test_images": 94,
+            "test_errors": 64
+          }
+        ]
+      }
+    }
+  },
+  "breakfast_box": {
+    "42": {
+      "original": {
+        "classes": 1,
+        "roles": []
+      },
+      "rotated": {
+        "classes": 1,
+        "roles": []
+      },
+      "shuffled": {
+        "classes": 1,
+        "roles": []
+      }
+    },
+    "7": {
+      "original": {
+        "classes": 1,
+        "roles": []
+      },
+      "rotated": {
+        "classes": 1,
+        "roles": []
+      },
+      "shuffled": {
+        "classes": 1,
+        "roles": []
+      }
+    }
+  },
+  "splicing_connectors": {
+    "42": {
+      "original": {
+        "classes": 3,
+        "roles": [
+          {
+            "log_ratio": 1.8570347668711555,
+            "direct": true,
+            "validation_images": 60,
+            "validation_errors": 0,
+            "original_accepts": {
+              "8": 56,
+              "16": 60,
+              "32": 60,
+              "60": 60
+            },
+            "test_images": 119,
+            "test_errors": 0
+          },
+          {
+            "log_ratio": 5.483408725424483,
+            "direct": true,
+            "validation_images": 60,
+            "validation_errors": 0,
+            "original_accepts": {
+              "8": 56,
+              "16": 60,
+              "32": 60,
+              "60": 60
+            },
+            "test_images": 119,
+            "test_errors": 0
+          }
+        ]
+      },
+      "rotated": {
+        "classes": 3,
+        "roles": [
+          {
+            "log_ratio": 3.1232729534996864,
+            "direct": true,
+            "validation_images": 60,
+            "validation_errors": 0,
+            "original_accepts": {
+              "8": 56,
+              "16": 60,
+              "32": 60,
+              "60": 60
+            },
+            "test_images": 119,
+            "test_errors": 0
+          },
+          {
+            "log_ratio": 5.483411459946314,
+            "direct": true,
+            "validation_images": 60,
+            "validation_errors": 0,
+            "original_accepts": {
+              "8": 56,
+              "16": 60,
+              "32": 60,
+              "60": 60
+            },
+            "test_images": 119,
+            "test_errors": 0
+          }
+        ]
+      },
+      "shuffled": {
+        "classes": 3,
+        "roles": [
+          {
+            "log_ratio": -1543.4035427164442,
+            "direct": false,
+            "validation_images": 60,
+            "validation_errors": 44,
+            "original_accepts": {
+              "8": 0,
+              "16": 0,
+              "32": 0,
+              "60": 0
+            },
+            "test_images": 119,
+            "test_errors": 91
+          },
+          {
+            "log_ratio": -1583.4859977737142,
+            "direct": false,
+            "validation_images": 60,
+            "validation_errors": 44,
+            "original_accepts": {
+              "8": 0,
+              "16": 0,
+              "32": 0,
+              "60": 0
+            },
+            "test_images": 119,
+            "test_errors": 88
+          }
+        ]
+      }
+    },
+    "7": {
+      "original": {
+        "classes": 3,
+        "roles": [
+          {
+            "log_ratio": 5.483412837475868,
+            "direct": true,
+            "validation_images": 60,
+            "validation_errors": 0,
+            "original_accepts": {
+              "8": 56,
+              "16": 60,
+              "32": 60,
+              "60": 60
+            },
+            "test_images": 119,
+            "test_errors": 0
+          },
+          {
+            "log_ratio": 5.483412008805798,
+            "direct": true,
+            "validation_images": 60,
+            "validation_errors": 0,
+            "original_accepts": {
+              "8": 56,
+              "16": 60,
+              "32": 60,
+              "60": 60
+            },
+            "test_images": 119,
+            "test_errors": 0
+          }
+        ]
+      },
+      "rotated": {
+        "classes": 3,
+        "roles": [
+          {
+            "log_ratio": 5.483412811481622,
+            "direct": true,
+            "validation_images": 60,
+            "validation_errors": 0,
+            "original_accepts": {
+              "8": 56,
+              "16": 60,
+              "32": 60,
+              "60": 60
+            },
+            "test_images": 119,
+            "test_errors": 0
+          },
+          {
+            "log_ratio": 5.483412781182591,
+            "direct": true,
+            "validation_images": 60,
+            "validation_errors": 0,
+            "original_accepts": {
+              "8": 56,
+              "16": 60,
+              "32": 60,
+              "60": 60
+            },
+            "test_images": 119,
+            "test_errors": 0
+          }
+        ]
+      },
+      "shuffled": {
+        "classes": 3,
+        "roles": [
+          {
+            "log_ratio": -1258.5315208746347,
+            "direct": false,
+            "validation_images": 60,
+            "validation_errors": 48,
+            "original_accepts": {
+              "8": 0,
+              "16": 0,
+              "32": 0,
+              "60": 0
+            },
+            "test_images": 119,
+            "test_errors": 87
+          },
+          {
+            "log_ratio": -1817.431002072384,
+            "direct": false,
+            "validation_images": 60,
+            "validation_errors": 47,
+            "original_accepts": {
+              "8": 0,
+              "16": 0,
+              "32": 0,
+              "60": 0
+            },
+            "test_images": 119,
+            "test_errors": 85
+          }
+        ]
+      }
+    }
+  }
+}

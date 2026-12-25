@@ -1,0 +1,74 @@
+"""Check size and identity decisions against the previous surface detector."""
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+
+from .logical_scan_results import summarize
+
+METHODS = ("prior", "identity", "fixed", "scaled", "joined")
+
+
+def audit(run, baseline):
+    rows = run["images"]
+    initial = baseline["images"]
+    if not rows or rows.keys() != initial.keys():
+        raise ValueError("Different image set")
+    if (
+        not np.isfinite([run["limit"], run["spread"]]).all()
+        or run["limit"] <= 0
+        or run["spread"] < 0
+    ):
+        raise ValueError("Invalid normal calibration")
+    for key, masks in rows.items():
+        ref = initial[key]["full"]
+        if masks.keys() != set(METHODS) or masks["prior"] != ref:
+            raise ValueError(f"Different previous scan at {key}")
+        for method, counts in masks.items():
+            t, h, p = counts
+            if (
+                not all(type(n) is int for n in counts)
+                or t != ref[0]
+                or not 0 <= h <= min(t, p)
+            ):
+                raise ValueError(f"Invalid counts at {key}/{method}")
+        if not ref[2] and masks["identity"] != ref:
+            raise ValueError(f"Unexpected identity trigger at {key}")
+        if masks["fixed"] != ref or masks["scaled"] != ref:
+            if (
+                not masks["fixed"][2]
+                or not masks["scaled"][2]
+                or masks["joined"] != masks["scaled"]
+            ):
+                raise ValueError(f"Invalid scale decision at {key}")
+        elif masks["joined"] != masks["identity"]:
+            raise ValueError(f"Invalid identity decision at {key}")
+    return {m: summarize({k: v[m] for k, v in rows.items()}) for m in METHODS}
+
+
+def verify(runs, root):
+    def load(name):
+        return json.loads((root / f"normal_parts_{name}_results.json").read_text())
+
+    prior = load("region_damage")
+    if not runs or runs.keys() != prior.keys():
+        raise ValueError("Different products")
+    reports = {}
+    for name, pairs in runs.items():
+        if pairs.keys() != prior[name].keys():
+            raise ValueError("Different seeds")
+        reports[name] = {s: audit(run, prior[name][s]) for s, run in pairs.items()}
+    return reports
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path)
+    parser.add_argument("--root", type=Path, default=Path("."))
+    args = parser.parse_args()
+    for name, pairs in verify(json.loads(args.archive.read_text()), args.root).items():
+        for seed, report in pairs.items():
+            for method, metrics in report.items():
+                print(name, seed, method, metrics)

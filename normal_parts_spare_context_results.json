@@ -1,0 +1,292 @@
+{
+  "juice_bottle": {
+    "42": {
+      "images": 330,
+      "report": {
+        "logical_anomalies": {
+          "dice": 89.23323105289914,
+          "mean": 88.9038061525494,
+          "misses": 0,
+          "defects": 142,
+          "passed": true
+        },
+        "combined": {
+          "dice": 88.89620175824255,
+          "mean": 82.687280990356,
+          "misses": 0,
+          "defects": 236,
+          "passed": true
+        },
+        "structural_anomalies": {
+          "dice": 86.62897404878443,
+          "mean": 73.29636000065975,
+          "misses": 0,
+          "defects": 94,
+          "passed": true
+        },
+        "clean": 5,
+        "structural_alarms": 94
+      }
+    },
+    "7": {
+      "images": 330,
+      "report": {
+        "logical_anomalies": {
+          "dice": 88.44155718327326,
+          "mean": 88.0361077867869,
+          "misses": 0,
+          "defects": 142,
+          "passed": true
+        },
+        "combined": {
+          "dice": 88.20876772821127,
+          "mean": 82.1316901691435,
+          "misses": 1,
+          "defects": 236,
+          "passed": true
+        },
+        "structural_anomalies": {
+          "dice": 86.5489564652742,
+          "mean": 73.21225078929932,
+          "misses": 1,
+          "defects": 94,
+          "passed": true
+        },
+        "clean": 6,
+        "structural_alarms": 93
+      }
+    }
+  },
+  "breakfast_box": {
+    "42": {
+      "images": 275,
+      "report": {
+        "logical_anomalies": {
+          "dice": 86.94404271572085,
+          "mean": 81.62021778780105,
+          "misses": 1,
+          "defects": 83,
+          "passed": true
+        },
+        "combined": {
+          "dice": 86.87523480143156,
+          "mean": 63.364268115813466,
+          "misses": 30,
+          "defects": 173,
+          "passed": true
+        },
+        "structural_anomalies": {
+          "dice": 86.37660565666748,
+          "mean": 46.52822564053601,
+          "misses": 29,
+          "defects": 90,
+          "passed": true
+        },
+        "clean": 8,
+        "structural_alarms": 63
+      }
+    },
+    "7": {
+      "images": 275,
+      "report": {
+        "logical_anomalies": {
+          "dice": 87.16615716361801,
+          "mean": 82.1093161226429,
+          "misses": 1,
+          "defects": 83,
+          "passed": true
+        },
+        "combined": {
+          "dice": 87.11344820325445,
+          "mean": 63.01289579594529,
+          "misses": 33,
+          "defects": 173,
+          "passed": true
+        },
+        "structural_anomalies": {
+          "dice": 86.5925401334073,
+          "mean": 45.40175260576857,
+          "misses": 32,
+          "defects": 90,
+          "passed": true
+        },
+        "clean": 7,
+        "structural_alarms": 60
+      }
+    }
+  },
+  "screw_bag": {
+    "42": {
+      "images": 341,
+      "report": {
+        "logical_anomalies": {
+          "dice": 96.59744693474155,
+          "mean": 83.60749122660665,
+          "misses": 6,
+          "defects": 137,
+          "passed": true
+        },
+        "combined": {
+          "dice": 96.31151141659629,
+          "mean": 79.58429691883717,
+          "misses": 15,
+          "defects": 219,
+          "passed": true
+        },
+        "structural_anomalies": {
+          "dice": 82.25434329395414,
+          "mean": 72.86261862414912,
+          "misses": 9,
+          "defects": 82,
+          "passed": false
+        },
+        "clean": 3,
+        "structural_alarms": 74
+      }
+    },
+    "7": {
+      "images": 341,
+      "report": {
+        "logical_anomalies": {
+          "dice": 95.11004113991038,
+          "mean": 82.27039240711098,
+          "misses": 8,
+          "defects": 137,
+          "passed": true
+        },
+        "combined": {
+          "dice": 94.85077511668372,
+          "mean": 78.63871272393501,
+          "misses": 17,
+          "defects": 219,
+          "passed": true
+        },
+        "structural_anomalies": {
+          "dice": 81.49406481707105,
+          "mean": 72.57115032643361,
+          "misses": 9,
+          "defects": 82,
+          "passed": false
+        },
+        "clean": 4,
+        "structural_alarms": 74
+      }
+    }
+  },
+  "pushpins": {
+    "42": {
+      "images": 310,
+      "report": {
+        "logical_anomalies": {
+          "dice": 88.20828436303124,
+          "mean": 84.3288167053609,
+          "misses": 0,
+          "defects": 91,
+          "passed": true
+        },
+        "combined": {
+          "dice": 88.17126761239282,
+          "mean": 82.70142569242739,
+          "misses": 0,
+          "defects": 172,
+          "passed": true
+        },
+        "structural_anomalies": {
+          "dice": 85.5338513450763,
+          "mean": 80.8731222087613,
+          "misses": 0,
+          "defects": 81,
+          "passed": true
+        },
+        "clean": 0,
+        "structural_alarms": 81
+      }
+    },
+    "7": {
+      "images": 310,
+      "report": {
+        "logical_anomalies": {
+          "dice": 87.7999716420742,
+          "mean": 83.41305217260141,
+          "misses": 0,
+          "defects": 91,
+          "passed": true
+        },
+        "combined": {
+          "dice": 87.76595459045468,
+          "mean": 82.20266654882798,
+          "misses": 0,
+          "defects": 172,
+          "passed": true
+        },
+        "structural_anomalies": {
+          "dice": 85.3344127537676,
+          "mean": 80.84285060113183,
+          "misses": 0,
+          "defects": 81,
+          "passed": true
+        },
+        "clean": 0,
+        "structural_alarms": 81
+      }
+    }
+  },
+  "splicing_connectors": {
+    "42": {
+      "images": 312,
+      "report": {
+        "logical_anomalies": {
+          "dice": 94.18938104821346,
+          "mean": 84.06262124157654,
+          "misses": 1,
+          "defects": 108,
+          "passed": true
+        },
+        "combined": {
+          "dice": 93.77359769437554,
+          "mean": 71.83104099958891,
+          "misses": 22,
+          "defects": 193,
+          "passed": true
+        },
+        "structural_anomalies": {
+          "dice": 86.25444024234706,
+          "mean": 56.289739045063456,
+          "misses": 21,
+          "defects": 85,
+          "passed": true
+        },
+        "clean": 0,
+        "structural_alarms": 64
+      }
+    },
+    "7": {
+      "images": 312,
+      "report": {
+        "logical_anomalies": {
+          "dice": 94.20552597041426,
+          "mean": 83.70251995716173,
+          "misses": 0,
+          "defects": 108,
+          "passed": true
+        },
+        "combined": {
+          "dice": 93.78969918885244,
+          "mean": 71.17787973452216,
+          "misses": 23,
+          "defects": 193,
+          "passed": true
+        },
+        "structural_anomalies": {
+          "dice": 86.34510162064298,
+          "mean": 55.26421921634491,
+          "misses": 23,
+          "defects": 85,
+          "passed": true
+        },
+        "clean": 0,
+        "structural_alarms": 62
+      }
+    }
+  }
+}

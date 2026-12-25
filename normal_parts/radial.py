@@ -3,7 +3,10 @@
 import cv2 as cv
 import numpy as np
 import torch
+from scipy.spatial import cKDTree
 from torch import nn
+
+RADII = np.linspace(0.3, 1.14, 20)
 
 
 def votes(gray, radius, area):
@@ -29,7 +32,7 @@ def votes(gray, radius, area):
 
 def profiles(im, peaks, r):
     angle = np.linspace(0, 2 * np.pi, 80, endpoint=False)
-    radii = np.linspace(0.3, 1.14, 20) * r
+    radii = RADII * r
     grid = np.stack([np.outer(radii, f(angle)) for f in (np.cos, np.sin)], axis=-1)
     xy = peaks[:, None, None, 1:] + grid
     colors = (
@@ -78,6 +81,69 @@ class TypeNet(nn.Sequential):
             loss.backward()
             opt.step()
         return net.eval()
+
+
+class RadialSupport:
+    """Estimate class-specific boundaries and a normal embedding neighborhood."""
+
+    @torch.no_grad()
+    def __init__(self, net, features, radius):
+        self.encoder = net[:2]
+        x = torch.from_numpy(features).flatten(0, 1)
+        kinds = net(x).argmax(-1).numpy()
+        vectors = self.encoder(x).numpy()
+        self.regions = {}
+        for k in np.unique(kinds):
+            group = kinds == k
+            profile = x.numpy()[group, : len(RADII)].mean(0)
+            # The first feature block measures brightness relative to the
+            # same object's mean. Infer both radial boundaries from it.
+            support = radius * RADII[profile > 0]
+            if len(support) < 2 or group.sum() < 4:
+                continue
+            tree = cKDTree(vectors[group])
+            # Leave each training object out of its own neighbor search.
+            distance = tree.query(vectors[group], k=4)[0][:, -1]
+            self.regions[k] = (
+                tree,
+                distance.max(),
+                round(support.min()),
+                round(support.max()),
+            )
+
+    @torch.no_grad()
+    def unfamiliar(self, image, candidate, radius):
+        """Check all normal classes even if classification is ambiguous."""
+        if not self.regions:
+            return False
+        features, _ = profiles(image, candidate[None], radius)
+        vector = self.encoder(torch.from_numpy(features)).numpy()
+        return all(
+            tree.query(vector, k=3)[0][0, -1] > limit
+            for tree, limit, _, _ in self.regions.values()
+        )
+
+    @torch.no_grad()
+    def excess(self, image, disks, radius, kinds, expected, score):
+        counts = np.bincount(kinds, minlength=len(expected))
+        extra = np.flatnonzero(counts > expected)
+        if not len(extra):
+            return False
+        features, _ = profiles(image, disks, radius)
+        vectors = self.encoder(torch.from_numpy(features)).numpy()
+        for k in extra:
+            if k not in self.regions:
+                return False
+            tree, limit, _, _ = self.regions[k]
+            if tree.query(vectors[kinds == k], k=3)[0][:, -1].max() > limit:
+                return False
+        for k in extra:
+            _, _, inside, outside = self.regions[k]
+            for _, x, y in disks[kinds == k]:
+                center = (int(x), int(y))
+                cv.circle(score, center, outside, 0.88, -1)
+                cv.circle(score, center, inside, 0, -1)
+        return True
 
 
 def oversized(gray, r, area):

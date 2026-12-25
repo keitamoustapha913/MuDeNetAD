@@ -20,6 +20,7 @@ from normal_parts.radial import (
     small_annulus,
     votes,
 )
+from normal_parts.report import summarize_run
 from normal_parts.surface import Surface
 from normal_parts.texture import frequencies, narrow_match, worn_surface
 
@@ -201,6 +202,19 @@ class TransferTests(unittest.TestCase):
             report["results"]["combined"] = {"dice": 0.8}
             (root / "report.json").write_text(json.dumps(report))
             self.assertFalse(audit(root, root)["combined"]["passed"])
+            report.update(
+                seed=42, model="example", train_images=10, validation_images=10
+            )
+            for group in report["results"].values():
+                group["macro_anomaly_dice"] = 1.0
+            (root / "report.json").write_text(json.dumps(report))
+            summary = summarize_run(root, root)
+            self.assertEqual(summary["results"]["combined"]["defective_images"], 2)
+            self.assertEqual(summary["results"]["combined"]["zero_overlap"], 0)
+            report["results"]["combined"]["macro_anomaly_dice"] = 0.8
+            (root / "report.json").write_text(json.dumps(report))
+            with self.assertRaisesRegex(ValueError, "mean per-image"):
+                summarize_run(root, root)
             (root / "maps/good/000.png").unlink()
             with self.assertRaises(ValueError):
                 audit(root, root)
