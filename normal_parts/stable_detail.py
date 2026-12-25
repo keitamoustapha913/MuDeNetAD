@@ -73,6 +73,7 @@ class DetailFallback:
     prior: object
     inventory_model: object
     detail: StableDetail | None
+    composition: object = None
 
     @classmethod
     def learn(cls, train, val, seed):
@@ -81,8 +82,10 @@ class DetailFallback:
         prior = RotationFallback.learn(train, val, seed)
         composition = prior.prior.prior.prior.joint.composition
         if composition.route != "material":
-            return cls(prior, None, None)
-        return cls(prior, composition.model, StableDetail.learn(train, val))
+            return cls(prior, None, None, composition)
+        return cls(
+            prior, composition.model, StableDetail.learn(train, val), composition
+        )
 
     def predict(self, image):
         mask = self.prior.predict(image)
