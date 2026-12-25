@@ -39,6 +39,8 @@ class ResponseCandidatesTest(unittest.TestCase):
         self.assertEqual(results["peak_accepted"], (0, 0))
         self.assertEqual(results["learned_accepted"], [2, 5])
         self.assertEqual(results["learned_union"], (2, 17))
+        self.assertEqual(results["learned_gate_other_mask"], [0, 12])
+        self.assertEqual(results["peak_gate_other_mask"], (0, 0))
         self.assertEqual(results["oracle3"], [5, 6])
 
     def test_reject_double_counting_and_changed_control(self):

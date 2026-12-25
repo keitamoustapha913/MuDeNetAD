@@ -42,9 +42,14 @@ def audit(record, old):
 
 
 def choices(t, candidates, limits):
-    for col, name, cutoff in zip((2, 3), ("peak", "learned"), limits, strict=True):
+    for col, alternate, name, cutoff in zip(
+        (2, 3), (3, 2), ("peak", "learned"), limits, strict=True
+    ):
         best = max(candidates, key=lambda row: row[col])
         yield name, best[:2]
+        # Hold the decision fixed while swapping the region selector.
+        other = max(candidates, key=lambda row: row[alternate])
+        yield name + "_gate_other_mask", other[:2] if best[col] > cutoff else (0, 0)
         yield name + "_accepted", best[:2] if best[col] > cutoff else (0, 0)
         accepted = [r for r in candidates if r[col] > cutoff]
         yield name + "_union", tuple(sum(r[i] for r in accepted) for i in (0, 1))

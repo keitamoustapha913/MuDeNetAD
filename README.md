@@ -295,6 +295,8 @@ of the V76 checkpoint pipeline.
 
 [Learning normal network responses by position](SPATIAL_RESPONSE.md) improved structural proposal Dice at both seeds. The joint decision still missed every defect that had an empty prediction in the full replay.
 
+[Ranking multiple candidate regions](RESPONSE_CANDIDATES.md) improved the shared network’s calibrated structural Dice at both seeds. Even the best of ten candidates averaged under 10% Dice on previously empty structural cases.
+
 Run `python -m normal_parts.closed_edges_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
 
 [Five-product evaluation with local depth and color confirmation](COMPOSITION.md#five-product-evaluation-with-local-depth-and-color-confirmation) met **all 15 pooled Dice targets** at seeds 42 and 7 across 1,568 test images per seed. Checking the packaging outline and color evidence raised screw-bag structural Dice from 83.594% to 85.281% and from 84.223% to 85.115%, respectively.
