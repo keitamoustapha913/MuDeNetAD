@@ -198,3 +198,4 @@ diagnostics/**
 !/normal_parts_spatial_response_results.json
 !/normal_parts_response_candidates_results.json
 !/normal_parts_response_decoder_results.json
+!/normal_parts_distant_prediction_results.json

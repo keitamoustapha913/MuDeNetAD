@@ -299,6 +299,8 @@ of the V76 checkpoint pipeline.
 
 [Learning mask boundaries](RESPONSE_DECODER.md) improved structural overlap on the same accepted images at both seeds. The shared classifier still failed on previously empty structural cases.
 
+[Predicting hidden regions from distant context](DISTANT_PREDICTION.md) separates better logical image ranking from pixel localization. The exchange classifier improved image AUROC but lost point hits against linear prediction.
+
 Run `python -m normal_parts.closed_edges_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
 
 [Five-product evaluation with local depth and color confirmation](COMPOSITION.md#five-product-evaluation-with-local-depth-and-color-confirmation) met **all 15 pooled Dice targets** at seeds 42 and 7 across 1,568 test images per seed. Checking the packaging outline and color evidence raised screw-bag structural Dice from 83.594% to 85.281% and from 84.223% to 85.115%, respectively.
