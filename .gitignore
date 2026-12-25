@@ -207,3 +207,4 @@ diagnostics/**
 !/normal_parts_landmark_contrast_results.json
 !/normal_parts_exposure_results.json
 !/normal_parts_exposure_repeat_results.json
+!/normal_parts_slot_density_results.json
