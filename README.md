@@ -4,6 +4,8 @@
 
 [Variant-specific normal references](VARIANT_RESIDUAL.md) bring all five shared logical and combined Dice scores above 80% in the retrospective evaluation.
 
+[Learning component orientation](ROLE_ROTATION.md) tests whether rotating an unfamiliar patch restores a normal match.
+
 [Color and contrast checks](PATCH_BALANCE.md) examine false alarms and defect boundaries across all five products.
 
 [Experimental patch model](PATCH_COMPATIBILITY.md) compares missed defects and false alarms across all five products.
