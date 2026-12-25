@@ -51,7 +51,7 @@ def replay(base, prior, data):
     return reports
 
 
-def run(root, archive):
+def run(root, archive, live=None):
     base = json.loads((root / "normal_parts_body_refit_results.json").read_text())
     exchange = json.loads(
         (root / "normal_parts_material_exchange_results.json").read_text()
@@ -68,6 +68,13 @@ def run(root, archive):
         (prior,) = [p["images"] for p in products.values() if p["route"] == "material"]
         before = compare(prior, exchange[s])["calibrated_union"]
         reports = replay(prior, before, data[s])
+        if live is not None:
+            record = json.loads((live / f"{s}.json").read_text())
+            if (
+                record["route"] != "material"
+                or record["images"] != reports["supported"]
+            ):
+                raise ValueError(f"Integrated predictions differ at seed {s}")
         results[s] = {
             mode: dict(
                 summarize(rows), changed=[k for k in rows if rows[k] != before[k]]
@@ -85,9 +92,11 @@ if __name__ == "__main__":
         type=Path,
         default=Path("normal_parts_material_guard_results.json"),
     )
+    parser.add_argument("--live", type=Path)
+    args = parser.parse_args()
     print(
         json.dumps(
-            run(Path("."), parser.parse_args().archive),
+            run(Path("."), args.archive, args.live),
             allow_nan=False,
             separators=(",", ":"),
         )
