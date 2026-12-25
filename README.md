@@ -261,7 +261,9 @@ of the V76 checkpoint pipeline.
 
 [Learning where edges usually appear](COMPOSITION.md#learning-where-edges-usually-appear) reduced breakfast-box structural misses from 19 to 17 and from 26 to 23 without adding clean-image alarms.
 
-Run `python -m normal_parts.edge_presence_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
+[Comparing dark spots with their surroundings](COMPOSITION.md#comparing-dark-spots-with-their-surroundings) recovered three more breakfast-box defects at seed 7. Mean structural Dice rose from 52.41% to 53.98%. Seed 42 retained its previous masks.
+
+Run `python -m normal_parts.spot_context_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
 
 [Five-product evaluation with local depth and color confirmation](COMPOSITION.md#five-product-evaluation-with-local-depth-and-color-confirmation) met **all 15 pooled Dice targets** at seeds 42 and 7 across 1,568 test images per seed. Checking the packaging outline and color evidence raised screw-bag structural Dice from 83.594% to 85.281% and from 84.223% to 85.115%, respectively.
 

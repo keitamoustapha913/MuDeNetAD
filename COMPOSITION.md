@@ -12689,3 +12689,52 @@ python -m normal_parts.edge_presence_results "$out" | cmp - normal_parts_edge_pr
 python -m normal_parts.edge_presence_results
 python -m unittest tests.test_edge_presence tests.test_region_lines
 ```
+
+## Comparing dark spots with their surroundings
+
+On a normal fruit the stem can be darker than a real puncture. A classifier trained on generic image patches gets many easy examples of unmarked skin. I instead collected up to six local brightness minima from each normal component view. This deliberately includes stems and dimples. A preliminary convolutional classifier on these close-ups still confused normal and damaged spots.
+
+[SpotContext](normal_parts/spot_context.py) uses the centers, scale and appearance types learned from normal components. Each 128-pixel view supplies 41-pixel patches around local minima. I generated a second copy of each training patch with an irregular shaded area near its center. The networks learn to distinguish those edits from intact patches. Each training step emphasizes the 64 hardest of 256 normal examples alongside 64 simulated edits.
+
+I compared three ways to describe the center and three surrounding rings. The first uses their color averages and standard deviations. The second measures color changes relative to the center and retains local variation. The third divides those changes by surrounding variation plus a small constant. Each network has two hidden layers of 32 units. Its cutoff for each component type is its highest score on normal training and validation spots of that type.
+
+When the earlier prediction is empty, the two contrast networks can each propose one location. The detector combines their connected color masks. I also compared filling an entire disk and adding a small margin around the color masks. The unexpanded color masks gave the highest mean Dice. Candidate selection, ring sizes and the final color segmentation are engineered.
+
+| Breakfast-box result at seed 7 | Structural Dice | Mean structural Dice | Misses out of 90 |
+|---|---:|---:|---:|
+| Previous prediction | 87.217% | 52.41% | 23 |
+| Absolute color statistics | 87.217% | 52.41% | 23 |
+| Center-relative differences | 87.237% | 53.39% | 21 |
+| Differences divided by local variation | 87.229% | 53.22% | 21 |
+| Both networks, full disks | 87.221% | 53.73% | 20 |
+| Both networks, expanded masks | 87.239% | 53.96% | 20 |
+| Both networks, connected color masks | 87.239% | 53.98% | 20 |
+
+The selected masks covered 104 of 195 annotated pixels on 034, 362 of 3,257 on 051 and 304 of 506 on 060. Seed 42 already had nonempty predictions for all three and retained its previous results of 87.085% pooled and 55.61% mean structural Dice. Across both seeds no logical or clean mask changed. The new branch alone flagged clean image 023 at seed 7, which was already a false alarm.
+
+### Stability of the spot networks in isolation
+
+I kept the selected rule fixed and refit the branch at seeds 11 and 19. The table counts structural proposals that touched the annotated defect, structural proposals entirely outside it and alarms on normal boxes. These figures describe the branch in isolation. They do not measure added recoveries over the full pipeline.
+
+| Seed | Structural hits | Disjoint proposals | Clean alarms |
+|---|---:|---:|---:|
+| 42 | 7 | 2 | 0 |
+| 7 | 8 | 1 | 1 |
+| 11 | 11 | 4 | 2 |
+| 19 | 9 | 1 | 0 |
+
+All four fits found 034 and 060. Only two found 051. All four marked an unrelated spot on 080. The sensitivity to initialization and limited coverage on 051 leave substantial room for improvement.
+
+The [archive](normal_parts_spot_context_results.json) contains 275 records per fit. At seeds 42 and 7, refitting with saved landmark rows reproduced the fresh reports byte for byte. The five-product replay at those two seeds preserved all 15 pooled goals using archived predictions for the other routes. The experiment is retrospective because I used benchmark failures to develop the representation and select the boundary rule.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for seed in 42 7 11 19; do
+    python -m normal_parts.spot_context_check "$WORK/breakfast_box" "$seed" > "$out/$seed.json"
+done
+python -m normal_parts.spot_context_results "$out" | cmp - normal_parts_spot_context_results.json
+python -m normal_parts.spot_context_results
+python -m unittest tests.test_spot_context
+```
