@@ -86,3 +86,56 @@ python -m unittest tests.test_shared_completion
 ```
 
 The [archive](normal_parts_shared_completion_results.json) matched byte for byte between freshly fitted landmarks and cached landmarks at both seeds. The audit checks the previous slot errors, candidate identities, mask counts and calibration scores. The earlier full detector was replayed from counts. A separate check ran the new correction on all 275 breakfast-box images per seed using cached landmarks and the earlier mask areas. It reproduced every changed mask's overlap and area.
+
+## When visible parts compete for the same position
+
+On normal pushpin photographs, removing one detected point changed which role appeared empty in 22 of 2,070 queries at seed 42 and 57 at seed 7. We compared the assignment from the survivors with the assignment using all points, including the hidden one. The complete assignment is a diagnostic only. A few wrong choices can move the prediction across the entire tray.
+
+[Soft layout estimation](normal_parts/soft_layout.py) lets each visible detection distribute its support among nearby roles according to the location and spread learned from normal photographs. The role with the least support gives a typical location. Regression can move that estimate using the offsets of the other parts. A shared neural network also learns how to weight the different possible missing positions by predicting hidden coordinates. We compare it with weighting by the estimated probability that no detection belongs to a role, assuming independent assignments.
+
+The normal validation set chooses between the typical location, regression from the least occupied role and neural weighting by minimizing position error. The choice is made separately for each fitted product without names or defect labels. All methods use the same normal landmarks. The shared neural scorer still relies on engineered assignment features and regression.
+
+### Position error on 3,046 normal deletions per seed
+
+Each entry is the mean of five product RMSE values in pixels. Lower is better.
+
+| Estimator | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Original one-to-one assignment with regression | 35.43 | 38.60 |
+| Least occupied role, typical location | 38.86 | 41.12 |
+| Least occupied role, regression | 34.02 | 36.92 |
+| Independent vacancy weighting | 41.00 | 47.86 |
+| Shared neural weighting | 34.51 | 37.83 |
+| Neural weighting trained on the other four products | 45.04 | 52.36 |
+| Normal validation choice | **33.93** | **36.62** |
+
+The largest gains came from pushpins. Regression using the least occupied role reduced error from 46.10 to 39.18 pixels and from 58.31 to 49.49 pixels. Neural weighting trained without pushpins reached 94.96 and 128.42 pixels. Pushpins have 15 roles while each other set has only two or three. Averaging distant candidate positions can land between parts. This transfer failure limits the case for using a single learned weighting rule.
+
+### Checking real pushpin vacancies
+
+Mean Dice percentages include rejected proposals as zeros among 16 and 18 logical candidates respectively.
+
+| Method | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Original one-to-one regression | 74.16 | 69.89 |
+| Least occupied role, regression | 74.18 | 70.15 |
+| Shared neural weighting | 66.36 | 55.59 |
+| Normal validation choice | 74.18 | 68.51 |
+| Choice with a second occupancy check | 74.18 | 72.63 |
+| Earlier fixed location from one-to-one assignment | 77.08 | 72.65 |
+
+At seed 7 the validation choice used typical positions. On logical image 034 the presence score was 0.7875, above the 0.7130 occupancy threshold. The proposal was rejected. The regression estimate scored 0.6344 against its own 0.7132 threshold and covered 10,786 of 14,216 annotated pixels. We subsequently tried regression whenever the preferred estimate failed its presence check, requiring regression to pass its own check. This changed only that one decision across the two runs. The extra check is retrospective. No clean image triggered the vacancy study. The earlier fixed location still had higher mean pushpin Dice at both seeds. The full detector is unchanged.
+
+### Reproduce the occupancy study
+
+Use the environment and roots array above. The archived runs reused the earlier fitted landmark coordinates. Two runs agreed exactly for the five common estimators when the typical-location comparison was added. The audit checks the original linear control, including its presence thresholds, candidate identities and pixel counts. The commands below refit landmarks from the images.
+
+```bash
+out=$(mktemp -d)
+for seed in 42 7; do
+    python -m normal_parts.soft_layout_check "$seed" "${roots[@]}" > "$out/$seed.json"
+done
+python -m normal_parts.soft_layout_results "$out" | cmp - normal_parts_soft_layout_results.json
+python -m normal_parts.soft_layout_results
+python -m unittest tests.test_soft_layout tests.test_shared_completion
+```

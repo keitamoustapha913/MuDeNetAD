@@ -60,7 +60,7 @@ def audit(record, reference, baseline, seed):
     return report
 
 
-def measure(report, method):
+def measure(report, method, *, select=None):
     alarms = {"good": 0, "logical_anomalies": 0, "structural_anomalies": 0}
     dice = []
     total = 0
@@ -68,9 +68,12 @@ def measure(report, method):
     area = 0
     for key, (t, masks) in report["images"].items():
         group = key.split("/")[0]
-        h, p, score = masks[method]
-        if score >= report["limits"][method]:
-            h = p = 0
+        selected = select(masks) if select else method
+        h = p = 0
+        if selected is not None:
+            hits, area_predicted, score = masks[selected]
+            if score < report["limits"][selected]:
+                h, p = hits, area_predicted
         if p:
             alarms[group] += 1
         if group == "logical_anomalies":

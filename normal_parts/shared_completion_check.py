@@ -69,7 +69,13 @@ def evaluate(root, rows, seed, shared, held):
             "shuffled": held.predict(broken.query(visible)),
         }
 
-    report = {"temperature": temperature}
+    return score_predictions(
+        root, rows, memory, val, vacancy, predictions, {"temperature": temperature}
+    )
+
+
+def score_predictions(root, rows, memory, val, vacancy, predictions, report):
+    """Use identical normal calibration and mask projection for each estimator."""
     for key in ("val", "good"):
         visible, target = hide_one(rows[key][:, :-1, :2])
         report[key] = {
