@@ -89,3 +89,11 @@ done
 python -m normal_parts.variant_residual_results "$out" | cmp - <(xz -dc normal_parts_variant_residual_results.json.xz)
 python -m normal_parts.variant_residual_results --live "$out/live"
 ```
+
+## Integrated verification
+
+The [fresh integrated counts](normal_parts_registered_live.json.xz) cover 1,568 photographs at each of seeds 42 and 7. All ten fits matched the replay for the selected route, spatial support count and activation status. Every photograph matched on ground-truth area, predicted area and overlap. Counts suffice to reproduce the scores but cannot establish pixel-for-pixel identity. This verification ends at the registered-reference stage, before the later orientation and inventory corrections.
+
+```bash
+python -m normal_parts.variant_residual_results --live normal_parts_registered_live.json.xz
+```
