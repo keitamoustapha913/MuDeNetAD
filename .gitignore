@@ -176,3 +176,4 @@ diagnostics/**
 !/normal_parts_residual_inventory_results.json
 !/normal_parts_inventory_vote_results.json
 !/normal_parts_span_support_results.json
+!/normal_parts_edge_presence_results.json

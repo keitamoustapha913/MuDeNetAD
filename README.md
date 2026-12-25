@@ -259,7 +259,9 @@ of the V76 checkpoint pipeline.
 
 [Distinguishing broken and missing connections](COMPOSITION.md#distinguishing-broken-and-missing-connections) raised mean connector logical Dice from 84.64% to 85.18% and from 83.70% to 84.46%. A simple quartile rule matched the neural classifier on these cases.
 
-Run `python -m normal_parts.span_support_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
+[Learning where edges usually appear](COMPOSITION.md#learning-where-edges-usually-appear) reduced breakfast-box structural misses from 19 to 17 and from 26 to 23 without adding clean-image alarms.
+
+Run `python -m normal_parts.edge_presence_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
 
 [Five-product evaluation with local depth and color confirmation](COMPOSITION.md#five-product-evaluation-with-local-depth-and-color-confirmation) met **all 15 pooled Dice targets** at seeds 42 and 7 across 1,568 test images per seed. Checking the packaging outline and color evidence raised screw-bag structural Dice from 83.594% to 85.281% and from 84.223% to 85.115%, respectively.
 

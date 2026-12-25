@@ -29,7 +29,7 @@ def changes(images, study):
     return relaxed, accepted
 
 
-def run(root, directory=None):
+def run(root, directory=None, *, return_rows=False):
     rows = prior.run(root, return_rows=True)
     routes = json.loads((root / "normal_parts_logical_scan_results.json").read_text())
     archive = (
@@ -65,6 +65,8 @@ def run(root, directory=None):
                 }
                 images.update(accepted)
             report[product][seed] = summarize(images)
+    if return_rows:
+        return rows
     return archive if directory else {"products": report, "linked": comparisons}
 
 

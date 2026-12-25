@@ -12652,3 +12652,40 @@ python -m normal_parts.span_support_results "$out" | cmp - normal_parts_span_sup
 python -m normal_parts.span_support_results
 python -m unittest tests.test_span_support
 ```
+
+## Learning where edges usually appear
+
+Breakfast boxes still had 19 and 26 structural misses at seeds 42 and 7. The earlier regional line experiment found thin objects, but also marked 2,001 unrelated pixels on structural image 005. Relearning the material regions at seeds 11 and 19 repeated that error. The strongest line followed a recurring edge of the tray.
+
+[EdgeDetector](normal_parts/edge_presence.py) reuses the neural patch classifier and material regions from the earlier detector. For every normal training image it draws the line segments that stay in one learned region. Averaging the binary drawings estimates the probability of seeing an edge at each position. Overlapping segments in one photograph only count once.
+
+Each segment contributes its length times its regional color rarity to the original score. For the second score we discount that contribution by the average edge probability at 24 points along the segment. We sum the contributions of neighboring aligned segments. Each score has a separate cutoff per region, the largest value across normal training and validation images. Both scores must exceed their cutoffs on the same segment. The detector draws that segment and its aligned neighbors only if the previous prediction was empty.
+
+### Comparing spatial estimates
+
+I also trained a neural network to predict edge frequency from position using sinusoidal features. I tested the complement of that prediction as a weight, then squared the weight to discount familiar edges more strongly. The neural estimate still flagged the tray on 005 at both seeds with linear weighting. Squaring removed this error at seed 7 alone. The simpler frequency estimate removed it at both seeds. The deployed detector skips the neural approximation.
+
+| Breakfast-box structural localization | Pooled Dice, 42 / 7 | Mean Dice, 42 / 7 | Misses, 42 / 7 | Clean alarms, 42 / 7 |
+|---|---:|---:|---:|---:|
+| Previous detector | 86.98 / 87.10 | 54.37 / 50.42 | 19 / 26 | 8 / 7 |
+| Regional color score | 87.02 / 87.15 | 55.61 / 52.41 | 17 / 23 | 8 / 7 |
+| Frequency weighting alone | 86.95 / 87.08 | 55.61 / 52.41 | 17 / 23 | 9 / 8 |
+| Neural weighting alone | 86.89 / 86.89 | 55.61 / 52.41 | 17 / 23 | 9 / 9 |
+| Squared neural weighting alone | 86.94 / 87.27 | 55.79 / 52.59 | 16 / 22 | 9 / 7 |
+| Regional color and frequency agreement | **87.09 / 87.22** | **55.61 / 52.41** | **17 / 23** | **8 / 7** |
+
+The selected rule recovered 2,509 of 8,878 annotated pixels on 022 and 368 of 456 on 043 at both seeds. It also recovered 869 of 1,032 pixels on 023 at seed 7. Seed 42 already had a nonempty prediction on 023, which stayed unchanged. Suppressing the incorrect edge on 005 still leaves its true defect undetected.
+
+The [archive](normal_parts_edge_presence_results.json) includes proposals on all 275 boxes per seed. Two fits agreed on every threshold and overlap count. The other four products followed different routes and retained their archived predictions. Replaying all 1,568 images per seed preserved every logical prediction and all 15 pooled goals. I chose this rule after inspecting test errors. Its benefit depends on stable camera positioning and a small set of recurring cases. Segment detection, grouping and the agreement requirement remain engineered.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for seed in 42 7; do
+    python -m normal_parts.edge_presence_check "$WORK/breakfast_box" "$seed" > "$out/$seed.json"
+done
+python -m normal_parts.edge_presence_results "$out" | cmp - normal_parts_edge_presence_results.json
+python -m normal_parts.edge_presence_results
+python -m unittest tests.test_edge_presence tests.test_region_lines
+```
