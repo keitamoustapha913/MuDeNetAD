@@ -22,7 +22,7 @@ class Pairing(nn.Module):
         return torch.einsum("ikd,jd->kij", a, b)
 
     @classmethod
-    def fit(cls, x, y, seed, shuffled=False, steps=250):
+    def fit(cls, x, y, seed, shuffled=False, steps=250, *, coupled=False):
         with torch.random.fork_rng(devices=[]):
             torch.manual_seed(seed)
             net = cls(x.size(-1), y.size(-1))
@@ -37,7 +37,7 @@ class Pairing(nn.Module):
                 ids = torch.randperm(len(x))[:32]
                 if x.ndim == 4:
                     a, b = torch.randint(x.size(1), (2, len(ids)), generator=generator)
-                    scores = net(x[ids, a], y[ids, b]) * 5
+                    scores = net(x[ids, a], y[ids, a if coupled else b]) * 5
                 else:
                     scores = net(x[ids], y[ids]) * 5
                 loss = -F.log_softmax(scores, -1).diagonal(dim1=1, dim2=2).mean()

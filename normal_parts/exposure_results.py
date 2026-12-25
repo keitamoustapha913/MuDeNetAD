@@ -42,8 +42,13 @@ def stress(rows, slots):
     return [*alarms, flips]
 
 
-def audit(record, base, context, old):
-    if set(record) != {"original", "augmented", "shuffled"}:
+def audit(record, base, context, old, *, repeat=False):
+    expected = (
+        {"original", "normalized", "coupled", "augmented"}
+        if repeat
+        else {"original", "augmented", "shuffled"}
+    )
+    if set(record) != expected:
         raise ValueError("Missing training mode")
     _, previous = replay(old, base, context, permutation=True)
     prior = previous["prior"]
@@ -68,7 +73,7 @@ def audit(record, base, context, old):
                 raise ValueError("Mask inconsistent with selected slots")
             predictions[key] = entry[3] if len(entry) == 4 else [t, 0, 0]
             validate(predictions[key], t)
-        if mode == "original" and predictions != previous["paired"]:
+        if not repeat and mode == "original" and predictions != previous["paired"]:
             raise ValueError("Original masks differ from earlier fit")
         rows[mode] = predictions
         rows[mode + "_joint"] = {

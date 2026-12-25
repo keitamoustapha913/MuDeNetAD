@@ -43,3 +43,12 @@ class ExposureTest(unittest.TestCase):
     def test_selection_checks_both_criteria(self):
         item = {"gain": [[0.5, 0.5], [0.5, 0.5], [-0.2, -0.2]], "counts": [0, 999, 0]}
         self.assertEqual(selected(item, 3, 2), {0})
+
+    def test_shared_gain_is_a_separate_control(self):
+        x = torch.randn(36, 3, 2, 12)
+        y = torch.randn(36, 3, 5)
+        shared = Pairing.fit(x, y, 7, steps=6, coupled=True)
+        independent = Pairing.fit(x, y, 7, steps=6)
+        self.assertFalse(
+            torch.allclose(shared(x[:, 0], y[:, 0]), independent(x[:, 0], y[:, 0]))
+        )

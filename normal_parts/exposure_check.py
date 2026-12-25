@@ -51,7 +51,10 @@ def decisions(net, x, y, n, m):
     )
 
 
-def check(root, seed):
+REPEATS = (13, 29, 71, 101, 137)
+
+
+def check(root, seed, *, repeat=False):
     train = load_normals(root / "train/good")
     model = learn_landmarks(train, seed, refine=True)
     shape = train.shape[1:3]
@@ -90,16 +93,17 @@ def check(root, seed):
         features(patches.reshape(-1, *patches.shape[2:]))
     ).unflatten(0, (len(data), 3))
     context = torch.from_numpy(contexts)
-    result = {}
-    for mode in ("original", "augmented", "shuffled"):
-        aug = mode != "original"
-        x = standardize(local, n, 10, aug)
-        y = standardize(context, n, 1, aug)
+
+    def evaluate(trial, mode):
+        aug = mode in ("augmented", "shuffled", "coupled")
+        x = standardize(local, n, 10, mode != "original")
+        y = standardize(context, n, 1, mode != "original")
         net = Pairing.fit(
             x[:n] if aug else x[:n, 0].contiguous(),
             y[:n] if aug else y[:n, 0].contiguous(),
-            seed,
+            trial,
             shuffled=mode == "shuffled",
+            coupled=mode == "coupled",
         )
         info, active, flags = decisions(net, x, y, n, m)
         rows = {}
@@ -125,20 +129,32 @@ def check(root, seed):
                 rows[key].append(
                     [int(truth.sum()), int((truth & mask).sum()), int(mask.sum())]
                 )
-        result[mode] = {**info, "rows": rows}
-    return result
+        return {**info, "rows": rows}
+
+    if repeat:
+        return {
+            str(trial): {
+                mode: evaluate(trial, mode)
+                for mode in ("original", "normalized", "coupled", "augmented")
+            }
+            for trial in REPEATS
+        }
+    return {
+        mode: evaluate(seed, mode) for mode in ("original", "augmented", "shuffled")
+    }
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", type=int)
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument("--repeat", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     print(
         json.dumps(
-            {r.name: check(r, args.seed) for r in args.roots},
+            {r.name: check(r, args.seed, repeat=args.repeat) for r in args.roots},
             allow_nan=False,
             separators=(",", ":"),
         )
