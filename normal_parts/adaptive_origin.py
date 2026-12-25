@@ -36,6 +36,10 @@ class AdaptiveOrigin:
     banks: dict
     minima: dict
 
+    @property
+    def active(self):
+        return True  # learn returns None when no partition passes validation.
+
     @classmethod
     @torch.no_grad()
     def learn(cls, train, val, seed):

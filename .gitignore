@@ -217,3 +217,4 @@ diagnostics/**
 !/normal_parts_dual_views_results.json
 !/normal_parts_rank_surplus_results.json
 !/normal_parts_adaptive_origin_results.json
+!/normal_parts_origin_inventory_results.json
