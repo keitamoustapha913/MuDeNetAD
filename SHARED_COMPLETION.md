@@ -139,3 +139,43 @@ python -m normal_parts.soft_layout_results "$out" | cmp - normal_parts_soft_layo
 python -m normal_parts.soft_layout_results
 python -m unittest tests.test_soft_layout tests.test_shared_completion
 ```
+
+## Selecting one missing position
+
+We held out each product from neural scorer training in turn. Its own normal photographs still supplied the landmark detector, role centers, spread, regression, footprint and presence calibration. The question was whether the scorer could transfer from layouts with only two or three roles to a 15-role pushpin tray.
+
+We first kept the [previous network](normal_parts/soft_layout.py) and all its weights fixed. We changed how it turned its scores into coordinates. A weighted average can put the prediction between several plausible positions. Taking the highest score gives one existing candidate. On real pushpin vacancies, this change alone recovered 13 and 15 additional alarms on logical images at seeds 42 and 7.
+
+### Learning to choose
+
+We also trained a [classifier](normal_parts/role_choice.py) on normal examples with one point removed. During training the candidate nearest the hidden point supplies the label. Each candidate gets a score from the same network, regardless of how many roles exist. Cross-entropy rewards assigning the highest score to the correct candidate. At prediction time only the visible points enter the query.
+
+The raw classifier used the previous log distance feature. For the bounded classifier, we expressed the nearest squared distance **d** in units of normal variation and replaced log(1 + d) with d / (1 + d). This compresses differences between distant positions. The training splits, random seeds, labels, optimizer and model size stayed fixed. The resulting drop in error shows sensitivity to the distance representation. The pushpin log distances stayed within the range seen in training, so values above the training maximum cannot explain the failure.
+
+| Method | Five-product position error | Pushpin position error | Pushpin mean Dice |
+|---|---:|---:|---:|
+| Previous neural weighted average | 45.04 / 52.36 | 94.96 / 128.42 | 7.73 / 1.78 |
+| Same weights, highest score | 34.02 / 36.92 | 39.18 / 49.49 | 74.18 / 70.15 |
+| Classifier with log distance | 52.65 / 69.70 | 132.28 / 213.42 | 68.77 / 44.38 |
+| Classifier with bounded distance | 34.29 / 37.19 | 39.18 / 49.49 | 74.18 / 70.15 |
+| Bounded classifier with calibrated offsets | 34.25 / 37.16 | 38.97 / 49.38 | 75.75 / 67.88 |
+
+Pairs show seeds 42 / 7. Position errors are RMSE in pixels on normal deletions with equal product weight in the first column. Dice is a percentage on the same 16 / 18 real pushpin candidates used above. Images with rejected proposals count as zero. The highest-score readout triggered one additional structural pushpin alarm at seed 7. No method fired on a good image. The other three eligible products had unchanged mean mask Dice across these methods. Screw bags were eligible only for the position experiment.
+
+The final row fits one multiplier between zero and one on normal validation deletions to reduce overcorrection by the regression. Pushpins learned multipliers of 0.520 and 0.370. All other products kept the full offset. Trying the full bounded prediction when the adjusted prediction failed its occupancy check gave 75.75% / 72.00% mean pushpin Dice. Both remain below the earlier fixed-location scores of 77.08% / 72.65%.
+
+The strongest neural score and the simple least-occupied rule gave identical validation and test position RMSE, presence thresholds and candidate mask counts across all products. The tests check this equality explicitly. The evidence supports choosing a single position. It does not show added value from neural scoring here. The full detector remains unchanged and the study is retrospective.
+
+### Reproduce the role selection comparison
+
+Use the environment and roots array above. The [audit](normal_parts/role_choice_results.py) checks the transferred weighted average against the earlier archive for every product at both seeds. Fresh fits from the photographs and two runs using cached landmarks produced byte-identical reports at both seeds.
+
+```bash
+out=$(mktemp -d)
+for seed in 42 7; do
+    python -m normal_parts.role_choice_check "$seed" "${roots[@]}" > "$out/$seed.json"
+done
+python -m normal_parts.role_choice_results "$out" | cmp - normal_parts_role_choice_results.json
+python -m normal_parts.role_choice_results
+python -m unittest tests.test_role_choice tests.test_soft_layout tests.test_shared_completion
+```

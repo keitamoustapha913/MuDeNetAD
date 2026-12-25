@@ -14,12 +14,12 @@ from .soft_layout import OccupancyNet, evidence, examples
 from .vacancy import Vacancy
 
 
-def run(roots, seed, cache=None):
+def run(roots, seed, cache=None, *, experiment=None):
     if len(roots) < 2 or len({p.name for p in roots}) != len(roots):
         raise ValueError("Need distinct products")
     rows = [locate(root, seed) for root in roots] if cache is None else cache
     sets = [examples(d["train"][:, :-1, :2]) for d in rows]
-    net = OccupancyNet.fit(sets, seed)
+    net = OccupancyNet.fit(sets, seed) if experiment is None else None
     results = {}
     for i, (root, d) in enumerate(zip(roots, rows, strict=True)):
         held = OccupancyNet.fit(sets[:i] + sets[i + 1 :], seed)
@@ -41,8 +41,13 @@ def run(roots, seed, cache=None):
                 "held": held.predict(a),
             }
 
+        report = {}
+        if experiment is not None:
+            predictions, report = experiment(
+                sets[:i] + sets[i + 1 :], seed, held, memory, d["val"][:, :-1, :2]
+            )
         results[root.name] = score_predictions(
-            root, d, memory, val, vacancy, predictions, {}
+            root, d, memory, val, vacancy, predictions, report
         )
     return results
 

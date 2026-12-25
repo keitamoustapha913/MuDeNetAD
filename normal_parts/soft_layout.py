@@ -73,11 +73,13 @@ class OccupancyNet(nn.Module):
         super().__init__()
         self.score = nn.Sequential(nn.Linear(4, 16), nn.SiLU(), nn.Linear(16, 1))
 
-    def forward(self, features, predictions):
-        logits = features[..., 3:].clamp_min(1e-12).log() + torch.tanh(
+    def logits(self, features):
+        return features[..., 3:].clamp_min(1e-12).log() + torch.tanh(
             self.score(features)
         )
-        return (logits.softmax(1) * predictions).sum(1)
+
+    def forward(self, features, predictions):
+        return (self.logits(features).softmax(1) * predictions).sum(1)
 
     @classmethod
     def fit(cls, sets, seed, steps=600):

@@ -191,3 +191,4 @@ diagnostics/**
 !/normal_parts_shared_band_results.json
 !/normal_parts_shared_completion_results.json
 !/normal_parts_soft_layout_results.json
+!/normal_parts_role_choice_results.json

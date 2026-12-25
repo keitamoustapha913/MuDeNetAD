@@ -12,15 +12,15 @@ from .verified_pair_results import validate
 METHODS = ("linear", "mass", "typical", "prior", "net", "held")
 
 
-def audit(record, old):
+def audit(record, old, *, methods=METHODS, control="linear"):
     for group in ("val", "good"):
         row = record[group]
         errors = row["errors"]
         if (
             row["count"] != old[group]["count"]
-            or set(errors) != set(METHODS)
+            or set(errors) != set(methods)
             or not all(math.isfinite(x) and x >= 0 for x in errors.values())
-            or errors["linear"] != old[group]["errors"]["linear"]
+            or errors[control] != old[group]["errors"][control]
         ):
             raise ValueError("Invalid deletion study")
     if ("vacancy" in record) != ("vacancy" in old):
@@ -31,19 +31,15 @@ def audit(record, old):
     ref = old["vacancy"]
     limits = study["limits"]
     if (
-        set(limits) != set(METHODS)
+        set(limits) != set(methods)
         or not all(0 <= x <= 1 for x in limits.values())
-        or limits["linear"] != ref["limits"]["linear"]
+        or limits[control] != ref["limits"][control]
         or study["images"].keys() != ref["images"].keys()
     ):
         raise ValueError("Invalid calibration or candidate set")
     for key, (t, masks) in study["images"].items():
         truth, prior = ref["images"][key]
-        if (
-            t != truth
-            or set(masks) != set(METHODS)
-            or masks["linear"] != prior["linear"]
-        ):
+        if t != truth or set(masks) != set(methods) or masks[control] != prior[control]:
             raise ValueError("Changed mask control")
         for h, p, v in masks.values():
             validate([t, h, p], t)
