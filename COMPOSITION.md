@@ -12088,3 +12088,78 @@ done
 python -m normal_parts.region_restart_results "$out" | cmp - normal_parts_region_restart_results.json
 python -m unittest tests.test_region_restart
 ```
+
+## Localizing unfamiliar material within a learned compartment
+
+A compartment can contain approximately the usual amounts of light and dark material while one object is foreign. In breakfast-box image 004 a patterned brown object covered 13,863 annotated pixels. Individual dark patches also appear on normal nuts. The current substitution detector left this image unmarked. An earlier geometry-dependent experiment had also identified the importance of comparing similar materials on this case.
+
+### What changes in a neighborhood?
+
+[RegionEmbedding](normal_parts/region_embedding.py) starts with the normal patch location network. Its predictions define regions of similar appearance. As in the previous experiment, we only examine regions with substantial variation between normal images and require reliable location prediction. No product name or compartment coordinates enter the model.
+
+For each eligible region we sample 200 patches per training image, standardize their features and map them to 48 random Fourier features. We estimate the mean and regularized covariance of these features and whiten the deviations. Neighboring patches now each have a vector describing how their appearance differs from normal. Two scoring rules answer different questions.
+
+* Averaging vector lengths measures how unusual individual patches look.
+* Taking the length of the average vector measures how consistently nearby patches differ in the same direction. Opposing deviations can cancel.
+
+We evaluated both rules on windows of 5, 11 and 19 cells on the quarter-resolution grid. Outside the learned region the contribution is zero. The initial validation maximum was too permissive. For example, the 19-cell coherent score on hidden neural features triggered nine additional clean alarms at both seeds. The selected rule uses the highest score on all training and validation images, separately for each region and scale.
+
+[MaterialNeighborhood](normal_parts/embedding_extent.py) first checks the five-cell coherent score using color, relative channel brightness and local contrast. Connected areas above 55% of the normal limit must contain a peak above the limit. If this finds nothing, a second check uses the location network's input measurements averaged at two scales. It finds the largest validation-normalized 19-cell response, requires that same location to exceed the all-normal limit and grows a connected mask down to 35% of the peak. These fractions and the priority order are retrospective choices. The [archive](normal_parts_embedding_extent_results.json) retains alternative scales, mask thresholds and local projections onto the direction of the strongest response.
+
+### What did the network contribute?
+
+The following comparisons keep the fine-scale decision fixed and change the broad-scale representation. Each uses the same regions learned by the location network. Values are pooled structural Dice for seeds 42 / 7.
+
+| Broad representation | Dice (%) |
+|---|---:|
+| Trained hidden layer | 86.902 / 87.045 |
+| Same architecture with initial random weights | 86.888 / 87.079 |
+| Network input features | 86.904 / 87.064 |
+
+Training the hidden representation gave no consistent advantage in this comparison. We chose the input features to avoid an extra network evaluation for each image. The question of whether the learned region boundaries matter is separate.
+
+Two controls combined all eligible regions. The first sampled 200 patches per image overall. The second combined the exact patches from the separate fits after sampling. Both used one distribution and one set of calibration limits per feature type across eligible regions.
+
+| Region treatment | Recovered misses, 42 / 7 | Pooled structural Dice (%) | Mean structural Dice (%) |
+|---|---:|---:|---:|
+| Previous detector | 0 / 0 | 86.397 / 86.613 | 47.64 / 46.71 |
+| Pooled before sampling | 1 / 0 | 86.452 / 86.613 | 48.22 / 46.71 |
+| Pooled after sampling | 2 / 1 | 86.470 / 86.691 | 49.18 / 47.57 |
+| Separate learned regions | 5 / 2 | 86.904 / 87.064 | 51.42 / 48.28 |
+
+Separate fits recovered 004 and 028 at both seeds, plus 021, 027 and 037 at seed 42. A pooled fit recovered 051 at seed 7, which the separate fits missed. Neither pooling control establishes that these particular boundaries are optimal. Separate fits change both the appearance model and its calibration.
+
+[NeighborhoodContext](normal_parts/embedding_extent.py) preserves every nonempty prior mask. Logical counts and clean alarms were unchanged. Combined Dice rose from 87.23 / 87.47% to 87.34 / 87.57%. Structural misses fell to 22 / 28 of 90. The gap between pooled and mean structural Dice remains large. The other four products abstained during fitting at both seeds. All 15 pooled goals remain satisfied per seed.
+
+The independent two-scale branch refit matched the separately evaluated proposals on every breakfast-box test image at each seed, before any previous mask took precedence. The comparison checks annotated area, predicted area and overlap after encoding and decoding binary masks. We replayed the final fallback against earlier counts. These numbers do not represent fresh end-to-end retraining of every stage. Both the benchmark examples and their annotations informed development.
+
+### Reproduce the neighborhood checks
+
+Run `python -m normal_parts.embedding_extent_results` for the archived five-product replay. To regenerate the archive with the five prepared directories under WORK, run the following from the repository root.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for name in juice_bottle breakfast_box screw_bag pushpins splicing_connectors; do
+    for seed in 42 7; do
+        stem=${name}_${seed}
+        python -m normal_parts.neighborhood_check "$WORK/$name" "$seed" | xz -c > "$out/$stem.xz"
+        if [[ $(xz -dc "$out/$stem.xz") == null ]]; then continue; fi
+        for control in pooled merge; do
+            python -m normal_parts.neighborhood_check "$WORK/$name" "$seed" "--$control" |
+                xz -c > "$out/${control}_$stem.xz"
+        done
+        for mode in color texture neural; do
+            python -m normal_parts.region_embedding_check "$WORK/$name" "$seed" "$mode" |
+                xz -c > "$out/initial_${mode}_$stem.xz"
+        done
+        for mode in color texture input random neural; do
+            python -m normal_parts.embedding_extent_check "$WORK/$name" "$seed" "$mode" |
+                xz -c > "$out/extent_${mode}_$stem.xz"
+        done
+    done
+done
+python -m normal_parts.embedding_extent_results "$out" | cmp - normal_parts_embedding_extent_results.json
+python -m unittest tests.test_embedding_extent
+```

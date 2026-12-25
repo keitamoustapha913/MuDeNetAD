@@ -105,6 +105,7 @@ class SubstitutionContext:
 
     prior: object
     substitution: RegionSubstitution | None
+    origin: object | None = None
 
     @classmethod
     def learn(cls, train, val, seed=42, *, region_attempts=3):
@@ -113,7 +114,7 @@ class SubstitutionContext:
 
         prior = PartitionContext.learn(train, val, seed)
         origin = PatchOrigin.learn(train, val, seed, region_attempts=region_attempts)
-        return cls(prior, RegionSubstitution.learn(origin, train, val, seed))
+        return cls(prior, RegionSubstitution.learn(origin, train, val, seed), origin)
 
     def predict(self, image):
         result = self.prior.predict(image)
