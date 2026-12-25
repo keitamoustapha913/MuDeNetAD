@@ -291,6 +291,8 @@ of the V76 checkpoint pipeline.
 
 [Learning which outline to select](CLOSED_EDGES.md#can-one-network-choose-the-outline) matched the full detector's existing pixel counts. Only 51 of 575 simulated defects gave the network multiple outlines to choose from.
 
+[Predicting defect pixels directly](DENSE_PASTE.md) raised mean Dice on 575 simulated insertions from 6.44% to 35.26% and 37.85%. Neither calibrated variant recovered additional real defects in the full replay. The model remains experimental.
+
 Run `python -m normal_parts.closed_edges_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
 
 [Five-product evaluation with local depth and color confirmation](COMPOSITION.md#five-product-evaluation-with-local-depth-and-color-confirmation) met **all 15 pooled Dice targets** at seeds 42 and 7 across 1,568 test images per seed. Checking the packaging outline and color evidence raised screw-bag structural Dice from 83.594% to 85.281% and from 84.223% to 85.115%, respectively.
