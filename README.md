@@ -2,6 +2,8 @@
 
 [Five-product progress in plain language](FIVE_PRODUCT_PROGRESS.md)
 
+[Color and contrast checks](PATCH_BALANCE.md) examine false alarms and defect boundaries across all five products.
+
 [Experimental patch model](PATCH_COMPATIBILITY.md) compares missed defects and false alarms across all five products.
 
 [Shared detector results](MATERIAL_EXCHANGE.md) cover all five products and explain the breakfast-box improvement.
