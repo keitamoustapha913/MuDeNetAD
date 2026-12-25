@@ -14,7 +14,8 @@ from .data import load_normals, read
 from .separate_body import BodyAwareComposition
 
 
-def run(root, seed, *, exchange=False):
+def run(root, seed, *, exchange=False, guard=False):
+    exchange = exchange or guard
     from .material_exchange import ExchangeDetector
 
     cls = ExchangeDetector if exchange else BodyAwareComposition
@@ -27,7 +28,7 @@ def run(root, seed, *, exchange=False):
     for group in ("good", "logical_anomalies", "structural_anomalies"):
         for path in sorted((root / "test" / group).glob("*.png")):
             image = read(path)
-            mask = model.predict(image)
+            mask = model.predict(image, guard=True) if guard else model.predict(image)
             if mask.shape != image.shape[:2] or mask.dtype != bool:
                 raise ValueError("Invalid prediction")
             truth = (
@@ -52,6 +53,7 @@ if __name__ == "__main__":
                 Path(sys.argv[2]),
                 int(sys.argv[1]),
                 exchange="--exchange" in sys.argv[3:],
+                guard="--guard" in sys.argv[3:],
             ),
             separators=(",", ":"),
             allow_nan=False,

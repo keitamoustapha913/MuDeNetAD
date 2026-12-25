@@ -229,3 +229,4 @@ diagnostics/**
 
 !/normal_parts_body_refit_results.json
 !/normal_parts_material_exchange_results.json
+!/normal_parts_material_guard_results.json

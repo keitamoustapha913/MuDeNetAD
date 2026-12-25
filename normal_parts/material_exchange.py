@@ -239,10 +239,14 @@ class ExchangeDetector:
             prior, MaterialExchange.learn(composition.model.origin, train, val, seed)
         )
 
-    def predict(self, image, *, method="calibrated", extent="union"):
+    def predict(self, image, *, method="calibrated", extent="union", guard=False):
         if self.exchange is not None:
             options = self.exchange.candidates(image)
             pair = choose(options, method)
             if pair is not None:
                 return options[pair][3][extent]
+            if guard:
+                from .material_guard import guarded_fallback
+
+                return guarded_fallback(self.prior.joint, image)
         return self.prior.predict(image)

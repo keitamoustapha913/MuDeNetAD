@@ -45,3 +45,32 @@ for name in body_refit material_exchange; do
     python -m "normal_parts.${name}_results" "$out" | cmp - "normal_parts_${name}_results.json"
 done
 ```
+
+## Checking large alarms against visible items
+
+Fresh integrated fits with `--exchange` matched all three pixel counts in the mixture replay on all 275 breakfast-box photographs at each seed. We then asked whether a whole compartment should be marked when the detector can still locate most of its contents.
+
+The [inventory check](normal_parts/material_guard.py) uses the existing landmark detector and a classifier trained on normal examples. When exactly one item appears absent and the classifier passes its learned confidence limit, the detector highlights the estimated vacancy and keeps other alarms outside the region. When all expected items are present, the selected rule shrinks an alarm only if another marked area remains.
+
+| Policy | Logical Dice | Combined Dice | Structural Dice | Structural misses |
+|---|---:|---:|---:|---:|
+| Mixture model | 85.51 / 84.80 | 84.44 / 82.58 | 80.73 / 74.68 | 64 / 62 |
+| Localize vacancies | 86.58 / 85.85 | 85.25 / 83.35 | 80.73 / 74.68 | 64 / 62 |
+| Also clear every complete inventory | 86.58 / 85.85 | 85.91 / 84.60 | 83.54 / 79.40 | 65 / 63 |
+| Keep unsupported warnings | 86.58 / 85.85 | 85.25 / 83.97 | 80.73 / 76.97 | 64 / 62 |
+
+The selected last row narrowed two missing-item alarms at both seeds. It also removed excess area from one damaged box at seed 7. Both runs retained all logical overlaps and the same clean predictions. Clearing every complete inventory erased the only overlap on damaged box 003. Its broad warning still needs a precise location. These changes apply to the material branch alone.
+
+Separate inventory fits produced byte-identical [reports](normal_parts_material_guard_results.json) when repeated at each seed. To reproduce them and compare the selected policy with an integrated fit, use the same environment as above.
+
+```bash
+out=$(mktemp -d)
+mkdir "$out/live"
+for seed in 42 7; do
+    python -m normal_parts.material_guard_check "$seed" .artifacts/cross/breakfast_box > "$out/$seed.json"
+    python -m normal_parts.body_refit_check "$seed" .artifacts/cross/breakfast_box --guard > "$out/live/$seed.json"
+done
+python -m normal_parts.material_guard_results "$out" | cmp - normal_parts_material_guard_results.json
+python -m normal_parts.material_guard_results --live "$out/live"
+python -m unittest tests.test_material_guard
+```
