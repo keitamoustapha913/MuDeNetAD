@@ -36,3 +36,43 @@ The [full evaluation](CLOSED_EDGES.md) can be checked with `python -m normal_par
 The [shared logical experiment](NEURAL_CUT.md) explores how to learn these checks from normal images. It evaluates different ways to use the patterns learned from each product. The selection rules still involve engineering. The experiment reuses saved predictions for unchanged stages. Its scores cover logical localization only.
 
 Training used good photographs. We examined benchmark mistakes during development and used them to choose improvements. These five products therefore show progress on a known benchmark. A fair test of generalization still needs fresh data and a fixed method.
+
+## The shared logical detector now clears 80% on all five products
+
+The latest change affects pushpins. Imagine a tray where every slot holds one pin. A detector looking for individual pin centers may mistake two touching pins for one. Instead we learn how much pin material normally appears in each slot. Very little suggests an empty slot. Roughly twice the normal amount suggests an extra pin. To highlight a missing pin, we use the area where pins appeared in both halves of the normal examples.
+
+| Product | Pooled logical Dice, seeds 42 / 7 | Mean per defective image, seeds 42 / 7 | Complete misses, seeds 42 / 7 |
+|---|---:|---:|---:|
+| Juice bottle | 82.18 / 83.79% | 82.36 / 83.41% | 0 / 0 |
+| Breakfast box | 85.33 / 83.87% | 81.27 / 81.04% | 0 / 0 |
+| Screw bag | 95.61 / 95.35% | 83.46 / 83.48% | 3 / 3 |
+| Pushpins | 88.21 / 87.80% | 84.33 / 83.41% | 0 / 0 |
+| Splicing connectors | 94.04 / 94.09% | 84.06 / 83.70% | 1 / 0 |
+| All images | 90.23 / 90.03% | 83.11 / 83.13% | 4 / 3 |
+
+Repeating the fit produced byte-identical evaluation reports for each seed.
+
+Pushpin pooled Dice rose from 80.85 / 79.67%. Complete misses fell from 4 / 5 to zero across 91 logical cases. False alarms fell from 3 / 10 to zero across 138 good images. Across all five products there were 11 / 13 false alarms on 575 good photographs.
+
+### What made the difference?
+
+The [count experiment](normal_parts/mass_count.py) uses a network trained on amounts measured in normal images. Zero represents an empty slot and adding two measurements simulates a double. A simple threshold on the same measurement achieved identical overlap and predicted pixel counts on every image. The evidence supports measuring the amount in each learned region. It does not show an extra benefit from the count network. Highlighting the entire empty slot scored 84.81 / 84.40%. Restricting the highlight to places seen in both groups of training examples raised that to 88.21 / 87.80%.
+
+The experiment uses the earlier choice of strategy from normal images. Only pushpins qualified because the context, material and mobile inventory checks all declined. When counts look normal, the existing divider check can still highlight missing partitions. We tested the new branch on clean and logically defective images. Structural and combined performance for this shared method still need evaluation.
+
+### Reproduce the comparison
+
+Run from the repository root with the five product datasets available. The final command reports all comparisons. The selected method is called `neural_repeat`.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+roots=("$HOME/Downloads/juice_bottle" .artifacts/cross/{breakfast_box,screw_bag} .artifacts/five/{pushpins,splicing_connectors})
+out=$(mktemp -d)
+for seed in 42 7; do
+    python -m normal_parts.mass_count_check "$seed" "${roots[@]}" > "$out/$seed.json"
+done
+python -m normal_parts.mass_count_results "$out" | cmp - normal_parts_mass_count_results.json
+python -m unittest tests.test_mass_count
+python -m normal_parts.mass_count_results
+```
