@@ -14,16 +14,29 @@ from .data import load_normals, read
 from .separate_body import BodyAwareComposition
 
 
-def run(root, seed, *, exchange=False, guard=False, registered=False, detail=False):
+def run(
+    root,
+    seed,
+    *,
+    exchange=False,
+    guard=False,
+    registered=False,
+    detail=False,
+    erasure=False,
+):
+    from .partial_erasure import ErasureFallback
     from .stable_detail import DetailFallback
 
+    detail = detail or erasure
     registered = registered or detail
     exchange = exchange or guard
     from .material_exchange import ExchangeDetector
     from .variant_residual import RegisteredFallback
 
     cls = (
-        DetailFallback
+        ErasureFallback
+        if erasure
+        else DetailFallback
         if detail
         else RegisteredFallback
         if registered
@@ -34,7 +47,8 @@ def run(root, seed, *, exchange=False, guard=False, registered=False, detail=Fal
     model = cls.learn(
         load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
     )
-    registered_model = model.prior.prior if detail else model
+    base = model.prior.prior if erasure else model
+    registered_model = base.prior.prior if detail else base
     original = registered_model.prior if registered else model
     route = (
         original.prior if exchange or registered else original
@@ -78,6 +92,7 @@ if __name__ == "__main__":
                 int(sys.argv[1]),
                 exchange="--exchange" in sys.argv[3:],
                 guard="--guard" in sys.argv[3:],
+                erasure="--erasure" in sys.argv[3:],
                 detail="--detail" in sys.argv[3:],
                 registered="--registered" in sys.argv[3:],
             ),

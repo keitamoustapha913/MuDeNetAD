@@ -79,3 +79,26 @@ class TestErasure(unittest.TestCase):
         detector.masks.return_value = {"positive": visible}
         self.assertIs(model.predict(None), visible)
         self.assertIs(ErasureFallback(prior, None).predict(None), empty)
+
+    def test_refit_requires_exact_counts_and_routing(self):
+        from normal_parts.partial_erasure_results import verify_refit
+
+        base = {
+            "active": False,
+            "support": 0,
+            "route": "repeated",
+            "images": {"a": [4, 0, 0]},
+        }
+        expected = {"a": [4, 2, 3]}
+        actual = {**base, "images": expected}
+        verify_refit(actual, base, expected)
+        for changed in (
+            {"route": "mobile"},
+            {"active": True},
+            {"support": 1},
+            {"images": {"a": [4, 2, 4]}},
+            {"images": {}},
+            {"images": {**expected, "b": [0, 0, 0]}},
+        ):
+            with self.assertRaises(ValueError):
+                verify_refit({**actual, **changed}, base, expected)

@@ -42,7 +42,17 @@ def restricted(prior, raw, record):
     return out
 
 
-def run(root, archive, gated=False):
+def verify_refit(record, baseline, expected):
+    if record != {**baseline, "images": expected}:
+        changed = [k for k in expected if record["images"].get(k) != expected[k]]
+        raise ValueError(
+            f"Different integrated counts or routing: {len(changed)} changed images, first {changed[:5]}"
+        )
+
+
+def run(root, archive, gated=False, live=None):
+    if live is not None and not gated:
+        raise ValueError("Live erasure detector requires gated evidence")
     base = read(root / "normal_parts_registered_live.json.xz")
     surplus = read(root / "normal_parts_recolored_parts_results.json.xz")
     data = (
@@ -55,9 +65,9 @@ def run(root, archive, gated=False):
     raw = read(root / "normal_parts_partial_erasure_results.json.xz") if gated else data
     reports = {}
     for s, products in base.items():
-        (prior,) = [
-            v["images"].copy() for v in products.values() if v["route"] == "repeated"
-        ]
+        (product,) = [p for p, v in products.items() if v["route"] == "repeated"]
+        baseline = products[product]
+        prior = baseline["images"].copy()
         audit_surplus(prior, surplus[s])
         for k, (t, old, new, _) in surplus[s]["images"].items():
             if old != new:
@@ -65,6 +75,13 @@ def run(root, archive, gated=False):
         variants = evaluate(prior, raw[s])
         if gated:
             variants.update(restricted(prior, raw[s], data[s]))
+        if live is not None:
+            record = (
+                json.loads((live / f"{s}-{product}.json").read_text())
+                if live.is_dir()
+                else read(live)[s]
+            )
+            verify_refit(record, baseline, variants["positive"])
         reports[s] = {
             m: dict(summarize(rows), changed=[k for k in rows if rows[k] != prior[k]])
             for m, rows in variants.items()
@@ -81,10 +98,11 @@ if __name__ == "__main__":
         default=Path("normal_parts_partial_erasure_results.json.xz"),
     )
     parser.add_argument("--gated", action="store_true")
+    parser.add_argument("--live", type=Path)
     args = parser.parse_args()
     print(
         json.dumps(
-            run(Path("."), args.archive, args.gated),
+            run(Path("."), args.archive, args.gated, args.live),
             allow_nan=False,
             separators=(",", ":"),
         )
