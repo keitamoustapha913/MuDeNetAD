@@ -55,7 +55,7 @@ def replay(record, old, prior, methods=METHODS):
     return rows
 
 
-def run(root, archive):
+def run(root, archive, *, return_rows=False):
     def load(name):
         return json.loads((root / f"normal_parts_{name}_results.json").read_text())
 
@@ -107,10 +107,15 @@ def run(root, archive):
                 areas = density[s][p]["areas"].get("learned", [])
                 shared = can_share(areas, capacity[s][p])
                 rows["adaptive"] = rows["surface" if shared else "learned"]
-            out[s][p] = {m: metrics(r) for m, r in rows.items()}
+            out[s][p] = (
+                rows["adaptive"]
+                if return_rows
+                else {m: metrics(r) for m, r in rows.items()}
+            )
             for mode, r in rows.items():
                 total[mode].update({(p, k): v for k, v in r.items()})
-        out[s]["overall"] = {m: metrics(r) for m, r in total.items()}
+        if not return_rows:
+            out[s]["overall"] = {m: metrics(r) for m, r in total.items()}
     return data if archive.is_dir() else out
 
 
