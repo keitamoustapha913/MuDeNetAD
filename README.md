@@ -301,6 +301,8 @@ of the V76 checkpoint pipeline.
 
 [Predicting hidden regions from distant context](DISTANT_PREDICTION.md) separates better logical image ranking from pixel localization. The exchange classifier improved image AUROC but lost point hits against linear prediction.
 
+[Testing which region explains a mismatch](CONTEXT_REPAIR.md) shows that the repair signal improves image ranking, while a simpler network trained on exchanges produces better logical masks.
+
 Run `python -m normal_parts.closed_edges_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
 
 [Five-product evaluation with local depth and color confirmation](COMPOSITION.md#five-product-evaluation-with-local-depth-and-color-confirmation) met **all 15 pooled Dice targets** at seeds 42 and 7 across 1,568 test images per seed. Checking the packaging outline and color evidence raised screw-bag structural Dice from 83.594% to 85.281% and from 84.223% to 85.115%, respectively.

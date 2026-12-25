@@ -96,6 +96,7 @@ def run(root, archive):
         if k.startswith("logical_anomalies/")
     ]
     for name, r in result.items():
+        r["logical_alarms"] = sum(bool(m[name][3]) for _, m in logical)
         r["synthetic"] = (
             100
             * sum(2 * m[name][-2] / (t + m[name][-1]) for t, m in stress)
