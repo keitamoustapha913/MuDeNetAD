@@ -2,6 +2,8 @@
 
 [Five-product progress in plain language](FIVE_PRODUCT_PROGRESS.md)
 
+[Variant-specific normal references](VARIANT_RESIDUAL.md) bring all five shared logical and combined Dice scores above 80% in the retrospective evaluation.
+
 [Color and contrast checks](PATCH_BALANCE.md) examine false alarms and defect boundaries across all five products.
 
 [Experimental patch model](PATCH_COMPATIBILITY.md) compares missed defects and false alarms across all five products.
