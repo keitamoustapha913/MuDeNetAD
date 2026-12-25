@@ -28,7 +28,7 @@ def audit(record, old, methods=METHODS):
             len(w) != 40
             or not all(0 <= v <= 1 for v in w)
             or not math.isclose(sum(w), 1, abs_tol=1e-6)
-            or (name == "fixed" and min(w) != max(w))
+            or (name in ("fixed", "fine_fixed") and min(w) != max(w))
         ):
             raise ValueError("Invalid attention weights")
         if (
@@ -90,7 +90,11 @@ def run(root, archive):
             for k, (t, m) in compact[s]["images"].items()
         }
         for name, record in products.items():
-            methods = (*METHODS, "denser", "refit") if name == "screw_bag" else METHODS
+            methods = (
+                (*METHODS, "denser", "fine_fixed", "fine_shuffled", "refit")
+                if name == "screw_bag"
+                else METHODS
+            )
             audit(record, old[s][name]["images"], methods)
             result[s][name] = {
                 m: measure(record, m, prior if name == "screw_bag" else None)

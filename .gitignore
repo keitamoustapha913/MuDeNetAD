@@ -202,3 +202,4 @@ diagnostics/**
 !/normal_parts_context_repair_results.json
 !/normal_parts_context_pool_results.json
 !/normal_parts_cell_totals_results.json
+!/normal_parts_ray_inventory_results.json

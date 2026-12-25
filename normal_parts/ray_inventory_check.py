@@ -54,10 +54,16 @@ def check(root, seed, *, fine=False):
         evidence["denser"], methods["denser"] = inspect(
             net, train, val_fine, test_fine, points, shape, radius
         )
-        dense = RayInventory.fit(train_fine, seed)
-        evidence["refit"], methods["refit"] = inspect(
-            dense, train_fine, val_fine, test_fine, points, shape, radius
-        )
+        for name in ("fine_fixed", "fine_shuffled", "refit"):
+            dense = RayInventory.fit(
+                train_fine,
+                seed,
+                fixed=name == "fine_fixed",
+                shuffled=name == "fine_shuffled",
+            )
+            evidence[name], methods[name] = inspect(
+                dense, train_fine, val_fine, test_fine, points, shape, radius
+            )
     rows = {}
     for i, path in enumerate(paths):
         group = path.parent.name
