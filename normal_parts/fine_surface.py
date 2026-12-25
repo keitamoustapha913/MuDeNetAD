@@ -121,3 +121,52 @@ class FineSurface:
             )
             for q, limits in self.limits.items()
         }
+
+
+def consistent_regions(fields):
+    """Score each positive region by its weakest total across four orientations."""
+    fields = np.stack(fields)
+    mean = fields.mean(0)
+    count, labels = cv.connectedComponents(np.uint8(mean > 0))
+    totals = np.stack(
+        [
+            np.bincount(labels.ravel(), weights=f.ravel(), minlength=count)
+            for f in fields
+        ]
+    )
+    mass = totals.min(0).clip(0)
+    mass[0] = 0
+    return mass[labels]
+
+
+@dataclass
+class TurnSurface:
+    model: FineSurface
+    limits: dict
+
+    @classmethod
+    def learn(cls, train, val, seed):
+        model = cls(FineSurface.learn(train, val, seed), {})
+        peaks = [model.score(im).max() for im in val]
+        model.limits = {
+            str(q): [float(np.quantile(peaks, q))] for q in (0.9, 0.98, 1.0)
+        }
+        return model
+
+    def score(self, image):
+        inputs = np.dstack((input_planes(image), self.model.reference))
+        fields = []
+        for i in range(4):
+            turned = np.ascontiguousarray(np.rot90(inputs, i))
+            fields.append(np.rot90(self.model.net.raw(turned), -i))
+        return consistent_regions(fields)
+
+    def masks(self, image):
+        score = self.score(image)
+        return {
+            q: cv.resize(
+                np.uint8(score > t), image.shape[1::-1], interpolation=cv.INTER_NEAREST
+            )
+            > 0
+            for q, (t,) in self.limits.items()
+        }
