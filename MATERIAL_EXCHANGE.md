@@ -61,7 +61,7 @@ The [inventory check](normal_parts/material_guard.py) uses the existing landmark
 
 The selected last row narrowed two missing-item alarms at both seeds. It also removed excess area from one damaged box at seed 7. Both runs retained all logical overlaps and the same clean predictions. Clearing every complete inventory erased the only overlap on damaged box 003. Its broad warning still needs a precise location. These changes apply to the material branch alone.
 
-Separate inventory fits produced byte-identical [reports](normal_parts_material_guard_results.json) when repeated at each seed. To reproduce them and compare the selected policy with an integrated fit, use the same environment as above.
+Fresh integrated fits with `--guard` matched all three pixel counts on every photograph at both seeds. Separate inventory fits produced byte-identical [reports](normal_parts_material_guard_results.json) when repeated at each seed. To reproduce them and compare the selected policy with an integrated fit, use the same environment as above.
 
 ```bash
 out=$(mktemp -d)
