@@ -205,3 +205,5 @@ diagnostics/**
 !/normal_parts_ray_inventory_results.json
 !/normal_parts_ray_context_results.json
 !/normal_parts_landmark_contrast_results.json
+!/normal_parts_exposure_results.json
+!/normal_parts_exposure_repeat_results.json
