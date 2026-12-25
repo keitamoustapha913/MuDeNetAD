@@ -287,7 +287,9 @@ of the V76 checkpoint pipeline.
 
 [Selecting a single missing position](SHARED_COMPLETION.md#selecting-one-missing-position) recovered most of the lost pushpin accuracy when transferring the neural scorer from four other products. A simple occupancy rule matched the strongest-score readout.
 
-Run `python -m normal_parts.landmark_offset_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
+[Checking unusual outlines outside component crops](CLOSED_EDGES.md) recovered one previously missed breakfast-box object at 95.82% Dice. Mean structural Dice increased by 1.06 percentage points at both seeds. The replay preserved all clean and logical predictions across five products.
+
+Run `python -m normal_parts.closed_edges_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
 
 [Five-product evaluation with local depth and color confirmation](COMPOSITION.md#five-product-evaluation-with-local-depth-and-color-confirmation) met **all 15 pooled Dice targets** at seeds 42 and 7 across 1,568 test images per seed. Checking the packaging outline and color evidence raised screw-bag structural Dice from 83.594% to 85.281% and from 84.223% to 85.115%, respectively.
 
