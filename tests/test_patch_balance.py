@@ -47,13 +47,17 @@ class PatchBalanceTests(unittest.TestCase):
             "limits": dict.fromkeys(("raw", "balanced", "both"), 1),
             "reference": [[1] * 3] * 2,
             "images": {
-                "a": [8, {"raw": [2, 6], "stable": [1, 4]}],
+                "a": [8, {"raw": [2, 6], "stable": [1, 4], "core": [1, 2]}],
                 "b": [3, {"balanced": [3, 3]}],
             },
         }
         out = compare(base, old, data)
         self.assertEqual(out["balanced"], base)
         self.assertEqual(out["stable"]["a"], [8, 1, 4])
+        data["images"]["a"][1]["core"] = [0, 4]
+        with self.assertRaises(ValueError):
+            compare(base, old, data)
+        data["images"]["a"][1]["core"] = [1, 2]
         data["images"]["a"][1]["raw"] = [3, 6]
         with self.assertRaises(ValueError):
             compare(base, old, data)

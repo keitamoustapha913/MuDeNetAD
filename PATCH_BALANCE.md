@@ -31,7 +31,7 @@ The cutoff is the 98th percentile of peak responses on normal validation images.
 | Pushpins | 44.42 / 45.48 | 18.35 / 16.70 | 41.79 / 44.24 | 44.88 / 46.65 |
 | Splicing connectors | 30.26 / 38.49 | 29.94 / 38.88 | 29.66 / 39.13 | 30.17 / 39.01 |
 
-Pushpin clean warnings fell from 23 / 15 with the original patch model to 6 / 5 with the original cutoff applied to both views. The first detector alone flagged 1 / 0. Tighter boundaries helped pushpins and reduced coverage on screw bags. Choosing by product name would require prior knowledge of the product. The next comparison tests whether simulated changes can guide that decision.
+Pushpin clean warnings fell from 23 / 15 with the original patch model to 6 / 5 with the original cutoff applied to both views. The first detector alone flagged 1 / 0. Tighter boundaries helped pushpins and reduced coverage on screw bags. Choosing by product name would require prior knowledge of the product. The [next comparison](PATCH_CHOICE.md) tests whether simulated changes can guide that decision.
 
 The original patch control reproduced all previous pixel counts at both seeds. The [archive](normal_parts_patch_balance_results.json.xz) stores counts, calibration limits and reference statistics. This is a retrospective experiment. A blind test is still needed.
 

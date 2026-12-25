@@ -43,16 +43,18 @@ def compare(prior, control, data):
             validate([t, *pair], t)
             if not prior[key][2]:
                 out[mode][key] = [t, *pair]
-        # With a positive threshold every core pixel belongs to the stable mask.
+        # Both growth policies start at exactly the same peaks. Nested masks
+        # can lose at most one hit for each removed prediction pixel.
+        if ("stable" in maps) != ("core" in maps):
+            raise ValueError("Missing mask for a confirmed peak")
+        relations = [("stable", "raw")]
         if limits["raw"] >= 0:
-            for child, parent in (("core", "stable"), ("stable", "raw")):
-                if any(
-                    a > b
-                    for a, b in zip(
-                        maps.get(child, (0, 0)), maps.get(parent, (0, 0)), strict=True
-                    )
-                ):
-                    raise ValueError("Inconsistent nested masks")
+            relations.append(("core", "stable"))
+        for child, parent in relations:
+            a, b = maps.get(child, (0, 0))
+            h, p = maps.get(parent, (0, 0))
+            if not 0 <= h - a <= p - b:
+                raise ValueError("Inconsistent nested masks")
     return {"before": prior, **out}
 
 
