@@ -181,3 +181,4 @@ diagnostics/**
 !/normal_parts_join_extent_results.json
 !/normal_parts_growth_calibration_results.json
 !/normal_parts_crease_context_results.json
+!/normal_parts_inner_contact_results.json

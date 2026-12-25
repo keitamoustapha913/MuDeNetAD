@@ -12896,3 +12896,41 @@ python -m normal_parts.crease_context_results "$out" | cmp - normal_parts_crease
 python -m normal_parts.crease_context_results
 python -m unittest tests.test_crease_context
 ```
+
+## Predicting internal contacts
+
+On several of the 14 connector images with empty predictions in both fits, the wire approached a plausible location but the inside of the terminal looked empty. Testing the path alone missed the contradiction. The older socket classifier used a separate layout with discrete rows. [InnerContact](normal_parts/inner_contact.py) predicts a continuous position directly from each endpoint crop. It never receives the product name, number of sockets or a manually marked contact.
+
+The existing landmark and material networks provide two endpoints and the intervening span. For each endpoint, the median transverse position of material just outside it supplies a training target. A shared convolutional network sees the inward-facing view of the endpoint, cropped separately from the external measurement. It predicts 65 scores for possible contact positions. A soft target tolerates small position errors. Two loss terms encourage a clear peak and restrict the total predicted activation to approximately the mass of one target. The detector averages scores from each crop and its reflection.
+
+For normal validation we require at least 95% of endpoints to have a nonnegative peak and a median position error below three samples. Both fits had one negative out of 120 endpoints. The median errors were 1.31 and 1.20 samples. Shuffling the external targets before fitting increased those errors to 9.64 and 12.03. This tests whether the network learned a correspondence between views. It does not show semantic understanding of wires.
+
+If the preceding detector is silent and only one endpoint lacks a peak, the network's strongest position on the opposite side provides an estimate of the missing contact. We retrieve normal pairs with similar support heights and opposite offsets and take the median local offset. To estimate the extent of the relevant region we replace one column of normal crops at a time by its channel averages. We take the central 60% of the positive drop in peak scores across columns. A separate path check bridges gaps or follows displaced material until it approaches the expected position. These sampling, calibration and tracing rules are engineered.
+
+| Connector control | Mean structural Dice at 42 / 7 | Pooled structural Dice at 42 / 7 | Misses at 42 / 7 |
+|---|---:|---:|---:|
+| Previous detector | 59.00 / 58.90 | 86.63 / 86.69 | 16 / 17 |
+| Weak endpoint's own peak | 59.00 / 58.90 | 86.31 / 86.42 | 16 / 17 |
+| Center of support | 59.64 / 59.38 | 86.40 / 86.48 | 15 / 16 |
+| Direct opposite offset | 62.25 / 62.22 | 86.77 / 86.85 | 9 / 9 |
+| Retrieved offset | 62.40 / 62.21 | 86.80 / 86.85 | 9 / 9 |
+| Direct offset and path | 63.66 / 64.22 | 86.97 / 87.11 | 9 / 9 |
+| Retrieved offset and path | 63.81 / 64.40 | 87.02 / 87.17 | 9 / 9 |
+
+The seven shared recoveries were 024–029 and 032. Seed 7 also recovered 031. Using the weakest validation score as an additional cutoff reduced the gains to four and six recoveries. Removing the peak and activation penalties introduced one and three clean alarms. The shuffled control bypasses the normal validation gate for diagnosis. It added 27 clean alarms at seed 42 and made no changes at seed 7.
+
+All 119 clean connector images remained clear in the two primary fits. Initialization sensitivity matters. In exploratory refits of the contact network alone, using seeds 11, 19 and 37 on the fixed seed-42 pipeline added 0, 1 and 4 clean alarms. The corresponding counts on the seed-7 pipeline were 0, 6 and 9. The two primary fits should not be taken as evidence of stable specificity.
+
+Fresh fits from landmark discovery through the new contact network reproduced the [archive](normal_parts_inner_contact_results.json) byte for byte against separate fits using cached landmarks. The evaluation covers all 312 connector images per seed and replays the prior detector from counts. Only the linked route was eligible. No logical prediction changed, and all 15 pooled targets still passed at both seeds. Test examples informed development. An independent benchmark and full pipeline refits remain necessary.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for seed in 42 7; do
+    python -m normal_parts.inner_contact_check "$WORK/splicing_connectors" "$seed" > "$out/splicing_connectors_$seed.json"
+done
+python -m normal_parts.inner_contact_results "$out" | cmp - normal_parts_inner_contact_results.json
+python -m normal_parts.inner_contact_results
+python -m unittest tests.test_inner_contact
+```
