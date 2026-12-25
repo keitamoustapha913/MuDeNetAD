@@ -14,11 +14,15 @@ from .data import load_normals, read
 from .separate_body import BodyAwareComposition
 
 
-def run(root, seed):
-    model = BodyAwareComposition.learn(
+def run(root, seed, *, exchange=False):
+    from .material_exchange import ExchangeDetector
+
+    cls = ExchangeDetector if exchange else BodyAwareComposition
+    model = cls.learn(
         load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
     )
-    print(root.name, seed, model.joint.composition.route, file=sys.stderr, flush=True)
+    route = (model.prior if exchange else model).joint.composition.route
+    print(root.name, seed, route, file=sys.stderr, flush=True)
     images = {}
     for group in ("good", "logical_anomalies", "structural_anomalies"):
         for path in sorted((root / "test" / group).glob("*.png")):
@@ -36,7 +40,7 @@ def run(root, seed):
                 int((mask & truth).sum()),
                 int(mask.sum()),
             ]
-    return {"route": model.joint.composition.route, "images": images}
+    return {"route": route, "images": images}
 
 
 if __name__ == "__main__":
@@ -44,7 +48,11 @@ if __name__ == "__main__":
     torch.set_num_threads(1)
     print(
         json.dumps(
-            run(Path(sys.argv[2]), int(sys.argv[1])),
+            run(
+                Path(sys.argv[2]),
+                int(sys.argv[1]),
+                exchange="--exchange" in sys.argv[3:],
+            ),
             separators=(",", ":"),
             allow_nan=False,
         )

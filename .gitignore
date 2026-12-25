@@ -226,3 +226,6 @@ diagnostics/**
 !/normal_parts_hidden_anchor_results.json
 !/normal_parts_orphan_body_results.json
 !/normal_parts_separate_body_results.json
+
+!/normal_parts_body_refit_results.json
+!/normal_parts_material_exchange_results.json

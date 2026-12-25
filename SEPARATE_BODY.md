@@ -29,7 +29,7 @@ Across all five products the final comparison raised structural Dice from 37.46 
 
 ## Evidence and reproduction
 
-Both body fits produced byte-identical reports on repetition at each seed. The comparisons use [first-version counts](normal_parts_orphan_body_results.json), [separated counts and compact checks](normal_parts_separate_body_results.json) and prior global surface and composition counts. The independent compact fit checked all weak cases. We evaluated the final selection rule on those counts. The live wrapper is available as `BodyAwareComposition.learn(train, val, seed).predict(image)`. The wrapper itself has unit coverage, and a complete joint refit remains to be verified. Test failures informed development, so this is a retrospective benchmark.
+Both body fits produced byte-identical reports on repetition at each seed. The comparisons use [first-version counts](normal_parts_orphan_body_results.json), [separated counts and compact checks](normal_parts_separate_body_results.json) and prior global surface and composition counts. The independent compact fit checked all weak cases. We evaluated the final selection rule on those counts. The live wrapper is available as `BodyAwareComposition.learn(train, val, seed).predict(image)`. [Fresh joint fits](normal_parts_body_refit_results.json) matched the predicted, annotated and overlapping pixel counts on all 1,568 photographs at each seed. This comparison checks counts, not mask identity. Test failures informed development, so this is a retrospective benchmark.
 
 ```bash
 set -eo pipefail

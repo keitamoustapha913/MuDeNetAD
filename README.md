@@ -2,6 +2,8 @@
 
 [Five-product progress in plain language](FIVE_PRODUCT_PROGRESS.md)
 
+[Latest shared detector results](MATERIAL_EXCHANGE.md) cover all five products and explain the breakfast-box improvement.
+
 [Standalone five-product evaluation](SHARED_COMPOSITION.md) compares learned logical checks with a neural damage detector.
 
 [Checking damaged components](SEPARATE_BODY.md) explains how a visible body can rule out a missing part.
