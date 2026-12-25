@@ -71,7 +71,7 @@ def standalone(rows, study):
     return result
 
 
-def run(root, directory=None):
+def run(root, directory=None, *, return_rows=False):
     rows = prior.run(root, return_rows=True)
     routes = json.loads((root / "normal_parts_logical_scan_results.json").read_text())
     archive = (
@@ -96,6 +96,8 @@ def run(root, directory=None):
                 }
                 images.update(controls["color"]["changes"])
             report[product][seed] = summarize(images)
+    if return_rows:
+        return rows
     branch = {}
     for product in comparisons:
         pairs = archive[product]
