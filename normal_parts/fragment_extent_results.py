@@ -5,6 +5,8 @@ import json
 import lzma
 from pathlib import Path
 
+import numpy as np
+
 from .extent_audit import baseline
 from .logical_scan_results import summarize
 from .verified_pair_results import validate
@@ -65,6 +67,29 @@ def collect(root, directory):
     return out
 
 
+def paired_change(rows, selected):
+    """Resample images within one fit, keeping each prediction pair together."""
+
+    def dice(row):
+        t, h, p = row
+        return 200 * h / (t + p)
+
+    diff = np.array(
+        [
+            dice(selected[k]) - dice(v)
+            for k, v in rows.items()
+            if k.startswith("structural_anomalies/")
+        ]
+    )
+    sample = np.random.default_rng(42).choice(diff, (10000, len(diff))).mean(axis=1)
+    return {
+        "better": int((diff > 0).sum()),
+        "worse": int((diff < 0).sum()),
+        "mean_change": float(diff.mean()),
+        "bootstrap_interval": np.quantile(sample, [0.025, 0.975]).tolist(),
+    }
+
+
 def replay(root, archive):
     from .fragment_extent import LIMIT, enable_growth
 
@@ -82,6 +107,7 @@ def replay(root, archive):
                 "enabled": enabled,
                 "changed": sum(selected[k] != v for k, v in rows.items()),
                 "prior": summarize(rows),
+                "paired_structural": paired_change(rows, selected),
                 "selected": summarize(selected),
                 "controls": {
                     mode: summarize(apply(rows, study, mode, LIMIT))

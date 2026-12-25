@@ -247,7 +247,9 @@ of the V76 checkpoint pipeline.
 
 [Learning how dark marks vary by component type](COMPOSITION.md#learning-how-dark-marks-vary-by-component-type) raised mean structural Dice on breakfast boxes to 52.94% and 49.17%. The detector still missed 20 and 27 of 90 structural cases there.
 
-Run `python -m normal_parts.component_shadow_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
+[Learning how far a small defect extends](COMPOSITION.md#learning-how-far-a-small-defect-extends) raised mean structural Dice on breakfast boxes to 53.76% and 49.83%. Existing false alarms grew slightly.
+
+Run `python -m normal_parts.fragment_extent_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
 
 [Five-product evaluation with local depth and color confirmation](COMPOSITION.md#five-product-evaluation-with-local-depth-and-color-confirmation) met **all 15 pooled Dice targets** at seeds 42 and 7 across 1,568 test images per seed. Checking the packaging outline and color evidence raised screw-bag structural Dice from 83.594% to 85.281% and from 84.223% to 85.115%, respectively.
 

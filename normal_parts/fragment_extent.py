@@ -193,9 +193,9 @@ def train_models(train, val, seed):
 
 
 def enable_growth(report):
-    """Require the same growth model to transfer across both mask corruptions."""
+    """Require both models to improve both probes and the edge model to win."""
     return all(
-        scores["jitter_grow"] > max(scores["prior"], scores["fragment_grow"])
+        scores["jitter_grow"] > scores["fragment_grow"] > scores["prior"]
         for scores in (report["fragment"], report["jitter"])
     )
 

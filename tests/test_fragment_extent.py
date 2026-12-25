@@ -62,6 +62,9 @@ class FragmentTests(unittest.TestCase):
 
         best = {"prior": 0.7, "fragment_grow": 0.8, "jitter_grow": 0.9}
         self.assertTrue(enable_growth({"fragment": best, "jitter": best}))
+        self.assertFalse(
+            enable_growth({"fragment": best, "jitter": {**best, "fragment_grow": 0.69}})
+        )
         for key in ("fragment", "jitter"):
             for rival in ("prior", "fragment_grow"):
                 report = {"fragment": best, "jitter": best}
@@ -90,3 +93,44 @@ class FragmentTests(unittest.TestCase):
         )
         image[80, 50] = 1
         np.testing.assert_array_equal(active.predict(image), prior.predict(image))
+
+    def test_five_product_replay(self):
+        import json
+        from pathlib import Path
+
+        from normal_parts.fragment_extent_results import replay
+
+        root = Path(__file__).resolve().parents[1]
+        archive = json.loads(
+            (root / "normal_parts_fragment_extent_results.json").read_text()
+        )
+        results = replay(root, archive)
+        self.assertEqual(len(results), 5)
+        for name, pairs in results.items():
+            self.assertEqual(set(pairs), {"42", "7"})
+            for seed, r in pairs.items():
+                with self.subTest(name=name, seed=seed):
+                    for key in (
+                        "logical_anomalies",
+                        "structural_anomalies",
+                        "combined",
+                    ):
+                        self.assertTrue(r["selected"][key]["passed"])
+                    self.assertEqual(r["selected"]["logical_anomalies"]["misses"], 0)
+                    if not r["enabled"]:
+                        self.assertEqual(r["selected"], r["prior"])
+                    if name == "breakfast_box":
+                        self.assertTrue(r["enabled"])
+                        self.assertGreater(
+                            r["paired_structural"]["bootstrap_interval"][0], 0
+                        )
+                        for baseline in (
+                            r["prior"],
+                            r["controls"]["dilate1"],
+                            r["controls"]["fragment_grow0"],
+                        ):
+                            for metric in ("dice", "mean"):
+                                self.assertGreater(
+                                    r["selected"]["structural_anomalies"][metric],
+                                    baseline["structural_anomalies"][metric],
+                                )

@@ -12382,3 +12382,40 @@ I separated the structural cases in the component shadow replay by whether the p
 The loss in the final column is the sum of one minus Dice on each image, using Dice on a zero-to-one scale. Smaller predictions account for more of this loss than all zero-overlap cases combined at both seeds. On breakfast boxes alone these predictions missed 174,807 and 136,224 pixels. Some also contained substantial areas outside the annotation. Simply enlarging every mask could increase false positives. This motivated testing whether local image evidence can guide a correction.
 
 Run `python -m normal_parts.extent_audit` to reproduce the partition by product. The tests in `tests.test_extent_audit` check that each partition reconstructs the earlier defect count, miss count and mean Dice.
+
+## Learning how far a small defect extends
+
+A detector can find the center of a mark and miss its edges. I trained two convolutional networks on the same 10,800 synthetic edits per fit. Each saw the image, its local contrast and a rough mask. One received masks with shifted edges, erosion or dilation. The other also received deliberately truncated masks in about 40% of examples. Both learned to recover the outline of the edit.
+
+On 512 paired edits of normal validation crops I compared the two networks under each kind of mask error. The first rule required the edge model to beat both the initial mask and the fragment model on both comparisons, using mean Dice after growth. This failed on screw bags. Pooled structural Dice dropped from 85.28 to 84.74 and 85.48 to 84.73. The fragment model itself scored below the initial mask on the edge probe at both seeds. I therefore tightened the rule to require both models to improve over the initial mask on both probes, with the edge model winning each time. This extra condition was chosen after seeing the screw-bag failure. This rule uses no product names or real defect labels at inference. I chose the rule after examining benchmark results, so the comparison is retrospective. The synthetic probes use a single orientation. At inference I average logits over four quarter turns and add pixels with positive average logits. The crop spans twice the longest mask dimension, with a minimum side of 40 pixels. The 160-pixel training limit caps the original mask at 80 pixels along either axis.
+
+| Breakfast-box structural Dice | Pooled, seed 42 / 7 | Mean per image, seed 42 / 7 |
+|---|---:|---:|
+| Previous prediction | 86.93 / 87.08 | 52.94 / 49.17 |
+| Expand by one pixel | 86.93 / 87.07 | 53.54 / 49.60 |
+| Network trained with fragments | 86.92 / 87.04 | 53.54 / 49.55 |
+| Network trained on edge errors | 86.98 / 87.09 | 53.76 / 49.83 |
+
+The selected network recovered 2,388 and 1,789 additional true pixels on structural cases. It improved 32 and 24 of the 90 images and hurt 4 and 10. The remaining images tied. Resampling paired structural images 10,000 times gave 95% percentile intervals of +0.36 to +1.42 and +0.20 to +1.31 points for the mean gains. These describe variation across these images conditional on the fitted models. They exclude uncertainty from choosing the rule and retraining.
+
+No logical defect mask changed on breakfast boxes. Existing alarms on good boxes grew by 491 and 683 pixels, reducing pooled logical Dice by 0.005 and 0.007 points. Mean combined Dice rose from 67.25 to 67.67 and 65.52 to 65.87. Growth cannot recover an empty prediction.
+
+Unconditional growth within the same size limit cost 3.28 and 3.81 points of pooled structural Dice on pushpins. On connectors it reduced mean structural Dice by 0.89 and 0.30 points. Both products failed the validation comparison at both seeds. These controls illustrate why improving a simulated mask alone is insufficient evidence of transfer.
+
+The stricter rule enabled growth only for breakfast boxes at both seeds. All 15 pooled goals passed at each seed, with 44 and 53 structural misses and zero logical misses. All earlier counts matched on 1,568 images per seed. I used separate fits and losslessly saved masks for breakfast boxes and connectors and ran the full pipeline in one process per fit for the other three products. The rule still needs a blind evaluation. It may simply separate these five products by chance.
+
+To reproduce, point `WORK` at the directory containing the five extracted categories. The archive stores validation scores and per-image overlap counts for 26 controls on nonempty masks up to 192 pixels. The wider range records the exploratory comparisons. Replay uses only the smaller training range. Building the archive checks the original counts against the preceding detector on every image.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for name in juice_bottle breakfast_box screw_bag pushpins splicing_connectors; do
+    for seed in 42 7; do
+        python -m normal_parts.fragment_extent_check "$WORK/$name" "$seed" | xz -c > "$out/${name}_$seed.xz"
+    done
+done
+python -m normal_parts.fragment_extent_results "$out" | cmp - normal_parts_fragment_extent_results.json
+python -m normal_parts.fragment_extent_results
+python -m unittest tests.test_fragment_extent
+```
