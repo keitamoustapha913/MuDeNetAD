@@ -12563,3 +12563,60 @@ python -m normal_parts.residual_inventory_results "$out" | cmp - normal_parts_re
 python -m normal_parts.residual_inventory_results
 python -m unittest tests.test_residual_inventory
 ```
+
+## Stabilizing the learned movement area and shortage counts
+
+The preceding mobile shortage check found 12 logical cases at seed 42 and only three at seed 11. I compared the two leading landmarks on each of the 60 normal validation bags across seeds 42, 7, 0, 11 and 123. After matching their order, even the largest mean displacement of a pair was under five image pixels. The movement areas differed much more. At seed 11 the learned area included the printed strip on the bag. It covered 180,924 pixels, compared with 152,071 to 154,623 in the other four fits. This matters because the area determines where the texture network draws its training examples and counts responses.
+
+[InventoryVote](normal_parts/inventory_vote.py) holds the landmarks fixed and trains the movement-area network three times with consecutive seeds. A pixel belongs to the new area when at least two networks include it. At seed 11 the area shrank to 153,872 pixels. I refit three texture models on this common area. Each chooses its own response threshold and estimates its own minimum texture counts on normal validation images, both across the area and outside the strongest landmark. A fourth network estimates free space using the new area.
+
+An extra shortage requires a weak score from the original landmarks or the rotation-averaged center network, plus agreement from at least two texture models. The check preserves existing shortage alarms. This is a hand-selected voting rule on learned predictions. The models share data and landmarks, so they can still make correlated errors.
+
+### Results across training seeds
+
+Each row counts logical images receiving a shortage mask from this branch among 341 test bags. The same images recur across seeds. I fixed the voting rule before checking seeds 19, 29 and 37. These are additional training runs on the same development benchmark.
+
+| Seed | Previous logical alarms | Updated logical alarms | Added alarms on structural or clean images |
+|---|---:|---:|---:|
+| 42 | 12 | 12 | 0 |
+| 7 | 12 | 12 | 0 |
+| 0 | 10 | 12 | 0 |
+| 11 | 3 | 11 | 0 |
+| 123 | 11 | 11 | 0 |
+| 19 | 12 | 12 | 0 |
+| 29 | 6 | 11 | 0 |
+| 37 | 7 | 11 | 0 |
+
+The 19 additional logical predictions had mean Dice of 98.16% and minimum Dice of 97.63%. These statistics describe only the new alarms. The counts range from 11 to 12 after the change, compared with 3 to 12 before. The correction still missed image 085 at seed 11. At seed 37 the preceding detector already issued a false shortage on structural image 056. All three new texture models rejected it. The rule preserved that alarm, and the replay records it under `unsupported_prior`.
+
+### Which decisions mattered?
+
+These controls use the same common movement area and free-space masks. They give the total additions across the eight runs.
+
+| Rule | Added logical predictions | Added structural alarms | Added clean alarms |
+|---|---:|---:|---:|
+| First texture model only | 18 | 2 | 0 |
+| Any texture model | 22 | 4 | 0 |
+| All three texture models | 9 | 0 | 0 |
+| Two votes, rotation-averaged center required | 14 | 0 | 0 |
+| Two votes, either center detector | 19 | 0 | 0 |
+
+At seed 11, retraining the first texture model with the corrected movement area and the original initialization added eight logical predictions and one structural error. The majority retained the eight and rejected the error. Refits with saved landmarks reproduced the complete reports at seeds 0 and 11 byte for byte.
+
+The [archive](normal_parts_inventory_vote_results.json) stores the three area sizes, common area, fitted limits, per-candidate counts and mask overlaps. For seeds 42 and 7 the full five-product replay used the previous counts and found no mask changes. All 15 pooled goals still passed. For the other six seeds I evaluated the mobile shortage branch alone. This experiment provides evidence of improved stability on one category. It leaves the generalization question open.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for seed in 42 7 0 11 123; do
+    python -m normal_parts.inventory_vote_check "$WORK/screw_bag" "$seed" > "$out/$seed.json"
+done
+for seed in 19 29 37; do
+    python -m normal_parts.residual_inventory_check "$WORK/screw_bag" "$seed" > "$out/prior_$seed.json"
+    python -m normal_parts.inventory_vote_check "$WORK/screw_bag" "$seed" --reference "$out/prior_$seed.json" > "$out/$seed.json"
+done
+python -m normal_parts.inventory_vote_results "$out" | cmp - normal_parts_inventory_vote_results.json
+python -m normal_parts.inventory_vote_results
+python -m unittest tests.test_inventory_vote
+```
