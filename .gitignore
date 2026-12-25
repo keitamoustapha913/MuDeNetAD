@@ -187,3 +187,4 @@ diagnostics/**
 !/normal_parts_landmark_band_results.json
 !/normal_parts_band_confidence_results.json
 !/normal_parts_landmark_offset_results.json
+!/normal_parts_shared_offset_results.json

@@ -279,6 +279,8 @@ of the V76 checkpoint pipeline.
 
 [Correcting a misplaced center](LANDMARK_BANDS.md#learning-to-correct-a-misplaced-center) raised mean structural Dice on breakfast boxes from 57.04% to 57.69% at seed 42. Seed 7 was unchanged. The separate learned confidence rule increased false detections on simulated compact patches and remains experimental.
 
+[Transferring a landmark correction network](SHARED_OFFSET.md) reduced center errors on all five products at both seeds, including when each target was excluded from correction training. Each product still provided normal reference images.
+
 Run `python -m normal_parts.landmark_offset_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
 
 [Five-product evaluation with local depth and color confirmation](COMPOSITION.md#five-product-evaluation-with-local-depth-and-color-confirmation) met **all 15 pooled Dice targets** at seeds 42 and 7 across 1,568 test images per seed. Checking the packaging outline and color evidence raised screw-bag structural Dice from 83.594% to 85.281% and from 84.223% to 85.115%, respectively.
