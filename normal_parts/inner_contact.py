@@ -7,6 +7,7 @@ import numpy as np
 import torch
 from torch import nn
 
+from .contact_confidence import Confidence, features
 from .span_range import supports
 
 
@@ -116,6 +117,8 @@ class InnerContact:
     extent: np.ndarray
     validation: dict
     pairs: np.ndarray
+    confidence: Confidence
+    peak_only: Confidence
 
     @classmethod
     def learn(cls, gap, train, val, rows, seed, *, regularize=True, shuffle=False):
@@ -150,18 +153,27 @@ class InnerContact:
         if any(end is None for end in endpoints) or not torch.isfinite(t).all():
             return None
         endpoints = np.stack(endpoints)
-        predicted = (
-            (response(net, x).argmax(1).numpy().reshape(-1, 2) - 32)
-            * gap.span.half
-            / 40
-        )
+        profiles = response(net, x).numpy()
+        predicted = (profiles.argmax(1).reshape(-1, 2) - 32) * gap.span.half / 40
         offsets = predicted - (endpoints[:, :, 1] - gap.span.half)
         pairs = np.stack([endpoints[:, :, 0], offsets[:, ::-1], offsets], 2).reshape(
             -1, 3
         )
-        return cls(gap, net, extent * gap.span.half / 2, report, pairs)
+        return cls(
+            gap,
+            net,
+            extent * gap.span.half / 2,
+            report,
+            pairs,
+            Confidence.learn(profiles, z.numpy()),
+            Confidence.learn(profiles, z.numpy(), peak_only=True),
+        )
 
     def proposals(self, image, row):
+        scores, masks, _ = self.assess(image, row)
+        return scores, masks
+
+    def assess(self, image, row):
         frame, mask, points = observe(self.gap, image, row)
         z = response(self.net, tensors(points)[0])
         score, idx = z.max(1)
@@ -185,7 +197,7 @@ class InnerContact:
             for k, value in [("expected", expected), ("partner", y)]:
                 extra = track(self.gap, frame, mask, side, value, image.shape[:2])
                 out[k + "_track"] = out[k] | extra
-        return score.tolist(), out
+        return score.tolist(), out, features(z.numpy())
 
 
 def estimate(pairs, height, offset):
@@ -266,5 +278,7 @@ class ContactDetector:
         if self.model is None or before.any():
             return before
         row = np.column_stack(self.detector.locate(image))
-        scores, masks = self.model.proposals(image, row)
-        return masks.get("expected_track", before) if confident(scores) else before
+        _, masks, values = self.model.assess(image, row)
+        if "expected_track" in masks and self.model.confidence.missing(values):
+            return masks["expected_track"]
+        return before

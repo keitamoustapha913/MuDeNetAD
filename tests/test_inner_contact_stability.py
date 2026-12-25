@@ -4,6 +4,7 @@ from unittest.mock import Mock
 
 import numpy as np
 
+from normal_parts.contact_confidence import Confidence
 from normal_parts.inner_contact import ContactDetector, confident
 from normal_parts.inner_contact_stability_results import run
 
@@ -23,7 +24,11 @@ class StabilityTests(unittest.TestCase):
         detector.locate.return_value = (np.zeros((3, 2)), np.zeros(3))
         model = Mock()
         masks = {"expected_track": ~empty}
-        model.proposals.side_effect = [([2, -0.4], masks), ([-2, 2], masks)]
+        model.confidence = Confidence(np.array([1.0, 0.0]), -1.0)
+        model.assess.side_effect = [
+            (scores, masks, np.column_stack([scores, [-3, -3]]))
+            for scores in ([2, -0.4], [-2, 2])
+        ]
         subject = ContactDetector(prior, detector, model)
         self.assertIs(subject.predict(None), empty)
         self.assertTrue(subject.predict(None).all())

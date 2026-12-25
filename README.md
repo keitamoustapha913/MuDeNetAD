@@ -273,7 +273,9 @@ of the V76 checkpoint pipeline.
 
 [Checking confidence at both endpoints](CONTACT_STABILITY.md) preserved both primary runs. Across four additional enabled refits, it removed four false alarms at the cost of eight fewer recoveries.
 
-Run `python -m normal_parts.inner_contact_stability_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
+[Learning contact confidence](CONTACT_STABILITY.md#learning-confidence-from-normal-responses) raised average per-image structural Dice from 62.33% to 63.51% across five new enabled refits, with two extra clean alarms. Both primary runs were unchanged.
+
+Run `python -m normal_parts.contact_confidence_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
 
 [Five-product evaluation with local depth and color confirmation](COMPOSITION.md#five-product-evaluation-with-local-depth-and-color-confirmation) met **all 15 pooled Dice targets** at seeds 42 and 7 across 1,568 test images per seed. Checking the packaging outline and color evidence raised screw-bag structural Dice from 83.594% to 85.281% and from 84.223% to 85.115%, respectively.
 

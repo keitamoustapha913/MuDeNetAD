@@ -183,3 +183,4 @@ diagnostics/**
 !/normal_parts_crease_context_results.json
 !/normal_parts_inner_contact_results.json
 !/normal_parts_inner_contact_stability_results.json
+!/normal_parts_contact_confidence_results.json
