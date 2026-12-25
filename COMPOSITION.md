@@ -12850,3 +12850,49 @@ Of 38 shared structural misses, 37 produced empty masks twice. Across 561 logica
 For each defective image we divide the number of missed pixels and the number of extra pixels separately by the sum of predicted and annotated areas. The two fractions sum to one minus Dice. Averaging over images gives each defect equal weight. Missing pixels cost breakfast boxes 35.67 and 38.37 mean structural Dice points, compared with 8.72 and 7.65 points from extra pixels. On connectors the corresponding losses were 30.19 and 30.97 points from missing pixels and 10.80 and 10.14 from extra pixels.
 
 The next diagnostic should trace candidate generation and rejection on breakfast boxes and connectors. These account for 29 of the 37 persistent empty predictions. The final masks alone cannot tell whether the model failed to propose a region or a later filter discarded it.
+
+## Tracing a curved cut
+
+The previous audit identified 15 breakfast-box structural images and 14 connector images with empty predictions in both runs. The archived pixel-context and shared-coverage checks returned no masks for those cases. An alternate edge score on breakfast boxes overlapped defect 006 but marked unrelated pixels on 005. The [new audit](normal_parts_crease_context_results.json) checks a step earlier for the component spot detector. On nine of the 15 boxes at each seed, a candidate center landed inside the annotated defect. The radial networks rejected those candidates. In six cases even the candidate centers missed. This distinction matters because changing a score cannot create a missing candidate.
+
+### From spot to direction
+
+A cut may be darker than the material on both sides while resembling a normal shadow when averaged over a ring. [CreaseContext](normal_parts/crease_context.py) examines 24 directions through each candidate and compares 15 samples along the center with two parallel lines four pixels away. It divides the average difference from the darker flank by the standard deviation of that difference plus eight. The channel with highest average intensity on normal training patches is selected separately for each learned component type.
+
+Using either a single raw maximum or separate maxima per type marked an unrelated crease in 005 at both seeds. Instead we measure how many training standard deviations the response lies above its type's mean. We require this score to exceed the largest standardized response across all types in normal training and validation images. This kept 049 and rejected 005. The earlier component network supplies the types and locations. Direction sampling and this decision rule remain engineered.
+
+### Learning the outline
+
+[The trace network](normal_parts/crease_trace.py) learns from randomly rotated normal component views with artificial curved shadows of varying lengths, widths, depths and roughness. Three convolutional layers use color, local contrast and distance from the crop axes to predict a mask. At inference we align a 96 × 48 crop to the strongest direction and map its prediction back to the image. Only an empty earlier prediction can change.
+
+| On structural image 049 | Dice at 42 | Dice at 7 |
+|---|---:|---:|
+| Short straight line | 24.35% | 23.10% |
+| Longer straight line | 38.28% | 37.05% |
+| Connected color region | 33.04% | 34.39% |
+| Neural trace at logit 0 | 37.75% | 38.59% |
+| Neural trace at logit −2 | 43.51% | 43.12% |
+
+At the selected threshold, the network covered 414 and 439 of 1,052 annotated pixels and predicted 851 and 984 pixels respectively. It still missed more than half the defect. The longer line achieved slightly higher pooled Dice across the dataset. We selected the neural trace for its higher per-image Dice while retaining a small pooled gain over the previous detector.
+
+| Breakfast-box result | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Structural misses out of 90 | 17 → 16 | 20 → 19 |
+| Mean structural Dice | 55.61% → 56.10% | 53.98% → 54.46% |
+| Pooled structural Dice | 87.0854% → 87.0885% | 87.2385% → 87.2392% |
+
+The branch alone made disjoint proposals on logical image 060 at both seeds and 058 at seed 7. The existing masks took precedence. No clean or logical predictions changed. The other four products have no active component spot model in this replay. All 15 pooled goals passed at both seeds.
+
+Fresh landmark, inventory and trace fits reproduced the reports obtained with cached landmarks byte for byte on all 275 breakfast-box test images per seed. The earlier pipeline was replayed from counts. Only one distinct defect improved, and viewing the test cases informed both the direction measurements and the logit cutoff. This retrospective comparison cannot establish generalization.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for seed in 42 7; do
+    python -m normal_parts.crease_context_check "$WORK/breakfast_box" "$seed" > "$out/breakfast_box_$seed.json"
+done
+python -m normal_parts.crease_context_results "$out" | cmp - normal_parts_crease_context_results.json
+python -m normal_parts.crease_context_results
+python -m unittest tests.test_crease_context
+```

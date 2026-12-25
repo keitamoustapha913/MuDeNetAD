@@ -267,7 +267,9 @@ of the V76 checkpoint pipeline.
 
 [Calibrating small mask expansions](COMPOSITION.md#calibrating-small-mask-expansions) raised mean structural Dice on pushpins from 80.87% to 81.10% and from 80.84% to 81.13%. Logical and clean predictions stayed unchanged in the replay.
 
-Run `python -m normal_parts.growth_calibration_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
+[Tracing a curved cut](COMPOSITION.md#tracing-a-curved-cut) recovered the same previously missed breakfast-box defect at both seeds. Mean structural Dice rose from 55.61% to 56.10% and from 53.98% to 54.46%.
+
+Run `python -m normal_parts.crease_context_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
 
 [Five-product evaluation with local depth and color confirmation](COMPOSITION.md#five-product-evaluation-with-local-depth-and-color-confirmation) met **all 15 pooled Dice targets** at seeds 42 and 7 across 1,568 test images per seed. Checking the packaging outline and color evidence raised screw-bag structural Dice from 83.594% to 85.281% and from 84.223% to 85.115%, respectively.
 
