@@ -1,0 +1,63 @@
+"""Learn whether a landmark view belongs with the rest of the photograph."""
+
+import numpy as np
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+
+class Pairing(nn.Module):
+    def __init__(self, width, context):
+        super().__init__()
+
+        def head(n):
+            return nn.Sequential(nn.Linear(n, 32), nn.SiLU(), nn.Linear(32, 8))
+
+        self.local = head(width)
+        self.global_view = head(context)
+
+    def forward(self, x, y):
+        a = F.normalize(self.local(x), dim=-1)
+        b = F.normalize(self.global_view(y), dim=-1)
+        return torch.einsum("ikd,jd->kij", a, b)
+
+    @classmethod
+    def fit(cls, x, y, seed, shuffled=False, steps=250):
+        with torch.random.fork_rng(devices=[]):
+            torch.manual_seed(seed)
+            net = cls(x.size(-1), y.size(-1))
+            order = torch.randperm(len(x))
+            if shuffled:
+                y = y[order]
+            opt = torch.optim.AdamW(net.parameters(), lr=0.003)
+            for _ in range(steps):
+                ids = torch.randperm(len(x))[:32]
+                scores = net(x[ids], y[ids]) * 5
+                loss = -F.log_softmax(scores, -1).diagonal(dim1=1, dim2=2).mean()
+                opt.zero_grad()
+                loss.backward()
+                opt.step()
+            return net.eval()
+
+
+def normalize(train, other, floor):
+    mean = train.mean(0)
+    scale = train.std(0).clamp_min(floor)
+    return [(v - mean) / scale for v in (train, other)]
+
+
+def evidence(sim):
+    # Compare each true partner with all other photos at the same slot.
+    n = sim.size(1)
+    actual = sim.diagonal(dim1=1, dim2=2)
+    gain = actual - (sim.sum(2) - actual) / (n - 1)
+    return gain.mean(1) > 2 * gain.std(1) / np.sqrt(n), gain
+
+
+@torch.no_grad()
+def score(net, val, test):
+    paired = net(*val)
+    active, gain = evidence(paired)
+    cutoff = paired.diagonal(dim1=1, dim2=2).amin(1)
+    observed = net(*test).diagonal(dim1=1, dim2=2)
+    return gain.tolist(), ((observed < cutoff[:, None]) & active[:, None]).T.numpy()
