@@ -6,6 +6,7 @@ import numpy as np
 
 from .film import project
 from .film_context import VIEWS, BandScore, agreement, examples, observe
+from .landmark_offset import LandmarkOffset
 
 
 def positions(row, radius):
@@ -43,7 +44,10 @@ class LandmarkBand:
         )
 
     def assess(self, image):
-        sample = observe(image, self.components.locate(image))
+        return self.at_positions(image, self.components.locate(image))
+
+    def at_positions(self, image, rows):
+        sample = observe(image, rows)
         if sample is None:
             return {}, {}
         values, poses = sample
@@ -71,6 +75,7 @@ def select(peaks, masks):
 class BandDetector:
     prior: object
     model: LandmarkBand | None = None
+    offset: LandmarkOffset | None = None
 
     @classmethod
     def learn(cls, train, val, seed=42):
@@ -84,12 +89,24 @@ class BandDetector:
         if stage.model is None:
             return cls(prior)
         components = ComponentPositions(stage.detector, stage.model.radius)
-        return cls(prior, LandmarkBand.learn(components, train, val, seed))
+        model = LandmarkBand.learn(components, train, val, seed)
+        if model is None:
+            return cls(prior)
+        return cls(prior, model, LandmarkOffset.learn(components, train, seed))
 
     def predict(self, image):
         before = self.prior.predict(image)
         if self.model is None:
             return before
-        masks, peaks = self.model.assess(image)
-        layer = select(peaks, masks)
+        if self.offset is None:
+            masks, peaks = self.model.assess(image)
+            layer = select(peaks, masks)
+        else:
+            rows = self.model.components.locate(image)
+            masks, peaks = self.model.at_positions(image, rows)
+            layer = select(peaks, masks)
+            if layer is None and rows is not None:
+                refined = self.offset.refine(image, rows)
+                masks, peaks = self.model.at_positions(image, refined)
+                layer = select(peaks, masks)
         return before if layer is None or layer.sum() <= before.sum() else layer

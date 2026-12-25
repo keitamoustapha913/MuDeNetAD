@@ -74,3 +74,42 @@ python -m normal_parts.band_confidence_results "$out" | cmp - normal_parts_band_
 python -m normal_parts.band_confidence_results
 python -m unittest tests.test_band_confidence
 ```
+
+## Learning to correct a misplaced center
+
+The same strip on breakfast-box image 036 received different predictions across seeds. At seed 42, none of the 12 candidate masks overlapped the annotated strip. At seed 7 the best candidate reached 81.19% Dice. The learned center moved from approximately (157, 130) to (150, 123) pixels. That small change determined whether the search could see both edges. A better classifier cannot select a missing candidate.
+
+[LandmarkOffset](normal_parts/landmark_offset.py) learns to undo random shifts. For each detected component in the normal training images, we move the crop center six times and train a ridge regression to predict the shift back from a small color image. A crop spans three learned radii and is reduced to 16 × 16 pixels. The shifts have a standard deviation of about 19% of the radius in each direction. There are no manually labeled centers.
+
+On the normal validation images, we applied a fresh draw of shifts. Mean distance to the original network prediction fell from 15.09 pixels to 4.97 at seed 42 and 4.69 at seed 7. These distances measure recovery of the original prediction. The true component centers are unknown.
+
+### Why keep the original search?
+
+With corrected centers alone, the best possible Dice among candidates on image 013 fell from 86.62% to 21.15% at seed 42. The detector lost that strip. We now try the corrected centers only if the original search returns no confident layer. We retain the previous rule that a strip can replace only a smaller mask.
+
+| Search at seed 42 | Image 036 Dice | Mean structural Dice | Pooled structural Dice |
+|---|---:|---:|---:|
+| Original centers | 25.42% | 57.04% | 87.28% |
+| Corrected centers alone | 83.37% | 56.74% | 87.24% |
+| Retry with equally long shifts rotated 90° | 25.42% | 57.04% | 87.28% |
+| Retry with learned shifts | 83.37% | 57.69% | 87.43% |
+
+The new prediction on image 036 covered 5,262 of 6,525 defective pixels with 6,099 predicted pixels. The previous mask covered 970 defective pixels with 1,108 predicted pixels. This was the only primary change. Mean and pooled structural Dice at seed 7 remained 56.32% and 87.62%. Structural misses remained 15 and 17. Clean alarms remained 8 and 7. Logical predictions were unchanged.
+
+For the seed-42 landmarks, all four classifier initializations accepted the corrected strip. One of four also accepted the rotated control. These are repeated decisions on one image. At seed 7 the original strip passed in every fit. The [replay](normal_parts/landmark_offset_results.py) checks original candidate counts against the [confidence study](normal_parts_band_confidence_results.json) for all 275 images and four classifier fits per landmark seed. Earlier predictions and the remaining products use archived counts. All 15 pooled goals still passed at both primary seeds.
+
+The normal-only shift model adds a learned position correction to the shared landmark network. The linear estimator, crop size, search geometry and retry rule remain engineered. The experiment used feedback from benchmark failures and does not establish transfer to unseen products.
+
+### Reproduce the position experiment
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for seed in 42 7; do
+    python -m normal_parts.landmark_offset_check "$WORK/breakfast_box" "$seed" > "$out/breakfast_box_$seed.json"
+done
+python -m normal_parts.landmark_offset_results "$out" | cmp - normal_parts_landmark_offset_results.json
+python -m normal_parts.landmark_offset_results
+python -m unittest tests.test_landmark_offset tests.test_landmark_band
+```

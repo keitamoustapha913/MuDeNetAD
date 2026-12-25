@@ -277,7 +277,9 @@ of the V76 checkpoint pipeline.
 
 [Finding transparent strips on learned components](LANDMARK_BANDS.md) reduced breakfast-box structural misses from 16 to 15 and from 19 to 17. Logical and clean predictions stayed unchanged in the replay.
 
-Run `python -m normal_parts.landmark_band_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
+[Correcting a misplaced center](LANDMARK_BANDS.md#learning-to-correct-a-misplaced-center) raised mean structural Dice on breakfast boxes from 57.04% to 57.69% at seed 42. Seed 7 was unchanged. The separate learned confidence rule increased false detections on simulated compact patches and remains experimental.
+
+Run `python -m normal_parts.landmark_offset_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
 
 [Five-product evaluation with local depth and color confirmation](COMPOSITION.md#five-product-evaluation-with-local-depth-and-color-confirmation) met **all 15 pooled Dice targets** at seeds 42 and 7 across 1,568 test images per seed. Checking the packaging outline and color evidence raised screw-bag structural Dice from 83.594% to 85.281% and from 84.223% to 85.115%, respectively.
 
