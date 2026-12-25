@@ -1,0 +1,75 @@
+"""Learn whether a landmark predicts its surroundings better than a shuffled control."""
+
+from dataclasses import dataclass
+
+import numpy as np
+import torch
+
+from .context_views import collect, features
+from .landmark_targets import correspondence
+from .linked_scan import LinkedScan
+from .paired_code import fit_pair, reliable
+
+
+def preference(similarity):
+    """Fraction of mismatched contexts beaten by each true context, with half ties."""
+    margin = np.diag(similarity)[:, None] - similarity
+    return ((margin > 0).sum(1) + 0.5 * ((margin == 0).sum(1) - 1)) / (len(margin) - 1)
+
+
+def supported(summary):
+    return [
+        i
+        for i, (real, control) in enumerate(summary)
+        if real["reliable"] and real["mean"] - control["mean"] > 2 * real["se"]
+    ]
+
+
+def validation(train, val, rows, seed):
+    points = rows["train"][:, :-1, :2]
+    centers = correspondence(points).mean(0)
+    radius = max(1, round(float(rows["radius"]) * max(train.shape[1:3]) / 96))
+    patches, y = collect(train, points, centers, radius)
+    checks, v = collect(val, rows["val"][:, :-1, :2], centers, radius)
+    x, u = features(patches), features(checks)
+    shuffled = np.random.default_rng(seed).permutation(y)
+    result = []
+    for j in range(len(centers)):
+        pair = []
+        for target in (y, shuffled):
+            a, b = fit_pair(x[:, j], target, seed)
+            with torch.no_grad():
+                scores = (a(u[:, j]) @ b(v).T).numpy()
+            keep, stats = reliable(scores)
+            z = preference(scores)
+            pair.append(
+                {
+                    "reliable": bool(keep),
+                    "stats": stats,
+                    "mean": float(z.mean()),
+                    "se": float(z.std() / np.sqrt(len(z))),
+                }
+            )
+        result.append(pair)
+    return result
+
+
+@dataclass
+class ContextRoute:
+    scan: LinkedScan
+
+    @classmethod
+    def learn(cls, train, val, rows, seed):
+        evidence = validation(train, val, rows, seed)
+        links = supported(evidence)
+        record = {"evidence": evidence, "links": links}
+        if not links:
+            return None, record
+        scan = LinkedScan.learn(train, val, rows, seed)
+        if scan is None or sorted(scan.code.networks) != links:
+            return None, record
+        record["span"] = scan.span is not None
+        return cls(scan), record
+
+    def predict(self, image, row):
+        return self.scan.masks(image, row)["path"]
