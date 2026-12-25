@@ -12419,3 +12419,38 @@ python -m normal_parts.fragment_extent_results "$out" | cmp - normal_parts_fragm
 python -m normal_parts.fragment_extent_results
 python -m unittest tests.test_fragment_extent
 ```
+
+## Predicting a hidden pixel from its surroundings
+
+The extent model cannot find a defect when the original mask is empty. Inspection of the remaining breakfast-box failures showed two distinct problems. Small pits can look like normal stems, and several defects lie outside the fruit crops entirely. Comparing internal features of the shadow network with nearby textures did not consistently recover the pits across seeds. A crack in the tray, however, interrupted a normally smooth area. I tested whether a single local prediction task could find this kind of change anywhere in an image.
+
+[PixelContext](normal_parts/pixel_context.py) samples 1,024,000 five-by-five grayscale patches per fit from normal training photographs. A small convolutional network predicts the hidden center pixel from its 24 neighbors. It learns the difference from the average of the four adjacent pixels. The center weight is zero during inference. Changing the hidden value leaves the prediction unchanged, which the unit test checks directly.
+
+For comparison I also measured the difference from a Gaussian blur. Both methods average absolute errors over nine-by-nine windows. Each position has its own scale, the largest training response plus half a grayscale level. The largest normalized response on normal validation images sets the alarm threshold for each method, with a minimum of one. This allows different levels of detail on a tray divider and on cereal without drawing their boundaries.
+
+When the earlier mask is empty, each method follows its strongest peak through connected pixels above the training scale, up to 18 pixels away. If the two regions overlap, the detector returns their union. The window sizes, calibration and agreement rule are engineered. Both methods use the same settings across all five products.
+
+| Method | Additional clean alarms across five products, seeds 42 / 7 | Pushpin pooled structural Dice (%) | Breakfast-box mean structural Dice (%) |
+|---|---:|---:|---:|
+| Previous predictor | 0 / 0 | 85.53 / 85.33 | 53.76 / 49.83 |
+| Neural prediction alone | 7 / 9 | 84.36 / 83.74 | 54.35 / 50.40 |
+| Blur alone | 3 / 3 | 85.34 / 85.14 | 54.29 / 50.36 |
+| Overlapping regions | 0 / 0 | 85.53 / 85.33 | 54.37 / 50.42 |
+
+Only breakfast-box structural image 003 changed after requiring agreement. The two fits covered 144 and 137 of the 363 annotated pixels with 16 extra pixels each. The method located part of the crack. It still missed most of its area. Breakfast-box structural misses fell from 20 to 19 and 27 to 26. Across all five products the counts fell from 44 to 43 and 53 to 52 out of 432. All 561 logical cases retained their previous masks and all 15 pooled targets passed at each seed.
+
+The [archive](normal_parts_pixel_context_results.json) contains the validation thresholds and separate proposal counts for all 1,568 test images per seed. I refit the new predictor on all five categories and replayed the preceding detector from archived counts. Independent breakfast-box refits reproduced both reports byte for byte. I examined test errors while selecting the method. The two seeds recovered the same example, so these results cannot establish transfer to new defects or products.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for name in juice_bottle breakfast_box screw_bag pushpins splicing_connectors; do
+    for seed in 42 7; do
+        python -m normal_parts.pixel_context_check "$WORK/$name" "$seed" > "$out/${name}_$seed.json"
+    done
+done
+python -m normal_parts.pixel_context_results "$out" | cmp - normal_parts_pixel_context_results.json
+python -m normal_parts.pixel_context_results
+python -m unittest tests.test_pixel_context
+```
