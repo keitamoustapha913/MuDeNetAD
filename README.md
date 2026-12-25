@@ -307,6 +307,8 @@ of the V76 checkpoint pipeline.
 
 [Learning inventory totals without coordinates](CELL_TOTALS.md) improved pushpin image ranking and mask selection. Synthetic removals transferred poorly to real screw bags.
 
+[Matching each landmark to its surroundings](LANDMARK_CONTRAST.md) tests whether learned appearance relationships can localize defects missed by position and count checks.
+
 [Testing whether other components predict a hidden role](RAY_CONTEXT.md) compares a learned choice between counting roles and checking positions with a simple position-first rule.
 
 [Learning an inspection direction around each landmark](RAY_INVENTORY.md) improved screw-bag mean logical Dice over compact parts alone. The same two-role assumption produced frequent false alarms on pushpins.
