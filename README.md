@@ -1,5 +1,7 @@
 # MuDeNetAD
 
+[Five-product progress in plain language](FIVE_PRODUCT_PROGRESS.md)
+
 This project is managed with [uv](https://docs.astral.sh/uv/). Use `uv` to
 create/synchronize the environment and run project commands.
 
