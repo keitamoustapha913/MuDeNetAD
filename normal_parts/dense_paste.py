@@ -81,12 +81,15 @@ class DensePaste(nn.Module):
         self.decode = block(40, 16)
         self.head = nn.Sequential(block(28, 12), nn.Conv2d(12, 1, 1))
 
-    def forward(self, x):
+    def features(self, x):
         a = self.low(x)
         b = self.middle(a)
         c = self.high(b)
         d = self.decode(torch.cat([b, F.interpolate(c, size=b.shape[2:])], 1))
-        return self.head(torch.cat([a, F.interpolate(d, size=a.shape[2:])], 1))
+        return self.head[0](torch.cat([a, F.interpolate(d, size=a.shape[2:])], 1))
+
+    def forward(self, x):
+        return self.head[1](self.features(x))
 
     @classmethod
     def fit(cls, sets, seed, steps=1400):

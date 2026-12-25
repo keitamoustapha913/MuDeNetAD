@@ -195,3 +195,4 @@ diagnostics/**
 !/normal_parts_closed_edges_results.json
 !/normal_parts_outline_pairs_results.json
 !/normal_parts_dense_paste_results.json
+!/normal_parts_spatial_response_results.json
