@@ -10,7 +10,20 @@ from .landmark_contrast_results import metrics
 from .peak_overflow_results import run as previous
 from .verified_pair_results import validate
 
-MODES = ("contrast", "learned", "shuffled")
+MODES = (
+    "contrast",
+    "learned",
+    "shuffled",
+    "negative",
+    "confirmed",
+    "shuffled_confirmed",
+    "weak",
+)
+PARENTS = {
+    "negative": ("learned",),
+    "confirmed": ("negative", "weak"),
+    "shuffled_confirmed": ("shuffled", "weak"),
+}
 
 
 def replay(record, prior, fixed):
@@ -29,12 +42,23 @@ def replay(record, prior, fixed):
         ):
             raise ValueError("Invalid validation evidence")
         ids = set(np.flatnonzero(lo > hi))
+        if mode == "weak":
+            ids = set(range(len(lo)))
         active[mode] = len(ids)
         rows[mode] = prior.copy()
         for key, (t, h, p, flags) in item["images"].items():
             if key not in prior or not flags or not set(flags) <= ids or not p:
                 raise ValueError("Unsupported separator")
             validate([t, h, p], prior[key][0])
+            for parent in PARENTS.get(mode, ()):
+                candidate = record[parent]["images"].get(key)
+                if (
+                    candidate is None
+                    or not set(flags) <= set(candidate[3])
+                    or h > candidate[1]
+                    or p - h > candidate[2] - candidate[1]
+                ):
+                    raise ValueError("Confirmation expanded a mask")
             if not prior[key][2]:
                 rows[mode][key] = [t, h, p]
     return active, rows

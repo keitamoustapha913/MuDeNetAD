@@ -52,14 +52,29 @@ def check(root, seed):
         np.stack, zip(*(observe(gray(read(p))) for p in paths), strict=True)
     )
     out = {}
+    learned = fit(x, seed)
+    shuffled = fit(x, seed, True)
+    intensity = scores(test, None)[:, :, 0]
+    weak = intensity < scores(v, None)[:, :, 0].min(0)
     for mode, net in [
         ("contrast", None),
-        ("learned", fit(x, seed)),
-        ("shuffled", fit(x, seed, True)),
+        ("learned", learned),
+        ("shuffled", shuffled),
+        ("negative", learned),
+        ("confirmed", learned),
+        ("shuffled_confirmed", shuffled),
+        ("weak", None),
     ]:
         held = scores(v, net)
         limit = calibrate(held)
-        flags = scores(test, net)[:, :, 0] < limit
+        response = scores(test, net)[:, :, 0]
+        flags = response < limit
+        if mode in ("negative", "confirmed", "shuffled_confirmed"):
+            flags &= response < 0
+        if mode in ("confirmed", "shuffled_confirmed"):
+            flags &= weak
+        if mode == "weak":
+            flags = weak
         rows = {}
         for path, shift, drop in zip(paths, delta, flags, strict=True):
             if not drop.any():

@@ -56,3 +56,34 @@ class StripTest(unittest.TestCase):
         record["learned"]["high"] = [1]
         with self.assertRaises(ValueError):
             replay(record, prior, True)
+
+    def test_confirmation_must_have_both_sources(self):
+        prior = {"logical_anomalies/0": [12, 0, 0]}
+        record = {m: {"low": [1], "high": [0], "images": {}} for m in MODES}
+        record["confirmed"]["images"]["logical_anomalies/0"] = [12, 10, 12, [0]]
+        with self.assertRaises(ValueError):
+            replay(record, prior, True)
+
+    def test_cells_extend_outer_boundaries_and_share_inner_ones(self):
+        from normal_parts.neighbor_cell_check import cells
+
+        c = np.array([[20, 20], [40, 20], [20, 40], [40, 40]])
+        strips = [((c[i] + c[j]) / 2, c[i] - c[j]) for i, j in neighbors(c)]
+        regions = cells((60, 60), c, strips)
+        self.assertTrue(regions[0, 11, 11])
+        self.assertFalse(regions[0, 9, 20])
+        self.assertFalse(regions[0, 20, 31])
+        self.assertTrue(regions[1, 20, 31])
+
+    def test_no_majority_preserves_prior(self):
+        from normal_parts.neighbor_cell_results import METHODS, compare
+
+        prior = {"good/0": [0, 0, 10]}
+        density = {"images": {"good/0": [0, [0], 0, {"learned": [0, 10]}]}}
+        record = {"good/0": [0, [0], {m: [0, 20] for m in METHODS}]}
+        strip = {"learned": {"low": [1, 1], "high": [0, 2]}}
+        self.assertEqual(compare(record, prior, density, strip)["edge"], prior)
+        strip["learned"]["high"] = [0, 0]
+        self.assertEqual(
+            compare(record, prior, density, strip)["edge"]["good/0"][2], 20
+        )

@@ -210,3 +210,4 @@ diagnostics/**
 !/normal_parts_slot_density_results.json
 !/normal_parts_peak_overflow_results.json
 !/normal_parts_peak_capacity_results.json
+!/normal_parts_neighbor_strip_results.json
