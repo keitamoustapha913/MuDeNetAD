@@ -12196,3 +12196,38 @@ For the shortening probe I removed an interior strip after alignment, keeping th
 | Include reversed negatives | 85.281% | 85.115% |
 
 The direction model alone triggered three additional alarms on good images at each seed. Restricting the repair to short parts and learning to reject reversed views removed all three. Giving every verified proposal priority over existing predictions still reduced structural Dice to 79.798% and 83.864%. The tip classifier can tell us that a part ends somewhere without telling us whether the old prediction was wrong.
+
+I kept an existing mask when it overlapped the proposed repair. For a disjoint replacement, both attachment scores had to exceed the strongest third candidate on normal validation images, and both measured lengths had to supply all 16 columns of upstream context. Disjointness alone reduced structural Dice to 83.340% and 83.986%. These safeguards are engineered decisions.
+
+| Screw-bag metric | Seed 42 before → after | Seed 7 before → after |
+|---|---:|---:|
+| Logical images with zero overlap | 3 → 0 | 4 → 0 |
+| Mean logical Dice per defective image | 86.858% → 88.272% | 86.025% → 88.055% |
+| Pooled logical Dice | 96.825% → 96.834% | 95.948% → 95.991% |
+| Mean combined Dice per defective image | 82.527% → 83.412% | 81.580% → 82.850% |
+| Pooled combined Dice | 96.590% → 96.599% | 95.725% → 95.767% |
+| Pooled structural Dice | 85.281% → 85.281% | 85.115% → 85.115% |
+| Good images with alarms | 1 → 1 | 0 → 0 |
+
+At seed 42 the detector filled three empty masks. At seed 7 it filled two and replaced two misplaced predictions. Every one of the 137 logical defects had some overlap at both seeds. Overlap can still be partial. Structural misses remained at 8 and 9 of 82.
+
+### Verification and scope
+
+I refit the previous detector and the local direction branch separately for both seeds. I decoded the masks, checked the previous counts against the archive on all 341 images per seed, checked candidate counts against the independent branch run, and measured the intersections before choosing replacements. The commands below fit both branches together for the conflict check and separately refit the local branch for the controls. The results archive retains positive proposals, conflict measurements and control summaries.
+
+Only screw bags activated this route in the earlier five-product evaluation. Replaying the other four products unchanged gives 15 passing pooled targets per seed across 1,568 images. The remaining zero-overlap logical case is a splicing connector at seed 42. Breakfast boxes still account for 22 and 28 structural misses. Test failures informed the design, so these results are retrospective. Generalization and fully learned selection remain open.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for seed in 42 7; do
+    python -m normal_parts.attachment_rank_check "$WORK/screw_bag" "$seed" |
+        xz -c > "$out/rank_screw_bag_$seed.xz"
+    python -m normal_parts.attachment_context_check "$WORK/screw_bag" "$seed" |
+        xz -c > "$out/full_screw_bag_$seed.xz"
+done
+python -m normal_parts.attachment_rank_results "$out" | cmp - normal_parts_attachment_rank_results.json
+python -m normal_parts.attachment_rank_results
+python -m unittest tests.test_attachment_rank
+```
