@@ -37,3 +37,19 @@ class TestEnvelope(unittest.TestCase):
             self.assertFalse(prefer_surface(20, 0, policy))
         self.assertTrue(prefer_surface(201, 20, "tenfold"))
         self.assertFalse(prefer_surface(200, 20, "tenfold"))
+
+    def test_live_default_matches_global_fallback(self):
+        from unittest.mock import Mock
+
+        from normal_parts.surface_envelope import JointComposition
+
+        logical, surface = Mock(), Mock()
+        detector = JointComposition(logical, surface)
+        image = np.zeros((5, 7, 3), np.uint8)
+        mask = image[:, :, 0] == 0
+        logical.predict.return_value = mask
+        self.assertIs(detector.predict(image), mask)
+        surface.masks.assert_not_called()
+        logical.predict.return_value = ~mask
+        surface.masks.return_value = {"global": mask, "local": ~mask}
+        self.assertIs(detector.predict(image), mask)

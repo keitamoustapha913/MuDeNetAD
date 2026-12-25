@@ -76,7 +76,7 @@ class JointComposition:
             SurfaceEnvelope.learn(train, val, seed),
         )
 
-    def predict(self, image, *, mode="local", policy="fallback"):
+    def predict(self, image, *, mode="global", policy="fallback"):
         logical = self.composition.predict(image)
         if policy == "fallback" and logical.any():
             return logical

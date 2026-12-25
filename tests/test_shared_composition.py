@@ -55,3 +55,16 @@ class TestStandalone(unittest.TestCase):
             compare(data, images, {})
         with self.assertRaises(ValueError):
             compare(data, images, logical | {"good/1": [0, 1, 1]})
+
+    def test_vacancy_only_fills_empty_material_masks(self):
+        model = Mock()
+        detector = sc.SharedComposition("material", model)
+        model.predict.return_value = self.mask
+        with patch.object(sc, "vacancy_mask", return_value=self.mask) as vacancy:
+            self.assertIs(detector.predict(self.x[0]), self.mask)
+            vacancy.assert_not_called()
+            model.predict.return_value = ~self.mask
+            self.assertIs(detector.predict(self.x[0]), self.mask)
+            vacancy.assert_called_once()
+            vacancy.return_value = None
+            self.assertFalse(detector.predict(self.x[0]).any())

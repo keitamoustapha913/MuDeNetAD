@@ -2,6 +2,8 @@
 
 [Five-product progress in plain language](FIVE_PRODUCT_PROGRESS.md)
 
+[Standalone five-product evaluation](SHARED_COMPOSITION.md) compares learned logical checks with a neural damage detector.
+
 This project is managed with [uv](https://docs.astral.sh/uv/). Use `uv` to
 create/synchronize the environment and run project commands.
 

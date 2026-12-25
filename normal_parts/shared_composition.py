@@ -11,6 +11,13 @@ from .mass_count import MassCount
 from .origin_inventory import OriginInventory
 
 
+def vacancy_mask(model, image):
+    row = np.column_stack(model.detector.locate(image))
+    vacancy = model.inventory.vacancy
+    proposal = vacancy.predict(image, row)
+    return vacancy.project(image.shape[:2], *proposal) if proposal is not None else None
+
+
 @dataclass
 class SharedComposition:
     route: str
@@ -53,7 +60,12 @@ class SharedComposition:
                 image, np.column_stack(self.detector.locate(image))
             )
         if self.route == "material":
-            return self.model.predict(image, np.zeros(image.shape[:2], bool))
+            mask = self.model.predict(image, np.zeros(image.shape[:2], bool))
+            if not mask.any():
+                missing = vacancy_mask(self.model, image)
+                if missing is not None:
+                    return missing
+            return mask
         if self.route == "mobile":
             return self.model.predict(image, lambda im: np.zeros(im.shape[:2], bool))
         if self.route == "repeated":
