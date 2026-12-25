@@ -64,7 +64,7 @@ def compare(prior, base, record):
     return rows
 
 
-def run(root, archive):
+def run(root, archive, *, return_rows=False):
     path = root / "normal_parts_dual_inventory_results.json"
     baseline = previous(root, path, return_rows=True)
     base = json.loads(path.read_text())
@@ -83,11 +83,16 @@ def run(root, archive):
         out[s] = {}
         for product, prior in products.items():
             rows = compare(prior, base[s][product], data[s][product])
+            if return_rows:
+                out[s][product] = rows["combined"]
+                continue
             out[s][product] = {m: metrics(r) for m, r in rows.items()}
             for mode, r in rows.items():
                 total.setdefault(mode, {}).update(
                     {(product, k): v for k, v in r.items()}
                 )
+        if return_rows:
+            continue
         out[s]["overall"] = {m: metrics(r) for m, r in total.items()}
     return data if archive.is_dir() else out
 
