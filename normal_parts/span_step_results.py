@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from .attachment_rank_results import previous, summary
+from .attachment_rank_results import replay_rows as attachment_rows
 from .logical_scan_results import summarize
 from .verified_pair_results import validate
 
@@ -29,24 +29,20 @@ def audit(rows, record):
     }
 
 
-def replay(root, directory=None):
+def replay_rows(root, directory=None):
     routes = json.loads((root / "normal_parts_logical_scan_results.json").read_text())
-    reports = summary(root)
-    baseline = previous(root)
+    baseline = attachment_rows(root)
     output = (
         {}
         if directory
         else json.loads((root / "normal_parts_span_step_results.json").read_text())
     )
-    for name, pairs in reports.items():
-        for seed, report in pairs.items():
+    for name, pairs in baseline.items():
+        for seed, rows in pairs.items():
             if routes[name][seed]["route"] != "linked":
                 if seed in output.get(name, {}):
                     raise ValueError("Unexpected route")
                 continue
-            rows = baseline[name][seed]
-            if summarize(rows) != report["metrics"]:
-                raise ValueError("Linked baseline changed")
             if directory:
                 record = json.loads((directory / f"{name}_{seed}.json").read_text())
                 output.setdefault(name, {})[seed] = record
@@ -57,8 +53,21 @@ def replay(root, directory=None):
                 record["controls"] = controls
             elif controls != record["controls"]:
                 raise ValueError("Inconsistent archive")
-            report["metrics"] = controls["signed"]["report"]
-    return output if directory else reports
+            pairs[seed] = rows | controls["signed"]["changes"]
+    return output if directory else baseline
+
+
+def replay(root, directory=None):
+    data = replay_rows(root, directory)
+    if directory:
+        return data
+    return {
+        name: {
+            seed: {"images": len(rows), "metrics": summarize(rows)}
+            for seed, rows in pairs.items()
+        }
+        for name, pairs in data.items()
+    }
 
 
 if __name__ == "__main__":

@@ -118,7 +118,7 @@ def collect(directory, root):
     return output
 
 
-def summary(root):
+def replay_rows(root):
     data = json.loads((root / "normal_parts_attachment_rank_results.json").read_text())
     routes = json.loads((root / "normal_parts_consensus_results.json").read_text())
     reports = {}
@@ -146,8 +146,18 @@ def summary(root):
                     if rebuilt[key] != study[key]:
                         raise ValueError("Archived metric mismatch")
                 rows = rows | rebuilt["priority"]["supported"]["changes"]
-            reports[product][seed] = {"images": len(rows), "metrics": summarize(rows)}
+            reports[product][seed] = rows
     return reports
+
+
+def summary(root):
+    return {
+        name: {
+            seed: {"images": len(rows), "metrics": summarize(rows)}
+            for seed, rows in pairs.items()
+        }
+        for name, pairs in replay_rows(root).items()
+    }
 
 
 if __name__ == "__main__":
