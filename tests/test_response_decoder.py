@@ -63,10 +63,17 @@ class DecoderTest(unittest.TestCase):
 
     def test_reject_inconsistent_superset(self):
         record = {
-            "validation": [{"plain": 1, "relative": 2}],
+            "validation": [{"plain": 1, "relative": 2, "shifted": 3}],
             "stress": {},
             "images": {
-                "i": [7, {"plain": [2, 1, 2, 3, 5], "relative": [1, 2, 4, 4, 6]}]
+                "i": [
+                    7,
+                    {
+                        "plain": [2, 1, 2, 3, 5],
+                        "relative": [1, 2, 4, 4, 6],
+                        "shifted": [1, 2, 4, 4, 6],
+                    },
+                ]
             },
         }
         old = copy.deepcopy(record)

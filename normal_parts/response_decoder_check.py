@@ -15,14 +15,26 @@ from .dense_paste_check import images
 from .outline_pairs import paste
 from .response_decoder import Decoder, decode, features, relative, samples
 from .role_vacancy_check import GROUPS
+from .spatial_response import NormalResponse
 
 
 def check(root, model, profile, heads):
+    shifted = NormalResponse(
+        np.roll(profile.mean, len(profile.mean) // 2, axis=0),
+        np.roll(profile.scale, len(profile.scale) // 2, axis=0),
+    )
+
     def predict(im):
-        data = relative(profile, features(model, im))
-        return {
+        x = features(model, im)
+        data = relative(profile, x)
+        predictions = {
             name: decode(head.field(data), im.shape[:2]) for name, head in heads.items()
         }
+
+        predictions["shifted"] = decode(
+            heads["relative"].field(relative(shifted, x)), im.shape[:2]
+        )
+        return predictions
 
     def record(im, truth):
         return [

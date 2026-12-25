@@ -12,7 +12,7 @@ from .dense_paste_results import report
 from .logical_scan_results import summarize
 from .verified_pair_results import validate
 
-HEADS = {"plain", "relative"}
+HEADS = {"plain", "relative", "shifted"}
 
 
 def audit(record, old):
@@ -54,6 +54,7 @@ def shape_stats(rows):
 def measure(products, previous, base, seed):
     data = defaultdict(lambda: defaultdict(list))
     fallback = {}
+    paired = defaultdict(lambda: {"better": 0, "worse": 0, "equal": 0})
     for product, r in products.items():
         old = previous[product]
         rows = base[product][seed]
@@ -78,6 +79,12 @@ def measure(products, previous, base, seed):
 
                 add("oracle", *best[:2])
                 add("peak", *candidates[0][:2])
+                score, hit, area, _, _ = maps["relative"]
+                if t and score > limits["relative"]:
+                    old_hit, old_area = candidates[0][:2]
+                    diff = hit * (t + old_area) - old_hit * (t + area)
+                    outcome = "better" if diff > 0 else "worse" if diff < 0 else "equal"
+                    paired[groups[0]][outcome] += 1
                 for name, (score, h, p, ha, pa) in maps.items():
                     passed = score > limits[name]
                     add(name, h, p)
@@ -90,6 +97,7 @@ def measure(products, previous, base, seed):
         fallback[product] = {"changes": changes, "metrics": summarize(rows | changes)}
     return {
         "fallback": fallback,
+        "paired": paired,
         "groups": {
             name: {
                 k: {**report(v, 0), **shape_stats([r for r in v if r[3]])}
