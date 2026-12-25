@@ -4,6 +4,8 @@
 
 [Standalone five-product evaluation](SHARED_COMPOSITION.md) compares learned logical checks with a neural damage detector.
 
+[Checking damaged components](SEPARATE_BODY.md) explains how a visible body can rule out a missing part.
+
 This project is managed with [uv](https://docs.astral.sh/uv/). Use `uv` to
 create/synchronize the environment and run project commands.
 
