@@ -12265,3 +12265,60 @@ python -m normal_parts.span_step_results "$out" | cmp - normal_parts_span_step_r
 python -m normal_parts.span_step_results
 python -m unittest tests.test_span_step
 ```
+
+## Checking surface damage at multiple scales
+
+After the logical offset study, breakfast boxes and connectors accounted for 41 of 49 and 48 of 58 structural misses. Some annotated marks spanned only a few pixels across. A preliminary classifier using the mean and variation of color in two-pixel and four-pixel blocks recovered just one connector case at seed 42 with a threshold based on all normal images. It did not recover any missed breakfast-box defects. Finer color samples alone appeared insufficient.
+
+### Training from normal surfaces
+
+[StrokeSurface](normal_parts/stroke_surface.py) trains the existing convolutional SurfaceNet on normal 64 × 64 crops. One training distribution adds elongated marks with random orientation, shading, color and blur. The other uses the original broader corruptions, including reflected material and brightness changes. Both use 1,100 optimization steps per fit. The distributions differ in appearance as well as geometry, so the comparison cannot isolate the effect of width.
+
+The network predicts a score every two pixels. For each normal training and validation image, I recorded its largest response before averaging and after averaging over windows of 3, 7 and 13 cells. The detector first requires the seven-cell average to exceed its maximum over all normal images. It also requires one of two signals somewhere in the same image.
+
+- A single-cell score above the validation maximum.
+- A 13-cell average above the maximum across training and validation.
+
+This checks agreement at image level. The two peaks can be in different locations. Without this check a normal pushpin image triggered an additional alarm at both seeds, lowering pooled structural Dice to 84.545% and 84.305%. A normal breakfast box also triggered an alarm at seed 7.
+
+The detector grows a mask around the seven-cell peaks. For the narrow-mark model it keeps that mask if there is a sharp peak. Otherwise it retains only pixels with interpolated raw logits above one. The broader model always uses this tighter boundary. [StrokeContext](normal_parts/stroke_surface.py) keeps previous nonempty masks, tries the narrow model first and consults the broad model if needed. The same procedure runs on every product. The training distributions, thresholds, mask growth and order remain design choices informed by this benchmark.
+
+### What changed
+
+| Connector surface check | Structural misses at 42 / 7 | Pooled structural Dice (%) | Mean structural Dice (%) |
+|---|---:|---:|---:|
+| Previous detector | 19 / 20 | 86.241 / 86.612 | 56.88 / 56.83 |
+| Narrow model only | 16 / 19 | 86.630 / 86.611 | 59.00 / 57.50 |
+| Broad model only | 18 / 18 | 86.359 / 86.695 | 57.31 / 58.22 |
+| Both, grow every mask | 16 / 17 | 86.630 / 86.444 | 59.00 / 58.32 |
+| Both, trim every mask at one | 16 / 17 | 86.416 / 86.694 | 58.15 / 58.90 |
+| Selected boundaries | 16 / 17 | 86.630 / 86.694 | 59.00 / 58.90 |
+
+The new masks overlapped connector defects 012, 022 and 036 at seed 42 and 018, 036 and 054 at seed 7. On 036 at seed 7, unrestricted growth covered all 190 true pixels but marked 1,168 pixels. Trimming retained 166 hits in 391 predicted pixels. The two runs recovered different cases, so the number of hits alone overstates consistency.
+
+On screw bags the narrow model recovered 026 at seed 7, with 1,195 hits among 1,568 predicted pixels and 1,416 annotated pixels. Pooled structural Dice rose from 85.115% to 85.476% and mean structural Dice from 74.15% to 75.13%. Screw bags at seed 42, breakfast boxes, juice bottles and pushpins were unchanged. In particular, **the new models did not solve the breakfast-box problem**. The detector still missed 22 / 28 of 90 structural defects there.
+
+Across all five products the number of zero-overlap structural cases fell from 49 to 46 and from 58 to 54 out of 432. There were no additional clean alarms, and all 561 logical cases retained overlap per seed. All 15 pooled goals passed at both seeds. The [archive](normal_parts_stroke_surface_results.json) retains calibration limits and every change proposed on an empty prior mask. This evaluation combines fresh surface fits with previously verified per-image counts. Test results informed development and selection, so a blind evaluation remains necessary.
+
+I repeated both connector fits at each seed and the narrow screw-bag fit at seed 7. The calibration limits and all reported counts matched exactly across 312 connector images per fit and 341 screw-bag images. Pixel-for-pixel identity was not checked.
+
+### Reproducing the surface comparison
+
+Run the following with the five prepared product directories under WORK. The two fits per seed score all test images independently of the earlier detector. The replay applies precedence using the earlier archived counts. Use the same CPU settings as the previous experiments.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for name in juice_bottle breakfast_box screw_bag pushpins splicing_connectors; do
+    for seed in 42 7; do
+        python -m normal_parts.stroke_surface_check "$WORK/$name" "$seed" |
+            xz -c > "$out/stroke_${name}_$seed.xz"
+        python -m normal_parts.stroke_surface_check "$WORK/$name" "$seed" --broad |
+            xz -c > "$out/basic_${name}_$seed.xz"
+    done
+done
+python -m normal_parts.stroke_surface_results "$out" | cmp - normal_parts_stroke_surface_results.json
+python -m normal_parts.stroke_surface_results
+python -m unittest tests.test_stroke_surface
+```
