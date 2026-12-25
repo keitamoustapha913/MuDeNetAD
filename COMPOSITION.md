@@ -12454,3 +12454,55 @@ python -m normal_parts.pixel_context_results "$out" | cmp - normal_parts_pixel_c
 python -m normal_parts.pixel_context_results
 python -m unittest tests.test_pixel_context
 ```
+
+## Learning when neighboring materials share space
+
+All 561 logical cases had some overlap, but overlap alone hid a large error on breakfast-box image 048. The previous mask covered 1,772 of 24,526 annotated pixels at seed 42. The detector marked the boundary between two foods while overlooking much of the exposed tray. Images 049 through 051 showed a similar problem. In normal boxes one food can spread into the space occupied by its neighbor. A shortage of both foods changes their outside boundary.
+
+### Discovering the relationship
+
+[SharedCoverage](normal_parts/shared_coverage.py) starts with the existing PatchOrigin network. Its normal-image predictions give each patch a likely region of origin. For each pair of regions I measured how many disagreements with the usual layout remain when patches from either region count as compatible. The model picks the unique pair with the smallest remaining fraction when merging removes more than half of the disagreements. This criterion is hand-designed. The network supplies the regions and their patch assignments without product names, ingredient labels or coordinates.
+
+For breakfast boxes the selected pairs were numbered 0 and 2 at seed 42 and 1 and 3 at seed 7. They retained only 24.11% and 21.17% of their original disagreements. For each side, I counted patches assigned to neither region. A partial shortage requires both sides to exceed their respective maxima across normal training and validation images. Each side must still have a majority of patches matching its own region. This keeps complete substitutions and one-sided changes with the preceding detector.
+
+### Learning the outside boundary
+
+A second network learns to recognize the shared material from color and fine texture. Training targets come from the pair's usual positions. The network receives no position inputs, so it has to use appearance to distinguish food from exposed tray. I ran it on normal training photographs to estimate how often material covers each position. The selected mask marks places covered in more than a quarter of normal images that now look empty within eight patch cells of a coarse shortage. The area and distance cutoffs are engineering choices.
+
+| Logical image | Previous Dice at 42 / 7 (%) | Shared coverage at 42 / 7 (%) |
+|---|---:|---:|
+| 048 | 9.66 / 15.91 | 85.09 / 86.12 |
+| 049 | 40.96 / 45.72 | 88.06 / 88.79 |
+| 050 | 53.12 / 56.20 | 89.23 / 89.52 |
+| 051 | 40.17 / 50.59 | 88.67 / 89.17 |
+
+### What contributed to the gain?
+
+The controls below use the same shortage decision. Separate scoring marks disagreements with each region's own label. Coarse scoring ignores exchanges between the pair. The last three rows use the second network with different minimum normal coverage frequencies. Results include all 83 logical breakfast-box defects. Pooled scores also include clean predictions.
+
+| Mask | Pooled logical Dice at 42 / 7 (%) | Mean logical Dice at 42 / 7 (%) |
+|---|---:|---:|
+| Previous | 87.39 / 87.61 | 82.76 / 83.25 |
+| Separate regions | 87.45 / 87.67 | 83.03 / 83.50 |
+| Coarse pair | 87.57 / 87.79 | 83.11 / 83.62 |
+| Neural boundary, 50% | 88.33 / 88.46 | 84.99 / 85.27 |
+| Neural boundary, 10% | 88.46 / 88.53 | 85.28 / 85.43 |
+| Neural boundary, 25% | 88.46 / 88.56 | 85.26 / 85.48 |
+
+Most of the gain came from estimating the boundary with the appearance network. The 10% and 25% cutoffs traded places across seeds. Breakfast-box pooled combined Dice rose from 87.36% to 88.18% and from 87.58% to 88.31%. The other four products fell below the existing PatchOrigin reliability requirement. Their predictions stayed unchanged, as did all clean and structural predictions on breakfast boxes. All 15 pooled targets passed at both seeds.
+
+I refit the region discovery stage on all five products and replayed the previous masks from counts. Independent breakfast-box refits reproduced the two [reports](normal_parts_shared_coverage_results.json) byte for byte. The test cases informed the design, and the gain comes from just four examples in one category. Transfer to other products with shared compartments remains unverified.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for name in juice_bottle breakfast_box screw_bag pushpins splicing_connectors; do
+    for seed in 42 7; do
+        python -m normal_parts.shared_coverage_check "$WORK/$name" "$seed" > "$out/${name}_$seed.json"
+    done
+done
+python -m normal_parts.shared_coverage_results "$out" | cmp - normal_parts_shared_coverage_results.json
+python -m normal_parts.shared_coverage_results
+python -m unittest tests.test_shared_coverage
+```
