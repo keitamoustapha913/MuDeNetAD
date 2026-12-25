@@ -12832,3 +12832,21 @@ python -m normal_parts.growth_calibration_results "$out" | cmp - normal_parts_gr
 python -m normal_parts.growth_calibration_results
 python -m unittest tests.test_growth_calibration
 ```
+
+## Which errors persist across both fits?
+
+Run `python -m normal_parts.paired_errors` after the calibration replay. This pairs each image at seeds 42 and 7. A miss means zero overlap with the annotation. An empty prediction is one way to miss. Each column counts images that meet its condition at **both** seeds, so the columns overlap.
+
+| Structural defects | Images | Both empty | Both missed | Both below 50% Dice |
+|---|---:|---:|---:|---:|
+| Juice bottle | 94 | 0 | 0 | 13 |
+| Breakfast box | 90 | 15 | 16 | 29 |
+| Screw bag | 82 | 8 | 8 | 8 |
+| Pushpins | 81 | 0 | 0 | 3 |
+| Splicing connectors | 85 | 14 | 14 | 23 |
+
+Of 38 shared structural misses, 37 produced empty masks twice. Across 561 logical defects, none missed at both seeds and only one fell below 50% Dice twice. A nonzero overlap alone does not establish correct reasoning.
+
+For each defective image we divide the number of missed pixels and the number of extra pixels separately by the sum of predicted and annotated areas. The two fractions sum to one minus Dice. Averaging over images gives each defect equal weight. Missing pixels cost breakfast boxes 35.67 and 38.37 mean structural Dice points, compared with 8.72 and 7.65 points from extra pixels. On connectors the corresponding losses were 30.19 and 30.97 points from missing pixels and 10.80 and 10.14 from extra pixels.
+
+The next diagnostic should trace candidate generation and rejection on breakfast boxes and connectors. These account for 29 of the 37 persistent empty predictions. The final masks alone cannot tell whether the model failed to propose a region or a later filter discarded it.
