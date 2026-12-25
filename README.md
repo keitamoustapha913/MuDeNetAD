@@ -307,6 +307,8 @@ of the V76 checkpoint pipeline.
 
 [Learning inventory totals without coordinates](CELL_TOTALS.md) improved pushpin image ranking and mask selection. Synthetic removals transferred poorly to real screw bags.
 
+[Testing whether other components predict a hidden role](RAY_CONTEXT.md) compares a learned choice between counting roles and checking positions with a simple position-first rule.
+
 [Learning an inspection direction around each landmark](RAY_INVENTORY.md) improved screw-bag mean logical Dice over compact parts alone. The same two-role assumption produced frequent false alarms on pushpins.
 
 Run `python -m normal_parts.closed_edges_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
