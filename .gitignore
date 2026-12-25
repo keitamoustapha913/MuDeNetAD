@@ -173,3 +173,4 @@ diagnostics/**
 !/normal_parts_fragment_extent_results.json
 !/normal_parts_pixel_context_results.json
 !/normal_parts_shared_coverage_results.json
+!/normal_parts_residual_inventory_results.json

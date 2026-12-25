@@ -253,7 +253,9 @@ of the V76 checkpoint pipeline.
 
 [Learning when neighboring materials share space](COMPOSITION.md#learning-when-neighboring-materials-share-space) improved four underfilled breakfast boxes. Mean logical Dice rose to 85.26% and 85.48% across all 83 logical cases.
 
-Run `python -m normal_parts.shared_coverage_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
+[Counting texture outside a visible component](COMPOSITION.md#counting-texture-outside-a-visible-component) recovered a missed screw shortage at seed 7. Pooled screw-bag logical Dice rose from 95.99% to 96.98%, with unchanged structural masks.
+
+Run `python -m normal_parts.residual_inventory_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
 
 [Five-product evaluation with local depth and color confirmation](COMPOSITION.md#five-product-evaluation-with-local-depth-and-color-confirmation) met **all 15 pooled Dice targets** at seeds 42 and 7 across 1,568 test images per seed. Checking the packaging outline and color evidence raised screw-bag structural Dice from 83.594% to 85.281% and from 84.223% to 85.115%, respectively.
 

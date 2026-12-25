@@ -12506,3 +12506,60 @@ python -m normal_parts.shared_coverage_results "$out" | cmp - normal_parts_share
 python -m normal_parts.shared_coverage_results
 python -m unittest tests.test_shared_coverage
 ```
+
+## Counting texture outside a visible component
+
+I ranked all 561 logical cases by their change in Dice between the two fits. Screw-bag image 085 changed by 94.76 percentage points. At seed 42 the detector highlighted possible locations of a missing screw. At seed 7 it marked just 2,528 pixels on the remaining part, giving 3.36% Dice. Both neural center detectors found weak evidence of a second screw. The original texture check then counted 5,845 active cells at seed 7, above the minimum of 5,768 on normal validation images. Enough familiar texture on the visible part can hide the absence of another.
+
+[ResidualInventory](normal_parts/residual_inventory.py) reuses the learned center and texture networks on the mobile route. Around the strongest landmark in each normal validation photograph it counts texture responses in concentric rings, one feature cell wide. The first ring where fewer than half the available cells respond sets the exclusion radius. It learns a second lower bound from the minimum amount of texture outside that radius. The majority cutoff and use of a circular neighborhood are engineering choices.
+
+If the center detector finds too few parts and the global texture count passes, the new check asks whether there is enough texture outside the visible core. If that count is too low, the existing free-space network highlights plausible positions for an absent part. This protects the earlier shortage decisions. Replacing the whole-image test outright would lose image 079 at seed 7.
+
+| Measurement on logical image 085 | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Learned exclusion radius in image pixels | 36 | 42 |
+| Total texture cells / validation minimum | 5,181 / 5,367 | 5,845 / 5,768 |
+| Outside cells / validation minimum | 4,259 / 4,556 | 4,684 / 4,768 |
+| Previous Dice (%) | 98.12 | 3.36 |
+| Updated Dice (%) | 98.12 | 98.13 |
+
+### Distinguishing missing parts from damage
+
+The controls use the same free-space mask and apply only to new alarms. Accepting every weak center or raising the global threshold to the fifth percentile of validation counts also marks large areas of damaged bags. The existing detector already handles many such images with a smaller structural mask.
+
+| Additional check | Pooled logical Dice at 42 / 7 (%) | Pooled structural Dice at 42 / 7 (%) | Pooled combined Dice at 42 / 7 (%) |
+|---|---:|---:|---:|
+| None | 96.83 / 95.99 | 85.28 / 85.48 | 96.60 / 95.77 |
+| Weak center alone | 96.83 / 96.98 | 25.64 / 30.45 | 92.21 / 82.23 |
+| Fifth percentile | 96.83 / 96.98 | 58.28 / 44.98 | 95.69 / 95.00 |
+| Outside texture | 96.83 / 96.98 | 85.28 / 85.48 | 96.60 / 96.75 |
+
+Only image 085 at seed 7 changed in the full replay. Mean screw-bag logical Dice rose from 88.06% to 88.75% at that seed. No structural or clean masks changed. All five products passed their three pooled targets at both seeds. The other four products retained their earlier predictions because the original normal-image fit selected a different route.
+
+### Additional training seeds
+
+I repeated the isolated mobile shortage check on all 341 bags with three additional random seeds. These counts refer only to this branch. They do not measure performance of the full system at those seeds.
+
+| Seed | Whole-image alarms | Alarms including outside check | New logical alarms | New structural or clean alarms |
+|---|---:|---:|---:|---:|
+| 42 | 12 | 12 | 0 | 0 |
+| 7 | 11 | 12 | 1 | 0 |
+| 0 | 5 | 10 | 5 | 0 |
+| 11 | 2 | 3 | 1 | 0 |
+| 123 | 10 | 11 | 1 | 0 |
+
+All additional proposals exceeded 90% Dice individually. The same test images recur across seeds. Seed 11 still produced only three shortage alarms and failed to recover image 085. The variation in the learned texture model warrants further investigation.
+
+I refit the landmarks, movement region, density, center and free-space networks. At seeds 42 and 7 the [records](normal_parts_residual_inventory_results.json) matched independent runs using cached landmarks byte for byte. Replay checks all original center, whole-image and percentile counts against the earlier mobile scan before applying the changes. The remaining pipeline uses archived counts. These are retrospective tests on the same development benchmark.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for seed in 42 7 0 11 123; do
+    python -m normal_parts.residual_inventory_check "$WORK/screw_bag" "$seed" > "$out/$seed.json"
+done
+python -m normal_parts.residual_inventory_results "$out" | cmp - normal_parts_residual_inventory_results.json
+python -m normal_parts.residual_inventory_results
+python -m unittest tests.test_residual_inventory
+```
