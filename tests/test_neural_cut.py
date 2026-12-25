@@ -50,3 +50,67 @@ class NeuralCutTests(unittest.TestCase):
         self.assertEqual(result["neural"], 0)
         with self.assertRaises(ValueError):
             structural_alarms({"images": {}}, prior)
+
+    def test_strips_must_agree_on_direction(self):
+        from normal_parts.neural_cut import votes
+
+        self.assertEqual(votes([0, 2, 7, 9, 10], 5, 2), 2)
+        self.assertEqual(votes([0, 2, 1, 9, 10], 5, 2), 3)
+        self.assertEqual(votes(None, 5, 2), 0)
+        options = {"band", "learned", "visible"}
+        self.assertEqual(select(options, "votes_3", 2), "visible")
+        self.assertEqual(select(options, "votes_3", 3), "band")
+
+    def test_live_confirmation_matches_saved_decisions(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        from normal_parts.neural_cut import confirmed_prediction
+
+        model = SimpleNamespace(anchor=10, tolerance=2)
+        with (
+            patch(
+                "normal_parts.neural_cut.proposals",
+                return_value={"band": "projected", "learned": "network"},
+            ),
+            patch(
+                "normal_parts.neural_cut.transverse_cuts",
+                return_value=[7, 7, 10, 10, 11],
+            ),
+        ):
+            self.assertEqual(
+                confirmed_prediction(None, model, None, None, "prior"), "projected"
+            )
+        with (
+            patch(
+                "normal_parts.neural_cut.proposals",
+                return_value={"band": "projected", "learned": "network"},
+            ),
+            patch(
+                "normal_parts.neural_cut.transverse_cuts",
+                return_value=[7, 13, 10, 10, 11],
+            ),
+        ):
+            self.assertEqual(
+                confirmed_prediction(None, model, None, None, "prior"), "prior"
+            )
+
+    def test_original_proposals_reproduced(self):
+        import json
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1]
+        old = json.loads(
+            (root / "normal_parts_partial_context_results.json").read_text()
+        )
+        new = json.loads((root / "normal_parts_neural_cut_results.json").read_text())
+        for s, products in new.items():
+            for product, record in products.items():
+                if record is None:
+                    continue
+                previous = old[product][s]["images"]
+                self.assertEqual(record["images"].keys(), previous.keys())
+                for k, (t, maps) in record["images"].items():
+                    self.assertEqual(previous[k]["truth"], t)
+                    for name in ("registered", "band", "visible", "paired"):
+                        self.assertEqual(maps.get(name), previous[k].get(name))

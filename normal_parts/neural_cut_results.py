@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .context_route_results import run as previous
 from .landmark_contrast_results import metrics
-from .neural_cut import select
+from .neural_cut import select, votes
 from .verified_pair_results import validate
 
 METHODS = (
@@ -18,7 +18,17 @@ METHODS = (
     "neural",
     "control",
     "agreement",
+    *(f"votes_{i}" for i in range(2, 6)),
 )
+
+
+def support(record, key):
+    cuts = record.get("cuts", {}).get(key)
+    if cuts is None:
+        return 0
+    if len(cuts) != 5 or any(type(c) is not int for c in cuts):
+        raise ValueError("Invalid strip cuts")
+    return votes(cuts, *record["fit"]["learned"][:2])
 
 
 def compare(prior, record, route):
@@ -28,6 +38,9 @@ def compare(prior, record, route):
     if not route or len(route["links"]) != 1 or "images" not in route:
         raise ValueError("No single validated link")
     images = record["images"]
+    for key in record.get("cuts", {}):
+        if key not in images or not {"learned", "band"} <= images[key][1].keys():
+            raise ValueError("Unsupported strip comparison")
     if {k for k in images if not k.startswith("structural_anomalies/")} != prior.keys():
         raise ValueError("Different context coverage")
     for k, (t, maps) in images.items():
@@ -45,7 +58,7 @@ def compare(prior, record, route):
             validate([t, h, p], t)
         if k in prior:
             for mode, r in rows.items():
-                key = select(maps, mode)
+                key = select(maps, mode, support(record, k))
                 if key is not None:
                     r[k] = [t, *maps[key]]
     return rows
@@ -64,7 +77,7 @@ def structural_alarms(record, reference):
         if t != reference[key]["truth"]:
             raise ValueError("Changed structural truth")
         for mode in METHODS:
-            proposal = select(maps, mode)
+            proposal = select(maps, mode, support(record, key))
             counts[mode] += int(maps.get(proposal, reference[key]["path"])[1] > 0)
     return counts
 
@@ -90,7 +103,7 @@ def run(root, archive, *, return_rows=False):
         for product, prior in products.items():
             rows = compare(prior, data[s][product], base[s][product])
             if return_rows:
-                out[s][product] = rows["registered"]
+                out[s][product] = rows["votes_2"]
                 continue
             out[s][product] = {m: metrics(r) for m, r in rows.items()}
             if data[s][product] is not None:

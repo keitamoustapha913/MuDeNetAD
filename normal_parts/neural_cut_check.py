@@ -12,7 +12,7 @@ from localization_metrics import load_mask
 
 from .area_landmarks import learn_landmarks
 from .data import load_normals, read
-from .neural_cut import NeuralCut, proposals
+from .neural_cut import NeuralCut, proposals, transverse_cuts
 from .paired_code import PairedCode
 from .partial_context import PartialContext
 
@@ -59,7 +59,14 @@ def run(root, seed):
     for group in ("good", "logical_anomalies", "structural_anomalies"):
         for path in sorted((root / "test" / group).glob("*.png")):
             im = read(path)
-            masks = proposals(model, nets, im, locate(im))
+            row = locate(im)
+            masks = proposals(model, nets, im, row)
+            if "band" in masks and "learned" in masks:
+                cuts = transverse_cuts(model, nets["learned"], im, row)
+                if cuts is not None:
+                    result.setdefault("cuts", {})[group + "/" + path.stem] = (
+                        cuts.tolist()
+                    )
             truth = (
                 load_mask(root, group, path, im.shape[:2])
                 if group != "good"

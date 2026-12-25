@@ -219,3 +219,4 @@ diagnostics/**
 !/normal_parts_adaptive_origin_results.json
 !/normal_parts_origin_inventory_results.json
 !/normal_parts_context_route_results.json
+!/normal_parts_neural_cut_results.json

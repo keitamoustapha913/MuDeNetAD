@@ -127,9 +127,13 @@ def proposals(model, nets, image, row):
     return masks
 
 
-def select(options, mode):
+def select(options, mode, support=0):
     """Hold the earlier role decisions fixed when comparing boundary models."""
+    if mode.startswith("votes_"):
+        minimum = int(mode.split("_")[1])
+        mode = "agreement" if support >= minimum else "control_without_band"
     stages = {
+        "control_without_band": ("registered", "visible", "paired"),
         "before": (),
         "paired": ("paired",),
         "pattern": ("visible", "paired"),
@@ -142,3 +146,37 @@ def select(options, mode):
         else ("registered", "visible", "paired"),
     }
     return next((k for k in stages[mode] if k in options), None)
+
+
+def transverse_cuts(model, net, image, row):
+    """Measure the transition independently across the learned silhouette width."""
+    b = model.boundary
+    points = ordered(model.field.centers, row[:-1, :2])
+    _, center = profile(image, points, b.axis, b.radius)
+    view = image if b.axis else image.transpose(1, 0, 2)
+    radius = int(b.width[b.anchor])
+    left = max(0, center - radius)
+    right = min(view.shape[1], center + radius + 1)
+    if right - left < 5:
+        return None
+    strip = view[net.start : net.start + 4 * b.radius, left:right]
+    colors = np.stack([band.mean(1) for band in np.array_split(strip, 5, axis=1)])
+    return net.locate(colors)
+
+
+def votes(cuts, anchor, tolerance):
+    """Require independent strips to support displacement in the same direction."""
+    if cuts is None:
+        return 0
+    delta = np.asarray(cuts) - anchor
+    return int(max((delta > tolerance).sum(), (delta < -tolerance).sum()))
+
+
+def confirmed_prediction(model, net, image, row, prior):
+    options = proposals(model, {"learned": net}, image, row)
+    support = 0
+    if "band" in options and "learned" in options:
+        support = votes(
+            transverse_cuts(model, net, image, row), net.anchor, net.tolerance
+        )
+    return options.get(select(options, "votes_2", support), prior)

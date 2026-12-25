@@ -8,6 +8,7 @@ import torch
 from .context_views import collect, features
 from .landmark_targets import correspondence
 from .linked_scan import LinkedScan
+from .neural_cut import NeuralCut, confirmed_prediction
 from .paired_code import fit_pair, reliable
 from .partial_context import PartialContext
 
@@ -59,6 +60,7 @@ def validation(train, val, rows, seed):
 class ContextRoute:
     scan: LinkedScan
     partial: PartialContext | None = None
+    boundary: NeuralCut | None = None
 
     @classmethod
     def learn(cls, train, val, rows, seed, *, refine_single=False):
@@ -74,10 +76,15 @@ class ContextRoute:
         partial = None
         if refine_single and len(links) == 1:
             partial = PartialContext.learn(scan.code, train, val, rows, seed)
-        return cls(scan, partial), record
+        boundary = None
+        if partial is not None and partial.boundary is not None:
+            boundary = NeuralCut.learn(partial, train, val, rows, seed)
+        return cls(scan, partial, boundary), record
 
     def predict(self, image, row):
         prior = self.scan.masks(image, row)["path"]
         if self.partial is None:
             return prior
+        if self.boundary is not None:
+            return confirmed_prediction(self.partial, self.boundary, image, row, prior)
         return self.partial.predict(image, row, prior)

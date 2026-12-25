@@ -312,6 +312,7 @@ of the V76 checkpoint pipeline.
 [Checking a third candidate](RANK_SURPLUS.md) tests whether an apparent extra part belongs to a learned pair.
 [Learning material regions](ADAPTIVE_ORIGIN.md) selects the region count from normal images and checks the contents of each region.
 [Testing component relationships](CONTEXT_ROUTE.md) checks which landmarks predict the rest of the product.
+[Reading a material level](NEURAL_CUT.md) checks the bottle fill boundary and label identities using normal examples.
 
 [Resolving multiple parts in one position](PEAK_OVERFLOW.md) tests whether the detector can recover overlooked parts and trace visible duplicates.
 
