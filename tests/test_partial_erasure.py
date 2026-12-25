@@ -61,3 +61,21 @@ class TestErasure(unittest.TestCase):
         data["images"]["x"][1]["two"] = [2, 2]
         with self.assertRaises(ValueError):
             restricted(prior, raw, data)
+
+    def test_existing_decisions_and_abstention(self):
+        from normal_parts.partial_erasure import ErasureFallback
+
+        prior = Mock()
+        visible = np.eye(4, dtype=bool)
+        prior.predict.return_value = visible
+        detector = Mock()
+        model = ErasureFallback(prior, detector)
+        self.assertIs(model.predict(None), visible)
+        detector.masks.assert_not_called()
+        empty = np.zeros_like(visible)
+        prior.predict.return_value = empty
+        detector.masks.return_value = {}
+        self.assertIs(model.predict(None), empty)
+        detector.masks.return_value = {"positive": visible}
+        self.assertIs(model.predict(None), visible)
+        self.assertIs(ErasureFallback(prior, None).predict(None), empty)

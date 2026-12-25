@@ -163,3 +163,28 @@ class Underweight:
         )
         proposal = grow(fields[0], peaks, image.shape[:2])
         return restrict(fields[0], proposal, region, values > 0)
+
+
+@dataclass
+class ErasureFallback:
+    """Check underweight repeated components when earlier stages have no warning."""
+
+    prior: object
+    detector: Underweight | None
+
+    @classmethod
+    def learn(cls, train, val, seed):
+        from .recolored_parts import SurplusFallback
+
+        prior = SurplusFallback.learn(train, val, seed)
+        if prior.surplus is None:
+            return cls(prior, None)
+        return cls(
+            prior, Underweight.learn(train, val, prior.surplus.counts.mass, seed)
+        )
+
+    def predict(self, image):
+        mask = self.prior.predict(image)
+        if self.detector is None or mask.any():
+            return mask
+        return self.detector.masks(image).get("positive", mask)
