@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .exposure_results import audit
 from .landmark_contrast_results import metrics
+from .peak_capacity import can_share
 from .slot_density_results import replace
 from .verified_pair_results import validate
 
@@ -82,16 +83,30 @@ def run(root, archive):
         )
         else METHODS
     )
+    if methods == SURFACE:
+        capacity = load("peak_capacity")
+        if capacity.keys() != base.keys() or any(
+            capacity[s].keys() != b.keys()
+            or any(type(v) is not int or v < 1 for v in capacity[s].values())
+            for s, b in base.items()
+        ):
+            raise ValueError("Missing or invalid normal disk measurements")
     out = {}
     for s, products in base.items():
         out[s] = {}
         total = {m: {} for m in methods}
+        if methods == SURFACE:
+            total["adaptive"] = {}
         for p, b in products.items():
             _, earlier = audit(exposure[s][p], b, context[s][p], old[s][p])
             prior = replace(
                 density[s][p], earlier["augmented_joint"], context[s][p], b["count"]
             )["learned"]
             rows = replay(data[s][p], density[s][p], prior, methods)
+            if methods == SURFACE:
+                areas = density[s][p]["areas"].get("learned", [])
+                shared = can_share(areas, capacity[s][p])
+                rows["adaptive"] = rows["surface" if shared else "learned"]
             out[s][p] = {m: metrics(r) for m, r in rows.items()}
             for mode, r in rows.items():
                 total[mode].update({(p, k): v for k, v in r.items()})

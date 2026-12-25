@@ -61,3 +61,10 @@ class OverflowTest(unittest.TestCase):
         obj, _ = trace(im, [[0, 0]], 8, lambda x: x[:, :, 0] > 0)
         self.assertTrue(obj[0, 0])
         self.assertFalse(obj[-1, -1])
+
+    def test_capacity_needs_space_for_two_disks(self):
+        from normal_parts.peak_capacity import can_share
+
+        self.assertFalse(can_share([], 100))
+        self.assertFalse(can_share([120, 180, 500], 100))
+        self.assertTrue(can_share([110, 200, 300], 100))

@@ -307,6 +307,8 @@ of the V76 checkpoint pipeline.
 
 [Learning inventory totals without coordinates](CELL_TOTALS.md) improved pushpin image ranking and mask selection. Synthetic removals transferred poorly to real screw bags.
 
+[Resolving multiple parts in one position](PEAK_OVERFLOW.md) tests whether the detector can recover overlooked parts and trace visible duplicates.
+
 [Learning the area of a missing component](SLOT_DENSITY.md) compares neural footprints with circles, ellipses and rectangles under identical alarm decisions.
 
 [Testing brightness sensitivity](EXPOSURE.md) shows how changing illumination during training affected component matching and logical localization across five products.
