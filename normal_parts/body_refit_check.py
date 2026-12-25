@@ -14,21 +14,35 @@ from .data import load_normals, read
 from .separate_body import BodyAwareComposition
 
 
-def run(root, seed, *, exchange=False, guard=False):
+def run(root, seed, *, exchange=False, guard=False, registered=False):
     exchange = exchange or guard
     from .material_exchange import ExchangeDetector
+    from .variant_residual import RegisteredFallback
 
-    cls = ExchangeDetector if exchange else BodyAwareComposition
+    cls = (
+        RegisteredFallback
+        if registered
+        else ExchangeDetector
+        if exchange
+        else BodyAwareComposition
+    )
     model = cls.learn(
         load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
     )
-    route = (model.prior if exchange else model).joint.composition.route
+    original = model.prior if registered else model
+    route = (
+        original.prior if exchange or registered else original
+    ).joint.composition.route
     print(root.name, seed, route, file=sys.stderr, flush=True)
     images = {}
     for group in ("good", "logical_anomalies", "structural_anomalies"):
         for path in sorted((root / "test" / group).glob("*.png")):
             image = read(path)
-            mask = model.predict(image, guard=True) if guard else model.predict(image)
+            mask = (
+                model.predict(image, guard=True)
+                if guard and not registered
+                else model.predict(image)
+            )
             if mask.shape != image.shape[:2] or mask.dtype != bool:
                 raise ValueError("Invalid prediction")
             truth = (
@@ -41,7 +55,11 @@ def run(root, seed, *, exchange=False, guard=False):
                 int((mask & truth).sum()),
                 int(mask.sum()),
             ]
-    return {"route": route, "images": images}
+    result = {"route": route, "images": images}
+    if registered:
+        result["support"] = model.support
+        result["active"] = model.residual is not None
+    return result
 
 
 if __name__ == "__main__":
@@ -54,6 +72,7 @@ if __name__ == "__main__":
                 int(sys.argv[1]),
                 exchange="--exchange" in sys.argv[3:],
                 guard="--guard" in sys.argv[3:],
+                registered="--registered" in sys.argv[3:],
             ),
             separators=(",", ":"),
             allow_nan=False,
