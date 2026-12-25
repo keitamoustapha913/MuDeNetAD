@@ -58,3 +58,32 @@ python -m normal_parts.shared_offset_results "$out" | cmp - normal_parts_shared_
 python -m normal_parts.shared_offset_results
 python -m unittest tests.test_shared_offset
 ```
+
+## Does the correction help localize real defects?
+
+We used the correction in the breakfast-box strip search. We reran the five landmark fits, trained the two versions of ShiftNet and refit the strip classifiers at each seed. The [evaluation](normal_parts/shared_band_check.py) counted pixels for each accepted strip on all 275 breakfast-box test photographs. The [replay](normal_parts/shared_band_results.py) verifies the original decisions against the previous study and applies the same retry and replacement rules to earlier archived counts.
+
+Only one image changed relative to the original search at seed 42. A small prediction already overlapped strip 036. The correction allowed the classifier to find much more of it. Values in the table are percentages.
+
+| Position correction | Image 036 Dice | Mean structural Dice | Pooled structural Dice |
+|---|---:|---:|---:|
+| None | 25.42 | 57.04 | 87.28 |
+| Trained on the other four products | 79.54 | 57.65 | 87.42 |
+| Shared across all five | 81.23 | 57.66 | 87.42 |
+| Local ridge regression | 83.37 | 57.69 | 87.43 |
+
+At seed 7 the original search already detected the strip. Both neural versions preserved every final count, with mean structural Dice of 56.32% and pooled structural Dice of 87.62%. Neither version changed clean or logical predictions at either seed. The four-product result shows some transfer of the position correction to a real defect. Only one affected image supports that conclusion, and development used feedback from this benchmark.
+
+We retained the local regression by default. To use a trained network, pass it as `shift_net` to `BandDetector.learn`. The detector builds its normal template bank locally and leaves the supplied network weights unchanged. The strip classifier and the rest of the detection pipeline still require local training.
+
+To reproduce the [real-image counts](normal_parts_shared_band_results.json), reuse the environment and ordered `roots` array above. The zero-based index 1 selects breakfast boxes for evaluation.
+
+```bash
+out=$(mktemp -d)
+for seed in 42 7; do
+    python -m normal_parts.shared_band_check "$seed" 1 "${roots[@]}" > "$out/$seed.json"
+done
+python -m normal_parts.shared_band_results "$out" | cmp - normal_parts_shared_band_results.json
+python -m normal_parts.shared_band_results
+python -m unittest tests.test_shared_band
+```

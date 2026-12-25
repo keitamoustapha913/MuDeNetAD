@@ -7,6 +7,7 @@ import numpy as np
 from .film import project
 from .film_context import VIEWS, BandScore, agreement, examples, observe
 from .landmark_offset import LandmarkOffset
+from .shared_offset import Reference, SharedOffset, ShiftNet
 
 
 def positions(row, radius):
@@ -75,10 +76,10 @@ def select(peaks, masks):
 class BandDetector:
     prior: object
     model: LandmarkBand | None = None
-    offset: LandmarkOffset | None = None
+    offset: LandmarkOffset | SharedOffset | None = None
 
     @classmethod
-    def learn(cls, train, val, seed=42):
+    def learn(cls, train, val, seed=42, *, shift_net: ShiftNet | None = None):
         from .inner_contact import ContactDetector
         from .spot_context import SpotDetector
 
@@ -92,6 +93,9 @@ class BandDetector:
         model = LandmarkBand.learn(components, train, val, seed)
         if model is None:
             return cls(prior)
+        if shift_net is not None:
+            ref = Reference.from_images(components, train)
+            return cls(prior, model, SharedOffset(ref, shift_net))
         return cls(prior, model, LandmarkOffset.learn(components, train, seed))
 
     def predict(self, image):
