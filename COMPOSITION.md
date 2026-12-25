@@ -12322,3 +12322,47 @@ python -m normal_parts.stroke_surface_results "$out" | cmp - normal_parts_stroke
 python -m normal_parts.stroke_surface_results
 python -m unittest tests.test_stroke_surface
 ```
+
+## Learning how dark marks vary by component type
+
+The previous whole-image networks left 22 and 28 of 90 structural breakfast-box cases with zero overlap. A small dark speck on one normal validation fruit produced a stronger response than many real defects. A single threshold would let normal variation on that kind of fruit hide damage on another kind.
+
+[ComponentShadow](normal_parts/component_shadow.py) uses the landmark detector's centers and radius to extract 128 × 128 views. CountNet discovers two appearance groups with typical counts of one and two per box. No fruit names or region coordinates enter training. I drew 7,000 normal 32 × 32 patches and made a second copy of each with an irregular shaded area. A convolutional network learned to distinguish the two sets.
+
+Each update includes 96 intact examples and 32 altered examples. I compared averaging the loss on all intact patches with averaging it on the 32 intact patches the network found hardest to distinguish from damage. Both fits use the same generated patches, initialization and sampling order. The selected model scores the component interior every four pixels and averages neighboring scores over three by three cells.
+
+### Separating detection from extent
+
+Each appearance group has its own cutoff, the largest smoothed score on that group's normal validation examples. At seed 42 the two limits were 4.31 and 10.75. The weaker of the two recovered responses peaked at 4.86, so it cleared the first cutoff but would have failed a shared cutoff. Including all training peaks raised the first cutoff to 10.34 and removed both recoveries. This sensitivity to calibration is an important limitation.
+
+On image 071 the annotation has two separate marks of 164 and 386 pixels on one fruit. The largest score located the smaller mark. I therefore compared keeping just that peak, using all positive peaks on the same component, and using positive peaks within one training-patch width of the strongest one. The last approach captures a second nearby mark while limiting expansion to unrelated locations. A color threshold estimates the boundary around each peak. The selected masks extend by half a scoring step to account for the coarse grid.
+
+| Breakfast-box comparison | Misses at 42 / 7 | Good images flagged at 42 / 7 | Mean structural Dice (%) |
+|---|---:|---:|---:|
+| Previous detector | 22 / 28 | 8 / 7 | 51.42 / 48.28 |
+| Uniform normal loss, separate cutoffs | 22 / 27 | 10 / 7 | 51.42 / 49.17 |
+| Hard normal examples, shared cutoff | 22 / 28 | 8 / 7 | 51.42 / 48.28 |
+| Hard examples, separate cutoffs, single peak with margin | 20 / 27 | 8 / 7 | 52.53 / 48.76 |
+| Hard examples, separate cutoffs, all peaks without margin | 20 / 27 | 8 / 7 | 52.46 / 48.73 |
+| Hard examples, separate cutoffs, nearby peaks without margin | 20 / 27 | 8 / 7 | 52.74 / 49.16 |
+| Hard examples, separate cutoffs, nearby peaks with margin | 20 / 27 | 8 / 7 | 52.94 / 49.17 |
+
+On 071 the selected rule covered 519 of 550 true pixels in a 737-pixel mask at seed 42 and 495 in a 684-pixel mask at seed 7. Keeping just the strongest peak with the same margin covered 164 true pixels at each seed. The extra seed-42 recovery on 060 covered 208 of 506 pixels. No other previous predictions changed. Breakfast-box pooled structural Dice rose from 86.904% to 86.926% and from 87.064% to 87.078%.
+
+[ShadowContext](normal_parts/component_shadow.py) uses this model only when the earlier scan learned an inventory within a region and returned an empty mask. Only breakfast boxes activated that route. Across five products, structural misses fell to 44 and 53 of 432. All 561 logical cases retained overlap per seed and all 15 pooled goals passed. The gains depend on two distinct defective images. The corruption model, threshold selection and nearby-peak rule were informed by retrospective experiments. Transfer to unseen products remains unverified.
+
+### Reproducing the component comparison
+
+I refit the landmarks, appearance groups and surface models from normal photos at each seed. Separate fits using cached landmarks reproduced the complete reports byte for byte, including all 275 test images per seed. The five-product replay applies these proposals to the earlier archived counts. It does not retrain the full detector.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for seed in 42 7; do
+    python -m normal_parts.component_shadow_check "$WORK/breakfast_box" "$seed" > "$out/breakfast_box_$seed.json"
+done
+python -m normal_parts.component_shadow_results "$out" | cmp - normal_parts_component_shadow_results.json
+python -m normal_parts.component_shadow_results
+python -m unittest tests.test_component_shadow
+```

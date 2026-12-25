@@ -169,3 +169,4 @@ diagnostics/**
 !/normal_parts_attachment_rank_results.json
 !/normal_parts_span_step_results.json
 !/normal_parts_stroke_surface_results.json
+!/normal_parts_component_shadow_results.json
