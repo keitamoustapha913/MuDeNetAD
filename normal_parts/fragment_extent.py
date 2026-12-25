@@ -201,9 +201,10 @@ def enable_growth(report):
 
 
 class FragmentContext:
-    def __init__(self, prior, model):
+    def __init__(self, prior, model, *, edge_model=None):
         self.prior = prior
         self.model = model
+        self.edge_model = edge_model if edge_model is not None else model
 
     @classmethod
     def learn(cls, train, val, seed=42):
@@ -211,7 +212,11 @@ class FragmentContext:
 
         prior = ShadowContext.learn(train, val, seed)
         models, report = train_models(train, val, seed)
-        return cls(prior, models["jitter"] if enable_growth(report) else None)
+        return cls(
+            prior,
+            models["jitter"] if enable_growth(report) else None,
+            edge_model=models["jitter"],
+        )
 
     def predict(self, image):
         mask = self.prior.predict(image)

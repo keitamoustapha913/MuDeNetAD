@@ -179,3 +179,4 @@ diagnostics/**
 !/normal_parts_edge_presence_results.json
 !/normal_parts_spot_context_results.json
 !/normal_parts_join_extent_results.json
+!/normal_parts_growth_calibration_results.json

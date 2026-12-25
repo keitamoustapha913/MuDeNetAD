@@ -12796,3 +12796,39 @@ python -m normal_parts.join_extent_results "$out" | cmp - normal_parts_join_exte
 python -m normal_parts.join_extent_results
 python -m unittest tests.test_join_extent
 ```
+
+## Calibrating small mask expansions
+
+A boundary network can recover pixels around an incomplete detection. The earlier acceptance test measured how well it repaired simulated mistakes, but gave no direct penalty for enlarging a perfectly correct outline or expanding a false alarm on normal material. This is a narrow correction for partial detections. It cannot recover an entirely missed defect.
+
+[CalibratedGrowth](normal_parts/growth_calibration.py) reuses the edge network trained on synthetic boundary errors when the earlier expansion step was disabled. It draws 1,024 examples from normal validation images. In 256 examples the starting mask is exact. Another 256 put a false alarm on a clean crop. The remaining 512 have synthetic defects with noisy starting masks. The network scores each crop in four rotations.
+
+For each of five score thresholds we estimate the precision of newly added pixels. We also resample each control group 1,000 times and take the 95th percentile of its mean unwanted additions. We use the larger estimate and scale it up by the crop area relative to 64 × 64 when the crop is larger. The least restrictive threshold with at least 80% synthetic precision and at most half an estimated unwanted pixel per crop wins. If none qualifies, the mask stays unchanged. These limits and the 80-pixel maximum mask dimension are design choices. The estimate gives no guarantee on real defects.
+
+| Product | Seed | Changed masks | Pooled structural Dice (%) | Mean structural Dice (%) |
+|---|---:|---:|---:|---:|
+| Pushpins | 42 | 21 | 85.534 → 85.633 | 80.873 → 81.098 |
+| Pushpins | 7 | 22 | 85.334 → 85.440 | 80.843 → 81.126 |
+| Juice bottle | 42 | 8 | 86.629 → 86.631 | 73.296 → 73.334 |
+
+The other seven product and seed pairs retained their previous counts. No logical or clean counts changed. All 15 pooled targets still passed at both seeds. Breakfast boxes already use the earlier expansion step and remain the weakest category by mean structural Dice at 55.61% and 53.98%.
+
+### Calibration sensitivity
+
+Drawing new synthetic examples from the same validation images raised pushpin mean structural Dice to 81.057% and 80.981% from the same baselines. This second draw also slightly reduced connector logical Dice on comparable masks. Requiring one threshold to pass both draws left pushpins unchanged at seed 7. Removing area scaling lowered pushpin logical Dice slightly at both seeds. Using the sample mean instead of the bootstrap estimate lowered it at seed 42. The first draw remains the default. These comparisons informed development, so this is a retrospective benchmark.
+
+The [calibration archive](normal_parts_growth_calibration_results.json) stores both draws. A fresh pushpin edge network fit at seed 42 reproduced both reports byte for byte. The five-product evaluation replays previously measured network outputs on archived masks. It checks earlier pixel counts and rejects a missing replacement for a changed, potentially eligible prediction under the default policy. The repeat comparison leaves four changed connector predictions at seed 42 and five at seed 7 untouched because their new proposals were unavailable. The mean comparison has the same limitation for four at seed 42. The report lists these under `unavailable`. Equal counts alone cannot establish identical masks. This was not a fresh end-to-end fit of all five detectors.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for name in juice_bottle screw_bag pushpins splicing_connectors; do
+    for seed in 42 7; do
+        python -m normal_parts.growth_calibration_check "$WORK/$name" "$seed" > "$out/${name}_$seed.json"
+    done
+done
+python -m normal_parts.growth_calibration_results "$out" | cmp - normal_parts_growth_calibration_results.json
+python -m normal_parts.growth_calibration_results
+python -m unittest tests.test_growth_calibration
+```
