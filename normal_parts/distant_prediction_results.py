@@ -21,9 +21,9 @@ METHODS = (
 )
 
 
-def audit(record, old):
+def audit(record, old, methods=METHODS):
     val = record["validation"]
-    if set(val) != set(METHODS) or any(
+    if set(val) != set(methods) or any(
         len(v) != len(old["validation"])
         or not all(math.isfinite(x) and x >= 0 for x in v)
         for v in val.values()
@@ -32,7 +32,7 @@ def audit(record, old):
     if record["images"].keys() != old["images"].keys():
         raise ValueError("Missing test images")
     for key, (t, maps) in record["images"].items():
-        if set(maps) != set(METHODS):
+        if set(maps) != set(methods):
             raise ValueError("Missing comparison")
         for name, (peak, hit, h, p, h2, p2) in maps.items():
             for a, b in ((h, p), (h2, p2)):
@@ -81,8 +81,12 @@ def run(root, archive):
         raise ValueError("Different products")
     for name, r in data.items():
         audit(r, ref[name])
+    return summarize_methods(data, METHODS)
+
+
+def summarize_methods(data, methods):
     result = {}
-    for method in METHODS:
+    for method in methods:
         products = {k: measure(r["images"], method) for k, r in data.items()}
         count = sum(
             p["metrics"]["logical_anomalies"]["defects"] for p in products.values()
