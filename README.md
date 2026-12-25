@@ -2,7 +2,9 @@
 
 [Five-product progress in plain language](FIVE_PRODUCT_PROGRESS.md)
 
-[Latest shared detector results](MATERIAL_EXCHANGE.md) cover all five products and explain the breakfast-box improvement.
+[Experimental patch model](PATCH_COMPATIBILITY.md) compares missed defects and false alarms across all five products.
+
+[Shared detector results](MATERIAL_EXCHANGE.md) cover all five products and explain the breakfast-box improvement.
 
 [Standalone five-product evaluation](SHARED_COMPOSITION.md) compares learned logical checks with a neural damage detector.
 

@@ -141,3 +141,27 @@ class LocalCompatibility:
             key: grow(field - 0.5 * self.baseline, score > limit, shape)
             for key, limit in self.limits.items()
         }
+
+
+@dataclass
+class PatchFallback:
+    """Ask the patch network for a mask only when the shared detector is quiet."""
+
+    prior: object
+    patches: LocalCompatibility
+
+    @classmethod
+    def learn(cls, train, val, seed, *, jitter=3):
+        from .material_exchange import ExchangeDetector
+
+        return cls(
+            ExchangeDetector.learn(train, val, seed),
+            LocalCompatibility.learn(train, val, seed, jitter=jitter),
+        )
+
+    def predict(self, image, *, threshold="0.98", local=True):
+        prior = self.prior.predict(image, guard=True)
+        if prior.any():
+            return prior
+        detector = self.patches if local else self.patches.model
+        return detector.masks(image)[threshold]

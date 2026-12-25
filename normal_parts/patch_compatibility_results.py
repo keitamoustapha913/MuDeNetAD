@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import lzma
 import math
 from pathlib import Path
 
@@ -67,7 +68,12 @@ def run(root, archive):
             for s, products in base.items()
         }
     else:
-        data = json.loads(archive.read_text())
+        with (
+            lzma.open(archive, "rt")
+            if archive.suffix == ".xz"
+            else archive.open() as stream
+        ):
+            data = json.load(stream)
     if data.keys() != base.keys():
         raise ValueError("Missing seed")
     results = {}
@@ -75,15 +81,21 @@ def run(root, archive):
         if data[s].keys() != products.keys():
             raise ValueError("Missing product")
         results[s] = {}
+        pooled = {}
         for name, prior in products.items():
             variants = data[s][name]
             if set(variants) != {"global", "local"}:
                 raise ValueError("Missing comparison")
-            result = {"before": summarize(prior)}
+            masks = {"before": prior}
             for mode, record in variants.items():
                 for q, rows in add_patches(prior, record).items():
-                    result[mode + q] = summarize(rows)
-            results[s][name] = result
+                    masks[mode + q] = rows
+            results[s][name] = {m: summarize(rows) for m, rows in masks.items()}
+            for m, rows in masks.items():
+                pooled.setdefault(m, {}).update(
+                    {k.replace("/", f"/{name}/", 1): v for k, v in rows.items()}
+                )
+        results[s]["overall"] = {m: summarize(rows) for m, rows in pooled.items()}
     return data if archive.is_dir() else results
 
 
@@ -93,7 +105,7 @@ if __name__ == "__main__":
         "archive",
         nargs="?",
         type=Path,
-        default=Path("normal_parts_patch_compatibility_results.json"),
+        default=Path("normal_parts_patch_compatibility_results.json.xz"),
     )
     print(
         json.dumps(
