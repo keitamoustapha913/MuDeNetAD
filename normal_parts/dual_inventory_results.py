@@ -53,7 +53,7 @@ def compare(record, prior):
     return rows
 
 
-def run(root, archive):
+def run(root, archive, *, return_rows=False):
     def load(name):
         return json.loads((root / f"normal_parts_{name}_results.json").read_text())
 
@@ -78,9 +78,14 @@ def run(root, archive):
         for p, b in products.items():
             _, earlier = replay(strip[s][p], b, context[s][p]["fixed"])
             rows = compare(data[s][p], earlier["confirmed"])
+            if return_rows:
+                out[s][p] = rows["joint"]
+                continue
             out[s][p] = {m: metrics(r) for m, r in rows.items()}
             for mode, r in rows.items():
                 total.setdefault(mode, {}).update({(p, k): v for k, v in r.items()})
+        if return_rows:
+            continue
         out[s]["overall"] = {m: metrics(r) for m, r in total.items()}
     return data if archive.is_dir() else out
 
