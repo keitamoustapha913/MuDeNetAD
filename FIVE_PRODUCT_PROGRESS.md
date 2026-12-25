@@ -37,9 +37,25 @@ The [shared logical experiment](NEURAL_CUT.md) explores how to learn these check
 
 Training used good photographs. We examined benchmark mistakes during development and used them to choose improvements. These five products therefore show progress on a known benchmark. A fair test of generalization still needs fresh data and a fixed method.
 
-## The shared logical detector now clears 80% on all five products
+## How close is the shared approach?
 
-The latest change affects pushpins. Imagine a tray where every slot holds one pin. A detector looking for individual pin centers may mistake two touching pins for one. Instead we learn how much pin material normally appears in each slot. Very little suggests an empty slot. Roughly twice the normal amount suggests an extra pin. To highlight a missing pin, we use the area where pins appeared in both halves of the normal examples.
+The shared approach applies the same procedure to each collection of good photographs. It still uses human-designed rules to choose which patterns to learn. It clears 10 of 15 targets across both training runs. Every product passes logical and combined localization. Physical damage remains below target on all five.
+
+| Product | Logical Dice | Structural Dice | Combined Dice | Damaged images with no overlap |
+|---|---:|---:|---:|---:|
+| Juice bottle | 85.42–86.72% | 62.24–65.36% | 82.81–84.14% | 35–37 of 94 |
+| Breakfast box | 85.77–86.51% | 77.60–81.68% | 84.10–85.45% | 44–48 of 90 |
+| Screw bag | 96.30–96.58% | 37.23–45.87% | 95.34–95.66% | 48–52 of 82 |
+| Pushpins | 87.73–88.11% | 41.79–44.24% | 87.06–87.36% | 47 of 81 |
+| Splicing connectors | 93.93–94.01% | 29.66–39.13% | 90.18–91.42% | 41–42 of 85 |
+
+The figures combine the [five-product comparison](VARIANT_RESIDUAL.md) with a [bottle orientation check](ROLE_ROTATION.md) using saved predictions from separately trained stages. The bottle detector learned three groups from color. Comparing a bottle with others in its own group made unusual areas easier to spot. When the detector highlighted nothing, checking whether a label had turned caught another three or four damaged bottles.
+
+Across the two runs, the shared approach missed the damaged area entirely on 220 or 221 of 432 photographs. Consider a screw bag. A missing part can affect a large area, while a scratch may cover a few pixels. The combined score can exceed 95% even when many scratches go unnoticed. We need to track complete misses alongside pixel overlap.
+
+## Earlier experiment on logical defects alone
+
+This experiment focused on pushpins. Imagine a tray where every slot holds one pin. A detector looking for individual pin centers may mistake two touching pins for one. Instead we learn how much pin material normally appears in each slot. Very little suggests an empty slot. Roughly twice the normal amount suggests an extra pin. To highlight a missing pin, we use the area where pins appeared in both halves of the normal examples.
 
 | Product | Pooled logical Dice, seeds 42 / 7 | Mean per defective image, seeds 42 / 7 | Complete misses, seeds 42 / 7 |
 |---|---:|---:|---:|
@@ -58,7 +74,7 @@ Pushpin pooled Dice rose from 80.85 / 79.67%. Complete misses fell from 4 / 5 to
 
 The [count experiment](normal_parts/mass_count.py) uses a network trained on amounts measured in normal images. Zero represents an empty slot and adding two measurements simulates a double. A simple threshold on the same measurement achieved identical overlap and predicted pixel counts on every image. The evidence supports measuring the amount in each learned region. It does not show an extra benefit from the count network. Highlighting the entire empty slot scored 84.81 / 84.40%. Restricting the highlight to places seen in both groups of training examples raised that to 88.21 / 87.80%.
 
-The experiment uses the earlier choice of strategy from normal images. Only pushpins qualified because the context, material and mobile inventory checks all declined. When counts look normal, the existing divider check can still highlight missing partitions. We tested the new branch on clean and logically defective images. Structural and combined performance for this shared method still need evaluation.
+The experiment uses the earlier choice of strategy from normal images. Only pushpins qualified because the context, material and mobile inventory checks all declined. When counts look normal, the existing divider check can still highlight missing partitions. We tested the new branch on clean and logically defective images. The later five-product comparison above includes physical damage and combined scores.
 
 ### Reproduce the comparison
 
