@@ -308,6 +308,7 @@ of the V76 checkpoint pipeline.
 [Learning inventory totals without coordinates](CELL_TOTALS.md) improved pushpin image ranking and mask selection. Synthetic removals transferred poorly to real screw bags.
 
 [Finding missing dividers](NEIGHBOR_STRIP.md) explains how the detector can find a logical defect when all the expected parts are present.
+[Learning two inventories](DUAL_INVENTORY.md) examines missing parts in freely moving groups.
 
 [Resolving multiple parts in one position](PEAK_OVERFLOW.md) tests whether the detector can recover overlooked parts and trace visible duplicates.
 

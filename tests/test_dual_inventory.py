@@ -51,3 +51,20 @@ class DualTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 compare(self.record | change, self.prior)
+
+    def test_reflection_veto_preserves_other_masks(self):
+        from normal_parts.dual_views_results import confirm
+
+        views = {
+            "val": [[0, 1, 1, 1, 1, 1, 1]],
+            "images": {"x": [-1, 1, 0, 0, 0, 0, 0]},
+        }
+        updated = confirm(self.record, views)
+        self.assertEqual(confirm(self.record, views, shifted=True), self.record)
+        self.assertEqual(updated["images"]["x"][1], {"axis": [2, 2]})
+        self.assertIn("short", self.record["images"]["x"][1])
+        views["images"]["x"] = [-1, 0, 0, 0, 0, 0, 0]
+        self.assertEqual(confirm(self.record, views), self.record)
+        views["images"]["x"] = [1, 0, 0, 0, 0, 0, 0]
+        with self.assertRaises(ValueError):
+            confirm(self.record, views)
