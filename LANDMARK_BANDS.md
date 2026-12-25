@@ -44,3 +44,33 @@ python -m normal_parts.landmark_band_results "$out" | cmp - normal_parts_landmar
 python -m normal_parts.landmark_band_results
 python -m unittest tests.test_landmark_band tests.test_film_context
 ```
+
+## Can the classifiers learn how to combine their scores?
+
+The fixed rule can combine high scores from different locations. We tested two alternatives that score each proposed location separately. One averages the three logits. A [logistic classifier](normal_parts/band_confidence.py) learns weights for the short, wide and combined views using the same original, synthetic strip and elliptical patch proposals as the three networks. Both alternatives require a score above the maximum on original training and validation images and training distractors. The second stage sees in-sample predictions during fitting, which can make it overconfident.
+
+We refit both landmark networks and confirmed that the primary fixed decisions reproduced the [archived pixel counts](normal_parts_landmark_band_results.json) for all 275 real images per seed. The learned rule enlarged an existing false alarm on clean image 017 at seed 42. Pooled structural Dice fell from 87.28% to 87.23%. At seed 7 it remained 87.62%.
+
+We also retrained just the classifiers at initializations 211, 212 and 213 for each landmark seed. For each of 102 clean test images we used the [stress simulations](normal_parts/film_stress.py) with a new random draw and located components again after the edit. The table averages per-image Dice including misses over the six refits. Compact patches are distractors. Their column counts strip predictions across 612 repeated trials on the same images.
+
+| Decision | Straight | Curved | Tinted | Compact alarms |
+|---|---:|---:|---:|---:|
+| Fixed | 91.79% | 83.29% | 85.74% | 59 |
+| Equal weights | 91.87% | 85.26% | 85.93% | 79 |
+| Learned weights | 91.82% | 84.70% | 85.86% | 101 |
+
+We retained the fixed rule. Equal weighting performed better than learned weighting on these simulations. Neither alternative consistently improved real localization, and both increased compact alarms. The simulations share the proposal geometry with training. They test sensitivity to controlled changes on familiar products.
+
+### Reproduce the confidence study
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for seed in 42 7; do
+    python -m normal_parts.band_confidence_check "$WORK/breakfast_box" "$seed" > "$out/breakfast_box_$seed.json"
+done
+python -m normal_parts.band_confidence_results "$out" | cmp - normal_parts_band_confidence_results.json
+python -m normal_parts.band_confidence_results
+python -m unittest tests.test_band_confidence
+```
