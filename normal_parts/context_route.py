@@ -9,6 +9,7 @@ from .context_views import collect, features
 from .landmark_targets import correspondence
 from .linked_scan import LinkedScan
 from .paired_code import fit_pair, reliable
+from .partial_context import PartialContext
 
 
 def preference(similarity):
@@ -57,9 +58,10 @@ def validation(train, val, rows, seed):
 @dataclass
 class ContextRoute:
     scan: LinkedScan
+    partial: PartialContext | None = None
 
     @classmethod
-    def learn(cls, train, val, rows, seed):
+    def learn(cls, train, val, rows, seed, *, refine_single=False):
         evidence = validation(train, val, rows, seed)
         links = supported(evidence)
         record = {"evidence": evidence, "links": links}
@@ -69,7 +71,13 @@ class ContextRoute:
         if scan is None or sorted(scan.code.networks) != links:
             return None, record
         record["span"] = scan.span is not None
-        return cls(scan), record
+        partial = None
+        if refine_single and len(links) == 1:
+            partial = PartialContext.learn(scan.code, train, val, rows, seed)
+        return cls(scan, partial), record
 
     def predict(self, image, row):
-        return self.scan.masks(image, row)["path"]
+        prior = self.scan.masks(image, row)["path"]
+        if self.partial is None:
+            return prior
+        return self.partial.predict(image, row, prior)
