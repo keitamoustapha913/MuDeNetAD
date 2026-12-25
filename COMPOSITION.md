@@ -12620,3 +12620,35 @@ python -m normal_parts.inventory_vote_results "$out" | cmp - normal_parts_invent
 python -m normal_parts.inventory_vote_results
 python -m unittest tests.test_inventory_vote
 ```
+
+## Distinguishing broken and missing connections
+
+Two connector predictions changed sharply between training seeds. In logical image 006, the measured median wire width moved from nine samples to eight. The earlier detector marked the entire wire as missing, even though its local gap estimate was accurate. In image 095, a change from eleven to twelve samples made a single misplaced wire look like an extra one.
+
+[SupportDetector](normal_parts/span_support.py) uses the entire sequence of widths between learned endpoints. A small convolutional network trains on normal sequences with width variation, simulated interruptions, nearly empty sequences and sums of two sequences. It receives no product names, absolute coordinates or real defect labels.
+
+The earlier detector stays in control unless the expected endpoints are present, there is no spare endpoint and median width falls outside the normal range. For a narrow span, a predicted gap needs compatible endpoints and a local gap mask. For a wide span, a predicted single connection needs two position estimates that agree there is a placement error. Their masks are combined. These arbitration rules are still engineered.
+
+| Connector logical Dice | Seed 42 pooled | Seed 42 mean | Seed 7 pooled | Seed 7 mean |
+|---|---:|---:|---:|---:|
+| Previous detector | 94.19% | 84.64% | 94.21% | 83.70% |
+| Allow every proposed correction | 93.29% | 82.67% | 92.99% | 81.39% |
+| Require learned agreement | 94.35% | 85.18% | 94.35% | 84.46% |
+
+At seed 42 the model accepted one of six proposals. Image 095 improved from 20.71% to 79.23% Dice. At seed 7 it accepted one of seven. Image 006 improved from 14.82% to 96.75%. Each rejected proposal would have reduced Dice. The mean includes all 108 logical defects. No clean or structural prediction changed. Mean structural Dice remains low at 59.00% and 58.90%.
+
+A simpler control rounded the upper quartile of normalized width to zero, one or multiple connections and used a lower quartile below half a normal width to flag gaps in single connections. It made exactly the same decisions as the network. On 60 validation traces per seed, both methods classified all four conditions correctly, including a simulated gap covering the middle 60%. Median width alone confused every such gap with absence. These results support using more of the width profile. They establish no advantage for the neural classifier over the quartile rule.
+
+The [archive](normal_parts_span_support_results.json) covers all 312 connector images at each seed. Fresh landmark fits and refits with saved landmarks produced byte-identical reports. The five-product replay combines these proposals with previous counts for 1,568 images per seed. All 15 pooled goals passed at each seed. The experiment followed inspection of test failures and remains retrospective.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for seed in 42 7; do
+    python -m normal_parts.span_support_check "$WORK/splicing_connectors" "$seed" > "$out/$seed.json"
+done
+python -m normal_parts.span_support_results "$out" | cmp - normal_parts_span_support_results.json
+python -m normal_parts.span_support_results
+python -m unittest tests.test_span_support
+```

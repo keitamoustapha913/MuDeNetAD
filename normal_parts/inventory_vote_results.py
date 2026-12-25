@@ -87,7 +87,7 @@ def audit(rows, reference, study):
     }
 
 
-def run(root, directory=None):
+def run(root, directory=None, *, return_rows=False):
     rows = prior.previous(root)
     routes = json.loads((root / "normal_parts_logical_scan_results.json").read_text())
     (name,) = {
@@ -125,6 +125,8 @@ def run(root, directory=None):
                 if studies[seed]:
                     images.update(studies[seed]["added"]["majority"])
             report[product][seed] = summarize(images)
+    if return_rows:
+        return rows
     return archive if directory else {"products": report, "mobile_only": studies}
 
 
