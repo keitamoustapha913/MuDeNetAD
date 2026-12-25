@@ -11990,3 +11990,66 @@ done
 ```
 
 Fresh end-to-end fits at both seeds matched the replay on all 310 pushpin test images each. The check compares the active branch and each image's annotated, overlapping and predicted pixel counts. Equal counts do not guarantee identical mask locations. Neither run flagged a clean test image, and each found some overlap on all 91 logical and 81 structural cases.
+
+## Distinguishing ingredient substitutions from local changes
+
+After the partition experiment, logical breakfast-box image 006 still had zero overlap at both seeds. The compartment contained banana slices without the usual nuts. A patch can look ordinary in isolation while the collection of patches is unusual. The earlier mixture study recovered this case on a different region segmentation. The question here is whether the same idea works with the regions learned by PatchOrigin in the current pipeline.
+
+### A neural control without spatial information
+
+[BagNet](normal_parts/region_balance.py) sees a collection of 128 patches from one learned region. We create an imbalanced collection by projecting the features onto a random direction and resampling from the lowest quarter to three quarters of that ranking. A small network learns to distinguish these examples from intact collections, averaging its patch embeddings before classification. It has no access to the order of the patches. A second control measures the Mahalanobis distance of their average features. We use maximum scores on intact training and validation images as limits.
+
+| Features and method | Standalone clean alarms (42 / 7) | Recovered 006 (42 / 7) | Pooled logical Dice after fallback (%) |
+|---|---:|---|---:|
+| Color and texture, BagNet | 0 / 8 | No / No | 86.94 / 83.00 |
+| Color and texture, mean | 0 / 0 | No / No | 86.94 / 87.17 |
+| Fine color and channel shares, BagNet | 6 / 40 | No / Yes | 84.23 / 70.39 |
+| Fine color and channel shares, mean | 0 / 0 | No / No | 86.94 / 87.17 |
+
+On a synthetic example the network distinguished two collections with exactly the same mean. The real-image results show why this is insufficient evidence for use in the detector.
+
+### Keeping spatial evidence
+
+[RegionSubstitution](normal_parts/region_substitution.py) uses the existing normal-only patch location model and its variable-region check. Only breakfast boxes passed the location reliability gate at both seeds. Within each variable region we fit the earlier four-class neural mixture model. A class can describe part of an ingredient or several similar materials. Its score measures how strongly neighboring patches belong to that class, averaged over three window sizes.
+
+The earlier check shared the lowest relative coverage across all classes. At seed 7, the low class on 006 scored 0.006175, just above the shared limit of 0.006168. We instead require one class below its own normal minimum and another above its own normal maximum. This recovered 006 twice. Requiring only an excess added clean alarms at both seeds.
+
+A large change can also occur in one small area. At seed 42, structural image 037 triggered the paired check. Marking the whole region covered 40,444 pixels for a 4,034-pixel annotation and lowered pooled structural Dice from 86.40% to 85.43%. We measure the largest local class probability averaged over a nine-by-nine window on the quarter-resolution grid. If the class with the greatest relative excess exceeds its own normal peak, we abstain from a whole-region substitution. The separate local mask control covered 3,860 annotated pixels but predicted 10,764. It is excluded from the selected rule.
+
+[SubstitutionContext](normal_parts/region_substitution.py) preserves any previous nonempty prediction. The selected rule, called `supported` in the [comparison archive](normal_parts_region_substitution_results.json), changed just one of 275 breakfast-box predictions per seed. The new masks overlapped 38,342 / 38,339 of 40,299 annotated pixels on 006. The full detector still flagged 8 / 7 clean boxes.
+
+| Breakfast-box metric (%) | Prior, 42 / 7 | With substitution, 42 / 7 |
+|---|---:|---:|
+| Pooled logical Dice | 86.94 / 87.17 | 87.40 / 87.62 |
+| Mean logical Dice | 81.62 / 82.11 | 82.76 / 83.25 |
+| Pooled combined Dice | 86.88 / 87.12 | 87.23 / 87.47 |
+| Pooled structural Dice | 86.40 / 86.61 | 86.40 / 86.61 |
+
+All 83 logical cases had some overlap. Structural misses remained at 27 / 30 of 90. The other four products abstained during the normal fit, so their results are carried forward. This is a retrospective improvement on one previously studied case. The neural networks learn appearance and region identity. The paired decision, local peak check and fallback order remain engineered.
+
+### Reproduce the substitution comparison
+
+Use the five extracted product directories under WORK. The comparison fits each added branch and replays its proposals against verified counts. The last command refits the entire assembled detector on breakfast boxes.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for name in juice_bottle breakfast_box screw_bag pushpins splicing_connectors; do
+    for seed in 42 7; do
+        stem=${name}_${seed}
+        python -m normal_parts.region_substitution_check "$WORK/$name" "$seed" | xz -c > "$out/coverage_$stem.xz"
+        if [[ $(xz -dc "$out/coverage_$stem.xz") != null ]]; then
+            python -m normal_parts.region_balance_check "$WORK/$name" "$seed" | xz -c > "$out/patch_$stem.xz"
+            python -m normal_parts.region_balance_check "$WORK/$name" "$seed" --color | xz -c > "$out/color_$stem.xz"
+        fi
+    done
+done
+python -m normal_parts.region_substitution_results "$out" | cmp - normal_parts_region_substitution_results.json
+python -m unittest tests.test_partition_context tests.test_region_substitution
+for seed in 42 7; do
+    python -m normal_parts.substitution_context_check "$WORK/breakfast_box" "$seed" --verify > "$out/live_$seed.json"
+done
+```
+
+The separate coverage, patch and color experiments reproduced their breakfast-box reports byte for byte at both seeds. Run `python -m normal_parts.region_substitution_results` without arguments for the five-product replay, including per-image means, misses and clean alarm counts.

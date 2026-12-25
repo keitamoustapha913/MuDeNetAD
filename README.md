@@ -237,6 +237,10 @@ of the V76 checkpoint pipeline.
 
 ## Learned normal components
 
+[Learned compartment boundaries](COMPOSITION.md#discovering-compartments-from-quantities-that-stay-constant) raised pooled pushpin logical Dice to 93.49% and 93.51% at seeds 42 and 7. [Ingredient substitutions](COMPOSITION.md#distinguishing-ingredient-substitutions-from-local-changes) recovered the last missed logical breakfast-box image in this pipeline at both seeds. Mean breakfast-box structural Dice remains below 48%.
+
+Run `python -m normal_parts.region_substitution_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
+
 [Five-product evaluation with local depth and color confirmation](COMPOSITION.md#five-product-evaluation-with-local-depth-and-color-confirmation) met **all 15 pooled Dice targets** at seeds 42 and 7 across 1,568 test images per seed. Checking the packaging outline and color evidence raised screw-bag structural Dice from 83.594% to 85.281% and from 84.223% to 85.115%, respectively.
 
 These retrospective results are sensitive to image selection. The detector missed 29 and 32 of 90 breakfast-box structural defects. The pipeline still uses manually designed rules for choosing strategies and combining evidence.

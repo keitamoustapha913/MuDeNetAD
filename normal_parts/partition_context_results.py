@@ -78,8 +78,8 @@ def compact(record, base):
     return record
 
 
-def verify_live(record, base, live):
-    """Check all per-image pixel counts from a fresh fit against the replay."""
+def partition_rows(record, base):
+    """Reconstruct counts after the selective partition replacement."""
     part = record["partition"]
     rows = base.copy()
     if part is not None:
@@ -87,7 +87,13 @@ def verify_live(record, base, live):
         for key, (hit, area) in part["counts"].items():
             if replace_area(base[key][2], area, unit):
                 rows[key] = [base[key][0], hit, area]
-    if live != {"active": part is not None, "images": rows}:
+    return rows
+
+
+def verify_live(record, base, live):
+    """Check all per-image pixel counts from a fresh fit against the replay."""
+    rows = partition_rows(record, base)
+    if live != {"active": record["partition"] is not None, "images": rows}:
         raise ValueError("Fresh partition fit differs from archived replay")
 
 

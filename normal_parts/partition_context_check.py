@@ -20,6 +20,10 @@ def evaluate(root, seed):
     model = PartitionContext.learn(
         load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
     )
+    return {"active": model.parts is not None, "images": recount(root, model)}
+
+
+def recount(root, model):
     rows = {}
     for group in GROUPS:
         for path in sorted((root / "test" / group).glob("*.png")):
@@ -31,7 +35,7 @@ def evaluate(root, seed):
                 else np.zeros(image.shape[:2], bool)
             )
             rows[group + "/" + path.stem] = count(mask, truth)
-    return {"active": model.parts is not None, "images": rows}
+    return rows
 
 
 if __name__ == "__main__":
