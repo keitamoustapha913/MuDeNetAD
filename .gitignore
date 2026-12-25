@@ -193,3 +193,4 @@ diagnostics/**
 !/normal_parts_soft_layout_results.json
 !/normal_parts_role_choice_results.json
 !/normal_parts_closed_edges_results.json
+!/normal_parts_outline_pairs_results.json

@@ -53,3 +53,53 @@ python -m unittest tests.test_closed_edges
 ```
 
 For inference, `ClosedEdgeDetector.learn(train, val, seed)` wraps the previous `BandDetector`. Its `predict(image)` takes the same 640-pixel long-edge BGR image as the rest of the pipeline.
+
+## Can one network choose the outline?
+
+The original agreement rule required more than half of the smaller outline to overlap the other one and then took the larger region. We tested whether a [shared neural scorer](normal_parts/outline_pairs.py) could learn to choose an outline without either instruction. The detector still uses the existing contour extractor and normal reference distances. At least two outlines must exceed both normal limits before the network gets to choose.
+
+### Training from normal images
+
+We copied one closed region from a normal photograph to another location in the same photograph, varying scale, brightness, color and shadow. The training mask marks the pasted region and excludes its simulated shadow. We ran the complete outline search on the edited photograph without supplying the insertion coordinates. Among 1,776 successful training edits, 153 produced multiple unusual outlines. These yielded 720 ordered examples, including both orders of each pair. The training examples from one photograph are correlated.
+
+Each pair compares the strongest proposal with one alternative. Its nine measurements describe the overlap relative to each area, the first outline's fraction of their summed areas, two novelty scores and four differences in local appearance. The network predicts how much the first outline overlaps the synthetic target. It selects the candidate with the highest prediction over all ordered pairs. A second training objective rewards preferring the better region, weighting each mistake by the difference in Dice. Neither objective uses real anomaly annotations.
+
+For transfer, we excluded each product in turn from neural training. Each held-out product still provided its own normal reference collection and calibration images. The appearance control excludes the three area and overlap measurements. It keeps novelty and appearance differences.
+
+### Where selection helps
+
+The table shows mean Dice percentages **only on images with at least two eligible outlines**. Each pair of values gives seeds 42 / 7. We count a rejected pair as zero. The same synthetic edits were used at both initialization seeds. The stress set uses new edits on normal test photos, separate from the training and calibration images.
+
+| Selector | 51 simulated test cases | 31 real structural cases |
+|---|---:|---:|
+| Original overlap rule | 72.59 | 38.08 |
+| Strongest novelty score | 75.41 | 43.11 |
+| Largest eligible outline | **76.26** | **45.09** |
+| Shared Dice prediction | 76.11 / 76.11 | 43.67 / 43.64 |
+| Shared pairwise preference | 76.22 / 76.21 | 43.57 / 43.61 |
+| Dice prediction trained on the other four products | 76.19 / 76.19 | 43.38 / 43.68 |
+| Other four products without area and overlap | 71.79 / 72.50 | 42.73 / 42.43 |
+
+The shared scorer improved on the original agreement rule. Simply picking the largest eligible outline scored higher. The transfer comparison suggests geometry was helpful on simulated edits. The difference on real defects was smaller. Benchmark feedback informed the experiments.
+
+**Coverage is the larger limitation.** Of 575 simulated test images, 492 had no unusual outline, 32 had one and 51 had at least two. Counting missing predictions as zero, the shared scorer achieved 6.75% mean Dice over all 575. Of 432 real structural images only 31 had a pair, and just 9 of 561 logical images had a pair. None of the 575 unedited clean images had a pair. This last result follows from the eligibility check and gives no evidence that the network can reject clean pairs.
+
+### Effect on the full detector
+
+Replaying the earlier empty-mask condition left only breakfast-box image 019 eligible for a change at either seed. The shared network, the network trained without breakfast boxes, the pairwise model and the largest-outline control all recovered 1,387 annotated pixels in a 1,429-pixel mask. These are the same counts as the existing two-outline fallback. The full detector's reported scores therefore stayed unchanged. The learned alternative remains optional.
+
+### Reproduce the comparison
+
+Use the environment and roots array above. The [collector](normal_parts/outline_pairs_check.py) saves counts and measurements for each proposal. A preliminary nearest-neighbor search can discard an outline only if it finds an actual normal example within the raw limit. All survivors undergo both exact distance checks. Ties preserve the original contour order. A separate exact-search run reproduced all training, validation and real test records for every product. It did not include the additional synthetic stress split. The [audit](normal_parts/outline_pairs_results.py) checks the earlier strongest and enclosing mask controls for every real image, plus consistency of the paired area measurements. Two runs from the original photos produced byte-identical [archives](normal_parts_outline_pairs_results.json).
+
+```bash
+out=$(mktemp -d)
+for root in "${roots[@]}"; do
+    python -m normal_parts.outline_pairs_check "$root" > "$out/${root##*/}.json"
+done
+python -m normal_parts.outline_pairs_results "$out" | cmp - normal_parts_outline_pairs_results.json
+python -m normal_parts.outline_pairs_results
+python -m unittest tests.test_outline_pairs tests.test_closed_edges
+```
+
+For inference, pass the five synthetic training dictionaries in archive order to `fit_shared`. Then use `RankedEdgeDetector.learn(train, val, ranker, seed)` to fit the normal target model and call `predict(image)`. The ranker never needs test rows. Direct inference on the original breakfast-box photograph reproduced the archived overlap and area at both seeds.
