@@ -12231,3 +12231,37 @@ python -m normal_parts.attachment_rank_results "$out" | cmp - normal_parts_attac
 python -m normal_parts.attachment_rank_results
 python -m unittest tests.test_attachment_rank
 ```
+
+## Learning to distinguish a lasting offset from a wobble
+
+The last logical mask with no overlap was a small interruption in the connection between two parts. On connector 007 both landmark fits measured a jump of roughly half a material width. The earlier profile network used absolute differences. A shift followed by a return and two successive shifts in the same direction can produce identical inputs. The earlier displacement score was below the validation cutoff at seed 42 and above it at seed 7.
+
+[StepContext](normal_parts/span_step.py) reuses the fitted logical detector and runs only on empty predictions with a learned material span on the linked route. A one-dimensional convolutional network sees the width and signed changes in center position. During training it sees normal traces, artificial lasting shifts and brief excursions lasting one to four samples. Only lasting shifts receive positive labels around the change. The network learns from normal profiles without image coordinates. The perturbation design, use of the linked route, calibration and fallback order remain engineered.
+
+| Check on previously empty masks | Additional good-image alarms at 42 / 7 | Logical misses at 42 / 7 |
+|---|---:|---:|
+| Previous detector | 0 / 0 | 1 / 0 |
+| Absolute changes, validation calibration | 1 / 3 | 0 / 0 |
+| Absolute changes, training and validation calibration | 1 / 2 | 0 / 0 |
+| Signed changes, validation calibration | 0 / 2 | 0 / 0 |
+| Signed changes, training and validation calibration | 0 / 0 | 0 / 0 |
+
+All four variants recovered the missed case. The signed representation helped suppress false alarms. Two normal seed-7 test traces exceeded the validation limit of 0.999 but stayed below the training maximum of 2.687. Using the greater of zero and both normal maxima removed these alarms. This choice was informed by development failures.
+
+For a separate diagnostic I shifted each of 60 validation traces in both directions by half its usual width. At each seed the signed model rejected all 120 temporary two-sample excursions. It found 81 and 91 of 120 persistent shifts. The absolute model detected more persistent shifts (109 and 107) but also flagged 13 and 14 temporary excursions. This probe uses synthetic changes to calibration traces and measures the local decision only.
+
+The selected check changed one prediction across both runs. At seed 42, 53 of the 80 predicted pixels fell inside the 90-pixel annotation, giving 62.35% Dice on that image. Mean connector logical Dice rose from 84.06% to 84.64%. Pooled logical Dice changed from 94.18938% to 94.18972%. At seed 7 the previous prediction already overlapped the annotation, so it was preserved. No structural predictions changed.
+
+The [archive](normal_parts_span_step_results.json) contains measurements from fresh landmark and span fits on all 312 connector images per seed. Refitting from cached landmark rows reproduced the two reports byte for byte. The five-product replay uses earlier counts for the existing detector and applies only the new fallback to empty masks. It is a retrospective evaluation. Across 1,568 images per seed all 15 pooled goals passed. All 561 logical cases had some overlap at both seeds. Structural misses remained at 49 and 58 of 432, concentrated in breakfast boxes and connectors.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for seed in 42 7; do
+    python -m normal_parts.span_step_check "$WORK/splicing_connectors" "$seed" > "$out/splicing_connectors_$seed.json"
+done
+python -m normal_parts.span_step_results "$out" | cmp - normal_parts_span_step_results.json
+python -m normal_parts.span_step_results
+python -m unittest tests.test_span_step
+```

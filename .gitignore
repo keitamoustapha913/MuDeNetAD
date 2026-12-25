@@ -167,3 +167,4 @@ diagnostics/**
 !/normal_parts_region_restart_results.json
 !/normal_parts_embedding_extent_results.json
 !/normal_parts_attachment_rank_results.json
+!/normal_parts_span_step_results.json

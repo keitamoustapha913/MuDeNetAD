@@ -241,7 +241,9 @@ of the V76 checkpoint pipeline.
 
 [Learning which way a component extends](COMPOSITION.md#learning-which-way-a-component-extends) recovered all previously missed logical screw-bag defects at both seeds. Mean logical Dice rose to 88.27% and 88.05%, with unchanged structural predictions.
 
-Run `python -m normal_parts.attachment_rank_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
+[Learning to distinguish a lasting offset from a wobble](COMPOSITION.md#learning-to-distinguish-a-lasting-offset-from-a-wobble) recovered the remaining missed connector case. All 561 logical defects had some overlap at both seeds. Structural misses remained at 49 and 58 of 432.
+
+Run `python -m normal_parts.span_step_results` from the repository root to reconstruct the current five-product results from archived counts. All 15 pooled targets passed at both seeds. This retrospective comparison combines verified earlier predictions with the new refinements. The detector still uses engineered decisions to select and combine learned models.
 
 [Five-product evaluation with local depth and color confirmation](COMPOSITION.md#five-product-evaluation-with-local-depth-and-color-confirmation) met **all 15 pooled Dice targets** at seeds 42 and 7 across 1,568 test images per seed. Checking the packaging outline and color evidence raised screw-bag structural Dice from 83.594% to 85.281% and from 84.223% to 85.115%, respectively.
 

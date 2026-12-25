@@ -13,6 +13,7 @@ from .part_contrast import PartContrast
 class ComponentContext:
     predictor: AxisRefinement | MobileContext
     interior: InteriorAgreement | None
+    logical: object = None
 
     @classmethod
     def learn(cls, train, val, seed=42):
@@ -24,10 +25,12 @@ class ComponentContext:
             stage = stage.prior
         logic = stage.prior.prior.logical
         if logic.route != "mobile":
-            return cls(shared, None)
+            return cls(shared, None, logic)
         completion = MobileCompletion.extend(stage, train, val, seed)
         context = MobileContext.extend(completion, train, val, seed)
-        return cls(context, InteriorAgreement.learn(logic.base.types, train, val, seed))
+        return cls(
+            context, InteriorAgreement.learn(logic.base.types, train, val, seed), logic
+        )
 
     def predict(self, image):
         prior = self.predictor.predict(image)
