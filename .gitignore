@@ -164,3 +164,4 @@ diagnostics/**
 !/normal_parts_agreement_calibration_results.json
 !/normal_parts_partition_context_results.json
 !/normal_parts_region_substitution_results.json
+!/normal_parts_region_restart_results.json

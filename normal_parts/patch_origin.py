@@ -42,8 +42,10 @@ def fit(x, seed):
     return net.eval(), a, b
 
 
-def cluster(samples, count):
-    return cv.kmeans(samples, count, None, (3, 50, 0.001), 3, cv.KMEANS_PP_CENTERS)[1:]
+def cluster(samples, count, attempts=3):
+    return cv.kmeans(
+        samples, count, None, (3, 50, 0.001), attempts, cv.KMEANS_PP_CENTERS
+    )[1:]
 
 
 def mix(v):
@@ -74,7 +76,7 @@ class PatchOrigin:
 
     @classmethod
     @torch.no_grad()
-    def learn(cls, train, val, seed):
+    def learn(cls, train, val, seed, *, region_attempts=3):
         x = np.stack([inputs(im) for im in train[::4]])
         with torch.enable_grad():
             net, a, b = fit(x, seed)
@@ -82,7 +84,7 @@ class PatchOrigin:
             [net(torch.from_numpy((v - a) / b)).softmax(-1).numpy() for v in x[::3]], 0
         )
         cv.setRNGSeed(seed)
-        labels, c = cluster(np.sqrt(mu.reshape(-1, 64)), 4)
+        labels, c = cluster(np.sqrt(mu.reshape(-1, 64)), 4, region_attempts)
         labels = labels.reshape(mu.shape[:2])
         c = c / np.linalg.norm(c, axis=1, keepdims=True)
         rng = np.random.default_rng(seed)

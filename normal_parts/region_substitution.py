@@ -107,12 +107,12 @@ class SubstitutionContext:
     substitution: RegionSubstitution | None
 
     @classmethod
-    def learn(cls, train, val, seed=42):
+    def learn(cls, train, val, seed=42, *, region_attempts=3):
         from .partition_context import PartitionContext
         from .patch_origin import PatchOrigin
 
         prior = PartitionContext.learn(train, val, seed)
-        origin = PatchOrigin.learn(train, val, seed)
+        origin = PatchOrigin.learn(train, val, seed, region_attempts=region_attempts)
         return cls(prior, RegionSubstitution.learn(origin, train, val, seed))
 
     def predict(self, image):

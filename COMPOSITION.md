@@ -12053,3 +12053,38 @@ done
 ```
 
 The separate coverage, patch and color experiments reproduced their breakfast-box reports byte for byte at both seeds. Run `python -m normal_parts.region_substitution_results` without arguments for the five-product replay, including per-image means, misses and clean alarm counts.
+
+Fresh end-to-end fits with three clustering attempts matched the archived replay for all 275 breakfast-box test images at each seed, including all 102 clean images. Each predicted binary mask was encoded as PNG and decoded before counting. We compared the annotated, predicted and overlapping pixel counts per image. Different masks can have identical counts.
+
+### How sensitive is region discovery to clustering initialization?
+
+We repeated the isolated substitution check with seeds 0, 1, 11 and 123. The check abstained at seed 123. It split the tray into regions of 3,660, 5,761, 4,995 and 6,064 cells. Agreement on normal validation images fell to 84.59%, below the unchanged 90% gate.
+
+The [fixed-feature control](normal_parts/region_restart_check.py) holds each neural patch model and its predictions fixed. It changes only the initialization of four-region clustering. For each of three networks we tested seeds 0 through 15 plus the network seed, deduplicating seed 7. Increasing k-means attempts from three to twelve lets the algorithm keep the partition with the lowest squared distance on training features. Across 50 trials, 48 passed the normal validation gate with three attempts and all 50 passed with twelve. For the seed 123 network and initialization, mean squared distance fell from 0.473 to 0.430 and agreement rose to 91.99%.
+
+With twelve attempts, all six independently fitted substitution branches detected logical 006 (94.64% to 94.99% Dice). None fired on clean boxes. Each branch changed only 006 when replayed separately against each of the two previous full detectors. Other products abstained at seeds 42 and 7. The [sensitivity archive](normal_parts_region_restart_results.json) records per-image proposals and both replays. The six runs cover the substitution branch alone. They do not represent six whole-detector refits or independent categories.
+
+Use `SubstitutionContext.learn(train, val, seed, region_attempts=12)` for the additional attempts in this branch. The default stays at three for the published full-detector comparisons. The following commands reproduce the sensitivity analysis.
+
+```bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=$(mktemp -d)
+for seed in 123 42 7; do
+    python -m normal_parts.region_restart_check "$WORK/breakfast_box" "$seed" > "$out/features_$seed.json"
+done
+for seed in 42 7 0 1 11 123; do
+    for attempts in 3 12; do
+        python -m normal_parts.region_substitution_check "$WORK/breakfast_box" "$seed" --attempts "$attempts" |
+            xz -c > "$out/breakfast_box_${seed}_$attempts.xz"
+    done
+done
+for name in juice_bottle screw_bag pushpins splicing_connectors; do
+    for seed in 42 7; do
+        python -m normal_parts.region_substitution_check "$WORK/$name" "$seed" --attempts 12 |
+            xz -c > "$out/${name}_${seed}_12.xz"
+    done
+done
+python -m normal_parts.region_restart_results "$out" | cmp - normal_parts_region_restart_results.json
+python -m unittest tests.test_region_restart
+```
