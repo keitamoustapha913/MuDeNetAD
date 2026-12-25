@@ -2,6 +2,8 @@
 
 [Five-product progress in plain language](FIVE_PRODUCT_PROGRESS.md)
 
+[Recognizing normal parts in overfilled compartments](RECOLORED_PARTS.md) reduces excess marking on pushpins.
+
 [Correcting an oversized warning](STABLE_DETAIL.md) explains why filling empty predictions alone cannot meet all five structural targets.
 
 [Scratch detection experiments](FINE_SURFACE.md) compare additional defects found with false alarms on good products.

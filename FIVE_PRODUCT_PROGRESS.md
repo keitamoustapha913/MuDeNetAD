@@ -46,12 +46,14 @@ The shared approach applies the same procedure to each collection of good photog
 | Juice bottle | 85.42–86.72% | 62.24–65.36% | 82.81–84.14% | 35–37 of 94 |
 | Breakfast box | 85.77–86.51% | 80.01–84.47% | 84.72–86.11% | 44–48 of 90 |
 | Screw bag | 96.30–96.58% | 37.23–45.87% | 95.34–95.66% | 48–52 of 82 |
-| Pushpins | 87.73–88.11% | 41.79–44.24% | 87.06–87.36% | 47 of 81 |
+| Pushpins | 87.73–88.11% | 51.79–55.54% | 87.38–87.69% | 47 of 81 |
 | Splicing connectors | 93.93–94.01% | 29.66–39.13% | 90.18–91.42% | 41–42 of 85 |
 
 The figures combine the [five-product comparison](VARIANT_RESIDUAL.md) with a [bottle orientation check](ROLE_ROTATION.md) and a [breakfast-box correction](STABLE_DETAIL.md). The bottle orientation results use saved predictions from separately trained stages. The bottle detector learned three groups from color. Comparing a bottle with others in its own group made unusual areas easier to spot. When the detector highlighted nothing, checking whether a label had turned caught another three or four damaged bottles.
 
 On one breakfast box the detector marked a whole compartment despite finding all the expected contents. Using local contrast narrowed the warning to 34 pixels inside the defect. That removed over 90,000 excess pixels, but the warning still missed most of the 363 damaged pixels.
+
+On pushpins, the detector [learned a normal part template](RECOLORED_PARTS.md) and removed a matching pin from the warning when the other object looked unfamiliar. This tightened warnings on 12 or 13 damaged images without changing any logical cases.
 
 Across the two runs, the shared approach missed the damaged area entirely on 220 or 221 of 432 photographs. Consider a screw bag. A missing part can affect a large area, while a scratch may cover a few pixels. The combined score can exceed 95% even when many scratches go unnoticed. We need to track complete misses alongside pixel overlap.
 
