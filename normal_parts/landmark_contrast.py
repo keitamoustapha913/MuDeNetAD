@@ -61,3 +61,21 @@ def score(net, val, test):
     cutoff = paired.diagonal(dim1=1, dim2=2).amin(1)
     observed = net(*test).diagonal(dim1=1, dim2=2)
     return gain.tolist(), ((observed < cutoff[:, None]) & active[:, None]).T.numpy()
+
+
+DRAWS = 999
+
+
+def permutation_counts(sim):
+    """How often is the worst reassigned match at least as good as the true worst?"""
+    n = sim.size(1)
+    rng = np.random.default_rng(42)
+    assignments = torch.tensor(np.stack([rng.permutation(n) for _ in range(DRAWS)]))
+    cutoff = sim.diagonal(dim1=1, dim2=2).amin(1)
+    minima = sim[:, torch.arange(n), assignments].amin(-1)
+    return (minima >= cutoff[:, None]).sum(1)
+
+
+def passes(counts):
+    # Include the observed arrangement and correct for testing multiple slots.
+    return (counts + 1) * len(counts) <= 0.05 * (DRAWS + 1)

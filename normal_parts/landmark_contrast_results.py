@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from .landmark_contrast import DRAWS, passes
 from .ray_context import supported
 from .verified_pair_results import validate
 
@@ -23,7 +24,7 @@ def metrics(rows):
     }
 
 
-def replay(record, base, context):
+def replay(record, base, context, *, permutation=False):
     if set(record) != {"paired", "shuffled"}:
         raise ValueError("Missing control")
     use = supported(context["brier"])
@@ -47,8 +48,15 @@ def replay(record, base, context):
         ):
             raise ValueError("Invalid validation gains")
         active = g.mean(1) > 2 * g.std(1) / np.sqrt(g.size(1))
+        if permutation:
+            counts = item["counts"]
+            if len(counts) != len(active) or any(
+                type(c) is not int or not 0 <= c <= DRAWS for c in counts
+            ):
+                raise ValueError("Invalid permutation counts")
+            active &= passes(torch.tensor(counts))
         selected[mode] = active.nonzero().flatten().tolist()
-        extra = item["images"]
+        extra = item["retained" if permutation else "images"]
         if not extra.keys() <= prior.keys() or (extra and not active.any()):
             raise ValueError("Unsupported predictions")
         for k, r in extra.items():
@@ -60,11 +68,25 @@ def replay(record, base, context):
     return selected, rows
 
 
+def combine(archive, seed):
+    data = json.loads((archive / f"{seed}.json").read_text())
+    repeat = json.loads((archive / f"{seed}_permutation.json").read_text())
+    if data.keys() != repeat.keys():
+        raise ValueError("Different refit coverage")
+    for p, modes in data.items():
+        for mode, item in modes.items():
+            rerun = repeat[p][mode]
+            if item["gain"] != rerun["gain"]:
+                raise ValueError("Validation scores changed on refit")
+            item.update(counts=rerun["counts"], retained=rerun["images"])
+    return data
+
+
 def run(root, archive):
     base = json.loads((root / "normal_parts_ray_inventory_results.json").read_text())
     context = json.loads((root / "normal_parts_ray_context_results.json").read_text())
     data = (
-        {s: json.loads((archive / f"{s}.json").read_text()) for s in base}
+        {s: combine(archive, s) for s in base}
         if archive.is_dir()
         else json.loads(archive.read_text())
     )
@@ -78,6 +100,18 @@ def run(root, archive):
         out[seed] = {}
         for product, b in products.items():
             selected, rows = replay(data[seed][product], b, context[seed][product])
+            retained, filtered = replay(
+                data[seed][product], b, context[seed][product], permutation=True
+            )
+            selected.update({"filtered_" + k: v for k, v in retained.items()})
+            rows.update(
+                {"filtered_" + k: v for k, v in filtered.items() if k != "prior"}
+            )
+            for mode in ("paired", "shuffled"):
+                for k, (_, h, n) in rows["filtered_" + mode].items():
+                    _, old_h, old_n = rows[mode][k]
+                    if h > old_h or n - h > old_n - old_h:
+                        raise ValueError("Filtered predictions grew")
             out[seed][product] = {
                 "selected": selected,
                 "metrics": {m: metrics(r) for m, r in rows.items()},

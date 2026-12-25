@@ -9,6 +9,15 @@ from normal_parts.landmark_contrast_results import replay
 
 
 class ContrastTest(unittest.TestCase):
+    def test_permutation_minimum_and_ties(self):
+        from normal_parts.landmark_contrast import passes, permutation_counts
+
+        sims = torch.stack([torch.eye(20), torch.ones(20, 20)])
+        counts = permutation_counts(sims)
+        self.assertEqual(counts.tolist(), [0, 999])
+        self.assertEqual(passes(counts).tolist(), [True, False])
+        self.assertEqual(passes(torch.tensor([24, 25])).tolist(), [True, False])
+
     def test_patch_excluded_from_context(self):
         image = np.zeros((80, 80, 3), np.uint8)
         points = np.array([[20, 30], [50, 60]])

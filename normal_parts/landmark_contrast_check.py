@@ -15,11 +15,11 @@ from localization_metrics import load_mask
 from .area_landmarks import learn_landmarks
 from .context_views import features, observe
 from .data import load_normals, read
-from .landmark_contrast import Pairing, normalize, score
+from .landmark_contrast import Pairing, normalize, passes, permutation_counts, score
 from .landmark_targets import correspondence
 
 
-def check(root, seed):
+def check(root, seed, *, permutation=False):
     train = load_normals(root / "train/good")
     model = learn_landmarks(train, seed, refine=True)
     shape = train.shape[1:3]
@@ -59,6 +59,10 @@ def check(root, seed):
     for mode in ("paired", "shuffled"):
         net = Pairing.fit(x, y, seed, shuffled=mode == "shuffled")
         gain, flags = score(net, (u[:m], v[:m]), (u[m:], v[m:]))
+        if permutation:
+            with torch.no_grad():
+                counts = permutation_counts(net(u[:m], v[:m]))
+            flags &= passes(counts).numpy()[None, :]
         rows = {}
         for path, pts, keep in zip(paths, points[n + m :], flags, strict=True):
             if not keep.any():
@@ -80,6 +84,8 @@ def check(root, seed):
                 int(mask.sum()),
             ]
         result[mode] = {"gain": gain, "images": rows}
+        if permutation:
+            result[mode]["counts"] = counts.tolist()
     return result
 
 
@@ -87,12 +93,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", type=int)
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument("--permutation", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     print(
         json.dumps(
-            {r.name: check(r, args.seed) for r in args.roots},
+            {
+                r.name: check(r, args.seed, permutation=args.permutation)
+                for r in args.roots
+            },
             allow_nan=False,
             separators=(",", ":"),
         )
