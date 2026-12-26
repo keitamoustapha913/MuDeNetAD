@@ -133,7 +133,7 @@ def distort(view, end, rng, bend):
     return np.uint8(np.clip(cleared, 0, 255)), target.astype("f")
 
 
-def fit(views, end, indices, seed, steps=650, *, paired=False):
+def fit(views, end, indices, seed, steps=650, *, paired=False, damage=distort):
     import torch.nn.functional as F
 
     from .discontinuity import SurfaceNet
@@ -154,7 +154,7 @@ def fit(views, end, indices, seed, steps=650, *, paired=False):
             if paired:
                 x[:, :, :, 3:] = views[ids ^ 1]
             for j in range(16, 32):
-                x[j, :, :, :3], y[j] = distort(views[ids[j]], end, rng, j % 2)
+                x[j, :, :, :3], y[j] = damage(views[ids[j]], end, rng, j % 2)
             pred = net(torch.from_numpy(x))
             target = F.avg_pool2d(torch.from_numpy(y), 2)
             loss = F.binary_cross_entropy_with_logits(

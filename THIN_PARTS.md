@@ -1,0 +1,60 @@
+# Finding narrow objects and following bent points
+
+The [outline experiment](INSERT_OUTLINE.md) left two different problems. A thin foreign object was missed by one run. On bent pins, many warnings covered background between the visible point and the position where a straight point should have been. Recovering a missing object and tightening an existing outline require different checks.
+
+## Small foreign objects
+
+We trained a second segmentation network on narrow shaded inserts with a varying taper. The training targets came from the generated shapes. Using all its proposals would have introduced false alarms on good trays and replaced correct logical warnings. We kept a proposal only when its strong response covered more than half the learned body area, a broader response covered most of that strong region and the broad mask was larger than the previous prediction. Both response thresholds use good validation examples.
+
+## Bent points
+
+We simulated turns by rotating the outer portion of a normal point around a random pivot. Rotation keeps its length fixed. A network learned to identify both the original and the displaced areas. Directly replacing predictions from this network reduced structural Dice. We use its evidence to help check earlier point warnings.
+
+For the outline itself, we follow a bright path outwards from the end of the body. At each radius, the tracker compares nearby directions. A continuous path with good contrast scores higher than one that jumps between bright spots. The tracker needs visible support along at least three quarters of its path. It then draws the displaced portion and the corresponding straight portion. The check runs on candidate gaps from the [learned end classifier](END_PROFILE.md).
+
+The coverage requirement matters. With sparse evidence the tracker could follow a tray divider next to a missing tip. We also tested a later start and a thinner line. These are manually chosen settings selected with feedback from benchmark errors.
+
+## Checking false alarms
+
+When the previous prediction is exactly the original point detector's mask, the new detector requires another warning from the end profile or the pivot network. The pivot check confirms the presence of a warning somewhere in the photograph. It does not require the two masks to coincide. When the prediction is exactly the generic surface detector's mask, an independent textured-insert prediction must overlap it. This last change affected only one photo across the two main runs. Its benefit needs testing on new data.
+
+## Replay controls
+
+Each row removes or changes one check while holding the others fixed. Scores are structural Dice. The expected decisions were computed from per-photo pixel counts. Full training is needed to verify the additional spatial comparisons performed by the integrated code.
+
+| Configuration | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Previous outline model | 83.38% | 82.81% |
+| Without narrow inserts | 84.72% | 83.77% |
+| Without curve tracing | 84.79% | 84.39% |
+| Without point confirmation | 84.77% | 84.83% |
+| Without surface confirmation | 84.77% | 85.09% |
+| Later start of the bend | 85.10% | 84.96% |
+| Thinner line | 84.86% | 84.72% |
+| Selected combination | 85.23% | 85.09% |
+
+## Reproduction
+
+Use the pushpin dataset as ROOT. Use separate existing output directories for each experiment. Repeat the seeded commands for seed 7. The end profiles and path search are deterministic.
+
+```sh
+python -m normal_parts.slender_insert 42 ROOT NARROW_DIR
+python -m normal_parts.pivot_trace 42 ROOT PIVOT_DIR
+python -m normal_parts.curved_trace ROOT curves.json.xz
+python -m normal_parts.repeated_inspector_check 42 ROOT LIVE_DIR --traces
+python -m normal_parts.repeated_inspector_check 13 ROOT EXTRA_DIR --traces
+```
+
+The seeded stages are stored as pairs of compressed JSON reports grouped by seed. The extra fit uses a single report. The models learn from good photos. All three starts use the same test images. The additional start measures sensitivity to training randomness on a familiar benchmark.
+
+## How sensitive are the results to restarting training?
+
+| Seed | Logical Dice | Structural Dice | Combined Dice | Mean per damaged tray | Damaged trays missed | Good trays flagged |
+|---|---:|---:|---:|---:|---:|---:|
+| 42 | 88.21% | 85.23% | 88.17% | 79.68% | 0/81 | 0/138 |
+| 7 | 87.80% | 85.09% | 87.76% | 79.85% | 0/81 | 0/138 |
+| 13 | 86.27% | 18.33% | 84.21% | 62.23% | 18/81 | 18/138 |
+
+Both main fits reproduced the expected pixel counts across 620 evaluations. They touched all 91 logical defects each. The additional fit missed one logical defect. In the first two runs, leaving out one damaged photo at a time brought structural Dice down to 85% or less in 8 and 18 of the 81 comparisons respectively. These narrow passes and the large drop on the third start rule out a claim of stable performance.
+
+Run `python -m normal_parts.trace_results` to check the main fits and `python -m normal_parts.trace_audit` for the three starts and deletion checks.
