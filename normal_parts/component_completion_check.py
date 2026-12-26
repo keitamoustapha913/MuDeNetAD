@@ -25,12 +25,18 @@ def run(root, seed, stage="network"):
     radius = float(getattr(detector, "radius", 3)) * max(train.shape[1:3]) / 96
     table = CenterColor.learn(train, points, radius, seed).table()
     from .cut_shape import CutShape
+    from .extension_fit import ExtensionFit
+    from .insert_outline import Outline
     from .paired_ends import PairedEnds
     from .shape_remainder import Remainder
     from .tinted_shape import TintedShape
 
     if stage == "network":
         model = Completion.learn(train, val, table, seed)
+    elif stage == "outline":
+        model = Outline.learn(train, val, table, seed)
+    elif stage == "extension":
+        model = ExtensionFit.learn(train, val, table)
     elif stage == "paired":
         model = PairedEnds.learn(train, val, table, seed)
     else:
@@ -51,7 +57,7 @@ if __name__ == "__main__":
     parser.add_argument("out", type=Path)
     parser.add_argument(
         "--stage",
-        choices=("network", "missing", "tint", "cut", "paired"),
+        choices=("network", "missing", "tint", "cut", "paired", "extension", "outline"),
         default="network",
     )
     args = parser.parse_args()
