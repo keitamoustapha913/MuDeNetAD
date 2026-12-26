@@ -69,3 +69,21 @@ class AgreementTest(unittest.TestCase):
         np.testing.assert_array_equal(
             groups[::-1], np.asarray([sorted(set(range(12)) - set(g)) for g in groups])
         )
+
+    def test_patch_evidence_for_thin_warning(self):
+        from normal_parts.agreement_density import evidence
+
+        mask = np.zeros((80, 80), bool)
+        fields = [np.ones((20, 20))] * 3
+        self.assertIsNone(evidence(fields, mask))
+        mask[11, 11] = True
+        self.assertEqual(evidence(fields, mask), [[1.0, 1.0, 1.0]] * 3)
+
+    def test_density_replay_checks_mask_presence(self):
+        from normal_parts.agreement_density_results import variants
+
+        masks = np.zeros((6, 12, 12), bool)
+        masks[0, 2:4, 2:4] = True
+        data = {"a": histogram(masks, masks[0])}
+        with self.assertRaises(ValueError):
+            variants(data, {"images": {"a": [None] * 12}}, 0)

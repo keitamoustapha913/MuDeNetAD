@@ -72,3 +72,13 @@ We reloaded 4,092 predictions and recorded the joint pattern of twelve decisions
 None of the 462 partitions into two disjoint groups produced two structural passes. A single vote over all twelve fits reached 84.39% structural Dice with seven complete misses. The first six-run pass is a development result. Consistent attainment of the structural target remains open.
 
 Run `python -m normal_parts.agreement_stability` to audit the joint archive. To generate it from scratch, supply ROOT MAIN EXTRA SECOND in that order with an unused path for normal_parts_twelve_votes.json.xz.
+
+## Can a neural density model reduce shared false alarms?
+
+Measured by the standard deviation of wrong pixel counts across the 924 subsets, the most unstable cases were damaged bag 076, good bag 068 and damaged bag 075. They varied by about 2,332, 1,778 and 1,690 pixels respectively. The detector sometimes marked a healthy metal part, a packaging fold or an incomplete outline.
+
+We trained [PatchDensity](normal_parts/patch_density.py) on normal bag photographs at start 42. For each of the twelve masks we measured the mean, 90th percentile and maximum negative log density over its area at three smoothing scales. We adjusted agreement weights relative to the median among nonempty predictions using the typical validation peak for scaling. We compared two positive strengths and a negative control.
+
+None of 27 variants passed the structural goal on the second group. Its highest structural result, 79.12%, came with a decline to 84.88% in the first group and six false alarms in the second. On 076 the wrong metal-part mask had a higher peak than the partial defect. A high score within a warning cannot tell us whether its entire extent is correct. We excluded this check.
+
+Run `python -m normal_parts.agreement_density_results` for the table. To refit, run `python -m normal_parts.agreement_density 42 ROOT MAIN EXTRA SECOND` with a fresh output path for normal_parts_agreement_density_42.json.xz.
