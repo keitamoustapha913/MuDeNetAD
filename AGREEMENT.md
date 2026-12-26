@@ -88,3 +88,24 @@ Run `python -m normal_parts.agreement_density_results` for the table. To refit, 
 We ran `python -m normal_parts.agreement_fit ROOT 42 DIRECTORY/PRODUCT.json.xz` for each of the four other products. PRODUCT is the directory name used to label the output file. The inspector receives only normal training and validation arrays and the seed. The inferred routes were context for juice bottles and splicing connectors, material for breakfast boxes and repeated for pushpins. Each required one fit. All 1,227 test images matched the archived counts. For screw bags we separately fitted the six mobile models and used the same vote function on their packed predictions.
 
 Run `python -m normal_parts.agreement_progress --verify DIRECTORY` and repeat with `--offset 1000`. The latter changes only the screw-bag group. These comparisons passed 15 and 14 product-specific pooled targets respectively. The [progress table](FIVE_PRODUCT_PROGRESS.md) includes complete misses and per-image structural performance. The second comparison tests sensitivity to initialization, with the same benchmark used for development throughout.
+
+### How much could better selection recover?
+
+Run `python -m normal_parts.proposal_bound` on the saved joint pixel counts.
+This diagnostic gives a hypothetical selector the answer key, including on good
+photos. It maximizes pooled structural Dice directly. For a proposed Dice ratio
+n/d, each photo independently chooses the mask maximizing twice its correct
+pixel count times d minus its predicted size times n. The maximizing ratio
+is exact when repeating that step gives no further increase.
+
+| Allowed selection | First six | Fresh six | Groups that could exceed 85% |
+|---|---:|---:|---:|
+| One existing mask per photo | 87.08% | 85.19% | 914/924 |
+| One mask or no warning | 87.33% | 85.47% | 917/924 |
+| Any subset of pixels covered by at least one mask | 93.99% | 93.00% | 924/924 |
+
+The last row retains every covered defect pixel and removes every false alarm.
+These are upper bounds. None can be used as a detector. The small margin for
+whole-mask selection on the fresh group motivates testing local evidence
+within proposed regions. Even perfect filtering cannot recover damage that
+every model missed.
