@@ -24,15 +24,19 @@ def run(root, seed, stage="network"):
     points = correspondence(np.stack([detector.locate(im)[0][:-1] for im in train]))
     radius = float(getattr(detector, "radius", 3)) * max(train.shape[1:3]) / 96
     table = CenterColor.learn(train, points, radius, seed).table()
+    from .cut_shape import CutShape
+    from .paired_ends import PairedEnds
     from .shape_remainder import Remainder
     from .tinted_shape import TintedShape
 
     if stage == "network":
         model = Completion.learn(train, val, table, seed)
+    elif stage == "paired":
+        model = PairedEnds.learn(train, val, table, seed)
     else:
-        model = {"missing": Remainder, "tint": TintedShape}[stage].learn(
-            train, val, table
-        )
+        model = {"missing": Remainder, "tint": TintedShape, "cut": CutShape}[
+            stage
+        ].learn(train, val, table)
     if model is None:
         raise ValueError("No recurring silhouette")
     return evaluate_detector(root, model)
@@ -46,7 +50,9 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument(
-        "--stage", choices=("network", "missing", "tint"), default="network"
+        "--stage",
+        choices=("network", "missing", "tint", "cut", "paired"),
+        default="network",
     )
     args = parser.parse_args()
     data = run(args.root, args.seed, args.stage)

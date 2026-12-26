@@ -108,4 +108,7 @@ class Remainder:
         small = ids[sizes[ids] < self.limits["low"]]
         if len(small) != 1:
             return {}
-        return complete(image, labels == small[0], self.model)
+        return self.propose(image, labels == small[0])
+
+    def propose(self, image, region):
+        return complete(image, region, self.model)

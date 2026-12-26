@@ -16,6 +16,8 @@ def canonical(train, table):
         return None
     parts, scale, level = data
     r = round(32 / scale)
+    if r < 10:
+        return None
     views = []
     for i, center, axis, _, _ in parts[:: max(1, len(parts) // 480)]:
         mat = cv.getRotationMatrix2D(
@@ -80,7 +82,7 @@ class TintedShape:
         if data is None:
             return None
         body, diff, level = data
-        if not body.any():
+        if not body.any() or np.median(diff[body]) <= 0:
             return None
         return cls(
             colors or ColorCore.learn(train, val),

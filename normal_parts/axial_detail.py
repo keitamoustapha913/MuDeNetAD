@@ -133,7 +133,7 @@ def distort(view, end, rng, bend):
     return np.uint8(np.clip(cleared, 0, 255)), target.astype("f")
 
 
-def fit(views, end, indices, seed, steps=650):
+def fit(views, end, indices, seed, steps=650, *, paired=False):
     import torch.nn.functional as F
 
     from .discontinuity import SurfaceNet
@@ -141,16 +141,20 @@ def fit(views, end, indices, seed, steps=650):
     rng = np.random.default_rng(seed)
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(seed)
-        net = SurfaceNet().to(memory_format=torch.channels_last)
+        channels = 6 if paired else 3
+        net = SurfaceNet(channels=channels).to(memory_format=torch.channels_last)
         opt = torch.optim.AdamW(net.parameters(), lr=0.003)
-        x = np.empty((32, 48, 64, 3), np.uint8)
+        x = np.empty((32, 48, 64, channels), np.uint8)
         y = np.zeros((32, 48, 64), "f")
         for step in range(steps):
             if step == steps * 4 // 5:
                 opt.param_groups[0]["lr"] = 0.0006
-            x[:16] = views[rng.integers(len(views), size=16)]
-            for j, k in enumerate(rng.choice(indices, 16), 16):
-                x[j], y[j] = distort(views[k], end, rng, j % 2)
+            ids = np.r_[rng.integers(len(views), size=16), rng.choice(indices, 16)]
+            x[:16, :, :, :3] = views[ids[:16]]
+            if paired:
+                x[:, :, :, 3:] = views[ids ^ 1]
+            for j in range(16, 32):
+                x[j, :, :, :3], y[j] = distort(views[ids[j]], end, rng, j % 2)
             pred = net(torch.from_numpy(x))
             target = F.avg_pool2d(torch.from_numpy(y), 2)
             loss = F.binary_cross_entropy_with_logits(
@@ -164,6 +168,7 @@ def fit(views, end, indices, seed, steps=650):
 
 @dataclass
 class AxialDetail:
+    paired = False
     anchors: Anchors
     net: object
     end: int
@@ -182,20 +187,23 @@ class AxialDetail:
         if trace is None or not len(trace[1]):
             return None
         end, ids = trace
-        net = fit(views, end, ids, seed)
+        net = fit(views, end, ids, seed, paired=cls.paired)
         model = cls(anchors, net, end, {}, mirror)
         scores = [model.best(im)[0] for im in val]
         model.limits = {str(q): float(np.quantile(scores, q)) for q in (0.9, 0.98, 1.0)}
         return model
+
+    def inputs(self, views):
+        return views
 
     @torch.no_grad()
     def best(self, image):
         views, frames = self.anchors.views(image)
         if not frames:
             return 0, None, None
-        raw = self.net(torch.from_numpy(views))
+        raw = self.net(torch.from_numpy(self.inputs(views)))
         if self.mirror:
-            reflected = self.net(torch.from_numpy(views).flip(1)).flip(1)
+            reflected = self.net(torch.from_numpy(self.inputs(views)).flip(1)).flip(1)
             raw = torch.minimum(raw, reflected)
         scores = raw.clamp(0, 8).sum((1, 2))
         j = int(scores.argmax())

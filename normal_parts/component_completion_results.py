@@ -5,20 +5,22 @@ from pathlib import Path
 from .connection_progress import updated_rows
 from .logical_scan_results import summarize
 from .patch_balance_results import read
+from .region_repair_results import inspect
+
+
+def corrected(rows, stages):
+    result = rows.copy()
+    for record, mode in stages:
+        inspect(rows, record)
+        images = record["images"]
+        for key, (truth, options) in images.items():
+            if mode in options:
+                result[key] = [truth, *options[mode]]
+    return result
 
 
 def replay(rows, stages):
-    result = rows.copy()
-    for record, mode in stages:
-        images = record["images"]
-        if images.keys() != rows.keys():
-            raise ValueError("Incomplete evaluation")
-        for key, (truth, options) in images.items():
-            if truth != rows[key][0]:
-                raise ValueError("Different ground truth")
-            if mode in options:
-                result[key] = [truth, *options[mode]]
-    return summarize(result)
+    return summarize(corrected(rows, stages))
 
 
 if __name__ == "__main__":
