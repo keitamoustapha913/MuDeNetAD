@@ -67,3 +67,5 @@ We trained just the segmenter again at seed 123 and replayed those proposals aga
 With the revised decision the third segmenter also recovered 043 in both comparisons and 035 with the seed 7 prior. Retraining all three segmenters reproduced the initial mask counts at the three thresholds. The extra intersection counts allow the stricter decision to be checked. The comparison tests sensitivity to the segmenter seed only.
 
 Run `python -m normal_parts.island_segment_results --alternate normal_parts_island_segment_123.json.xz` and compare `image_agreement` with `selected`. To regenerate the alternate record, run the segmenter check above with seed 123. The compressed archive wraps the raw JSON record under the product name.
+
+Fresh integrated runs with the revised overlap rule matched the expected route and per-image counts on all 624 connector evaluations. Run `python -m normal_parts.island_segment_results --live normal_parts_segment_live.json.xz` to verify these counts alongside the unchanged products. The two main seeds produced the same counts before and after the overlap correction. The sensitivity check above used a third seed for the segmenter alone.

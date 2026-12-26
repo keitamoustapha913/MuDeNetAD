@@ -39,7 +39,7 @@ Training used good photographs. We examined benchmark mistakes during developmen
 
 ## How close is the shared approach?
 
-The [five-product verification](PAIRED_NOVELTY.md#checking-the-five-product-comparison) matched the selected route and all three per-image pixel counts across 3,136 evaluations. We retrained the integrated inspector on bottles, pushpins and connectors, and used earlier verified fits for the unchanged breakfast-box and screw-bag paths.
+The [previous five-product verification](PAIRED_NOVELTY.md#checking-the-five-product-comparison) matched the selected route and all three per-image pixel counts across 3,136 evaluations. We retrained the integrated inspector on bottles, pushpins and connectors, and used earlier verified fits for the unchanged breakfast-box and screw-bag paths.
 
 The shared approach applies the same procedure to each collection of good photographs. It still uses human-designed rules to choose which patterns to learn. It clears 10 of 15 targets across both training runs. Every product passes logical and combined localization. Physical damage remains below target on all five.
 
@@ -51,7 +51,7 @@ The shared approach applies the same procedure to each collection of good photog
 | Pushpins | 87.80–88.19% | 66.47–69.11% | 87.51–87.95% | 14–16 of 81 |
 | Splicing connectors | 93.93–94.01% | 73.11–77.76% | 92.85–93.22% | 24–27 of 85 |
 
-A [new connector check](ISLAND_SURPLUS.md) pairs expected components with observed objects and examines what remains. A network trained on automatically generated outlines helped recover smaller objects. Only five or six damaged images changed, including two complete misses per run.
+A [new connector check](ISLAND_SURPLUS.md) pairs expected components with observed objects and examines what remains. A network trained on automatically generated outlines helped recover smaller objects. Only five or six damaged images changed, including two previously missed defects per run. Fresh integrated fits reproduced the updated counts on all 624 connector evaluations. A [third segmenter seed](ISLAND_SURPLUS.md#sensitivity-to-neural-training) exposed a false replacement, prompting a stricter overlap check.
 
 We also [tested whether the surroundings could explain local damage](CONTEXT_NEIGHBORS.md). Replacing existing alarms reduced logical Dice, so the table excludes that experiment.
 
