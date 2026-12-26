@@ -51,6 +51,8 @@ The shared approach applies the same procedure to each collection of good photog
 | Pushpins | 87.80–88.19% | 66.47–69.11% | 87.51–87.95% | 14–16 of 81 |
 | Splicing connectors | 93.93–94.01% | 66.94–71.69% | 92.47–92.82% | 26–29 of 85 |
 
+A [local component comparison](PAIRED_NOVELTY.md) found additional damaged bottles, but caused false alarms on connectors. Narrowing relationship warnings also failed the logical target, so neither change is included.
+
 A [breakfast-box experiment](MATERIAL_NEIGHBORS.md) recovered two more damaged trays per run. Applying it across all products raised false alarms on good bags, so the table uses it only when the system selects the material model.
 
 A [network trained to recognize expected parts](INVENTORY_TEXTURE.md) helped separate extra objects from normal bag contents. It recovered some overlap on seven to nine previously missed damaged bags without flagging additional good bags. The comparison reuses earlier predictions.
