@@ -2,12 +2,60 @@
 
 from dataclasses import dataclass
 
+import cv2 as cv
+import numpy as np
 import torch
 
 from .linked_count import LinkedCount
-from .prompt_check import segment
-from .prompt_color import expand
 from .prompt_outline import bank, learn
+
+
+def segment(net, image, mask):
+    area = int(mask.sum())
+    if not area or area > mask.size * 0.05:
+        return None
+    y, x = np.where(mask)
+    side = round(np.sqrt(area) * 4)
+    if max(np.ptp(x), np.ptp(y)) >= side:
+        return None
+    scale = 80 / side
+    matrix = np.float32(
+        [[scale, 0, 39.5 - scale * x.mean()], [0, scale, 39.5 - scale * y.mean()]]
+    )
+    tile = cv.warpAffine(
+        np.dstack((image, np.uint8(mask) * 255)),
+        matrix,
+        (80, 80),
+        borderMode=cv.BORDER_REFLECT,
+    )
+    views = np.stack([np.rot90(tile, i) for i in range(4)])
+    with torch.no_grad():
+        raw = net(torch.from_numpy(views)).sigmoid().numpy()
+    mean = np.mean([np.rot90(r, -i) for i, r in enumerate(raw)], axis=0)
+    full = cv.warpAffine(
+        cv.resize(mean, (80, 80)),
+        matrix,
+        image.shape[1::-1],
+        flags=cv.INTER_LINEAR | cv.WARP_INVERSE_MAP,
+    )
+    return full
+
+
+def extend(mask, support, proposed):
+    if not (mask & support).any():
+        return mask
+    _, labels = cv.connectedComponents(np.uint8(support & proposed))
+    keep = np.unique(labels[mask])
+    return mask | np.isin(labels, keep[keep != 0])
+
+
+def expand(mask, supports, probability, threshold=0.5):
+    fine = supports.get("0_1_0.25")
+    middle = supports.get("1_1_0.25")
+    result = mask if fine is None else extend(mask, fine, fine)
+    if probability is not None and middle is not None:
+        result = extend(result, middle, probability > threshold)
+    return result
 
 
 @dataclass

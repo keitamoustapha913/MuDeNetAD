@@ -3,7 +3,7 @@ from unittest import TestCase
 import numpy as np
 import torch
 
-from normal_parts.prompt_check import segment
+from normal_parts.outline_extension import segment
 from normal_parts.prompt_outline import example, learn
 from normal_parts.prompt_results import accept, replay
 from normal_parts.warning_cache import pack, unpack
@@ -57,7 +57,7 @@ class PromptTests(TestCase):
 
 class ExtensionTests(TestCase):
     def test_only_connected_support_can_grow(self):
-        from normal_parts.prompt_color import expand
+        from normal_parts.outline_extension import expand
 
         mask = np.zeros((4, 10), bool)
         mask[2, 0] = True

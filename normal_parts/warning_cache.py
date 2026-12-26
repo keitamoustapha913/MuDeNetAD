@@ -30,6 +30,34 @@ def unpack(data, shape):
     )
 
 
+def score(mask, truth):
+    return [int(truth.sum()), int((mask & truth).sum()), int(mask.sum())]
+
+
+def verified_masks(root, folder, seed, record):
+    from localization_metrics import load_mask
+
+    seen = set()
+    with lzma.open(folder / f"{seed}.bin.xz", "rb") as stream:
+        for path in paths(root):
+            key = path.parent.name + "/" + path.stem
+            im = read(path)
+            mask = unpack(
+                stream.read((im.shape[0] * im.shape[1] + 7) // 8), im.shape[:2]
+            )
+            truth = (
+                load_mask(root, path.parent.name, path, mask.shape)
+                if path.parent.name != "good"
+                else np.zeros_like(mask)
+            )
+            if score(mask, truth) != record["images"].get(key) or key in seen:
+                raise ValueError(f"Different integrated counts on {seed}/{key}")
+            seen.add(key)
+            yield key, im, mask, truth
+        if stream.read(1) or seen != record["images"].keys():
+            raise ValueError("Incomplete test set")
+
+
 if __name__ == "__main__":
     cv.setNumThreads(1)
     torch.set_num_threads(1)

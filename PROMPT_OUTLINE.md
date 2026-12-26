@@ -61,3 +61,11 @@ python -m normal_parts.prompt_color "$ROOT" "$OUT" normal_parts_prompt_extension
 python -m normal_parts.prompt_color_results
 python -m normal_parts.prompt_extension_results
 ```
+
+## Could stable brightness boundaries replace the network?
+
+As a separate check we measured how much of a connected bright region survives the next brightness threshold. The eleven thresholds span half to one and a half times the level estimated from normal photos. We ranked each region by the product of its retained fraction and Dice overlap with the original warning. We required over 90% retention.
+
+With a minimum warning overlap of 40%, replacing the warning reduced structural Dice to 64.98% and 69.11%. Stable regions can merge several objects. A minimum overlap of 80% gave 70.54% and 74.08%, changing only one and three photos respectively. Neither recovered any completely missed defect. This experiment used the earlier color abundance masks and is excluded from the detector.
+
+Run `python -m normal_parts.stable_regions_check "$ROOT" "$OUT" normal_parts_stable_regions.json.xz` followed by `python -m normal_parts.stable_regions_results` to compare replacement, expansion and trimming, including a second ranking with squared retention.
