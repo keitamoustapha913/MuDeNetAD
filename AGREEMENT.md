@@ -214,3 +214,43 @@ the update file absent and OUT pointing to the directory of twelve edits.
 python -m normal_parts.independent_results .artifacts/cross/screw_bag \
   .artifacts/five/run91{5,6,7}/screw_bag "$OUT"
 ```
+
+### Does recognizing rotated parts improve the vote?
+
+We trained a small convolutional network on pairs of rotated crops of normal
+photographs. Each crop had to retrieve its partner from a batch. We stored
+32,768 normal training embeddings in memory and used 16,384 normal validation
+crops to calibrate nearest-neighbor distance. No product names or locations
+enter this training task. Retrieving the same crop in a new orientation is
+easier than recognizing a different instance of the same component.
+
+For each mask we sampled every eighth pixel along both axes. With n samples
+and h distances above the normal 99th percentile, we multiplied its existing
+vote weight by the square root of (h + 1) / (0.01 n + 1), bounded to 0.5–2.
+A mask with no samples keeps its original weight. Even strong evidence
+cannot change a zero agreement weight under this rule.
+
+| Encoder start | Rotated matches / 512 | First structural Dice | Fresh structural Dice | Median over 924 groups | Groups above 85% | Fresh misses |
+|---|---:|---:|---:|---:|---:|---:|
+| Original vote | — | 85.25% | 78.04% | 82.16% | 29 | 7 |
+| 42 | 495 | 85.25% | 78.54% | 82.62% | 35 | 8 |
+| 7 | 491 | 85.24% | 78.00% | 82.43% | 42 | 7 |
+| 13 | 491 | 85.36% | 78.10% | 82.59% | 34 | 7 |
+| 31 | 485 | 85.21% | 78.45% | 81.99% | 23 | 8 |
+| 17 | 496 | 85.27% | 78.46% | 82.63% | 34 | 8 |
+| 23 | 497 | 85.34% | 78.55% | 82.31% | 27 | 7 |
+
+We screened three distance cutoffs and three weighting strengths including
+an inverted control on the first three starts. We fixed the rule above for
+the last three. All six reuse the same twelve detector fits and photos.
+All 924 groups passed logical and combined Dice each time. The median
+structural gain did not replicate on start 31. Rejecting weakly supported
+masks outright also increased misses. The shared detector remains unchanged.
+
+Run `python -m normal_parts.rotation_check` to reproduce the table. Passing
+ROOT MAIN EXTRA SECOND also checks sampled areas and compares decisions
+on the packed masks against the joint histograms (4,092 matched). To refit
+each encoder use `python -m normal_parts.rotation_memory SEED ROOT MAIN EXTRA SECOND`
+with its output path unoccupied. Run `python -m normal_parts.rotation_results all`
+for the initial screen and `python -m normal_parts.rotation_veto` for the
+two-group rejection comparison.

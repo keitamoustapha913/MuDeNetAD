@@ -44,7 +44,7 @@ def collect(root, main, extra, second):
     return result
 
 
-def estimate(item, groups):
+def estimate(item, groups, factors=None):
     ids, negative, positive = np.asarray(item)
     if (
         len(set(ids)) != len(ids)
@@ -62,6 +62,8 @@ def estimate(item, groups):
     iou = np.divide(shared, union, out=np.ones_like(union), where=union > 0)
     weights = np.median(iou[groups[:, :, None], groups[:, None, :]], axis=2)
     weights[weights.sum(1) == 0] = 1.0
+    if factors is not None:
+        weights *= factors[groups]
     score = np.einsum("ijk,jk->ij", bits[:, groups], weights)
     keep = score >= 0.4 * weights.sum(1) - 1e-8
     return np.stack(

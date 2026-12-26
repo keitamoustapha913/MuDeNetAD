@@ -5,7 +5,7 @@ import numpy as np
 STARTS = (42, 7, 13, 31, 17, 23)
 
 
-def vote(masks):
+def vote(masks, factors=None):
     if len(masks) != 6 or any(
         m.dtype != bool or m.shape != masks[0].shape for m in masks
     ):
@@ -19,6 +19,14 @@ def vote(masks):
     weights = np.median(overlap, axis=1)
     if not weights.any():
         weights.fill(1.0)
+    if factors is not None:
+        if (
+            np.shape(factors) != (6,)
+            or not np.isfinite(factors).all()
+            or np.min(factors) <= 0
+        ):
+            raise ValueError("Invalid reliability weights")
+        weights *= factors
     result = sum(w * m for w, m in zip(weights, masks, strict=True))
     return result >= 0.4 * weights.sum() - 1e-8
 
