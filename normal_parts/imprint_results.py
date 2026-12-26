@@ -74,7 +74,7 @@ def compare(prior, records, components, cuts, surface):
     return rows
 
 
-def run(root, live=None):
+def run(root, live=None, *, return_rows=False):
     base = previous(root, root / "normal_parts_junction_live.json.xz", return_rows=True)
     records = read(root / "normal_parts_imprint_results.json.xz")
     components = json.loads(
@@ -112,11 +112,16 @@ def run(root, live=None):
                 )
                 if live:
                     verify_live(checks[s][p], route, variants["selected"])
+            if return_rows:
+                result[s][p] = route, variants["selected"]
+                continue
             result[s][p] = {name: summarize(rows) for name, rows in variants.items()}
             for name, rows in variants.items():
                 pooled[name].update(
                     {k.replace("/", f"/{p}/", 1): v for k, v in rows.items()}
                 )
+        if return_rows:
+            continue
         result[s]["overall"] = {name: summarize(rows) for name, rows in pooled.items()}
     return result
 

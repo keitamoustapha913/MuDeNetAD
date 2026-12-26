@@ -38,6 +38,7 @@ def run(
     strand=False,
     junction=False,
     imprint=False,
+    tint=False,
 ):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
@@ -51,6 +52,7 @@ def run(
     from .outline_inspector import ShapeInspector
     from .strand import StrandInspector
     from .texture_inspector import TextureInspector
+    from .tint import TintInspector
 
     train = load_normals(root / "train/good")
     val = load_normals(root / "validation/good")
@@ -77,6 +79,8 @@ def run(
         inspector = JunctionInspector
     if imprint:
         inspector = ImprintInspector
+    if tint:
+        inspector = TintInspector
     model = inspector.learn(train, val, seed)
     data = evaluate_detector(root, Selected(model))
     return {
@@ -106,6 +110,7 @@ if __name__ == "__main__":
         strand="--strand" in sys.argv[4:],
         junction="--junction" in sys.argv[4:],
         imprint="--imprint" in sys.argv[4:],
+        tint="--tint" in sys.argv[4:],
     )
     with lzma.open(Path(sys.argv[3]) / f"{seed}.json.xz", "wt") as stream:
         json.dump(data, stream, separators=(",", ":"), allow_nan=False)
