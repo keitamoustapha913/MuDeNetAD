@@ -64,6 +64,10 @@ if __name__ == "__main__":
     root = Path(sys.argv[1])
     seed = int(sys.argv[2])
     inspector = LinkedCount
+    if "--trim-edges" in sys.argv[4:]:
+        from .trim_inspector import TrimInspector
+
+        inspector = TrimInspector
     if "--spatial-tip" in sys.argv[4:]:
         from .spatial_tip import SpatialTip
 
