@@ -49,3 +49,16 @@ python -m unittest tests.test_gap_support
 ```
 
 The experimental flag `--gap-practice` in `normal_parts.repeated_inspector_check` includes the earlier outline correction before trimming. Full runs are needed to measure the interaction.
+
+## Full runs with both outline corrections
+
+| Training start | Before trimming | After trimming | Mean per damaged bag after trimming | Complete misses |
+|---|---:|---:|---:|---:|
+| 42 | 74.68% | 74.99% | 63.48% | 16 of 82 |
+| 7 | 79.10% | 79.48% | 68.65% | 11 of 82 |
+
+Trimming changed six and five damaged photos respectively. On unchanged inputs the integrated counts matched the isolated comparison. Two inputs at start 42 showed an interaction. The previous network extended warnings on 000 and 003. Trimming then removed 60 and 58 correct pixels respectively from those warnings, while removing only three extra pixels between them. Both final warnings still covered more correct pixels than the original trimmed detector. There were no interactions at start 7. Neither run changed any logical counts, clean alarms or complete misses.
+
+Paired 95% bootstrap intervals for the pooled gains were −0.24 to +1.31 and −0.13 to +1.35 percentage points. The improvement on these photographs does not establish a reliable benefit on new bags. Training used good photos and artificial edits. Development decisions used the current benchmark.
+
+For each seed run `python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT --gap-practice`. Group the reports by seed in `normal_parts_gap_live.json.xz` and run `python -m normal_parts.consent_progress --trim`. The latter checks all 682 evaluations, reports interactions and carries forward earlier verified results for the other four products.
