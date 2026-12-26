@@ -104,6 +104,10 @@ if __name__ == "__main__":
         from .edge_teacher import EdgeInspector
 
         inspector = EdgeInspector
+    if "--radial-profile" in sys.argv[4:]:
+        from .radial_profile import RadialInspector
+
+        inspector = RadialInspector
     model = inspector.learn(
         load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
     )
