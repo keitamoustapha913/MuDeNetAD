@@ -92,6 +92,10 @@ if __name__ == "__main__":
         from .turn_support import TurnInspector
 
         inspector = TurnInspector
+    if "--motif-gap" in sys.argv[4:]:
+        from .motif_gap import GapReview
+
+        inspector = GapReview
     model = inspector.learn(
         load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
     )
