@@ -56,6 +56,7 @@ def run(
     practice_selection=False,
     local_traces=False,
     palette=None,
+    abundance=False,
 ):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
@@ -157,6 +158,10 @@ def run(
         from .trace_inspector import LocalTraceInspector
 
         inspector = LocalTraceInspector
+    if abundance:
+        from .abundance_inspector import AbundanceInspector
+
+        inspector = AbundanceInspector
     if palette is not None:
         from .palette_inspector import learn
 
@@ -208,6 +213,7 @@ if __name__ == "__main__":
         supported_traces="--supported-traces" in sys.argv[4:],
         practice_selection="--practice-selection" in sys.argv[4:],
         local_traces="--local-traces" in sys.argv[4:],
+        abundance="--abundance" in sys.argv[4:],
         palette=next(
             (
                 mode
