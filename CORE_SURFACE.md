@@ -46,3 +46,9 @@ python -m normal_parts.core_surface_results
 ```
 
 The last command checks the committed evidence. The stage archive groups the first command's results by seed string. The live archive groups the second command's results by seed string and dataset directory name. The audit compares the original counts with the [previous experiment](OVERHANG.md), checks local proposals against separate fits and replays the decisions using the saved eligibility flags and independent count classifications. It checks per-image counts of annotated, correctly marked and predicted pixels. It does not verify exact pixel coordinates from the archives.
+
+## Third initialization
+
+We repeated the full comparison with seed 13 to test sensitivity to training. Structural Dice was 84.46% both before and after the checks. The second count network confirmed the one eligible warning. This fit missed 44 of 90 damaged boxes and flagged seven good boxes. One false warning alone covered 15,472 pixels on good box 071. A third fit on these photographs tests training variability within the same development benchmark.
+
+Run the integrated command above with seed 13 to regenerate the extra record. Use `python -m normal_parts.core_seed_results` to compare all three fits and resample the good and damaged photographs separately.
