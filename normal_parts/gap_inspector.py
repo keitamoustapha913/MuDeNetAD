@@ -31,7 +31,9 @@ class GapInspector:
         return cls(prior, model)
 
     def predict(self, image):
-        prior = self.prior.predict(image)
+        return self.refine(image, self.prior.predict(image))
+
+    def refine(self, image, prior):
         if self.model is None or not prior.any():
             return prior
         model, net, thresholds, _ = self.model

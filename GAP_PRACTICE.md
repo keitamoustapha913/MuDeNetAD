@@ -62,3 +62,9 @@ Trimming changed six and five damaged photos respectively. On unchanged inputs t
 Paired 95% bootstrap intervals for the pooled gains were −0.24 to +1.31 and −0.13 to +1.35 percentage points. The improvement on these photographs does not establish a reliable benefit on new bags. Training used good photos and artificial edits. Development decisions used the current benchmark.
 
 For each seed run `python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT --gap-practice`. Group the reports by seed in `normal_parts_gap_live.json.xz` and run `python -m normal_parts.consent_progress --trim`. The latter checks all 682 evaluations, reports interactions and carries forward earlier verified results for the other four products.
+
+## Protecting an expansion supported by a second network
+
+When the calibrated neural outline adds pixels, the experimental inspector keeps the expanded warning. Otherwise the tear check operates normally. The initial comparison replays the verified counts because expansion can only add pixels. At start 42 this preserves 118 correct pixels and three extra pixels across bags 000 and 003, raising structural Dice from 74.99% to 75.04%. Start 7 stays at 79.48%. No logical or good-image counts change. This addresses only two known interactions and the bootstrap interval includes zero.
+
+Use a new CACHE folder and run `python -m normal_parts.warning_cache ROOT SEED CACHE/SEED.bin.xz --protected-growth` for both starts. Run `python -m normal_parts.protected_results --verify ROOT CACHE` to check the packed masks against the replay on every photo. Omitting `--verify ROOT CACHE` computes the count replay alone.

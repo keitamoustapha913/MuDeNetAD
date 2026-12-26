@@ -72,6 +72,10 @@ if __name__ == "__main__":
         from .spatial_tip import SpatialTip
 
         inspector = SpatialTip
+    if "--protected-growth" in sys.argv[4:]:
+        from .protected_growth import ProtectedGrowth
+
+        inspector = ProtectedGrowth
     model = inspector.learn(
         load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
     )
