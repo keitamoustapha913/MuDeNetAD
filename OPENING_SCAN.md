@@ -50,3 +50,21 @@ Run the first command for each of 42, 7, 13 and 31. Group the four reports by st
 python -m normal_parts.opening_calibration SEED ROOT CONDITIONAL
 python -m normal_parts.opening_calibration_results
 ```
+
+## Full detector verification
+
+We retrained the complete inspector at starts 42 and 7. All 682 evaluations matched the expected counts for marked, predicted and correctly highlighted pixels. Only damaged bags 071 and 074 changed in each run. Both had previously received no warning.
+
+| Start | Structural Dice | Mean Dice per damaged photo | Complete misses | Good bags flagged |
+|---|---:|---:|---:|---:|
+| 42 | 72.21% → 72.50% | 58.51% → 60.52% | 19 → 17 | 5 of 122 |
+| 7 | 75.42% → 75.69% | 63.95% → 66.02% | 14 → 12 | 6 of 122 |
+
+The estimated intervals for the change in pooled structural Dice include zero at both starts. Two recovered photos provide limited evidence. Logical predictions stayed unchanged. The [five-product comparison](FIVE_PRODUCT_PROGRESS.md) reuses the previously verified results for the other four products.
+
+Run the first command for each start. Group the two compressed reports by start in `normal_parts_opening_live.json.xz` for the second command.
+
+```sh
+python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT --opening
+python -m normal_parts.opening_progress
+```
