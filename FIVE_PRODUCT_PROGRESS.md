@@ -213,3 +213,14 @@ fresh-group structural Dice from 78.04% to 79.10%. It also increased complete
 physical misses from seven to eight. Some models consistently marked the
 same healthy part. We need better evidence about the part itself to correct
 those errors. The experiment leaves the shared detector unchanged.
+
+### When the detector counts one screw twice
+
+Two models treated the far end of a healthy screw as a separate part.
+[Checking for duplicate detections](AGREEMENT.md#outcome-of-the-duplicate-landmark-correction)
+reduced the wrong warning but still missed the dark foreign screw.
+[Preserving a separate texture warning](AGREEMENT.md#recovering-a-texture-warning-lost-in-the-final-vote)
+recovered 760 of its 1,552 pixels. In a replay, fresh-group structural Dice
+rose from 78.04% to 79.60% and complete misses fell from seven to six. The
+first group was unchanged. All improvement came from one photo. This
+remains below the 85% target and needs an independent test.

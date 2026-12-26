@@ -386,3 +386,27 @@ run `python -m normal_parts.branch_vote ROOT OUT 42 7 13 31 17 23 1042 1007 1013
 and `python -m normal_parts.branch_results ROOT MAIN EXTRA SECOND OUT` with
 unused output paths. The latter checks all four rules against direct masks
 for both original groups on every photo with a texture proposal.
+
+### Outcome of the duplicate-landmark correction
+
+All twelve retrained inspectors reproduced their original packed predictions
+for 341 photos each. When the overlap test intervened, we ran the remaining
+pipeline both ways. It intervened on damaged bag 031 in twelve fits and 076
+in six. The independent direct vote matched the joint recount for both groups.
+
+| Structural result | Original first | Revised first | Original fresh | Revised fresh |
+|---|---:|---:|---:|---:|
+| Pooled Dice | 85.25% | 85.18% | 78.04% | 78.94% |
+| Mean per damaged photo | 76.36% | 76.24% | 73.54% | 73.44% |
+| Complete misses | 5 | 5 | 7 | 7 |
+
+On 076 the fresh group reduced 4,985 wrong pixels to 1,250 but still
+missed the dark screw. On 031 correct coverage fell from 883 pixels to
+714 in the first group and 715 in the fresh group. Across 924 groups
+structural Dice improved in 252 and declined in 598. Only 26 passed the
+structural target. Logical results were unchanged throughout. We excluded
+this correction. The separate texture experiment recovered correct pixels
+on 076 without losing coverage on 031.
+
+Run `python -m normal_parts.distinct_results` for the overlap thresholds,
+affected photos, per-fit scores and group comparison.
