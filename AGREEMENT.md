@@ -42,3 +42,33 @@ python -m unittest tests.test_agreement_inspector
 ```
 
 We fixed the 40% rule before evaluating a second group initialized with each start increased by 1,000. Run `python -m normal_parts.agreement_check ROOT SECOND SECOND 1000` for fresh masks in SECOND and `python -m normal_parts.agreement_progress --offset 1000` for the recorded comparison. This second group tests training stability on the same images. It cannot establish performance on unseen products.
+
+## The fresh training group did not reproduce the structural pass
+
+We added 1,000 to each training start and left the weighting rule unchanged. We reread all six packed masks per photograph. The independent direct calculation reproduced the histogram-based decision counts on all 341 images.
+
+| Start | Logical Dice | Combined Dice | Structural Dice | Structural misses | Good alarms |
+|---|---:|---:|---:|---:|---:|
+| 1042 | 92.98% | 92.62% | 73.13% | 12 | 7 |
+| 1007 | 96.20% | 95.81% | 73.92% | 13 | 9 |
+| 1013 | 96.14% | 95.39% | 55.53% | 9 | 8 |
+| 1031 | 96.24% | 94.82% | 46.65% | 14 | 11 |
+| 1017 | 94.37% | 93.98% | 73.25% | 12 | 9 |
+| 1023 | 96.48% | 96.05% | 73.42% | 11 | 6 |
+| Weighted vote | 96.58% | 96.23% | **78.04%** | 7 | 5 |
+
+Mean structural Dice per damaged photo was 73.54%. The vote helped compared with every individual fit in the second group, but several fits made the same mistake. On damaged bag 076 the vote marked 4,985 unrelated pixels and missed the defect. On good bag 068 it flagged 3,696 pixels. On damaged bag 075 the number of correctly highlighted pixels fell from 9,073 to 4,013.
+
+## All six-fit groups from the twelve starts
+
+We reloaded 4,092 predictions and recorded the joint pattern of twelve decisions at every pixel. We checked both six-bit projections against the previously saved histograms and matched the two direct group results. We then evaluated all 924 subsets of size six. They overlap and are not independent trials.
+
+| Metric | Minimum | Median | Maximum | Groups passing |
+|---|---:|---:|---:|---:|
+| Logical Dice | 96.42% | 96.64% | 96.77% | 924/924 |
+| Combined Dice | 96.09% | 96.36% | 96.53% | 924/924 |
+| Structural Dice | 74.78% | 82.16% | 85.69% | 29/924 |
+
+None of the 462 partitions into two disjoint groups produced two structural passes. A single vote over all twelve fits reached 84.39% structural Dice with seven complete misses. The first six-run pass is a development result. Consistent attainment of the structural target remains open.
+
+Run `python -m normal_parts.agreement_stability` to audit the joint archive. To generate it from scratch, supply ROOT MAIN EXTRA SECOND in that order with an unused path for normal_parts_twelve_votes.json.xz.

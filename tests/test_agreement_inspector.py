@@ -48,3 +48,24 @@ class AgreementTest(unittest.TestCase):
             vote([np.ones((10, 10), bool)] * 5)
         with self.assertRaises(ValueError):
             AgreementInspector([Mock(route="mobile"), Mock(route="material")])
+
+    def test_group_recount_is_direct_vote(self):
+        from itertools import combinations
+
+        from normal_parts.agreement_stability import estimate
+
+        rng = np.random.default_rng(3)
+        masks = rng.random((12, 8, 7)) > 0.55
+        truth = rng.random((8, 7)) > 0.3
+        code = sum(np.int32(m) << i for i, m in enumerate(masks))
+        hist = np.bincount(
+            (code + 4096 * np.int32(truth)).ravel(), minlength=8192
+        ).reshape(2, -1)
+        ids = np.flatnonzero(hist.sum(0))
+        groups = np.array(list(combinations(range(12), 6)))
+        result = estimate([ids, *hist[:, ids]], groups)
+        for group, row in zip(groups, result, strict=True):
+            self.assertEqual(row.tolist(), score(vote(masks[group]), truth))
+        np.testing.assert_array_equal(
+            groups[::-1], np.asarray([sorted(set(range(12)) - set(g)) for g in groups])
+        )
