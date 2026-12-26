@@ -4,7 +4,26 @@ Imagine an inspector who learns by looking at good products. A scratch is a phys
 
 We tested 1,568 photographs. There were 575 good products, 561 with logical problems and 432 with physical damage. We ran the evaluation with two different starting points for training, called seeds 42 and 7. Both use the same test photographs.
 
-## The full detector
+## Latest shared detector and repeatability
+
+The [weighted vote experiment](AGREEMENT.md) passed all 15 pooled targets once. When we repeated just the screw-bag training with six different starts, 14 of 15 passed. Screw-bag structural localization remains unreliable. Only 29 of 924 possible six-run groups passed that target. All 924 passed logical and combined localization on screw bags. The groups share training runs and test photographs.
+
+| Product | Logical Dice | Structural Dice | Combined Dice | Mean structural Dice per damaged photo | Complete physical misses |
+|---|---:|---:|---:|---:|---:|
+| Juice bottle | 86.24% | 85.17% | 86.16% | 69.91% | 8/94 |
+| Breakfast box | 86.70% | 86.77% | 86.77% | 43.32% | 36/90 |
+| Screw bag, first group | 96.73% | 85.25% | 96.50% | 76.36% | 5/82 |
+| Screw bag, fresh group | 96.58% | **78.04%** | 96.23% | 73.54% | 7/82 |
+| Pushpins | 88.21% | 85.23% | 88.17% | 79.68% | 0/81 |
+| Splicing connectors | 94.14% | 85.89% | 93.72% | 60.68% | 13/85 |
+
+The two screw-bag rows are alternatives on the same 341 images. We retrained the other four products at start 42 with the same route selector. All 1,227 records matched the earlier verified counts. The mobile route combines six fits. Other routes use one. The additional cost and the engineered decision to combine masks are limitations.
+
+Across the 1,568 photographs, the first configuration achieved 91.56% logical, 86.22% structural and 91.08% combined Dice. Giving each damaged image equal weight reduced structural Dice to 65.61%. Substituting the fresh screw-bag group gave 91.52%, 85.73% and 91.01% pooled Dice respectively, with 65.07% mean structural Dice. A high score across products can hide a failure on one category. We still require each product to meet its own targets.
+
+Run `python -m normal_parts.agreement_progress` and `python -m normal_parts.agreement_progress --offset 1000` for the two comparisons. See [training stability](AGREEMENT.md#all-six-fit-groups-from-the-twelve-starts) for the complete grouping study.
+
+## The earlier full detector
 
 The full detector combines neural networks with checks we designed by hand. Each cell below shows the range over the two runs. Dice measures how closely the highlighted area overlaps the marked defect. A perfect match scores 100% and no overlap scores 0%.
 
@@ -37,7 +56,7 @@ The [shared logical experiment](NEURAL_CUT.md) explores how to learn these check
 
 Training used good photographs. We examined benchmark mistakes during development and used them to choose improvements. These five products therefore show progress on a known benchmark. A fair test of generalization still needs fresh data and a fixed method.
 
-## How close is the shared approach?
+## Earlier shared approach with a single fit per product
 
 The [previous five-product verification](PAIRED_NOVELTY.md#checking-the-five-product-comparison) matched the selected route and all three per-image pixel counts across 3,136 evaluations. We retrained the integrated inspector on bottles, pushpins and connectors, and used earlier verified fits for the unchanged breakfast-box and screw-bag paths.
 

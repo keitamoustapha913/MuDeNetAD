@@ -82,3 +82,9 @@ We trained [PatchDensity](normal_parts/patch_density.py) on normal bag photograp
 None of 27 variants passed the structural goal on the second group. Its highest structural result, 79.12%, came with a decline to 84.88% in the first group and six false alarms in the second. On 076 the wrong metal-part mask had a higher peak than the partial defect. A high score within a warning cannot tell us whether its entire extent is correct. We excluded this check.
 
 Run `python -m normal_parts.agreement_density_results` for the table. To refit, run `python -m normal_parts.agreement_density 42 ROOT MAIN EXTRA SECOND` with a fresh output path for normal_parts_agreement_density_42.json.xz.
+
+## Verification across all five products
+
+We ran `python -m normal_parts.agreement_fit ROOT 42 DIRECTORY/PRODUCT.json.xz` for each of the four other products. PRODUCT is the directory name used to label the output file. The inspector receives only normal training and validation arrays and the seed. The inferred routes were context for juice bottles and splicing connectors, material for breakfast boxes and repeated for pushpins. Each required one fit. All 1,227 test images matched the archived counts. For screw bags we separately fitted the six mobile models and used the same vote function on their packed predictions.
+
+Run `python -m normal_parts.agreement_progress --verify DIRECTORY` and repeat with `--offset 1000`. The latter changes only the screw-bag group. These comparisons passed 15 and 14 product-specific pooled targets respectively. The [progress table](FIVE_PRODUCT_PROGRESS.md) includes complete misses and per-image structural performance. The second comparison tests sensitivity to initialization, with the same benchmark used for development throughout.
