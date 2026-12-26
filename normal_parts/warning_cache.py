@@ -100,6 +100,10 @@ if __name__ == "__main__":
         from .strip_practice import StripInspector
 
         inspector = StripInspector
+    if "--edge-teacher" in sys.argv[4:]:
+        from .edge_teacher import EdgeInspector
+
+        inspector = EdgeInspector
     model = inspector.learn(
         load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
     )
