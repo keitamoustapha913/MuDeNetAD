@@ -28,6 +28,15 @@ def compare(prior, record):
         validate(prior[image], truth)
         for key, pair in proposals.items():
             validate([truth, *pair], truth)
+            if key == "core":
+                h, p = pair
+                if not p:
+                    raise ValueError("Empty core")
+                for parent in ("soft", "strong"):
+                    a, b = proposals.get(parent, [0, 0])
+                    if not 0 <= a - h <= b - p:
+                        raise ValueError("Core outside prediction")
+                continue
             if key not in MODES or pair[1] <= record["limits"][key]:
                 raise ValueError("Uncalibrated detection")
             rows[key][image] = [truth, *pair]
@@ -40,20 +49,28 @@ def combine(prior, shape, record):
     variants["spatial"] = shaped
     selected = shaped.copy()
     variants["selected"] = selected
+    variants["image_agreement"] = shaped.copy()
     for image, (truth, proposals) in record["images"].items():
         if "cascade_shape" in shape["images"][image][1] or "soft" not in proposals:
             continue
+        if "strong" in proposals and prefer_segment(
+            prior[image][2],
+            proposals["soft"][1],
+            proposals["soft"][1],
+            max(record["limits"].values()),
+        ):
+            variants["image_agreement"][image] = variants["soft"][image]
         if prefer_segment(
             prior[image][2],
             proposals["soft"][1],
-            "strong" in proposals,
+            proposals.get("core", [0, 0])[1],
             max(record["limits"].values()),
         ):
             selected[image] = variants["soft"][image]
     return variants
 
 
-def run(root, archive, live=None):
+def run(root, archive, live=None, *, alternate=None):
     base = previous(
         root, root / "normal_parts_component_live.json.xz", return_rows=True
     )
@@ -72,6 +89,15 @@ def run(root, archive, live=None):
         raise ValueError("Changed evaluation coverage")
     if any(products.keys() != layout.keys() for products in base.values()):
         raise ValueError("Incomplete discovery records")
+    if alternate:
+        if live or archive.is_dir():
+            raise ValueError(
+                "Alternate segmentation is a replay against stored baseline fits"
+            )
+        override = read(alternate)
+        if override.keys() != active:
+            raise ValueError("Changed alternate segmentation coverage")
+        records = dict.fromkeys(base, override)
     checks = read(live) if live else None
     if live and (
         checks.keys() != base.keys() or any(v.keys() != active for v in checks.values())
@@ -89,7 +115,16 @@ def run(root, archive, live=None):
             else:
                 if layout[p] != {"layout": None}:
                     raise ValueError("Unexpected inactive record")
-                variants = {k: prior for k in (*MODES, "before", "spatial", "selected")}
+                variants = {
+                    k: prior
+                    for k in (
+                        *MODES,
+                        "before",
+                        "spatial",
+                        "selected",
+                        "image_agreement",
+                    )
+                }
             results[s][p] = {name: summarize(rows) for name, rows in variants.items()}
             for name, rows in variants.items():
                 pooled.setdefault(name, {}).update(
@@ -108,10 +143,15 @@ if __name__ == "__main__":
         default=Path("normal_parts_island_segment_results.json.xz"),
     )
     parser.add_argument("--live", type=Path)
+    parser.add_argument(
+        "--alternate",
+        type=Path,
+        help="Use one independently trained segmenter with both previous detector seeds",
+    )
     args = parser.parse_args()
     print(
         json.dumps(
-            run(Path("."), args.archive, args.live),
+            run(Path("."), args.archive, args.live, alternate=args.alternate),
             allow_nan=False,
             separators=(",", ":"),
         )

@@ -67,15 +67,24 @@ class IslandSegment:
                 yield name, (0, None)
 
     def masks(self, image):
-        return {
+        masks = {
             key: mask
             for key, (area, mask) in self.responses(image)
             if area > self.limits[key]
         }
+        if "strong" in masks and "soft" in masks:
+            core = masks["strong"] & masks["soft"]
+            if core.any():
+                masks["core"] = core
+        return masks
 
 
-def prefer_segment(previous, area, strong, limit):
-    return strong and area > 2 * limit and (previous == 0 or previous > 4 * area)
+def prefer_segment(previous, area, core, limit):
+    return (
+        10 * core >= area
+        and area > 2 * limit
+        and (previous == 0 or previous > 4 * area)
+    )
 
 
 @dataclass
@@ -108,7 +117,7 @@ class SegmentInspector:
         if soft is not None and prefer_segment(
             previous.sum(),
             soft.sum(),
-            "strong" in candidates,
+            int(np.count_nonzero(candidates.get("core", False))),
             max(self.segment.limits.values()),
         ):
             return soft

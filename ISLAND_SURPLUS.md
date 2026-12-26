@@ -10,7 +10,7 @@ We compared three sizes of foreground search. The selected rule checks the origi
 
 A small convolutional network also learns to segment the expected components. Its training masks come from the normal interior shapes. It sees brightness and local contrast, with no supplied product coordinates. We evaluate connected regions at three network thresholds, match the largest candidates to expected locations and calibrate unmatched area on good validation images.
 
-The spatial check takes precedence. Otherwise we use the wider neural outline if both the strict and loose thresholds flag the image and the loose area exceeds twice the largest validation limit. We accept it only on an empty prediction or when the previous warning exceeds four times that area. The two thresholds can flag different regions of the same photograph. The multipliers, scale selection and decision order were selected using benchmark feedback.
+The spatial check takes precedence. Otherwise we use the wider neural outline if at least 10% of it also passes the strict threshold and the loose area exceeds twice the largest validation limit. We accept it only on an empty prediction or when the previous warning exceeds four times that area. The multipliers, scale selection and decision order were selected using benchmark feedback.
 
 ## Development results
 
@@ -52,3 +52,18 @@ The spatial result key is `cascade_shape`. The combined result key is `selected`
 Fresh full fits of the spatial inspector matched the route and every predicted, annotated and overlapping pixel count for both seeds on the 312 connector photographs. The other four products abstained during foreground discovery and retain the prior results. Per-image counts can agree even if some pixel locations differ.
 
 To reproduce the integrated spatial run, use `python -m normal_parts.repeated_inspector_check "$seed" .artifacts/five/splicing_connectors "$out" --surplus` for seeds 42 and 7. Use a fresh directory for `--segment` to fit the combined model. The archives map seed strings to records keyed by product name. Run `python -m normal_parts.island_surplus_results --live normal_parts_surplus_live.json.xz` to check the spatial comparison.
+
+
+## Sensitivity to neural training
+
+We trained just the segmenter again at seed 123 and replayed those proposals against each existing detector. Originally, strong and loose masks only needed to occur in the same image. On flipped connector 062, one strong pixel let a spurious 186-pixel proposal displace the earlier warning. The warning then missed the entire defect. Requiring strong support inside at least 10% of the loose mask prevented this replacement. This rule came from reviewing that failure. It needs independent testing.
+
+| Segmenter and decision | Prior seed 42 structural Dice | Prior seed 7 structural Dice |
+|---|---:|---:|
+| Seed 123 with image-level agreement | 71.63% | 76.23% |
+| Seed 123 with overlapping support | 73.12% | 77.76% |
+| Matching segmenter seed with overlapping support | 73.11% | 77.76% |
+
+With the revised decision the third segmenter also recovered 043 in both comparisons and 035 with the seed 7 prior. Retraining all three segmenters reproduced the initial mask counts at the three thresholds. The extra intersection counts allow the stricter decision to be checked. The comparison tests sensitivity to the segmenter seed only.
+
+Run `python -m normal_parts.island_segment_results --alternate normal_parts_island_segment_123.json.xz` and compare `image_agreement` with `selected`. To regenerate the alternate record, run the segmenter check above with seed 123. The compressed archive wraps the raw JSON record under the product name.

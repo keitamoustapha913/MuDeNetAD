@@ -59,11 +59,11 @@ class TestSurplus(unittest.TestCase):
     def test_require_large_soft_mask_and_strong_evidence(self):
         from normal_parts.island_segment import prefer_segment
 
-        self.assertTrue(prefer_segment(0, 21, True, 10))
-        self.assertFalse(prefer_segment(0, 20, True, 10))
-        self.assertFalse(prefer_segment(0, 21, False, 10))
-        self.assertFalse(prefer_segment(84, 21, True, 10))
-        self.assertTrue(prefer_segment(85, 21, True, 10))
+        self.assertTrue(prefer_segment(0, 21, 3, 10))
+        self.assertFalse(prefer_segment(0, 20, 3, 10))
+        self.assertFalse(prefer_segment(0, 21, 2, 10))
+        self.assertFalse(prefer_segment(84, 21, 3, 10))
+        self.assertTrue(prefer_segment(85, 21, 3, 10))
 
     def test_spatial_precedes_network(self):
         from normal_parts.island_segment_results import combine
@@ -87,8 +87,13 @@ class TestSurplus(unittest.TestCase):
         }
         network = {
             "limits": {"soft": 0, "middle": 0, "strong": 0},
-            "images": {"x": [5, {"soft": [2, 4], "strong": [1, 1]}]},
+            "images": {"x": [5, {"soft": [2, 4], "strong": [1, 1], "core": [1, 1]}]},
         }
         self.assertEqual(combine(prior, shape, network)["selected"]["x"], [5, 3, 5])
         shape["images"]["x"][1].clear()
         self.assertEqual(combine(prior, shape, network)["selected"]["x"], [5, 2, 4])
+        del network["images"]["x"][1]["core"]
+        self.assertEqual(combine(prior, shape, network)["selected"], prior)
+        network["images"]["x"][1]["core"] = [2, 2]
+        with self.assertRaises(ValueError):
+            combine(prior, shape, network)
