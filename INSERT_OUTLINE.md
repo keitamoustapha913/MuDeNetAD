@@ -32,3 +32,7 @@ python -m normal_parts.repeated_inspector_check 42 ROOT LIVE_DIR --outlines
 ```
 
 Run `python -m normal_parts.outline_results` to compare the archived stages. Each archive groups two per-seed JSON reports under the corresponding seed keys. Only evaluation reads defect masks.
+
+## Integrated verification
+
+Both full refits matched the route and three per-image pixel counts across 620 evaluations. Run `python -m normal_parts.outline_progress` to compare them with the independent stage predictions. The pooled structural gains were 1.57 and 2.11 percentage points. Paired resampling of 5,000 sets of photographs gave 95% intervals of +0.41 to +2.83 and +0.71 to +3.57 points. The end checks and other verified stages remained fixed.
