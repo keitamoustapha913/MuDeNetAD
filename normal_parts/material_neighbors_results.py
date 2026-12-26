@@ -49,7 +49,9 @@ def compare(prior, record):
     return rows
 
 
-def run(root, archive):
+def run(root, archive, *, transfer=False):
+    if transfer:
+        return report(root, archive, None, compare, include_texture=True)
     return report(root, archive, "material", compare)
 
 
@@ -61,9 +63,11 @@ if __name__ == "__main__":
         nargs="?",
         default=Path("normal_parts_material_neighbors_results.json.xz"),
     )
+    parser.add_argument("--transfer", action="store_true")
+    args = parser.parse_args()
     print(
         json.dumps(
-            run(Path("."), parser.parse_args().archive),
+            run(Path("."), args.archive, transfer=args.transfer),
             allow_nan=False,
             separators=(",", ":"),
         )

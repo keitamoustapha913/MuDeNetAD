@@ -57,19 +57,31 @@ def compare(prior, record):
     return rows
 
 
-def report(root, archive, active, evaluate, live=None):
+def report(root, archive, active, evaluate, live=None, *, include_texture=False):
     base = previous(
         root,
         root / "normal_parts_masked_outline_results.json.xz",
         "larger_extended",
         return_rows=True,
     )
+    if include_texture:
+        texture = read(root / "normal_parts_inventory_texture_results.json.xz")
+        if texture.keys() != base.keys():
+            raise ValueError("Incomplete texture seeds")
+        for seed, products in base.items():
+            if texture[seed].keys() != {
+                p for p, (route, _) in products.items() if route == "mobile"
+            }:
+                raise ValueError("Incomplete texture coverage")
+            for p, record in texture[seed].items():
+                route, prior = products[p]
+                products[p] = (route, compare(prior, record)["fallback_neural_0"])
     records = (
         {
             s: {
                 p: read(archive / f"{p}-{s}.json.xz")
                 for p, (route, _) in products.items()
-                if route == active
+                if active is None or route == active
             }
             for s, products in base.items()
         }
@@ -87,14 +99,14 @@ def report(root, archive, active, evaluate, live=None):
     reports = {}
     for s, products in base.items():
         if set(records[s]) != {
-            p for p, (route, _) in products.items() if route == active
+            p for p, (route, _) in products.items() if active is None or route == active
         }:
             raise ValueError("Changed active products")
         reports[s] = {}
         pooled = {}
         for p, (route, prior) in products.items():
             record = records[s].get(p)
-            if route == active and record is None:
+            if (active is None or route == active) and record is None:
                 raise ValueError("Missing active predictions")
             variants = evaluate(prior, record)
             if live and route == active:

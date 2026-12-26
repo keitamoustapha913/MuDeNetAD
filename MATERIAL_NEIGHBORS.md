@@ -39,3 +39,29 @@ python -m unittest tests.test_material_neighbors
 ```
 
 Look for `fallback_predicted_3_0.25` and `fallback_normal_3_0.25` under `breakfast_box`.
+
+## Applying the same check to every product
+
+We kept the network, pixel filter and threshold settings unchanged and refit on each product's normal photographs. We added warnings only when the [texture inspector](INVENTORY_TEXTURE.md) was silent. The comparison uses stored counts for preceding stages. Each pair gives seeds 42 and 7.
+
+| Product | Structural Dice before | Structural Dice after | Extra good products flagged | Misses recovered |
+|---|---:|---:|---:|---:|
+| Juice bottle | 62.26 / 65.40 | 62.26 / 65.40 | 0 / 0 | 0 / 0 |
+| Breakfast box | 84.56 / 80.06 | 84.61 / 80.11 | 0 / 0 | 2 / 2 |
+| Screw bag | 64.32 / 64.20 | 63.52 / 63.68 | 12 / 10 | 0 / 0 |
+| Pushpins | 69.11 / 66.47 | 68.42 / 66.17 | 1 / 0 | 0 / 0 |
+| Splicing connectors | 66.94 / 71.69 | 66.94 / 71.69 | 0 / 0 | 0 / 0 |
+
+The model assumes a patch's location helps predict its color. The extra false alarms on freely moving components make this a poor general fallback. Across 575 good products the number flagged rose from 21 to 34 and from 17 to 27. The shared inspector therefore does not enable this check universally.
+
+```bash
+roots=("$HOME/Downloads/juice_bottle" .artifacts/cross/{breakfast_box,screw_bag} .artifacts/five/{pushpins,splicing_connectors})
+out=$(mktemp -d)
+for seed in 42 7; do
+    for root in "${roots[@]}"; do
+        python -m normal_parts.material_neighbors_check "$root" "$seed" "$out" --pixel
+    done
+done
+python -m normal_parts.material_neighbors_results --transfer "$out" | cmp - <(xz -dc normal_parts_neighbor_transfer_results.json.xz)
+python -m normal_parts.material_neighbors_results --transfer normal_parts_neighbor_transfer_results.json.xz
+```
