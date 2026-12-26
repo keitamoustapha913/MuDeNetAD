@@ -69,3 +69,9 @@ As a separate check we measured how much of a connected bright region survives t
 With a minimum warning overlap of 40%, replacing the warning reduced structural Dice to 64.98% and 69.11%. Stable regions can merge several objects. A minimum overlap of 80% gave 70.54% and 74.08%, changing only one and three photos respectively. Neither recovered any completely missed defect. This experiment used the earlier color abundance masks and is excluded from the detector.
 
 Run `python -m normal_parts.stable_regions_check "$ROOT" "$OUT" normal_parts_stable_regions.json.xz` followed by `python -m normal_parts.stable_regions_results` to compare replacement, expansion and trimming, including a second ranking with squared retention.
+
+## Full pipeline verification
+
+Run `python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT --extended` at starts 42 and 7. Both reruns reproduced the selected route and all three counts on all 682 evaluations. The grouped report is `normal_parts_extension_live.json.xz`. Run `python -m normal_parts.extension_progress` to check the reports alongside the previously verified fits for the other four products.
+
+Mean Dice per damaged bag reached 57.63% and 63.09%. No logical defect predictions changed. The warning on good bag 081 grew, so pooled logical Dice decreased by less than 0.001 percentage points in each run. Counts of good bags flagged stayed at five and six.
