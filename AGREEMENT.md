@@ -346,3 +346,43 @@ run `python -m normal_parts.distinct_parts SEED ROOT CACHE OUT` per detector
 start and `python -m normal_parts.distinct_results ROOT MAIN EXTRA SECOND OUT`
 to verify edited masks and recompute the joint counts. Use fresh output
 paths for regeneration.
+
+### Recovering a texture warning lost in the final vote
+
+We retrained the [dim texture network](DIM_REPETITION.md) at all twelve
+starts. It finds repeating texture darker than normal and requires support
+across rotated views. Five of 341 photos received at least one proposal.
+The standalone fits used the same training procedure as the corresponding
+stage of the full inspector. We combined their masks with the twelve saved
+full predictions. This is a replay of the combination, not a new end-to-end
+evaluation of the wrapper.
+
+When the texture mask and the original vote overlap, we keep the vote.
+When they are disjoint, we tested replacing the vote with a nonempty
+texture mask. We varied the number of texture models required at each pixel.
+
+| Confirmations | First structural Dice | Fresh structural Dice | Median over 924 groups | Groups improved / worse | Groups above 85% |
+|---|---:|---:|---:|---:|---:|
+| Original vote | 85.25% | 78.04% | 82.16% | 0 / 0 | 29 |
+| One | 85.25% | 78.26% | 82.29% | 457 / 383 | 26 |
+| Two | 85.25% | 78.04% | 82.55% | 420 / 0 | 35 |
+| Three | 85.25% | 78.04% | 82.16% | 0 / 0 | 29 |
+| One or two based on agreement | 85.25% | 79.60% | 82.76% | 628 / 0 | 36 |
+
+One confirmation erased a correct warning on damaged photo 007. We then
+required two confirmations whenever more than half of the full masks have
+IoU above 0.5 with the vote. Otherwise one suffices. This retrospective rule
+preserved 007 and recovered 760 of 1,552 defect pixels on 076 in the fresh
+group, replacing 4,985 unrelated pixels with an 831-pixel warning. Mean
+structural Dice rose from 73.54% to 74.31% and complete misses fell from
+seven to six. No good photo or logical prediction changed.
+
+**All 628 gains come from photo 076.** The groups overlap. We have evidence
+of a specific recovery and still need independent examples. BranchInspector
+is experimental. The default inspector remains unchanged.
+
+Run `python -m normal_parts.branch_results` for the comparison. To regenerate,
+run `python -m normal_parts.branch_vote ROOT OUT 42 7 13 31 17 23 1042 1007 1013 1031 1017 1023`
+and `python -m normal_parts.branch_results ROOT MAIN EXTRA SECOND OUT` with
+unused output paths. The latter checks all four rules against direct masks
+for both original groups on every photo with a texture proposal.

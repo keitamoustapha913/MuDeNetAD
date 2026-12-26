@@ -44,7 +44,7 @@ def collect(root, main, extra, second):
     return result
 
 
-def estimate(item, groups, factors=None):
+def decisions(item, groups, factors=None):
     ids, negative, positive = np.asarray(item)
     if (
         len(set(ids)) != len(ids)
@@ -66,6 +66,13 @@ def estimate(item, groups, factors=None):
         weights *= factors[groups]
     score = np.einsum("ijk,jk->ij", bits[:, groups], weights)
     keep = score >= 0.4 * weights.sum(1) - 1e-8
+    return keep
+
+
+def estimate(item, groups, factors=None):
+    keep = decisions(item, groups, factors)
+    _, negative, positive = np.asarray(item)
+    areas = negative + positive
     return np.stack(
         (np.full(len(groups), positive.sum()), positive @ keep, areas @ keep), axis=1
     )
