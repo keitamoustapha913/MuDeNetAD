@@ -1,5 +1,6 @@
 """Fit a logical localizer from normal image arrays alone."""
 
+from contextvars import ContextVar
 from dataclasses import dataclass
 
 import numpy as np
@@ -9,6 +10,8 @@ from .context_route import ContextRoute
 from .dual_inventory import DualInventory
 from .mass_count import MassCount
 from .origin_inventory import OriginInventory
+
+palette_mode = ContextVar("palette_mode", default=None)
 
 
 def vacancy_mask(model, image):
@@ -47,9 +50,23 @@ class SharedComposition:
         if inventory is not None:
             return cls("mobile", inventory)
         if detector is not None:
-            counts = MassCount.learn(
-                train, val, rows["train"], float(rows["radius"]), seed
-            )
+            mode = palette_mode.get()
+            if mode is None:
+                counts = MassCount.learn(
+                    train, val, rows["train"], float(rows["radius"]), seed
+                )
+            else:
+                from .role_palette import fit
+
+                counts, _ = fit(
+                    train,
+                    val,
+                    rows["train"],
+                    rows["val"],
+                    float(rows["radius"]),
+                    seed,
+                    hard=mode == "hard",
+                )
             if counts is not None:
                 return cls("repeated", counts)
         raise ValueError("No supported composition model on these normal images")

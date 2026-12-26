@@ -37,11 +37,11 @@ def classify(net, ratios):
 
 class MassCount:
     @classmethod
-    def learn(cls, train, val, rows, radius, seed):
+    def learn(cls, train, val, rows, radius, seed, *, table=None):
         self = cls()
         frame = FrameOffset.learn(train)
         self.mass = RoleMass.fit(
-            SimpleNamespace(frame=frame), train, rows, radius, seed
+            SimpleNamespace(frame=frame), train, rows, radius, seed, table=table
         )
         self.limits = self.mass.calibrate(val)
         limit = self.limits["learned"]

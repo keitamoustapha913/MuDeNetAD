@@ -117,13 +117,14 @@ class RoleMass:
         return self.frame.estimate(image), np.maximum(field(self.table, image) - 0.5, 0)
 
     @classmethod
-    def fit(cls, scan, train, rows, radius, seed):
+    def fit(cls, scan, train, rows, radius, seed, *, table=None):
         points = correspondence(rows[:, :-1, :2])
         centers = points.mean(0)
-        with torch.random.fork_rng(devices=[]):
-            table = CenterColor.learn(
-                train, points, radius * max(train.shape[1:3]) / 96, seed
-            ).table()
+        if table is None:
+            with torch.random.fork_rng(devices=[]):
+                table = CenterColor.learn(
+                    train, points, radius * max(train.shape[1:3]) / 96, seed
+                ).table()
         model = cls(scan.frame, table, {})
         records = [model.features(im) for im in train]
         model.seen = repeat_support(records)

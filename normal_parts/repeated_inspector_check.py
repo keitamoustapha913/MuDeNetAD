@@ -55,6 +55,7 @@ def run(
     supported_traces=False,
     practice_selection=False,
     local_traces=False,
+    palette=None,
 ):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
@@ -156,7 +157,12 @@ def run(
         from .trace_inspector import LocalTraceInspector
 
         inspector = LocalTraceInspector
-    model = inspector.learn(train, val, seed)
+    if palette is not None:
+        from .palette_inspector import learn
+
+        model = learn(train, val, seed, palette)
+    else:
+        model = inspector.learn(train, val, seed)
     data = evaluate_detector(root, Selected(model))
     return {
         "route": model.route,
@@ -202,6 +208,10 @@ if __name__ == "__main__":
         supported_traces="--supported-traces" in sys.argv[4:],
         practice_selection="--practice-selection" in sys.argv[4:],
         local_traces="--local-traces" in sys.argv[4:],
+        palette=next(
+            (mode for mode in ("hard", "soft") if "--palette-" + mode in sys.argv[4:]),
+            None,
+        ),
     )
     with lzma.open(Path(sys.argv[3]) / f"{seed}.json.xz", "wt") as stream:
         json.dump(data, stream, separators=(",", ":"), allow_nan=False)
