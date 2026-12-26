@@ -9,15 +9,14 @@ from .paired_errors import compare
 from .region_repair_results import run as previous
 
 
-def progress(root):
+def verified_rows(root):
     base = previous(
         root, root / "normal_parts_region_repair_live.json.xz", return_rows=True
     )
     mobile = run(
         root, root / "normal_parts_fragment_search_live.json.xz", return_rows=True
     )
-    reports = {}
-    pooled = {}
+    results = {}
     for s, rows in mobile.items():
         products = base[s]
         if (
@@ -25,14 +24,24 @@ def progress(root):
             or sum(route == "mobile" for route, _ in products.values()) != 1
         ):
             raise ValueError("Unexpected product coverage")
-        reports[s] = {}
-        pooled[s] = {}
+        results[s] = {}
         for product, (route, prior) in products.items():
             data = rows if route == "mobile" else prior
             if {k: v[0] for k, v in prior.items()} != {
                 k: v[0] for k, v in data.items()
             }:
                 raise ValueError("Changed evaluation images")
+            results[s][product] = data
+    return results
+
+
+def summarize_products(records):
+    reports = {}
+    pooled = {}
+    for s, products in records.items():
+        reports[s] = {}
+        pooled[s] = {}
+        for product, data in products.items():
             reports[s][product] = summarize(data)
             pooled[s].update(
                 {k.replace("/", f"/{product}/", 1): v for k, v in data.items()}
@@ -45,6 +54,10 @@ def progress(root):
         )
     reports["shared"] = compare(pooled, "structural_anomalies")
     return reports
+
+
+def progress(root):
+    return summarize_products(verified_rows(root))
 
 
 if __name__ == "__main__":

@@ -66,3 +66,12 @@ In 5,000 paired resamples of good and damaged photographs, the middle 95% of str
 python -m normal_parts.connection_stability "$ROOT" "$OUT/stability.json.xz"
 python -m normal_parts.connection_stability_results
 ```
+
+## Integrated verification
+
+Both full refits matched the route and three counts on all 624 connector evaluations. These counts measure annotated area, predicted area and overlap. Equal counts cannot establish identical pixel locations. The other four training collections did not have two consistently separated regions in the initial discovery check, so the [five-product comparison](FIVE_PRODUCT_PROGRESS.md) reuses their previous results.
+
+```bash
+python -m normal_parts.connection_results --live normal_parts_connection_live.json.xz
+python -m normal_parts.connection_progress
+```

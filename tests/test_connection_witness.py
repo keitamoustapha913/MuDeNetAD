@@ -81,3 +81,15 @@ class ConnectionTests(unittest.TestCase):
             self.assertTrue(
                 all(v["structural_anomalies"]["misses"] == 13 for v in singles)
             )
+
+    def test_integrated_results(self):
+        from normal_parts.connection_progress import progress
+
+        data = progress(Path(__file__).resolve().parents[1])
+        for seed, alarms in (("42", 17), ("7", 14)):
+            self.assertEqual(data[seed]["passes"], 13)
+            self.assertEqual(data[seed]["overall"]["clean"], alarms)
+            self.assertTrue(
+                data[seed]["splicing_connectors"]["structural_anomalies"]["passed"]
+            )
+            self.assertEqual(data["changes"][seed]["lost"], 0)
