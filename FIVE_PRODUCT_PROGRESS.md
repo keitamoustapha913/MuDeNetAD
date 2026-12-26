@@ -136,3 +136,11 @@ python -m normal_parts.mass_count_results "$out" | cmp - normal_parts_mass_count
 python -m unittest tests.test_mass_count
 python -m normal_parts.mass_count_results
 ```
+
+## Preliminary pushpin shape experiment
+
+A broken pin can still occupy its slot. We learned an intact outline from normal pins, aligned it with the surviving piece and checked where material was missing. A second check looks for pin shapes in unusual colors. We also trained a network to reconstruct erased parts as a separate comparison.
+
+Run `python -m normal_parts.component_completion_results` to replay the two outline checks from saved pixel counts on 310 photos per run. The stricter option (`0.5_deep`) improved structural Dice from 69.11% to 76.77% at seed 42 and from 66.47% to 74.27% at seed 7. Complete misses fell from 14 to 8 and from 16 to 11 out of 81 damaged trays. False alarms on good trays stayed at three and one respectively. The more permissive option (`0.5_core`) reached 76.95% and 75.32% but flagged one more good tray in each run.
+
+To regenerate candidate counts, run `python -m normal_parts.component_completion_check SEED ROOT OUTPUT --stage STAGE` with the pushpin dataset root and separate existing output directories for network, missing and tint. The replay applies missing then tint over the previous predictions. These are exploratory comparisons on the development benchmark. The main table remains unchanged pending integrated training and evaluation.
