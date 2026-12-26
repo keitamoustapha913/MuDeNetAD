@@ -143,3 +143,31 @@ for seed in 42 7 13; do
     .artifacts/five/run91{5,6,7}/screw_bag
 done
 ```
+
+### Where did unstable warnings first appear?
+
+We retrained three individual fits (42, 1007, 1017) and recorded changed
+masks in the order that nested prediction calls returned. All 1,023 final
+masks matched the packed predictions byte for byte. Run
+`python -m normal_parts.stage_trace_results` to verify the final counts
+against the joint histograms and rank photos by the range in wrong pixels.
+A nested lookup can return a mask just to check another decision. The list
+alone does not prove that every intermediate mask replaced the active one.
+
+| Photo | Observation |
+|---|---|
+| Damaged 075 | Fit 42 reached 8,215 correct pixels at radial refinement. Fit 1007 began with 771 unrelated inventory pixels and never recovered. |
+| Damaged 076 | Fits 1007 and 1017 already marked over 4,900 wrong pixels in the inventory step. Fit 42 returned an empty mask. All three missed the damage. |
+| Good 068 | All three inventory masks were empty. Joint composition then added false warnings in both fresh fits. |
+| Damaged 020, 029, 031 and 054 | Fit 1017 had 625, 199, 883 and 840 correct pixels before landmark review. The review replaced each warning with a disjoint region. All four final masks had zero overlap. |
+
+Landmark review also recovered real damage on 026 in fit 1017 and 037 in
+fit 42. The review accepts a larger disjoint endpoint when unexplained area
+exceeds the normal validation maximum. A larger area alone cannot establish
+that the earlier warning was wrong. This motivates testing whether the
+earlier warning also has independent support away from the inventory mask.
+
+To regenerate, run `python -m normal_parts.stage_trace SEED ROOT CACHE OUT`
+for each start with the corresponding packed cache. Use an existing empty
+output directory. Then run `python -m normal_parts.stage_trace_results OUT`
+in a checkout without the combined trace file.
