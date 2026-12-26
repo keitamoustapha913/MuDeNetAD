@@ -43,6 +43,7 @@ def run(
     overhang=False,
     core_surface=False,
     memory=False,
+    repair=False,
 ):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
@@ -57,6 +58,7 @@ def run(
     from .neighborhood_inspector import NeighborhoodInspector
     from .outline_inspector import ShapeInspector
     from .overhang import OverhangInspector
+    from .region_repair import RepairInspector
     from .spin import SpinInspector
     from .strand import StrandInspector
     from .texture_inspector import TextureInspector
@@ -97,6 +99,8 @@ def run(
         inspector = CoreInspector
     if memory:
         inspector = MemoryInspector
+    if repair:
+        inspector = RepairInspector
     model = inspector.learn(train, val, seed)
     data = evaluate_detector(root, Selected(model))
     return {
@@ -131,6 +135,7 @@ if __name__ == "__main__":
         overhang="--overhang" in sys.argv[4:],
         core_surface="--core-surface" in sys.argv[4:],
         memory="--memory" in sys.argv[4:],
+        repair="--repair" in sys.argv[4:],
     )
     with lzma.open(Path(sys.argv[3]) / f"{seed}.json.xz", "wt") as stream:
         json.dump(data, stream, separators=(",", ":"), allow_nan=False)
