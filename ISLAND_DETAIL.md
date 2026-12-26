@@ -41,3 +41,26 @@ python -m unittest tests.test_island_detail tests.test_island_appearance
 ```
 
 The selected report key is `supported`.
+
+## Check integrated predictions against the stage comparisons
+
+Each fit in the first loop shares a primary prediction across the peak, majority and whole-component policies. A separate integrated fit runs the detail policy on the product where component discovery succeeded. On inactive products the detail policy returns the majority prediction directly. The verifier checks the route and three counts per photograph for each policy, including clean photographs. Equal counts do not establish pixel-for-pixel equality.
+
+Use fresh output directories for a new experiment. The first loop skips completed fits when resuming an interrupted evaluation.
+
+```bash
+set -eo pipefail
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+roots=("$HOME/Downloads/juice_bottle" .artifacts/cross/{breakfast_box,screw_bag} .artifacts/five/{pushpins,splicing_connectors})
+fits=$(mktemp -d)
+details=$(mktemp -d)
+for root in "${roots[@]}"; do
+    python -m normal_parts.island_refit "$root" "$fits"
+done
+mkdir "$details/splicing_connectors"
+for seed in 42 7; do
+    python -m normal_parts.repeated_inspector_check "$seed" .artifacts/five/splicing_connectors "$details/splicing_connectors" --detail
+done
+python -m normal_parts.island_refit_results "$fits" --detail "$details" | xz > "$fits/checked.json.xz"
+python -m normal_parts.island_refit_results "$fits/checked.json.xz"
+```
