@@ -70,7 +70,7 @@ def combine(prior, shape, record):
     return variants
 
 
-def run(root, archive, live=None, *, alternate=None):
+def run(root, archive, live=None, *, alternate=None, return_rows=False):
     base = previous(
         root, root / "normal_parts_component_live.json.xz", return_rows=True
     )
@@ -125,11 +125,16 @@ def run(root, archive, live=None, *, alternate=None):
                         "image_agreement",
                     )
                 }
+            if return_rows:
+                results[s][p] = route, variants["selected"]
+                continue
             results[s][p] = {name: summarize(rows) for name, rows in variants.items()}
             for name, rows in variants.items():
                 pooled.setdefault(name, {}).update(
                     {k.replace("/", f"/{p}/", 1): v for k, v in rows.items()}
                 )
+        if return_rows:
+            continue
         results[s]["overall"] = {name: summarize(rows) for name, rows in pooled.items()}
     return records if archive.is_dir() else results
 

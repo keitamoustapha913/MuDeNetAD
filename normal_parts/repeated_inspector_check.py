@@ -35,6 +35,7 @@ def run(
     components=False,
     surplus=False,
     segment=False,
+    strand=False,
 ):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
@@ -44,6 +45,7 @@ def run(
     from .island_surplus import SurplusInspector
     from .neighborhood_inspector import NeighborhoodInspector
     from .outline_inspector import ShapeInspector
+    from .strand import StrandInspector
     from .texture_inspector import TextureInspector
 
     train = load_normals(root / "train/good")
@@ -65,6 +67,8 @@ def run(
         inspector = SurplusInspector
     if segment:
         inspector = SegmentInspector
+    if strand:
+        inspector = StrandInspector
     model = inspector.learn(train, val, seed)
     data = evaluate_detector(root, Selected(model))
     return {
@@ -91,6 +95,7 @@ if __name__ == "__main__":
         components="--components" in sys.argv[4:],
         surplus="--surplus" in sys.argv[4:],
         segment="--segment" in sys.argv[4:],
+        strand="--strand" in sys.argv[4:],
     )
     with lzma.open(Path(sys.argv[3]) / f"{seed}.json.xz", "wt") as stream:
         json.dump(data, stream, separators=(",", ":"), allow_nan=False)
