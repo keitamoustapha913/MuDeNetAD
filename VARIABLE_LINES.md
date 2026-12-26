@@ -49,3 +49,7 @@ python -m normal_parts.line_progress --verify ROOT FINAL
 ```
 
 The three archives are normal_parts_lines_whole.json.xz, normal_parts_lines_variable.json.xz and normal_parts_line_gaps.json.xz respectively. Use fresh output paths. The width check refits the models and verifies their selected ridge counts against the archived variable-region proposals.
+
+## Full retraining
+
+We retrained the complete inspector including the radial and line stages. Reloading all 341 packed predictions per start matched every expected count of annotated, overlapping and predicted pixels. Logical Dice stayed at 96.60% and 96.32%. Combined Dice reached 96.33% and 96.08%. Structural Dice reached 82.70% and 83.12%. The detector still missed 8 and 4 of 82 damaged bags completely and flagged 5 and 6 good bags. The [five-product comparison](FIVE_PRODUCT_PROGRESS.md) retains earlier results on the four unchanged paths.

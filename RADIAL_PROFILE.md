@@ -44,3 +44,7 @@ python -m normal_parts.radial_progress --verify ROOT FINAL
 ```
 
 Refitting the correction on the saved incoming masks matched all 682 expected pixel-count triples.
+
+## Full retraining
+
+Both integrated fits reproduced the expected actual, overlapping and predicted pixel counts on all 341 images each. Structural Dice was 81.42% and 82.90%. The subsequent [line correction](VARIABLE_LINES.md) was evaluated separately.
