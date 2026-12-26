@@ -44,6 +44,7 @@ def run(
     core_surface=False,
     memory=False,
     repair=False,
+    boundary=False,
 ):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
@@ -101,6 +102,10 @@ def run(
         inspector = MemoryInspector
     if repair:
         inspector = RepairInspector
+    if boundary:
+        from .proposal_diffusion import BoundaryInspector
+
+        inspector = BoundaryInspector
     model = inspector.learn(train, val, seed)
     data = evaluate_detector(root, Selected(model))
     return {
@@ -136,6 +141,7 @@ if __name__ == "__main__":
         core_surface="--core-surface" in sys.argv[4:],
         memory="--memory" in sys.argv[4:],
         repair="--repair" in sys.argv[4:],
+        boundary="--boundary" in sys.argv[4:],
     )
     with lzma.open(Path(sys.argv[3]) / f"{seed}.json.xz", "wt") as stream:
         json.dump(data, stream, separators=(",", ":"), allow_nan=False)
