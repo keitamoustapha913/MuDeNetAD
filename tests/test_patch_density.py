@@ -35,3 +35,24 @@ class DensityTests(TestCase):
         self.assertLess(im[mask > 0.9].mean(), 100)
         self.assertGreater(im[mask > 0.9].std(), 1)
         self.assertTrue((crop == 150).all())
+
+    def test_constant_background_and_no_motion(self):
+        from normal_parts.dim_repetition import moving
+        from normal_parts.spatial_density import reference
+
+        x = np.ones((10, 120, 128), np.float32)
+        mean, scale = reference(x)
+        self.assertTrue((scale > 0).all())
+        np.testing.assert_array_equal(mean, x[0])
+        self.assertIsNone(moving(np.zeros((10, 120, 128, 3), np.uint8)))
+
+    def test_motion_follows_normal_variation(self):
+        from normal_parts.dim_repetition import moving
+
+        images = np.zeros((10, 220, 230, 3), np.uint8)
+        images[::2, 25:150, 60:195] = 150
+        box, area, light = moving(images)
+        self.assertTrue(area[50, 90])
+        self.assertFalse(area[15, 20])
+        self.assertGreater(box[0], box[1])
+        self.assertGreater(light, 0)
