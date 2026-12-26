@@ -11,7 +11,7 @@ from normal_parts.junction import (
     observe,
     positions,
 )
-from normal_parts.junction_results import compare
+from normal_parts.junction_results import compare, disagreement
 
 
 def pair(gap=0):
@@ -89,3 +89,15 @@ class TestJunction(unittest.TestCase):
         limits["envelope"][0] = float("nan")
         with self.assertRaises(ValueError):
             compare(prior, record, loose)
+
+    def test_one_run_only_counts_include_missed_predictions(self):
+        a = {"g/1": [0, 0, 10], "s/1": [8, 0, 0], "s/2": [8, 0, 10], "s/3": [8, 3, 7]}
+        b = {"g/1": [0, 0, 0], "s/1": [8, 3, 6], "s/2": [8, 0, 0], "s/3": [8, 5, 9]}
+        counts = disagreement(a, b)
+        self.assertEqual(counts["g"]["predicted"], 10)
+        self.assertEqual(
+            counts["s"], {"one_only": 2, "overlap": 1, "predicted": 16, "correct": 3}
+        )
+        self.assertEqual(counts, disagreement(b, a))
+        with self.assertRaises(ValueError):
+            disagreement(a, {})

@@ -63,7 +63,29 @@ def compare(prior, record, loose):
     return variants
 
 
-def run(root, live=None):
+def disagreement(a, b):
+    """Count alarms present in one fit only. No spatial agreement is inferred."""
+    if a.keys() != b.keys():
+        raise ValueError("Different evaluation sets")
+    result = {}
+    for image, (truth, h, p) in a.items():
+        validate(a[image], truth)
+        validate(b[image], truth)
+        group = image.split("/")[0]
+        counts = result.setdefault(
+            group, {"one_only": 0, "overlap": 0, "predicted": 0, "correct": 0}
+        )
+        if bool(p) == bool(b[image][2]):
+            continue
+        _, hit, area = a[image] if p else b[image]
+        counts["one_only"] += 1
+        counts["overlap"] += int(hit > 0)
+        counts["predicted"] += area
+        counts["correct"] += hit
+    return result
+
+
+def run(root, live=None, *, disagreements=False):
     base = previous(root, root / "normal_parts_strand_live.json.xz", return_rows=True)
     records = read(root / "normal_parts_junction_results.json.xz")
     active = read(root / "normal_parts_strand_live.json.xz")
@@ -98,6 +120,9 @@ def run(root, live=None):
                 )["selected"]
                 if live:
                     verify_live(checks[seed][product], route, variants["selected"])
+            if disagreements:
+                result[seed][product] = variants["selected"]
+                continue
             result[seed][product] = {
                 key: summarize(rows) for key, rows in variants.items()
             }
@@ -105,11 +130,24 @@ def run(root, live=None):
                 pooled[name].update(
                     {k.replace("/", f"/{product}/", 1): v for k, v in rows.items()}
                 )
+        if disagreements:
+            continue
         result[seed]["overall"] = {key: summarize(rows) for key, rows in pooled.items()}
+    if disagreements:
+        a, b = result.values()
+        if a.keys() != b.keys():
+            raise ValueError("Different products")
+        return {p: disagreement(a[p], b[p]) for p in a}
     return result
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", type=Path)
-    print(json.dumps(run(Path("."), parser.parse_args().live), allow_nan=False))
+    parser.add_argument("--disagreements", action="store_true")
+    args = parser.parse_args()
+    print(
+        json.dumps(
+            run(Path("."), args.live, disagreements=args.disagreements), allow_nan=False
+        )
+    )
