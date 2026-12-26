@@ -63,6 +63,7 @@ def run(
     opening=False,
     closed_edges=False,
     trim_edges=False,
+    density=False,
 ):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
@@ -192,6 +193,10 @@ def run(
         from .trim_inspector import TrimInspector
 
         inspector = TrimInspector
+    if density:
+        from .density_inspector import DensityInspector
+
+        inspector = DensityInspector
     if palette is not None:
         from .palette_inspector import learn
 
@@ -250,6 +255,7 @@ if __name__ == "__main__":
         opening="--opening" in sys.argv[4:],
         closed_edges="--closed-edges" in sys.argv[4:],
         trim_edges="--trim-edges" in sys.argv[4:],
+        density="--density" in sys.argv[4:],
         palette=next(
             (
                 mode

@@ -56,3 +56,45 @@ class DensityTests(TestCase):
         self.assertFalse(area[15, 20])
         self.assertGreater(box[0], box[1])
         self.assertGreater(light, 0)
+
+    def test_components_score_excess_and_ignore_background(self):
+        from normal_parts.density_mass import groups
+
+        field = np.full((10, 10), -5, "f")
+        field[1:3, 2:4] = 3
+        field[8, 7] = 9
+        labels, mass = groups(field, 2)
+        self.assertEqual(mass[0], 0)
+        self.assertEqual(mass[labels[1, 2]], 4)
+        self.assertEqual(mass[labels[8, 7]], 7)
+
+    def test_extension_only_follows_connected_region(self):
+        from normal_parts.density_extension import corrections
+
+        old = np.zeros((10, 10), bool)
+        old[1:4, 1:4] = True
+        extra = old.copy()
+        extra[4, 1:4] = True
+        extra[8, 8] = True
+        result = dict(corrections(old, {"7_0": extra}))
+        self.assertEqual(result["7_0_majority"].sum(), 12)
+        self.assertFalse(result["7_0_larger"][8, 8])
+        self.assertTrue(result["7_0"][old].all())
+
+    def test_existing_warning_takes_precedence(self):
+        from unittest.mock import Mock
+
+        from normal_parts.density_inspector import DensityInspector
+
+        image = np.zeros((32, 32, 3), np.uint8)
+        prior = Mock(route="material")
+        mask = np.zeros(image.shape[:2], bool)
+        mask[:2] = True
+        prior.predict.return_value = mask
+        density = Mock()
+        inspector = DensityInspector(prior, density)
+        self.assertIs(inspector.predict(image), mask)
+        density.masks.assert_not_called()
+        prior.predict.return_value = np.zeros_like(mask)
+        density.masks.return_value = {"3_both_0.5": mask}
+        self.assertIs(inspector.predict(image), mask)

@@ -47,3 +47,23 @@ python -m normal_parts.transfer_results
 python -m normal_parts.density_comparison
 python -m unittest tests.test_patch_density
 ```
+
+## Requiring both an unusual peak and a substantial region
+
+In each score map we join neighboring samples above the median validation maximum and sum the excess within each region. A candidate must exceed the largest such sum on good validation photos and contain a peak above the validation limit. We retain pixels above the midpoint cutoff. This suppresses isolated peaks and avoids warning about every nearby pixel.
+
+We selected the three-sample window for the material route after comparing the five products. The detector chooses its route from normal images. The decision to enable this stage on that route, its thresholds and the choice of features were informed by this benchmark. This is a retrospective experiment.
+
+| Earlier inspector | Density start | Misses among 90 damaged boxes | New good boxes flagged | Structural Dice |
+|---|---|---:|---:|---:|
+| 42 | None | 38 | 0 | 86.747% |
+| 42 | 42 | 36 | 0 | 86.773% |
+| 42 | 7 | 34 | 0 | 86.791% |
+| 42 | 13 | 36 | 1 | 86.759% |
+| 42 | 31 | 35 | 0 | 86.776% |
+| 7 | None | 38 | 0 | 86.746% |
+| 7 | 7 | 34 | 0 | 86.820% |
+
+The start 7 comparison with its paired inspector recovered 020, 023, 033 and 043. The same network paired with inspector 42 recovered 042 in place of 020 because the earlier warnings differ. In both main runs 023 and 033 contained small, narrow foreign objects. Good boxes 074 and 099 no longer triggered the new warning at start 7. Start 13 still produced one new alarm on inspector 42.
+
+Run `python -m normal_parts.density_mass SEED ROOT OUTPUT` on breakfast boxes for 42, 7, 13 and 31. Group the reports by seed in `normal_parts_density_mass.json.xz` and run `python -m normal_parts.density_mass_results`. The latter also compares the alternatives on inspector 7 and checks that both main fits reproduce the earlier spatial limits.
