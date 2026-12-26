@@ -68,6 +68,7 @@ def run(
     compact_finish=False,
     outline_consent=False,
     gap_practice=False,
+    axis_review=False,
 ):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
@@ -217,6 +218,10 @@ def run(
         from .gap_inspector import GapInspector
 
         inspector = GapInspector
+    if axis_review:
+        from .axis_review import AxisReview
+
+        inspector = AxisReview
     if palette is not None:
         from .palette_inspector import learn
 
@@ -280,6 +285,7 @@ if __name__ == "__main__":
         compact_finish="--compact-finish" in sys.argv[4:],
         outline_consent="--outline-consent" in sys.argv[4:],
         gap_practice="--gap-practice" in sys.argv[4:],
+        axis_review="--axis-review" in sys.argv[4:],
         palette=next(
             (
                 mode
