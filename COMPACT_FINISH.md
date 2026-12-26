@@ -34,3 +34,16 @@ python -m normal_parts.finish_control ROOT | xz -c > normal_parts_finish_control
 python -m normal_parts.finish_results
 python -m unittest tests.test_compact_finish
 ```
+
+## Preliminary combined comparison
+
+Replaying the [rotation check](DIM_REPETITION.md) and the surface comparison on saved screw-bag predictions gives the following estimates. The surface check left both images changed by the rotation check alone.
+
+| Training start | Earlier structural Dice | Estimated structural Dice | Complete misses before and after |
+|---|---:|---:|---:|
+| 42 | 73.27% | 74.40% | 17 → 16 |
+| 7 | 76.80% | 79.04% | 12 → 11 |
+
+These estimates still fall short of 85%. The [five-product table](FIVE_PRODUCT_PROGRESS.md) uses the earlier verified scores pending full retraining.
+
+For each start, run `python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT --confirmed-dim`, then repeat with a separate output directory and `--compact-finish`. Group each pair of reports by seed in `normal_parts_dim_live.json.xz` and `normal_parts_finish_live.json.xz` respectively. The verification commands `python -m normal_parts.dim_progress` and `python -m normal_parts.finish_progress` require those full-run archives. They check the selected inspection method and pixel counts for each photograph before computing five-product scores.
