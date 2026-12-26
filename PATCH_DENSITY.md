@@ -67,3 +67,16 @@ We selected the three-sample window for the material route after comparing the f
 The start 7 comparison with its paired inspector recovered 020, 023, 033 and 043. The same network paired with inspector 42 recovered 042 in place of 020 because the earlier warnings differ. In both main runs 023 and 033 contained small, narrow foreign objects. Good boxes 074 and 099 no longer triggered the new warning at start 7. Start 13 still produced one new alarm on inspector 42.
 
 Run `python -m normal_parts.density_mass SEED ROOT OUTPUT` on breakfast boxes for 42, 7, 13 and 31. Group the reports by seed in `normal_parts_density_mass.json.xz` and run `python -m normal_parts.density_mass_results`. The latter also compares the alternatives on inspector 7 and checks that both main fits reproduce the earlier spatial limits.
+
+## Can patch scores extend a partial bag warning?
+
+We regenerated the trimmed masks and checked all 682 sets of pixel counts. We then retrained the original patch density networks and checked calibration and the counts for every proposed extension against the previous experiment. We added connected regions touching the previous warning. We also tried requiring overlap on at least half the earlier warning or requiring a larger proposed area. All twelve rules reduced structural Dice at both starts.
+
+For example, growing into a connected region above the median validation maximum using a seven-sample window improved coverage on bag 060 at start 42 from 132 to 1,054 of 1,259 marked pixels. However, the same operation added too much surrounding area elsewhere. Pooled structural Dice dropped to 66.40% and 70.48%. We kept this check out of the inspector.
+
+Run these commands for both starts and group the resulting reports by start in `normal_parts_density_extension.json.xz`. Then run `python -m normal_parts.density_extension_results`.
+
+```sh
+python -m normal_parts.warning_cache ROOT SEED CACHE/SEED.bin.xz --trim-edges
+python -m normal_parts.density_extension ROOT CACHE SEED OUTPUT/SEED.json.xz
+```
