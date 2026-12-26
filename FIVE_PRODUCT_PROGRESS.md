@@ -47,6 +47,8 @@ The [six-start pushpin check](THIN_PARTS.md#do-the-improvements-survive-new-trai
 
 The [normal-image color selection experiment](ROLE_PALETTE.md) brought all six individual pushpin runs above the logical and combined targets. At start 23 it raised logical Dice to 88.22% and structural Dice to 83.98%. Two other starts lost some structural accuracy. Only two of six individual starts passed the structural target. The two main runs reproduced their earlier results.
 
+On [three fresh paired starts](ROLE_PALETTE.md#three-fresh-paired-starts), validation-based color selection improved all three pushpin metrics each time. Logical Dice reached 86.54–88.21% and combined Dice reached 86.51–88.14%. Structural Dice reached 82.49–84.34%. All three runs missed logical case 046.
+
 | Product | Logical Dice | Structural Dice | Combined Dice | Damaged images with no overlap |
 |---|---:|---:|---:|---:|
 | Juice bottle | 86.24–87.09% | 85.17–85.28% | 86.16–86.91% | 8–11 of 94 |

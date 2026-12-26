@@ -75,3 +75,20 @@ The other three starts already preferred the original. We replayed the choice us
 This comparison reuses complete predictions selected at the run level. We designed the criterion after reviewing the six fits. Fresh training starts 101, 202 and 303 are a separate check on the same benchmark. The rule only assesses the color model, and downstream stages have their own sources of variability.
 
 Run `python -m normal_parts.palette_uncertainty SEED ROOT OUTPUT` at each of the original six starts to regenerate per-photo validation losses. Run `python -m normal_parts.uncertainty_results` for the replay and `python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT --palette-stable` for a new fit.
+
+## Three fresh paired starts
+
+We chose starts 101, 202 and 303 before seeing their test results and retrained the full inspector twice per start. Each pair used the same starting seed, once with the original component colors and once with the one-standard-error selection rule. These are fresh restarts on the same photographs. This checks sensitivity to training randomness and leaves generalization to new data open.
+
+| Start | Logical before → after | Structural before → after | Combined before → after | Damaged trays missed before → after |
+|---|---:|---:|---:|---:|
+| 101 | 79.71% → 87.74% | 59.23% → 84.34% | 79.44% → 87.69% | 15 → 1 |
+| 202 | 74.08% → 86.54% | 60.34% → 83.63% | 73.88% → 86.51% | 10 → 2 |
+| 303 | 80.76% → 88.21% | 53.22% → 82.49% | 80.34% → 88.14% | 18 → 4 |
+| Median area | 80.03% → 87.74% | 57.87% → 84.33% | 79.73% → 87.69% | 15 → 0 |
+
+All three starts improved on all three pooled metrics. None passed 85% structural Dice. Across 5,000 resamples of the good and physically damaged photographs, the 95% intervals for the structural gains were +17.32 to +33.34, +17.35 to +29.13 and +20.81 to +37.63 points respectively. No previously detected physical defect lost all overlap.
+
+The new fits each flagged one good tray. They missed one, three and two logical defects respectively. They all missed the same logical case, 046. The median-area combination flagged no good trays and missed that one logical defect. Mean structural Dice per damaged photo was 79.40% for the median-area combination.
+
+Repeat `python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT` with `--local-traces` and `--palette-stable` in separate directories for these three seeds. Run `python -m normal_parts.fresh_palette` for the paired audit of 1,860 evaluations from the two grouped archives.
