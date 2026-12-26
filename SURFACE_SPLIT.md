@@ -53,3 +53,29 @@ for s in 42 7 13 31 17 23; do python -m normal_parts.split_cache ROOT CACHE "$s"
 python -m normal_parts.split_comparison ROOT CACHE
 python -m unittest tests.test_surface_split
 ```
+
+## First comparison and scope of the correction
+
+Both baseline retrainings matched the stored counts for all 275 photos.
+The first three surface models also reproduced their original counts.
+All 20 groups improved pooled and mean structural Dice over each baseline.
+Every group recovered cut 059. On start 42, the first group increased
+correct coverage from 314 to 4,340 pixels on 070 and from 1,091 to 2,283
+on 048. The new group also improved both photos.
+
+Ten of the groups added unrelated surface pixels to a large logical
+warning on 067 in both baseline runs. This led to an additional area
+limit. We now retain the old warning if the total proposed area exceeds
+the number of pixels in one component crop, using the smallest field of
+view learned by the three models. This is a retrospective rule. It only
+limits area and does not guarantee that all pixels lie on one object.
+
+The original comparison remains available with `python -m normal_parts.split_comparison`.
+To test the bounded version from scratch, use the cache above and fresh
+paths for the two live records.
+
+```bash
+python -m normal_parts.split_verify ROOT CACHE 42 42 7 13
+python -m normal_parts.split_verify ROOT CACHE 7 31 17 23
+python -m normal_parts.split_progress
+```

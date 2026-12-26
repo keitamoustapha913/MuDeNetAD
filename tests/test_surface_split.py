@@ -69,3 +69,14 @@ class SplitTests(unittest.TestCase):
             fit.return_value = Mock(route="material")
             SplitInspector.learn(None, None, 7, surface_seeds=(31, 17, 23))
             self.assertEqual([x.args[-1] for x in surface.call_args_list], [31, 17, 23])
+
+    def test_capacity_limits_pixel_additions(self):
+        from normal_parts.split_inspector import capacity
+        from normal_parts.split_progress import bounded
+
+        prior = {"k": [10, 2, 4]}
+        edits = {"k": [10, 4, 17]}
+        self.assertEqual(bounded(prior, edits, capacity(2)), prior)
+        self.assertEqual(bounded(prior, edits, capacity(3)), edits)
+        with self.assertRaises(ValueError):
+            bounded(prior, {"k": [10, 7, 5]}, 64)

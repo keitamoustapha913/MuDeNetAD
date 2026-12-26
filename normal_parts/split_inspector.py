@@ -22,6 +22,11 @@ def expand(prior, masks, *, fallback=True):
     return prior | np.isin(labels, ids[ids != 0])
 
 
+def capacity(radius):
+    # Match the field of view used by surface_relief.crops.
+    return max(4, round(radius) * 2) ** 2
+
+
 class SplitInspector:
     def __init__(self, prior, models):
         self.prior = prior
@@ -45,10 +50,14 @@ class SplitInspector:
         prior = self.prior.predict(image)
         if not self.models:
             return prior
+        limit = min(capacity(m.radius) for m in self.models)
+        if prior.sum() > limit:
+            return prior
         proposals = []
         for model in self.models:
             mask = model.masks(image).get("max")
             if mask is None:
                 return prior
             proposals.append(mask)
-        return expand(prior, proposals)
+        result = expand(prior, proposals)
+        return result if result.sum() <= limit else prior
