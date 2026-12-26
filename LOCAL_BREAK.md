@@ -46,3 +46,17 @@ python -m normal_parts.local_break SEED ROOT MINED --mine
 python -m normal_parts.scene_calibration SEED ROOT SCENE_MIXED MIXED mixed
 python -m normal_parts.scene_calibration SEED ROOT SCENE_ERASE ERASE erase
 ```
+
+## Can agreement improve an existing warning?
+
+We regenerated the earlier inspector masks and verified the pixel counts on all 682 evaluations. We repeated both local training procedures at both starts. All four compressed reports matched the original files byte for byte. We then checked where the two new predictions overlapped the earlier warning.
+
+Using the training limit on connected confidence and adding both masks only when all three warnings shared a pixel improved structural Dice from 72.21% to 73.32% and from 75.42% to 76.17%. Only damaged bag 068 changed. Restricting the extension to pixels supported by both new models reached 72.90% and 75.62%. With the validation limit, the larger extension also changed bag 044 at start 7 and scored 75.82% overall on damaged bags in that run. No variant recovered a complete miss. A gain concentrated in one photograph is weak evidence for adding two networks to the shared inspector. The main table excludes this experiment.
+
+Run the cache command for both starts. MIXED and ERASE must contain the saved weights from the commands above. Run the final two commands once from the repository root with a fresh output path for the archive.
+
+```sh
+python -m normal_parts.warning_cache ROOT SEED CACHE/SEED.bin.xz --spatial-tip
+python -m normal_parts.break_agreement ROOT CACHE MIXED ERASE normal_parts_break_agreement.json.xz
+python -m normal_parts.break_agreement_results
+```
