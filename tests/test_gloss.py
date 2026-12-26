@@ -32,3 +32,12 @@ class GlossTests(unittest.TestCase):
         self.assertEqual(x.shape, (6, 16))
         self.assertTrue(np.isfinite(x).all())
         self.assertTrue((x[::2] != x[1::2]).any())
+
+    def test_soft_examples_keep_the_same_gloss_pairs(self):
+        images = np.random.default_rng(7).integers(
+            0, 200, (2, 128, 128, 3), dtype=np.uint8
+        )
+        prior = np.stack(list(simulate(images, 5, 12)))
+        revised = np.stack(list(simulate(images, 5, 12, soft=True)))
+        np.testing.assert_array_equal(prior[1::2], revised[1::2])
+        self.assertTrue((prior[::2] != revised[::2]).any())

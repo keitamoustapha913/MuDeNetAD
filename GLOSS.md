@@ -48,3 +48,39 @@ python -m normal_parts.gloss_results normal_parts_gloss_42.json.xz 42
 python -m normal_parts.gloss_control SCREW_BAG_ROOT
 python -m unittest tests.test_gloss
 ```
+
+## Soft inserts during training
+
+We broadened the training distribution. Half of simulated inserts in
+expectation now use low texture contrast and a Gaussian edge width
+between 2 and 10 pixels. The underlying shapes, simulated reflections
+and calibration procedure remain paired with the original experiment.
+
+Each start preserved every insert at all three blur settings, on the
+original placements and a second set from seed 31. That is 360 simulated
+warnings per start on the same 60 validation photos. On 300 additional
+pairs from the original generator, both starts preserved every insert.
+They recognized 258 and 252 reflections respectively, down from 290
+and 297. The broader training reduced sensitivity to lighting.
+
+| Correction training start | Groups improved over preceding inspector | Groups passing structural target | Fresh structural Dice |
+|---|---:|---:|---:|
+| Original 42 | 462 | 149 | 82.79% |
+| Original 1042 | 462 | 149 | 82.79% |
+| Soft 42 | 387 | 139 | 82.79% |
+| Soft 1042 | 0 | 90 | 81.79% |
+
+No group lost pooled Dice compared with its input. The wider simulation
+did not produce a repeatable improvement on the real photos. Keep these
+variants separate. Use `GlossInspector.learn(train, val, seed, soft=True)`
+or add `--soft` to the regeneration command. Replay stored counts with
+`python -m normal_parts.gloss_results normal_parts_gloss_soft_42.json.xz 42`
+and substitute 1042 in both positions for the second fit.
+
+The replay checks the joint prediction frequencies against the saved
+inputs. It skips groups where even assigning all new outline pixels
+to the reflection could not cover half the final warning. For eligible
+groups it computes the veto on each distinct mask and checks the pixel
+counts of any reconstructed upstream correction. Defect annotations
+are used for evaluation only. The other four product routes reuse their
+previous results.

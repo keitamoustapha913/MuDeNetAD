@@ -41,8 +41,9 @@ def candidates(image, level):
         yield box, mask, describe(image[box], mask)
 
 
-def simulate(images, seed, n):
+def simulate(images, seed, n, *, soft=False):
     rng = np.random.default_rng(seed)
+    extra = np.random.default_rng(seed + 12345)
     side = 112
     y, x = np.mgrid[-56:56, -56:56]
     for _ in range(n):
@@ -73,6 +74,11 @@ def simulate(images, seed, n):
             + rng.normal(0, rng.choice([2, 25]), (1, 1, 3))
             + (texture - texture.mean()) * rng.uniform(0, 1)
         )
+        if soft and extra.random() < 0.5:
+            alpha = cv.GaussianBlur(np.float32(mask), (0, 0), extra.uniform(2, 10))[
+                ..., None
+            ]
+            material = color + extra.uniform(0, 0.15) * (texture - texture.mean())
         opaque = tile * (1 - alpha) + material * alpha
         for edited in (opaque, gloss):
             yield describe(np.uint8(edited.clip(0, 255)), mask)
@@ -80,13 +86,13 @@ def simulate(images, seed, n):
 
 class Gloss:
     @classmethod
-    def learn(cls, train, val, seed):
+    def learn(cls, train, val, seed, *, soft=False):
         sample = np.stack(
             [cv.cvtColor(im[::5, ::5], cv.COLOR_BGR2GRAY) for im in train]
         )
         obj = cls()
         obj.level = cv.threshold(sample.reshape(-1, 1), 0, 1, cv.THRESH_OTSU)[0]
-        x = torch.tensor(np.stack(list(simulate(train, seed, 1200))))
+        x = torch.tensor(np.stack(list(simulate(train, seed, 1200, soft=soft))))
         obj.mean = x.mean(0)
         obj.std = x.std(0).clamp(min=1e-4)
         x = (x - obj.mean) / obj.std
@@ -152,12 +158,15 @@ class GlossInspector:
         self.model = model
 
     @classmethod
-    def learn(cls, train, val, seed):
+    def learn(cls, train, val, seed, *, soft=False):
         from .spill import SpillInspector
 
         prior = SpillInspector.learn(train, val, seed)
         return cls(
-            prior, Gloss.learn(train, val, seed) if prior.route == "mobile" else None
+            prior,
+            Gloss.learn(train, val, seed, soft=soft)
+            if prior.route == "mobile"
+            else None,
         )
 
     def predict(self, image):

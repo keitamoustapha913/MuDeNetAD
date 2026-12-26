@@ -6,6 +6,25 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Latest experimental comparison
 
+The [reflection check](GLOSS.md) suppressed one false alarm on a good
+screw bag. The first group was unchanged. For the fresh group, logical
+Dice reached 96.61%, structural Dice **82.79%** and combined Dice 96.34%.
+Across 1,568 photos, that configuration reached 91.53% logical, 86.21%
+structural and 91.06% combined Dice, still passing 14 of 15 targets.
+The number of completely missed physical defects remained 62 of 432.
+The first configuration still passed 15 of 15.
+
+The gain reproduced at both starts, but the model erased some artificial
+inserts with soft edges. Training with softer examples fixed that control
+at the cost of the real-image gain at one start. These are experimental
+alternatives. The reflection check needs more validation before deployment.
+
+```sh
+python -c 'from normal_parts.split_progress import progress, read, Path; progress(Path("."), read(Path("normal_parts_gloss_1042.json.xz")), trimmed=True)'
+```
+
+## Earlier packaging correction
+
 [Removing excess packaging from warnings](SPILL.md) improved screw-bag
 structural Dice from 85.25% to **85.65%** for the first group and from
 81.26% to **81.79%** for the fresh group. Logical Dice stayed at 96.73%

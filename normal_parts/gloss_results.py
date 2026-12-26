@@ -140,13 +140,21 @@ if __name__ == "__main__":
     torch.set_num_threads(1)
     ref = read(Path("normal_parts_twelve_votes.json.xz"))
     branches = read(Path("normal_parts_branch_votes.json.xz"))
+    soft = "--soft" in sys.argv
+    if soft:
+        sys.argv.remove("--soft")
     path = Path(sys.argv[1])
     seed = int(sys.argv[2])
     previous = read(Path(f"normal_parts_spill_{seed}.json.xz"))
     if len(sys.argv) > 3:
         root, main, extra, second, dim = map(Path, sys.argv[3:])
         val = load_normals(root / "validation/good")
-        model = Gloss.learn(load_normals(root / "train/good"), val, seed)
+        model = Gloss.learn(load_normals(root / "train/good"), val, seed, soft=soft)
+        if soft:
+            from .gloss_control import check
+
+            for control in (13, 31):
+                print("control", seed, control, check(model, val, control), flush=True)
         z = model.scores(np.stack(list(simulate(val, seed + 2, 300))))
         print(
             seed,
