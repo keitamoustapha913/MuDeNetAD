@@ -67,3 +67,5 @@ The [integrated count archive](normal_parts_color_live.json.xz) covers the `sele
 ```bash
 python -m normal_parts.color_distance_results --live normal_parts_color_live.json.xz
 ```
+
+The [follow-up comparison](COLOR_MAJORITY.md) tests when an unusual color should replace an existing warning.

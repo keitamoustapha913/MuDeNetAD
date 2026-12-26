@@ -79,12 +79,15 @@ class PeakInspector:
     def route(self):
         return self.prior.route
 
-    def predict(self, image):
-        primary = (
+    def primary(self, image):
+        return (
             self.prior.detector.primary(image)
             if self.route == "repeated"
             else self.prior.predict(image)
         )
+
+    def predict(self, image):
+        primary = self.primary(image)
         if primary.any() or self.colors is None:
             return primary
         fields = self.colors.fields(image)

@@ -22,12 +22,16 @@ class Selected:
         return {"selected": self.model.predict(image)}
 
 
-def run(root, seed, *, peak=False):
+def run(root, seed, *, peak=False, majority=False):
+    from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
 
     train = load_normals(root / "train/good")
     val = load_normals(root / "validation/good")
-    model = (PeakInspector if peak else SharedInspector).learn(train, val, seed)
+    inspector = (
+        MajorityInspector if majority else PeakInspector if peak else SharedInspector
+    )
+    model = inspector.learn(train, val, seed)
     data = evaluate_detector(root, Selected(model))
     return {
         "route": model.route,
@@ -41,6 +45,11 @@ if __name__ == "__main__":
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     seed = int(sys.argv[1])
-    data = run(Path(sys.argv[2]), seed, peak="--peak" in sys.argv[4:])
+    data = run(
+        Path(sys.argv[2]),
+        seed,
+        peak="--peak" in sys.argv[4:],
+        majority="--majority" in sys.argv[4:],
+    )
     with lzma.open(Path(sys.argv[3]) / f"{seed}.json.xz", "wt") as stream:
         json.dump(data, stream, separators=(",", ":"), allow_nan=False)
