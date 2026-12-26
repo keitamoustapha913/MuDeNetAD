@@ -41,6 +41,7 @@ class TraceInspector:
         )
 
     limit_growth = False
+    limit_extent = False
     fit_slender = staticmethod(Slender.learn)
 
     def predict(self, image):
@@ -56,6 +57,7 @@ class TraceInspector:
             and strong.sum() > area / 2
             and broad is not None
             and broad.sum() > previous.sum()
+            and (not self.limit_extent or max(strong.sum(), broad.sum()) <= 2 * area)
             and (not self.limit_growth or broad.sum() <= 2 * strong.sum())
             and (strong & broad).sum() > strong.sum() / 2
         ):
@@ -86,3 +88,9 @@ class SupportedTraceInspector(TraceInspector):
     """Require at least half the proposed area in high-confidence evidence by size."""
 
     limit_growth = True
+
+
+class LocalTraceInspector(SupportedTraceInspector):
+    """Reject single-insert proposals larger than two typical learned components."""
+
+    limit_extent = True

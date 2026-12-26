@@ -114,3 +114,11 @@ At start 23 one warning covered 28,975 pixels and missed the entire 945-pixel de
 Separately, a full fit at start 13 using `--practice-selection` achieved 88.08% logical, 81.25% structural and 87.99% combined Dice. It flagged one good tray and missed four damaged trays. It remains below the structural target.
 
 Run `python -m normal_parts.median_inspector` to reproduce the scores from saved counts. The median rule is a designed fallback requiring three trained inspectors. It uses no test labels to choose a prediction. These results remain specific to the development benchmark.
+
+## When both masks are too large
+
+At seed 23, independent refits of the thin and textured insert networks showed that 13 warnings larger than 4,000 pixels matched the thin network's broad hit and prediction counts. These included all five false alarms on good trays. None of those large final counts matched the texture network's preferred raw mask. Count matches alone cannot establish that the same pixels were selected.
+
+On good tray 002, the strong core contained 10,824 pixels and the broad warning contained 9,595. Both were already much larger than an ordinary component. On damaged tray 063 the broad mask missed every marked pixel while the core covered 586 of 945. The two masks start from different peak maps, so the strong mask need not be contained in the broad one.
+
+The experimental `--local-traces` option also rejects a proposal if either mask exceeds twice the typical component area estimated on normal training photos. This multiplier is manually chosen. A genuine large foreign object may also be rejected, so all six starts need checking. The earlier comparisons remain unchanged. The two seed 23 diagnostics can be reproduced with `python -m normal_parts.slender_insert 23 ROOT OUTPUT` and `python -m normal_parts.textured_insert 23 ROOT OUTPUT` in different output directories.

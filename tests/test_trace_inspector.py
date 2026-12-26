@@ -124,3 +124,16 @@ class TraceTests(TestCase):
         self.assertIs(model.predict(None), self.previous)
         broad[4] = False
         self.assertIs(model.predict(None), broad)
+
+    def test_limit_extent_rejects_large_core_even_with_stable_growth(self):
+        from normal_parts.trace_inspector import LocalTraceInspector
+
+        model = LocalTraceInspector(**vars(self.model))
+        strong = self.empty.copy()
+        strong[:6] = True
+        broad = self.empty.copy()
+        broad[:5] = True
+        model.slender.masks.return_value = {"3_2": strong, "7_-2": broad}
+        self.assertIs(model.predict(None), self.previous)
+        model.prior.outline.shape.limits["area"] = 30
+        self.assertIs(model.predict(None), broad)
