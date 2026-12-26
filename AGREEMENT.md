@@ -410,3 +410,29 @@ on 076 without losing coverage on 031.
 
 Run `python -m normal_parts.distinct_results` for the overlap thresholds,
 affected photos, per-fit scores and group comparison.
+
+## Can a large opening recover a partially highlighted part?
+
+On screw-bag structural photo 075, the fresh group covered 4,013 of
+9,439 marked pixels. We tested whether a separate scan could find the
+whole part. The scan scores each opening by its inscribed radius capped
+at the radius of a circle with the same area, multiplied by the neural
+center confidence. It traces the inner and outer edges of the strongest
+candidate if its score exceeds every normal training and validation score.
+
+| Start | Validation maximum | Training maximum | Highest test score | Photos above validation maximum | Good photos among them |
+|---|---:|---:|---:|---:|---:|
+| 42 | 19.95 | 30.08 | 29.03 | 7 | 4 |
+| 7 | 20.46 | 30.63 | 29.98 | 7 | 4 |
+| 13 | 20.08 | 30.16 | 29.27 | 6 | 4 |
+
+Across all 341 photos per start, no candidate cleared both limits.
+Even the lower validation limit missed 075 in every run and flagged
+four good bags each time. Size and center confidence alone failed to
+separate this part from normal openings. The scan remains an experiment
+and changes none of the reported five-product predictions.
+
+To repeat, create an empty output directory and run
+`python -m normal_parts.large_opening SEED SCREW_BAG_ROOT OUTPUT_DIR`
+for each start. The compressed records contain both limits in validation,
+training order and the scores and masks above the lower limit.
