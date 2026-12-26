@@ -54,3 +54,30 @@ class TestNeighbors(unittest.TestCase):
         np.testing.assert_array_equal(
             model.masks(image)["candidate"], mask & (image[:, :, 0] > 0)
         )
+
+    def test_normal_range_does_not_wrap_unsigned_values(self):
+        from unittest.mock import Mock
+
+        from normal_parts.material_neighbors import ObservedRange
+
+        base = Mock()
+        base.masks.return_value = {"m": np.array([[True, True, True, False]])}
+        values = np.uint8([[[0], [20], [255], [240]]])
+        model = ObservedRange(base, np.full_like(values, 20), np.full_like(values, 210))
+        np.testing.assert_array_equal(
+            model.masks(values)["m"], [[True, False, True, False]]
+        )
+
+    def test_existing_alarm_preserved(self):
+        from unittest.mock import Mock
+
+        from normal_parts.neighborhood_inspector import NeighborhoodInspector
+
+        prior, local = Mock(), Mock()
+        inspector = NeighborhoodInspector(prior, local)
+        prior.predict.return_value = np.eye(2, dtype=bool)
+        self.assertIs(inspector.predict(None), prior.predict.return_value)
+        local.masks.assert_not_called()
+        prior.predict.return_value = np.zeros((2, 2), bool)
+        local.masks.return_value = {"predicted_3_0.25": np.ones((2, 2), bool)}
+        self.assertTrue(inspector.predict(None).all())

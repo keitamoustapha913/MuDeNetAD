@@ -245,3 +245,34 @@ class PixelCalibration:
         proposals = self.base.masks(image)
         unusual = self.score(image) > self.threshold
         return {key: mask & unusual for key, mask in proposals.items()}
+
+
+@dataclass
+class ObservedRange:
+    """Keep local evidence outside normal color ranges, including rare appearances."""
+
+    base: PixelCalibration
+    low: np.ndarray
+    high: np.ndarray
+
+    @property
+    def limits(self):
+        return self.base.limits
+
+    @classmethod
+    def learn(cls, train, val, seed):
+        base = PixelCalibration.learn(train, val, seed)
+        low = train[0].copy()
+        high = low.copy()
+        for split in (train, val):
+            for image in split:
+                np.minimum(low, image, out=low)
+                np.maximum(high, image, out=high)
+                if split is train:
+                    for name, v in base.base.fields(image).items():
+                        base.limits[name] = max(base.limits[name], float(v.max()))
+        return cls(base, low, high)
+
+    def masks(self, image):
+        outlier = ((image < self.low) | (image > self.high)).any(2)
+        return {key: mask & outlier for key, mask in self.base.masks(image).items()}

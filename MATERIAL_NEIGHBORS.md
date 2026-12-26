@@ -65,3 +65,11 @@ done
 python -m normal_parts.material_neighbors_results --transfer "$out" | cmp - <(xz -dc normal_parts_neighbor_transfer_results.json.xz)
 python -m normal_parts.material_neighbors_results --transfer normal_parts_neighbor_transfer_results.json.xz
 ```
+
+## Accounting for rare normal appearances
+
+We repeated the five-product check using the maximum patch errors from both training and validation. We also required at least one color channel outside the range observed at that position across the two normal splits. To reproduce, use the transfer commands with `--range` in place of `--pixel` and compare against `normal_parts_neighbor_range_results.json.xz`.
+
+The number of extra good products flagged dropped to four and two, but only one of the two previously recovered tray defects remained. Neither universal method recovered a new damaged image outside the material route. We kept the original pixel filter only for the material route. This is a benchmark-informed choice. The route itself is selected from normal images, without a category argument.
+
+The integrated entry point is `NeighborhoodInspector.learn(train, val, seed).predict(image)` in `normal_parts.neighborhood_inspector`. It keeps all existing predictions and checks local material only on empty masks. To compare the stored counts after the moving-inventory improvement, run `python -m normal_parts.material_neighbors_results normal_parts_material_pixel_results.json.xz --integrated` and inspect `fallback_predicted_3_0.25`.

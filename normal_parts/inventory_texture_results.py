@@ -57,7 +57,16 @@ def compare(prior, record):
     return rows
 
 
-def report(root, archive, active, evaluate, live=None, *, include_texture=False):
+def report(
+    root,
+    archive,
+    active,
+    evaluate,
+    live=None,
+    *,
+    include_texture=False,
+    selected="fallback_neural_0",
+):
     base = previous(
         root,
         root / "normal_parts_masked_outline_results.json.xz",
@@ -110,7 +119,7 @@ def report(root, archive, active, evaluate, live=None, *, include_texture=False)
                 raise ValueError("Missing active predictions")
             variants = evaluate(prior, record)
             if live and route == active:
-                verify_live(refits[s][p], route, variants["fallback_neural_0"])
+                verify_live(refits[s][p], route, variants[selected])
             reports[s][p] = {m: summarize(v) for m, v in variants.items()}
             for name, v in variants.items():
                 pooled.setdefault(name, {}).update(

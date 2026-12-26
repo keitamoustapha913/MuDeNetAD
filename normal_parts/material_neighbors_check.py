@@ -14,6 +14,7 @@ from .material_neighbors import (
     JointCalibration,
     LocalCalibration,
     MaterialNeighbors,
+    ObservedRange,
     PixelCalibration,
 )
 
@@ -29,6 +30,7 @@ if __name__ == "__main__":
         ("--local", LocalCalibration),
         ("--joint", JointCalibration),
         ("--pixel", PixelCalibration),
+        ("--range", ObservedRange),
     ]:
         methods.add_argument(flag, dest="method", action="store_const", const=kind)
     parser.set_defaults(method=MaterialNeighbors)

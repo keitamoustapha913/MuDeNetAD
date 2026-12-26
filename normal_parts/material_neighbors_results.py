@@ -49,7 +49,19 @@ def compare(prior, record):
     return rows
 
 
-def run(root, archive, *, transfer=False):
+def run(root, archive, *, transfer=False, integrated=False, live=None):
+    if transfer and integrated or live and not integrated:
+        raise ValueError("Live verification requires the integrated material policy")
+    if integrated:
+        return report(
+            root,
+            archive,
+            "material",
+            compare,
+            live,
+            include_texture=True,
+            selected="fallback_predicted_3_0.25",
+        )
     if transfer:
         return report(root, archive, None, compare, include_texture=True)
     return report(root, archive, "material", compare)
@@ -64,10 +76,18 @@ if __name__ == "__main__":
         default=Path("normal_parts_material_neighbors_results.json.xz"),
     )
     parser.add_argument("--transfer", action="store_true")
+    parser.add_argument("--integrated", action="store_true")
+    parser.add_argument("--live", type=Path)
     args = parser.parse_args()
     print(
         json.dumps(
-            run(Path("."), args.archive, transfer=args.transfer),
+            run(
+                Path("."),
+                args.archive,
+                transfer=args.transfer,
+                integrated=args.integrated,
+                live=args.live,
+            ),
             allow_nan=False,
             separators=(",", ":"),
         )
