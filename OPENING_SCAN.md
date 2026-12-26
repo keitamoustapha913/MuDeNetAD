@@ -37,3 +37,16 @@ python -m normal_parts.opening_evidence SEED ROOT EVIDENCE
 python -m normal_parts.opening_results
 python -m unittest tests.test_opening_scan
 ```
+
+## Does checking texture before setting the alarm limit help?
+
+We set a new peak limit using only regions that passed the interior check. We tried good training and validation photos separately. We also tested restricting the warning area to the range of opening sizes seen during training. We applied all four variants to both saved inventory runs.
+
+With the validation limit and no size restriction, start 31 recovered both defects but added false alarms on good bags 071 and 118. Start 13 recovered only defect 071 and added three false alarms. Start 7 raised 10 or 11 new alarms on good bags, depending on the earlier inspector. Its new warnings on damaged bags 017 and 033 missed the damage entirely. The training limit recovered one defect at start 13 and neither at 31. The size restriction excluded both desired warnings at every start. We kept the original calibration.
+
+Run the first command for each of 42, 7, 13 and 31. Group the four reports by start in `normal_parts_opening_conditional.json.xz` before running the comparison.
+
+```sh
+python -m normal_parts.opening_calibration SEED ROOT CONDITIONAL
+python -m normal_parts.opening_calibration_results
+```
