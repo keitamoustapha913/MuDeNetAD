@@ -45,3 +45,7 @@ We added two input channels to a small segmentation network. One encodes how rar
 For the last row we required both additional predictions to exist and kept the entire mask of median size. We screened different scales on the same benchmark. The median changed three and eleven photos, without recovering any more missed defects. The 95% resampling intervals for the gains were −0.60 to +1.04 and −0.17 to +1.31 points. We left this experiment out of the integrated detector.
 
 Run `python -m normal_parts.stain_support SEED ROOT OUTPUT` with starts 42 and 7. The grouped archive is `normal_parts_stain_support.json.xz`. Run `python -m normal_parts.stain_results` for the replay and other scales.
+
+## Integrated verification
+
+The two complete mobile fits reproduced the expected route and per-photo counts on all 682 evaluations. This verifies area and overlap counts, without establishing pixel identity. Logical Dice remained 96.58% and 96.30%. Combined Dice reached 96.09% and 95.85%. Five and six good bags still triggered alarms. Run `python -m normal_parts.abundance_progress` to check the grouped archive `normal_parts_abundance_live.json.xz` against the replay and rebuild the five-product comparison.
