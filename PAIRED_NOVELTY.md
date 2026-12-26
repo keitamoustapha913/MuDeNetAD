@@ -91,3 +91,22 @@ The selected policy fills only previously empty masks. For bottles, it recovered
 | Complete misses out of 94 damaged bottles | 33 / 34 | 20 / 28 |
 
 Use the same commands as the alignment comparison with `--support` and `normal_parts_novelty_support_results.json.xz`. The selected entry is `fallback_any_0.5`. For integrated inference use `ComponentInspector.learn(train, val, seed).predict(image)` from `normal_parts.component_inspector`.
+
+### Checking the five-product comparison
+
+The verifier composes the prior outline results with the selected inventory, material and linked-component decisions. It checks every photograph against counts produced during model inference. The new fits cover bottles, connectors and pushpins. The unchanged moving-inventory and material paths use the earlier [screw-bag](INVENTORY_TEXTURE.md) and [breakfast-box](MATERIAL_NEIGHBORS.md#integrated-verification) fits. Matching annotated, predicted and overlapping pixel counts does not prove pixel-for-pixel identity.
+
+```bash
+set -eo pipefail
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+out=$(mktemp -d)
+for root in "$HOME/Downloads/juice_bottle" .artifacts/five/{pushpins,splicing_connectors}; do
+    mkdir "$out/${root##*/}"
+    for seed in 42 7; do
+        python -m normal_parts.repeated_inspector_check "$seed" "$root" "$out/${root##*/}" --components
+    done
+done
+python -m normal_parts.component_inspector_results "$out" | cmp - <(xz -dc normal_parts_component_live.json.xz)
+python -m normal_parts.component_inspector_results
+python -m unittest tests.test_component_inspector
+```

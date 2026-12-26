@@ -39,7 +39,7 @@ Training used good photographs. We examined benchmark mistakes during developmen
 
 ## How close is the shared approach?
 
-Fresh training reproduced the per-image pixel counts for the [five-product comparison and connector detail check](ISLAND_DETAIL.md#fresh-training-check) and the [integrated screw-bag outline detector](MASKED_OUTLINE.md#integrated-screw-bag-check).
+The [five-product verification](PAIRED_NOVELTY.md#checking-the-five-product-comparison) matched the selected route and all three per-image pixel counts across 3,136 evaluations. We retrained the integrated inspector on bottles, pushpins and connectors, and used earlier verified fits for the unchanged breakfast-box and screw-bag paths.
 
 The shared approach applies the same procedure to each collection of good photographs. It still uses human-designed rules to choose which patterns to learn. It clears 10 of 15 targets across both training runs. Every product passes logical and combined localization. Physical damage remains below target on all five.
 
@@ -69,7 +69,7 @@ When two warnings compete, the detector can now [favor a strongly discolored reg
 
 On screw bags the detector practices finding [enlarged parts](MAGNIFIED_PARTS.md) and learns the [usual package outline](MASKED_OUTLINE.md). This reduced complete misses from 51 to 38 in one run and from 47 to 35 in the other. The first run added one false alarm.
 
-The shared approach missed the damaged area entirely on 154 or 161 of 432 photographs. It flagged 17 or 21 of the 575 good products. The color and component checks were chosen using benchmark comparisons, and the table combines saved stage results. Consider a screw bag. A missing part can affect a large area, while a scratch may cover a few pixels. The combined score can exceed 95% even when many scratches go unnoticed. We need to track complete misses alongside pixel overlap.
+The shared approach missed the damaged area entirely on 130 or 146 of 432 photographs. It flagged 21 and 17 of the 575 good products at seeds 42 and 7 respectively. Across all five products, pooled structural Dice was 75.89% and 74.76%. Giving each damaged image equal weight reduced these scores to 48.62% and 46.30%. The color and component checks were chosen using benchmark comparisons, and the table combines saved stage results. Consider a screw bag. A missing part can affect a large area, while a scratch may cover a few pixels. The combined score can exceed 95% even when many scratches go unnoticed. We need to track complete misses alongside pixel overlap.
 
 ## Earlier experiment on logical defects alone
 
