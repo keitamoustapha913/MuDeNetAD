@@ -35,3 +35,20 @@ python -m normal_parts.magnified_parts_results "$out" | cmp - <(xz -dc normal_pa
 python -m normal_parts.magnified_parts_results
 python -m unittest tests.test_magnified_parts tests.test_scale_match tests.test_scale_transfer
 ```
+
+## Does independent confirmation help?
+
+We trained a second segmentation network with seed plus one, using the same discovered components and a new sequence of synthetic edits. We required intersection over union above 50% between an independent connected prediction and the first shape-checked mask. With the larger projected mask policy, screw-bag structural Dice fell from 50.14 / 51.64% to 46.22 / 50.64%. Complete misses rose from 47 / 45 to 49 / 46. Clean alarms stayed at 6 / 6. The [combined detector](MASKED_OUTLINE.md) therefore keeps the first network and shape comparison.
+
+The [paired archive](normal_parts_magnified_pair_results.json.xz) also contains the original controls. The verifier checks those counts against the first experiment before reporting the paired results.
+
+```bash
+set -eo pipefail
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+out=$(mktemp -d)
+for seed in 42 7; do
+    python -m normal_parts.magnified_parts_check .artifacts/cross/screw_bag "$seed" "$out" --paired
+done
+python -m normal_parts.magnified_parts_results "$out" --paired | cmp - <(xz -dc normal_parts_magnified_pair_results.json.xz)
+python -m normal_parts.magnified_parts_results normal_parts_magnified_pair_results.json.xz --paired
+```

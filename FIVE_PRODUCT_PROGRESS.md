@@ -45,7 +45,7 @@ The shared approach applies the same procedure to each collection of good photog
 |---|---:|---:|---:|---:|
 | Juice bottle | 85.42–86.72% | 62.26–65.40% | 82.81–84.14% | 33–34 of 94 |
 | Breakfast box | 85.77–86.51% | 80.06–84.56% | 84.73–86.13% | 43–47 of 90 |
-| Screw bag | 96.30–96.58% | 37.36–46.11% | 95.34–95.67% | 47–51 of 82 |
+| Screw bag | 96.30–96.54% | 59.09–60.59% | 95.53–95.87% | 35–38 of 82 |
 | Pushpins | 87.80–88.19% | 66.47–69.11% | 87.51–87.95% | 14–16 of 81 |
 | Splicing connectors | 93.93–94.01% | 66.94–71.69% | 92.47–92.82% | 26–29 of 85 |
 
@@ -59,7 +59,9 @@ The latest pushpin experiment [learned to find bent and shortened tips](AXIAL_DE
 
 When two warnings compete, the detector can now [favor a strongly discolored region](COLOR_MAJORITY.md). On connectors it also [compares each end with healthy examples](ISLAND_APPEARANCE.md). This caught all 12 flipped ends. A [second check](ISLAND_DETAIL.md) compares strips within each end to narrow the warning around individual levers. It also uses neural reconstruction to confirm additional warnings.
 
-The shared approach missed the damaged area entirely on 167 or 173 of 432 photographs. It flagged 17 or 20 of the 575 good products. The color and component checks were chosen using benchmark comparisons, and the table combines saved stage results. Consider a screw bag. A missing part can affect a large area, while a scratch may cover a few pixels. The combined score can exceed 95% even when many scratches go unnoticed. We need to track complete misses alongside pixel overlap.
+On screw bags the detector practices finding [enlarged parts](MAGNIFIED_PARTS.md) and learns the [usual package outline](MASKED_OUTLINE.md). This reduced complete misses from 51 to 38 in one run and from 47 to 35 in the other. The first run added one false alarm.
+
+The shared approach missed the damaged area entirely on 154 or 161 of 432 photographs. It flagged 17 or 21 of the 575 good products. The color and component checks were chosen using benchmark comparisons, and the table combines saved stage results. Consider a screw bag. A missing part can affect a large area, while a scratch may cover a few pixels. The combined score can exceed 95% even when many scratches go unnoticed. We need to track complete misses alongside pixel overlap.
 
 ## Earlier experiment on logical defects alone
 
