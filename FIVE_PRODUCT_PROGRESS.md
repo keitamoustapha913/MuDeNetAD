@@ -48,7 +48,7 @@ The shared approach applies the same procedure to each collection of good photog
 | Juice bottle | 86.24–87.09% | 85.17–85.28% | 86.16–86.91% | 8–11 of 94 |
 | Breakfast box | 86.16–86.70% | 86.75% in both | 86.36–86.76% | 38 of 90 |
 | Screw bag | 96.30–96.58% | 68.99–71.53% | 95.80–96.06% | 18–21 of 82 |
-| Pushpins | 87.80–88.19% | 77.70–79.32% | 87.66–88.08% | 8–11 of 81 |
+| Pushpins | 87.80–88.19% | 80.70–81.81% | 87.70–88.12% | 0–1 of 81 |
 | Splicing connectors | 94.14–94.32% | 85.89–86.32% | 93.72–93.90% | 13 of 85 |
 
 The [connection network](CONNECTION_WITNESS.md) learned by comparing normal connections with rearranged ones. It helped remove two false alarms per run while preserving logical detections. Redrawing affected ends improved overlap, though both runs still missed 13 damaged connectors. Two full connector fits matched the expected counts across 624 evaluations. With earlier stages fixed at seed 7, only 13 of 20 extra network starts cleared 85%. Run `python -m normal_parts.connection_progress` for the previous comparison.
@@ -93,9 +93,9 @@ When two warnings compete, the detector can now [favor a strongly discolored reg
 
 On screw bags the detector practices finding [enlarged parts](MAGNIFIED_PARTS.md) and learns the [usual package outline](MASKED_OUTLINE.md). This reduced complete misses from 51 to 38 in one run and from 47 to 35 in the other. The first run added one false alarm.
 
-The shared approach missed the damaged area entirely on 88 or 91 of 432 photographs. It flagged 17 and 14 of the 575 good products at seeds 42 and 7 respectively. Across all five products, pooled structural Dice was 85.11% and 85.24%. Giving each damaged image equal weight reduced these scores to 59.72% and 59.25%. The color and component checks were chosen using benchmark comparisons, and the table combines saved stage results. Consider a screw bag. A missing part can affect a large area, while a scratch may cover a few pixels. The combined score can exceed 95% even when many scratches go unnoticed. We need to track complete misses alongside pixel overlap.
+The shared approach missed the damaged area entirely on 80 or 81 of 432 photographs. It flagged 17 and 14 of the 575 good products at seeds 42 and 7 respectively. Across all five products, pooled structural Dice was 85.15% and 85.28%. Giving each damaged image equal weight reduced these scores to 61.02% and 60.87%. The color and component checks were chosen using benchmark comparisons, and the table combines saved stage results. Consider a screw bag. A missing part can affect a large area, while a scratch may cover a few pixels. The combined score can exceed 95% even when many scratches go unnoticed. We need to track complete misses alongside pixel overlap.
 
-The two main fits missed the same 80 damaged photographs across the five products. These include 35 breakfast boxes, 16 screw bags, 13 connectors, 8 pushpin trays and 8 bottles. Repeating training alone is unlikely to resolve these shared errors. We need better evidence for the small defects that both fits overlook.
+The two main fits missed the same 72 damaged photographs across the five products. These include 35 breakfast boxes, 16 screw bags, 13 connectors and 8 bottles. Repeating training alone is unlikely to resolve these shared errors. We need better evidence for the small defects that both fits overlook.
 
 ## Earlier experiment on logical defects alone
 
@@ -145,4 +145,6 @@ Run `python -m normal_parts.component_completion_results` to replay the two outl
 
 To regenerate candidate counts, run `python -m normal_parts.component_completion_check SEED ROOT OUTPUT --stage STAGE` with the pushpin dataset root and separate existing output directories for network, missing and tint. The replay applies missing then tint over the previous predictions. Two [integrated fits](SILHOUETTES.md) reproduced the stricter variant across 620 evaluations. Neither lost any previously detected defect. Run `python -m normal_parts.silhouette_progress` to verify that intermediate result.
 
-We then [simulated breaks](SILHOUETTES.md#when-the-intact-outline-fits-backward) on both sides of the learned outline. The system compares the surviving piece with these examples to decide which end broke off. Structural Dice reached 79.32% and 77.70% at seeds 42 and 7. Both full fits matched the expected pixel counts for every photo. The new outlines improved overlap without changing complete misses or false alarms. Eight damaged trays still had no overlap in either run. Run `python -m normal_parts.cut_progress` to verify the current table and totals.
+We then [simulated breaks](SILHOUETTES.md#when-the-intact-outline-fits-backward) on both sides of the learned outline. The system compares the surviving piece with these examples to decide which end broke off. Structural Dice reached 79.32% and 77.70% at seeds 42 and 7. Both full fits matched the expected pixel counts for every photo. The new outlines improved overlap without changing complete misses or false alarms. Eight damaged trays still had no overlap in either run. Run `python -m normal_parts.cut_progress` for that comparison.
+
+The [new end checks](END_PROFILE.md) learn which end of each component should carry a point. Comparing both ends recovered eight and ten missed defects in the two runs. A separate thickness correction narrowed one oversized warning. The full pipeline reproduced all 620 expected pushpin records. Structural Dice reached 81.81% and 80.70% while mean Dice per damaged photo reached 78.37% and 76.85%. One run still missed a foreign object. Run `python -m normal_parts.profile_progress` to verify the current table and totals.

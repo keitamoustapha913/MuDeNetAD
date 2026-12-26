@@ -35,3 +35,20 @@ python -m normal_parts.repeated_inspector_check 7 ROOT OUTPUT --profiles
 ```
 
 The two fit reports use filenames 42.json.xz and 7.json.xz. For the archived comparison we combine the reports under the corresponding seed keys. The development process used benchmark errors to select these rules, so a separate blind evaluation is still needed.
+
+## Full training and evaluation
+
+The integrated runs reproduced the route and three counts per photograph across all 620 evaluations. These are counts of actual defective pixels, predicted defective pixels and pixels in both sets. Matching counts do not guarantee identical masks.
+
+| Structural localization | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Previous pooled Dice | 79.32% | 77.70% |
+| With end checks alone | 80.21% | 78.89% |
+| With end checks and thickness correction | 81.81% | 80.70% |
+| Previous mean Dice per damaged image | 71.40% | 68.22% |
+| New mean Dice per damaged image | 78.37% | 76.85% |
+| Defects missed completely | 0 of 81 | 1 of 81 |
+
+The thickness correction affected only one photograph in each run. All recovered detections came from the end checks. On one bent tip the first run highlighted only 31 of 121 defective pixels. Counting a detection therefore gives a more optimistic picture than measuring its overlap. Both runs remain below the 85% structural target.
+
+Run `python -m normal_parts.profile_progress` to verify the results, including controls and paired resampling of 5,000 sets of photographs. The 95% resampling intervals for the total pooled gain were +0.39 to +5.97 and +0.60 to +6.82 percentage points. The end checks alone gave intervals of +0.28 to +1.81 and +0.45 to +2.30 points.
