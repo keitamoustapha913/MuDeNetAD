@@ -55,3 +55,11 @@ python -m unittest tests.test_outline_consent
 ```
 
 The experimental flag `--outline-consent` in `normal_parts.repeated_inspector_check` applies this check after rotation confirmation and surface comparison. This order requires separate full runs because the new input masks may differ.
+
+## Full runs after rotation and finish checks
+
+Adding the 99th-percentile outline check raised structural Dice from 74.40% to 74.68% and from 79.04% to 79.10%. Mean Dice per damaged bag reached 63.28% and 68.38%. The changes affected 20 and nine damaged photographs respectively. Neither run changed any logical counts, good-image alarms or complete misses. No newly changed count involved a mask already revised by the rotation or finish check.
+
+The paired 95% bootstrap intervals for the pooled gains were +0.01 to +0.69 and +0.01 to +0.15 percentage points. They resample good and damaged photos separately. They do not measure uncertainty from choosing settings on this benchmark.
+
+Run `python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT --outline-consent` at 42 and 7. Group the reports by seed in `normal_parts_consent_live.json.xz`. Run `python -m normal_parts.consent_progress` to check the selected inspection method and image counts against the isolated experiment and report interactions separately.
