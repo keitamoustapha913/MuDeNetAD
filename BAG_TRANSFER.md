@@ -49,3 +49,18 @@ We also simulated scuffs on bright material found in normal photos. A small netw
 In the first run, on damaged bag 020 the network covered 594 of 642 marked pixels with a 633-pixel warning. The earlier warning missed the patch entirely. But on bag 057 it replaced a warning that touched 3,512 marked pixels with one that touched none. Across all photos, direct replacement increased the number of complete misses by one in both runs. The fallback recovered no missed defects. We kept the earlier inspector.
 
 Run `python -m normal_parts.surface_wear SEED ROOT OUTPUT` with seeds 42, 7 and 13. The archive groups the three candidate reports by seed. Run `python -m normal_parts.wear_results` for the two paired comparisons. There is no matching third integrated baseline in this study.
+
+## Changing the finish of a whole component
+
+Instead of adding a patch, we reduced the contrast of a connected bright object in its original surroundings. We estimated the brightness separating the two groups from good training images and calibrated the network on good validation images. In some photos a bright region may represent only part of an object or several touching objects.
+
+| Pooled structural Dice using local peaks (`3_0`) | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Previous inspector | 68.99% | 71.53% |
+| Replace with single network | 67.22% | 70.58% |
+| Replace with median-area network prediction | 67.95% | 71.28% |
+| Use median area only if previously silent | 68.99% | 71.70% |
+
+The median chooses a whole prediction from networks started at 42, 7 and 13, including empty masks. Both columns use the same three candidate networks. The fallback added one detection at seed 7 and changed nothing at seed 42. The median proposal did not fire on faint object 067. We retained the existing inspector.
+
+Run `python -m normal_parts.matte_component SEED ROOT OUTPUT` for the three seeds. The grouped archive is `normal_parts_bag_matte.json.xz`. Run `python -m normal_parts.matte_results` for the paired comparisons and lists of changed photos.
