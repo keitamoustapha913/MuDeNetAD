@@ -94,7 +94,7 @@ def sample(images, entry, rng, active):
     return np.uint8(tile * (1 - alpha) + paint.clip(0, 255) * alpha), target
 
 
-def train_net(images, samples, seed, steps, *, mine=False):
+def train_net(images, samples, seed, steps, *, mine=False, sampler=sample):
     rng = np.random.default_rng(seed)
     torch.manual_seed(seed)
     net = SurfaceNet().to(memory_format=torch.channels_last)
@@ -118,7 +118,7 @@ def train_net(images, samples, seed, steps, *, mine=False):
                     )
                 batch.append((im[y : y + 64, x : x + 64], np.zeros((64, 64), "f")))
             else:
-                batch.append(sample(images, samples[k], rng, j % 3 != 0))
+                batch.append(sampler(images, samples[k], rng, j % 3 != 0))
         x, y = map(np.stack, zip(*batch, strict=True))
         logits = net(torch.from_numpy(x))
         loss = F.binary_cross_entropy_with_logits(
