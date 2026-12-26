@@ -76,10 +76,10 @@ class DetailFallback:
     composition: object = None
 
     @classmethod
-    def learn(cls, train, val, seed):
+    def learn(cls, train, val, seed, *, joint=None):
         from .role_rotation import RotationFallback
 
-        prior = RotationFallback.learn(train, val, seed)
+        prior = RotationFallback.learn(train, val, seed, joint=joint)
         composition = prior.prior.prior.prior.joint.composition
         if composition.route != "material":
             return cls(prior, None, None, composition)

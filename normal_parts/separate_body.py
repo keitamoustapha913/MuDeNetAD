@@ -75,10 +75,11 @@ class BodyAwareComposition:
     validator: SeparateBody | None
 
     @classmethod
-    def learn(cls, train, val, seed):
+    def learn(cls, train, val, seed, *, joint=None):
         from .surface_envelope import JointComposition
 
-        joint = JointComposition.learn(train, val, seed)
+        if joint is None:
+            joint = JointComposition.learn(train, val, seed)
         composition = joint.composition
         if composition.route != "mobile" or composition.model.axis is None:
             return cls(joint, None)

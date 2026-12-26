@@ -228,10 +228,10 @@ class ExchangeDetector:
     exchange: MaterialExchange | None
 
     @classmethod
-    def learn(cls, train, val, seed):
+    def learn(cls, train, val, seed, *, joint=None):
         from .separate_body import BodyAwareComposition
 
-        prior = BodyAwareComposition.learn(train, val, seed)
+        prior = BodyAwareComposition.learn(train, val, seed, joint=joint)
         composition = prior.joint.composition
         if composition.route != "material":
             return cls(prior, None)

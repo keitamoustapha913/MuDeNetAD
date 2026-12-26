@@ -1,0 +1,44 @@
+"""Refit the shared route selector and all stages used by a repeated inventory."""
+
+import json
+import lzma
+import sys
+from pathlib import Path
+
+import cv2 as cv
+import torch
+
+from .color_distance import SharedInspector
+from .data import load_normals
+from .fine_surface_check import evaluate_detector
+
+
+class Selected:
+    def __init__(self, model):
+        self.model = model
+        self.limits = {}
+
+    def masks(self, image):
+        return {"selected": self.model.predict(image)}
+
+
+def run(root, seed):
+    train = load_normals(root / "train/good")
+    val = load_normals(root / "validation/good")
+    model = SharedInspector.learn(train, val, seed)
+    data = evaluate_detector(root, Selected(model))
+    return {
+        "route": model.route,
+        "images": {
+            k: [t, *v.get("selected", [0, 0])] for k, (t, v) in data["images"].items()
+        },
+    }
+
+
+if __name__ == "__main__":
+    cv.setNumThreads(1)
+    torch.set_num_threads(1)
+    seed = int(sys.argv[1])
+    data = run(Path(sys.argv[2]), seed)
+    with lzma.open(Path(sys.argv[3]) / f"{seed}.json.xz", "wt") as stream:
+        json.dump(data, stream, separators=(",", ":"), allow_nan=False)

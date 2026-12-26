@@ -112,11 +112,11 @@ class RegisteredFallback:
     support: int
 
     @classmethod
-    def learn(cls, train, val, seed):
+    def learn(cls, train, val, seed, *, joint=None):
         from .material_exchange import ExchangeDetector
         from .patch_balance import BalancedPatches
 
-        prior = ExchangeDetector.learn(train, val, seed)
+        prior = ExchangeDetector.learn(train, val, seed, joint=joint)
         labels = appearance_modes(train, seed)
         support = (
             int(spatial_support(train, labels).sum())

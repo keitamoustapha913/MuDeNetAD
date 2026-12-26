@@ -216,10 +216,10 @@ class RotationFallback:
     rotation: Rotation | None
 
     @classmethod
-    def learn(cls, train, val, seed):
+    def learn(cls, train, val, seed, *, joint=None):
         from .variant_residual import RegisteredFallback
 
-        prior = RegisteredFallback.learn(train, val, seed)
+        prior = RegisteredFallback.learn(train, val, seed, joint=joint)
         detector = prior.prior.prior.joint.composition.detector
         rotation = None
         if prior.residual is not None and detector is not None:
