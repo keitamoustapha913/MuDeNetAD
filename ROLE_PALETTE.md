@@ -59,3 +59,19 @@ All six fits touched every logical defect. At start 23 the change recovered the 
 At start 17 we lost three previously detected defects and recovered two. At start 31 structural Dice dropped by 0.82 points. The improvements in validation loss at those starts were about 0.00055 and 0.00102, compared with 0.09719 at start 23. Even a small change in the foreground model can affect later estimates of component shape.
 
 All 20 three-model median combinations passed logical and combined localization. Structural Dice ranged from 82.83% to 85.19%, with only two combinations above 85%. The fixed group 17, 23 and 31 reached 83.46% and missed two damaged trays. Run `python -m normal_parts.palette_progress` to check the full reports in `normal_parts_palette_live.json.xz`.
+
+## When should we keep the original model?
+
+As a follow-up we refit the four candidates at all six starts and measured the decision loss separately for each of the 69 good validation photos. All 24 average losses matched the earlier reports exactly. We tried a one-standard-error rule. Keep the original unless the drop in average loss exceeds the standard error of the best candidate's loss across photographs. This is a conservative selection heuristic, not a significance test.
+
+| Start | Reduction in validation loss | Standard error | Decision |
+|---|---:|---:|---|
+| 17 | 0.00055 | 0.00195 | Keep original |
+| 23 | 0.09719 | 0.00185 | Switch |
+| 31 | 0.00102 | 0.00191 | Keep original |
+
+The other three starts already preferred the original. We replayed the choice using the corresponding complete fit for each start. All six individual runs clear the logical and combined targets. Relative to always choosing the lowest loss, individual structural Dice returns to 76.68% at 17 and 83.93% at 31 while retaining 83.98% at 23. The two restored runs also give up 0.33 and 0.29 points of logical Dice respectively. For the median of 17, 23 and 31, structural Dice falls from 83.46% to 81.88% and complete structural misses rise from two to five. Only two of 20 triples still pass the structural target.
+
+This comparison reuses complete predictions selected at the run level. We designed the criterion after reviewing the six fits. Fresh training starts 101, 202 and 303 are a separate check on the same benchmark. The rule only assesses the color model, and downstream stages have their own sources of variability.
+
+Run `python -m normal_parts.palette_uncertainty SEED ROOT OUTPUT` at each of the original six starts to regenerate per-photo validation losses. Run `python -m normal_parts.uncertainty_results` for the replay and `python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT --palette-stable` for a new fit.

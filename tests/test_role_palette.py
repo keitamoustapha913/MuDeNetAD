@@ -57,3 +57,31 @@ class PaletteTests(TestCase):
         table = np.full(32**3, 0.49)
         table[-1] = 0.51
         self.assertAlmostEqual(loss(table, [image], points, 0, hard=True), 144 / 1024)
+
+    def test_one_standard_error_prefers_original_if_close(self):
+        from normal_parts.palette_uncertainty import decide
+
+        data = np.array([[0.24, 0.24], [0.1, 0.3], [0.4, 0.4], [0.3, 0.3]])
+        self.assertEqual(decide(data)["selected"], 0)
+        data[0] += 0.2
+        self.assertEqual(decide(data)["selected"], 1)
+        with self.assertRaises(ValueError):
+            decide(data[:, :1])
+
+    def test_stable_choice_uses_same_table_as_replay(self):
+        from unittest.mock import patch
+
+        from normal_parts.role_palette import choose
+
+        data = np.array([[0.24, 0.24], [0.1, 0.3], [0.4, 0.4], [0.3, 0.3]])
+        with patch(
+            "normal_parts.role_palette.candidates", return_value=(list("abcd"), data)
+        ):
+            self.assertEqual(choose(None, None, None, None, 1, 1, hard=True)[0], "b")
+            self.assertEqual(
+                choose(None, None, None, None, 1, 1, hard=True, stable=True)[0], "a"
+            )
+            data[0] += 0.2
+            self.assertEqual(
+                choose(None, None, None, None, 1, 1, hard=True, stable=True)[0], "b"
+            )

@@ -65,7 +65,8 @@ class SharedComposition:
                     rows["val"],
                     float(rows["radius"]),
                     seed,
-                    hard=mode == "hard",
+                    hard=mode != "soft",
+                    stable=mode == "stable",
                 )
             if counts is not None:
                 return cls("repeated", counts)

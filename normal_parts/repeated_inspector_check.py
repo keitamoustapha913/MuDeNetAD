@@ -209,7 +209,11 @@ if __name__ == "__main__":
         practice_selection="--practice-selection" in sys.argv[4:],
         local_traces="--local-traces" in sys.argv[4:],
         palette=next(
-            (mode for mode in ("hard", "soft") if "--palette-" + mode in sys.argv[4:]),
+            (
+                mode
+                for mode in ("hard", "soft", "stable")
+                if "--palette-" + mode in sys.argv[4:]
+            ),
             None,
         ),
     )

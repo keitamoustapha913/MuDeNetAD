@@ -18,7 +18,7 @@ from .mass_count import MassCount
 from .role_diagnostic import Diagnostic
 
 
-def loss(table, images, centers, radius, *, hard=False):
+def per_photo(table, images, centers, radius, *, hard=False):
     # Score the actual quantized lookup table on the same positives and
     # negatives for every candidate. Uniform negatives include some foreground.
     rng = np.random.default_rng(0)
@@ -35,10 +35,14 @@ def loss(table, images, centers, radius, *, hard=False):
         scores.append(
             -np.log(probs[xy[..., 1], xy[..., 0]]).mean() - np.log1p(-probs).mean()
         )
-    return float(np.mean(scores))
+    return np.asarray(scores)
 
 
-def choose(train, val, rows, held, radius, seed, *, hard=False):
+def loss(table, images, centers, radius, *, hard=False):
+    return float(per_photo(table, images, centers, radius, hard=hard).mean())
+
+
+def candidates(train, val, rows, held, radius, seed, *, hard=False):
     points = correspondence(rows[:, :-1, :2])
     scale = radius * max(train.shape[1:3]) / 96
     with torch.random.fork_rng(devices=[]):
@@ -47,12 +51,28 @@ def choose(train, val, rows, held, radius, seed, *, hard=False):
             for start in range(seed, seed + 3)
         ]
     tables.append(np.median(tables, axis=0))
-    losses = [loss(table, val, held[:, :-1, :2], scale, hard=hard) for table in tables]
+    scores = np.stack(
+        [per_photo(table, val, held[:, :-1, :2], scale, hard=hard) for table in tables]
+    )
+    return tables, scores
+
+
+def choose(train, val, rows, held, radius, seed, *, hard=False, stable=False):
+    tables, scores = candidates(train, val, rows, held, radius, seed, hard=hard)
+    losses = [float(v.mean()) for v in scores]
+    if stable:
+        if not hard:
+            raise ValueError("Stability check requires decision loss")
+        from .palette_uncertainty import decide
+
+        return tables[decide(scores)["selected"]], losses
     return tables[int(np.argmin(losses))], losses
 
 
-def fit(train, val, rows, held, radius, seed, *, hard=False):
-    table, losses = choose(train, val, rows, held, radius, seed, hard=hard)
+def fit(train, val, rows, held, radius, seed, *, hard=False, stable=False):
+    table, losses = choose(
+        train, val, rows, held, radius, seed, hard=hard, stable=stable
+    )
     model = MassCount.learn(train, val, rows, radius, seed, table=table)
     if model is None:
         model = MassCount.learn(train, val, rows, radius, seed)
