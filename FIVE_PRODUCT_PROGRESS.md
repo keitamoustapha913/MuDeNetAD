@@ -45,11 +45,13 @@ The shared approach applies the same procedure to each collection of good photog
 
 | Product | Logical Dice | Structural Dice | Combined Dice | Damaged images with no overlap |
 |---|---:|---:|---:|---:|
-| Juice bottle | 85.42–86.72% | 63.17–65.62% | 82.91–84.16% | 20–28 of 94 |
+| Juice bottle | 86.19–87.08% | 75.32–75.59% | 84.91–85.70% | 8–11 of 94 |
 | Breakfast box | 85.77–86.51% | 80.11–84.61% | 84.75–86.14% | 41–45 of 90 |
 | Screw bag | 96.30–96.54% | 64.20–64.32% | 95.58–95.93% | 28–29 of 82 |
 | Pushpins | 87.80–88.19% | 66.47–69.11% | 87.51–87.95% | 14–16 of 81 |
 | Splicing connectors | 93.93–94.15% | 79.73–80.54% | 93.33–93.53% | 13 of 85 |
+
+The [new label check](IMPRINT.md) independently looks for the expected printed details near each learned landmark. It narrowed many false warnings about missing components. It also recovered 12 and 17 previously missed defects in the two runs. Rotating the reference slightly during alignment reduced false alarms compared with translation alone.
 
 The [attachment experiment](JUNCTION.md) learned where a wire usually meets each end. It recovered four previously missed defects in both runs. Including the loose fragment check left 13 complete misses in each run, with no change in logical scores or alarms on good connectors. Structural Dice remains below the 85% target.
 
@@ -77,7 +79,7 @@ When two warnings compete, the detector can now [favor a strongly discolored reg
 
 On screw bags the detector practices finding [enlarged parts](MAGNIFIED_PARTS.md) and learns the [usual package outline](MASKED_OUTLINE.md). This reduced complete misses from 51 to 38 in one run and from 47 to 35 in the other. The first run added one false alarm.
 
-The shared approach missed the damaged area entirely on 117 or 130 of 432 photographs. It flagged 21 and 17 of the 575 good products at seeds 42 and 7 respectively. Across all five products, pooled structural Dice was 77.49% and 75.78%. Giving each damaged image equal weight reduced these scores to 51.43% and 49.13%. The color and component checks were chosen using benchmark comparisons, and the table combines saved stage results. Consider a screw bag. A missing part can affect a large area, while a scratch may cover a few pixels. The combined score can exceed 95% even when many scratches go unnoticed. We need to track complete misses alongside pixel overlap.
+The shared approach missed the damaged area entirely on 105 or 113 of 432 photographs. It flagged 20 and 17 of the 575 good products at seeds 42 and 7 respectively. Across all five products, pooled structural Dice was 80.54% and 77.97%. Giving each damaged image equal weight reduced these scores to 54.48% and 52.66%. The color and component checks were chosen using benchmark comparisons, and the table combines saved stage results. Consider a screw bag. A missing part can affect a large area, while a scratch may cover a few pixels. The combined score can exceed 95% even when many scratches go unnoticed. We need to track complete misses alongside pixel overlap.
 
 ## Earlier experiment on logical defects alone
 
