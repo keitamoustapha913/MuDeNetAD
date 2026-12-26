@@ -24,3 +24,40 @@ python -m unittest tests.test_prompt_outline
 ```
 
 The replay screens expansion, trimming, either change and a stricter overlap requirement at three probability cutoffs. The first three require at least half the smaller area in common. The stricter option requires intersection over union of at least one half. These comparisons use the same test images that motivated the experiment.
+
+## Does the network use both inputs?
+
+We learned from 1,926 regions in 360 good training photos. We applied the same automatic region extraction to 60 good validation photos, then distorted the outlines of the 280 resulting regions. The average starting Dice against the automatically extracted shapes was 58.73%. At a probability cutoff of 0.5 the network restored the following mean overlap.
+
+| Start | Both inputs | Replace image with gray | Remove rough outline |
+|---|---:|---:|---:|
+| 42 | 89.67% | 45.60% | 59.55% |
+| 7 | 88.69% | 39.90% | 57.64% |
+| 13 | 90.22% | 41.17% | 59.20% |
+| 31 | 90.32% | 46.69% | 60.21% |
+
+Run `python -m normal_parts.prompt_validation "$ROOT" "$OUT"`. This checks the training exercise. The clean examples do not test how well a detector can locate real damage.
+
+## Where the exercise failed to transfer
+
+The two complete mobile refits reproduced the previous area and overlap counts for all 682 evaluations. We ran four separately trained outline networks on those masks. At cutoff 0.5, replacing warnings when at least half the smaller area overlapped reduced structural Dice from 70.47% to 62.49% and from 73.61% to 62.69% for matching starts. On damaged bag 078 the first fit increased a warning from 8,006 pixels to 18,450 while gaining only 148 correct pixels. A rough outline can describe a small surface defect or an empty space. Redrawing a whole object in those situations can erase useful evidence.
+
+## Keep existing pixels and restrict additions
+
+We tested extensions connected to the existing warning. The fine color check uses a 3-pixel averaging window on [relative color abundance](COLOR_ABUNDANCE.md). We then allow the network to add pixels supported by the 7-pixel window and connected to the expanded warning. This addresses an error like bag 057 where only the most strongly colored part was marked.
+
+| Pooled structural Dice | Start 42 | Start 7 |
+|---|---:|---:|
+| Earlier inspector | 70.47% | 73.61% |
+| Fine color only | 70.93% | 74.34% |
+| Fine color and neural extension at 0.5 | 71.22% | 74.53% |
+| Fine color and neural extension at 0.75 | 71.13% | 74.44% |
+
+We selected the more conservative 0.75 cutoff after comparing results. Across four outline starts this variant reached 71.03–71.14% with inventory 42 and 74.44–74.54% with inventory 7. The extra gain over fine color alone is uncertain. Its paired 95% resampling intervals for matching starts were −0.08 to +0.63 and −0.03 to +0.24 percentage points. The stage can only extend existing predictions. We observed no reduction in complete misses. These retrospective comparisons include all good controls.
+
+```sh
+python -m normal_parts.prompt_color "$ROOT" "$OUT" normal_parts_prompt_color.json.xz
+python -m normal_parts.prompt_color "$ROOT" "$OUT" normal_parts_prompt_extension.json.xz --combined
+python -m normal_parts.prompt_color_results
+python -m normal_parts.prompt_extension_results
+```

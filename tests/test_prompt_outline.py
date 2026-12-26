@@ -53,3 +53,45 @@ class PromptTests(TestCase):
             )
         with self.assertRaises(ValueError):
             replay({"photo": [40, 0, 10]}, rows, "42", "0.5", "grow")
+
+
+class ExtensionTests(TestCase):
+    def test_only_connected_support_can_grow(self):
+        from normal_parts.prompt_color import expand
+
+        mask = np.zeros((4, 10), bool)
+        mask[2, 0] = True
+        fine = np.zeros_like(mask)
+        fine[2, :3] = True
+        fine[2, 8:] = True
+        wider = np.zeros_like(mask)
+        wider[2, 2:] = True
+        probability = np.ones(mask.shape)
+        probability[2, 5] = 0.75
+        result = expand(mask, {"0_1_0.25": fine, "1_1_0.25": wider}, probability, 0.75)
+        self.assertEqual(int(result.sum()), 5)
+        self.assertTrue(result[2, :5].all())
+        self.assertEqual(int(mask.sum()), 1)
+
+    def test_no_extension_for_empty_mask_or_other_route(self):
+        from unittest.mock import Mock
+
+        from normal_parts.outline_extension import ExtendedInspector, OutlineExtension
+
+        color = Mock()
+        empty = np.zeros((4, 10), bool)
+        self.assertIs(OutlineExtension(color, None).refine(None, empty), empty)
+        color.masks.assert_not_called()
+        self.assertIsNone(OutlineExtension.fit(None, None, 42))
+        prior = Mock()
+        self.assertIs(
+            ExtendedInspector(prior, None).predict(None), prior.predict.return_value
+        )
+
+    def test_color_control_must_contain_neural_growth(self):
+        from normal_parts.prompt_color_results import replay as color_replay
+
+        rows = {s: [5, 4, 5] for s in ("42", "7", "13", "31", "color")}
+        rows["42"] = [5, 4, 7]
+        with self.assertRaises(ValueError):
+            color_replay({"k": [5, 1, 1]}, {"k": {"0": rows}}, "0", "42")

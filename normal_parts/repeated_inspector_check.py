@@ -58,6 +58,7 @@ def run(
     palette=None,
     abundance=False,
     linked_count=False,
+    extended=False,
 ):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
@@ -167,6 +168,10 @@ def run(
         from .linked_count import LinkedCount
 
         inspector = LinkedCount
+    if extended:
+        from .outline_extension import ExtendedInspector
+
+        inspector = ExtendedInspector
     if palette is not None:
         from .palette_inspector import learn
 
@@ -220,6 +225,7 @@ if __name__ == "__main__":
         local_traces="--local-traces" in sys.argv[4:],
         abundance="--abundance" in sys.argv[4:],
         linked_count="--linked-count" in sys.argv[4:],
+        extended="--extended" in sys.argv[4:],
         palette=next(
             (
                 mode
