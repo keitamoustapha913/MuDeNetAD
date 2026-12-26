@@ -6,6 +6,26 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Latest experimental comparison
 
+[Removing excess packaging from warnings](SPILL.md) improved screw-bag
+structural Dice from 85.25% to **85.65%** for the first group and from
+81.26% to **81.79%** for the fresh group. Logical Dice stayed at 96.73%
+and 96.58%. Combined Dice reached 96.51% and 96.32%. The gain in each
+main group came from one dark screw. Across overlapping groups, 90 of
+924 passed the structural target, up from 36. Both correction training
+starts agreed on the main scores.
+
+The five-product replay passed 15 of 15 targets in the first configuration
+and 14 in the fresh comparison. Pooled structural Dice over 1,568 photos
+reached 86.40% and 86.14% respectively. Complete physical misses remained
+61 and 62 of 432. The other four products reuse the earlier predictions.
+These benchmark-informed results still need independent validation.
+
+```sh
+python -c 'from normal_parts.split_progress import progress, read, Path; progress(Path("."), read(Path("normal_parts_spill_42.json.xz")), trimmed=True)'
+```
+
+## Earlier outline completion comparison
+
 [Completing partial outlines after voting](AGREEMENT.md#completing-an-existing-warning-after-voting)
 raised fresh screw-bag structural Dice from 79.60% to **81.26%**.
 Logical Dice was 96.58%, combined Dice was 96.30% and mean structural

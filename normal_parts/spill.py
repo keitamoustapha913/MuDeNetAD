@@ -183,7 +183,7 @@ def fit(train, seed):
     return model
 
 
-def correct(model, image, prior):
+def correct(model, image, prior, *, protect=True):
     if model is None or not prior.any():
         return prior
     # Skip the spectrum if segments() would reject the entire mask.
@@ -191,7 +191,8 @@ def correct(model, image, prior):
     size = prior.sum()
     if size < 32 or w * h > size * 5 or coherence(image, prior) <= model.limit:
         return prior
-    return remove_core(prior, model.response(image, prior) > 0.5)
+    proposal = model.response(image, prior) > 0.5
+    return remove_core(prior, proposal) if protect else prior & ~proposal
 
 
 def remove_core(prior, proposal):

@@ -70,6 +70,9 @@ if __name__ == "__main__":
     ref = read(Path("normal_parts_twelve_votes.json.xz"))
     branches = read(Path("normal_parts_branch_votes.json.xz"))
     previous = read(Path("normal_parts_consensus_band.json.xz"))
+    protect = "--unprotected" not in sys.argv
+    if not protect:
+        sys.argv.remove("--unprotected")
     path = Path(sys.argv[1])
     if len(sys.argv) > 2:
         seed = int(sys.argv[2])
@@ -83,7 +86,7 @@ if __name__ == "__main__":
             seed,
             ref,
             branches,
-            lambda im, m: correct(model, im, m),
+            lambda im, m: correct(model, im, m, protect=protect),
         )
         with lzma.open(path, "xt") as f:
             json.dump(edits, f)

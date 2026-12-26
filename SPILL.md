@@ -40,3 +40,43 @@ comparison from saved upstream masks, supply an unused output path.
 python -m normal_parts.spill_results OUTPUT.json.xz SEED SCREW_BAG_ROOT RUN915/screw_bag RUN916/screw_bag RUN917/screw_bag RUN923
 python -m unittest tests.test_spill tests.test_consensus_band tests.test_branch_vote
 ```
+
+## Test across overlapping groups
+
+Use `--unprotected` for the ablation that removes all accepted smooth pixels.
+We trained each variant at 42 and 1042 using the same good photographs.
+The input to each correction is the [completed vote](AGREEMENT.md#completing-an-existing-warning-after-voting).
+All 924 groups reuse the same twelve underlying fits and 341 test images.
+They measure sensitivity to the selection of fits. They are dependent
+observations and give no independent evidence of generalization.
+
+The unprotected variant improved pooled structural Dice for every group
+at both starts, with 68 groups above target. Warnings changed on 067 in
+all groups, on 062 in 90 and on 076 in 54. An increase in the pooled
+score can hide a worse boundary on an individual example.
+
+| Structural Dice | Before | Unprotected | Protected |
+|---|---:|---:|---:|
+| First group | 85.25% | 85.50% | 85.65% |
+| Fresh group | 81.26% | 81.66% | 81.79% |
+| Median over 924 groups | 82.84% | 83.18% | 83.31% |
+| Groups above 85% | 36 | 68 | 90 |
+
+With the margin, all 924 groups improved at both training starts. The
+same three photos changed. Repeated direct pixel evaluation of the two
+main groups changed only 067, retaining all 4,749 and 4,546 correct pixels
+while reducing the predicted areas from 6,795 to 5,383 and from 7,247 to
+5,248. The two starts produced the same main scores but different changes
+in some other combinations. In aggregate over the overlapping groups,
+the protected rule still erased 18 correct pixels on 067 and 112 on 076
+at each start. On 076 only 38 false pixels were removed. The gain relies
+heavily on one photo. Logical warnings and good photos were unchanged.
+
+For each start use either saved report with the following command.
+The stored records include earlier outline completions, indexed in
+lexicographic order over six-element subsets of the twelve fits.
+
+```sh
+python -m normal_parts.spill_results normal_parts_spill_42.json.xz
+python -m normal_parts.spill_results normal_parts_spill_unprotected_42.json.xz
+```

@@ -59,7 +59,7 @@ def material(root):
     return live
 
 
-def progress(root, completions=None):
+def progress(root, completions=None, *, trimmed=False):
     boxes = material(root)
     ref = read(root / "normal_parts_twelve_votes.json.xz")
     branches = read(root / "normal_parts_branch_votes.json.xz")
@@ -76,7 +76,19 @@ def progress(root, completions=None):
             for k, changes in completions.items():
                 for indices, counts in changes:
                     if index in indices:
-                        mobile = bounded(mobile, {k: counts}, float("inf"))
+                        if trimmed:
+                            t, h, p = counts
+                            a, b, c = mobile[k]
+                            if (
+                                t != a
+                                or not 0 <= h <= min(p, t)
+                                or abs(h - b) > abs(p - c)
+                                or (p - c) * (h - b) < 0
+                            ):
+                                raise ValueError("Invalid change in warning size")
+                            mobile[k] = counts
+                        else:
+                            mobile = bounded(mobile, {k: counts}, float("inf"))
         rows = original | {"breakfast_box": boxes["42"], "screw_bag": mobile}
         merged = {
             k.replace("/", f"/{p}/", 1): v
