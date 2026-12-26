@@ -193,3 +193,13 @@ The [synthetic texture network and directional alignment](INSERT_OUTLINE.md) hel
 The [thin object and bend checks](THIN_PARTS.md) brought both main pushpin runs above 85% structural Dice. Run `python -m normal_parts.trace_results` for the earlier table and `python -m normal_parts.trace_audit` for all three pushpin starts. The [screw bag transfer experiment](BAG_TRANSFER.md) remains exploratory.
 
 The [color abundance check](COLOR_ABUNDANCE.md) measures which colors are unusually common in one photograph. Both full screw-bag reruns matched the expected pixel counts for every test image. Complete misses fell by two and four respectively. Both runs still missed the same 70 of 432 physical defects across the five products. Run `python -m normal_parts.abundance_progress` for the updated table and totals. This comparison uses verified earlier results on unchanged paths.
+
+### Follow-up on screw-bag reliability
+
+A later check sometimes erased a useful surface warning. [Preserving those
+warnings](AGREEMENT.md#does-preserving-independent-surface-warnings-help)
+recovered two or three missed defects in each of four training runs. Eight
+runs stayed unchanged. Combining predictions still left five misses in the
+first group and seven in the fresh group. One extra good bag triggered an
+alarm in the fresh group. We kept the earlier shared detector and its
+reported scores.

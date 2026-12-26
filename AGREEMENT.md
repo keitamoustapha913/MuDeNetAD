@@ -171,3 +171,46 @@ To regenerate, run `python -m normal_parts.stage_trace SEED ROOT CACHE OUT`
 for each start with the corresponding packed cache. Use an existing empty
 output directory. Then run `python -m normal_parts.stage_trace_results OUT`
 in a checkout without the combined trace file.
+
+### Does preserving independent surface warnings help?
+
+We tested a change inside landmark review. When a proposed endpoint would
+replace a nonempty warning, keep the earlier warning if it has no pixel in
+common with the inventory prediction. This uses only model predictions.
+Later stages still run on the chosen mask. All twelve fits reproduced the
+original packed masks on all 341 photos each before scoring the changes.
+
+| Training start | Structural Dice before → after | Complete physical misses before → after |
+|---|---:|---:|
+| 17 | 74.48% → 76.38% | 8 → 6 |
+| 23 | 70.99% → 72.86% | 15 → 13 |
+| 1031 | 46.65% → 48.06% | 14 → 11 |
+| 1017 | 73.25% → 75.42% | 12 → 9 |
+
+The other eight fits were unchanged. The ten recoveries across fits came
+from just three distinct damaged photos (020, 029, 054). Correcting 031
+remains difficult because the earlier warning overlaps the inventory mask.
+
+Direct voting on the revised packed masks and a separate recount from joint
+histograms agreed. Both original groups already covered those three defects.
+On good photo 094, reducing a false warning in one fit increased agreement
+on the wrong location, adding 383 false pixels to the fresh group's vote.
+Its good-photo alarms rose from five to six. Structural Dice dropped from
+78.04% to 77.94% in the fresh group and from 85.25% to 85.22% in the first.
+
+Across all 924 overlapping groups, structural Dice improved in 292, stayed
+equal in 31 and fell in 601. The median rose from 82.16% to 82.55%, but
+only 26 groups passed, down from 29. All groups still passed logical and
+combined Dice. The shared detector keeps the original decision. Individual
+improvements do not guarantee that the resulting errors are independent.
+
+Run `python -m normal_parts.independent_results` for the paired comparison.
+The tracked update contains new joint histograms only for affected photos.
+To regenerate, run `python -m normal_parts.independent_warning SEED ROOT CACHE OUT`
+once per start with its packed cache, then run the following command with
+the update file absent and OUT pointing to the directory of twelve edits.
+
+```bash
+python -m normal_parts.independent_results .artifacts/cross/screw_bag \
+  .artifacts/five/run91{5,6,7}/screw_bag "$OUT"
+```
