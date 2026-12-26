@@ -68,3 +68,7 @@ We repeated the trimming fits at starts 42 and 7. Both reproduced the original t
 Each cell shows pooled structural Dice. Every trimming fit helped on both saved inspectors. The paired intervals for trimming alone include zero at the first inspector and exclude zero at the second. Much of the variation comes from the earlier stages. The four trimming starts use the same test photos and do not give four independent estimates of generalization.
 
 Run `python -m normal_parts.trim_stability ROOT CACHE normal_parts_trim_stability.json.xz 42 7 13 31` to reproduce the additional fits.
+
+## Complete verification of the growth step
+
+Two complete fits with `--closed-edges` reproduced the expected route and counts of marked, predicted and correctly highlighted pixels on all 682 evaluations. Structural Dice reached 72.96% and 76.12%. There were still 17 and 12 complete misses. Group the two reports by seed in `normal_parts_growth_live.json.xz` and run `python -m normal_parts.growth_progress` to check the results against the earlier masks and recompute the five-product totals.
