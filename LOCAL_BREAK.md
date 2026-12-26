@@ -32,3 +32,17 @@ python -m unittest tests.test_local_break
 ```
 
 The two objectives use the same starting seeds and initial sampling scheme. The different augmentation paths consume random draws differently. The comparison uses the same benchmark that guided development.
+
+## Are high scores on good photos masking smaller defects?
+
+We tried two corrections. First, every 100 training steps we scanned 64 good training photos and collected the strongest responses from 16 of them. Three clean crops per batch then came from these difficult locations. With the validation peak check, the fallback recovered bag 077 at start 42 but its warning covered 21,048 pixels for a 1,197-pixel defect. Structural Dice fell to 67.11%. Start 7 recovered nothing and reached 75.23%. Using connected confidence reduced the first score to 50.23%, including a 62,294-pixel warning on good bag 092.
+
+Second, we recomputed batch normalization statistics on complete good training photos in place of the mixture of clean and modified crops. We froze learned weights and recalibrated both alarm limits. No fallback recovered a missed defect at either start, and the validation peak check added three alarms on good bags for the mixed model at start 7. We retained the original models for the spatial comparison.
+
+We repeated the two original training procedures at both starts. All four compressed reports matched byte for byte. Run the following alongside the commands above, then repeat `python -m normal_parts.local_break_results`.
+
+```sh
+python -m normal_parts.local_break SEED ROOT MINED --mine
+python -m normal_parts.scene_calibration SEED ROOT SCENE_MIXED MIXED mixed
+python -m normal_parts.scene_calibration SEED ROOT SCENE_ERASE ERASE erase
+```

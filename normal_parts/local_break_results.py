@@ -46,7 +46,7 @@ def evaluate(root):
     if set(base) != {"42", "7"}:
         raise ValueError("Missing pipeline starts")
     result = {"shared": misses(base)}
-    for mode in ("erase", "mixed"):
+    for mode in ("erase", "mixed", "mined", "scene_mixed", "scene_erase"):
         fits = read(root / f"normal_parts_local_break_{mode}.json.xz")
         if fits.keys() != base.keys():
             raise ValueError("Unpaired fits")

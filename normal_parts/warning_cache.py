@@ -63,7 +63,12 @@ if __name__ == "__main__":
     torch.set_num_threads(1)
     root = Path(sys.argv[1])
     seed = int(sys.argv[2])
-    model = LinkedCount.learn(
+    inspector = LinkedCount
+    if "--spatial-tip" in sys.argv[4:]:
+        from .spatial_tip import SpatialTip
+
+        inspector = SpatialTip
+    model = inspector.learn(
         load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
     )
     if model.route != "mobile":

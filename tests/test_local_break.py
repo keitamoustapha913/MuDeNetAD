@@ -52,3 +52,45 @@ class BreakTests(TestCase):
         r = audit(a, stage)["train_peak_1"]
         self.assertEqual(r["silent"]["changes"]["changed"], [])
         self.assertEqual(r["replace"]["changes"]["recovered"], [k])
+
+    def test_confirmed_growth_respects_connectivity(self):
+        from normal_parts.break_agreement import additions
+
+        m = np.zeros((4, 10), bool)
+        m[2, 0] = True
+        a = m.copy()
+        a[2, 1:4] = True
+        a[2, 8] = True
+        b = a.copy()
+        b[2, 3] = False
+        out = additions(m, a, b)
+        self.assertEqual(int(out["common"].sum()), 3)
+        self.assertEqual(int(out["joined"].sum()), 4)
+        self.assertTrue(out["pair"][2, 8])
+        b[2, 0] = False
+        self.assertTrue(np.array_equal(additions(m, a, b)["joined"], m))
+
+    def test_omitted_comparison_is_rejected(self):
+        from normal_parts.break_agreement_results import replay
+
+        x = {"k": [10, {"val_mass_1": [1, 4]}]}
+        with self.assertRaises(ValueError):
+            replay({"k": [10, 1, 2]}, {"k": {}}, [x, x], "val_mass_1", "common")
+
+    def test_scene_calibration_leaves_parameters_and_momentum_intact(self):
+        from normal_parts.discontinuity import SurfaceNet
+        from normal_parts.scene_calibration import calibrate
+
+        net = SurfaceNet().eval()
+        original = [p.detach().clone() for p in net.parameters()]
+        images = np.full((4, 128, 128, 3), 40, dtype=np.uint8)
+        calibrate(net, images)
+        self.assertFalse(net.training)
+        self.assertTrue(
+            all(
+                torch.equal(p, q)
+                for p, q in zip(original, net.parameters(), strict=True)
+            )
+        )
+        self.assertEqual(net.first[0][1].momentum, 0.1)
+        self.assertEqual(int(net.first[0][1].num_batches_tracked), 1)
