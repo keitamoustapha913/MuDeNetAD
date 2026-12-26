@@ -64,3 +64,21 @@ Run `python -m normal_parts.trace_results` to check the main fits and `python -m
 In the separate thin-object run at seed 13 (`normal_parts_slender_seed13.json.xz`), the broad mask matched the final hit and prediction counts on 15 good trays, 14 damaged trays and one logical case where it covered more than 4,000 pixels and exceeded twice the size of its high-confidence core. For example, on good/002 the proposal grew from 532 pixels to 6,385. Matching counts alone cannot establish that masks were identical.
 
 The experimental `--supported-traces` option rejects growth beyond twice the core area and continues with the remaining checks. This manually chosen bound uses no product coordinates. The original `--traces` option preserves the published comparison. Repeat both at seeds 42, 7 and 13 to measure the effect. For a breakdown of the original stages run `python -m normal_parts.trace_sources 13 ROOT SOURCE_DIR`. The table above excludes the experimental bound.
+
+## Can generated examples set the outline threshold?
+
+We placed a synthetic thin object on each normal validation image. We scored the entire image at 17 thresholds, so any highlighted background counted against the network. The original, unchanged threshold reproduced the stored broad candidate counts on all 930 evaluations. For the comparison we kept the original decisions about which photos to change and substituted the new outlines where the original broad counts matched the final output and the strong core passed the size check. This replay cannot establish mask identity.
+
+| Start | Selected threshold | Practice Dice | Structural Dice in replay | Good trays flagged |
+|---|---:|---:|---:|---:|
+| 42 | 2 | 92.48% | 83.94% | 0 |
+| 7 | 1.5 | 94.52% | 84.50% | 0 |
+| 13 | 3.5 | 89.19% | 58.20% | 18 |
+
+Shrinking the outlines reduced the damage from oversized warnings on the third start. It still missed 19 damaged trays, one more than before. Both main runs fell below target. We kept threshold selection experimental.
+
+The separate stage audit at start 13 reproduced all 310 original final counts. Before adding the texture and thin-object checks, the inspector already flagged nine good trays and missed two damaged ones. After the texture check those counts rose to ten and five. Filtering only thin-object predictions cannot address all of these errors.
+
+Run `python -m normal_parts.calibrated_insert SEED ROOT OUTPUT` at each of the three starts and their next two consecutive integers. The first three reports are grouped in `normal_parts_calibrated_insert.json.xz` and the six others in `normal_parts_extra_starts.json.xz`. Use `python -m normal_parts.calibration_results` for the threshold replay.
+
+A second experiment scores each candidate network at the original strong threshold of 2. Each start uses its own generated examples, so variation includes the difficulty of those examples. The candidate with the highest practice Dice supplies the thin-object masks, keeping the growth bound. Run `python -m normal_parts.practice_selection` for the choices and use `--practice-selection` in the integrated inspector to retrain. Starts 42, 7 and 13 selected 44, 7 and 14 respectively. These choices precede evaluation of the integrated results.

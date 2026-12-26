@@ -36,11 +36,12 @@ class TraceInspector:
             prior,
             shared.detector,
             Curve(profile, profile.limits),
-            Slender.learn(train, val, seed),
+            cls.fit_slender(train, val, seed),
             Pivot.learn(train, val, seed),
         )
 
     limit_growth = False
+    fit_slender = staticmethod(Slender.learn)
 
     def predict(self, image):
         previous = self.prior.predict(image)
