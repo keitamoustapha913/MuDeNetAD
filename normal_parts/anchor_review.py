@@ -39,6 +39,9 @@ class AnchorReview:
 
     def predict(self, image):
         prior = self.prior.predict(image)
+        return self.review(image, prior)
+
+    def review(self, image, prior):
         if self.stage is None:
             return prior
         inventory = self.stage.joint.composition.model
