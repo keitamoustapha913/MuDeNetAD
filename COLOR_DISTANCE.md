@@ -59,3 +59,11 @@ python -m normal_parts.color_distance_results "$out/wide" --core "$out/core" | c
 python -m normal_parts.color_mass_gate_results "$out/evidence" | cmp - <(xz -dc normal_parts_color_mass_gate_results.json.xz)
 python -m normal_parts.color_mass_gate_results
 ```
+
+## Verification boundary
+
+The [integrated count archive](normal_parts_color_live.json.xz) covers the `selected` result in the distance comparison, before the stricter peak rule. It uses the quarter cutoff for repeated inventories and the existing detector on other routes. Both pushpin fits ran the shared selector, learned inventory, extension network, surface checks and color detector together. Both bottle fits ran the full orientation detector. We reused the earlier integrated breakfast-box correction and the unchanged registered screw-bag and connector runs. Each fit matched its route and all three counts for every test photograph. This comparison checks 3,136 evaluations. It does not establish exact mask identity.
+
+```bash
+python -m normal_parts.color_distance_results --live normal_parts_color_live.json.xz
+```
