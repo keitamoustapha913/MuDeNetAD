@@ -46,3 +46,9 @@ python -m unittest tests.test_island_surplus
 ```
 
 The spatial result key is `cascade_shape`. The combined result key is `selected`. Both reports replay the [verified earlier counts](PAIRED_NOVELTY.md#checking-the-five-product-comparison) on unchanged images.
+
+## Integrated checks
+
+Fresh full fits of the spatial inspector matched the route and every predicted, annotated and overlapping pixel count for both seeds on the 312 connector photographs. The other four products abstained during foreground discovery and retain the prior results. Per-image counts can agree even if some pixel locations differ.
+
+To reproduce the integrated spatial run, use `python -m normal_parts.repeated_inspector_check "$seed" .artifacts/five/splicing_connectors "$out" --surplus` for seeds 42 and 7. Use a fresh directory for `--segment` to fit the combined model. The archives map seed strings to records keyed by product name. Run `python -m normal_parts.island_surplus_results --live normal_parts_surplus_live.json.xz` to check the spatial comparison.
