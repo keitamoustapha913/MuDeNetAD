@@ -35,3 +35,17 @@ python -m normal_parts.bag_transfer
 ```
 
 The last command reads the committed per-image counts for all 341 bag photographs per run. The seeded archives group both reports under seed keys. This is an exploratory comparison using the same benchmark that guided development.
+
+## Practicing local surface damage
+
+We also simulated scuffs on bright material found in normal photos. A small network learned to locate the changed surface, including patches where the underlying texture was still visible. We tested replacing an existing prediction when a local peak exceeded the validation limit, and also using the new network only on photos with no previous warning.
+
+| Structural Dice on 82 damaged bags and the good controls | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Previous inspector | 68.99% | 71.53% |
+| Replace using local peaks (`3_0`) | 66.22% | 67.83% |
+| Use only when no earlier warning | 68.86% | 71.53% |
+
+In the first run, on damaged bag 020 the network covered 594 of 642 marked pixels with a 633-pixel warning. The earlier warning missed the patch entirely. But on bag 057 it replaced a warning that touched 3,512 marked pixels with one that touched none. Across all photos, direct replacement increased the number of complete misses by one in both runs. The fallback recovered no missed defects. We kept the earlier inspector.
+
+Run `python -m normal_parts.surface_wear SEED ROOT OUTPUT` with seeds 42, 7 and 13. The archive groups the three candidate reports by seed. Run `python -m normal_parts.wear_results` for the two paired comparisons. There is no matching third integrated baseline in this study.
