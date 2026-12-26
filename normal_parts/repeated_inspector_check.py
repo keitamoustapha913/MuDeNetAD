@@ -65,6 +65,7 @@ def run(
     trim_edges=False,
     density=False,
     confirmed_dim=False,
+    compact_finish=False,
 ):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
@@ -202,6 +203,10 @@ def run(
         from .confirmed_dim import DimInspector
 
         inspector = DimInspector
+    if compact_finish:
+        from .finish_inspector import FinishInspector
+
+        inspector = FinishInspector
     if palette is not None:
         from .palette_inspector import learn
 
@@ -262,6 +267,7 @@ if __name__ == "__main__":
         trim_edges="--trim-edges" in sys.argv[4:],
         density="--density" in sys.argv[4:],
         confirmed_dim="--confirmed-dim" in sys.argv[4:],
+        compact_finish="--compact-finish" in sys.argv[4:],
         palette=next(
             (
                 mode
