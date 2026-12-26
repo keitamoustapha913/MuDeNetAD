@@ -51,3 +51,7 @@ We fixed the fallback rule, retrained only the fragment network at two extra see
 We drew 5,000 paired bootstrap samples of complete photographs, separately resampling good and structurally damaged images. The middle 95% of pooled Dice changes from region repair through the final fallback ranged from +0.76 to +7.82 points at seed 42 and +1.21 to +10.54 at seed 7. Both runs still missed the same 16 damaged photographs. These ranges describe sensitivity to the existing benchmark mix. Development used feedback from this benchmark, so the ranges cannot establish generalization to fresh products.
 
 Repeat the fragment-only command with seeds 13 and 99 to reproduce the additional fits. Run `python -m normal_parts.fragment_audit` to check the archived comparisons.
+
+## Full detector verification
+
+Both full refits matched all 682 screw-bag records for route, annotated area, predicted area and overlap. Run `python -m normal_parts.fragment_search_results --live normal_parts_fragment_search_live.json.xz` to compare them. The [five-product report](FIVE_PRODUCT_PROGRESS.md) uses these results and the unchanged predictions for the four other products.

@@ -47,13 +47,15 @@ The shared approach applies the same procedure to each collection of good photog
 |---|---:|---:|---:|---:|
 | Juice bottle | 86.24–87.09% | 85.17–85.28% | 86.16–86.91% | 8–11 of 94 |
 | Breakfast box | 86.16–86.70% | 86.75% in both | 86.36–86.76% | 38 of 90 |
-| Screw bag | 96.30–96.54% | 65.29–66.84% | 95.67–95.95% | 27 of 82 |
+| Screw bag | 96.30–96.58% | 68.99–71.53% | 95.80–96.06% | 18–21 of 82 |
 | Pushpins | 87.80–88.19% | 66.47–69.11% | 87.51–87.95% | 14–16 of 81 |
 | Splicing connectors | 93.93–94.15% | 79.73–80.54% | 93.33–93.53% | 13 of 85 |
 
 The latest bottle checks look for [unusual liquid color](TINT.md) and [turned labels](SPIN.md). If a picture is sideways, the detector can now highlight the entire turned label instead of just a few details. We also narrowed some overly broad warnings about surface damage. Both new bottle runs crossed 85% structural Dice, though removing a single photograph can bring the score below target. The pushpin and connector rows reuse earlier results.
 
-The [latest material and color checks](REGION_REPAIR.md) fill gaps inside regions where most patches appear misplaced and learn how color changes with lighting on shiny parts. Both main breakfast-box runs round to 86.75% structural Dice. A third run at seed 13 reached 85.44% after the correction. We used that run during development. Screw bags still fall well short of 85%. A separate [background recognition experiment](BACKGROUND_INTRUSION.md) remains outside the reported detector.
+The [fragment network](FRAGMENT_SEARCH.md) practices finding missing pieces by removing parts of normal components. It scans the whole image when the earlier checks find nothing. We also [refined the edges of enlarged components](PROPOSAL_DIFFUSION.md). Two full screw-bag refits matched the predicted pixel counts on all 682 evaluations. The other four products reuse earlier results. Run `python -m normal_parts.fragment_progress` to verify these totals.
+
+The [latest material and color checks](REGION_REPAIR.md) fill gaps inside regions where most patches appear misplaced and learn how color changes with lighting on shiny parts. Both main breakfast-box runs round to 86.75% structural Dice. A third run at seed 13 reached 85.44% after the correction. We used that run during development. Screw bags still fall well short of 85%. The detector now checks whether a [background warning and a gap in the outline](BACKGROUND_INTRUSION.md) agree on the location of a possible tear.
 
 The [patch comparison](INTERIOR_MEMORY.md) recovered three and six previously missed damaged boxes with no additional false alarms in the two main runs. Before the latest gap correction, the third breakfast-box fit at seed 13 reached 84.51% structural Dice and missed 39 of 90 damaged boxes. This extra fit shows that the two main runs alone can overstate stability.
 
@@ -89,9 +91,9 @@ When two warnings compete, the detector can now [favor a strongly discolored reg
 
 On screw bags the detector practices finding [enlarged parts](MAGNIFIED_PARTS.md) and learns the [usual package outline](MASKED_OUTLINE.md). This reduced complete misses from 51 to 38 in one run and from 47 to 35 in the other. The first run added one false alarm.
 
-The shared approach missed the damaged area entirely on 100 or 105 of 432 photographs. It flagged 20 and 16 of the 575 good products at seeds 42 and 7 respectively. Across all five products, pooled structural Dice was 83.94% and 84.04%. Giving each damaged image equal weight reduced these scores to 56.39% and 55.61%. The color and component checks were chosen using benchmark comparisons, and the table combines saved stage results. Consider a screw bag. A missing part can affect a large area, while a scratch may cover a few pixels. The combined score can exceed 95% even when many scratches go unnoticed. We need to track complete misses alongside pixel overlap.
+The shared approach missed the damaged area entirely on 94 or 96 of 432 photographs. It flagged 19 and 16 of the 575 good products at seeds 42 and 7 respectively. Across all five products, pooled structural Dice was 84.22% and 84.40%. Giving each damaged image equal weight reduced these scores to 57.47% and 57.19%. The color and component checks were chosen using benchmark comparisons, and the table combines saved stage results. Consider a screw bag. A missing part can affect a large area, while a scratch may cover a few pixels. The combined score can exceed 95% even when many scratches go unnoticed. We need to track complete misses alongside pixel overlap.
 
-The two main fits missed the same 91 damaged photographs across the five products. These include 35 breakfast boxes, 24 screw bags, 13 connectors, 11 pushpin trays and 8 bottles. Repeating training alone is unlikely to resolve these shared errors. We need better evidence for the small defects that both fits overlook.
+The two main fits missed the same 83 damaged photographs across the five products. These include 35 breakfast boxes, 16 screw bags, 13 connectors, 11 pushpin trays and 8 bottles. Repeating training alone is unlikely to resolve these shared errors. We need better evidence for the small defects that both fits overlook.
 
 ## Earlier experiment on logical defects alone
 

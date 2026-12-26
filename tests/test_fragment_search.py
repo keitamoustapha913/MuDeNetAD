@@ -59,3 +59,14 @@ class FragmentTests(unittest.TestCase):
                     after["structural_anomalies"][name],
                     before["structural_anomalies"][name],
                 )
+
+    def test_verified_five_product_comparison(self):
+        from normal_parts.fragment_progress import progress
+
+        data = progress(Path(__file__).resolve().parents[1])
+        self.assertEqual(data["shared"]["both_missed"], 83)
+        for seed, misses in (("42", 94), ("7", 96)):
+            self.assertEqual(data[seed]["passes"], 12)
+            self.assertEqual(
+                data[seed]["overall"]["structural_anomalies"]["misses"], misses
+            )
