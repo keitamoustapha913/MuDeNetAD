@@ -30,7 +30,7 @@ def coverage(base, records, routes):
             raise ValueError("Changed route coverage")
 
 
-def run(root, archive):
+def run(root, archive, *, return_rows=False):
     base = outlines(
         root,
         root / "normal_parts_masked_outline_results.json.xz",
@@ -71,6 +71,8 @@ def run(root, archive):
                 {k.replace("/", f"/{product}/", 1): v for k, v in rows.items()}
             )
         results[seed]["overall"] = summarize(pooled)
+    if return_rows:
+        return base
     return live if archive.is_dir() else results
 
 
