@@ -436,3 +436,47 @@ To repeat, create an empty output directory and run
 `python -m normal_parts.large_opening SEED SCREW_BAG_ROOT OUTPUT_DIR`
 for each start. The compressed records contain both limits in validation,
 training order and the scores and masks above the lower limit.
+
+## Completing an existing warning after voting
+
+The independent size scan confused gaps between parts with real openings.
+We changed the question. Once the group has highlighted part of an object,
+can we follow its edges to recover the rest?
+
+The experimental `CompletedInspector` keeps the shared selector and applies
+this step only on the mobile route. It learns the maximum equivalent radius
+among recurring training openings and trains the radial classifier on
+normal centers and displaced copies. For larger openings with classifier
+confidence above 0.5, it traces both edges. A candidate must cover more
+than half of the existing warning and exceed one third intersection over
+union. The best overlap can extend the mask. Empty votes stay empty.
+These overlap rules are engineered and were developed on the known benchmark.
+
+On structural photo 075 the fresh group's correct pixels rose from 4,013
+to 8,317 of 9,439. Incorrect pixels rose from 1,005 to 1,106. The first
+group stayed unchanged. Across 341 photos, only 063 and 075 changed in
+any of the 924 overlapping six-fit combinations. Training the center
+classifier at 42 and 1042 produced byte-identical compressed count changes.
+
+| Screw-bag structural measure | Before | After |
+|---|---:|---:|
+| First six fits | 85.25% | 85.25% |
+| Fresh six fits | 79.60% | 81.26% |
+| Fresh mean per damaged image | 74.31% | 74.71% |
+| Median across combinations | 82.76% | 82.84% |
+| Combinations above 85% | 36 | 36 |
+
+188 combinations improved and none regressed in pooled structural Dice.
+The two main groups still missed five and six physical defects respectively.
+This helps partial warnings but cannot recover an absent warning.
+
+Run `python -m normal_parts.consensus_band_results normal_parts_consensus_band.json.xz`
+to replay the count changes. To regenerate from packed predictions use
+a new output path followed by the training seed, screw-bag root, the
+three screw-bag mask folders from runs 915, 916 and 917, and the texture
+folder from run 923. The evaluator checks the twelve input masks against
+their joint pixel counts, groups identical vote decisions, and verifies
+direct predictions for the two main groups on candidate photos. It skips
+bands where even the union of all inputs cannot exceed the overlap gate.
+Ground truth is used for accounting only. This is a replay of saved base
+predictions, not a fresh training of all upstream models.

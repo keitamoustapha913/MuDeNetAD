@@ -59,7 +59,7 @@ def material(root):
     return live
 
 
-def progress(root):
+def progress(root, completions=None):
     boxes = material(root)
     ref = read(root / "normal_parts_twelve_votes.json.xz")
     branches = read(root / "normal_parts_branch_votes.json.xz")
@@ -69,6 +69,14 @@ def progress(root):
         mobile = group(root, offset)[0]
         for k, item in branches.items():
             mobile[k] = recount(ref[k], item, groups, None)[i].tolist()
+        if completions is not None:
+            from math import comb
+
+            index = i * (comb(12, 6) - 1)
+            for k, changes in completions.items():
+                for indices, counts in changes:
+                    if index in indices:
+                        mobile = bounded(mobile, {k: counts}, float("inf"))
         rows = original | {"breakfast_box": boxes["42"], "screw_bag": mobile}
         merged = {
             k.replace("/", f"/{p}/", 1): v

@@ -28,7 +28,7 @@ def histogram(masks, proposals, truth):
     return [ids.tolist(), neg.tolist(), pos.tolist()]
 
 
-def recount(item, record, groups, required):
+def branch_decisions(item, record, groups, required):
     ids, neg, pos = np.asarray(record)
     if ids.min() < 0 or ids.max() >= 1 << 24 or (neg < 0).any() or (pos < 0).any():
         raise ValueError("Invalid joint counts")
@@ -49,7 +49,12 @@ def recount(item, record, groups, required):
         required = 1 + (2 * agree.sum(1) > groups.shape[1])
     proposal = votes >= required
     replace = proposal.any(0) & ~(keep & proposal).any(0)
-    final = np.where(replace, proposal, keep)
+    return np.where(replace, proposal, keep)
+
+
+def recount(item, record, groups, required):
+    final = branch_decisions(item, record, groups, required)
+    _, neg, pos = np.asarray(record)
     return np.stack(
         (np.full(len(groups), pos.sum()), pos @ final, (neg + pos) @ final), axis=1
     )

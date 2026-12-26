@@ -6,6 +6,22 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Latest experimental comparison
 
+[Completing partial outlines after voting](AGREEMENT.md#completing-an-existing-warning-after-voting)
+raised fresh screw-bag structural Dice from 79.60% to **81.26%**.
+Logical Dice was 96.58%, combined Dice was 96.30% and mean structural
+Dice per damaged photo was 74.71%. Six physical defects were still missed.
+The other four products and the first screw-bag group stayed unchanged.
+The fresh comparison passed 14 of 15 targets across 1,568 photos, with
+91.52% logical and 86.10% structural Dice pooled across products.
+Only 36 of 924 overlapping screw-bag groups cleared the structural target.
+This replay uses saved predictions from the earlier models.
+
+```sh
+python -c 'from normal_parts.split_progress import progress, read, Path; progress(Path("."), read(Path("normal_parts_consensus_band.json.xz")))'
+```
+
+## Earlier surface and texture comparison
+
 A [surface model trained on simulated cuts](SURFACE_SPLIT.md) expanded
 several partial warnings and recovered a completely missed cut. Both
 breakfast-box retrainings improved mean structural Dice by more than two
