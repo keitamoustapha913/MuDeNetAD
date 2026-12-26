@@ -79,3 +79,31 @@ python -m normal_parts.split_verify ROOT CACHE 42 42 7 13
 python -m normal_parts.split_verify ROOT CACHE 7 31 17 23
 python -m normal_parts.split_progress
 ```
+
+## Two complete integrated retrainings
+
+The bounded inspector reproduced all 550 expected binary masks byte for
+byte. The two runs use different starts for the original detector and
+disjoint sets of three surface models on the same photographs.
+
+| Metric | Baseline 42 | Revised 42 | Baseline 7 | Revised 7 |
+|---|---:|---:|---:|---:|
+| Logical Dice | 86.70% | 86.70% | 86.16% | 86.16% |
+| Structural Dice | 86.77% | 87.03% | 86.82% | 87.13% |
+| Combined Dice | 86.77% | 86.83% | 86.37% | 86.45% |
+| Mean structural Dice per damaged photo | 43.32% | 45.46% | 45.01% | 47.13% |
+| Complete physical misses | 36 | 35 | 34 | 33 |
+| Good photos flagged | 2 | 2 | 4 | 4 |
+
+For the first run, paired resampling of whole photos produced a 95%
+interval of +0.03 to +0.77 percentage points for the structural Dice
+change, and +0.37 to +4.42 points for the mean. For the second run the
+intervals were +0.02 to +0.97 and +0.24 to +4.55. The 5,000 resamples
+exclude model selection and training uncertainty.
+
+Across all 20 triplets the bounded rule improved mean and pooled structural
+Dice against both baselines. One triplet also flagged good photo 023 on
+both baselines. That additional false alarm reduced logical Dice slightly
+because good photos count in that score. The groups overlap and the
+evaluation is retrospective. The three extra surface fits add training
+cost. Thirty-three to thirty-five physical misses remain.

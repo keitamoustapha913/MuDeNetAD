@@ -4,7 +4,35 @@ Imagine an inspector who learns by looking at good products. A scratch is a phys
 
 We tested 1,568 photographs. There were 575 good products, 561 with logical problems and 432 with physical damage. We ran the evaluation with two different starting points for training, called seeds 42 and 7. Both use the same test photographs.
 
-## Latest shared detector and repeatability
+## Latest experimental comparison
+
+A [surface model trained on simulated cuts](SURFACE_SPLIT.md) expanded
+several partial warnings and recovered a completely missed cut. Both
+breakfast-box retrainings improved mean structural Dice by more than two
+percentage points with no extra false alarms. The new comparison also
+includes the [separate texture vote](AGREEMENT.md#recovering-a-texture-warning-lost-in-the-final-vote)
+for screw bags.
+
+| Product | Logical Dice | Structural Dice | Combined Dice | Mean structural Dice per damaged photo | Complete physical misses |
+|---|---:|---:|---:|---:|---:|
+| Juice bottle | 86.24% | 85.17% | 86.16% | 69.91% | 8/94 |
+| Breakfast box | 86.70% | 87.03% | 86.83% | 45.46% | 35/90 |
+| Screw bag, first group | 96.73% | 85.25% | 96.50% | 76.36% | 5/82 |
+| Screw bag, fresh group | 96.58% | **79.60%** | 96.27% | 74.31% | 6/82 |
+| Pushpins | 88.21% | 85.23% | 88.17% | 79.68% | 0/81 |
+| Splicing connectors | 94.14% | 85.89% | 93.72% | 60.68% | 13/85 |
+
+Run `python -m normal_parts.split_progress`. The table uses the verified
+start-42 breakfast-box run, a replay of the two alternative screw-bag
+groups and earlier verified predictions for the three unchanged products.
+The first configuration passed all 15 pooled targets. Substituting the
+fresh screw-bag group passed 14. It gave 91.52% logical, 86.00% structural
+and 91.04% combined Dice across 1,568 photos, with 62 of 432 damaged
+products completely missed. The screw-bag gain came from one photo. These
+are known-benchmark results. The route and combination rules still involve
+engineering and independent generalization remains untested.
+
+## Earlier weighted vote and repeatability
 
 The [weighted vote experiment](AGREEMENT.md) passed all 15 pooled targets once. When we repeated just the screw-bag training with six different starts, 14 of 15 passed. Screw-bag structural localization remains unreliable. Only 29 of 924 possible six-run groups passed that target. All 924 passed logical and combined localization on screw bags. The groups share training runs and test photographs.
 
