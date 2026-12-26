@@ -112,6 +112,10 @@ if __name__ == "__main__":
         from .variable_lines import LineInspector
 
         inspector = LineInspector
+    if "--paired-detail" in sys.argv[4:]:
+        from .paired_detail import DetailInspector
+
+        inspector = DetailInspector
     model = inspector.learn(
         load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
     )
