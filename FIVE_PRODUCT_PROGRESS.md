@@ -49,9 +49,11 @@ The shared approach applies the same procedure to each collection of good photog
 | Breakfast box | 85.77–86.51% | 80.11–84.61% | 84.75–86.14% | 41–45 of 90 |
 | Screw bag | 96.30–96.54% | 64.20–64.32% | 95.58–95.93% | 28–29 of 82 |
 | Pushpins | 87.80–88.19% | 66.47–69.11% | 87.51–87.95% | 14–16 of 81 |
-| Splicing connectors | 93.93–94.01% | 73.11–77.76% | 92.85–93.22% | 24–27 of 85 |
+| Splicing connectors | 93.93–94.15% | 77.25–77.88% | 93.17–93.35% | 17–18 of 85 |
 
-A [new connector check](ISLAND_SURPLUS.md) pairs expected components with observed objects and examines what remains. A network trained on automatically generated outlines helped recover smaller objects. Only five or six damaged images changed, including two previously missed defects per run. Fresh integrated fits reproduced the updated counts on all 624 connector evaluations. A [third segmenter seed](ISLAND_SURPLUS.md#sensitivity-to-neural-training) exposed a false replacement, prompting a stricter overlap check.
+The [latest connector experiment](STRAND.md) follows the curve of a wire and learns what an intact stretch looks like. It recovered seven and nine previously missed cases in the two runs. A third initialization of just the local network also flagged two additional good photographs. The shared approach still falls short of 85% structural Dice on every product.
+
+An [earlier connector check](ISLAND_SURPLUS.md) pairs expected components with observed objects and examines what remains. A network trained on automatically generated outlines helped recover smaller objects. Only five or six damaged images changed, including two previously missed defects per run. Fresh integrated fits reproduced the updated counts on all 624 connector evaluations. A [third segmenter seed](ISLAND_SURPLUS.md#sensitivity-to-neural-training) exposed a false replacement, prompting a stricter overlap check.
 
 We also [tested whether the surroundings could explain local damage](CONTEXT_NEIGHBORS.md). Replacing existing alarms reduced logical Dice, so the table excludes that experiment.
 
@@ -73,7 +75,7 @@ When two warnings compete, the detector can now [favor a strongly discolored reg
 
 On screw bags the detector practices finding [enlarged parts](MAGNIFIED_PARTS.md) and learns the [usual package outline](MASKED_OUTLINE.md). This reduced complete misses from 51 to 38 in one run and from 47 to 35 in the other. The first run added one false alarm.
 
-The shared approach missed the damaged area entirely on 128 or 144 of 432 photographs. It flagged 21 and 17 of the 575 good products at seeds 42 and 7 respectively. Across all five products, pooled structural Dice was 76.67% and 75.47%. Giving each damaged image equal weight reduced these scores to 49.57% and 47.05%. The color and component checks were chosen using benchmark comparisons, and the table combines saved stage results. Consider a screw bag. A missing part can affect a large area, while a scratch may cover a few pixels. The combined score can exceed 95% even when many scratches go unnoticed. We need to track complete misses alongside pixel overlap.
+The shared approach missed the damaged area entirely on 121 or 135 of 432 photographs. It flagged 21 and 17 of the 575 good products at seeds 42 and 7 respectively. Across all five products, pooled structural Dice was 77.20% and 75.49%. Giving each damaged image equal weight reduced these scores to 50.53% and 48.22%. The color and component checks were chosen using benchmark comparisons, and the table combines saved stage results. Consider a screw bag. A missing part can affect a large area, while a scratch may cover a few pixels. The combined score can exceed 95% even when many scratches go unnoticed. We need to track complete misses alongside pixel overlap.
 
 ## Earlier experiment on logical defects alone
 
