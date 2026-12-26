@@ -33,3 +33,22 @@ done
 python -m normal_parts.background_intrusion_results
 python -m unittest tests.test_background_intrusion
 ```
+
+## Follow-up with actual pixel overlap
+
+We refit both sources and measured their intersection and union on every screw-bag test photograph. The [spatial check](normal_parts/spatial_intrusion_results.py) verifies both sets of proposal counts against the earlier archives. It replaces the [refined component prediction](PROPOSAL_DIFFUSION.md) with the union when the intersection covers more than half of the union. This decision uses the two predictions alone.
+
+| Required intersection over union | Structural Dice at 42 | Structural Dice at 7 |
+|---|---:|---:|
+| Previous prediction | 68.22% | 68.08% |
+| Any overlap | 65.75% | 68.35% |
+| Above 50% | 68.32% | 70.73% |
+| Above 75% | 68.27% | 70.69% |
+
+In photograph 057 both predictions pointed to the same unrelated dark region, but their overlap was only about 27%. The majority rule protected the existing warning. In photograph 003 the proposals agreed on about 90% of their union. At seed 7 this recovered a previously missed tear and accounts for most of the gain. This remains a retrospective comparison on a small number of cases.
+
+```sh
+python -m normal_parts.spatial_intrusion_check "$ROOT" "$OUT/spatial.json.xz"
+python -m normal_parts.spatial_intrusion_results
+python -m unittest tests.test_spatial_intrusion
+```

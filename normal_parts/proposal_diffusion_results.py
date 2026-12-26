@@ -1,8 +1,10 @@
 """Measure refinements only where an enlarged part provided the old prediction."""
 
+import argparse
 import json
 from pathlib import Path
 
+from .color_distance_results import verify_live
 from .logical_scan_results import summarize
 from .patch_balance_results import read
 from .region_repair_results import inspect
@@ -56,21 +58,32 @@ def compare(prior, stage, reference):
     return {"before": prior, **variants}
 
 
-def run(root):
+def run(root, fits=None, *, return_rows=False):
     live = read(root / "normal_parts_region_repair_live.json.xz")
     reference = read(root / "normal_parts_magnified_parts_results.json.xz")
     stages = read(root / "normal_parts_proposal_diffusion_results.json.xz")
     if stages.keys() != reference.keys():
         raise ValueError("Missing fit")
+    checks = read(fits) if fits is not None else None
+    if checks is not None and checks.keys() != stages.keys():
+        raise ValueError("Missing integrated fit")
     result = {}
     for seed, stage in stages.items():
         (product,) = [name for name, v in live[seed].items() if v["route"] == "mobile"]
         variants = compare(
             live[seed][product]["images"], stage, reference[seed][product]
         )
-        result[seed] = {name: summarize(rows) for name, rows in variants.items()}
+        if checks is not None:
+            verify_live(checks[seed], "mobile", variants["selected"])
+        result[seed] = (
+            variants["selected"]
+            if return_rows
+            else {name: summarize(rows) for name, rows in variants.items()}
+        )
     return result
 
 
 if __name__ == "__main__":
-    print(json.dumps(run(Path(".")), allow_nan=False))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--live", type=Path)
+    print(json.dumps(run(Path("."), parser.parse_args().live), allow_nan=False))
