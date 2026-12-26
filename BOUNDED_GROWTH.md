@@ -55,3 +55,16 @@ python -m normal_parts.edge_quality_results
 python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT --trim-edges
 python -m unittest tests.test_edge_quality
 ```
+
+## Does the choice of neural training start matter?
+
+We repeated the trimming fits at starts 42 and 7. Both reproduced the original three-pixel, 0.75-cutoff decisions by pixel count on every photo. Then we applied each of four separately trained networks to the two earlier inspectors. The inventory prediction comes from the saved shared composition fit. We added pixels only outside the earlier prediction and removed them only inside. Because the two changes are disjoint, we can calculate their combined overlap from separate counts.
+
+| Earlier inspector | Growth alone | Trim 42 | Trim 7 | Trim 13 | Trim 31 |
+|---|---:|---:|---:|---:|---:|
+| 42 | 72.96% | 73.27% | 73.20% | 73.26% | 73.12% |
+| 7 | 76.12% | 76.86% | 76.80% | 76.92% | 76.89% |
+
+Each cell shows pooled structural Dice. Every trimming fit helped on both saved inspectors. The paired intervals for trimming alone include zero at the first inspector and exclude zero at the second. Much of the variation comes from the earlier stages. The four trimming starts use the same test photos and do not give four independent estimates of generalization.
+
+Run `python -m normal_parts.trim_stability ROOT CACHE normal_parts_trim_stability.json.xz 42 7 13 31` to reproduce the additional fits.
