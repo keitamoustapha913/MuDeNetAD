@@ -24,3 +24,9 @@ The replay matches prior warnings by area and overlap counts. It changes only da
 ## Reproduction
 
 Run `python -m normal_parts.tip_memory_check SEED ROOT OUTPUT` with starts 42 and 7. Group the two reports by seed to reproduce `normal_parts_tip_memory_pose.json.xz`. The earlier archive without spatial controls is `normal_parts_tip_memory.json.xz`. Run `python -m normal_parts.tip_memory_results` to verify that both fits reproduced the appearance results and to compare position rules.
+
+## Two extra starts
+
+We reran the candidate finder and tip check at starts 13 and 31. Both used 713 training pairs. The appearance check identified the intact tip on 119/119 and 118/118 validation pairs respectively. Start 13 proposed six regions including a good bag. On bags 024, 030 and 040 the position check increased correct pixels from 1,058 to 1,103, 757 to 835 and 1,209 to 1,239 respectively, while halving predicted area. At start 31 the candidate finder passed no photos to the tip check. No downstream correction is possible without a proposal. These two runs evaluated only the candidate stage. They cannot establish final detector scores at these starts.
+
+Run the same candidate command with 13 and 31 to reproduce the grouped `normal_parts_tip_extra.json.xz` archive.
