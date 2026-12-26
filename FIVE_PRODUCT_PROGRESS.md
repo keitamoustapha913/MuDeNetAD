@@ -49,6 +49,8 @@ The [normal-image color selection experiment](ROLE_PALETTE.md) brought all six i
 
 On [three fresh paired starts](ROLE_PALETTE.md#three-fresh-paired-starts), validation-based color selection improved all three pushpin metrics each time. Logical Dice reached 86.54–88.21% and combined Dice reached 86.51–88.14%. Structural Dice reached 82.49–84.34%. All three runs missed logical case 046.
 
+The [linked-count correction](ROLE_PALETTE.md#five-complete-linked-count-runs) preserved a warning about an empty slot when a texture warning appeared elsewhere. It recovered all six complete logical misses across those three runs, bringing logical Dice to 87.56–88.51%. All five fits now overlap every logical defect. Physical damage and good-tray counts stayed unchanged, so the extra starts remain below the structural target. The two main runs retained all their earlier pixel counts.
+
 | Product | Logical Dice | Structural Dice | Combined Dice | Damaged images with no overlap |
 |---|---:|---:|---:|---:|
 | Juice bottle | 86.24–87.09% | 85.17–85.28% | 86.16–86.91% | 8–11 of 94 |

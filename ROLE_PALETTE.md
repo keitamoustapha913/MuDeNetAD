@@ -98,3 +98,21 @@ Repeat `python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT` with `
 Run `python -m normal_parts.linked_results` to compare the inventory, texture and final warnings. The inventory stage covered 12,063 to 12,128 of the 12,303 marked pixels. Each final warning covered zero. An unrelated texture warning replaced the warning about the empty slot. Across the three starts, all six complete logical misses had overlap at the inventory stage.
 
 The experimental `--linked-count` option preserves a count warning when the final warning matches the preferred raw texture replacement, has no color alternative and is completely separate from the count warning. Overlapping warnings keep the existing decision because a foreign object can also change the count. The stage comparison motivated this rule. Its effect on other trays requires full reruns.
+
+### Five complete linked-count runs
+
+We compared 310 photos at each of five training starts. The integrated `--linked-count` pipeline uses the lowest validation decision loss through the abundance inspector. The earlier three extra fits used the one-standard-error rule. Both rules chose the same candidate for these starts. These rules can differ on other starts.
+
+| Start | Logical Dice before → after | Complete logical misses before → after | Combined Dice after | Structural Dice after |
+|---|---:|---:|---:|---:|
+| 42 | 88.21% → 88.21% | 0 → 0 | 88.17% | 85.23% |
+| 7 | 87.80% → 87.80% | 0 → 0 | 87.76% | 85.09% |
+| 101 | 87.74% → 88.01% | 1 → 0 | 87.96% | 84.34% |
+| 202 | 86.54% → 87.56% | 3 → 0 | 87.52% | 83.63% |
+| 303 | 88.21% → 88.51% | 2 → 0 | 88.43% | 82.49% |
+
+The six changes involved four trays. The inspector recovered 046 in all three extra runs, 078 and 084 at start 202 and 008 at start 303. All six new records matched the standalone inventory stage. The other 1,544 evaluations retained the same marked area, overlap and predicted area. This checks counts without establishing exact mask identity. A partial error on 075 at start 202 remains. Each extra fit still flagged one good tray.
+
+Choosing the median-area prediction among the extra fits gave 87.99% logical, 84.33% structural and 87.94% combined Dice with zero complete misses and no alarms on good trays. Each of the 91 logical defects had some overlap in all five individual fits. We used these same benchmark failures to develop the correction, so the results measure a retrospective improvement.
+
+Run `python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT --linked-count` at each listed start. Run `python -m normal_parts.linked_progress` to verify the two grouped archives against the previous fits and inventory records.
