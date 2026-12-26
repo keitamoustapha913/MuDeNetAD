@@ -31,3 +31,27 @@ python -m normal_parts.outline_edge_results
 python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT --closed-edges
 python -m unittest tests.test_bounded_growth
 ```
+
+## Can a neural network learn which pixels are missing?
+
+We used isolated bright regions from good training photos as approximate object outlines. We rotated and rescaled each object, sometimes altered its brightness, and distorted the outline. A four-channel convolutional network saw the three color channels and the distorted mask. It predicted only missing pixels. During evaluation we added connected predictions touching the old mask and left the fallback unchanged.
+
+At cutoffs of 0.5, 0.7 and 0.9 the resulting structural Dice was 64.66%, 66.68% and 70.35% at start 42, and 65.61%, 68.19% and 73.51% at start 7. Even the strictest cutoff hurt both runs. The practice task assumes a whole object should be outlined. In real inspections the defect can cover just a fragment. We excluded this model.
+
+Run `python -m normal_parts.outline_delta ROOT CACHE SEED OUTPUT/SEED.json.xz` at each start. Group the results in `normal_parts_outline_delta.json.xz` and run `python -m normal_parts.outline_delta_results`.
+
+## Learning to judge individual boundary changes
+
+We then trained a small network to estimate how much of each candidate addition belongs to the object. Connected bright regions in good training photos supply provisional masks. We perturb their boundaries, run GrabCut and measure the fraction of each proposed addition that repairs the distortion. Inputs describe local brightness, contrast, the size of the change and its distance from the old boundary. A separate network practices removing excess pixels in the same way.
+
+The growth model saw 1,850 and 1,621 proposed additions at the two starts. With a seven-pixel search and a 0.5 cutoff, structural Dice reached 73.47% and 75.94%. Both paired intervals included zero improvement. A three-pixel search with a 0.75 cutoff for trimming alone gave 72.84% and 76.31%, but reduced logical Dice to 96.56% and 96.27%. Some correctly outlined inventory errors include areas that differ in color from the rest of the component. We therefore tested preserving the full warning whenever the earlier composition model flagged an inventory problem.
+
+For each start, repeat the following commands. Group outputs by start in `normal_parts_edge_quality.json.xz` and `normal_parts_edge_trim.json.xz`. The two learned models use normal photos and generated targets. Search widths, cutoffs and the inventory safeguard are human choices informed by this benchmark.
+
+```sh
+python -m normal_parts.edge_quality ROOT CACHE SEED GROW/SEED.json.xz
+python -m normal_parts.edge_quality ROOT CACHE SEED TRIM/SEED.json.xz --trim
+python -m normal_parts.edge_quality_results
+python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT --trim-edges
+python -m unittest tests.test_edge_quality
+```
