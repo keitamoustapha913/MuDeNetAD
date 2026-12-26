@@ -1,0 +1,34 @@
+# What made both screw-bag runs miss the same damage?
+
+Both [position-aware fits](TIP_MEMORY.md) missed 14 of the same 82 damaged bags. Nine had no warning in either fit. Four had a warning in the wrong place at one start, and one had a misplaced warning at both starts. A correction that only grows existing regions cannot help the nine silent cases.
+
+## Training on altered good photographs
+
+The network learns from crops of normal photos. We estimate the background from the median of a subset of good training images. We choose locations where material appears brighter than that background and remove small irregular patches by blending the background back in. The second version also smooths and changes the brightness of material while leaving the underlying object in place. Both see intact crops. During inspection we average four rotated views and compare both the strongest pixel and the confidence summed over a connected region against maxima from good photos.
+
+We tested using the prediction only when the inspector was silent, and replacing earlier predictions whenever the new check fired. The table shows the validation limits without dilation. Each row uses all 341 photos for each of two training starts.
+
+| Replacement rule | Structural Dice at 42 | Structural Dice at 7 |
+|---|---:|---:|
+| Previous inspector | 72.21% | 75.42% |
+| Removal training, peak | 71.20% | 75.42% |
+| Removal training, connected confidence | 60.66% | 72.20% |
+| Mixed training, peak | 71.47% | 71.13% |
+| Mixed training, connected confidence | 66.86% | 68.34% |
+
+At start 42, removal training recovered 199 of 216 marked pixels on bag 029 with the peak check. Mixed training recovered 1,006 of 1,165 on bag 014 with connected confidence. Neither repeated at start 7. Both bags already had a misplaced warning at start 42. The fallback recovered no complete misses at either start. We excluded broad replacement and the fallback.
+
+On bag 068 both models highlighted material beyond the previous hit count of 1,562 out of 4,985 pixels. Counts alone cannot establish that the models agree about location. We therefore check the actual masks separately.
+
+## Reproduction
+
+Use the screw-bag dataset as ROOT and separate output directories for each experiment. Repeat for seeds 42 and 7. Each archive groups the corresponding reports by seed. The `--save` flag preserves local weights for subsequent spatial comparisons.
+
+```sh
+python -m normal_parts.local_break SEED ROOT MIXED --save
+python -m normal_parts.local_break SEED ROOT ERASE --erase --save
+python -m normal_parts.local_break_results
+python -m unittest tests.test_local_break
+```
+
+The two objectives use the same starting seeds and initial sampling scheme. The different augmentation paths consume random draws differently. The comparison uses the same benchmark that guided development.
