@@ -43,11 +43,11 @@ The shared approach applies the same procedure to each collection of good photog
 
 | Product | Logical Dice | Structural Dice | Combined Dice | Damaged images with no overlap |
 |---|---:|---:|---:|---:|
-| Juice bottle | 85.42–86.72% | 62.24–65.36% | 82.81–84.14% | 35–37 of 94 |
-| Breakfast box | 85.77–86.51% | 80.01–84.47% | 84.72–86.11% | 44–48 of 90 |
-| Screw bag | 96.30–96.58% | 37.23–45.87% | 95.34–95.66% | 48–52 of 82 |
-| Pushpins | 87.73–88.11% | 53.80–56.52% | 87.35–87.68% | 38 of 81 |
-| Splicing connectors | 93.93–94.01% | 29.66–39.13% | 90.18–91.42% | 41–42 of 85 |
+| Juice bottle | 85.42–86.72% | 62.26–65.40% | 82.81–84.14% | 33–34 of 94 |
+| Breakfast box | 85.77–86.51% | 80.05–84.51% | 84.73–86.11% | 43–47 of 90 |
+| Screw bag | 96.30–96.58% | 37.27–45.89% | 95.34–95.66% | 47–51 of 82 |
+| Pushpins | 87.80–88.19% | 66.83–67.88% | 87.51–87.93% | 15–16 of 81 |
+| Splicing connectors | 93.93–94.01% | 29.94–39.51% | 90.19–91.43% | 32–34 of 85 |
 
 The figures combine the [five-product comparison](VARIANT_RESIDUAL.md) with a [bottle orientation check](ROLE_ROTATION.md) and a [breakfast-box correction](STABLE_DETAIL.md). The bottle orientation results use saved predictions from separately trained stages. The bottle detector learned three groups from color. Comparing a bottle with others in its own group made unusual areas easier to spot. When the detector highlighted nothing, checking whether a label had turned caught another three or four damaged bottles.
 
@@ -55,7 +55,9 @@ On one breakfast box the detector marked a whole compartment despite finding all
 
 On pushpins, the detector [learned a normal part template](RECOLORED_PARTS.md) and removed a matching pin from the warning when the other object looked unfamiliar. This tightened warnings on 12 or 13 damaged images without changing any logical cases. A second network [learned to find missing fragments](PARTIAL_ERASURE.md) by practicing on normal images with part of an object hidden. Requiring an unusually low amount of material in the same compartment helped it recover nine additional damaged images per run without raising any new false alarms on good trays. These results combine separately evaluated stages.
 
-Across the two runs, the shared approach missed the damaged area entirely on 211 or 212 of 432 photographs. Consider a screw bag. A missing part can affect a large area, while a scratch may cover a few pixels. The combined score can exceed 95% even when many scratches go unnoticed. We need to track complete misses alongside pixel overlap.
+The latest pushpin experiment [learned to find bent and shortened tips](AXIAL_DETAIL.md). The system aligns both ends of each component and practices on altered photographs. That step reduced complete misses from 38 to 17 or 18. Replacing the earlier patch check with a [color comparison](COLOR_DISTANCE.md) reduced them further to 15 or 16. The same color comparison also found damage on other products.
+
+The shared approach missed the damaged area entirely on 176 of 432 photographs in each run. It flagged 17 or 20 of the 575 good products. The final color rule was chosen using benchmark comparisons, and the table combines saved stage results. Consider a screw bag. A missing part can affect a large area, while a scratch may cover a few pixels. The combined score can exceed 95% even when many scratches go unnoticed. We need to track complete misses alongside pixel overlap.
 
 ## Earlier experiment on logical defects alone
 

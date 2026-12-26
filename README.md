@@ -2,6 +2,8 @@
 
 [Five-product progress in plain language](FIVE_PRODUCT_PROGRESS.md)
 
+[Recognizing bent and shortened components](AXIAL_DETAIL.md) and [checking unfamiliar colors](COLOR_DISTANCE.md) improve localization across the five-product benchmark.
+
 [Learning to find missing fragments](PARTIAL_ERASURE.md) recovers nine additional damaged pushpin trays per run.
 
 [Recognizing normal parts in overfilled compartments](RECOLORED_PARTS.md) reduces excess marking on pushpins.

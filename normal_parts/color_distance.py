@@ -91,7 +91,7 @@ class RepeatedInspector:
         erasure = Underweight.learn(train, val, counts.mass, seed)
         return cls(joint, surplus, axial, erasure, ColorCore.learn(train, val))
 
-    def predict(self, image):
+    def primary(self, image):
         warning = self.joint.composition.predict(image)
         if warning.any():
             return self.surplus.predict(image, warning) if self.surplus else warning
@@ -106,7 +106,13 @@ class RepeatedInspector:
             proposal = self.erasure.masks(image).get("positive")
             if proposal is not None and proposal.any():
                 return proposal
-        return self.color.masks(image)["quarter"] if self.color else warning
+        return warning
+
+    def predict(self, image):
+        warning = self.primary(image)
+        if warning.any() or self.color is None:
+            return warning
+        return self.color.masks(image)["quarter"]
 
 
 @dataclass
