@@ -28,3 +28,7 @@ Six damaged photographs changed per run. Both gained 910 correct pixels on 068 a
 Run `python -m normal_parts.substance_check SEED ROOT ANCHOR_CACHE OUTPUT --turn` for seeds 42 and 7. The check refits the patch network and validates each reconstructed prior mask's counts. Group the two compressed reports by seed as in `normal_parts_turn_support.json.xz`. Use `python -m normal_parts.substance_results --turn` for the unbounded controls. Use `python -m normal_parts.turn_progress` for the bounded comparison.
 
 For integrated evaluation run `python -m normal_parts.warning_cache ROOT SEED CACHE/SEED.bin.xz --turn-support` per seed, then `python -m normal_parts.turn_progress --verify ROOT CACHE`.
+
+## Integrated verification
+
+Both complete screw-bag fits reproduced the training-derived area limit and the three counts on all 682 evaluations after unpacking the newly predicted masks. We checked marked area, predicted area and overlap. This verifies the reported Dice scores. The checks do not establish pixel-for-pixel identity or generalization to fresh products.
