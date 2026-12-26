@@ -96,6 +96,10 @@ if __name__ == "__main__":
         from .motif_gap import GapReview
 
         inspector = GapReview
+    if "--strip-practice" in sys.argv[4:]:
+        from .strip_practice import StripInspector
+
+        inspector = StripInspector
     model = inspector.learn(
         load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
     )
