@@ -6,6 +6,24 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Latest experimental comparison
 
+[Reviewing competing locations](PLACEMENT.md) recovered a missed
+screw-bag defect in the fresh group. Its structural Dice rose from
+83.46% to **84.58%**, with mean structural Dice per damaged photo
+rising from 75.93% to 76.765%.
+Logical Dice remained 96.62% and combined Dice reached 96.38%.
+Both main groups now miss 4 of 82 damaged bags completely.
+The first group remains at 85.68% structural Dice.
+
+The fresh five-product replay reached 91.53% logical, 86.33% structural
+and 91.07% combined Dice. Both configurations missed 60 of 432 damaged
+products. The first passed 15 targets and the fresh comparison passed
+14. Only 218 or 228 of the 924 overlapping screw-bag groups cleared
+the structural target, depending on the correction start. This is a
+benchmark-informed replay using saved base predictions. Run
+`python -m normal_parts.placement_results 1042` and repeat with 42.
+
+## Earlier shape and opening check
+
 A [shape and opening check](SHAPE_ALARM.md) recovered one previously
 missed physical defect in each screw-bag group without adding a false
 alarm. The first group reached 85.68% structural Dice with 4 of 82

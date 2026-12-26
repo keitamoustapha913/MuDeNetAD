@@ -59,7 +59,7 @@ def material(root):
     return live
 
 
-def progress(root, completions=None, *, trimmed=False):
+def progress(root, completions=None, *, trimmed=False, verified=None):
     boxes = material(root)
     ref = read(root / "normal_parts_twelve_votes.json.xz")
     branches = read(root / "normal_parts_branch_votes.json.xz")
@@ -79,6 +79,15 @@ def progress(root, completions=None, *, trimmed=False):
                         if trimmed:
                             t, h, p = counts
                             a, b, c = mobile[k]
+                            if (
+                                verified is not None
+                                and k in verified
+                                and counts == verified[k][i]
+                            ):
+                                if t != a or not 0 <= h <= min(p, t):
+                                    raise ValueError("Invalid replacement")
+                                mobile[k] = counts
+                                continue
                             if (
                                 t != a
                                 or not 0 <= h <= min(p, t)
