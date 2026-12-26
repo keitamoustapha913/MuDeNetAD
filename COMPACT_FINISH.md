@@ -35,15 +35,30 @@ python -m normal_parts.finish_results
 python -m unittest tests.test_compact_finish
 ```
 
-## Preliminary combined comparison
+## Combined comparison after full retraining
 
-Replaying the [rotation check](DIM_REPETITION.md) and the surface comparison on saved screw-bag predictions gives the following estimates. The surface check left both images changed by the rotation check alone.
+Replaying the [rotation check](DIM_REPETITION.md) and the surface comparison on saved screw-bag predictions gave the following estimates. Complete retraining reproduced the selected inspection method and all three pixel counts on every one of the 682 evaluations. The surface check preserved the two predictions changed by the rotation check.
 
-| Training start | Earlier structural Dice | Estimated structural Dice | Complete misses before and after |
+| Training start | Earlier structural Dice | Verified structural Dice | Complete misses before and after |
 |---|---:|---:|---:|
 | 42 | 73.27% | 74.40% | 17 → 16 |
 | 7 | 76.80% | 79.04% | 12 → 11 |
 
-These estimates still fall short of 85%. The [five-product table](FIVE_PRODUCT_PROGRESS.md) uses the earlier verified scores pending full retraining.
+Both runs remain below 85%. The [five-product table](FIVE_PRODUCT_PROGRESS.md) includes these results.
 
 For each start, run `python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT --confirmed-dim`, then repeat with a separate output directory and `--compact-finish`. Group each pair of reports by seed in `normal_parts_dim_live.json.xz` and `normal_parts_finish_live.json.xz` respectively. The verification commands `python -m normal_parts.dim_progress` and `python -m normal_parts.finish_progress` require those full-run archives. They check the selected inspection method and pixel counts for each photograph before computing five-product scores.
+
+## Can fixing every complete miss reach the target?
+
+We replaced predictions by perfect masks for one group at a time, keeping all other predictions fixed. The following numbers are diagnostic upper bounds that require knowing the correct answers.
+
+| Hypothetical repair | Structural Dice at 42 | Structural Dice at 7 |
+|---|---:|---:|
+| Every damaged bag with no warning | 79.30% | 81.81% |
+| Every damaged bag with zero overlap | 81.80% | 82.11% |
+| All warnings on good bags | 75.39% | 80.79% |
+| Every damaged bag with some overlap | 92.34% | 95.06% |
+
+We also compared each image to the earlier [hybrid detector](CLOSED_EDGES.md). For each image we subtract 0.85 times the sum of the predicted and annotated areas from twice the overlap. Adding these values over damaged and good bags gives a positive number exactly when structural Dice exceeds 85%. The largest consistent disadvantage was damaged bag 068. Both shared runs recovered 1,562 of 4,985 marked pixels. Good bag 025 and damaged bag 001 followed, with excess pixels in both runs. These cases motivated the [outline comparison](ALTERED_PARTS.md).
+
+Run `python -m normal_parts.finish_gap` for the bounds and the largest differences. Only evaluation uses these reference counts.
