@@ -20,3 +20,18 @@ The earlier scores were 76.53% and 80.53%. With the same maximum-on-validation c
 ## Reproduction
 
 Run `python -m normal_parts.patch_mass_check ROOT OUTPUT 42 7 13 31` with the screw-bag dataset and an existing output directory. Group the four compressed JSON records by seed as in `normal_parts_patch_mass.json.xz`. Run `python -m normal_parts.patch_mass_results` to check calibration, coverage and the original patch predictions at both main starts. The replay uses saved pixel counts. For a separate experiment, `python -m normal_parts.warning_cache ROOT SEED OUTPUT.bin.xz --regional` adds regional evidence earlier, allowing subsequent checks to adjust the outline. That operation can change existing predictions.
+
+## Where the check belongs
+
+We refit both complete inspectors with the regional proposal available before the later component and outline checks. Structural Dice rose to 78.26% at 42 but dropped to 79.73% at 7. Both fits overextended the warning on 069. At 7, highlighting 3,143 more pixels bought only 276 more correct pixels. The early intervention also worsened 035 at 7. Run `python -m normal_parts.regional_progress --early --verify ROOT CACHE` with the two packed regional predictions to check the archive.
+
+We retained the final fallback instead. It uses the patch network already fitted for the mobile route and leaves every existing warning alone. We refit the patch network at each main start, recomputed the normal validation limit and applied the fallback to the packed attachment predictions. All 682 per-image count triples matched the late replay. This checks separately fitted stages. We did not retrain the complete late pipeline in a single invocation.
+
+| Screw-bag metric | Start 42 | Start 7 |
+|---|---:|---:|
+| Structural Dice | 77.95% | 80.53% |
+| Mean per damaged image | 66.57% | 70.57% |
+| Complete structural misses | 13/82 | 9/82 |
+| Good bags flagged | 5 | 6 |
+
+Run `python -m normal_parts.regional_rescue ROOT ANCHOR_CACHE SEED` for each seed with the attachment cache. Use `python -m normal_parts.regional_progress` for the shared table. For a fresh complete fit use `python -m normal_parts.warning_cache ROOT SEED OUTPUT.bin.xz --regional-rescue`. The placement was chosen using benchmark outcomes. Generalization remains untested.

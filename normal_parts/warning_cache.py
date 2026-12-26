@@ -84,6 +84,10 @@ if __name__ == "__main__":
         from .patch_mass import RegionalInspector
 
         inspector = RegionalInspector
+    if "--regional-rescue" in sys.argv[4:]:
+        from .patch_mass import RegionalRescue
+
+        inspector = RegionalRescue
     model = inspector.learn(
         load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
     )

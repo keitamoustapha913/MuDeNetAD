@@ -52,3 +52,19 @@ class RegionalEvidence(unittest.TestCase):
         old[:] = False
         self.assertFalse(detector.masks(field)["stable"].any())
         np.testing.assert_array_equal(detector.masks(field * 2)["stable"], field > 0)
+
+    def test_final_rescue_preserves_existing_mask_and_other_routes(self):
+        from normal_parts.patch_mass import RegionalRescue
+
+        field = np.array([[0, 3, 3]], dtype="f")
+        old = np.array([[True, False, False]])
+        prior = SimpleNamespace(route="mobile", predict=lambda im: old.copy())
+        model = SimpleNamespace(
+            patches=SimpleNamespace(baseline=np.zeros_like(field)),
+            fields=lambda im: {"both": im},
+        )
+        detector = RegionalRescue(prior, model, [field])
+        np.testing.assert_array_equal(detector.predict(field * 2), old)
+        old[:] = False
+        np.testing.assert_array_equal(detector.predict(field * 2), field > 0)
+        self.assertFalse(RegionalRescue(prior, None, []).predict(field * 2).any())
