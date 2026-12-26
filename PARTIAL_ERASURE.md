@@ -45,3 +45,17 @@ python -m normal_parts.partial_erasure_results "$out/raw" | cmp - <(xz -dc norma
 python -m normal_parts.partial_erasure_results "$out/gated" --gated | cmp - <(xz -dc normal_parts_underweight_results.json.xz)
 python -m normal_parts.partial_erasure_results normal_parts_underweight_results.json.xz --gated
 ```
+
+## Full detector verification
+
+We trained the complete detector through `ErasureFallback` from the original photos at each seed. The [integrated results](normal_parts_erasure_live.json.xz) matched the staged evaluation for all 310 pushpin test photographs at each seed, including routing, activation, spatial support and the three pixel counts per image. This verifies Dice and complete misses. Equal counts cannot establish identical pixel locations.
+
+```bash
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+out=$(mktemp -d)
+for seed in 42 7; do
+    python -m normal_parts.body_refit_check "$seed" .artifacts/five/pushpins --erasure > "$out/$seed-pushpins.json"
+done
+python -m normal_parts.partial_erasure_results normal_parts_underweight_results.json.xz --gated --live "$out"
+python -m normal_parts.partial_erasure_results normal_parts_underweight_results.json.xz --gated --live normal_parts_erasure_live.json.xz
+```
