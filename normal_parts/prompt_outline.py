@@ -12,11 +12,10 @@ from .data import load_normals
 from .discontinuity import SurfaceNet
 
 
-def bank(train):
+def foreground_regions(train):
     sample = np.stack([cv.cvtColor(im[::5, ::5], cv.COLOR_BGR2GRAY) for im in train])
     level = cv.threshold(sample.reshape(-1, 1), 0, 1, cv.THRESH_OTSU)[0]
     kernel = cv.getStructuringElement(cv.MORPH_ELLIPSE, (9, 9))
-    tiles = []
     for im in train:
         light = cv.cvtColor(im, cv.COLOR_BGR2GRAY)
         mask = cv.morphologyEx(np.uint8(light > level), cv.MORPH_CLOSE, kernel)
@@ -30,15 +29,21 @@ def bank(train):
                 or area > mask.size * 0.05
             ):
                 continue
-            side = int(5 * np.sqrt(area))
-            center = tuple(centers[j])
-            frame = cv.getRectSubPix(im, (side, side), center)
-            truth = cv.getRectSubPix(np.uint8(labels == j) * 255, (side, side), center)
-            tiles.append(
-                cv.resize(
-                    np.dstack((frame, truth)), (112, 112), interpolation=cv.INTER_AREA
-                )
+            yield im, labels, j, centers[j], area
+
+
+def bank(train):
+    tiles = []
+    for im, labels, j, center, area in foreground_regions(train):
+        side = int(5 * np.sqrt(area))
+        center = tuple(center)
+        frame = cv.getRectSubPix(im, (side, side), center)
+        truth = cv.getRectSubPix(np.uint8(labels == j) * 255, (side, side), center)
+        tiles.append(
+            cv.resize(
+                np.dstack((frame, truth)), (112, 112), interpolation=cv.INTER_AREA
             )
+        )
     return tiles
 
 

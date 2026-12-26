@@ -17,10 +17,16 @@ from .substance import Substance
 from .warning_cache import score, verified_masks
 
 
-def run(root, cache, seed):
+def run(root, cache, seed, *, turn=False):
     train, val = (load_normals(root / g / "good") for g in ("train", "validation"))
     inventory = DualInventory.learn(train, val, seed, check_surplus=True)
-    model = Substance.learn(inventory, train, val, moving(train)[1], seed)
+    area = moving(train)[1]
+    if turn:
+        from .turn_support import TurnSupport, pair_limit
+
+        model = TurnSupport.learn(inventory, train, val, area)
+    else:
+        model = Substance.learn(inventory, train, val, area, seed)
     print(seed, model.limits, flush=True)
     old = compare(Path("."))[0][str(seed)]
     patches = BalancedPatches.learn(train, val, seed)
@@ -37,13 +43,18 @@ def run(root, cache, seed):
             name: [mass, score(m, truth), score(prior & m, truth)]
             for name, (mass, m) in model.responses(im).items()
         }
-    return {"limits": model.limits, "images": rows}
+    data = {"limits": model.limits, "images": rows}
+    if turn:
+        data["pair_limit"] = pair_limit(train)
+    return data
 
 
 if __name__ == "__main__":
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     seed = int(sys.argv[1])
-    data = run(Path(sys.argv[2]), Path(sys.argv[3]), seed)
+    data = run(
+        Path(sys.argv[2]), Path(sys.argv[3]), seed, turn="--turn" in sys.argv[5:]
+    )
     with lzma.open(Path(sys.argv[4]) / f"{seed}.json.xz", "xt") as f:
         json.dump(data, f, allow_nan=False)

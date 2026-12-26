@@ -88,6 +88,10 @@ if __name__ == "__main__":
         from .patch_mass import RegionalRescue
 
         inspector = RegionalRescue
+    if "--turn-support" in sys.argv[4:]:
+        from .turn_support import TurnInspector
+
+        inspector = TurnInspector
     model = inspector.learn(
         load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
     )

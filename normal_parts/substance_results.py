@@ -1,5 +1,6 @@
 """Audit predicted material outside normal component projections."""
 
+import argparse
 import json
 from math import isfinite
 from pathlib import Path
@@ -66,8 +67,15 @@ def baseline(root):
     }
 
 
-def progress(root):
-    data = read(root / "normal_parts_substance.json.xz")
+def progress(root, *, turn=False):
+    data = read(
+        root
+        / (
+            "normal_parts_turn_support.json.xz"
+            if turn
+            else "normal_parts_substance.json.xz"
+        )
+    )
     base = baseline(root)
     if base.keys() != data.keys():
         raise ValueError("Missing fit")
@@ -81,4 +89,8 @@ def progress(root):
 
 
 if __name__ == "__main__":
-    print(json.dumps(progress(Path(".")), allow_nan=False))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--turn", action="store_true")
+    print(
+        json.dumps(progress(Path("."), turn=parser.parse_args().turn), allow_nan=False)
+    )
