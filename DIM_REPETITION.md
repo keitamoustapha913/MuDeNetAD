@@ -51,3 +51,14 @@ We compared six training starts of the new network on each of the two earlier tr
 No combination changed a logical warning or added a false alarm to a good photo. The rotation check removed the earlier false alarm at start 13. That model still failed to recover either defect. These gains depend on two known photos. The disjoint replacement rule may still erase a correct warning on new data.
 
 For each of the six starts, run `python -m normal_parts.confirmed_dim SEED ROOT OUTPUT CACHE`. Group the reports by seed in `normal_parts_confirmed_dim.json.xz` and check them with `python -m normal_parts.confirmed_dim_results`.
+
+## Two complete retraining runs
+
+We trained the entire inspector with rotation confirmation at starts 42 and 7. The selected route and all three pixel counts matched the earlier spatial comparison for all 682 evaluations. The number of damaged bags with no correctly highlighted pixel fell from 17 to 16 at start 42 and from 12 to 11 at start 7. The recovered images were 077 and 076 respectively. No logical prediction or clean-image count changed.
+
+| Start | Earlier structural Dice | With rotation confirmation | Mean per damaged bag |
+|---|---:|---:|---:|
+| 42 | 73.27% | 73.70% | 62.43% |
+| 7 | 76.80% | 78.35% | 67.68% |
+
+Use `python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT --confirmed-dim` for each start. Group the reports by seed in `normal_parts_dim_live.json.xz` and run `python -m normal_parts.dim_progress`. The five-product comparison retains verified predictions for the four unchanged products.
