@@ -273,3 +273,41 @@ intersection over union, adding one to both intersection and union. We
 also test its product with the shifted alarm count weight and the inverse
 per-photo weight as a control. Each weight uses one detector's own
 predictions. Only the original masks contribute pixels to the final vote.
+
+### Translation results on twelve retrained detectors
+
+Every fit flagged more normal validation photos after the shift. Across
+the same 60 photos evaluated twelve times, alarm counts rose from 50 to 93
+out of 720. A single validation photo (zero-based index 19) accounted for
+all original warnings larger than 20,000 pixels. Total warning area on
+calibration data is therefore a fragile measure of overall reliability.
+
+| Weight | First structural Dice | Fresh structural Dice | Median over 924 groups | Groups above 85% | Fresh misses |
+|---|---:|---:|---:|---:|---:|
+| Original vote | 85.25% | 78.04% | 82.16% | 29 | 7 |
+| Normal alarm count | 85.27% | 78.30% | 82.13% | 24 | 8 |
+| Shifted alarm count | 85.19% | 77.89% | 82.16% | 26 | 8 |
+| Normal warning area | 84.42% | 78.24% | 81.60% | 8 | 8 |
+| Shifted warning area | 84.69% | 78.39% | 82.13% | 35 | 8 |
+| Changed validation pixels | 84.74% | 77.82% | 82.27% | 1 | 11 |
+| Per-photo stability | 85.23% | 79.10% | 82.39% | 39 | 8 |
+| Stability and shifted alarm count | 85.13% | 78.98% | 82.53% | 37 | 8 |
+| Inverse stability control | 84.91% | 78.28% | 80.77% | 1 | 7 |
+
+Logical and combined targets passed for every group and weighting rule.
+Per-photo stability reduced fresh good-photo alarms from five to four,
+but mean structural Dice fell from 73.54% to 72.94%. We kept the original
+detector. The six-run groups overlap and all variants use the same test data.
+
+On good photo 092 all three nonempty fresh warnings disappeared after the
+shift. On good photo 068 all five nonempty fresh warnings persisted. On
+damaged photo 076, start 1007 marked 5,003 unrelated pixels and retained
+4,944 of those pixels after the shift. A stable mistake can still receive
+a strong vote. This distinguishes sensitivity to sampling from errors in
+recognizing the component itself.
+
+Run `python -m normal_parts.shift_results` to validate the overlap counts
+and reproduce the comparison. Regeneration requires one run of
+`python -m normal_parts.shift_probe SEED ROOT CACHE OUT` per training start
+using its original packed cache. Then run `python -m normal_parts.shift_results OUT`
+with the combined output path unoccupied.

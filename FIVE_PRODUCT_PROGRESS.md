@@ -203,3 +203,13 @@ runs stayed unchanged. Combining predictions still left five misses in the
 first group and seven in the fresh group. One extra good bag triggered an
 alarm in the fresh group. We kept the earlier shared detector and its
 reported scores.
+
+### What changed when we moved the camera view?
+
+In a [one-pixel translation test](AGREEMENT.md#translation-results-on-twelve-retrained-detectors),
+all twelve screw-bag detectors flagged more normal validation photos after
+the shift. Giving extra weight to predictions that stayed in place raised
+fresh-group structural Dice from 78.04% to 79.10%. It also increased complete
+physical misses from seven to eight. Some models consistently marked the
+same healthy part. We need better evidence about the part itself to correct
+those errors. The experiment leaves the shared detector unchanged.
