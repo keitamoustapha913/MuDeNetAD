@@ -6,6 +6,23 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Latest experimental comparison
 
+A [second reflection classifier and one-pixel shift check](GLOSS.md#check-the-warning-separately-from-its-surroundings)
+reduced false alarms on good screw bags. The fresh group reached **96.62%
+logical, 83.36% structural and 96.36% combined Dice**. Three of 122
+good bags triggered warnings. All six complete physical misses remained.
+The first group stayed at 96.73%, 85.65% and 96.51%, respectively.
+
+Across 1,568 photos, the fresh comparison reached 91.53% logical,
+86.25% structural and 91.06% combined Dice. The first configuration
+passed 15 of 15 targets and the fresh comparison passed 14. Only 168
+or 179 of 924 overlapping screw-bag groups cleared 85% structural Dice,
+depending on the correction training start. Both starts preserved all
+1,080 artificial insert warnings in the reflection stress test.
+This replay uses saved predictions and benchmark-informed decisions.
+Run `python -m normal_parts.shift_empty_results` to reproduce it.
+
+## Earlier reflection comparison
+
 The [reflection check](GLOSS.md) suppressed one false alarm on a good
 screw bag. The first group was unchanged. For the fresh group, logical
 Dice reached 96.61%, structural Dice **82.79%** and combined Dice 96.34%.
