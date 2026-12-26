@@ -62,3 +62,14 @@ We also reloaded both incoming sets of 341 predictions and measured their pixel 
 The last row is a diagnostic ceiling. It credits every correct pixel found by either run and keeps only false positives common to both. It requires the answer key and cannot serve as a detector. Even this ceiling leaves four complete misses. The simple combination raised the pooled result slightly over the stronger incoming run but doubled its misses. We did not adopt it. The next experiment examines shared errors inside object outlines.
 
 Run `python -m normal_parts.paired_boundaries ROOT STRIP_CACHE` to repeat this comparison.
+
+## Verification after complete retraining
+
+We retrained the integrated inspector at starts 42 and 7. We read all 341 saved masks per start and compared actual, predicted and overlapping pixel counts with the reconstructed records. All 682 triples matched. This verifies counts, without claiming byte-for-byte identical masks.
+
+| Start | Logical Dice | Structural Dice | Combined Dice | Mean structural Dice per damaged photo | Complete structural misses |
+|---|---:|---:|---:|---:|---:|
+| 42 | 96.60% | 80.20% | 96.29% | 72.93% | 8/82 |
+| 7 | 96.32% | 82.31% | 96.06% | 76.48% | 4/82 |
+
+The [five-product comparison](FIVE_PRODUCT_PROGRESS.md) retains the other four verified paths. Both runs clear 14 of 15 targets. The [opening experiment](ENCLOSED_SPACE.md) is excluded.
