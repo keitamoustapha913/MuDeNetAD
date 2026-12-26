@@ -76,6 +76,10 @@ if __name__ == "__main__":
         from .protected_growth import ProtectedGrowth
 
         inspector = ProtectedGrowth
+    if "--anchor-review" in sys.argv[4:]:
+        from .anchor_review import AnchorReview
+
+        inspector = AnchorReview
     model = inspector.learn(
         load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
     )
