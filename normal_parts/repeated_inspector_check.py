@@ -61,6 +61,7 @@ def run(
     extended=False,
     spatial_tip=False,
     opening=False,
+    closed_edges=False,
 ):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
@@ -182,6 +183,10 @@ def run(
         from .opening_inspector import OpeningInspector
 
         inspector = OpeningInspector
+    if closed_edges:
+        from .edge_inspector import EdgeInspector
+
+        inspector = EdgeInspector
     if palette is not None:
         from .palette_inspector import learn
 
@@ -238,6 +243,7 @@ if __name__ == "__main__":
         extended="--extended" in sys.argv[4:],
         spatial_tip="--spatial-tip" in sys.argv[4:],
         opening="--opening" in sys.argv[4:],
+        closed_edges="--closed-edges" in sys.argv[4:],
         palette=next(
             (
                 mode
