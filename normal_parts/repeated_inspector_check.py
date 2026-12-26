@@ -67,6 +67,7 @@ def run(
     confirmed_dim=False,
     compact_finish=False,
     outline_consent=False,
+    gap_practice=False,
 ):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
@@ -212,6 +213,10 @@ def run(
         from .consent_inspector import ConsentInspector
 
         inspector = ConsentInspector
+    if gap_practice:
+        from .gap_inspector import GapInspector
+
+        inspector = GapInspector
     if palette is not None:
         from .palette_inspector import learn
 
@@ -274,6 +279,7 @@ if __name__ == "__main__":
         confirmed_dim="--confirmed-dim" in sys.argv[4:],
         compact_finish="--compact-finish" in sys.argv[4:],
         outline_consent="--outline-consent" in sys.argv[4:],
+        gap_practice="--gap-practice" in sys.argv[4:],
         palette=next(
             (
                 mode
