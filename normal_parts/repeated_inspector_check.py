@@ -60,6 +60,7 @@ def run(
     linked_count=False,
     extended=False,
     spatial_tip=False,
+    opening=False,
 ):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
@@ -177,6 +178,10 @@ def run(
         from .spatial_tip import SpatialTip
 
         inspector = SpatialTip
+    if opening:
+        from .opening_inspector import OpeningInspector
+
+        inspector = OpeningInspector
     if palette is not None:
         from .palette_inspector import learn
 
@@ -232,6 +237,7 @@ if __name__ == "__main__":
         linked_count="--linked-count" in sys.argv[4:],
         extended="--extended" in sys.argv[4:],
         spatial_tip="--spatial-tip" in sys.argv[4:],
+        opening="--opening" in sys.argv[4:],
         palette=next(
             (
                 mode
