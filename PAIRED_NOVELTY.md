@@ -30,3 +30,48 @@ python -m normal_parts.paired_novelty_results "$out" | cmp - <(xz -dc normal_par
 python -m normal_parts.paired_novelty_results
 python -m unittest tests.test_paired_novelty
 ```
+
+## Comparing alignment with a learned damage mask
+
+We tested two ways to reduce confusion between movement and damage. Both use the same automatically discovered landmarks, linked to the surrounding appearance by the shared detector. They receive 24 × 24 patches from normal training photographs. The maximum smoothed score on normal validation images sets the alarm threshold separately for each landmark.
+
+* **Alignment** selects 24 candidate patches by clipped appearance error. It translates each candidate by up to three cells using normalized correlation on the central region. A candidate contributes no error where translation leaves it without coverage. As before, the five closest examples supply the median error.
+* **Neural segmentation** trains a small convolutional network for each linked landmark. Inputs contain color and coordinates within the discovered patch. During training we artificially change the color of small regions, paste a fragment from another example or fill a region with a sampled color. The network predicts which pixels visibly changed. Some examples stay clean.
+
+For confirmation we also require both methods to raise a warning on the same image before filling an empty prediction. They can disagree about where damage occurred. We evaluate each proposed outline separately. The comparison uses the same archived preceding stages as above.
+
+```bash
+set -eo pipefail
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+for mode in align denoise; do
+    out=$(mktemp -d)
+    for seed in 42 7; do
+        for root in "$HOME/Downloads/juice_bottle" .artifacts/five/splicing_connectors; do
+            python -m normal_parts.paired_novelty_check "$root" "$seed" "$out" "--$mode"
+        done
+    done
+    archive=normal_parts_aligned_novelty_results.json.xz
+    if [[ $mode == denoise ]]; then archive=normal_parts_landmark_denoise_results.json.xz; fi
+    python -m normal_parts.paired_novelty_results "$out" | cmp - <(xz -dc "$archive")
+    python -m normal_parts.paired_novelty_results "$archive"
+done
+python -m normal_parts.novelty_agreement
+python -m unittest tests.test_paired_novelty tests.test_aligned_novelty
+```
+
+### What changed after alignment?
+
+All rows below use half-threshold outlines on previously empty images. The agreement rows use the aligned outline when both methods fire. Scores are percentages for seeds 42 / 7.
+
+| Product and method | Logical Dice | Structural Dice | Mean structural Dice per image | Structural misses | Good images flagged |
+|---|---:|---:|---:|---:|---:|
+| Bottle before | 85.42 / 86.72 | 62.26 / 65.40 | 43.85 / 43.19 | 33 / 34 | 6 / 2 |
+| Bottle aligned | 85.41 / 86.72 | 63.37 / 65.60 | 52.87 / 48.61 | 18 / 26 | 7 / 2 |
+| Bottle neural | 84.68 / 85.78 | 57.18 / 58.88 | 43.98 / 43.67 | 31 / 31 | 10 / 7 |
+| Bottle agreement | 85.42 / 86.72 | 62.29 / 65.40 | 44.54 / 43.19 | 32 / 34 | 6 / 2 |
+| Connector before | 93.93 / 94.01 | 66.94 / 71.69 | 45.01 / 45.88 | 26 / 29 | 4 / 3 |
+| Connector aligned | 93.90 / 93.99 | 66.56 / 71.42 | 45.01 / 45.88 | 26 / 29 | 7 / 6 |
+| Connector neural | 93.75 / 94.00 | 64.76 / 71.59 | 45.15 / 45.88 | 25 / 29 | 16 / 4 |
+| Connector agreement | 93.93 / 94.01 | 66.94 / 71.69 | 45.01 / 45.88 | 26 / 29 | 4 / 3 |
+
+Alignment by itself recovered more damaged bottles than the original patch comparison at seed 42, but fewer at seed 7. The synthetic training objective produced too many false warnings on normal photographs. Requiring agreement removed every additional false alarm but kept only one recovered bottle across the two runs. These are exploratory comparisons on the development benchmark.

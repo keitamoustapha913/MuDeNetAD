@@ -31,18 +31,25 @@ def project(mask, point, radius, shape):
 
 @dataclass
 class PairedNovelty:
+    difference = staticmethod(deviations)
     composition: object
     patches: dict
     limits: dict
 
+    @staticmethod
+    def prepare(examples, seed):
+        return examples
+
     @classmethod
-    def learn(cls, composition, train, val):
+    def learn(cls, composition, train, val, seed=42):
         code = composition.model.scan.code
         points = np.stack(
             [np.column_stack(composition.detector.locate(im))[:-1, :2] for im in train]
         )
         views, _ = collect(train, points, code.centers, code.radius)
-        model = cls(composition, {j: views[:, j] for j in code.networks}, {})
+        model = cls(
+            composition, {j: cls.prepare(views[:, j], seed) for j in code.networks}, {}
+        )
         for im in val:
             for j, _, field, _ in model.fields(im):
                 model.limits[str(j)] = max(
@@ -58,17 +65,21 @@ class PairedNovelty:
         views, _ = observe(image, aligned, code.radius)
         conflicts = code.conflicts(image, row)
         for j, examples in self.patches.items():
-            yield j, aligned[j], deviations(examples, views[j]), j in conflicts
+            yield j, aligned[j], self.difference(examples, views[j]), j in conflicts
+
+    @staticmethod
+    def regions(field, limit):
+        if field.max() <= limit:
+            return {}
+        return {fraction: field > fraction * limit for fraction in (0.5, 1.0)}
 
     def masks(self, image):
         radius = self.composition.model.scan.code.radius
         result = {}
         for j, point, field, conflict in self.fields(image):
             limit = self.limits[str(j)]
-            if field.max() <= limit:
-                continue
-            for fraction in (0.5, 1.0):
-                mask = project(field > fraction * limit, point, radius, image.shape[:2])
+            for fraction, region in self.regions(field, limit).items():
+                mask = project(region, point, radius, image.shape[:2])
                 for name in ["any", "conflict"] if conflict else ["any"]:
                     key = f"{name}_{fraction}"
                     result[key] = result.get(key, False) | mask
