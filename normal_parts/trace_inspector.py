@@ -40,6 +40,8 @@ class TraceInspector:
             Pivot.learn(train, val, seed),
         )
 
+    limit_growth = False
+
     def predict(self, image):
         previous = self.prior.predict(image)
         if self.curve is None:
@@ -53,6 +55,7 @@ class TraceInspector:
             and strong.sum() > area / 2
             and broad is not None
             and broad.sum() > previous.sum()
+            and (not self.limit_growth or broad.sum() <= 2 * strong.sum())
             and (strong & broad).sum() > strong.sum() / 2
         ):
             return broad
@@ -76,3 +79,9 @@ class TraceInspector:
                 ) and "wide_1.0" not in self.pivot.masks(image):
                     return np.zeros_like(previous)
         return previous
+
+
+class SupportedTraceInspector(TraceInspector):
+    """Require at least half the proposed area in high-confidence evidence by size."""
+
+    limit_growth = True

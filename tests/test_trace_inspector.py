@@ -7,7 +7,7 @@ import numpy as np
 from normal_parts.curved_trace import path
 from normal_parts.pivot_trace import pivot
 from normal_parts.slender_insert import slender
-from normal_parts.trace_inspector import TraceInspector
+from normal_parts.trace_inspector import SupportedTraceInspector, TraceInspector
 from normal_parts.trace_results import replay
 
 
@@ -112,3 +112,15 @@ class TraceTests(TestCase):
         self.assertEqual(stats["below_or_equal"], 1)
         self.assertAlmostEqual(stats["minimum"], 1000 / 17)
         self.assertAlmostEqual(stats["maximum"], 2000 / 22)
+
+    def test_limit_growth_keeps_fallback_when_weak_pixels_dominate(self):
+        model = SupportedTraceInspector(**vars(self.model))
+        strong = self.empty.copy()
+        strong[:2] = True
+        broad = self.empty.copy()
+        broad[:5] = True
+        model.slender.masks.return_value = {"3_2": strong, "7_-2": broad}
+        self.assertIs(self.model.predict(None), broad)
+        self.assertIs(model.predict(None), self.previous)
+        broad[4] = False
+        self.assertIs(model.predict(None), broad)

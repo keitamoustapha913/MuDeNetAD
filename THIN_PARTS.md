@@ -58,3 +58,9 @@ The seeded stages are stored as pairs of compressed JSON reports grouped by seed
 Both main fits reproduced the expected pixel counts across 620 evaluations. They touched all 91 logical defects each. The additional fit missed one logical defect. In the first two runs, leaving out one damaged photo at a time brought structural Dice down to 85% or less in 8 and 18 of the 81 comparisons respectively. These narrow passes and the large drop on the third start rule out a claim of stable performance.
 
 Run `python -m normal_parts.trace_results` to check the main fits and `python -m normal_parts.trace_audit` for the three starts and deletion checks.
+
+## Investigating the failed start
+
+In the separate thin-object run at seed 13 (`normal_parts_slender_seed13.json.xz`), the broad mask matched the final hit and prediction counts on 15 good trays, 14 damaged trays and one logical case where it covered more than 4,000 pixels and exceeded twice the size of its high-confidence core. For example, on good/002 the proposal grew from 532 pixels to 6,385. Matching counts alone cannot establish that masks were identical.
+
+The experimental `--supported-traces` option rejects growth beyond twice the core area and continues with the remaining checks. This manually chosen bound uses no product coordinates. The original `--traces` option preserves the published comparison. Repeat both at seeds 42, 7 and 13 to measure the effect. For a breakdown of the original stages run `python -m normal_parts.trace_sources 13 ROOT SOURCE_DIR`. The table above excludes the experimental bound.
