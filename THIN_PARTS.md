@@ -82,3 +82,17 @@ The separate stage audit at start 13 reproduced all 310 original final counts. B
 Run `python -m normal_parts.calibrated_insert SEED ROOT OUTPUT` at each of the three starts and their next two consecutive integers. The first three reports are grouped in `normal_parts_calibrated_insert.json.xz` and the six others in `normal_parts_extra_starts.json.xz`. Use `python -m normal_parts.calibration_results` for the threshold replay.
 
 A second experiment scores each candidate network at the original strong threshold of 2. Each start uses its own generated examples, so variation includes the difficulty of those examples. The candidate with the highest practice Dice supplies the thin-object masks, keeping the growth bound. Run `python -m normal_parts.practice_selection` for the choices and use `--practice-selection` in the integrated inspector to retrain. Starts 42, 7 and 13 selected 44, 7 and 14 respectively. These choices precede evaluation of the integrated results.
+
+## Verification of the growth limit
+
+We retrained the full pipeline with `--supported-traces` on all three starts. Run `python -m normal_parts.supported_results` to check the original stages and compare each prediction with the integrated reruns.
+
+| Start | Structural Dice before | After | Logical Dice after | Combined Dice after | Damaged trays missed after | Good trays flagged after |
+|---|---:|---:|---:|---:|---:|---:|
+| 42 | 85.23% | 85.23% | 88.21% | 88.17% | 0/81 | 0/138 |
+| 7 | 85.09% | 85.09% | 87.80% | 87.76% | 0/81 | 0/138 |
+| 13 | 18.33% | 80.52% | 88.06% | 87.98% | 4/81 | 2/138 |
+
+The first two runs matched all 620 previous pixel records. The third changed 33 of 310 records. Every change corresponded to an oversized proposal. It recovered 14 damaged trays and the missed logical defect without losing any previously detected defect. Mean Dice per damaged photo rose from 62.23% to 75.27%. Across 5,000 resamples of the good and damaged photographs, only 1.32% cleared 85% structural Dice for this start. We designed the limit after seeing the third run fail.
+
+An exploratory combination chooses the entire prediction with the middle number of highlighted pixels per photograph. With starts 42, 7 and 13 in that order, this reached 85.19% structural Dice and 79.88% mean per damaged tray. It flagged no good trays and overlapped all 172 defects. The choice uses only predicted sizes, so the archived counts suffice to score it. It costs three fits and can preserve a wrongly located warning. We reserved starts 17, 23 and 31 for a second comparison on the same photographs.

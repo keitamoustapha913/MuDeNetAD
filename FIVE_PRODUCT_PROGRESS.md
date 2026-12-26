@@ -41,7 +41,7 @@ Training used good photographs. We examined benchmark mistakes during developmen
 
 The [previous five-product verification](PAIRED_NOVELTY.md#checking-the-five-product-comparison) matched the selected route and all three per-image pixel counts across 3,136 evaluations. We retrained the integrated inspector on bottles, pushpins and connectors, and used earlier verified fits for the unchanged breakfast-box and screw-bag paths.
 
-The shared approach applies the same procedure to each collection of good photographs. It still uses human-designed rules to choose which patterns to learn. It clears 14 of 15 targets across both training runs. Every product passes logical and combined localization. Only screw bags fall short on physical damage in these two runs. An extra pushpin run at seed 13 dropped to 18.33% structural Dice and flagged 18 good trays. The two main runs overstate reliability.
+The shared approach applies the same procedure to each collection of good photographs. It still uses human-designed rules to choose which patterns to learn. It clears 14 of 15 targets across both training runs. Every product passes logical and combined localization. Only screw bags fall short on physical damage in these two runs. An extra pushpin run at seed 13 dropped to 18.33% structural Dice and flagged 18 good trays. A [limit on warning size](THIN_PARTS.md#verification-of-the-growth-limit) raised that score to 80.52% with two false alarms. Both main runs stayed unchanged. The extra run still falls short.
 
 | Product | Logical Dice | Structural Dice | Combined Dice | Damaged images with no overlap |
 |---|---:|---:|---:|---:|
