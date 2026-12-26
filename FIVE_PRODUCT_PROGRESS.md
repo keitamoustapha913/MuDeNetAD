@@ -27,7 +27,7 @@ start-42 breakfast-box run, a replay of the two alternative screw-bag
 groups and earlier verified predictions for the three unchanged products.
 The first configuration passed all 15 pooled targets. Substituting the
 fresh screw-bag group passed 14. It gave 91.52% logical, 86.00% structural
-and 91.04% combined Dice across 1,568 photos, with 62 of 432 damaged
+and 91.03% combined Dice across 1,568 photos, with 62 of 432 damaged
 products completely missed. The screw-bag gain came from one photo. These
 are known-benchmark results. The route and combination rules still involve
 engineering and independent generalization remains untested.

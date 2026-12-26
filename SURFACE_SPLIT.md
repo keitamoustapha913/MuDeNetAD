@@ -91,7 +91,7 @@ disjoint sets of three surface models on the same photographs.
 | Logical Dice | 86.70% | 86.70% | 86.16% | 86.16% |
 | Structural Dice | 86.77% | 87.03% | 86.82% | 87.13% |
 | Combined Dice | 86.77% | 86.83% | 86.37% | 86.45% |
-| Mean structural Dice per damaged photo | 43.32% | 45.46% | 45.01% | 47.13% |
+| Mean structural Dice per damaged photo | 43.32% | 45.46% | 45.01% | 47.12% |
 | Complete physical misses | 36 | 35 | 34 | 33 |
 | Good photos flagged | 2 | 2 | 4 | 4 |
 
