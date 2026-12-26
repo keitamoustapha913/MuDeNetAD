@@ -40,3 +40,22 @@ python -m normal_parts.repeated_inspector_check SEED ROOT FULL --palette-hard
 ```
 
 The first three studies are grouped by seed in `normal_parts_role_diagnostic.json.xz`, `normal_parts_role_palette.json.xz` and `normal_parts_role_hard.json.xz`. Run `python -m normal_parts.role_palette_results` for the counting-stage comparison. The full experiment selects a palette only when the shared composition model reaches the repeated-component path. The other paths retain their existing learning procedures.
+
+## Full retraining
+
+We retrained the shared inspector at all six starts using decision loss. Three starts kept their original model and reproduced all 930 corresponding per-photo counts. In total the audit pairs 1,860 evaluations with the previous full runs. It checks area and overlap counts, which do not prove pixel identity.
+
+| Start | Logical Dice | Combined Dice | Structural Dice before | Structural Dice after | Structural misses after | False alarms after |
+|---|---:|---:|---:|---:|---:|---:|
+| 42 | 88.21% | 88.17% | 85.23% | 85.23% | 0 | 0 |
+| 7 | 87.80% | 87.76% | 85.09% | 85.09% | 0 | 0 |
+| 13 | 88.06% | 87.98% | 80.52% | 80.52% | 4 | 2 |
+| 17 | 87.06% | 86.90% | 76.68% | 75.34% | 10 | 0 |
+| 23 | 88.22% | 88.16% | 47.80% | 83.98% | 0 | 0 |
+| 31 | 87.54% | 87.47% | 83.93% | 83.11% | 5 | 0 |
+
+All six fits touched every logical defect. At start 23 the change recovered the four missed logical defects and all 11 previously missed damaged trays. It also improved mean Dice per damaged photo from 59.39% to 78.66%. Resampling whole photos 5,000 times gave a 95% interval of +25.71 to +45.13 points for its structural Dice change. This result is specific to a failure investigated during development.
+
+At start 17 we lost three previously detected defects and recovered two. At start 31 structural Dice dropped by 0.82 points. The improvements in validation loss at those starts were about 0.00055 and 0.00102, compared with 0.09719 at start 23. Even a small change in the foreground model can affect later estimates of component shape.
+
+All 20 three-model median combinations passed logical and combined localization. Structural Dice ranged from 82.83% to 85.19%, with only two combinations above 85%. The fixed group 17, 23 and 31 reached 83.46% and missed two damaged trays. Run `python -m normal_parts.palette_progress` to check the full reports in `normal_parts_palette_live.json.xz`.
