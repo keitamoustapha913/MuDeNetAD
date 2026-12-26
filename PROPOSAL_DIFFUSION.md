@@ -36,3 +36,7 @@ for seed in 42 7; do
     python -m normal_parts.repeated_inspector_check "$seed" "$ROOT" "$OUT" --boundary
 done
 ```
+
+## Integrated verification
+
+Both fresh fits of the full inspector at this stage matched the selected route, ground-truth area, overlap and predicted area for every photograph (341 × 2). The comparison checks counts and does not establish pixel-for-pixel identity. Run `python -m normal_parts.proposal_diffusion_results --live normal_parts_proposal_diffusion_live.json.xz` to verify the archived fits.

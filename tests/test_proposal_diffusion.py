@@ -63,7 +63,8 @@ class BoundaryTests(unittest.TestCase):
 
         from normal_parts.proposal_diffusion_results import run
 
-        results = run(Path(__file__).resolve().parents[1])
+        root = Path(__file__).resolve().parents[1]
+        results = run(root, root / "normal_parts_proposal_diffusion_live.json.xz")
         self.assertEqual(set(results), {"42", "7"})
         for modes in results.values():
             before = modes["before"]
