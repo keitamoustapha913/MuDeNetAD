@@ -311,3 +311,38 @@ and reproduce the comparison. Regeneration requires one run of
 `python -m normal_parts.shift_probe SEED ROOT CACHE OUT` per training start
 using its original packed cache. Then run `python -m normal_parts.shift_results OUT`
 with the combined output path unoccupied.
+
+### Why was a healthy component flagged on damaged bag 076?
+
+We isolated the inventory decision for starts 42, 1007 and 1017. We checked
+the original truth, hit and predicted counts on all 852 photos where
+DualInventory was the first recorded return across those fits. The trace
+does not identify the initial inventory mask when another nested call
+returns first. Run `python -m normal_parts.inventory_source_results` for
+the comparison and counts by decision type.
+
+The first two landmarks on 076 yielded lengths 80 and 55 for start 1007
+and 55 and 81 for start 1017, close to the expected pairs of 54 and 80,
+and 55 and 80 respectively. Both fits also found a third landmark near
+the far end of the long screw. Visual inspection confirmed it belonged
+to that same screw. The surplus check counted the two ends as separate
+parts. Its 4,946 and 4,925 predicted pixels had zero overlap with the dark
+foreign screw. Start 42 issued no inventory alarm. On good bag 068 all
+three inventory stages were silent, so this explanation cannot account
+for that false alarm.
+
+To test a correction, we estimate the fraction of the smaller projected
+component covered by the larger one for each pair of landmarks. We learn
+the maximum on normal validation pairs. When a surplus hypothesis exceeds
+that limit, we drop the surplus decision and let the existing length and
+surface checks continue. The overlap calculation is engineered. Component
+templates, locations, lengths and the overlap limit come from normal images.
+We check whether this preserves genuine extra parts, including the eleven
+logical surplus cases per traced fit.
+
+Regenerate the inventory records with `python -m normal_parts.inventory_source SEED ROOT OUT`
+and `python -m normal_parts.inventory_source_results OUT`. For the full trial
+run `python -m normal_parts.distinct_parts SEED ROOT CACHE OUT` per detector
+start and `python -m normal_parts.distinct_results ROOT MAIN EXTRA SECOND OUT`
+to verify edited masks and recompute the joint counts. Use fresh output
+paths for regeneration.
