@@ -122,3 +122,19 @@ At seed 23, independent refits of the thin and textured insert networks showed t
 On good tray 002, the strong core contained 10,824 pixels and the broad warning contained 9,595. Both were already much larger than an ordinary component. On damaged tray 063 the broad mask missed every marked pixel while the core covered 586 of 945. The two masks start from different peak maps, so the strong mask need not be contained in the broad one.
 
 The experimental `--local-traces` option also rejects a proposal if either mask exceeds twice the typical component area estimated on normal training photos. This multiplier is manually chosen. A genuine large foreign object may also be rejected, so all six starts need checking. The earlier comparisons remain unchanged. The two seed 23 diagnostics can be reproduced with `python -m normal_parts.slender_insert 23 ROOT OUTPUT` and `python -m normal_parts.textured_insert 23 ROOT OUTPUT` in different output directories.
+
+## Six complete reruns with the component-size limit
+
+Run `python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT --local-traces` at starts 42, 7, 13, 17, 23 and 31. Run `python -m normal_parts.local_trace_results` to compare the 1,860 records with the earlier growth limit.
+
+At seed 23 the limit changed the 13 warnings identified above. It removed all five false alarms on good trays, recovered seven damaged trays and preserved every previously detected defect. The other five runs matched all 1,550 previous records.
+
+| Seed 23 | Growth limit | Both limits |
+|---|---:|---:|
+| Logical Dice | 74.61% | 75.39% |
+| Structural Dice | 15.64% | 47.80% |
+| Combined Dice | 72.11% | 74.84% |
+| Damaged trays missed | 18/81 | 11/81 |
+| Logical defects missed | 4/91 | 4/91 |
+
+The score increase on logical cases came entirely from removing false positives on good trays. No logical defect mask changed. The median of 17, 23 and 31 reached 81.81% structural Dice, up from 81.71%. Only two of 20 triples cleared the structural target. The remaining large errors call for checking earlier stages of component discovery.

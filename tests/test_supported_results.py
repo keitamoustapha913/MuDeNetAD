@@ -1,5 +1,6 @@
 from unittest import TestCase
 
+from normal_parts.local_trace_results import compare
 from normal_parts.supported_results import check
 
 
@@ -40,4 +41,13 @@ class SupportedTests(TestCase):
             model.predict.return_value = np.arange(10) < size
         self.assertIs(
             MedianInspector(models).predict(None), models[2].predict.return_value
+        )
+
+    def test_unmatched_photos_and_inconsistent_truth_fail(self):
+        with self.assertRaises(ValueError):
+            compare({"one": [2, 1, 2]}, {})
+        with self.assertRaises(ValueError):
+            compare({"one": [2, 1, 2]}, {"one": [3, 1, 2]})
+        self.assertEqual(
+            compare({"one": [2, 1, 2]}, {"one": [2, 0, 0]})["lost"], ["one"]
         )
