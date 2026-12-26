@@ -36,3 +36,19 @@ class RegionalEvidence(unittest.TestCase):
         data["limits"]["joint"] = 1
         with self.assertRaises(ValueError):
             replay(old, data)
+
+    def test_existing_peak_has_priority_and_validation_is_strict(self):
+        from normal_parts.patch_mass import SupportedPatches
+
+        field = np.array([[0, 3, 3]], dtype="f")
+        old = np.array([[True, False, False]])
+        model = SimpleNamespace(
+            patches=SimpleNamespace(baseline=np.zeros_like(field)),
+            fields=lambda im: {"both": im},
+            masks=lambda im: {"stable": old.copy()},
+        )
+        detector = SupportedPatches(model, [field])
+        np.testing.assert_array_equal(detector.masks(field * 2)["stable"], old)
+        old[:] = False
+        self.assertFalse(detector.masks(field)["stable"].any())
+        np.testing.assert_array_equal(detector.masks(field * 2)["stable"], field > 0)

@@ -20,3 +20,36 @@ def regions(detector, image):
 def project(labels, values, limit, shape):
     selected = np.uint8(values[labels] > limit)
     return cv.resize(selected, shape[::-1], interpolation=cv.INTER_NEAREST) > 0
+
+
+class SupportedPatches:
+    """Let later component checks refine a region that lacks an isolated peak."""
+
+    def __init__(self, detector, validation):
+        self.detector = detector
+        self.limit = max(regions(detector, im)[1]["mass"].max() for im in validation)
+
+    def masks(self, image):
+        masks = self.detector.masks(image)
+        if not masks["stable"].any():
+            labels, values = regions(self.detector, image)
+            masks["stable"] = project(
+                labels, values["mass"], self.limit, image.shape[:2]
+            )
+        return masks
+
+
+class RegionalInspector:
+    @classmethod
+    def learn(cls, train, val, seed):
+        from .anchor_review import AnchorReview
+        from .color_distance import SharedInspector
+        from .spatial_tip import find_stage
+        from .variant_residual import RegisteredFallback
+
+        inspector = AnchorReview.learn(train, val, seed)
+        if inspector.route == "mobile":
+            shared = find_stage(inspector, SharedInspector)
+            stage = find_stage(shared.detector, RegisteredFallback)
+            stage.patches = SupportedPatches(stage.patches, val)
+        return inspector

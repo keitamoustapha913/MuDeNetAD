@@ -80,6 +80,10 @@ if __name__ == "__main__":
         from .anchor_review import AnchorReview
 
         inspector = AnchorReview
+    if "--regional" in sys.argv[4:]:
+        from .patch_mass import RegionalInspector
+
+        inspector = RegionalInspector
     model = inspector.learn(
         load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
     )
