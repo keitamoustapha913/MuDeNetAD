@@ -88,6 +88,14 @@ class PatchDensity:
             x = features(image).reshape(-1, 14)
             samples.append(x[rng.integers(len(x), size=1024)])
         values = np.concatenate(samples)
+        model = cls.fit_samples(values, seed, steps)
+        peaks = np.array([[f.max() for f in model.fields(im)] for im in val])
+        model.limits["high"] = peaks.max(0).tolist()
+        model.limits["typical"] = np.median(peaks, 0).tolist()
+        return model
+
+    @classmethod
+    def fit_samples(cls, values, seed, steps=1600):
         mean = values.mean(0, dtype=np.float64).astype("f")
         scale = values.std(0, dtype=np.float64).astype("f").clip(1e-3)
         data = torch.from_numpy((values - mean) / scale)
@@ -104,11 +112,7 @@ class PatchDensity:
                 loss.backward()
                 nn.utils.clip_grad_norm_(net.parameters(), 10, error_if_nonfinite=True)
                 opt.step()
-        model = cls(net.eval(), mean, scale)
-        peaks = np.array([[f.max() for f in model.fields(im)] for im in val])
-        model.limits["high"] = peaks.max(0).tolist()
-        model.limits["typical"] = np.median(peaks, 0).tolist()
-        return model
+        return cls(net.eval(), mean, scale)
 
     @torch.no_grad()
     def fields(self, image):
