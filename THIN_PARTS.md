@@ -96,3 +96,21 @@ We retrained the full pipeline with `--supported-traces` on all three starts. Ru
 The first two runs matched all 620 previous pixel records. The third changed 33 of 310 records. Every change corresponded to an oversized proposal. It recovered 14 damaged trays and the missed logical defect without losing any previously detected defect. Mean Dice per damaged photo rose from 62.23% to 75.27%. Across 5,000 resamples of the good and damaged photographs, only 1.32% cleared 85% structural Dice for this start. We designed the limit after seeing the third run fail.
 
 An exploratory combination chooses the entire prediction with the middle number of highlighted pixels per photograph. With starts 42, 7 and 13 in that order, this reached 85.19% structural Dice and 79.88% mean per damaged tray. It flagged no good trays and overlapped all 172 defects. The choice uses only predicted sizes, so the archived counts suffice to score it. It costs three fits and can preserve a wrongly located warning. We reserved starts 17, 23 and 31 for a second comparison on the same photographs.
+
+## Do the improvements survive new training starts?
+
+We kept the growth limit and repeated training from scratch on the same good photos with three additional seeds. All three used the repeated-component route. Run `python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT --supported-traces` at starts 17, 23 and 31. The three reports are grouped by seed in `normal_parts_supported_extra.json.xz`.
+
+| Training starts | Logical Dice | Structural Dice | Combined Dice | Damaged trays missed | Good trays flagged |
+|---|---:|---:|---:|---:|---:|
+| 17 | 86.73% | 76.68% | 86.59% | 9 | 1 |
+| 23 | 74.61% | 15.64% | 72.11% | 18 | 5 |
+| 31 | 87.24% | 83.93% | 87.20% | 5 | 0 |
+| Median of 42, 7, 13 | 87.90% | 85.19% | 87.86% | 0 | 0 |
+| Median of 17, 23, 31 | 86.90% | 81.71% | 86.83% | 6 | 0 |
+
+At start 23 one warning covered 28,975 pixels and missed the entire 945-pixel defect. The growth limit alone did not prevent that failure. For all 20 triples of the six starts, we used the first prediction with the median area in the order 42, 7, 13, 17, 23, 31. All triples cleared 80% logical and combined Dice. Each overlapped all 91 logical defects and flagged none of the 138 good trays. Only two cleared 85% structural Dice, with structural scores ranging from 81.18% to 85.72%. The triples share models and photographs. They do not constitute 20 independent trials.
+
+Separately, a full fit at start 13 using `--practice-selection` achieved 88.08% logical, 81.25% structural and 87.99% combined Dice. It flagged one good tray and missed four damaged trays. It remains below the structural target.
+
+Run `python -m normal_parts.median_inspector` to reproduce the scores from saved counts. The median rule is a designed fallback requiring three trained inspectors. It uses no test labels to choose a prediction. These results remain specific to the development benchmark.

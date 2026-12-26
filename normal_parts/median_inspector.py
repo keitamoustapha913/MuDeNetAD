@@ -66,12 +66,19 @@ def audit(records):
 if __name__ == "__main__":
     root = Path(".")
     base = read(root / "normal_parts_supported_live.json.xz")
-    extra_path = root / "normal_parts_supported_extra.json.xz"
-    extra = read(extra_path) if extra_path.exists() else {}
+    extra = read(root / "normal_parts_supported_extra.json.xz")
     order = ("42", "7", "13", "17", "23", "31")
-    if not extra_path.exists():
-        order = order[:3]
     if set(base) != set(order[:3]) or set(extra) != set(order[3:]):
         raise ValueError("Incomplete fit set")
     reports = base | extra
-    print(json.dumps(audit({s: reports[s] for s in order}), allow_nan=False))
+    result = audit({s: reports[s] for s in order})
+    practice = read(root / "normal_parts_practice_seed13.json.xz")
+    if practice["route"] != "repeated":
+        raise ValueError("Unexpected practice route")
+    reference = base["13"]["images"]
+    if practice["images"].keys() != reference.keys():
+        raise ValueError("Incomplete practice report")
+    for key, row in practice["images"].items():
+        validate(row, reference[key][0])
+    result["practice_selection_13"] = summarize(practice["images"])
+    print(json.dumps(result, allow_nan=False))
