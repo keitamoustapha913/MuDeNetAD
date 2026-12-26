@@ -47,3 +47,18 @@ done
 python -m normal_parts.edge_progress --verify ROOT FINAL
 python -m unittest tests.test_edge_band
 ```
+
+## Can combining training starts fix large errors?
+
+We also reloaded both incoming sets of 341 predictions and measured their pixel intersections. This comparison uses the earlier surface network outputs before boundary refinement. A combined warning accepts pixels from either run. Requiring overlap first discards a warning when the two masks share no pixels.
+
+| Decision | Structural Dice | Mean per damaged bag | Complete misses | Good bags flagged |
+|---|---:|---:|---:|---:|
+| Shared pixels only | 81.27% | 72.79% | 8 | 3 |
+| Either run | 80.72% | 75.45% | 4 | 8 |
+| Either run after requiring overlap | 82.08% | 72.48% | 8 | 3 |
+| Perfect decisions on all disputed pixels using annotations | 86.56% | 79.33% | 4 | 3 |
+
+The last row is a diagnostic ceiling. It credits every correct pixel found by either run and keeps only false positives common to both. It requires the answer key and cannot serve as a detector. Even this ceiling leaves four complete misses. The simple combination raised the pooled result slightly over the stronger incoming run but doubled its misses. We did not adopt it. The next experiment examines shared errors inside object outlines.
+
+Run `python -m normal_parts.paired_boundaries ROOT STRIP_CACHE` to repeat this comparison.

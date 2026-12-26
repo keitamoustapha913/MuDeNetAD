@@ -63,3 +63,21 @@ class EdgeTest(unittest.TestCase):
         self.assertEqual(corrected([10, 5, 8], [10, 7, 11], [10, 4, 6]), [10, 6, 9])
         with self.assertRaises(ValueError):
             corrected([10, 5, 8], [10, 7, 9], [10, 4, 6])
+
+
+class PairTest(unittest.TestCase):
+    def test_ceiling_on_disagreement(self):
+        from normal_parts.paired_boundaries import analyze
+
+        key = "structural_anomalies/a"
+        clean = "good/a"
+        logical = "logical_anomalies/b"
+        a = {key: [8, 5, 7], clean: [0, 0, 1], logical: [1, 1, 1]}
+        b = {key: [8, 6, 9], clean: [0, 0, 0], logical: [1, 1, 1]}
+        same = {key: [8, 4, 5], clean: [0, 0, 0], logical: [1, 1, 1]}
+        reports = analyze({"42": a, "7": b}, same)
+        self.assertAlmostEqual(
+            reports["oracle"]["structural_anomalies"]["dice"], 1400 / 16
+        )
+        self.assertEqual(reports["union"]["clean"], 1)
+        self.assertEqual(reports["intersection"]["clean"], 0)
