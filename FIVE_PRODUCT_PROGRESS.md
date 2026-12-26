@@ -51,6 +51,8 @@ The shared approach applies the same procedure to each collection of good photog
 | Pushpins | 87.80–88.19% | 66.47–69.11% | 87.51–87.95% | 14–16 of 81 |
 | Splicing connectors | 93.93–94.01% | 66.94–71.69% | 92.47–92.82% | 26–29 of 85 |
 
+A [breakfast-box experiment](MATERIAL_NEIGHBORS.md) recovered two more damaged trays per run. It is being tested across products before inclusion in this table.
+
 A [network trained to recognize expected parts](INVENTORY_TEXTURE.md) helped separate extra objects from normal bag contents. It recovered some overlap on seven to nine previously missed damaged bags without flagging additional good bags. The comparison reuses earlier predictions.
 
 The figures combine the [five-product comparison](VARIANT_RESIDUAL.md) with a [bottle orientation check](ROLE_ROTATION.md) and a [breakfast-box correction](STABLE_DETAIL.md). The bottle orientation results use saved predictions from separately trained stages. The bottle detector learned three groups from color. Comparing a bottle with others in its own group made unusual areas easier to spot. When the detector highlighted nothing, checking whether a label had turned caught another three or four damaged bottles.
