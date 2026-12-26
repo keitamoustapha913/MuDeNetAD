@@ -109,3 +109,37 @@ These are upper bounds. None can be used as a detector. The small margin for
 whole-mask selection on the fresh group motivates testing local evidence
 within proposed regions. Even perfect filtering cannot recover damage that
 every model missed.
+
+### Can a neural damage map resolve disputed pixels?
+
+We trained SurfaceNet on normal crops with synthetic color changes, displaced
+texture and blur. We averaged predictions over the original and a half turn,
+then calibrated pixel scores on untouched normal validation photos. All
+variants preserve the six models' unanimous pixels. The two groups use the
+same fitted neural map for each of three training starts (42, 7 and 13).
+
+| Rule on disputed pixels | First structural Dice | Fresh structural Dice |
+|---|---:|---:|
+| Original vote | 85.25% | 78.04% |
+| Add above the 99.9th percentile | 83.88–84.78% | 77.52–77.89% |
+| Remove at or below the median | 84.96–85.15% | 77.57–77.83% |
+| Both edits | 83.58–84.68% | 77.23–77.42% |
+| Use only the 95th percentile cutoff | 71.50–74.02% | 68.34–69.45% |
+
+Adding rare pixels reduced complete physical misses in the fresh group from
+seven to five or six, but flagged 10–13 good bags instead of five. Trimming
+also cut first-group logical Dice from 96.73% to 91.80–93.87%. Physical
+appearance alone is weak evidence for removing a logical warning. None of
+these changes entered the shared detector.
+
+Run `python -m normal_parts.local_ballot_results` to check the original vote
+against the joint counts, bound the edited pixel counts by the unanimous
+regions, and reproduce the scores. Regeneration uses the three packed mask
+directories described above, in the same order as the joint-mask audit.
+
+```bash
+for seed in 42 7 13; do
+  python -m normal_parts.local_ballot "$seed" .artifacts/cross/screw_bag \
+    .artifacts/five/run91{5,6,7}/screw_bag
+done
+```
