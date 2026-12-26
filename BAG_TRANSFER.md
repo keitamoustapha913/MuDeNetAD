@@ -80,3 +80,18 @@ When the earlier model could see a shaft but could not find its usual landmark, 
 The intact examples withheld the landmark coordinates from the body detector. The visible head could still give the answer away. On damaged bags, selecting a single end removed all overlap on bag 024 in both runs and bag 030 in the first. Only three of the 341 photos per run matched the relevant two-end warning. Even perfect direction on these three photos would leave most localization errors untouched. We kept both ends in the shared detector.
 
 Run `python -m normal_parts.free_end_check SEED ROOT OUTPUT` with seeds 42 and 7. The two compressed reports are grouped by seed in `normal_parts_free_end.json.xz`. Run `python -m normal_parts.free_end_results` for the replay and alternative offsets. We used the original projection distance of one radius and chose direction by validation accuracy, breaking ties in favor of the visible network. The replay infers earlier warnings by equal overlap and area counts, which cannot establish mask identity.
+
+## Does local contrast help behind transparent packaging?
+
+We added two brightness detail channels using neighborhoods of 7 and 23 pixels. We recomputed them after inserting an object so they could not reveal the original pixels directly. Both models practiced on the same mixture of translucent artificial textures and 892 object crops mined from good bags. The control saw only color. We used the largest response on good validation photos at each smoothing scale as the alarm limit.
+
+| Structural Dice using the 7-pixel smoothing scale | Start 42 | Start 7 |
+|---|---:|---:|
+| Existing color abundance pipeline | 70.47% | 73.61% |
+| Color-only network when the pipeline is silent | 70.08% | 50.69% |
+| Local contrast network when silent | 70.91% | 73.61% |
+| Local contrast network replacing earlier warnings | 69.46% | 67.04% |
+
+The color control highlighted 139,933 pixels on good bag 075 in the second run. Local contrast avoided that error. As a fallback it recovered damaged bag 077 at start 42, with 1,036 hits out of 1,197 marked pixels. The 95% resampling interval for the pooled change was 0 to +1.54 points. It changed nothing at start 7. Both missed the faint screw on damaged bag 067. We left the individual networks out of the inspector.
+
+Run `python -m normal_parts.contrast_insert SEED ROOT OUTPUT` with 42 and 7, repeating with `--rgb-only` in another directory. The grouped archives are `normal_parts_bag_contrast.json.xz` and `normal_parts_bag_rgb.json.xz`. Run `python -m normal_parts.contrast_results` to check the paired results across all 341 photos per fit.
