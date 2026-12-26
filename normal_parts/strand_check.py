@@ -10,6 +10,7 @@ import torch
 
 from .data import load_normals
 from .fine_surface_check import evaluate_detector
+from .loose_strand import LooseStrand
 from .strand import Strand
 
 if __name__ == "__main__":
@@ -18,7 +19,10 @@ if __name__ == "__main__":
     root = Path(sys.argv[1])
     seed = int(sys.argv[2])
     val = load_normals(root / "validation/good")
-    model = Strand.learn(load_normals(root / "train/good"), val, seed)
+    train = load_normals(root / "train/good")
+    model = Strand.learn(train, val, seed)
+    if "--loose" in sys.argv[4:]:
+        model = LooseStrand.learn(train, val, model)
     data = evaluate_detector(root, model)
     data["pixels"] = int(val.shape[1] * val.shape[2])
     print(model.limits, flush=True)
