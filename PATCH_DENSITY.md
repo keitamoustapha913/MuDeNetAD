@@ -80,3 +80,16 @@ Run these commands for both starts and group the resulting reports by start in `
 python -m normal_parts.warning_cache ROOT SEED CACHE/SEED.bin.xz --trim-edges
 python -m normal_parts.density_extension ROOT CACHE SEED OUTPUT/SEED.json.xz
 ```
+
+## Complete breakfast-box fits
+
+We retrained the complete inspector at starts 42 and 7. Both runs selected the material route. All 550 evaluations reproduced the expected counts of marked, predicted and correctly highlighted pixels.
+
+| Start | Structural Dice | Mean per damaged photo | Complete misses | Good boxes flagged |
+|---|---:|---:|---:|---:|
+| 42 | 86.75% → 86.77% | 41.95% → 43.32% | 38 → 36 | 2 of 102 |
+| 7 | 86.75% → 86.82% | 42.04% → 45.01% | 38 → 34 | 4 of 102 |
+
+No logical case changed. The 95% paired bootstrap intervals for structural Dice change were 0.000 to +0.084 and +0.008 to +0.214 percentage points. The small number of recoveries limits the strength of the conclusion. These are development results on the same photographs used to choose the method.
+
+Run `python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT --density` twice, group the output by seed in `normal_parts_density_live.json.xz` and run `python -m normal_parts.density_progress`. The latter reuses verified fits on the other four products.
