@@ -108,6 +108,10 @@ if __name__ == "__main__":
         from .radial_profile import RadialInspector
 
         inspector = RadialInspector
+    if "--variable-lines" in sys.argv[4:]:
+        from .variable_lines import LineInspector
+
+        inspector = LineInspector
     model = inspector.learn(
         load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
     )
