@@ -46,6 +46,7 @@ def run(
     repair=False,
     boundary=False,
     fragments=False,
+    connections=False,
 ):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
@@ -111,6 +112,10 @@ def run(
         from .fragment_inspector import FragmentInspector
 
         inspector = FragmentInspector
+    if connections:
+        from .connection_inspector import ConnectionInspector
+
+        inspector = ConnectionInspector
     model = inspector.learn(train, val, seed)
     data = evaluate_detector(root, Selected(model))
     return {
@@ -148,6 +153,7 @@ if __name__ == "__main__":
         repair="--repair" in sys.argv[4:],
         boundary="--boundary" in sys.argv[4:],
         fragments="--fragments" in sys.argv[4:],
+        connections="--connections" in sys.argv[4:],
     )
     with lzma.open(Path(sys.argv[3]) / f"{seed}.json.xz", "wt") as stream:
         json.dump(data, stream, separators=(",", ":"), allow_nan=False)
