@@ -95,3 +95,17 @@ We added two brightness detail channels using neighborhoods of 7 and 23 pixels. 
 The color control highlighted 139,933 pixels on good bag 075 in the second run. Local contrast avoided that error. As a fallback it recovered damaged bag 077 at start 42, with 1,036 hits out of 1,197 marked pixels. The 95% resampling interval for the pooled change was 0 to +1.54 points. It changed nothing at start 7. Both missed the faint screw on damaged bag 067. We left the individual networks out of the inspector.
 
 Run `python -m normal_parts.contrast_insert SEED ROOT OUTPUT` with 42 and 7, repeating with `--rgb-only` in another directory. The grouped archives are `normal_parts_bag_contrast.json.xz` and `normal_parts_bag_rgb.json.xz`. Run `python -m normal_parts.contrast_results` to check the paired results across all 341 photos per fit.
+
+## Do two networks agree on the right pixels?
+
+We trained two pairs of networks and kept pixels highlighted by both members. We used the common pixels when available and kept the earlier prediction otherwise. The table uses the smallest smoothing scale. Both pairs were compared with both complete inventory fits on the same photographs.
+
+| Texture training starts | Structural Dice with inventory start 42 | Structural Dice with inventory start 7 |
+|---|---:|---:|
+| Previous inspector | 70.47% | 73.61% |
+| 42 and 7 | 72.21% | 73.56% |
+| 13 and 31 | 69.20% | 72.44% |
+
+The first pair recovered damaged bag 077 for inventory start 42. Both networks also agreed on a region outside the marked defect on logical bag 019, losing all overlap in both inventory fits. Requiring at least 50% intersection over union between the two proposals still lost 019. Every tested smoothing scale reduced structural Dice in both comparisons with the second pair. Agreement alone is insufficient to override an existing warning. We kept the previous inspector.
+
+Run `python -m normal_parts.contrast_pair 42 7 ROOT normal_parts_contrast_pair_42.json.xz` and repeat with 13 and 31 and output suffix 13. Run `python -m normal_parts.contrast_pair_results` for all comparisons, including a check that intersection plus union reproduces the summed single-model counts where the first pair reported overlap.
