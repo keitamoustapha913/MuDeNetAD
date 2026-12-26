@@ -85,7 +85,7 @@ def disagreement(a, b):
     return result
 
 
-def run(root, live=None, *, disagreements=False):
+def run(root, live=None, *, disagreements=False, return_rows=False):
     base = previous(root, root / "normal_parts_strand_live.json.xz", return_rows=True)
     records = read(root / "normal_parts_junction_results.json.xz")
     active = read(root / "normal_parts_strand_live.json.xz")
@@ -120,6 +120,9 @@ def run(root, live=None, *, disagreements=False):
                 )["selected"]
                 if live:
                     verify_live(checks[seed][product], route, variants["selected"])
+            if return_rows:
+                result[seed][product] = route, variants["selected"]
+                continue
             if disagreements:
                 result[seed][product] = variants["selected"]
                 continue
@@ -130,7 +133,7 @@ def run(root, live=None, *, disagreements=False):
                 pooled[name].update(
                     {k.replace("/", f"/{product}/", 1): v for k, v in rows.items()}
                 )
-        if disagreements:
+        if disagreements or return_rows:
             continue
         result[seed]["overall"] = {key: summarize(rows) for key, rows in pooled.items()}
     if disagreements:
