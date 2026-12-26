@@ -30,3 +30,7 @@ The main fits recovered 336 and 395 of 585 marked pixels on 021, 663 and 693 of 
 ## Reproduction
 
 Use the two [motif predictions](MOTIF_GAP.md) as CACHE. For each main start S run `python -m normal_parts.strip_check ROOT CACHE S OUT.json.xz S 13 31` with a separate output file. Group the compressed reports by main start in `normal_parts_strip_practice.json.xz`. Use `python -m normal_parts.strip_progress` for the replay and `python -m unittest tests.test_strip_practice` for focused checks. Retrain the integrated detector with `python -m normal_parts.warning_cache ROOT S FINAL/S.bin.xz --strip-practice` and check both packed outputs with `python -m normal_parts.strip_progress --verify ROOT FINAL`.
+
+## Integrated verification
+
+After complete retraining we unpacked both sets of 341 predictions and recounted marked area, predicted area and intersection on each image. All 682 triples matched the replay. Logical Dice remained 96.60% and 96.32%, combined Dice reached 96.28% and 96.05%, and the two fits still missed the same four damaged photographs. This validates pixel counts on the development benchmark. Generalization and robustness to new training starts remain open.
