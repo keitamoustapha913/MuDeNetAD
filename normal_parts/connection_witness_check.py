@@ -16,9 +16,7 @@ from .linked import supports
 from .strand import corridor, discover
 
 
-def run(root, seed):
-    train = load_normals(root / "train/good")
-    val = load_normals(root / "validation/good")
+def geometry(train):
     layout = discover(train)
     delta = np.median(
         [
@@ -33,9 +31,15 @@ def run(root, seed):
         for im in train
         if (r := corridor(im, layout, turn)) is not None
     ]
-    strand = SimpleNamespace(
+    return SimpleNamespace(
         layout=layout, turn=turn, radius=round(float(np.median(widths)) * 0.4)
     )
+
+
+def run(root, seed):
+    train = load_normals(root / "train/good")
+    val = load_normals(root / "validation/good")
+    strand = geometry(train)
     model = Witness.learn(train, val, strand, seed)
     return {
         "limits": model.limits,

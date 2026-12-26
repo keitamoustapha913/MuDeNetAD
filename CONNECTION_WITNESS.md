@@ -53,3 +53,16 @@ done
 python -m normal_parts.connection_results
 python -m unittest tests.test_connection_witness
 ```
+
+## Twenty additional starts
+
+We held the earlier predictions fixed, repeated the four previously measured network fits and trained the relationship network with seeds 20 through 39. The four repeated fits matched every archived relationship score and the 90th percentile cutoff. All 20 additional fits cleared 85% structural Dice with the seed 42 baseline. With the seed 7 baseline, 13 cleared it. The remaining seven retained the warning on good photo 086. Every fit preserved the earlier logical and structural detection counts on defective images.
+
+Averaging the score and cutoff of five consecutive networks gave four groups. All four passed with the first baseline and three passed with the second. Averaging still left one failure, so this remains a separate experiment.
+
+In 5,000 paired resamples of good and damaged photographs, the middle 95% of structural Dice gains were 1.87 to 11.97 points and 1.97 to 11.17 points. The resulting scores exceeded 85% in 63.74% and 69.38% of resamples. The improvement is more consistent than the threshold crossing.
+
+```bash
+python -m normal_parts.connection_stability "$ROOT" "$OUT/stability.json.xz"
+python -m normal_parts.connection_stability_results
+```

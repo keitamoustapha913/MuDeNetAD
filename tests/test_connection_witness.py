@@ -67,3 +67,17 @@ class ConnectionTests(unittest.TestCase):
             self.assertEqual(
                 report["appearance_only"]["logical_anomalies"]["misses"], 40
             )
+
+    def test_sensitivity(self):
+        from normal_parts.connection_stability_results import audit
+
+        data = audit(Path(__file__).resolve().parents[1])
+        for seed, expected in (("42", 20), ("7", 13)):
+            singles = [v for k, v in data[seed].items() if k.isnumeric()]
+            self.assertEqual(len(singles), 20)
+            self.assertEqual(
+                sum(v["structural_anomalies"]["passed"] for v in singles), expected
+            )
+            self.assertTrue(
+                all(v["structural_anomalies"]["misses"] == 13 for v in singles)
+            )
