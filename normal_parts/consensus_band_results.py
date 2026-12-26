@@ -25,7 +25,7 @@ from .warning_cache import paths, score, unpack
 GROUPS = np.array(list(combinations(range(12), 6)))
 
 
-def replay(root, folders, dim, seed, ref, branches):
+def replay(root, folders, dim, seed, ref, branches, refine=None):
     model = Completion.learn(load_normals(root / "train/good"), seed)
     proposals = [read(dim / f"dim_{s}.json.xz") for s in SEEDS]
     edits = {}
@@ -74,7 +74,7 @@ def replay(root, folders, dim, seed, ref, branches):
                 for b in model.bands(im, union)
                 if 3 * np.count_nonzero(b & union) > np.count_nonzero(b)
             ]
-            if not bands:
+            if not bands and refine is None:
                 continue
             record = branches.get(k, ref[k])
             keep = (
@@ -89,6 +89,8 @@ def replay(root, folders, dim, seed, ref, branches):
             for j, row in enumerate(unique):
                 prior = row[index]
                 out = extend(prior, bands)
+                if refine is not None:
+                    out = refine(im, out)
                 if not np.array_equal(prior, out):
                     changes.append(
                         [np.flatnonzero(inv == j).tolist(), score(out, truth)]
