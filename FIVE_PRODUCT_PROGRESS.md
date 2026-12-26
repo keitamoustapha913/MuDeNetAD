@@ -41,21 +41,23 @@ Training used good photographs. We examined benchmark mistakes during developmen
 
 The [previous five-product verification](PAIRED_NOVELTY.md#checking-the-five-product-comparison) matched the selected route and all three per-image pixel counts across 3,136 evaluations. We retrained the integrated inspector on bottles, pushpins and connectors, and used earlier verified fits for the unchanged breakfast-box and screw-bag paths.
 
-The shared approach applies the same procedure to each collection of good photographs. It still uses human-designed rules to choose which patterns to learn. It clears 10 of 15 targets across both training runs. Every product passes logical and combined localization. Physical damage remains below target on all five.
+The shared approach applies the same procedure to each collection of good photographs. It still uses human-designed rules to choose which patterns to learn. It clears 11 of 15 targets across both training runs. Every product passes logical and combined localization. Only juice bottles clear the physical damage target.
 
 | Product | Logical Dice | Structural Dice | Combined Dice | Damaged images with no overlap |
 |---|---:|---:|---:|---:|
-| Juice bottle | 86.19–87.08% | 75.32–75.59% | 84.91–85.70% | 8–11 of 94 |
+| Juice bottle | 86.24–87.09% | 85.17–85.28% | 86.16–86.91% | 8–11 of 94 |
 | Breakfast box | 85.77–86.51% | 80.11–84.61% | 84.75–86.14% | 41–45 of 90 |
 | Screw bag | 96.30–96.54% | 64.20–64.32% | 95.58–95.93% | 28–29 of 82 |
 | Pushpins | 87.80–88.19% | 66.47–69.11% | 87.51–87.95% | 14–16 of 81 |
 | Splicing connectors | 93.93–94.15% | 79.73–80.54% | 93.33–93.53% | 13 of 85 |
 
+The latest bottle checks look for [unusual liquid color](TINT.md) and [turned labels](SPIN.md). If a picture is sideways, the detector can now highlight the entire turned label instead of just a few details. We also narrowed some overly broad warnings about surface damage. Both new bottle runs crossed 85% structural Dice, though removing a single photograph can bring the score below target. The other four rows reuse earlier results.
+
 The [new label check](IMPRINT.md) independently looks for the expected printed details near each learned landmark. It narrowed many false warnings about missing components. It also recovered 12 and 17 previously missed defects in the two runs. Rotating the reference slightly during alignment reduced false alarms compared with translation alone.
 
 The [attachment experiment](JUNCTION.md) learned where a wire usually meets each end. It recovered four previously missed defects in both runs. Including the loose fragment check left 13 complete misses in each run, with no change in logical scores or alarms on good connectors. Structural Dice remains below the 85% target.
 
-The [earlier connector experiment](STRAND.md) follows the curve of a wire and learns what an intact stretch looks like. It recovered seven and nine previously missed cases in the two runs. A third initialization of just the local network also flagged two additional good photographs. The shared approach still falls short of 85% structural Dice on every product.
+The [earlier connector experiment](STRAND.md) follows the curve of a wire and learns what an intact stretch looks like. It recovered seven and nine previously missed cases in the two runs. A third initialization of just the local network also flagged two additional good photographs.
 
 An [earlier connector check](ISLAND_SURPLUS.md) pairs expected components with observed objects and examines what remains. A network trained on automatically generated outlines helped recover smaller objects. Only five or six damaged images changed, including two previously missed defects per run. Fresh integrated fits reproduced the updated counts on all 624 connector evaluations. A [third segmenter seed](ISLAND_SURPLUS.md#sensitivity-to-neural-training) exposed a false replacement, prompting a stricter overlap check.
 
@@ -79,7 +81,7 @@ When two warnings compete, the detector can now [favor a strongly discolored reg
 
 On screw bags the detector practices finding [enlarged parts](MAGNIFIED_PARTS.md) and learns the [usual package outline](MASKED_OUTLINE.md). This reduced complete misses from 51 to 38 in one run and from 47 to 35 in the other. The first run added one false alarm.
 
-The shared approach missed the damaged area entirely on 105 or 113 of 432 photographs. It flagged 20 and 17 of the 575 good products at seeds 42 and 7 respectively. Across all five products, pooled structural Dice was 80.54% and 77.97%. Giving each damaged image equal weight reduced these scores to 54.48% and 52.66%. The color and component checks were chosen using benchmark comparisons, and the table combines saved stage results. Consider a screw bag. A missing part can affect a large area, while a scratch may cover a few pixels. The combined score can exceed 95% even when many scratches go unnoticed. We need to track complete misses alongside pixel overlap.
+The shared approach missed the damaged area entirely on 105 or 113 of 432 photographs. It flagged 20 and 17 of the 575 good products at seeds 42 and 7 respectively. Across all five products, pooled structural Dice was 82.58% and 79.88%. Giving each damaged image equal weight reduced these scores to 55.11% and 53.19%. The color and component checks were chosen using benchmark comparisons, and the table combines saved stage results. Consider a screw bag. A missing part can affect a large area, while a scratch may cover a few pixels. The combined score can exceed 95% even when many scratches go unnoticed. We need to track complete misses alongside pixel overlap.
 
 ## Earlier experiment on logical defects alone
 
