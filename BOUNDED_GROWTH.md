@@ -72,3 +72,16 @@ Run `python -m normal_parts.trim_stability ROOT CACHE normal_parts_trim_stabilit
 ## Complete verification of the growth step
 
 Two complete fits with `--closed-edges` reproduced the expected route and counts of marked, predicted and correctly highlighted pixels on all 682 evaluations. Structural Dice reached 72.96% and 76.12%. There were still 17 and 12 complete misses. Group the two reports by seed in `normal_parts_growth_live.json.xz` and run `python -m normal_parts.growth_progress` to check the results against the earlier masks and recompute the five-product totals.
+
+## Complete verification with learned trimming
+
+Both complete fits with `--trim-edges` matched the expected route and per-photo pixel counts on all 682 evaluations. The predictions below include both boundary steps. They preserve inventory warnings when deciding whether to trim. They still use manually chosen search widths and confidence limits.
+
+| Training start | Logical Dice | Structural Dice | Combined Dice | Mean Dice per damaged photo |
+|---|---:|---:|---:|---:|
+| 42 | 96.59% | 73.27% | 96.16% | 61.38% |
+| 7 | 96.31% | 76.80% | 95.93% | 66.93% |
+
+Relative to the blocked-opening baseline, structural Dice improved by 0.77 and 1.12 percentage points. The respective paired 95% bootstrap intervals were +0.33 to +1.24 and +0.66 to +1.59 points. These are retrospective comparisons. The two runs still missed 17 and 12 of 82 damaged bags and flagged 5 and 6 of 122 good bags. The updated outlines do not resolve complete misses.
+
+Group both reports by seed in `normal_parts_trim_live.json.xz`. Run `python -m normal_parts.trim_progress` to verify the two stages, compare the inventory safeguard, check the extra starts and recompute the [five-product comparison](FIVE_PRODUCT_PROGRESS.md). Only the screw-bag path was retrained here.
