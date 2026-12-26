@@ -39,6 +39,8 @@ Training used good photographs. We examined benchmark mistakes during developmen
 
 ## How close is the shared approach?
 
+Fresh training reproduced the per-image pixel counts for the [five-product comparison and connector detail check](ISLAND_DETAIL.md#fresh-training-check) and the [integrated screw-bag outline detector](MASKED_OUTLINE.md#integrated-screw-bag-check).
+
 The shared approach applies the same procedure to each collection of good photographs. It still uses human-designed rules to choose which patterns to learn. It clears 10 of 15 targets across both training runs. Every product passes logical and combined localization. Physical damage remains below target on all five.
 
 | Product | Logical Dice | Structural Dice | Combined Dice | Damaged images with no overlap |

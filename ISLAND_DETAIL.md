@@ -64,3 +64,7 @@ done
 python -m normal_parts.island_refit_results "$fits" --detail "$details" | xz > "$fits/checked.json.xz"
 python -m normal_parts.island_refit_results "$fits/checked.json.xz"
 ```
+
+## Fresh training check
+
+Run `python -m normal_parts.island_refit_results` to verify the archived fits. For each of three policies, all 3,136 evaluations across five products and two seeds matched the expected route and per-image counts of annotated, overlapping and predicted pixels. The detail check also matched on 624 connector evaluations. Equal counts do not guarantee identical mask locations.

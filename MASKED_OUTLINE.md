@@ -51,3 +51,7 @@ python -m unittest tests.test_masked_outline tests.test_magnified_parts
 ```
 
 Use `ShapeInspector.learn(train, val, seed).predict(image)` for the integrated method. The images must use the same preprocessing as the training examples.
+
+## Integrated screw-bag check
+
+Fresh ShapeInspector fits matched the expected route and all three pixel counts on 341 photographs for each seed. This checks counts, not pixel-for-pixel identity. Verify with `python -m normal_parts.masked_outline_results --policy larger_extended --live normal_parts_shape_live.json.xz`. To regenerate each raw record, use the temporary directory above and run `python -m normal_parts.repeated_inspector_check "$seed" .artifacts/cross/screw_bag "$out" --shape` for seeds 42 and 7. The archive maps seed strings to a dictionary containing the corresponding record under `screw_bag`.
