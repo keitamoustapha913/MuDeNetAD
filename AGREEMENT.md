@@ -1,0 +1,44 @@
+# Can the detector recognize when a training run is unreliable?
+
+The [four-fit experiment](START_VOTES.md) found that different starts often mark different pixels on the same good bag. A simple vote treats a very different outline as equally reliable. We tested weighting each prediction by how much it agrees with the others on that photograph.
+
+The shared inspector first learns a route from normal images. On the mobile route it fits the [detail inspector](PAIRED_DETAIL.md) six times. The other routes retain one fit. This costs about six times as much fitting and prediction work on the mobile route. The choice to apply the ensemble on this route is engineered.
+
+## Six full fits
+
+| Start | Logical Dice | Combined Dice | Structural Dice | Structural mean | Structural misses | Good alarms |
+|---|---:|---:|---:|---:|---:|---:|
+| 42 | 96.60% | 96.34% | 83.39% | 73.96% | 8 | 5 |
+| 7 | 96.32% | 96.09% | 83.69% | 76.95% | 4 | 6 |
+| 13 | 95.64% | 95.34% | 79.04% | 70.94% | 9 | 8 |
+| 31 | 85.99% | 85.78% | 72.16% | 64.32% | 15 | 12 |
+| 17 | 95.47% | 95.11% | 74.48% | 70.54% | 8 | 9 |
+| 23 | 96.15% | 95.71% | 70.99% | 63.69% | 15 | 16 |
+| At least three votes | 96.72% | 96.48% | 84.79% | 76.16% | 5 | 3 |
+| At least four votes | 96.62% | 96.38% | 84.42% | 73.53% | 8 | 3 |
+| Weighted vote | 96.73% | 96.50% | **85.25%** | 76.36% | 5 | 3 |
+
+All 20 possible three-fit majorities reached the logical and combined goals. Only the group containing 42, 7 and 31 exceeded 85% structural Dice, at 85.28%. We did not select that group. Trying to settle split votes by proximity to stronger agreement peaked at 84.94% in the spatial comparisons.
+
+For each mask we take the median of its six intersection-over-union scores, including its comparison with itself. Identical empty masks agree completely. If every weight is zero we give all six equal weight. A pixel is marked when supporting masks carry at least 40% of total weight. The calculation uses predictions alone. The reference annotations were used in comparing rules. No neural network learned the weighting rule.
+
+We evaluated thresholds from 40% through 60% in steps of five percentage points. At 50%, structural Dice reached 85.30% but the vote completely missed six damaged photos. We chose 40% because it retained the five-miss count and higher mean Dice. Mean agreement weights at 40% reached 84.80% pooled structural Dice. We also screened weighting only tied pixels. This is retrospective model selection.
+
+## How strong is the result?
+
+We compared the independent direct mask calculation with a reconstruction from the 64 possible patterns of six binary votes. The counts agreed on all 341 photos. The structural improvement over start 42 was 1.85 percentage points and over start 7 was 1.56 points. The respective paired 95% bootstrap intervals were +0.40 to +3.44 and +0.05 to +3.44 points. Relative to start 42, three complete misses were recovered. Relative to start 7, one defect was lost. Only 53.86% of 5,000 resampled test sets exceeded 85% with the weighted result. These intervals omit selection effects and variability from retraining.
+
+## Reproduction
+
+Use the screw bag directory as ROOT. MAIN contains starts 42 and 7. EXTRA contains 13, 31, 17 and 23. Generate the packed predictions as in PAIRED_DETAIL.md. The first two commands below read the tracked results. To regenerate the joint archive, pass ROOT MAIN EXTRA after --detail with the output path unoccupied. The spatial check regenerates normal_parts_spatial_votes.json.xz and also needs an unused output path.
+
+```sh
+python -m normal_parts.start_votes --detail
+python -m normal_parts.agreement_weight
+python -m normal_parts.agreement_check ROOT MAIN EXTRA
+python -m normal_parts.spatial_votes ROOT MAIN EXTRA
+python -m normal_parts.agreement_progress
+python -m unittest tests.test_agreement_inspector
+```
+
+We fixed the 40% rule before evaluating a second group initialized with each start increased by 1,000. Run `python -m normal_parts.agreement_check ROOT SECOND SECOND 1000` for fresh masks in SECOND and `python -m normal_parts.agreement_progress --offset 1000` for the recorded comparison. This second group tests training stability on the same images. It cannot establish performance on unseen products.
