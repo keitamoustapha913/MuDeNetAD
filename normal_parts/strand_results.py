@@ -50,7 +50,7 @@ def compare(prior, record):
     return rows
 
 
-def run(root, live=None):
+def run(root, live=None, *, return_rows=False):
     base = previous(
         root,
         root / "normal_parts_island_segment_results.json.xz",
@@ -89,6 +89,9 @@ def run(root, live=None):
                 ]
                 if live:
                     verify_live(checks[seed][product], route, variants["selected"])
+            if return_rows:
+                result[seed][product] = route, variants["selected"]
+                continue
             result[seed][product] = {
                 key: summarize(rows) for key, rows in variants.items()
             }
@@ -96,6 +99,8 @@ def run(root, live=None):
                 pooled[name].update(
                     {k.replace("/", f"/{product}/", 1): v for k, v in rows.items()}
                 )
+        if return_rows:
+            continue
         result[seed]["overall"] = {key: summarize(rows) for key, rows in pooled.items()}
     return result
 

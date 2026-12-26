@@ -36,6 +36,7 @@ def run(
     surplus=False,
     segment=False,
     strand=False,
+    junction=False,
 ):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
@@ -43,6 +44,7 @@ def run(
     from .island_detail import DetailInspector
     from .island_segment import SegmentInspector
     from .island_surplus import SurplusInspector
+    from .junction import JunctionInspector
     from .neighborhood_inspector import NeighborhoodInspector
     from .outline_inspector import ShapeInspector
     from .strand import StrandInspector
@@ -69,6 +71,8 @@ def run(
         inspector = SegmentInspector
     if strand:
         inspector = StrandInspector
+    if junction:
+        inspector = JunctionInspector
     model = inspector.learn(train, val, seed)
     data = evaluate_detector(root, Selected(model))
     return {
@@ -96,6 +100,7 @@ if __name__ == "__main__":
         surplus="--surplus" in sys.argv[4:],
         segment="--segment" in sys.argv[4:],
         strand="--strand" in sys.argv[4:],
+        junction="--junction" in sys.argv[4:],
     )
     with lzma.open(Path(sys.argv[3]) / f"{seed}.json.xz", "wt") as stream:
         json.dump(data, stream, separators=(",", ":"), allow_nan=False)
