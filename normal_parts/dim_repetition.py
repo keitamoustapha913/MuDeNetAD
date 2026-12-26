@@ -61,9 +61,12 @@ class DimRepetition:
         return model
 
     @torch.no_grad()
+    def logits(self, image):
+        return self.net(torch.from_numpy(evidence(image)[None]))[0].numpy()
+
     def parts(self, image):
         gray = cv.cvtColor(image, cv.COLOR_BGR2GRAY)
-        logits = self.net(torch.from_numpy(evidence(image)[None]))[0].numpy()
+        logits = self.logits(image)
         values = cv.resize(logits, gray.shape[::-1])
         _, lab, stats, _ = cv.connectedComponentsWithStats(
             np.uint8((values > -1) & self.area)
