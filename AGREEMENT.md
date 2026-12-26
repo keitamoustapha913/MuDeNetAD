@@ -254,3 +254,22 @@ each encoder use `python -m normal_parts.rotation_memory SEED ROOT MAIN EXTRA SE
 with its output path unoccupied. Run `python -m normal_parts.rotation_results all`
 for the initial screen and `python -m normal_parts.rotation_veto` for the
 two-group rejection comparison.
+
+### Translation reliability protocol
+
+Before seeing the shift results, we fixed a one-pixel shift right and up,
+with reflected image boundaries. We invert it for comparison and discard
+the unobserved border. Each fit processes the same 60 normal validation
+photos twice. These are calibration photos already used by the detector.
+The probe also shifts each test photo and records predicted areas and
+intersection with the original prediction. It rereads all original areas
+and spot checks every tenth original mask byte for byte during retraining.
+
+We compare the original vote with weights of 1 / sqrt(1 + x) for five
+normal validation statistics. They are the original and shifted alarm
+counts, original and shifted total predicted areas, and total pixels that
+changed. The separate per-photo weight is 0.1 + 0.9 times the smoothed
+intersection over union, adding one to both intersection and union. We
+also test its product with the shifted alarm count weight and the inverse
+per-photo weight as a control. Each weight uses one detector's own
+predictions. Only the original masks contribute pixels to the final vote.
