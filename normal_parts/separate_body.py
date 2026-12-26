@@ -73,6 +73,7 @@ class BodyAwareComposition:
 
     joint: object
     validator: SeparateBody | None
+    tip: object = None
 
     @classmethod
     def learn(cls, train, val, seed, *, joint=None):
@@ -115,6 +116,8 @@ class BodyAwareComposition:
         if area <= (body.low + body.high) / 2:
             return self.joint.predict(image)
         local = self.joint.surface.masks(image)["global"]
+        if self.tip is not None and not local.any():
+            return self.tip.masks(image, ends)["hull"]
         return (
             local if local.any() else project(image.shape[:2], ends, body.body.radius)
         )
