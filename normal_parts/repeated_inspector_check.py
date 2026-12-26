@@ -49,6 +49,7 @@ def run(
     connections=False,
     silhouettes=False,
     cuts=False,
+    profiles=False,
 ):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
@@ -126,6 +127,10 @@ def run(
         from .cut_shape import CutInspector
 
         inspector = CutInspector
+    if profiles:
+        from .profile_inspector import ProfileInspector
+
+        inspector = ProfileInspector
     model = inspector.learn(train, val, seed)
     data = evaluate_detector(root, Selected(model))
     return {
@@ -166,6 +171,7 @@ if __name__ == "__main__":
         connections="--connections" in sys.argv[4:],
         silhouettes="--silhouettes" in sys.argv[4:],
         cuts="--cuts" in sys.argv[4:],
+        profiles="--profiles" in sys.argv[4:],
     )
     with lzma.open(Path(sys.argv[3]) / f"{seed}.json.xz", "wt") as stream:
         json.dump(data, stream, separators=(",", ":"), allow_nan=False)
