@@ -44,3 +44,16 @@ The experimental flag `--axis-review` for `normal_parts.repeated_inspector_check
 We refit the fragment network at four starts. Each normal calibration limit and the area of every training-peak warning matched the archived results. We measured the shortest distance from a highlighted pixel to a detected compact-part center. On good bag 025 that distance rounded to 12–13 pixels. On damaged bag 029 it rounded to 10 pixels. Both fall inside the learned scale of 16.67 pixels. Another damaged example, 028, had a distance of 26–29 pixels. We excluded this filter.
 
 Run `python -m normal_parts.fragment_location SEED ROOT OUTPUT` at 42, 7, 13 and 99. The [distance archive](normal_parts_fragment_location.json.xz) groups the reports by seed.
+
+## Two full runs after protected growth
+
+The full inspector selected the mobile route and matched the expected pixel counts on all 682 evaluations. The same three photographs changed at both starts. On bag 045 the tighter outline removed 900 and 799 predicted pixels, including 14 and 11 correct pixels respectively. The smaller warning on good bag 025 slightly increased all three pooled scores. The number of good bags flagged stayed at five and six. No logical defect changed.
+
+| Start | Earlier structural Dice | With review | Mean per damaged bag | Complete misses |
+|---|---:|---:|---:|---:|
+| 42 | 75.04% | 75.97% | 64.77% | 15 of 82 |
+| 7 | 79.48% | 80.34% | 69.84% | 10 of 82 |
+
+Paired 95% bootstrap intervals for the gains were 0.00 to 2.26 and 0.00 to 2.02 percentage points. The corrections depend on few examples. A blind evaluation remains necessary.
+
+Run `python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT --axis-review` twice, using 42 and 7. Group the reports by seed in `normal_parts_axis_review_live.json.xz`. Run `python -m normal_parts.axis_review_progress` to check the full runs against the earlier comparison.
