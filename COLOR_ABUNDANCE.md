@@ -30,3 +30,18 @@ python -m normal_parts.color_abundance ROOT normal_parts_relative_abundance.json
 python -m normal_parts.abundance_results
 python -m normal_parts.repeated_inspector_check 42 ROOT OUTPUT --abundance
 ```
+
+## Can a neural network draw the stain boundary?
+
+We added two input channels to a small segmentation network. One encodes how rare the color is in normal images and the other measures its relative increase in the current photo. During training we compared each image to the opposite half of the training set and generated translucent elliptical stains with varied opacity, color and softness. We updated the image histogram using the altered crop, an approximation at the blurred crop edges. Inference uses the full photo and all normal training images.
+
+| Pooled structural Dice | Start 42 | Start 7 |
+|---|---:|---:|
+| Relative increase with size check | 70.47% | 73.61% |
+| Replace with neural prediction at local peaks | 62.49% | 70.59% |
+| Replace with high-confidence neural region | 66.41% | 71.03% |
+| Median area of prior, high-confidence prediction and widest color scale | 70.59% | 74.06% |
+
+For the last row we required both additional predictions to exist and kept the entire mask of median size. We screened different scales on the same benchmark. The median changed three and eleven photos, without recovering any more missed defects. The 95% resampling intervals for the gains were −0.60 to +1.04 and −0.17 to +1.31 points. We left this experiment out of the integrated detector.
+
+Run `python -m normal_parts.stain_support SEED ROOT OUTPUT` with starts 42 and 7. The grouped archive is `normal_parts_stain_support.json.xz`. Run `python -m normal_parts.stain_results` for the replay and other scales.
