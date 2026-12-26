@@ -34,3 +34,9 @@ for seed in 42 7; do
 done
 python -m normal_parts.detail_progress --verify ROOT FINAL
 ```
+
+## Full retraining
+
+Both integrated fits reproduced all three pixel counts on 341 images each. Logical Dice stayed at 96.60% and 96.32%. Combined Dice reached 96.34% and 96.09%. Neither fit cleared the structural target. See the [five-product comparison](FIVE_PRODUCT_PROGRESS.md) for all scores.
+
+The [training-start comparison](START_VOTES.md) tests how much results depend on initialization and whether combining runs reduces that sensitivity.

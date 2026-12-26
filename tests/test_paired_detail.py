@@ -58,3 +58,14 @@ class VoteTest(unittest.TestCase):
     def test_prior_enforced(self):
         with self.assertRaises(ValueError):
             evaluate({"a": [[0] * 16] * 2}, {s: {"a": [1, 1, 1]} for s in STARTS[:2]})
+
+    def test_six_starts(self):
+        starts = (*STARTS, "17", "23")
+        masks = np.arange(64)[None, :] & (1 << np.arange(6)[:, None])
+        masks = (masks > 0)[:, None, :]
+        truth = masks[3]
+        hist = np.asarray(histogram(masks, truth))
+        for n in range(1, 7):
+            self.assertEqual(
+                counts(hist, starts, n, starts), score(masks.sum(0) >= n, truth)
+            )
