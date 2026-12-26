@@ -32,3 +32,22 @@ python -m normal_parts.dim_conflict SEED ROOT CROSS CACHE
 python -m normal_parts.dim_conflict_results
 python -m unittest tests.test_dim_conflict
 ```
+
+## Checking the same photo in four orientations
+
+We also average the network scores for four quarter-turns after reversing each rotation. Both the original and the averaged responses get their own limits on good photos. We keep only connected parts of the original proposal that overlap a confident averaged response. The averaged view includes the original view, so this is a consistency check with shared weights.
+
+We compared six training starts of the new network on each of the two earlier trimmed inspectors. For the first four starts, refitting reproduced the original and rotated calibration limits. Starts 17 and 23 were additional tests. Each row gives the previously missed damaged photos recovered by the new stage.
+
+| New network | Earlier inspector 42 | Earlier inspector 7 |
+|---|---|---|
+| 42 | 077 | None |
+| 7 | 076 and 077 | 076 |
+| 13 | None | None |
+| 31 | 076 | 076 |
+| 17 | 076 | 076 |
+| 23 | 077 | None |
+
+No combination changed a logical warning or added a false alarm to a good photo. The rotation check removed the earlier false alarm at start 13. That model still failed to recover either defect. These gains depend on two known photos. The disjoint replacement rule may still erase a correct warning on new data.
+
+For each of the six starts, run `python -m normal_parts.confirmed_dim SEED ROOT OUTPUT CACHE`. Group the reports by seed in `normal_parts_confirmed_dim.json.xz` and check them with `python -m normal_parts.confirmed_dim_results`.
