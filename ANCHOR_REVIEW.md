@@ -34,3 +34,7 @@ python -m unittest tests.test_anchor_review
 ```
 
 Group FIRST and SECOND by seed in `normal_parts_visible_anchor.json.xz` and `normal_parts_visible_overlap.json.xz`. Use `python -m normal_parts.warning_cache ROOT SEED FINAL/SEED.bin.xz --anchor-review` for fresh integrated fits, then `python -m normal_parts.anchor_progress --verify ROOT FINAL` to recount every prediction.
+
+## Integrated verification
+
+After refitting both inspectors we unpacked 682 masks and recounted predicted area, annotated area and intersection for every photograph. All counts matched the replay. Structural Dice reached 76.53% and 80.53%, with 14 and nine complete misses. Logical Dice remained 96.60% and 96.32%. The paired bootstrap intervals for the structural gain include zero because only one photograph changed. The [regional patch experiment](PATCH_MASS.md) separately investigates the larger difference between the two runs.
