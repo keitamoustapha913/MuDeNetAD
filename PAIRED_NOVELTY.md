@@ -75,3 +75,19 @@ All rows below use half-threshold outlines on previously empty images. The agree
 | Connector agreement | 93.93 / 94.01 | 66.94 / 71.69 | 45.01 / 45.88 | 26 / 29 | 4 / 3 |
 
 Alignment by itself recovered more damaged bottles than the original patch comparison at seed 42, but fewer at seed 7. The synthetic training objective produced too many false warnings on normal photographs. Requiring agreement removed every additional false alarm but kept only one recovered bottle across the two runs. These are exploratory comparisons on the development benchmark.
+
+## Requiring a cluster of strong scores
+
+Several extra alarms on good connectors had only one or two high-scoring cells surrounded by much weaker evidence. We tested a rule that requires a square of four adjacent cells above the normal validation maximum. We retain only connected regions that contain such a square. The same rule applies to every linked patch. The size of the square and the half-threshold used for expansion are engineering choices informed by this benchmark.
+
+The selected policy fills only previously empty masks. For bottles, it recovered overlap on 13 previously missed damaged examples at seed 42 and six at seed 7. All changed images had some overlap with the actual defect. There were no changed connector predictions and no changes on good products or logical defects. Some outlines remain too small. On bottle 085 at seed 42, only 1,420 of the 11,611 annotated pixels were covered.
+
+| Bottle metric | Previous 42 / 7 | With cluster check 42 / 7 |
+|---|---:|---:|
+| Logical Dice | 85.42 / 86.72 | 85.42 / 86.72 |
+| Structural Dice | 62.26 / 65.40 | 63.17 / 65.62 |
+| Combined Dice | 82.81 / 84.14 | 82.91 / 84.16 |
+| Mean structural Dice per damaged image | 43.85 / 43.19 | 53.02 / 47.83 |
+| Complete misses out of 94 damaged bottles | 33 / 34 | 20 / 28 |
+
+Use the same commands as the alignment comparison with `--support` and `normal_parts_novelty_support_results.json.xz`. The selected entry is `fallback_any_0.5`. For integrated inference use `ComponentInspector.learn(train, val, seed).predict(image)` from `normal_parts.component_inspector`.

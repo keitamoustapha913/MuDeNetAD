@@ -32,9 +32,11 @@ def run(
     shape=False,
     texture=False,
     neighbors=False,
+    components=False,
 ):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
+    from .component_inspector import ComponentInspector
     from .island_detail import DetailInspector
     from .neighborhood_inspector import NeighborhoodInspector
     from .outline_inspector import ShapeInspector
@@ -53,6 +55,8 @@ def run(
         inspector = TextureInspector
     if neighbors:
         inspector = NeighborhoodInspector
+    if components:
+        inspector = ComponentInspector
     model = inspector.learn(train, val, seed)
     data = evaluate_detector(root, Selected(model))
     return {
@@ -76,6 +80,7 @@ if __name__ == "__main__":
         shape="--shape" in sys.argv[4:],
         texture="--texture" in sys.argv[4:],
         neighbors="--neighbors" in sys.argv[4:],
+        components="--components" in sys.argv[4:],
     )
     with lzma.open(Path(sys.argv[3]) / f"{seed}.json.xz", "wt") as stream:
         json.dump(data, stream, separators=(",", ":"), allow_nan=False)
