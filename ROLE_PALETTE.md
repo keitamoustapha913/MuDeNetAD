@@ -92,3 +92,9 @@ All three starts improved on all three pooled metrics. None passed 85% structura
 The new fits each flagged one good tray. They missed one, three and two logical defects respectively. They all missed the same logical case, 046. The median-area combination flagged no good trays and missed that one logical defect. Mean structural Dice per damaged photo was 79.40% for the median-area combination.
 
 Repeat `python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT` with `--local-traces` and `--palette-stable` in separate directories for these three seeds. Run `python -m normal_parts.fresh_palette` for the paired audit of 1,860 evaluations from the two grouped archives.
+
+### Why did all three starts miss tray 046?
+
+Run `python -m normal_parts.linked_results` to compare the inventory, texture and final warnings. The inventory stage covered 12,063 to 12,128 of the 12,303 marked pixels. Each final warning covered zero. An unrelated texture warning replaced the warning about the empty slot. Across the three starts, all six complete logical misses had overlap at the inventory stage.
+
+The experimental `--linked-count` option preserves a count warning when the final warning matches the preferred raw texture replacement, has no color alternative and is completely separate from the count warning. Overlapping warnings keep the existing decision because a foreign object can also change the count. The stage comparison motivated this rule. Its effect on other trays requires full reruns.

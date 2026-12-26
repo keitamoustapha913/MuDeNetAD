@@ -95,7 +95,14 @@ if __name__ == "__main__":
     )
     radius = float(getattr(detector, "radius", 3))
     model, losses = fit(
-        train, val, rows, held, radius, seed, hard="--hard" in sys.argv[4:]
+        train,
+        val,
+        rows,
+        held,
+        radius,
+        seed,
+        hard="--hard" in sys.argv[4:] or "--stable" in sys.argv[4:],
+        stable="--stable" in sys.argv[4:],
     )
     record = evaluate_detector(root, Diagnostic(model, train, val))
     record["limits"]["loss"] = losses

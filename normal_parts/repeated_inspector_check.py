@@ -57,6 +57,7 @@ def run(
     local_traces=False,
     palette=None,
     abundance=False,
+    linked_count=False,
 ):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
@@ -162,6 +163,10 @@ def run(
         from .abundance_inspector import AbundanceInspector
 
         inspector = AbundanceInspector
+    if linked_count:
+        from .linked_count import LinkedCount
+
+        inspector = LinkedCount
     if palette is not None:
         from .palette_inspector import learn
 
@@ -214,6 +219,7 @@ if __name__ == "__main__":
         practice_selection="--practice-selection" in sys.argv[4:],
         local_traces="--local-traces" in sys.argv[4:],
         abundance="--abundance" in sys.argv[4:],
+        linked_count="--linked-count" in sys.argv[4:],
         palette=next(
             (
                 mode
