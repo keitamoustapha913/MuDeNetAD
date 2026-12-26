@@ -29,3 +29,29 @@ done
 python -m normal_parts.altered_parts_results
 python -m unittest tests.test_altered_parts
 ```
+
+## Requiring agreement about the whole region
+
+A single shared pixel allowed the new network to join unrelated objects to a warning. We tested a different rule. Divide the shared area by the area covered by either outline. If this ratio reaches one third, add the connected neural region. The network scores each pixel after averaging the same four orientations. We compared three pixel cutoffs, including two estimated from normal validation photos inside the learned moving region.
+
+| New network start | Earlier inspector | Unchanged | Score above zero | Above 99th percentile | Above 99.5th percentile |
+|---|---|---:|---:|---:|---:|
+| 42 | 42 | 73.27% | 73.21% | 73.55% | 73.31% |
+| 7 | 7 | 76.80% | 72.64% | 76.87% | 76.81% |
+| 13 | 42 | 73.27% | 73.28% | 73.56% | 73.33% |
+| 31 | 7 | 76.80% | 74.65% | 77.18% | 76.95% |
+
+The 99th percentile improved structural Dice in all four comparisons. It left logical scores and clean alarm counts unchanged. The two extra starts retrained only the new network. All comparisons use the same test photos and the earlier trimmed masks. We also screened minimum overlap ratios of one half and two thirds. The percentile and overlap ratio were selected during development. These modest gains concern boundaries and leave many defects completely undetected.
+
+Run the following with the same cache and separate output directories. Group reports 42 and 7 in `normal_parts_outline_consent.json.xz` and 13 and 31 in `normal_parts_outline_extra.json.xz`.
+
+```sh
+python -m normal_parts.outline_consent 42 ROOT CACHE MAIN
+python -m normal_parts.outline_consent 7 ROOT CACHE MAIN
+python -m normal_parts.outline_consent 13 ROOT CACHE EXTRA 42
+python -m normal_parts.outline_consent 31 ROOT CACHE EXTRA 7
+python -m normal_parts.outline_consent_results
+python -m unittest tests.test_outline_consent
+```
+
+The experimental flag `--outline-consent` in `normal_parts.repeated_inspector_check` applies this check after rotation confirmation and surface comparison. This order requires separate full runs because the new input masks may differ.

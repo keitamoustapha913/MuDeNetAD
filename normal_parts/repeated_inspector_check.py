@@ -66,6 +66,7 @@ def run(
     density=False,
     confirmed_dim=False,
     compact_finish=False,
+    outline_consent=False,
 ):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
@@ -207,6 +208,10 @@ def run(
         from .finish_inspector import FinishInspector
 
         inspector = FinishInspector
+    if outline_consent:
+        from .consent_inspector import ConsentInspector
+
+        inspector = ConsentInspector
     if palette is not None:
         from .palette_inspector import learn
 
@@ -268,6 +273,7 @@ if __name__ == "__main__":
         density="--density" in sys.argv[4:],
         confirmed_dim="--confirmed-dim" in sys.argv[4:],
         compact_finish="--compact-finish" in sys.argv[4:],
+        outline_consent="--outline-consent" in sys.argv[4:],
         palette=next(
             (
                 mode
