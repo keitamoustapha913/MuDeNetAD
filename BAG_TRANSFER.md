@@ -64,3 +64,19 @@ Instead of adding a patch, we reduced the contrast of a connected bright object 
 The median chooses a whole prediction from networks started at 42, 7 and 13, including empty masks. Both columns use the same three candidate networks. The fallback added one detection at seed 7 and changed nothing at seed 42. The median proposal did not fire on faint object 067. We retained the existing inspector.
 
 Run `python -m normal_parts.matte_component SEED ROOT OUTPUT` for the three seeds. The grouped archive is `normal_parts_bag_matte.json.xz`. Run `python -m normal_parts.matte_results` for the paired comparisons and lists of changed photos.
+
+## Can a network infer which end lost a component?
+
+When the earlier model could see a shaft but could not find its usual landmark, it sometimes highlighted both ends. We trained a network on pairs of end patches from good photos. We removed one landmark from the list of detected positions and used its known position as a training label. Each patch faces along the same shaft toward its opposite end. During training we covered varying amounts of the outer portion of both patches to encourage the network to use the shaft itself.
+
+| Measurement | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Correct direction on intact validation pairs | 119/119 | 119/119 |
+| Correct with outer portions masked | 116/119 | 119/119 |
+| Existing structural Dice | 68.99% | 71.53% |
+| Replace two-end warning with predicted end | 68.64% | 71.72% |
+| Previously detected defects lost | 2 | 1 |
+
+The intact examples withheld the landmark coordinates from the body detector. The visible head could still give the answer away. On damaged bags, selecting a single end removed all overlap on bag 024 in both runs and bag 030 in the first. Only three of the 341 photos per run matched the relevant two-end warning. Even perfect direction on these three photos would leave most localization errors untouched. We kept both ends in the shared detector.
+
+Run `python -m normal_parts.free_end_check SEED ROOT OUTPUT` with seeds 42 and 7. The two compressed reports are grouped by seed in `normal_parts_free_end.json.xz`. Run `python -m normal_parts.free_end_results` for the replay and alternative offsets. We used the original projection distance of one radius and chose direction by validation accuracy, breaking ties in favor of the visible network. The replay infers earlier warnings by equal overlap and area counts, which cannot establish mask identity.
