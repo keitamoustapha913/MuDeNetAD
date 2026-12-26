@@ -30,3 +30,20 @@ Run `python -m normal_parts.tip_memory_check SEED ROOT OUTPUT` with starts 42 an
 We reran the candidate finder and tip check at starts 13 and 31. Both used 713 training pairs. The appearance check identified the intact tip on 119/119 and 118/118 validation pairs respectively. Start 13 proposed six regions including a good bag. On bags 024, 030 and 040 the position check increased correct pixels from 1,058 to 1,103, 757 to 835 and 1,209 to 1,239 respectively, while halving predicted area. At start 31 the candidate finder passed no photos to the tip check. No downstream correction is possible without a proposal. These two runs evaluated only the candidate stage. They cannot establish final detector scores at these starts.
 
 Run the same candidate command with 13 and 31 to reproduce the grouped `normal_parts_tip_extra.json.xz` archive.
+
+## Full detector with both corrections
+
+We refit the complete inspector twice with the [outline extension](PROMPT_OUTLINE.md) and position check together. Relative to the outline stage alone only bags 024, 030 and 040 changed. Both integrated runs reproduced the expected route and per-photo marked area, overlap and prediction area across all 682 evaluations.
+
+| Screw-bag metric | Start 42 | Start 7 |
+|---|---:|---:|
+| Logical Dice | 96.58% | 96.30% |
+| Structural Dice | 72.21% | 75.42% |
+| Combined Dice | 96.13% | 95.89% |
+| Mean structural Dice per damaged photo | 58.51% | 63.95% |
+| Completely missed damage | 19/82 | 14/82 |
+| Good bags flagged | 5/122 | 6/122 |
+
+Compared with the earlier color abundance inspector, the 95% resampling intervals for the total structural gain were +0.42 to +3.45 and +0.59 to +3.34 percentage points. These intervals describe variation among benchmark photos. They do not account for choosing improvements based on the same benchmark. The number of complete misses stayed unchanged. The next limitation is finding damage that produces no correct warning in either fit.
+
+Run `python -m normal_parts.repeated_inspector_check SEED ROOT OUTPUT --spatial-tip` for 42 and 7. Run `python -m normal_parts.tip_progress` to verify the grouped `normal_parts_spatial_tip_live.json.xz` archive and recompute the five-product comparison using previously verified results on the unchanged routes.
