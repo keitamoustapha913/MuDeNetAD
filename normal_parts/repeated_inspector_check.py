@@ -41,10 +41,12 @@ def run(
     tint=False,
     spin=False,
     overhang=False,
+    core_surface=False,
 ):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
     from .component_inspector import ComponentInspector
+    from .core_surface import CoreInspector
     from .imprint import ImprintInspector
     from .island_detail import DetailInspector
     from .island_segment import SegmentInspector
@@ -89,6 +91,8 @@ def run(
         inspector = SpinInspector
     if overhang:
         inspector = OverhangInspector
+    if core_surface:
+        inspector = CoreInspector
     model = inspector.learn(train, val, seed)
     data = evaluate_detector(root, Selected(model))
     return {
@@ -121,6 +125,7 @@ if __name__ == "__main__":
         tint="--tint" in sys.argv[4:],
         spin="--spin" in sys.argv[4:],
         overhang="--overhang" in sys.argv[4:],
+        core_surface="--core-surface" in sys.argv[4:],
     )
     with lzma.open(Path(sys.argv[3]) / f"{seed}.json.xz", "wt") as stream:
         json.dump(data, stream, separators=(",", ":"), allow_nan=False)
