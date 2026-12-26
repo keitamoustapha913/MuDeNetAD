@@ -6,6 +6,22 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Latest experimental comparison
 
+A [shape and opening check](SHAPE_ALARM.md) recovered one previously
+missed physical defect in each screw-bag group without adding a false
+alarm. The first group reached 85.68% structural Dice with 4 of 82
+complete misses. The fresh group reached **83.46%** with 5 of 82 misses.
+Its logical and combined Dice were 96.62% and 96.36%.
+
+Across all five products the fresh configuration reached 91.53% logical,
+86.26% structural and 91.06% combined Dice. It missed 61 of 432 damaged
+products completely. The first configuration missed 60. The fresh
+comparison still passes 14 of 15 targets and the first passes 15.
+Only 187 or 198 of 924 overlapping screw-bag groups cleared the structural
+target. The additional models were retrained at starts 42 and 1042.
+The replay keeps the previous predictions for the other four products.
+
+## Earlier translation and reflection comparison
+
 A [second reflection classifier and one-pixel shift check](GLOSS.md#check-the-warning-separately-from-its-surroundings)
 reduced false alarms on good screw bags. The fresh group reached **96.62%
 logical, 83.36% structural and 96.36% combined Dice**. Three of 122
