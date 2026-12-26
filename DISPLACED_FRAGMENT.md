@@ -1,0 +1,7 @@
+# Does moving a broken piece improve the fragment search?
+
+Several missed screw-bag defects show both an empty area and displaced material. We modified the [fragment exercise](FRAGMENT_SEARCH.md) to rotate and translate a section of a recurring pattern. The network predicts the union of the original and new material. We kept the normal-image search, model architecture, training duration and inference procedure unchanged. The extra random transformations also change the sequence of random draws.
+
+We trained at starts 42, 7, 13 and 31. Each fit was checked on the same 341 images against both [symmetry inspectors](TURN_SUPPORT.md), verifying incoming mask counts and matching independent proposals across both priors. We screened two calibration sets, two scores, three dilation widths and four combination policies. No policy reduced the number of complete structural misses at any start. The training peak fallback at 13 highlighted 116,316 pixels on good bag 059, reducing the earlier scores to 56.10% and 58.53%. At the other three starts that fallback made no changes. The main inspector excludes this exercise.
+
+To reproduce, run `python -m normal_parts.displaced_check SEED ROOT TURN_CACHE OUTPUT` for each start. Group the compressed reports by seed in `normal_parts_displaced.json.xz`. Use `python -m normal_parts.displaced_results` and `python -m unittest tests.test_displaced_fragment`.

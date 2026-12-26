@@ -44,7 +44,7 @@ class FragmentSearch:
         self.limits = {}
 
     @classmethod
-    def learn(cls, train, val, seed, steps=900, search=None):
+    def learn(cls, train, val, seed, steps=900, search=None, *, exercise=example):
         search = search or PatchSearch.learn(train)
         if search is None:
             return None
@@ -68,7 +68,7 @@ class FragmentSearch:
                     if j % 4 == 0:
                         center = rng.random(2) * images[k].shape[1::-1]
                     batch.append(
-                        example(images[k], center, rng, j % 3 != 0 and j % 4 != 0)
+                        exercise(images[k], center, rng, j % 3 != 0 and j % 4 != 0)
                     )
                 x, y = map(np.stack, zip(*batch, strict=True))
                 logits = net(torch.from_numpy(x))
