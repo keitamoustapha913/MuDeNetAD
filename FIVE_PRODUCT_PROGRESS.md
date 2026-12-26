@@ -41,17 +41,19 @@ Training used good photographs. We examined benchmark mistakes during developmen
 
 The [previous five-product verification](PAIRED_NOVELTY.md#checking-the-five-product-comparison) matched the selected route and all three per-image pixel counts across 3,136 evaluations. We retrained the integrated inspector on bottles, pushpins and connectors, and used earlier verified fits for the unchanged breakfast-box and screw-bag paths.
 
-The shared approach applies the same procedure to each collection of good photographs. It still uses human-designed rules to choose which patterns to learn. It clears 11 of 15 targets across both training runs. Every product passes logical and combined localization. Only juice bottles clear the physical damage target.
+The shared approach applies the same procedure to each collection of good photographs. It still uses human-designed rules to choose which patterns to learn. It clears 11 of 15 targets across both training runs. Every product passes logical and combined localization. Only juice bottles clear the physical damage target in both runs. Breakfast boxes clear it in one.
 
 | Product | Logical Dice | Structural Dice | Combined Dice | Damaged images with no overlap |
 |---|---:|---:|---:|---:|
 | Juice bottle | 86.24–87.09% | 85.17–85.28% | 86.16–86.91% | 8–11 of 94 |
-| Breakfast box | 85.77–86.51% | 80.11–84.61% | 84.75–86.14% | 41–45 of 90 |
+| Breakfast box | 85.77–86.51% | 82.16–85.89% | 85.25–86.43% | 41–45 of 90 |
 | Screw bag | 96.30–96.54% | 64.20–64.32% | 95.58–95.93% | 28–29 of 82 |
 | Pushpins | 87.80–88.19% | 66.47–69.11% | 87.51–87.95% | 14–16 of 81 |
 | Splicing connectors | 93.93–94.15% | 79.73–80.54% | 93.33–93.53% | 13 of 85 |
 
-The latest bottle checks look for [unusual liquid color](TINT.md) and [turned labels](SPIN.md). If a picture is sideways, the detector can now highlight the entire turned label instead of just a few details. We also narrowed some overly broad warnings about surface damage. Both new bottle runs crossed 85% structural Dice, though removing a single photograph can bring the score below target. The other four rows reuse earlier results.
+The latest bottle checks look for [unusual liquid color](TINT.md) and [turned labels](SPIN.md). If a picture is sideways, the detector can now highlight the entire turned label instead of just a few details. We also narrowed some overly broad warnings about surface damage. Both new bottle runs crossed 85% structural Dice, though removing a single photograph can bring the score below target. The screw bag, pushpin and connector rows reuse earlier results.
+
+The [new material check](OVERHANG.md) finds objects extending into normally uncolored space. Comparing the entire object with normal examples helped preserve logical warnings. The check improved two breakfast-box outlines in each run, leaving the number of complete misses unchanged.
 
 The [new label check](IMPRINT.md) independently looks for the expected printed details near each learned landmark. It narrowed many false warnings about missing components. It also recovered 12 and 17 previously missed defects in the two runs. Rotating the reference slightly during alignment reduced false alarms compared with translation alone.
 
@@ -81,7 +83,7 @@ When two warnings compete, the detector can now [favor a strongly discolored reg
 
 On screw bags the detector practices finding [enlarged parts](MAGNIFIED_PARTS.md) and learns the [usual package outline](MASKED_OUTLINE.md). This reduced complete misses from 51 to 38 in one run and from 47 to 35 in the other. The first run added one false alarm.
 
-The shared approach missed the damaged area entirely on 105 or 113 of 432 photographs. It flagged 20 and 17 of the 575 good products at seeds 42 and 7 respectively. Across all five products, pooled structural Dice was 82.58% and 79.88%. Giving each damaged image equal weight reduced these scores to 55.11% and 53.19%. The color and component checks were chosen using benchmark comparisons, and the table combines saved stage results. Consider a screw bag. A missing part can affect a large area, while a scratch may cover a few pixels. The combined score can exceed 95% even when many scratches go unnoticed. We need to track complete misses alongside pixel overlap.
+The shared approach missed the damaged area entirely on 105 or 113 of 432 photographs. It flagged 20 and 17 of the 575 good products at seeds 42 and 7 respectively. Across all five products, pooled structural Dice was 83.35% and 81.11%. Giving each damaged image equal weight reduced these scores to 55.38% and 53.38%. The color and component checks were chosen using benchmark comparisons, and the table combines saved stage results. Consider a screw bag. A missing part can affect a large area, while a scratch may cover a few pixels. The combined score can exceed 95% even when many scratches go unnoticed. We need to track complete misses alongside pixel overlap.
 
 ## Earlier experiment on logical defects alone
 
