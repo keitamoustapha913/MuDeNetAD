@@ -22,11 +22,14 @@ class Selected:
         return {"selected": self.model.predict(image)}
 
 
-def run(root, seed, *, peak=False, majority=False, detail=False, shape=False):
+def run(
+    root, seed, *, peak=False, majority=False, detail=False, shape=False, texture=False
+):
     from .color_majority import MajorityInspector
     from .color_mass_gate import PeakInspector
     from .island_detail import DetailInspector
     from .outline_inspector import ShapeInspector
+    from .texture_inspector import TextureInspector
 
     train = load_normals(root / "train/good")
     val = load_normals(root / "validation/good")
@@ -35,7 +38,11 @@ def run(root, seed, *, peak=False, majority=False, detail=False, shape=False):
     )
     if detail:
         inspector = DetailInspector
-    model = (ShapeInspector if shape else inspector).learn(train, val, seed)
+    if shape:
+        inspector = ShapeInspector
+    if texture:
+        inspector = TextureInspector
+    model = inspector.learn(train, val, seed)
     data = evaluate_detector(root, Selected(model))
     return {
         "route": model.route,
@@ -56,6 +63,7 @@ if __name__ == "__main__":
         majority="--majority" in sys.argv[4:],
         detail="--detail" in sys.argv[4:],
         shape="--shape" in sys.argv[4:],
+        texture="--texture" in sys.argv[4:],
     )
     with lzma.open(Path(sys.argv[3]) / f"{seed}.json.xz", "wt") as stream:
         json.dump(data, stream, separators=(",", ":"), allow_nan=False)

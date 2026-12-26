@@ -47,9 +47,11 @@ The shared approach applies the same procedure to each collection of good photog
 |---|---:|---:|---:|---:|
 | Juice bottle | 85.42–86.72% | 62.26–65.40% | 82.81–84.14% | 33–34 of 94 |
 | Breakfast box | 85.77–86.51% | 80.06–84.56% | 84.73–86.13% | 43–47 of 90 |
-| Screw bag | 96.30–96.54% | 59.09–60.59% | 95.53–95.87% | 35–38 of 82 |
+| Screw bag | 96.30–96.54% | 64.20–64.32% | 95.58–95.93% | 28–29 of 82 |
 | Pushpins | 87.80–88.19% | 66.47–69.11% | 87.51–87.95% | 14–16 of 81 |
 | Splicing connectors | 93.93–94.01% | 66.94–71.69% | 92.47–92.82% | 26–29 of 85 |
+
+A [network trained to recognize expected parts](INVENTORY_TEXTURE.md) helped separate extra objects from normal bag contents. It recovered some overlap on seven to nine previously missed damaged bags without flagging additional good bags. The comparison reuses earlier predictions.
 
 The figures combine the [five-product comparison](VARIANT_RESIDUAL.md) with a [bottle orientation check](ROLE_ROTATION.md) and a [breakfast-box correction](STABLE_DETAIL.md). The bottle orientation results use saved predictions from separately trained stages. The bottle detector learned three groups from color. Comparing a bottle with others in its own group made unusual areas easier to spot. When the detector highlighted nothing, checking whether a label had turned caught another three or four damaged bottles.
 

@@ -67,7 +67,7 @@ def compare(prior, record):
     return rows
 
 
-def run(root, archive, policy=None, live=None):
+def run(root, archive, policy=None, live=None, *, return_rows=False):
     if live and policy != "larger_extended":
         raise ValueError("Integrated comparison requires larger_extended")
     refits = read(live) if live else None
@@ -81,6 +81,7 @@ def run(root, archive, policy=None, live=None):
     )
     colors = read(root / "normal_parts_color_mass_gate_results.json.xz")
     reports = {}
+    selected = {}
     pooled = {}
     for s, p, route, modes in expected_rows(root):
         previous = modes.get("detail", modes["island"])
@@ -112,6 +113,7 @@ def run(root, archive, policy=None, live=None):
         if live and (route == "mobile" or eligible(records[s][p]["limits"])):
             verify_live(refits[s][p], route, variants["protect_stat_grow9"])
             checked.setdefault(s, set()).add(p)
+        selected.setdefault(s, {})[p] = (route, variants["protect_stat_grow9"])
         reports.setdefault(s, {})[p] = {m: summarize(v) for m, v in variants.items()}
         for name, v in variants.items():
             pooled.setdefault(s, {}).setdefault(name, {}).update(
@@ -123,6 +125,8 @@ def run(root, archive, policy=None, live=None):
         raise ValueError("Unexpected test coverage")
     if live and (not checked or checked != {s: set(v) for s, v in refits.items()}):
         raise ValueError("Unexpected integrated coverage")
+    if return_rows:
+        return selected
     for s, variants in pooled.items():
         reports[s]["overall"] = {m: summarize(v) for m, v in variants.items()}
     return records if archive.is_dir() else reports
