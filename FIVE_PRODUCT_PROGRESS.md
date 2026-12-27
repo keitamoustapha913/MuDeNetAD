@@ -4,9 +4,21 @@ Imagine an inspector who learns by looking at good products. A scratch is a phys
 
 We tested 1,568 photographs. There were 575 good products, 561 with logical problems and 432 with physical damage. We ran the evaluation with two different starting points for training, called seeds 42 and 7. Both use the same test photographs.
 
+## What did the inspector learn?
+
+| Product | What a good example teaches | Example of a logical problem |
+|---|---|---|
+| Juice bottle | Which fruit picture goes with the liquid and where labels sit | A banana picture on orange juice |
+| Breakfast box | Where ingredients belong and how much space they fill | Cereal among the fruit |
+| Screw bag | Which parts and lengths belong together even when the pieces move | Two short screws when one should be long |
+| Pushpins | Which positions usually hold a pin and what one pin looks like | An empty position or two pins in one place |
+| Splicing connectors | Which wire positions at opposite ends go together | A wire reaches the wrong socket |
+
+We train on good examples. People still design some checks, such as how to follow a wire. We also used mistakes on these test photos to guide development. An independent test on new photos is needed to measure how well this transfers.
+
 ## Latest experimental results
 
-[Verifying extra components](SITE_RANK.md) and [checking the direction of each part](SITE_STEM.md) recovered the last complete logical misses in screw bags. Both runs now overlap the marked region on all 561 logical photos. Even a small overlap counts here. Mean logical Dice per photo was 84.19% and 84.59% across the five products. Each product exceeded 80% on that measure in both runs. Of the 561 individual logical photos, 437 and 443 exceeded 80% Dice. Another 9 and 6 fell below 50%.
+[Verifying extra components](SITE_RANK.md) and [checking the direction of each part](SITE_STEM.md) recovered the last complete logical misses in screw bags. Both runs now overlap the marked region on all 561 logical photos. Even a small overlap counts here. Mean logical Dice per photo was 84.41% and 84.74% across the five products. Each product exceeded 80% on that measure in both runs. Of the 561 individual logical photos, 437 and 443 exceeded 80% Dice. Another 6 and 4 fell below 50%.
 
 [Learning to outline faint reflections](SITE_GLAZE.md) recovered four more physical defects in breakfast boxes in both runs. Mean structural Dice per damaged box rose to 46.61% and 50.06%. No additional healthy photos triggered alarms.
 
@@ -20,18 +32,35 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 [Verifying extra objects against healthy examples](SITE_CROWD.md) separated four touching fruits on breakfast box 068. Both runs now score above 94% Dice on that photo. The appearance check kept the detector from counting a small ball as fruit.
 
+[Learning where patches belong](SITE_SPILL.md) improved three logical outlines and one physical outline. Both upstream runs use the same pair of classifiers for this review. The number of logical photos scoring below 50% Dice fell from nine and six to six and four.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |
 |---|---:|---:|---:|---:|---:|
 | Juice bottle | 86.11 / 86.17 | 85.91 / 85.82 | 86.08 / 86.13 | 0 / 0 | 9 / 14 |
-| Breakfast box | 89.65 / 89.64 | 87.57 / 87.06 | 89.20 / 89.12 | 0 / 0 | 26 / 21 |
+| Breakfast box | 90.07 / 90.00 | 87.73 / 87.23 | 89.56 / 89.44 | 0 / 0 | 26 / 21 |
 | Screw bag | 85.31 / 85.35 | 85.64 / 85.37 | 85.32 / 85.35 | 0 / 0 | 6 / 6 |
 | Pushpins | 91.99 / 91.99 | 85.11 / 85.35 | 91.89 / 91.90 | 0 / 0 | 1 / 1 |
 | Splicing connectors | 93.81 / 93.81 | 86.55 / 85.74 | 93.45 / 93.41 | 0 / 0 | 6 / 6 |
-| All products | 88.87 / 88.89 | 86.97 / 86.54 | 88.70 / 88.69 | 0 / 0 of 561 | 48 / 48 of 432 |
+| All products | 88.96 / 88.97 | 87.06 / 86.64 | 88.79 / 88.77 | 0 / 0 of 561 | 48 / 48 of 432 |
 
-Both runs passed all 15 pooled thresholds and each flagged 9 of 575 healthy products. Mean Dice per damaged photo was 67.76% and 67.60%. The biggest physical weakness remains breakfast boxes. Removing any one photograph kept 13 and 12 targets consistently above threshold. The audit checks source annotation areas and archived counts. Earlier experiments informed model choices and a blind test remains necessary.
+Both runs passed all 15 pooled thresholds and each flagged 9 of 575 healthy products. Mean Dice per damaged photo was 67.85% and 67.71%. The biggest physical weakness remains breakfast boxes. Removing any one photograph kept 13 and 12 targets consistently above threshold. The audit checks source annotation areas and archived counts. Earlier experiments informed model choices and a blind test remains necessary.
+
+### What happens if every defective photo counts equally?
+
+Dice measures how closely the highlighted area matches the marked problem. The pooled scores above give large defects more influence. Below we score each defective photo separately, then average the scores. A complete miss gets zero. Both runs use the same test photos.
+
+| Product | Mean logical Dice (%) | Mean structural Dice (%) | Mean across defective photos (%) |
+|---|---:|---:|---:|
+| Juice bottle | 84.13 / 84.18 | 71.28 / 68.12 | 79.01 / 77.79 |
+| Breakfast box | 86.98 / 87.01 | 48.90 / 52.41 | 67.17 / 69.01 |
+| Screw bag | 82.21 / 83.02 | 75.30 / 75.30 | 79.63 / 80.13 |
+| Pushpins | 87.51 / 87.53 | 78.75 / 79.45 | 83.39 / 83.72 |
+| Splicing connectors | 82.99 / 83.53 | 66.53 / 64.92 | 75.74 / 75.34 |
+| All products | 84.41 / 84.74 | 67.85 / 67.71 | 77.21 / 77.33 |
+
+Breakfast boxes show why both views matter. The first run scored 87.73% on pooled damage pixels but missed the marked area entirely on 26 of 90 damaged boxes.
 
 ### How the recent results changed
 
