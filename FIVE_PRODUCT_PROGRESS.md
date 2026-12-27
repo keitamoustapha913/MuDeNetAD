@@ -144,6 +144,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Learning which regions have lost their usual contents](SITE_DENSITY.md) raised breakfast-box logical Dice to 74.52% / 73.97% and structural Dice to 67.23% / 66.40%. Most physical defects still have no overlap.
 
+[Learning a balanced mixture from normal photographs](SITE_BALANCE.md) reduced logical misses on breakfast boxes to eight. Five-product pooled logical Dice reached 80.37% / 80.19%. Pooled structural Dice declined.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
