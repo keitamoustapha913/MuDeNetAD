@@ -11,15 +11,15 @@ Dice measures how closely the highlighted area matches the marked defect. A perf
 | Product | Logical Dice | Structural Dice | Combined Dice | Mean structural Dice per damaged photo | Complete physical misses |
 |---|---:|---:|---:|---:|---:|
 | Juice bottle | 86.24% | 85.17% | 86.16% | 69.91% | 8/94 |
-| Breakfast box | 86.70% | 87.72% | 86.99% | 50.19% | 29/90 |
+| Breakfast box | 86.70% | 87.79% | 87.00% | 50.88% | 28/90 |
 | Screw bag | 96.65% | 85.04% | 96.42% | 77.31% | 4/82 |
 | Pushpins | 88.21% | 85.23% | 88.17% | 79.68% | 0/81 |
 | Splicing connectors | 94.14% | 85.89% | 93.73% | 60.68% | 13/85 |
-| All five | 91.54% | 86.78% | 91.12% | 67.22% | 54/432 |
+| All five | 91.54% | 86.82% | 91.12% | 67.37% | 53/432 |
 
-These are the [calibration replay](CONTEXT_CALIBRATION.md) results for the fresh screw-bag group and reflection set A. Set B recovered part of one more breakfast-box defect. Both passed all 15 pooled targets. Every logical case had some overlap, with an average Dice of 84.79% per logical photo. The system raised alarms on 12 of 575 good products.
+These are the [shared reflection location replay](PEAK_CONSENSUS.md) results for the fresh screw-bag group and reflection set A. Both sets now recover part of the damage on breakfast box 015. Both passed all 15 pooled targets. Every logical case had some overlap, with an average Dice of 84.79% per logical photo. The system raised alarms on 12 of 575 good products.
 
-Breakfast boxes and connectors account for 42 of the 54 complete physical misses in set A. Screw bags cleared the structural target by just 0.04 percentage points and earlier training repeats often fell below it. The system still uses hand-designed checks alongside learned models. Test failures guided development, so a blind evaluation remains necessary.
+Breakfast boxes and connectors account for 41 of the 53 complete physical misses in set A. Screw bags cleared the structural target by just 0.04 percentage points and earlier training repeats often fell below it. The system still uses hand-designed checks alongside learned models. Test failures guided development, so a blind evaluation remains necessary.
 
 ## Learning when a reflection belongs on a surface
 
