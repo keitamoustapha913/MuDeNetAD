@@ -6,15 +6,21 @@ import torch
 from torch import nn
 
 
-def patches(im):
-    x = cv.resize(im, (128, 128), interpolation=cv.INTER_AREA).astype("f") / 128 - 1
-    cells = x.reshape(32, 4, 32, 4, 3).transpose(0, 2, 1, 3, 4)
+def patches(im, side=32):
+    x = (
+        cv.resize(im, (4 * side, 4 * side), interpolation=cv.INTER_AREA).astype("f")
+        / 128
+        - 1
+    )
+    cells = x.reshape(side, 4, side, 4, 3).transpose(0, 2, 1, 3, 4)
     color = cells.mean((2, 3))
     spread = cells.std((2, 3))
     gray = cells.mean(4)
     texture = [abs(np.diff(gray, axis=i)).mean((2, 3)) for i in (2, 3)]
     return torch.from_numpy(
-        np.dstack([color, spread * 4, *[v * 4 for v in texture]]).reshape(1024, 8)
+        np.dstack([color, spread * 4, *[v * 4 for v in texture]]).reshape(
+            side * side, 8
+        )
     )
 
 

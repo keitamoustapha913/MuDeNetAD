@@ -8,14 +8,16 @@ from torch import nn
 from .masked_mosaic import patches
 
 
-def inputs(im):
-    grid = patches(im)
+def inputs(im, side=32):
+    grid = patches(im, side)
     gray = cv.cvtColor(im, cv.COLOR_BGR2GRAY).astype("f") / 128
     planes = []
     for n in (3, 9, 21):
         detail = abs(gray - cv.blur(gray, (n, n)))
-        planes.append(cv.resize(detail, (32, 32), interpolation=cv.INTER_AREA) * 10)
-    return torch.cat([grid, torch.from_numpy(np.dstack(planes).reshape(1024, 3))], 1)
+        planes.append(cv.resize(detail, (side, side), interpolation=cv.INTER_AREA) * 10)
+    return torch.cat(
+        [grid, torch.from_numpy(np.dstack(planes).reshape(side * side, 3))], 1
+    )
 
 
 def learn(groups, seed):

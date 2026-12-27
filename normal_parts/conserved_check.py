@@ -19,9 +19,9 @@ def load(paths):
     return torch.stack([inputs(read(p)) for p in paths])
 
 
-def evaluate(model, bank, root):
+def evaluate(model, bank, root, encoder=encode):
     train, val, test, paths = bank
-    x, v, t = [encode(model, b) for b in (train, val, test)]
+    x, v, t = [encoder(model, b) for b in (train, val, test)]
     checks = {k: Conserved(x, v, k == "single") for k in ("single", "learned")}
     rows = {}
     shape = read(paths[0]).shape[:2]
