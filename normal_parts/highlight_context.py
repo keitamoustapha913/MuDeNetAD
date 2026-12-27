@@ -70,6 +70,19 @@ def fit(bank, seed):
         return net.eval()
 
 
+@torch.no_grad()
+def evaluate_context(im, a, nets):
+    opts = regions(im, a, controls=False)
+    pts = np.argwhere(a > 0)
+    pts = pts[opts["near"][tuple(pts.T)]]
+    if not len(pts):
+        return None, None
+    f = torch.from_numpy(context(im, pts))
+    weights = a[tuple(pts.T)]
+    z = np.array([np.average(net(f).numpy().ravel(), weights=weights) for net in nets])
+    return z, opts["body"]
+
+
 class ContextCheck:
     def __init__(self, train, val, seeds, hard=False):
         self.base = Luster.learn(train, val, seeds)
@@ -93,19 +106,12 @@ class ContextCheck:
         a = votes(im, self.base.nets)["average"]
         if sums(a).max() <= self.limits["average"]:
             return {}
-        opts = regions(im, a, controls=False)
-        pts = np.argwhere(a > 0)
-        pts = pts[opts["near"][tuple(pts.T)]]
-        if not len(pts):
+        z, body = evaluate_context(im, a, self.nets)
+        if z is None:
             return {}
-        f = torch.from_numpy(context(im, pts))
-        weights = a[tuple(pts.T)]
-        z = np.array(
-            [np.average(net(f).numpy().ravel(), weights=weights) for net in self.nets]
-        )
         self.last = z.tolist()
         return {
-            k: opts["body"]
+            k: body
             for k, score in [
                 ("first", z[0]),
                 ("second", z[1]),
