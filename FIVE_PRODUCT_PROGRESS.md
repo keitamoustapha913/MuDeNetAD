@@ -6,6 +6,31 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Latest experimental comparison
 
+A [shared neural check for narrow foreign objects](FILAMENT.md) recovered
+one previously missed breakfast-box defect. At training starts 42 and 7
+it covered 703 of 773 marked pixels on that photo. Repeating the new step
+on breakfast boxes with starts 13 and 31 recovered the same defect and
+one additional case. The table uses 42 and 7 for the new step on all
+five products and the fresh screw-bag group.
+
+| Product | Logical Dice | Structural Dice | Combined Dice | Mean structural Dice per damaged photo | Complete physical misses |
+|---|---:|---:|---:|---:|---:|
+| Juice bottle | 86.24% | 85.17% | 86.16% | 69.91% | 8/94 |
+| Breakfast box | 86.70% | 87.06% | 86.83% | 46.48% | 34/90 |
+| Screw bag | 96.62% | 85.04% | 96.40% | 77.31% | 4/82 |
+| Pushpins | 88.21% | 85.23% | 88.17% | 79.68% | 0/81 |
+| Splicing connectors | 94.14% | 85.89% | 93.72% | 60.68% | 13/85 |
+
+Both main comparisons still pass **15 of 15 pooled targets**.
+Across 1,568 photos, the fresh comparison reached 91.53% logical,
+86.38% structural and 91.07% combined Dice. Complete physical misses
+fell from 60 to 59 of 432, with 12 of 575 good photos flagged.
+The new step was trained separately on each product using the same
+procedure. The replay uses saved earlier predictions and benchmark-informed
+rules. The earlier screw-bag stability limitation still applies.
+
+## Earlier comparison of rim and opening corrections
+
 [Learning to distinguish ridged rims and empty centers](OPEN_CORE.md)
 improved screw-bag structural Dice from 85.684% to **86.155%** for
 the first group and from 84.580% to **85.039%** for the fresh group.

@@ -10,6 +10,7 @@ from .abundance_progress import verified_rows
 from .agreement_stability import estimate
 from .branch_results import recount
 from .core_results import GROUPS, baseline, update
+from .filament import confident
 from .independent_results import brief
 from .repair_audit import change
 from .substance_results import combine, read, summarize
@@ -43,7 +44,7 @@ def products(seed):
 
 
 def replay(old, record, mode):
-    if mode not in (0, 1, "intersection", "union"):
+    if mode not in (0, 1, "intersection", "union", "supported", "extend", "confident"):
         raise ValueError("Unknown combination")
     if old.keys() != record["images"].keys():
         raise ValueError("Coverage mismatch")
@@ -61,9 +62,16 @@ def replay(old, record, mode):
         active = [s > l for s, l in zip(scores, limits, strict=True)]
         if p:
             continue
-        if mode in (0, 1):
+        if mode == "confident":
+            if confident(scores, [a[2], b[2]], limits, shared[2]):
+                result[key] = union
+        elif mode in (0, 1):
             if active[mode]:
                 result[key] = (a, b)[mode]
+        elif mode in ("supported", "extend") and any(active) and shared[2]:
+            result[key] = (
+                union if all(active) or mode == "extend" else (a if active[0] else b)
+            )
         elif all(active) and shared[2]:
             result[key] = shared if mode == "intersection" else union
     return result
@@ -94,7 +102,7 @@ if __name__ == "__main__":
         if records.keys() != base.keys():
             raise ValueError("Need all five products")
         print("before", seed, brief(summarize(pooled(base))))
-        for mode in (0, 1, "intersection", "union"):
+        for mode in (0, 1, "intersection", "union", "supported", "extend", "confident"):
             result = {}
             for name, rows in base.items():
                 current = replay(rows, records[name], mode)
@@ -105,7 +113,7 @@ if __name__ == "__main__":
                     brief(summarize(current)),
                     [k for k in current if current[k] != rows[k]],
                 )
-                if mode == "union" and current != rows:
+                if mode in ("supported", "extend", "confident") and current != rows:
                     print(change(rows, current))
             print(mode, brief(summarize(pooled(result))))
     if len(sys.argv) > 1:

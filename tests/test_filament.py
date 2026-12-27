@@ -9,6 +9,7 @@ from normal_parts.filament import (
     agree,
     filament,
     strongest,
+    supported,
 )
 from normal_parts.filament_results import replay
 from normal_parts.warning_cache import score
@@ -48,6 +49,56 @@ class FilamentTest(unittest.TestCase):
         self.assertEqual(model.limit, 0.0)
         self.assertFalse(model.predict(normal).any())
         np.testing.assert_array_equal(model.predict(new), new != normal)
+
+    def test_support_uses_evidence_and_respects_strict_limits(self):
+        a = np.eye(10, dtype=bool)
+        b = np.fliplr(a)
+        truth = a | b
+        for other in (b, truth):
+            counts = [score(m, truth) for m in (a, other, a & other)]
+            for values in ([3, 4], [4, 4], [3, 5], [4, 5]):
+                record = {"images": {"key": [values, *counts]}, "limits": [3, 4]}
+                for extend in (False, True):
+                    actual = supported(
+                        [(values[0], a), (values[1], other)], [3, 4], extend=extend
+                    )
+                    old = {"key": [20, 0, 0]}
+                    result = replay(old, record, "extend" if extend else "supported")
+                    self.assertEqual(result["key"], score(actual, truth))
+                    old = {"key": [20, 1, 1]}
+                    self.assertEqual(replay(old, record, "supported"), old)
+        self.assertFalse(supported([(4, a), (6, b)], [3, 4]).any())
+        self.assertFalse(supported([(3, a), (4, truth)], [3, 4]).any())
+        np.testing.assert_array_equal(supported([(4, a), (4, truth)], [3, 4]), a)
+
+    def test_confidence_replay_matches_integrated_masks(self):
+        a = np.eye(10, dtype=bool)
+        b = np.fliplr(a)
+        truth = a | b
+        prior = Mock()
+        prior.predict.return_value = np.zeros_like(a)
+        for other in (b, truth):
+            counts = [score(m, truth) for m in (a, other, a & other)]
+            for values in (
+                [21, 40],
+                [19, 40],
+                [22, 20],
+                [20, 41],
+                [21, 20 * np.log(5)],
+            ):
+                models = [Mock(limit=limit) for limit in [20, 40]]
+                for model, value, mask in zip(models, values, [a, other], strict=True):
+                    model.propose.return_value = (value, mask)
+                actual = FilamentInspector(prior, models).predict(None)
+                record = {"images": {"key": [values, *counts]}, "limits": [20, 40]}
+                result = replay({"key": [20, 0, 0]}, record, "confident")
+                self.assertEqual(result["key"], score(actual, truth))
+                expected = (
+                    other is truth
+                    and (values[0] > 20 or values[1] > 40)
+                    and values[1] > 20 * np.log(5)
+                )
+                self.assertEqual(actual.any(), expected)
 
     def test_silent_fallback_preserves_existing_predictions(self):
         original = np.eye(16, dtype=bool)

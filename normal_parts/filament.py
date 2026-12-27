@@ -97,6 +97,25 @@ def agree(first, second):
     return first | second
 
 
+def supported(proposals, limits, *, extend=False):
+    (a, first), (b, second) = proposals
+    if not (first & second).any() or (a <= limits[0] and b <= limits[1]):
+        return np.zeros_like(first)
+    if extend or (a > limits[0] and b > limits[1]):
+        return first | second
+    return first if a > limits[0] else second
+
+
+def confident(scores, areas, limits, overlap):
+    # SurfaceNet trains with positive weight 5. Counter the corresponding
+    # logit offset when testing mean evidence inside each proposed region.
+    return (
+        overlap > 0
+        and any(s > limit for s, limit in zip(scores, limits, strict=True))
+        and all(s > np.log(5.0) * area for s, area in zip(scores, areas, strict=True))
+    )
+
+
 class FilamentInspector:
     def __init__(self, prior, models):
         self.prior = prior
@@ -116,5 +135,12 @@ class FilamentInspector:
         prior = self.prior.predict(image)
         if prior.any():
             return prior
-        first = self.models[0].predict(image)
-        return agree(first, self.models[1].predict(image)) if first.any() else prior
+        scores, masks = zip(*(m.propose(image) for m in self.models), strict=True)
+        if confident(
+            scores,
+            [m.sum() for m in masks],
+            [m.limit for m in self.models],
+            (masks[0] & masks[1]).sum(),
+        ):
+            return masks[0] | masks[1]
+        return prior
