@@ -131,7 +131,7 @@ def sums(a):
     return cv.boxFilter(a, -1, (41, 41), normalize=False, borderType=cv.BORDER_CONSTANT)
 
 
-def regions(im, a):
+def regions(im, a, *, controls=True):
     integral = sums(a)
     center = np.array(np.unravel_index(integral.argmax(), a.shape))
     pts = np.argwhere(a > 0)
@@ -157,6 +157,8 @@ def regions(im, a):
     ids = np.unique(labels[near & similar])
     body = np.isin(labels, ids[ids > 0])
     out = {"near": near, "body": body}
+    if not controls:
+        return out
     # Limit broad extrapolation to low contrast surfaces around the reflection.
     gray = cv.cvtColor(im, cv.COLOR_BGR2GRAY)[near]
     lo, mid, hi = np.percentile(gray, [10, 50, 90])
