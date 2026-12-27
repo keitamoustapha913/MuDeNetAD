@@ -169,6 +169,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Learning color loss on aligned end pieces](SITE_SUPPORT.md) recovered 15 / 14 connector misses. Connector structural Dice reached 66.13% / 64.76%, with logical and normal predictions unchanged.
 
+[Checking broad warnings against learned composition](SITE_CONFIRM.md) cleared three false alarms per run and improved breakfast-box logical Dice to 86.96% / 86.28%. No additional damaged boxes were detected.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
