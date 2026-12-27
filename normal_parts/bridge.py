@@ -187,7 +187,7 @@ class Bridge:
         return im.swapaxes(0, 1).copy() if self.axis else im
 
     @torch.no_grad()
-    def options(self, image):
+    def options(self, image, *, span_cut=None):
         im = self.orient(image)
         boxes = ends(im, self.cut)
         out = np.zeros(im.shape[:2], "uint8")
@@ -225,7 +225,9 @@ class Bridge:
             right = b[0]
             if right - left < self.gap * 0.75:
                 return {}
-            mask, points, color = measure(im, boxes, self.cut)
+            mask, points, color = measure(
+                im, boxes, self.cut if span_cut is None else span_cut
+            )
             heights = np.array([a[3], b[3]])
             centers = np.array([a[1], b[1]]) + heights / 2
             sizes = np.abs(heights[:, None] - self.heights).argmin(1)

@@ -161,6 +161,9 @@ class PathShift:
         if region is None:
             return {}
         left, _, mask, _ = region
+        return self.project(mask, left, np.rot90(image, self.turn).shape[:2])
+
+    def project(self, mask, left, shape):
         w = windows(mask, self.width)
         if w is None:
             return {}
@@ -175,7 +178,7 @@ class PathShift:
             ("learned", lo[span], hi[span]),
             ("center", -0.5, 0.5),
         ]:
-            out = np.zeros(np.rot90(image, self.turn).shape[:2], bool)
+            out = np.zeros(shape, bool)
             x = left + radius
             out[:, x + span.start : x + span.stop] = (lower <= y) & (y <= upper)
             projected = np.rot90(out, -self.turn)
