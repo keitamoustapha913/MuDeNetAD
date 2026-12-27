@@ -64,11 +64,12 @@ def audit(data):
 
 
 if __name__ == "__main__":
-    from .familiar_results import current
+    from .shortfall_results import current
 
     for seed in ("42", "7"):
         rows = current(seed)
         passed = 0
+        logical_means = []
         for n, g, (score, mean, misses, alarms, ok) in audit(rows):
             print(
                 seed,
@@ -81,4 +82,14 @@ if __name__ == "__main__":
                 "false alarms",
             )
             passed += n != "all" and ok
+            if n != "all" and g == "logical_anomalies":
+                logical_means.append(mean)
         print(seed, passed, "of 15 pooled targets")
+        print(
+            seed,
+            sum(x > 80 for x in logical_means),
+            "of",
+            len(logical_means),
+            "products above 80% mean logical Dice",
+            f"(minimum {min(logical_means):.4f}%)",
+        )
