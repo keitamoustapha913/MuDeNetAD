@@ -20,14 +20,19 @@ def learn(train, val):
     geom, x, v = profiles(train, val, centers)
     frame = Trellis.from_profiles(geom, x, v, 42, True)
     level = geom.cut
+    area = typical_area(train, level, pop.count)
+    return None if area is None else (model, frame, centers, area)
+
+
+def typical_area(train, level, count):
     areas = []
     for im in train:
         sizes = components(im, level)[1][:, 4]
-        if len(sizes) >= pop.count:
-            areas.extend(np.sort(sizes)[-pop.count :])
+        if len(sizes) >= count:
+            areas.extend(np.sort(sizes)[-count:])
     if not areas:
         return None
-    return model, frame, centers, float(np.median(areas))
+    return float(np.median(areas))
 
 
 def evidence(fit, im):
