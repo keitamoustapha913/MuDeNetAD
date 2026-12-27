@@ -185,6 +185,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Checking pin ends after verifying tray contents](SITE_TIP.md) reduced complete physical misses from 12 to 4 and from 15 to 6 across the two runs. Pushpin structural Dice reached 67.08% and 64.16%.
 
+[Learning foreign surfaces from artificial examples](SITE_SURFACE.md) raised pushpin structural Dice to 79.20% and 77.33%. The detector skips narrow corrections when a model gives broad warnings on healthy validation images.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
