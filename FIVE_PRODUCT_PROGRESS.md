@@ -23,18 +23,18 @@ Breakfast boxes and connectors account for 40 of the 52 complete physical misses
 
 ## How much can the newer detector learn on its own?
 
-[Learning which wire positions go together](BRIDGE.md) reduced complete logical misses on connectors from 51 to 13 and from 55 to 13. The standalone detector now clears 80% pooled logical Dice across five products at both starts. Three products clear that target individually. Each cell below shows seed 42 followed by seed 7.
+[Learning which wire positions go together](BRIDGE.md) reduced complete logical misses on connectors from 51 to 13 and from 55 to 13. [Learning the liquid boundary](LAYER_EXTENT.md) then raised bottle logical Dice from 72.20% and 71.70% to 82.33% and 81.40% without additional alarms on good bottles. Four products now clear 80% logical Dice individually. Breakfast boxes remain below target. Each cell below shows seed 42 followed by seed 7.
 
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
-| Juice bottle | 72.20% / 71.70% | 35.33% / 37.58% | 65.38% / 66.38% |
+| Juice bottle | 82.33% / 81.40% | 36.17% / 38.15% | 73.20% / 74.09% |
 | Breakfast box | 74.77% / 74.29% | 51.12% / 46.47% | 68.33% / 67.34% |
 | Screw bag | 85.78% / 85.90% | 6.98% / 5.27% | 84.49% / 83.76% |
 | Pushpins | 89.96% / 90.00% | 22.51% / 16.47% | 89.30% / 88.47% |
 | Splicing connectors | 91.86% / 92.36% | 33.23% / 29.48% | 88.11% / 87.48% |
-| All five | 82.70% / 82.59% | 43.57% / 40.20% | 77.75% / 77.27% |
+| All five | 84.41% / 84.23% | 43.78% / 40.32% | 79.20% / 78.65% |
 
-The newer detector still uses hand-designed checks. It completely missed 320 and 319 of 432 physical defects. The hybrid system above remains much stronger on damage.
+The newer detector still uses hand-designed checks. It completely missed 318 and 317 of 432 physical defects. The hybrid system above remains much stronger on damage.
 
 ## Learning where moving labels belong
 
