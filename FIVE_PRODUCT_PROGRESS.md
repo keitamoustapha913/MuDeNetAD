@@ -18,7 +18,7 @@ We train on good examples. People still design some checks, such as how to follo
 
 ## Latest experimental results
 
-[Verifying extra components](SITE_RANK.md) and [checking the direction of each part](SITE_STEM.md) recovered the last complete logical misses in screw bags. Both runs now overlap the marked region on all 561 logical photos. Even a small overlap counts here. Mean logical Dice per photo was 84.41% and 84.74% across the five products. Each product exceeded 80% on that measure in both runs. Of the 561 individual logical photos, 437 and 443 exceeded 80% Dice. Another 6 and 4 fell below 50%.
+[Verifying extra components](SITE_RANK.md) and [checking the direction of each part](SITE_STEM.md) recovered the last complete logical misses in screw bags. Both runs now overlap the marked region on all 561 logical photos. Even a small overlap counts here. Mean logical Dice per photo was 84.67% and 84.88% across the five products. Each product exceeded 80% on that measure in both runs. Of the 561 individual logical photos, 439 and 445 exceeded 80% Dice. Another 4 and 3 fell below 50%.
 
 [Learning to outline faint reflections](SITE_GLAZE.md) recovered four more physical defects in breakfast boxes in both runs. Mean structural Dice per damaged box rose to 46.61% and 50.06%. No additional healthy photos triggered alarms.
 
@@ -34,6 +34,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning where patches belong](SITE_SPILL.md) improved three logical outlines and one physical outline. Both upstream runs use the same pair of classifiers for this review. The number of logical photos scoring below 50% Dice fell from nine and six to six and four.
 
+[Learning how wide the wire normally looks along its length](SITE_DOUBLE.md) brought two connector outlines above 94% Dice in both runs. Four and three logical photos now score below 50% across the five products.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |
@@ -42,7 +44,7 @@ Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal p
 | Breakfast box | 90.07 / 90.00 | 87.73 / 87.23 | 89.56 / 89.44 | 0 / 0 | 26 / 21 |
 | Screw bag | 85.31 / 85.35 | 85.64 / 85.37 | 85.32 / 85.35 | 0 / 0 | 6 / 6 |
 | Pushpins | 91.99 / 91.99 | 85.11 / 85.35 | 91.89 / 91.90 | 0 / 0 | 1 / 1 |
-| Splicing connectors | 93.81 / 93.81 | 86.55 / 85.74 | 93.45 / 93.41 | 0 / 0 | 6 / 6 |
+| Splicing connectors | 93.83 / 93.82 | 86.55 / 85.74 | 93.47 / 93.42 | 0 / 0 | 6 / 6 |
 | All products | 88.96 / 88.97 | 87.06 / 86.64 | 88.79 / 88.77 | 0 / 0 of 561 | 48 / 48 of 432 |
 
 Both runs passed all 15 pooled thresholds and each flagged 9 of 575 healthy products. Mean Dice per damaged photo was 67.85% and 67.71%. The biggest physical weakness remains breakfast boxes. Removing any one photograph kept 13 and 12 targets consistently above threshold. The audit checks source annotation areas and archived counts. Earlier experiments informed model choices and a blind test remains necessary.
@@ -57,8 +59,8 @@ Dice measures how closely the highlighted area matches the marked problem. The p
 | Breakfast box | 86.98 / 87.01 | 48.90 / 52.41 | 67.17 / 69.01 |
 | Screw bag | 82.21 / 83.02 | 75.30 / 75.30 | 79.63 / 80.13 |
 | Pushpins | 87.51 / 87.53 | 78.75 / 79.45 | 83.39 / 83.72 |
-| Splicing connectors | 82.99 / 83.53 | 66.53 / 64.92 | 75.74 / 75.34 |
-| All products | 84.41 / 84.74 | 67.85 / 67.71 | 77.21 / 77.33 |
+| Splicing connectors | 84.35 / 84.29 | 66.53 / 64.92 | 76.50 / 75.76 |
+| All products | 84.67 / 84.88 | 67.85 / 67.71 | 77.35 / 77.41 |
 
 Breakfast boxes show why both views matter. The first run scored 87.73% on pooled damage pixels but missed the marked area entirely on 26 of 90 damaged boxes.
 
