@@ -108,6 +108,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Testing color shifts in inventory matching](BAG_SHIFT.md) reduced experimental false alarms from 58 to 25 by centering each photo. Mean logical Dice rose slightly in both runs but remained below 14%. The main inspector is unchanged.
 
+[Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
+
 [A shared network trained on synthetic marks](FLANK.md) recovered the same damaged breakfast box with two separately trained model pairs. The second pair also flagged two healthy bottles. The current check compares the proposed marks with nearby features on good products. It recovered four and five physical defects over the previous baseline and added one false alarm in run B.
 
 ## How well does the newer detector outline a typical defect?
