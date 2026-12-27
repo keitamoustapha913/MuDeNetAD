@@ -28,7 +28,8 @@ def patch(im, p):
     return cv.getRectSubPix(im, (41, 41), tuple(map(float, p[:2])))
 
 
-def synthesize(x, seed):
+def synthesize(x, seed, *, return_masks=False):
+    masks = []
     rng = np.random.default_rng(seed)
     y, u = np.indices((41, 41), "f") - 20
     out = []
@@ -40,10 +41,14 @@ def synthesize(x, seed):
         rough = cv.resize(rng.standard_normal((10, 10)).astype("f"), (41, 41))
         d = np.hypot(h, v * rng.uniform(1, 2.1)) / r + rough * rng.uniform(0, 0.14)
         shade = (1 - d.clip(0, 1) ** 2) ** rng.uniform(0.2, 2)
+        if return_masks:
+            masks.append(d < 1)
         change = (a.astype("f") - rng.uniform(0, 45)) * rng.uniform(
             0.25, 0.85
         ) + rng.normal(0, 8, 3)
         out.append(np.uint8((a - change * shade[..., None]).clip(0, 255)))
+    if return_masks:
+        return np.stack(out), np.stack(masks)
     return np.stack(out)
 
 
