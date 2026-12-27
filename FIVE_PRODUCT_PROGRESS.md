@@ -14,6 +14,8 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 [A shared neural classifier](SITE_THREAD.md) now checks all five products without those exclusions. It found both thin objects even when trained on the other four categories, using healthy box photos for local calibration. Fitting the outline to several edges raised mean structural Dice per damaged box to 48.47% and 51.92%. Complete misses stayed unchanged.
 
+[Following the wires and learning local color loss](SITE_FADE.md) reduced complete physical misses on connectors from 16 and 15 to six in both runs. Mean Dice per damaged connector rose from 58.54% and 57.69% to 66.53% and 64.92%. No additional healthy products triggered alarms.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |
@@ -22,10 +24,10 @@ Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal p
 | Breakfast box | 86.99 / 87.00 | 87.57 / 87.06 | 87.17 / 87.11 | 0 / 0 | 26 / 21 |
 | Screw bag | 85.31 / 85.35 | 85.64 / 85.37 | 85.32 / 85.35 | 0 / 0 | 6 / 6 |
 | Pushpins | 91.99 / 91.99 | 85.11 / 85.35 | 91.89 / 91.90 | 0 / 0 | 1 / 1 |
-| Splicing connectors | 93.81 / 93.81 | 86.23 / 85.43 | 93.44 / 93.40 | 0 / 0 | 16 / 15 |
-| All products | 88.28 / 88.31 | 86.93 / 86.50 | 88.17 / 88.16 | 0 / 0 of 561 | 58 / 57 of 432 |
+| Splicing connectors | 93.81 / 93.81 | 86.55 / 85.74 | 93.45 / 93.41 | 0 / 0 | 6 / 6 |
+| All products | 88.28 / 88.31 | 86.97 / 86.54 | 88.17 / 88.17 | 0 / 0 of 561 | 48 / 48 of 432 |
 
-Both runs passed all 15 pooled thresholds and each flagged 9 of 575 healthy products. Mean Dice per damaged photo was 66.19% and 66.18%. The biggest physical weakness remains breakfast boxes. Removing any one photograph kept 13 and 12 targets consistently above threshold. The audit checks source annotation areas and archived counts. Earlier experiments informed model choices and a blind test remains necessary.
+Both runs passed all 15 pooled thresholds and each flagged 9 of 575 healthy products. Mean Dice per damaged photo was 67.76% and 67.60%. The biggest physical weakness remains breakfast boxes. Removing any one photograph kept 13 and 12 targets consistently above threshold. The audit checks source annotation areas and archived counts. Earlier experiments informed model choices and a blind test remains necessary.
 
 ### How the recent results changed
 
