@@ -6,7 +6,6 @@ import lzma
 from pathlib import Path
 
 from .blemish_results import baseline, compare, read, validate
-from .five_product_audit import audit
 from .flank import accept, limits
 
 
@@ -76,6 +75,8 @@ def structural_bound(rows, data):
 
 
 if __name__ == "__main__":
+    from .five_product_audit import audit
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", nargs="?", type=Path)
     parser.add_argument("--nick", action="store_true")

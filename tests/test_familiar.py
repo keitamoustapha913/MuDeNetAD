@@ -71,3 +71,25 @@ class FamiliarTests(unittest.TestCase):
         del data["a"]["images"]["good/0"]
         with self.assertRaises(ValueError):
             replay(rows, rec, data)
+
+    def test_inference_requires_unusual_features_and_overlapping_regions(self):
+        from unittest.mock import patch
+
+        im = np.zeros((8, 8, 3), "uint8")
+        prior = np.zeros((8, 8), bool)
+        mask = prior.copy()
+        mask[:2, :2] = True
+
+        class Net:
+            net = None
+
+        with (
+            patch("normal_parts.familiar.candidates") as propose,
+            patch("normal_parts.familiar.encode", return_value=np.ones((4, 4, 2), "f")),
+        ):
+            propose.return_value = ([1.1, 0.4], mask, mask)
+            args = ([Net(), Net()], [np.zeros((4, 4, 2), "f")], [])
+            self.assertTrue(predict(*args, [1.0, 1.0], im, prior).any())
+            self.assertFalse(predict(*args, [2.0, 1.0], im, prior).any())
+            propose.return_value = ([1.1, 0.4], mask, prior)
+            self.assertFalse(predict(*args, [1.0, 1.0], im, prior).any())

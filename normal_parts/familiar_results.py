@@ -1,14 +1,13 @@
 """Audit nearest-feature confirmation for two independent shared network pairs."""
 
+import argparse
 import json
 import lzma
-import sys
 from pathlib import Path
 
 import numpy as np
 
 from .familiar import accept, limits
-from .five_product_audit import audit
 from .flank_pair_results import replay as paired
 from .flank_results import previous, read
 
@@ -44,15 +43,23 @@ def current(seed):
 
 
 if __name__ == "__main__":
-    path = Path("normal_parts_familiar.xz")
-    archive = {} if len(sys.argv) > 1 else read(path)
+    from .five_product_audit import audit
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", nargs="?", type=Path)
+    parser.add_argument("--peer", action="store_true")
+    args = parser.parse_args()
+    path = Path(
+        "normal_parts_familiar_peer.xz" if args.peer else "normal_parts_familiar.xz"
+    )
+    archive = {} if args.folder is not None else read(path)
     for seed in ("42", "7"):
         rows = previous(seed)
         for name in ("pair", "fresh"):
             records = read(Path(f"normal_parts_flank_{name}.xz"))
-            if len(sys.argv) > 1:
+            if args.folder is not None:
                 archive[name] = {
-                    n: read(Path(sys.argv[1]) / f"{name}_{n}.xz")
+                    n: read(args.folder / f"{name}_{n}.xz")
                     for n, r in records.items()
                     if eligible(r)
                 }
@@ -76,6 +83,6 @@ if __name__ == "__main__":
                         or (out[n] != rows[n] and mode == "nearby")
                     ):
                         print(n, g, result)
-    if len(sys.argv) > 1:
+    if args.folder is not None:
         with lzma.open(path, "wt") as f:
             json.dump(archive, f, allow_nan=False)

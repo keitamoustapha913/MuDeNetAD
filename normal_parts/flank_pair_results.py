@@ -6,7 +6,6 @@ import lzma
 import math
 from pathlib import Path
 
-from .five_product_audit import audit
 from .flank_pair import accepts
 from .flank_results import previous, read, validate
 
@@ -34,6 +33,8 @@ def replay(rows, data, mode="both", common=False):
 
 
 if __name__ == "__main__":
+    from .five_product_audit import audit
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", nargs="?", type=Path)
     parser.add_argument("--fresh", action="store_true")

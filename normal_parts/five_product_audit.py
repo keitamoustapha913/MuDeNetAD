@@ -1,9 +1,6 @@
 """Audit the standalone detector from per-photo intersection and area counts."""
 
 from collections import Counter
-from pathlib import Path
-
-from .blemish_results import baseline, compare, read
 
 SPLITS = ("good", "logical_anomalies", "structural_anomalies")
 COUNTS = {
@@ -67,10 +64,10 @@ def audit(data):
 
 
 if __name__ == "__main__":
-    records = read(Path("normal_parts_blemish.xz"))
-    regions = read(Path("normal_parts_dispersion.xz"))
+    from .familiar_results import current
+
     for seed in ("42", "7"):
-        rows = compare(baseline(seed), records[seed], regions[seed])
+        rows = current(seed)
         passed = 0
         for n, g, (score, mean, misses, alarms, ok) in audit(rows):
             print(

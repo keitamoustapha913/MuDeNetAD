@@ -42,6 +42,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument("--peer", action="store_true")
     args = parser.parse_args()
     args.folder.mkdir(exist_ok=True, parents=True)
     torch.set_num_threads(1)
@@ -51,7 +52,11 @@ if __name__ == "__main__":
         nets = [learn(bank(args.roots, s), s, damage=nick) for s in seeds]
         for root in args.roots:
             data = records[root.name]
+            if args.peer:
+                data["cuts"].reverse()
+                for _, ratios, _ in data["images"].values():
+                    ratios.reverse()
             if any(max(r) > 1 and p[1][1] for _, r, p in data["images"].values()):
-                result = evaluate(nets, root, data)
+                result = evaluate(nets[::-1] if args.peer else nets, root, data)
                 with lzma.open(args.folder / f"{name}_{root.name}.xz", "wt") as f:
                     json.dump(result, f, allow_nan=False)
