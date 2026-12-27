@@ -48,6 +48,22 @@ Breakfast boxes and connectors account for 40 of the 52 complete physical misses
 
 The newer detector still uses hand-designed checks. At the two seeds it missed 83 and 92 of 561 logical defects completely and flagged 2 and 3 of 575 good photos. It completely missed 150 and 145 of 432 physical defects. The hybrid system above remains much stronger on damage.
 
+## What does the newer inspector miss?
+
+Imagine a bag with the right number of parts but one extra nut in place of a washer. The inspector must learn the usual mix and point to the mistake. If it highlights a large missing inventory correctly but overlooks many smaller swaps, its pooled score can still look good. Counting photos where it touched none of the marked area gives a second view.
+
+These counts come from replaying the saved predictions through the [connector surface stage](BRIDGE_SURFACE.md). Each pair shows runs 42 and 7 on the same photographs. Even a single overlapping pixel removes a photo from the miss count, so a low count alone cannot show that the outline was accurate.
+
+| Product | What the inspector checks | Logical misses | Physical misses |
+|---|---|---:|---:|
+| Juice bottle | Does the label match the liquid, and is the fill level typical? | 5 / 6 of 142 | 18 / 17 of 94 |
+| Breakfast box | Is each food in its usual compartment? | 4 / 4 of 83 | 50 / 52 of 90 |
+| Screw bag | Is the usual number of each kind of part present? | 67 / 72 of 137 | 49 / 48 of 82 |
+| Pushpins | Is each expected position occupied by an intact pin? | 4 / 7 of 91 | 9 / 7 of 81 |
+| Splicing connectors | Are the expected terminals connected by an intact wire? | 3 / 3 of 108 | 24 / 21 of 85 |
+
+Screw bags account for about four out of five logical misses in each run. Breakfast boxes and screw bags together account for about two thirds of physical misses. These are the largest opportunities to improve how often the inspector finds the defect on an individual product.
+
 ## Learning where moving labels belong
 
 [Tracking normal movement](MODE_TRACKS.md) raised standalone bottle logical Dice to 72.20% and 71.70%. Five-product logical Dice reached 76.97% and 78.05%. Both runs covered some of the marked area in all 36 missing-label photos without adding good-photo alarms. An extra neural confirmation step did not improve the selected template rule. The hybrid results above are unchanged.
