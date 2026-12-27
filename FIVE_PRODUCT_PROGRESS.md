@@ -136,6 +136,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Learning which local appearances recur](SITE_PRESENCE.md) recovered six more of the eleven changed mixtures. With a separate check on overlapping regions, logical misses across all products fell to 95 / 94 without additional alarms on good photos.
 
+[Predicting the same path from both ends](SITE_PAIR.md) reduced complete logical misses on connectors to 22 in each run, with one additional false alarm. Pooled structural Dice declined.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
