@@ -7,6 +7,8 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 ## Latest experimental results
 
 The [five-product audit](SITE_AUDIT.md) reports 15 of 15 pooled targets in both runs. Each run still missed 76 of 432 physical defects. The audit includes per-image scores and the effect of removing one photograph at a time.
+[Checking for missing texture](SITE_COVER.md) then reduced complete physical misses to 73 and 74 of 432 without adding healthy alarms. Both runs retained all 15 pooled targets.
+
 
 ## Earlier hybrid results across all five products
 
