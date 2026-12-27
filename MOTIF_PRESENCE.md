@@ -14,6 +14,17 @@ When the network supports a full inventory, we select the candidate farthest fro
 
 The search identified a moving population only on screw bags. Only the 19 shortage cases can change. We refit the search, compare its shortage cutoff to the saved value, verify that each candidate still triggers the shortage rule and check the target pixel totals before scoring. We use the archived predictions for the other images. The replay checks coverage and counts for both training starts. The controls include the same confident type substitutions as before. This experiment evaluates a change in the standalone model, separate from the hybrid benchmark.
 
+## Results
+
+The strongest spare center on normal validation images provided a cutoff that preserved all 12 logical shortage warnings and narrowed all seven broad damage warnings. These results use the median material outline without hidden rectangles.
+
+| Seed | Bag structural Dice before → after | Five-product structural Dice before → after | Five-product combined Dice before → after | Five-product logical Dice |
+|---|---:|---:|---:|---:|
+| 42 | 1.93% → 6.98% | 3.83% → 4.23% | 40.36% → 41.01% | 46.01% |
+| 7 | 2.06% → 5.67% | 5.06% → 5.63% | 41.60% → 42.31% | 47.00% |
+
+Both runs still missed 69 of 82 damaged bags completely. Hiding rectangles during training yielded bag structural Dice of 6.80% and 5.65% and introduced one extra complete miss at seed 42. An outline of normally bright material can leave out a blockage inside a normally empty opening.
+
 ## Reproduction
 
 ```bash
