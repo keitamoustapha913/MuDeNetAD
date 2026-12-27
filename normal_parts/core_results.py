@@ -78,9 +78,12 @@ def possible(item, code, candidates):
     return np.flatnonzero(ok), keep
 
 
-def collect(root, folders, seed, ref, branches, previous):
+def collect(root, folders, seed, ref, branches, previous, *, wide=False):
     model = OpenCore.learn(
-        load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
+        load_normals(root / "train/good"),
+        load_normals(root / "validation/good"),
+        seed,
+        wide=wide,
     )
     data = {}
     with ExitStack() as stack:
@@ -179,12 +182,43 @@ def update(ref, previous, data, mode):
     return edits
 
 
+def uncertainty(ref, branches, previous, edits):
+    from .agreement_stability import estimate
+    from .branch_results import recount
+    from .repair_audit import change
+
+    groups = GROUPS[[0, -1]]
+    base = {
+        k: recount(v, branches[k], groups, None)
+        if k in branches
+        else estimate(v, groups)
+        for k, v in ref.items()
+        if not k.startswith("logical_anomalies/")
+    }
+    for j, index in enumerate((0, len(GROUPS) - 1)):
+
+        def main_rows(updates, j=j, index=index):
+            rows = {k: v[j].tolist() for k, v in base.items()}
+            for k, records in updates.items():
+                if k in rows:
+                    for ids, counts in records:
+                        if index in ids:
+                            rows[k] = counts
+            return rows
+
+        print("paired bootstrap", index, change(main_rows(previous), main_rows(edits)))
+
+
 if __name__ == "__main__":
     cv.setNumThreads(1)
     torch.set_num_threads(1)
+    wide = "--wide" in sys.argv
+    if wide:
+        sys.argv.remove("--wide")
     seed = int(sys.argv[1])
     ref, branches, previous, verified = baseline(seed)
-    path = Path(f"normal_parts_core_{seed}.json.xz")
+    prefix = "core" if wide else "core_local"
+    path = Path(f"normal_parts_{prefix}_{seed}.json.xz")
     if len(sys.argv) > 2:
         result = collect(
             Path(sys.argv[2]),
@@ -193,6 +227,7 @@ if __name__ == "__main__":
             ref,
             branches,
             previous,
+            wide=wide,
         )
         with lzma.open(path, "wt") as f:
             json.dump(result, f)
@@ -202,4 +237,5 @@ if __name__ == "__main__":
         print("mode", mode)
         edits = update(ref, previous, record["data"], mode)
         compare(ref, branches, previous, edits)
+    uncertainty(ref, branches, previous, edits)
     progress(Path("."), edits, trimmed=True, verified=verified)

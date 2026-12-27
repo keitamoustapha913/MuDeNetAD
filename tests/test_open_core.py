@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 
 from normal_parts.core_results import GROUPS, joint, possible, update, vote
-from normal_parts.open_core import CoreInspector, features, refine
+from normal_parts.open_core import CoreInspector, describe, features, refine
 
 
 class CoreTest(unittest.TestCase):
@@ -51,6 +51,32 @@ class CoreTest(unittest.TestCase):
         record["key"][0][2] = [64, 0, 250]
         with self.assertRaises(ValueError):
             update({"key": item}, {}, record, 0)
+
+    def test_local_features_preserve_interior_and_immediate_edge(self):
+        image = np.random.default_rng(42).integers(0, 256, (20, 20, 3), dtype=np.uint8)
+        local = describe(image, self.full)
+        wide = describe(image, self.full, (1, 2, 3))
+        self.assertEqual(len(local), 31)
+        self.assertEqual(len(wide), 61)
+        np.testing.assert_array_equal(local, wide[:31])
+
+    def test_prior_changes_protected(self):
+        from unittest.mock import Mock, patch
+
+        prior = Mock(route="mobile")
+        prior.predict.return_value = self.prior
+        model = Mock()
+        model.refine.return_value = self.outer
+        stage = Mock()
+        stage.models = [Mock() for _ in range(6)]
+        inspector = CoreInspector(prior, model)
+        with patch("normal_parts.spatial_tip.find_stage", return_value=stage):
+            for m in stage.models:
+                m.predict.return_value = self.full
+            self.assertIs(inspector.predict(None), self.prior)
+            for m in stage.models:
+                m.predict.return_value = self.prior
+            self.assertIs(inspector.predict(None), self.outer)
 
     def test_no_model_passes_through(self):
         class Prior:

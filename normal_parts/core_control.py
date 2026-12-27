@@ -48,7 +48,7 @@ if __name__ == "__main__":
         load_normals(root / split / "good") for split in ["train", "validation"]
     ]
     for seed in (42, 1042):
-        model = OpenCore.learn(train, val, seed)
+        model = OpenCore.learn(train, val, seed, wide="--wide" in sys.argv)
         for test in (42, 13, 31):
             for ridges in (True, False):
                 print(

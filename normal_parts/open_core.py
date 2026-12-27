@@ -54,7 +54,7 @@ def dataset(ims, seed):
             yield features(b), features((b + wave * rng.uniform(4, 32)).clip(0, 255))
 
 
-def describe(tile, mask):
+def describe(tile, mask, steps=(1,)):
     gray = cv.cvtColor(tile, cv.COLOR_BGR2GRAY).astype("f")
     depth = cv.distanceTransform(np.pad(np.uint8(mask), 1), cv.DIST_L2, 5)[1:-1, 1:-1]
     core = depth > 0.5 * depth.max()
@@ -71,7 +71,7 @@ def describe(tile, mask):
             z = signal[core]
         rows.extend([z.mean(), z.std(), *np.percentile(z, [10, 90])])
     y, x = np.where(mask)
-    for step in (1, 2, 3):
+    for step in steps:
         values = []
         for dy, dx in ((1, 0), (0, 1), (-1, 0), (0, -1)):
             keep = (~mask[y + dy, x + dx]) & mask[y - step * dy, x - step * dx]
@@ -93,7 +93,7 @@ def describe(tile, mask):
     return np.float32(rows)
 
 
-def examples(train, seed, level):
+def examples(train, seed, level, steps):
     rng = np.random.default_rng(seed)
     for i, _, _, part, (x, y) in discover(train) or []:
         h, w = part.shape
@@ -101,7 +101,7 @@ def examples(train, seed, level):
             continue
         tile = train[i, y - 4 : y + h + 4, x - 4 : x + w + 4]
         mask = np.pad(part > 0, 4)
-        blank = describe(tile, mask)
+        blank = describe(tile, mask, steps)
         for factor in (1, 0.9, 0.95, 1.05, 1.1):
             area = cv.cvtColor(tile, cv.COLOR_BGR2GRAY) <= level * factor
             fill = area & (
@@ -127,7 +127,7 @@ def examples(train, seed, level):
             a, b, c, d, size = stats[j]
             if size < mask.sum() * 0.5 or min(a, b, w + 8 - a - c, h + 8 - b - d) < 4:
                 continue
-            yield blank, describe(edited, labels == j)
+            yield blank, describe(edited, labels == j, steps)
 
 
 def fit(x, seed, reverse=False):
@@ -183,8 +183,9 @@ def eligible(total, area, covered, rim_size, rim_covered):
 
 class OpenCore:
     @classmethod
-    def learn(cls, train, val, seed):
+    def learn(cls, train, val, seed, *, wide=False):
         obj = cls()
+        obj.steps = (1, 2, 3) if wide else (1,)
         gray = np.stack([cv.cvtColor(im[::5, ::5], cv.COLOR_BGR2GRAY) for im in train])
         obj.level = cv.threshold(gray.reshape(-1, 1), 0, 1, cv.THRESH_OTSU)[0]
 
@@ -205,7 +206,9 @@ class OpenCore:
             )
 
         obj.ridge = learn_pair(dataset)
-        obj.core = learn_pair(lambda ims, s: examples(ims, s, obj.level), True)
+        obj.core = learn_pair(
+            lambda ims, s: examples(ims, s, obj.level, obj.steps), True
+        )
         return obj if obj.core and obj.ridge else None
 
     def candidates(self, image, union):
@@ -228,7 +231,9 @@ class OpenCore:
                 continue
             band = features(unwrap(gray, center, area))
             inside = describe(
-                image[y - 4 : y + h + 4, x - 4 : x + w + 4], np.pad(part > 0, 4)
+                image[y - 4 : y + h + 4, x - 4 : x + w + 4],
+                np.pad(part > 0, 4),
+                self.steps,
             )
             yield (
                 full,

@@ -6,6 +6,31 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Latest experimental comparison
 
+[Learning to distinguish ridged rims and empty centers](OPEN_CORE.md)
+improved screw-bag structural Dice from 85.684% to **86.155%** for
+the first group and from 84.580% to **85.039%** for the fresh group.
+Both correction training starts produced these scores. Both main
+comparisons now pass **15 of 15 pooled targets**. Across 1,568 photos
+the fresh comparison reached 91.53% logical, 86.36% structural and
+91.07% combined Dice.
+
+| Product | Logical Dice | Structural Dice | Combined Dice | Mean structural Dice per damaged photo | Complete physical misses |
+|---|---:|---:|---:|---:|---:|
+| Juice bottle | 86.24% | 85.17% | 86.16% | 69.91% | 8/94 |
+| Breakfast box | 86.70% | 87.03% | 86.83% | 45.46% | 35/90 |
+| Screw bag, fresh group | 96.62% | 85.04% | 96.40% | 77.31% | 4/82 |
+| Pushpins | 88.21% | 85.23% | 88.17% | 79.68% | 0/81 |
+| Splicing connectors | 94.14% | 85.89% | 93.72% | 60.68% | 13/85 |
+
+The fresh group uses different screw-bag fits and retains the other
+four products' saved predictions. Only two images drove the gain.
+Complete physical misses remain at 60 of 432. Depending on the correction
+start, only 426 or 455 of 924 overlapping screw-bag groups cleared 85%.
+The benchmark informed the design, and the system still uses engineered
+rules. The results need independent validation.
+
+## Earlier comparison of competing locations
+
 [Reviewing competing locations](PLACEMENT.md) recovered a missed
 screw-bag defect in the fresh group. Its structural Dice rose from
 83.46% to **84.58%**, with mean structural Dice per damaged photo
