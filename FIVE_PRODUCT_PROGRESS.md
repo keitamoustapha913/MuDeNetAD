@@ -4,6 +4,10 @@ Imagine an inspector who learns by looking at good products. A scratch is a phys
 
 We tested 1,568 photographs. There were 575 good products, 561 with logical problems and 432 with physical damage. We ran the evaluation with two different starting points for training, called seeds 42 and 7. Both use the same test photographs.
 
+## Finding narrow reflections
+
+[Learning from simulated reflections](LUSTER.md) recovered parts of two large missed breakfast-box defects in both training pairs. The fresh replay reached 91.539% logical, 86.778% structural and 91.115% combined Dice with starts 42 and 7. Mean structural Dice reached 67.220%. Complete physical misses fell from 56 to 54 out of 432, with 29 remaining on breakfast boxes. All 561 logical cases retained overlap. Good-photo alarms stayed at 12 out of 575. The previous stages were replayed from saved counts.
+
 ## Finding a foreign object among small pieces
 
 [A shared check for unexpected color and texture combinations](SCALE_COHERENCE.md) recovered breakfast box 004 in both training pairs. The fresh replay reached 91.539% logical, 86.614% structural and 91.101% combined Dice with starts 42 and 7. Mean structural Dice reached 66.964%. Complete physical misses fell from 57 to 56 out of 432. All 561 logical cases retained overlap and 12 of 575 good photos triggered alarms. Only one large defect changed in this retrospective comparison.
