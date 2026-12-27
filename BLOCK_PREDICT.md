@@ -35,3 +35,57 @@ python -m normal_parts.block_predict_check "${roots[@]}"
 python -m normal_parts.block_predict_check --balanced "${roots[@]}"
 python -m normal_parts.block_predict_results
 ```
+
+## Does the alarm discard correct outlines?
+
+We retrained the networks and tested three ways to raise an alarm from the spatial map itself. Each uses the maximum score across normal validation photos as its cutoff. The outlines and strongest points stay fixed. Removing the learned group channel from the four-map network reduced point hits from 290 / 290 to 279 / 278. It changed mean logical Dice with the inventory alarm from 14.63 / 14.78 to 14.47 / 14.30. This small contribution depends on the other inputs.
+
+| Alarm on the four-map network | Mean logical Dice | Misses out of 561 | False alarms out of 575 |
+|---|---:|---:|---:|
+| Inventory | 14.63 / 14.78 | 372 / 374 | 25 / 25 |
+| Highest cell | 9.63 / 13.20 | 469 / 423 | 9 / 15 |
+| Average of highest eight cells | 12.09 / 15.13 | 438 / 399 | 8 / 15 |
+| Average of all cells | 14.11 / 14.97 | 409 / 401 | 23 / 14 |
+
+Using the full-map average helped bottles and pushpins in both runs but lost many connector defects. For a joint score we take logs, subtract the normal validation mean of each score and divide by its normal standard deviation. We compare the sum, maximum and minimum of the two standardized scores. For each combination the highest combined validation score is again the cutoff.
+
+The following commands train twice. The second run stores scores and per-image overlap counts so alternative alarm rules can be checked without repeating model inference. The replay verifies both single-score controls against the first run.
+
+```bash
+python -m normal_parts.block_alarm "${roots[@]}"
+python -m normal_parts.block_alarm_results
+python -m normal_parts.block_alarm --records "${roots[@]}"
+python -m normal_parts.block_joint
+```
+
+## Joint alarm results
+
+Both repeated single-score controls matched exactly for all ten maps and five products. All rows use the same test split and report logical metrics. Held-out training omits one product at a time from the neural weights while retaining its normal reference photos.
+
+| Method | Mean image AUROC | Mean Dice | Complete misses | Good photos flagged |
+|---|---:|---:|---:|---:|
+| Four maps, inventory | 77.32 / 77.32 | 14.63 / 14.78 | 372 / 374 | 25 / 25 |
+| Four maps, sum | 78.18 / 79.20 | 15.99 / 16.62 | 364 / 358 | 35 / 33 |
+| Four maps, maximum | 78.55 / 79.45 | 17.42 / 17.77 | 344 / 343 | 32 / 30 |
+| Four maps, minimum | 73.43 / 75.11 | 13.50 / 14.04 | 403 / 400 | 38 / 41 |
+| Held out, inventory | 77.32 / 77.32 | 14.74 / 15.19 | 376 / 374 | 25 / 25 |
+| Held out, maximum | 77.94 / 78.54 | 16.95 / 17.94 | 353 / 346 | 29 / 29 |
+| Fixed squares without decoder, maximum | 79.79 | 19.19 | 334 | 33 |
+
+The maximum rule reduced complete misses in both seeds, including on held-out products, at the cost of more false alarms. Fixed squares still had the highest mean Dice in the table. The main inspector is unchanged.
+
+## What limits further gains?
+
+Before the inventory alarm, 95 / 112 of the four-map proposals had zero overlap. The alarm rejected another 277 / 262 that touched the defect. Even accepting all proposals would give only 25.92% / 25.72% mean Dice. A small overlap alone can be misleading.
+
+For each photo with predicted area P and annotated area T, even perfectly placing P pixels can score at most 2 min(P,T) / (P+T). We compute this bound on proposals before the alarm. Truth enters only the evaluation.
+
+| Product | No overlap | Rejected overlaps | Mean upper bound at current area | Median predicted / annotated area |
+|---|---:|---:|---:|---:|
+| Breakfast box | 9 / 16 | 24 / 18 | 67.80 / 63.39 | 0.56 / 0.45 |
+| Juice bottle | 0 / 1 | 80 / 79 | 54.31 / 56.56 | 0.46 / 0.48 |
+| Pushpins | 24 / 25 | 47 / 46 | 51.41 / 47.94 | 0.65 / 0.51 |
+| Screw bag | 55 / 62 | 78 / 72 | 46.51 / 45.05 | 1.12 / 0.96 |
+| Splicing connectors | 7 / 8 | 48 / 47 | 41.88 / 39.80 | 0.29 / 0.27 |
+
+For bottles and connectors the proposal often finds the right location but covers too little of it. A useful next test would learn the extent of a changed component from normal examples. For bags, 50 proposals per seed were less than half the marked size while 38 / 39 exceeded twice its size. Uniform expansion would amplify some of those errors. Bags also require better localization of freely moving parts.

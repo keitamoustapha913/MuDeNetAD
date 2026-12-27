@@ -108,6 +108,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Testing color shifts in inventory matching](BAG_SHIFT.md) reduced experimental false alarms from 58 to 25 by centering each photo. Mean logical Dice rose slightly in both runs but remained below 14%. The main inspector is unchanged.
 
+[Predicting groups of related patches](BLOCK_PREDICT.md) placed the strongest warning inside 290 of 561 logical defects in both runs. Combining spatial and inventory scores improved this experimental network’s mean logical Dice from 14.63% / 14.78% to 17.42% / 17.77% across products. Fixed squares reached 19.19%. The proposals covered less than half the annotated area on a typical bottle and connector. The main inspector remains unchanged.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
