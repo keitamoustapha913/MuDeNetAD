@@ -120,6 +120,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Learning when the whole scene has changed](SITE_SCENE.md) raised shared selector logical Dice to 69.36% / 70.36% by correcting seven and nine full-frame connector outlines. Complete misses stayed unchanged.
 
+[Moving the foreground independently of its background](SITE_RELOCATE.md) helped the shared ensemble correct 13 of 14 full-frame cases without expanding local warnings. Connector logical Dice reached 74.16% / 74.08%. The classifier trained on the other four products corrected 10 of 14.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
