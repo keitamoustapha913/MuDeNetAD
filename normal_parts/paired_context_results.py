@@ -40,6 +40,15 @@ def compare(rows, data, original):
             new = {
                 k: fill_silent(v, data[f"{k}_{offset}"], mode) for k, v in rows.items()
             }
+            if mode == "primary":
+                scores = {name: describe(items) for name, items in new.items()}
+                targets = (80, 85, 80)
+                passed = sum(
+                    value > cut
+                    for row in scores.values()
+                    for value, cut in zip(row[:3], targets, strict=True)
+                )
+                print("per product", offset, passed, scores)
             changes = [
                 (k, key)
                 for k, v in new.items()

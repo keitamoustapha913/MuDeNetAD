@@ -31,3 +31,27 @@ The first pair learned to reject three false alarms on good pushpin trays. It al
 These comparisons use the fresh screw-bag group. They show why even a lower miss count can conceal inaccurate outlines. This stage uses archived candidate coverage after checking the refitted calibration. The subsequent paired check runs on all images.
 
 The paired decision requires two independent fits of the full reflection and context stage to propose overlapping regions using the zero cutoff. The first pair supplies the outline. The second confirms the location. The old contrast rule is skipped. The context classifier learns its decision, but peak extraction, feature selection, window size, the agreement policy and color-based outline still involve manual choices. Reviewing these failures influenced the experiment.
+
+## Repeat with fresh starts
+
+We ran the paired decision on every test photograph, then kept existing predictions from the preceding stages. Starts 42, 7, 13 and 31 reproduced the previous saved pixel counts across the 1,568 photographs. That is a match in counts and does not by itself prove identical masks. The two recovered breakfast boxes remained the only changes to otherwise empty predictions.
+
+With starts 1042, 1007, 1013 and 1031 the paired decision lost both recoveries. On the fresh screw-bag group, structural Dice fell from 86.778% to 86.614%, and the mean per damaged photo from 67.220% to 66.964%. All 15 pooled goals still passed. Neither run added a good-photo alarm. One of the breakfast-box profile cutoffs rose from 376.16 to 666.73, while the other fell from 319.76 to 143.43. These results motivated testing the order of calibration and context filtering.
+
+## Reproduction
+
+The experimental class is `normal_parts.highlight_context.ContextInspector`. It replaces only the last reflection check. The first two commands use the archived results. The remaining commands run the tests and regenerate the measurements. The candidate-only comparison depends on the archived Luster coverage. The paired refit evaluates all photographs directly.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+python -m normal_parts.highlight_context_results
+python -m normal_parts.paired_context_results
+python -m unittest tests.test_highlight_context tests.test_luster tests.test_glint
+out=$(mktemp -d)
+set -- .artifacts/cross/breakfast_box .artifacts/five/splicing_connectors ~/Downloads/juice_bottle .artifacts/five/pushpins .artifacts/cross/screw_bag
+python -m normal_parts.highlight_context_check "$out/uniform" "$@"
+python -m normal_parts.highlight_context_check "$out/hard" --hard "$@"
+python -m normal_parts.highlight_context_results "$out/uniform" "$out/hard"
+python -m normal_parts.paired_context_check "$out/pairs" "$@"
+python -m normal_parts.paired_context_results "$out/pairs"
+```
