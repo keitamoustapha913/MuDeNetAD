@@ -21,6 +21,10 @@ These are the [material context replay](RING_EXCHANGE.md) results for the fresh 
 
 Breakfast boxes and connectors account for 40 of the 52 complete physical misses. Screw bags cleared the structural target by just 0.04 percentage points and earlier training repeats often fell below it. The system still uses hand-designed checks alongside learned models. Test failures guided development, so a blind evaluation remains necessary.
 
+## Learning when to reconsider an existing warning
+
+[Testing context without the material route](CONTEXT_GAIN.md) reproduced the correction on box 039 without checking a route or requiring a fixed doubling of the mask size. Both sets of four starts retained 52 physical misses, 12 good-photo alarms and all 15 pooled goals. This experiment matches the previous result on the original starts. The earlier pipeline still uses routes. Only one photo changed, and the decision was refined after a regression on a connector.
+
 ## Learning when a reflection belongs on a surface
 
 [Learning from strong normal reflections](HIGHLIGHT_CONTEXT.md) replaced a brightness contrast rule. [Calibrating after the context decision](CONTEXT_CALIBRATION.md) retained the partial recoveries on boxes 006 and 022 with both sets of training starts. The fresh five-product replay reached 86.778% and 86.814% structural Dice with 54 and 53 complete physical misses respectively. Only the second set recovered box 015. Both kept 12 good-photo alarms, all 15 pooled targets and some overlap on all 561 logical cases. The earlier stages were replayed. A [separate attempt to learn reflection continuity](GLINT.md) added false alarms and was excluded.
