@@ -18,16 +18,16 @@ from .exemplar import reference, scan
 from .rupture_check import save
 
 
-def run(root, folder):
+def run(root, folder, seeds=("42", "7")):
     rows, loc = bank(
         (read(p) for p in sorted(root.glob("train/good/*.png"))[::4]), stable=True
     )
     nets = {
-        s: [train(rows, int(s), mode == "spatial") for mode in MODES]
-        for s in ("42", "7")
+        s: [train(rows, int(s), mode == "spatial") for mode in MODES] for s in seeds
     }
     refs = {s: [reference(net, rows) for net in pair] for s, pair in nets.items()}
     old = load(ARCHIVE)
+    references = dict(zip(seeds, ("42", "7"), strict=True))
     print(root.name, "trained", flush=True)
     records = {s: {m: {"cal": [], "images": {}} for m in MODES} for s in nets}
     for split in ("validation", "test"):
@@ -51,7 +51,7 @@ def run(root, folder):
                 )
             for s, results in scanned.items():
                 for m, (opts, dist) in zip(MODES, results, strict=True):
-                    prior = old[s][m][root.name]
+                    prior = old[references[s]][m][root.name]
                     r = records[s][m]
                     if split == "validation":
                         expected = prior["cal"][i]
