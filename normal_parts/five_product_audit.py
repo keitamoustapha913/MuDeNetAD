@@ -64,7 +64,7 @@ def audit(data):
 
 
 if __name__ == "__main__":
-    from .quorum_results import current
+    from .occlusion_results import current
 
     for seed in ("42", "7"):
         rows = current(seed)

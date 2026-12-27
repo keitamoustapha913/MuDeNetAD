@@ -90,11 +90,11 @@ Breakfast boxes and connectors account for 40 of the 52 complete physical misses
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 90.07% / 90.07% | 85.68% / 85.96% | 89.49% / 89.54% |
-| Breakfast box | 89.53% / 89.76% | 86.02% / 86.75% | 89.06% / 89.05% |
+| Breakfast box | 89.53% / 89.76% | 87.12% / 88.27% | 89.34% / 89.42% |
 | Screw bag | 93.81% / 93.72% | 85.95% / 85.27% | 93.65% / 93.55% |
 | Pushpins | 91.37% / 91.37% | 85.17% / 85.61% | 91.28% / 91.29% |
 | Splicing connectors | 94.09% / 94.08% | 89.01% / 88.07% | 93.82% / 93.76% |
-| All five | 92.14% / 92.16% | 86.25% / 86.62% | 91.65% / 91.61% |
+| All five | 92.14% / 92.16% | 86.93% / 87.55% | 91.72% / 91.70% |
 
 [Recounting familiar parts](RECOUNT.md) recovered three and two missed type substitutions on bags. [Checking for missing material](SHORTFALL.md) recovered one more complete miss and corrected one badly misplaced warning in both runs. These changes left physical damage and good-photo predictions unchanged.
 
@@ -111,11 +111,11 @@ The [five-product audit](normal_parts/five_product_audit.py) checks all 15 targe
 | Product | Mean logical Dice | Mean structural Dice | Mean combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 87.83% / 87.81% | 72.34% / 72.73% | 81.66% / 81.80% |
-| Breakfast box | 85.83% / 85.64% | 51.41% / 49.10% | 67.93% / 66.63% |
+| Breakfast box | 85.83% / 85.64% | 51.55% / 49.53% | 68.00% / 66.85% |
 | Screw bag | 84.70% / 84.68% | 74.31% / 74.27% | 80.81% / 80.78% |
 | Pushpins | 89.12% / 89.12% | 80.50% / 80.83% | 85.06% / 85.22% |
 | Splicing connectors | 83.59% / 83.58% | 69.94% / 68.72% | 77.58% / 77.04% |
-| All five | 86.16% / 86.12% | 69.41% / 68.83% | 78.88% / 78.60% |
+| All five | 86.16% / 86.12% | 69.44% / 68.92% | 78.89% / 78.64% |
 
 Every product now exceeds 80% mean logical Dice in both runs. Splicing connectors now have the lowest mean logical Dice at 83.59% and 83.58%.
 
@@ -133,7 +133,9 @@ Every product now exceeds 80% mean logical Dice in both runs. Splicing connector
 
 [Calibrating the alarm on held-out good photos](QUORUM.md) preserved run A and partially recovered one more connector in B. The exploratory correction followed benchmark review. Two additional initializations performed worse, so the gain remains seed-sensitive.
 
-[Learning to outline areas that lost texture](QUIET_PATCH.md) improved a covered food region but introduced a logical and a physical miss in each run. Both replacement rules reduced overall Dice, so the scores above remain unchanged.
+[Learning to outline areas that lost texture](QUIET_PATCH.md) improved a covered food region but introduced a logical and a physical miss in each run. Both initial replacement rules reduced overall Dice.
+
+[Comparing covered patches with simulated removals](OCCLUSION_PAIR.md) reduced excess pixels on one breakfast box. The tables now include this exploratory change. The two runs share a decision about when to replace an outline, so they are no longer independent at this step. Each retains its own proposed outline. Both lost some correct pixels and neither recovered any complete misses.
 
 No product reaches 85% mean structural Dice. Breakfast boxes show the largest gap between pooled and per-photo performance. These experiments used test feedback, so the results measure progress on this benchmark and still require blind evaluation.
 
