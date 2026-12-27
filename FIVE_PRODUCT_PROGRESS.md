@@ -148,6 +148,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Learning where detail belongs relative to its surroundings](SITE_ANCHOR.md) halved complete logical misses on bottles from 18 to nine. All 15 shifted or missing icons had some overlap.
 
+[Learning where variant-dependent material ends](SITE_FILL.md) recovered all nine remaining logical bottle misses. Pooled combined Dice reached 80.24% / 80.16% across all five collections.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
