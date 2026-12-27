@@ -4,7 +4,26 @@ Imagine an inspector who learns by looking at good products. A scratch is a phys
 
 We tested 1,568 photographs. There were 575 good products, 561 with logical problems and 432 with physical damage. We ran the evaluation with two different starting points for training, called seeds 42 and 7. Both use the same test photographs.
 
-## Latest experimental comparison
+## Learning to spot a small step in a wire
+
+The last completely missed logical defect was connector 007. The wire ends nearly touch, but their centers are offset. We taught a small network to recognize a lasting sideways step along a path. It practiced on measurements from good images with simulated steps, short deviations and smooth bends. It learned to mark both edges of the affected area. The check runs only when the earlier detector is silent and a suitable path was learned. We reject measurements that jump by more than the largest simulated step (1.1 wire widths), because the tracker sometimes follows a different object.
+
+With seed 42 the new mask covered 86 of 90 marked pixels and highlighted 108 pixels in total. The mean logical Dice across connector defects rose from 84.06% to 84.87%. All four starts (42, 7, 13, 31) recovered the defect. Seed 7 added a false alarm on good connector 068. The other three changed only 007.
+
+Replaying the saved predictions with the fresh screw-bag group and seed 42 for this correction gave **561/561 logical images with some overlap**. Mean logical Dice was 84.79%. The pooled scores below barely changed because the affected area was tiny. Structural misses remained at 59/432 and good-image alarms at 12/575. The mean structural Dice per defective photo was 66.45%. Breakfast boxes accounted for 34 of those misses.
+
+This is a retrospective correction prompted by a known failure. We refit the path model and reused the earlier predictions. The hand-designed simulation and tracking checks remain research assumptions. Reproduce the comparison from the repository root with the project Python environment.
+
+```bash
+python -m normal_parts.path_shift_results
+mkdir -p /tmp/path-check
+python -m normal_parts.path_shift_check .artifacts/five/splicing_connectors /tmp/path-check 42 7 13 31
+```
+
+The first command compares archived counts. The second regenerates the four separate records for comparison with the corresponding seed entries in normal_parts_path_shift.json.xz.
+
+
+## Earlier comparison of attachment directions
 
 [Learning which way each part extends](ATTACHMENT_EXTENT.md) recovered
 all remaining logical misses in the two main screw-bag groups. The
