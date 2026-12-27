@@ -6,7 +6,7 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Latest experimental results
 
-[Verifying extra components](SITE_RANK.md) and [checking the direction of each part](SITE_STEM.md) recovered the last complete logical misses in screw bags. Both runs now overlap the marked region on all 561 logical photos. Even a small overlap counts here. Mean logical Dice per photo was 83.74% and 84.14% across the five products. Each product exceeded 80% on that measure in both runs. Of the 561 individual logical photos, 432 and 438 exceeded 80% Dice. Another 14 and 11 fell below 50%.
+[Verifying extra components](SITE_RANK.md) and [checking the direction of each part](SITE_STEM.md) recovered the last complete logical misses in screw bags. Both runs now overlap the marked region on all 561 logical photos. Even a small overlap counts here. Mean logical Dice per photo was 84.07% and 84.48% across the five products. Each product exceeded 80% on that measure in both runs. Of the 561 individual logical photos, 436 and 442 exceeded 80% Dice. Another 10 and 7 fell below 50%.
 
 [Learning to outline faint reflections](SITE_GLAZE.md) recovered four more physical defects in breakfast boxes in both runs. Mean structural Dice per damaged box rose to 46.61% and 50.06%. No additional healthy photos triggered alarms.
 
@@ -16,16 +16,18 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 [Following the wires and learning local color loss](SITE_FADE.md) reduced complete physical misses on connectors from 16 and 15 to six in both runs. Mean Dice per damaged connector rose from 58.54% and 57.69% to 66.53% and 64.92%. No additional healthy products triggered alarms.
 
+[Learning the shape of a shortage](SITE_SHRINK.md) improved four logical breakfast-box outlines from below 44% Dice to above 85% in both runs. The network learned to distinguish a smaller pile from food missing on just one side. It changed no other predictions.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |
 |---|---:|---:|---:|---:|---:|
 | Juice bottle | 86.11 / 86.17 | 85.91 / 85.82 | 86.08 / 86.13 | 0 / 0 | 9 / 14 |
-| Breakfast box | 86.99 / 87.00 | 87.57 / 87.06 | 87.17 / 87.11 | 0 / 0 | 26 / 21 |
+| Breakfast box | 88.80 / 88.82 | 87.57 / 87.06 | 88.55 / 88.49 | 0 / 0 | 26 / 21 |
 | Screw bag | 85.31 / 85.35 | 85.64 / 85.37 | 85.32 / 85.35 | 0 / 0 | 6 / 6 |
 | Pushpins | 91.99 / 91.99 | 85.11 / 85.35 | 91.89 / 91.90 | 0 / 0 | 1 / 1 |
 | Splicing connectors | 93.81 / 93.81 | 86.55 / 85.74 | 93.45 / 93.41 | 0 / 0 | 6 / 6 |
-| All products | 88.28 / 88.31 | 86.97 / 86.54 | 88.17 / 88.17 | 0 / 0 of 561 | 48 / 48 of 432 |
+| All products | 88.68 / 88.71 | 86.97 / 86.54 | 88.53 / 88.53 | 0 / 0 of 561 | 48 / 48 of 432 |
 
 Both runs passed all 15 pooled thresholds and each flagged 9 of 575 healthy products. Mean Dice per damaged photo was 67.76% and 67.60%. The biggest physical weakness remains breakfast boxes. Removing any one photograph kept 13 and 12 targets consistently above threshold. The audit checks source annotation areas and archived counts. Earlier experiments informed model choices and a blind test remains necessary.
 
