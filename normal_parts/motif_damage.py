@@ -53,6 +53,10 @@ class MotifDamage:
         search = PatchSearch.learn(train)
         if search is None:
             return None
+        return cls.from_search(search, train, val, seed)
+
+    @classmethod
+    def from_search(cls, search, train, val, seed):
         rows = [search.locate(im) for im in train]
         t, _ = fit(patches(train, rows))
         self = cls(
