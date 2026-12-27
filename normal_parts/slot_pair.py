@@ -191,4 +191,10 @@ class SlotInspector:
             self.limits,
             int(prior.sum()),
         )
+        if key == "softdiffwide":
+            return self.insertion(im, opts)
+
         return opts.get(key, pairs.get(key, prior))
+
+    def insertion(self, im, opts):
+        return opts["softdiffwide"]
