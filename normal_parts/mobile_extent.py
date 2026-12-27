@@ -39,6 +39,16 @@ class MobileExtent:
             detector, length, float(held[:, 1, 2].min()), float(held[:, 2, 2].max())
         )
 
+    def rotated_votes(self, image):
+        """Count quarter turns where both measured lengths fit the learned pair."""
+        model = self.length.model
+        votes = 0
+        for turn in (1, 2, 3):
+            rotated = np.ascontiguousarray(np.rot90(image, turn))
+            views, _, _ = self.length.observe(rotated, locate(self.detector, rotated))
+            votes += int(model.accepts(lengths(model.net, views[None])[0]))
+        return votes
+
     def measure(self, image):
         row = locate(self.detector, image)
         views, grid, confidence = self.length.observe(image, row)
@@ -53,12 +63,7 @@ class MobileExtent:
             alt, _ = aligned(image, row[:2], self.length.radius)
             check = lengths(model.net, alt[None])[0]
             confirmations = int(bool(model.intervals(check)))
-            for turn in (1, 2, 3):
-                rotated = np.ascontiguousarray(np.rot90(image, turn))
-                other, _, _ = self.length.observe(
-                    rotated, locate(self.detector, rotated)
-                )
-                normal_votes += int(model.accepts(lengths(model.net, other[None])[0]))
+            normal_votes = self.rotated_votes(image)
             for name in ("raw", "aligned"):
                 options[name] = model.project(
                     image.shape[:2],
