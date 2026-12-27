@@ -207,6 +207,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Checking whether the whole label turned](SITE_TURN.md) raised bottle structural Dice to 74.82% and 73.38% with no changes to logical or healthy predictions.
 
+[Separating local surface changes from widespread color shifts](SITE_LIQUID.md) raised bottle structural Dice to 85.91% and 85.82%. Both runs now clear 14 of 15 pooled thresholds. Screw-bag structural localization remains below target.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
