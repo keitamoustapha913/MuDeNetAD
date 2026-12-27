@@ -30,3 +30,23 @@ class TestPresence(unittest.TestCase):
         records["a"]["images"].clear()
         with self.assertRaises(ValueError):
             replay(rows, prior, records, "mid", "material")
+
+    def test_inference_routes(self):
+        from unittest.mock import Mock
+        from normal_parts.motif_presence import PresenceInspector
+
+        prior, model = Mock(), Mock()
+        im = object()
+        inspector = PresenceInspector(prior, model)
+        model.spare = 0.5
+        prior.partition.masks.return_value = {"short": "broad"}
+        for score, expected in [(0.5, "broad"), (0.51, "local")]:
+            model.inspect.return_value = score, {"material": "local"}
+            self.assertEqual(inspector.predict(im), expected)
+        prior.partition.masks.return_value = {"layout_confident": "inventory"}
+        self.assertEqual(inspector.predict(im), "inventory")
+        prior.partition.masks.return_value = {}
+        self.assertEqual(inspector.predict(im), prior.prior.predict.return_value)
+        self.assertEqual(
+            PresenceInspector(prior, None).predict(im), prior.predict.return_value
+        )

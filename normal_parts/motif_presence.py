@@ -63,3 +63,32 @@ class Presence:
             for k, m in [("material", expected), ("missing", missing)]
         }
         return float(row[-2, 2]), masks
+
+
+class PresenceInspector:
+    """Replace a shortage with a local outline only when all centers are supported."""
+
+    def __init__(self, prior, model):
+        self.prior = prior
+        self.model = model
+
+    @classmethod
+    def learn(cls, prior, train, val, seed):
+        part = prior.partition
+        model = (
+            None
+            if part is None
+            else Presence(part.search, train, val, seed, augment=False)
+        )
+        return cls(prior, model)
+
+    def predict(self, im):
+        if self.model is None:
+            return self.prior.predict(im)
+        opts = self.prior.partition.masks(im)
+        if "short" in opts:
+            score, masks = self.model.inspect(im)
+            return masks["material"] if score > self.model.spare else opts["short"]
+        if "layout_confident" in opts:
+            return opts["layout_confident"]
+        return self.prior.prior.predict(im)
