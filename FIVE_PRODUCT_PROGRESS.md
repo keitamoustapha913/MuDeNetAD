@@ -90,17 +90,17 @@ Breakfast boxes and connectors account for 40 of the 52 complete physical misses
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 90.07% / 90.07% | 85.64% / 85.92% | 89.49% / 89.53% |
-| Breakfast box | 89.53% / 89.76% | 85.87% / 86.58% | 89.02% / 89.01% |
+| Breakfast box | 89.53% / 89.76% | 85.90% / 86.62% | 89.03% / 89.02% |
 | Screw bag | 93.81% / 93.72% | 85.95% / 85.27% | 93.65% / 93.55% |
 | Pushpins | 91.37% / 91.37% | 85.17% / 85.61% | 91.28% / 91.29% |
 | Splicing connectors | 94.09% / 94.08% | 89.00% / 87.89% | 93.82% / 93.75% |
-| All five | 92.14% / 92.16% | 86.14% / 86.49% | 91.64% / 91.60% |
+| All five | 92.14% / 92.16% | 86.16% / 86.51% | 91.64% / 91.60% |
 
 [Recounting familiar parts](RECOUNT.md) recovered three and two missed type substitutions on bags. [Checking for missing material](SHORTFALL.md) recovered one more complete miss and corrected one badly misplaced warning in both runs. These changes left physical damage and good-photo predictions unchanged.
 
 [Separating neighbouring parts](NEIGHBOUR.md) recovered the remaining five and eight completely missed logical bags. Both runs now overlap the marked defect on all 137 logical bags. Mean logical Dice on bags rose from 81.26% and 80.0021% to 84.70% and 84.68%.
 
-The newer detector still uses hand-designed checks. In each run its predictions overlapped the marked defect on all 561 logical photos and flagged two of 575 good photos. It completely missed 54 and 56 of 432 physical defects respectively. The earlier hybrid system missed 52 damaged photos and flagged 12 good photos.
+The newer detector still uses hand-designed checks. In each run its predictions overlapped the marked defect on all 561 logical photos and flagged two of 575 good photos. It completely missed 52 and 54 of 432 physical defects respectively. The earlier hybrid system missed 52 damaged photos and flagged 12 good photos.
 
 [A shared network trained on synthetic marks](FLANK.md) recovered the same damaged breakfast box with two separately trained model pairs. The second pair also flagged two healthy bottles. The current check compares the proposed marks with nearby features on good products. It recovered four and five physical defects over the previous baseline and added one false alarm in run B.
 
@@ -111,15 +111,15 @@ The [five-product audit](normal_parts/five_product_audit.py) checks all 15 targe
 | Product | Mean logical Dice | Mean structural Dice | Mean combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 87.83% / 87.81% | 71.34% / 71.73% | 81.26% / 81.41% |
-| Breakfast box | 85.83% / 85.64% | 47.02% / 44.25% | 65.64% / 64.11% |
+| Breakfast box | 85.83% / 85.64% | 48.86% / 46.09% | 66.60% / 65.07% |
 | Screw bag | 84.70% / 84.68% | 74.31% / 74.27% | 80.81% / 80.78% |
 | Pushpins | 89.12% / 89.12% | 80.50% / 80.83% | 85.06% / 85.22% |
 | Splicing connectors | 83.59% / 83.58% | 69.52% / 67.61% | 77.39% / 76.55% |
-| All five | 86.16% / 86.12% | 68.19% / 67.38% | 78.35% / 77.97% |
+| All five | 86.16% / 86.12% | 68.58% / 67.77% | 78.51% / 78.14% |
 
 Every product now exceeds 80% mean logical Dice in both runs. Splicing connectors now have the lowest mean logical Dice at 83.59% and 83.58%.
 
-[Simulating light and shadow on damaged surfaces](RUPTURE.md) recovered the same previously missed fruit defect in both runs without changing any other predictions. [Checking stable surfaces across all five products](MOULD.md) recovered two more damaged boxes per run. A simpler contrast check matched the shared network with the same margin. [Learning the two outlines](FISSURE.md) improved both in both runs. [Aligning tilted components and learning their surfaces](INLAY.md) recovered ten and eight previously missed damaged connectors. [Learning which contact is occupied](COUPLING.md) recovered five and three more damaged connectors without adding any false alarms. [Comparing dark lines with changes in color and brightness](HAIRLINE.md) recovered two tray cracks in both runs. The shared neural classifier added no gain at the selected threshold. No product reaches 85% mean structural Dice. Breakfast boxes show the largest gap between pooled and per-photo performance. These experiments used test feedback, so the results measure progress on this benchmark and still require blind evaluation.
+[Simulating light and shadow on damaged surfaces](RUPTURE.md) recovered the same previously missed fruit defect in both runs without changing any other predictions. [Checking stable surfaces across all five products](MOULD.md) recovered two more damaged boxes per run. A simpler contrast check matched the shared network with the same margin. [Learning the two outlines](FISSURE.md) improved both in both runs. [Aligning tilted components and learning their surfaces](INLAY.md) recovered ten and eight previously missed damaged connectors. [Learning which contact is occupied](COUPLING.md) recovered five and three more damaged connectors without adding any false alarms. [Comparing dark lines with changes in color and brightness](HAIRLINE.md) recovered two tray cracks in both runs. The shared neural classifier added no gain at the selected threshold. [Learning which details fit their surroundings](RIND.md) recovered two more damaged boxes in each run. No product reaches 85% mean structural Dice. Breakfast boxes show the largest gap between pooled and per-photo performance. These experiments used test feedback, so the results measure progress on this benchmark and still require blind evaluation.
 
 ## What does the newer inspector miss?
 
@@ -130,7 +130,7 @@ These counts come from replaying the saved predictions through the latest invent
 | Product | What the inspector checks | Logical misses | Physical misses |
 |---|---|---:|---:|
 | Juice bottle | Does the label match the liquid, and is the fill level typical? | 0 / 0 of 142 | 6 / 5 of 94 |
-| Breakfast box | Is each food in its usual compartment? | 0 / 0 of 83 | 32 / 34 of 90 |
+| Breakfast box | Is each food in its usual compartment? | 0 / 0 of 83 | 30 / 32 of 90 |
 | Screw bag | Are the counts and the pairing of lengths correct? | 0 / 0 of 137 | 7 / 7 of 82 |
 | Pushpins | Are the pins and tray dividers in place? | 0 / 0 of 91 | 1 / 1 of 81 |
 | Splicing connectors | Are the expected terminals connected by an intact wire? | 0 / 0 of 108 | 8 / 9 of 85 |
