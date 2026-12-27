@@ -19,7 +19,10 @@ from .patch_search import PatchSearch
 if __name__ == "__main__":
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    roots = list(map(Path, sys.argv[2:]))
+    from .object_partition import ObjectPartition
+
+    partition = sys.argv[2] == "--partition"
+    roots = list(map(Path, sys.argv[3:] if partition else sys.argv[2:]))
     banks = []
     for root in roots:
         train = load_normals(root / "train/good")
@@ -45,8 +48,11 @@ if __name__ == "__main__":
             if search is None:
                 records[str(seed)][root.name] = None
                 continue
-            m = ObjectQuantity(
-                search, model, train, load_normals(root / "validation/good")
+            val = load_normals(root / "validation/good")
+            m = (
+                ObjectPartition(search, model, train, val, seed)
+                if partition
+                else ObjectQuantity(search, model, train, val)
             )
             print(seed, root.name, m.report, flush=True)
             rows = {}

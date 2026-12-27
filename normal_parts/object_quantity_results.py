@@ -36,6 +36,13 @@ def compare(rows, data):
         "stable",
         "silent",
         "inventory",
+        "average",
+        "layout",
+        "average_confident",
+        "layout_confident",
+        "combined_average",
+        "combined_layout",
+        "combined_confident",
     ):
         result = {}
         for n, r in data.items():
@@ -52,6 +59,9 @@ def compare(rows, data):
                 names = {
                     "inventory": ["short", "extra", "stable"],
                     "silent": ["stable"],
+                    "combined_average": ["short", "average"],
+                    "combined_layout": ["short", "layout"],
+                    "combined_confident": ["short", "layout_confident"],
                 }.get(mode, [mode])
                 for name in names:
                     if name in opts:

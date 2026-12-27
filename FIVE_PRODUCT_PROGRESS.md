@@ -21,6 +21,10 @@ These are the [material context replay](RING_EXCHANGE.md) results for the fresh 
 
 Breakfast boxes and connectors account for 40 of the 52 complete physical misses. Screw bags cleared the structural target by just 0.04 percentage points and earlier training repeats often fell below it. The system still uses hand-designed checks alongside learned models. Test failures guided development, so a blind evaluation remains necessary.
 
+## Learning the mix of moving components
+
+[Counting recurring objects by appearance](OBJECT_QUANTITY.md) raised standalone screw-bag logical Dice from 22.95% to 61.38% and from 25.08% to 67.97%. Both runs discovered four moving objects and learned to expect two of each of two types. Five-product logical Dice reached 46.01% and 47.00%. All gains came from bags. Seven physically damaged bags triggered broad shortage warnings and structural Dice fell. This standalone experiment remains separate from the hybrid results above.
+
 ## Learning which fine details should persist
 
 [A shared check for disappearing detail](FIXED_DETAIL.md) recovered four recurring missing-divider cases. Across five products, the standalone experiment reduced logical misses from 327 to 316 and from 331 to 325. Good-image alarms remained at 37 and 44. Pushpin mean logical Dice rose from 19.94% to 27.13% and from 19.60% to 24.59%. Earlier quantity predictions were replayed. The hybrid results above are unchanged.
