@@ -114,6 +114,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Learning whether recurring centers are stable places or moving parts](SITE_ROUTE.md) gave the experimental selector 91.97% logical Dice on pushpins and 83.52% / 83.50% on bags. Complete logical misses across all five products fell from 338 / 341 to 144 / 146. Physical misses rose from 336 / 334 to 359 / 357. The model still relies on hand-designed decisions and the main inspector remains unchanged.
 
+[Checking whether parts match their surroundings](SITE_MATCH.md) recovered 11 / 12 logical misses in the experimental selector and added three good-photo alarms in each run.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
