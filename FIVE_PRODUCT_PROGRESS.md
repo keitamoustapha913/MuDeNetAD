@@ -74,6 +74,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Comparing dark spots with healthy component centers](SITE_PIT.md) recovered two damaged breakfast boxes in the first run and one in the second. Both runs now outline the two dark regions on box 071 at 69.38% Dice. No extra healthy photos triggered warnings.
 
+[Learning whether two dark spots are separate](SITE_VALLEY.md) replaced a fixed distance rule in an experimental version of the spot review. When each product was left out of training, the network classified simulated shapes on its healthy images with 78.50% accuracy across all decisions, up from 74.70% using the strongest brightness difference. The real localization scores below still come from the spot review audit.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |

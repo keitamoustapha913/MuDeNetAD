@@ -1,5 +1,6 @@
 """Learn to distinguish dark surface changes from healthy component centers."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import cv2 as cv
@@ -216,9 +217,10 @@ def separated(crop):
 class SpotReview:
     inspector: Pits
     limit: float
+    pairing: Callable = separated
 
     @staticmethod
-    def calibrate(model, train, val):
+    def calibrate(model, train, val, pairing=separated):
         limit = 0.0
         for images in (train, val):
             points, cubes = views(model, images)
@@ -227,7 +229,7 @@ class SpotReview:
             ):
                 if p[2] <= model.limit:
                     continue
-                peaks = separated(crop)
+                peaks = pairing(crop)
                 if len(peaks) > 1:
                     limit = max(limit, peaks[1][0])
         return limit if limit else np.inf
@@ -248,7 +250,7 @@ class SpotReview:
         for p, crop in zip(points[0, :-1], cubes[0], strict=True):
             if p[2] <= model.limit:
                 continue
-            peaks = separated(crop)
+            peaks = self.pairing(crop)
             if len(peaks) < 2 or peaks[1][0] <= self.limit:
                 continue
             pair = np.zeros_like(rows["pair"])
