@@ -59,16 +59,18 @@ Breakfast boxes and connectors account for 40 of the 52 complete physical misses
 
 [Measuring the widths of both ends](SLOT_PROFILE.md) recovered three damaged pins per run. A simpler comparison with the average normal width matched the neural predictor.
 
-[Reconstructing broken components within learned slots](SLOT_BOUNDARY.md) improved six damaged tray outlines. Trying both directions with the average offset accounted for most of the gain. Each cell below shows seed 42 followed by seed 7.
+[Reconstructing broken components within learned slots](SLOT_BOUNDARY.md) improved six damaged tray outlines. Trying both directions with the average offset accounted for most of the gain.
+
+[Restricting stain outlines to unfamiliar colours](SLOT_TINT.md) improved four and nine damaged tray outlines. Both runs still miss one bent tip. Each cell below shows seed 42 followed by seed 7.
 
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 89.90% / 89.94% | 76.74% / 77.36% | 88.18% / 88.32% |
 | Breakfast box | 87.90% / 88.23% | 85.24% / 85.99% | 87.63% / 87.70% |
 | Screw bag | 88.70% / 89.63% | 71.87% / 70.82% | 88.33% / 89.21% |
-| Pushpins | 91.25% / 91.20% | 83.32% / 82.45% | 91.13% / 91.07% |
+| Pushpins | 91.25% / 91.20% | 84.03% / 84.26% | 91.14% / 91.10% |
 | Splicing connectors | 93.88% / 93.87% | 87.56% / 86.72% | 93.56% / 93.50% |
-| All five | 90.09% / 90.44% | 82.91% / 83.31% | 89.46% / 89.73% |
+| All five | 90.09% / 90.44% | 82.92% / 83.34% | 89.46% / 89.73% |
 
 The newer detector still uses hand-designed checks. At the two seeds it missed 23 and 28 of 561 logical defects completely and flagged two and one of 575 good photos. It completely missed 103 and 99 of 432 physical defects. The hybrid system above remains much stronger on damage.
 
@@ -76,7 +78,7 @@ The newer detector still uses hand-designed checks. At the two seeds it missed 2
 
 Imagine a bag with the right number of parts but one extra nut in place of a washer. The inspector must learn the usual mix and point to the mistake. If it highlights a large missing inventory correctly but overlooks many smaller swaps, its pooled score can still look good. Counting photos where it touched none of the marked area gives a second view.
 
-These counts come from replaying the saved predictions through the [fragment reconstruction](SLOT_BOUNDARY.md). Each pair shows runs 42 and 7 on the same photographs. Even a single overlapping pixel removes a photo from the miss count, so a low count alone cannot show that the outline was accurate.
+These counts come from replaying the saved predictions through the [stain refinement](SLOT_TINT.md). Each pair shows runs 42 and 7 on the same photographs. Even a single overlapping pixel removes a photo from the miss count, so a low count alone cannot show that the outline was accurate.
 
 | Product | What the inspector checks | Logical misses | Physical misses |
 |---|---|---:|---:|
