@@ -85,20 +85,22 @@ Breakfast boxes and connectors account for 40 of the 52 complete physical misses
 
 [Learning when dim material is still present](MOBILE_WEAR.md) improved two damaged bags per run.
 
-[Learning surface blemishes](BLEMISH.md) recovered four and three damaged boxes and one logical defect per run without adding false alarms. The newer detector now meets **15 of 15 pooled targets in both runs**. The tables include [nearby feature matching](FAMILIAR.md) and two subsequent inventory checks. Run A uses baseline 42 with surface networks 42 and 7. Run B uses baseline 7 with surface networks 13 and 31. Each cell shows A followed by B.
+[Learning surface blemishes](BLEMISH.md) recovered four and three damaged boxes and one logical defect per run without adding false alarms. The newer detector now meets **15 of 15 pooled targets in both runs**. The tables include [nearby feature matching](FAMILIAR.md) and subsequent inventory checks. Run A uses baseline 42 with surface networks 42 and 7. Run B uses baseline 7 with surface networks 13 and 31. Each cell shows A followed by B.
 
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 90.07% / 90.07% | 85.64% / 85.92% | 89.49% / 89.53% |
 | Breakfast box | 88.35% / 88.70% | 85.73% / 86.44% | 88.08% / 88.16% |
-| Screw bag | 93.75% / 93.63% | 85.95% / 85.27% | 93.59% / 93.46% |
+| Screw bag | 93.81% / 93.72% | 85.95% / 85.27% | 93.65% / 93.55% |
 | Pushpins | 91.25% / 91.20% | 85.17% / 85.61% | 91.16% / 91.12% |
 | Splicing connectors | 93.88% / 93.87% | 87.57% / 86.72% | 93.56% / 93.50% |
-| All five | 91.82% / 91.84% | 85.90% / 86.28% | 91.32% / 91.29% |
+| All five | 91.84% / 91.87% | 85.90% / 86.28% | 91.34% / 91.32% |
 
 [Recounting familiar parts](RECOUNT.md) recovered three and two missed type substitutions on bags. [Checking for missing material](SHORTFALL.md) recovered one more complete miss and corrected one badly misplaced warning in both runs. These changes left physical damage and good-photo predictions unchanged.
 
-The newer detector still uses hand-designed checks. In the two runs it missed 14 and 21 of 561 logical defects completely and flagged two of 575 good photos in each run. It completely missed 74 and 72 of 432 physical defects. The hybrid system above remains much stronger on damage.
+[Separating neighbouring parts](NEIGHBOUR.md) recovered the remaining five and eight completely missed logical bags. Both runs now overlap the marked defect on all 137 logical bags. Mean logical Dice on bags rose from 81.26% and 80.0021% to 84.70% and 84.68%.
+
+The newer detector still uses hand-designed checks. In the two runs it missed 9 and 13 of 561 logical defects completely and flagged two of 575 good photos in each run. It completely missed 74 and 72 of 432 physical defects. The hybrid system above remains much stronger on damage.
 
 [A shared network trained on synthetic marks](FLANK.md) recovered the same damaged breakfast box with two separately trained model pairs. The second pair also flagged two healthy bottles. The current check compares the proposed marks with nearby features on good products. It recovered four and five physical defects over the previous baseline and added one false alarm in run B.
 
@@ -110,12 +112,12 @@ The [five-product audit](normal_parts/five_product_audit.py) checks all 15 targe
 |---|---:|---:|---:|
 | Juice bottle | 87.83% / 87.81% | 71.34% / 71.73% | 81.26% / 81.41% |
 | Breakfast box | 82.55% / 82.47% | 42.59% / 39.80% | 61.77% / 60.27% |
-| Screw bag | 81.26% / 80.00% | 74.31% / 74.27% | 78.66% / 77.86% |
+| Screw bag | 84.70% / 84.68% | 74.31% / 74.27% | 80.81% / 80.78% |
 | Pushpins | 84.37% / 82.17% | 80.50% / 80.83% | 82.54% / 81.54% |
 | Splicing connectors | 81.41% / 81.43% | 57.16% / 58.50% | 70.73% / 71.33% |
-| All five | 83.65% / 82.97% | 64.84% / 64.66% | 75.47% / 75.01% |
+| All five | 84.49% / 84.11% | 64.84% / 64.66% | 75.94% / 75.65% |
 
-Every product now exceeds 80% mean logical Dice in both runs. Run B on screw bags reached 80.0021% before rounding. This margin is small enough that even a modest change to one outline could reverse the result.
+Every product now exceeds 80% mean logical Dice in both runs. Splicing connectors now have the lowest mean logical Dice at 81.41% and 81.43%.
 
 No product reaches 85% mean structural Dice. Breakfast boxes show the largest gap between pooled and per-photo performance. These experiments used test feedback, so the results measure progress on this benchmark and still require blind evaluation.
 
@@ -129,11 +131,11 @@ These counts come from replaying the saved predictions through the latest invent
 |---|---|---:|---:|
 | Juice bottle | Does the label match the liquid, and is the fill level typical? | 0 / 0 of 142 | 6 / 5 of 94 |
 | Breakfast box | Is each food in its usual compartment? | 3 / 3 of 83 | 37 / 39 of 90 |
-| Screw bag | Are the counts and the pairing of lengths correct? | 5 / 8 of 137 | 7 / 7 of 82 |
+| Screw bag | Are the counts and the pairing of lengths correct? | 0 / 0 of 137 | 7 / 7 of 82 |
 | Pushpins | Is each expected position occupied by an intact pin? | 3 / 7 of 91 | 1 / 1 of 81 |
 | Splicing connectors | Are the expected terminals connected by an intact wire? | 3 / 3 of 108 | 23 / 20 of 85 |
 
-Screw bags remain the largest source of logical misses in run A and one of the largest in run B. Breakfast boxes and connectors together account for about eight in ten physical misses. These are the largest opportunities to improve how often the inspector finds the defect on an individual product.
+Breakfast boxes and connectors each have three logical misses per run. Pushpins have three and seven. Breakfast boxes and connectors together account for about eight in ten physical misses. These are the largest opportunities to improve how often the inspector finds the defect on an individual product.
 
 ## Learning where moving labels belong
 
