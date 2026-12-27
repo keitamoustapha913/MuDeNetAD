@@ -103,6 +103,8 @@ Breakfast boxes and connectors account for 40 of the 52 complete physical misses
 The newer detector still uses hand-designed checks. In each run its predictions overlapped the marked defect on all 561 logical photos and flagged two of 575 good photos. Each run completely missed 48 of 432 physical defects, with 44 misses in common. The earlier hybrid system missed 52 damaged photos and flagged 12 good photos.
 
 [A shared neural network for relationships between patches](LINK_GRAPH.md) predicted normal appearance more accurately than fixed averaging on all five products, even when each product was excluded from training the shared weights. Its localization scores remained low, so this experiment is separate from the detector scores above.
+[Matching patches across positions](BAG_FLOW.md) improved image-level logical detection across all five products when each patch needed a distinct match. Pairing that alarm with neural outlines flagged 54 healthy pushpin trays. The experiment remains separate from the main inspector.
+
 
 [A shared network trained on synthetic marks](FLANK.md) recovered the same damaged breakfast box with two separately trained model pairs. The second pair also flagged two healthy bottles. The current check compares the proposed marks with nearby features on good products. It recovered four and five physical defects over the previous baseline and added one false alarm in run B.
 
