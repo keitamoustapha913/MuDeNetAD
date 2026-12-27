@@ -24,16 +24,20 @@ def fit_templates(detector, length, images):
     return length.surplus is not None
 
 
+def motif_template(train, search):
+    rows = np.stack([search.locate(im) for im in train])
+    template, _ = fit(patches(train, rows))
+    return symmetric(np.float32(template)).astype("uint8"), rows
+
+
 class MobileResidue:
     @classmethod
     def fit(cls, train, detector, length, seed):
         search = PatchSearch.learn(train)
         if search is None or not fit_templates(detector, length, train):
             return None
-        rows = np.stack([search.locate(im) for im in train])
-        template, _ = fit(patches(train, rows))
         self = cls()
-        self.template = symmetric(np.float32(template)).astype("uint8")
+        self.template, rows = motif_template(train, search)
         self.count = search.count
         self.detector = detector
         self.length = length

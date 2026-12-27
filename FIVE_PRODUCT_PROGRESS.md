@@ -67,16 +67,20 @@ Breakfast boxes and connectors account for 40 of the 52 complete physical misses
 
 [Learning from artificial obstructions](BAND_INTRUSION.md) recovered eight and six missed physical defects on bottles. Every logical bottle defect now has some overlap in both runs.
 
-[Learning the visible material outline and patch edges](BAND_OUTLINE.md) improved four large defects per run and brought bottles above 85% structural Dice. The newer detector now meets **14 of 15 pooled targets**. Screw bags remain below the structural target. Each cell below shows seed 42 followed by seed 7.
+[Learning the visible material outline and patch edges](BAND_OUTLINE.md) improved four large defects per run and brought bottles above 85% structural Dice.
+
+[Learning the outlines of enlarged parts](MOTIF_ZOOM.md) improved seven screw-bag warnings in each run. Pooled structural Dice across all five products now exceeds 85% in both runs. Both still miss 20 of 82 damaged bags.
+
+The newer detector now meets **14 of 15 pooled targets**. Screw bags remain below the structural target. Each cell below shows seed 42 followed by seed 7.
 
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 90.07% / 90.07% | 85.64% / 85.92% | 89.49% / 89.53% |
 | Breakfast box | 87.90% / 88.23% | 85.24% / 85.99% | 87.63% / 87.70% |
-| Screw bag | 88.70% / 89.63% | 71.87% / 70.82% | 88.33% / 89.21% |
+| Screw bag | 88.70% / 89.63% | 77.61% / 75.06% | 88.47% / 89.31% |
 | Pushpins | 91.25% / 91.20% | 85.17% / 85.61% | 91.16% / 91.12% |
 | Splicing connectors | 93.88% / 93.87% | 87.56% / 86.72% | 93.56% / 93.50% |
-| All five | 90.11% / 90.46% | 84.74% / 85.08% | 89.67% / 89.92% |
+| All five | 90.11% / 90.46% | 85.11% / 85.37% | 89.71% / 89.95% |
 
 The newer detector still uses hand-designed checks. At the two seeds it missed 19 and 25 of 561 logical defects completely and flagged two and one of 575 good photos. It completely missed 95 and 93 of 432 physical defects. The hybrid system above remains much stronger on damage.
 
@@ -84,7 +88,7 @@ The newer detector still uses hand-designed checks. At the two seeds it missed 1
 
 Imagine a bag with the right number of parts but one extra nut in place of a washer. The inspector must learn the usual mix and point to the mistake. If it highlights a large missing inventory correctly but overlooks many smaller swaps, its pooled score can still look good. Counting photos where it touched none of the marked area gives a second view.
 
-These counts come from replaying the saved predictions through the [material outline check](BAND_OUTLINE.md). Each pair shows runs 42 and 7 on the same photographs. Even a single overlapping pixel removes a photo from the miss count, so a low count alone cannot show that the outline was accurate.
+These counts come from replaying the saved predictions through the [enlarged part check](MOTIF_ZOOM.md). Each pair shows runs 42 and 7 on the same photographs. Even a single overlapping pixel removes a photo from the miss count, so a low count alone cannot show that the outline was accurate.
 
 | Product | What the inspector checks | Logical misses | Physical misses |
 |---|---|---:|---:|
