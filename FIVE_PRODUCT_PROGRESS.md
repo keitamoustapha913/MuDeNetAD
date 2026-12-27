@@ -171,6 +171,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Checking broad warnings against learned composition](SITE_CONFIRM.md) cleared three false alarms per run and improved breakfast-box logical Dice to 86.96% / 86.28%. No additional damaged boxes were detected.
 
+[Choosing the size of a warning](SITE_SHADE.md) raised breakfast-box structural Dice to 86.19% / 85.92%. Both runs now meet 11 of 15 experimental targets. The change improved two damaged outlines and left complete misses unchanged.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
