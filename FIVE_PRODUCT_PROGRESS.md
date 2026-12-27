@@ -128,6 +128,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Testing whether patches agree on the product variant](SITE_VARIANT.md) found that photo-level group labels gave weak supervision for local mismatches. Neither classifier consistently improved logical Dice. The previous detector stays in place.
 
+[Measuring which windows predict the normal group](SITE_RELIABLE.md) showed that accurate local predictions on good photos can still fail to identify incompatible components.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
