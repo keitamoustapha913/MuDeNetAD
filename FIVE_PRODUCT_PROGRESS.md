@@ -4,6 +4,23 @@ Imagine an inspector who learns by looking at good products. A scratch is a phys
 
 We tested 1,568 photographs. There were 575 good products, 561 with logical problems and 432 with physical damage. We ran the evaluation with two different starting points for training, called seeds 42 and 7. Both use the same test photographs.
 
+## Current results across all five products
+
+Dice measures how closely the highlighted area matches the marked defect. A perfect match scores 100%. The first three columns pool pixels across photographs, giving large defects more influence. The fourth gives each physically damaged photo equal weight. A complete miss means the prediction covered none of the marked damage.
+
+| Product | Logical Dice | Structural Dice | Combined Dice | Mean structural Dice per damaged photo | Complete physical misses |
+|---|---:|---:|---:|---:|---:|
+| Juice bottle | 86.24% | 85.17% | 86.16% | 69.91% | 8/94 |
+| Breakfast box | 86.70% | 87.72% | 86.99% | 50.19% | 29/90 |
+| Screw bag | 96.65% | 85.04% | 96.42% | 77.31% | 4/82 |
+| Pushpins | 88.21% | 85.23% | 88.17% | 79.68% | 0/81 |
+| Splicing connectors | 94.14% | 85.89% | 93.73% | 60.68% | 13/85 |
+| All five | 91.54% | 86.78% | 91.12% | 67.22% | 54/432 |
+
+These are the [calibration replay](CONTEXT_CALIBRATION.md) results for the fresh screw-bag group and reflection set A. Set B recovered part of one more breakfast-box defect. Both passed all 15 pooled targets. Every logical case had some overlap, with an average Dice of 84.79% per logical photo. The system raised alarms on 12 of 575 good products.
+
+Breakfast boxes and connectors account for 42 of the 54 complete physical misses in set A. Screw bags cleared the structural target by just 0.04 percentage points and earlier training repeats often fell below it. The system still uses hand-designed checks alongside learned models. Test failures guided development, so a blind evaluation remains necessary.
+
 ## Learning when a reflection belongs on a surface
 
 [Learning from strong normal reflections](HIGHLIGHT_CONTEXT.md) replaced a brightness contrast rule. [Calibrating after the context decision](CONTEXT_CALIBRATION.md) retained the partial recoveries on boxes 006 and 022 with both sets of training starts. The fresh five-product replay reached 86.778% and 86.814% structural Dice with 54 and 53 complete physical misses respectively. Only the second set recovered box 015. Both kept 12 good-photo alarms, all 15 pooled targets and some overlap on all 561 logical cases. The earlier stages were replayed. A [separate attempt to learn reflection continuity](GLINT.md) added false alarms and was excluded.
