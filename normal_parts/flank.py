@@ -34,7 +34,7 @@ def bank(roots, seed):
     return np.stack(crops)
 
 
-def learn(images, seed, steps=900):
+def learn(images, seed, steps=900, damage=stroke):
     rng = np.random.default_rng(seed)
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(seed)
@@ -49,7 +49,7 @@ def learn(images, seed, steps=900):
                 crop = images[k]
                 target = np.zeros(crop.shape[:2], "f")
                 if i % 4:
-                    crop, target = stroke(crop, rng)
+                    crop, target = damage(crop, rng)
                 xs.append(features(crop))
                 ys.append(target)
             pred = net(torch.from_numpy(np.stack(xs)))
@@ -100,3 +100,17 @@ def accept(stats, cutoffs, area, mode="mass"):
     if mode == "both":
         return mass > cutoffs[0] and peak > cutoffs[2]
     raise ValueError(mode)
+
+
+def nick(crop, rng):
+    """Replace a short, narrow patch while retaining its normal surroundings."""
+    n = len(crop)
+    x, y = rng.integers(n // 4, 3 * n // 4, size=2).tolist()
+    a = np.zeros((n, n), "f")
+    length = int(rng.integers(3, 14))
+    width = int(rng.integers(1, 4))
+    cv.ellipse(a, (x, y), (length, width), rng.uniform(0, 180), 0, 360, 1, -1)
+    a = cv.GaussianBlur(a, (7, 7), rng.uniform(0.4, 1.3))
+    tint = rng.uniform(0, 255, 3) if rng.random() < 0.5 else rng.uniform(0, 255)
+    damaged = crop + (tint - crop.astype("f")) * (a * rng.uniform(0.6, 1.0))[..., None]
+    return damaged.astype("uint8"), a

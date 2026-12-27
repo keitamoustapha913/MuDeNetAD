@@ -1,8 +1,8 @@
 """Recompute the effect of one shared CNN from saved per-image proposals."""
 
+import argparse
 import json
 import lzma
-import sys
 from pathlib import Path
 
 from .blemish_results import baseline, compare, read, validate
@@ -36,13 +36,40 @@ def replay(rows, data, mode="mass"):
     return out
 
 
+def coverage(rows, result):
+    """Diagnostic upper bound when only one region per empty image is available."""
+    empty = overlap = total_good = 0
+    best_sum = 0.0
+    for k, (truth, hit, pred, _) in result["images"].items():
+        if rows[k][2]:
+            continue
+        if not truth:
+            total_good += pred > 0
+        else:
+            empty += 1
+            overlap += hit > 0
+            best_sum += 200 * hit / (truth + pred)
+    return {
+        "empty_defects": empty,
+        "possible_recoveries": overlap,
+        "mean_dice": round(best_sum / max(1, empty), 2),
+        "good_proposals": total_good,
+    }
+
+
 if __name__ == "__main__":
-    path = Path("normal_parts_flank.xz")
-    records = {} if len(sys.argv) > 1 else read(path)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", nargs="?", type=Path)
+    parser.add_argument("--nick", action="store_true")
+    args = parser.parse_args()
+    path = Path("normal_parts_nick.xz" if args.nick else "normal_parts_flank.xz")
+    records = {} if args.folder is not None else read(path)
     for seed in ("42", "7"):
         rows = previous(seed)
-        if len(sys.argv) > 1:
-            records[seed] = {n: read(Path(sys.argv[1]) / f"{n}{seed}.xz") for n in rows}
+        if args.folder is not None:
+            records[seed] = {n: read(args.folder / f"{n}{seed}.xz") for n in rows}
+        for name, result in records[seed].items():
+            print(seed, name, "candidate coverage", coverage(rows[name], result))
         for mode in ("mass", "confidence", "both"):
             out = replay(rows, records[seed], mode)
             print(
@@ -58,6 +85,6 @@ if __name__ == "__main__":
             for n, g, result in audit(out):
                 if n == "all" or not result[-1]:
                     print(n, g, result)
-    if len(sys.argv) > 1:
+    if args.folder is not None:
         with lzma.open(path, "wt") as f:
             json.dump(records, f, allow_nan=False)

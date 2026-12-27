@@ -3,8 +3,8 @@ import unittest
 import numpy as np
 import torch
 
-from normal_parts.flank import accept, features, learn, limits, proposal
-from normal_parts.flank_results import replay
+from normal_parts.flank import accept, features, learn, limits, nick, proposal
+from normal_parts.flank_results import coverage, replay
 
 
 class FlankTests(unittest.TestCase):
@@ -59,3 +59,20 @@ class FlankTests(unittest.TestCase):
         preds = [learn(crops, 7, steps=1).raw(features(crops[0])) for _ in range(2)]
         self.assertTrue(torch.equal(state, torch.get_rng_state()))
         np.testing.assert_array_equal(*preds)
+
+    def test_short_marks_preserve_clean_pixels(self):
+        im = np.full((64, 64, 3), 120, "uint8")
+        changed, mask = nick(im, np.random.default_rng(42))
+        self.assertGreater(mask.max(), 0.5)
+        np.testing.assert_array_equal(changed[mask == 0], im[mask == 0])
+        self.assertTrue((changed != im).any())
+
+    def test_possible_recoveries_ignore_existing_masks(self):
+        rows = {"a": [10, 0, 0], "b": [10, 0, 5], "c": [0, 0, 0]}
+        records = {
+            "images": {"a": [10, 5, 10, []], "b": [10, 10, 10, []], "c": [0, 0, 1, []]}
+        }
+        stats = coverage(rows, records)
+        self.assertEqual(stats["possible_recoveries"], 1)
+        self.assertEqual(stats["mean_dice"], 50)
+        self.assertEqual(stats["good_proposals"], 1)
