@@ -61,7 +61,7 @@ class RankSurplus:
         fallback = Surplus.learn(views, modes, np.finfo(float).min)
         return cls(axis, verifier, np.stack(masks), limits, fallback)
 
-    def inspect(self, image, row):
+    def inspect(self, image, row, *, check_overlap=False):
         axis = self.axis
         confidence = {
             "raw": float(row[-1, 2]),
@@ -110,4 +110,11 @@ class RankSurplus:
             alternative = self.fallback.predict(image, row, length)
             if "ranked" in alternative:
                 out["combined"] = alternative["ranked"]
+        # The fallback already requires disjoint silhouettes.
+        if (
+            check_overlap
+            and "combined" in out
+            and ("verified_strict" not in out or not (masks.sum(0) > 1).any())
+        ):
+            out["disjoint"] = out["combined"]
         return out, confidence

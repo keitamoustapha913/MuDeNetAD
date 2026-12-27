@@ -6,7 +6,7 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Latest experimental results
 
-[Rechecking faint connections](SITE_RETRY.md) recovered all four remaining logical connector misses in both runs. The detector now overlaps the annotated logical defect in every tested bottle, box, pushpin and connector photo. All remaining complete logical misses are screw bags. Even a small overlap counts here.
+[Verifying extra components](SITE_RANK.md) and [checking the direction of each part](SITE_STEM.md) recovered the last complete logical misses in screw bags. Both runs now overlap the marked region on all 561 logical photos. Even a small overlap counts here. Mean logical Dice per photo was 83.74% and 84.14% across the five products. Each product exceeded 80% on that measure in both runs. Of the 561 individual logical photos, 432 and 438 exceeded 80% Dice. Another 14 and 11 fell below 50%.
 
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
@@ -14,10 +14,10 @@ Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal p
 |---|---:|---:|---:|---:|---:|
 | Juice bottle | 86.11 / 86.17 | 85.91 / 85.82 | 86.08 / 86.13 | 0 / 0 | 9 / 14 |
 | Breakfast box | 86.99 / 87.00 | 86.92 / 86.42 | 87.02 / 86.96 | 0 / 0 | 32 / 27 |
-| Screw bag | 84.76 / 84.87 | 85.64 / 85.37 | 84.78 / 84.88 | 5 / 4 | 6 / 6 |
+| Screw bag | 85.31 / 85.35 | 85.64 / 85.37 | 85.32 / 85.35 | 0 / 0 | 6 / 6 |
 | Pushpins | 91.99 / 91.99 | 85.11 / 85.35 | 91.89 / 91.90 | 0 / 0 | 1 / 1 |
 | Splicing connectors | 93.81 / 93.81 | 86.23 / 85.43 | 93.44 / 93.40 | 0 / 0 | 16 / 15 |
-| All products | 88.12 / 88.16 | 86.53 / 86.11 | 87.98 / 87.99 | 5 / 4 of 561 | 64 / 63 of 432 |
+| All products | 88.28 / 88.31 | 86.53 / 86.11 | 88.13 / 88.13 | 0 / 0 of 561 | 64 / 63 of 432 |
 
 Both runs passed all 15 pooled thresholds and each flagged 9 of 575 healthy products. Mean Dice per damaged photo was 65.17% and 65.16%. The biggest physical weakness remains breakfast boxes. Removing any one photograph kept 13 and 12 targets consistently above threshold. The audit checks source annotation areas and archived counts. Earlier experiments informed model choices and a blind test remains necessary.
 
@@ -32,6 +32,8 @@ The [five-product audit](SITE_AUDIT.md) reports 15 of 15 pooled targets in both 
 [Checking thin cracks and irregular surfaces](SITE_RECOVER.md) gave some correct overlap on all 83 logical breakfast-box photos in each run. Both runs still missed 65 physical defects across the five products.
 
 [Comparing hidden surface features](SITE_FLECK.md) reduced physical misses to 64 and 63 of 432. The mean structural Dice per damaged box increased to 43.57% and 47.03%.
+
+[Rechecking faint connections](SITE_RETRY.md) recovered the last four complete logical misses on connectors. At that stage five and four screw bags remained. The latest inventory and alignment checks recovered these cases.
 
 ## Earlier hybrid results across all five products
 
