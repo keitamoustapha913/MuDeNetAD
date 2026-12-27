@@ -93,14 +93,14 @@ Breakfast boxes and connectors account for 40 of the 52 complete physical misses
 | Breakfast box | 89.53% / 89.76% | 86.02% / 86.75% | 89.06% / 89.05% |
 | Screw bag | 93.81% / 93.72% | 85.95% / 85.27% | 93.65% / 93.55% |
 | Pushpins | 91.37% / 91.37% | 85.17% / 85.61% | 91.28% / 91.29% |
-| Splicing connectors | 94.09% / 94.08% | 89.00% / 87.89% | 93.82% / 93.75% |
-| All five | 92.14% / 92.16% | 86.25% / 86.60% | 91.65% / 91.61% |
+| Splicing connectors | 94.09% / 94.08% | 89.01% / 88.04% | 93.82% / 93.76% |
+| All five | 92.14% / 92.16% | 86.25% / 86.62% | 91.65% / 91.61% |
 
 [Recounting familiar parts](RECOUNT.md) recovered three and two missed type substitutions on bags. [Checking for missing material](SHORTFALL.md) recovered one more complete miss and corrected one badly misplaced warning in both runs. These changes left physical damage and good-photo predictions unchanged.
 
 [Separating neighbouring parts](NEIGHBOUR.md) recovered the remaining five and eight completely missed logical bags. Both runs now overlap the marked defect on all 137 logical bags. Mean logical Dice on bags rose from 81.26% and 80.0021% to 84.70% and 84.68%.
 
-The newer detector still uses hand-designed checks. In each run its predictions overlapped the marked defect on all 561 logical photos and flagged two of 575 good photos. It completely missed 49 and 50 of 432 physical defects respectively. The earlier hybrid system missed 52 damaged photos and flagged 12 good photos.
+The newer detector still uses hand-designed checks. In each run its predictions overlapped the marked defect on all 561 logical photos and flagged two of 575 good photos. It completely missed 48 and 49 of 432 physical defects respectively. The earlier hybrid system missed 52 damaged photos and flagged 12 good photos.
 
 [A shared network trained on synthetic marks](FLANK.md) recovered the same damaged breakfast box with two separately trained model pairs. The second pair also flagged two healthy bottles. The current check compares the proposed marks with nearby features on good products. It recovered four and five physical defects over the previous baseline and added one false alarm in run B.
 
@@ -114,8 +114,8 @@ The [five-product audit](normal_parts/five_product_audit.py) checks all 15 targe
 | Breakfast box | 85.83% / 85.64% | 51.41% / 49.10% | 67.93% / 66.63% |
 | Screw bag | 84.70% / 84.68% | 74.31% / 74.27% | 80.81% / 80.78% |
 | Pushpins | 89.12% / 89.12% | 80.50% / 80.83% | 85.06% / 85.22% |
-| Splicing connectors | 83.59% / 83.58% | 69.52% / 67.61% | 77.39% / 76.55% |
-| All five | 86.16% / 86.12% | 69.33% / 68.61% | 78.84% / 78.50% |
+| Splicing connectors | 83.59% / 83.58% | 69.94% / 68.29% | 77.58% / 76.85% |
+| All five | 86.16% / 86.12% | 69.41% / 68.75% | 78.88% / 78.56% |
 
 Every product now exceeds 80% mean logical Dice in both runs. Splicing connectors now have the lowest mean logical Dice at 83.59% and 83.58%.
 
@@ -128,6 +128,8 @@ Every product now exceeds 80% mean logical Dice in both runs. Splicing connector
 [Testing a learned surface alarm](SIEVE.md) showed that even the best of five candidate outlines could not touch 32 and 34 remaining misses in the two runs. Product-specific calibration improved simulated detections but added false alarms on real good products. The detector remains unchanged.
 
 [Scanning the full image with learned spatial expectations](CANOPY.md) produced candidate masks touching six previously missed physical defects outside breakfast boxes in each run. Sharing five slots between the two searches increased coverage from 17 and 16 misses to 21 and 19. The alarm rules did not reliably select these candidates, so the main scores are unchanged.
+
+[Comparing proposed defects with good patches](EXEMPLAR.md) recovered a different missed connector in each run with no new false alarms. The rule uses agreement between scans and distances in their learned feature spaces. Its margin was selected with benchmark feedback.
 
 No product reaches 85% mean structural Dice. Breakfast boxes show the largest gap between pooled and per-photo performance. These experiments used test feedback, so the results measure progress on this benchmark and still require blind evaluation.
 
@@ -143,7 +145,7 @@ These counts come from replaying the saved predictions through the latest invent
 | Breakfast box | Is each food in its usual compartment? | 0 / 0 of 83 | 28 / 29 of 90 |
 | Screw bag | Are the counts and the pairing of lengths correct? | 0 / 0 of 137 | 7 / 7 of 82 |
 | Pushpins | Are the pins and tray dividers in place? | 0 / 0 of 91 | 1 / 1 of 81 |
-| Splicing connectors | Are the expected terminals connected by an intact wire? | 0 / 0 of 108 | 8 / 9 of 85 |
+| Splicing connectors | Are the expected terminals connected by an intact wire? | 0 / 0 of 108 | 7 / 8 of 85 |
 
 [Learning the mixture within a compartment](BLEND.md) recovered three breakfast boxes in each run. [Recovering faint attachments and learning wire shifts](RELINK.md) recovered the last three missed connectors in both runs. [Checking tray dividers](TRELLIS.md) eliminated the last three and seven logical misses on pushpins. Breakfast boxes and connectors together account for roughly three quarters of physical misses. These are the largest opportunities to improve how often the inspector finds the defect on an individual product.
 
