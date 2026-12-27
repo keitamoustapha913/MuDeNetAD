@@ -21,6 +21,10 @@ These are the [material context replay](RING_EXCHANGE.md) results for the fresh 
 
 Breakfast boxes and connectors account for 40 of the 52 complete physical misses. Screw bags cleared the structural target by just 0.04 percentage points and earlier training repeats often fell below it. The system still uses hand-designed checks alongside learned models. Test failures guided development, so a blind evaluation remains necessary.
 
+## Testing one set of neural weights across five products
+
+[A standalone shared model](MASKED_MOSAIC.md) learned from all 1,778 normal training photos. It used the same weights across products with collection-specific normal statistics. Summing scores over connected regions improved pooled logical Dice from 10.01% to 29.51% and from 6.38% to 27.00% across two starts. The local control still did better on logical Dice with this scoring method. The model struggled especially with moving components in screw bags. The main results above still use the hybrid system.
+
 ## Learning when to reconsider an existing warning
 
 [Testing context without the material route](CONTEXT_GAIN.md) reproduced the correction on box 039 without checking a route or requiring a fixed doubling of the mask size. Both sets of four starts retained 52 physical misses, 12 good-photo alarms and all 15 pooled goals. This experiment matches the previous result on the original starts. The earlier pipeline still uses routes. Only one photo changed, and the decision was refined after a regression on a connector.
