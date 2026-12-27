@@ -43,7 +43,7 @@ def learn(train, val, seed):
     return Recheck.learn(train, val, points, side, seed, rotate=True)
 
 
-def inspect(train, val, photos, prior, seed):
+def inspect_detail(train, val, photos, prior, seed, *, correction=None):
     batch = np.stack([ready(im) for im in train])
     bank = train_bank(batch, np.stack([describe(im) for im in batch]))
     model = learn(train, val, seed) if bank is not None else None
@@ -54,12 +54,21 @@ def inspect(train, val, photos, prior, seed):
             return predict(bank, x, np.stack([describe(im) for im in x]))[0]
 
         ref = scores(val)
+        refine = correction(model, val, ref) if correction else None
     for im, old in zip(photos, prior, strict=True):
         if model is not None:
+            score = scores([im])[0]
+            if refine is not None:
+                rotated = refine(im, score)
+                if rotated is not None:
+                    yield rotated
+                    continue
             ratios, mask = model.predict(im)
-            if select(
-                ref, scores([im])[0], ratios, model.limits, old.sum(), mask.sum()
-            ):
+            if select(ref, score, ratios, model.limits, old.sum(), mask.sum()):
                 yield mask
                 continue
         yield old
+
+
+def inspect(train, val, photos, prior, seed):
+    return inspect_detail(train, val, photos, prior, seed)

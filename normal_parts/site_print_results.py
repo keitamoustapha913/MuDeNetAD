@@ -12,6 +12,20 @@ from .site_print import select
 from .site_wrap_results import runs as prior
 
 
+def alignment(b, rows):
+    scores = np.asarray(b["scores"])
+    size = b["n"]
+    if (
+        set(b["keys"]) != rows.keys()
+        or len(b["keys"]) != len(rows)
+        or size < 2
+        or scores.shape != (size + len(rows), 5)
+        or not np.isfinite(scores).all()
+    ):
+        raise ValueError("Invalid alignment records")
+    return scores[:size], scores[size:]
+
+
 def apply(rows, banks, records, mode="aligned"):
     if rows.keys() != banks.keys() or records.keys() != {
         n for n, b in banks.items() if b
@@ -22,21 +36,10 @@ def apply(rows, banks, records, mode="aligned"):
         b = banks[n]
         r = versions["rotate"]
         inspect(r, rows[n])
-        scores = np.asarray(b["scores"])
-        size = b["n"]
-        if (
-            set(b["keys"]) != rows[n].keys()
-            or len(b["keys"]) != len(rows[n])
-            or size < 2
-            or scores.shape != (size + len(rows[n]), 5)
-            or not np.isfinite(scores).all()
-        ):
-            raise ValueError("Invalid alignment records")
-        for k, score in zip(b["keys"], scores[size:], strict=True):
+        ref, queries = alignment(b, rows[n])
+        for k, score in zip(b["keys"], queries, strict=True):
             t, ratios, h, p = r["images"][k]
-            if select(
-                scores[:size], score, ratios, r["limits"], rows[n][k][2], p, mode
-            ):
+            if select(ref, score, ratios, r["limits"], rows[n][k][2], p, mode):
                 result[n][k] = [t, h, p]
     return result
 
