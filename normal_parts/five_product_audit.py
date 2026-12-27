@@ -64,7 +64,7 @@ def audit(data):
 
 
 if __name__ == "__main__":
-    from .inlay_results import current
+    from .coupling_results import current
 
     for seed in ("42", "7"):
         rows = current(seed)
