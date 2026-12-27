@@ -77,6 +77,17 @@ def check(root, batch, models, excluded):
             fields[prefix + "reliable_" + mode] = reliable_fields(
                 errors[prefix + "spatial"], errors[prefix + mode], n
             )
+    records = score_maps(root, paths, shape, fields)
+    return {
+        k: dict(
+            measure(records, k),
+            mse=float(errors[k.replace("reliable_", "")][:n].square().mean()),
+        )
+        for k in fields
+    }
+
+
+def score_maps(root, paths, shape, fields):
     y, x = np.int32(
         (np.indices((SIZE, SIZE)) + 0.5) * np.array(shape)[:, None, None] / SIZE
     )
@@ -112,13 +123,7 @@ def check(root, batch, models, excluded):
         != COUNTS[root.name]
     ):
         raise ValueError("Incomplete test set")
-    return {
-        k: dict(
-            measure(records, k),
-            mse=float(errors[k.replace("reliable_", "")][:n].square().mean()),
-        )
-        for k in fields
-    }
+    return records
 
 
 def run(roots):
