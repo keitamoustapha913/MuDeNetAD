@@ -133,6 +133,8 @@ Every product now exceeds 80% mean logical Dice in both runs. Splicing connector
 
 [Calibrating the alarm on held-out good photos](QUORUM.md) preserved run A and partially recovered one more connector in B. The exploratory correction followed benchmark review. Two additional initializations performed worse, so the gain remains seed-sensitive.
 
+[Learning to outline areas that lost texture](QUIET_PATCH.md) improved a covered food region but introduced a logical and a physical miss in each run. Both replacement rules reduced overall Dice, so the scores above remain unchanged.
+
 No product reaches 85% mean structural Dice. Breakfast boxes show the largest gap between pooled and per-photo performance. These experiments used test feedback, so the results measure progress on this benchmark and still require blind evaluation.
 
 ## What does the newer inspector miss?
