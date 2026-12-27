@@ -7,14 +7,15 @@ from .habitat import focused_examples
 from .rind import field, fit, limits, project, proposals
 
 
-def bands(im, sub, nested=False):
+def bands(im, sub, nested=False, *, stable=False):
     # Evaluate moments only on the four-pixel sampling lattice.
     y, x = np.where(sub)
     x, y = 4 * x + 24, 4 * y + 24
     c = cv.copyMakeBorder(im, 24, 24, 24, 24, cv.BORDER_REFLECT).astype("f")
     g = cv.cvtColor(c, cv.COLOR_BGR2GRAY)
     dx, dy = cv.Sobel(g, cv.CV_32F, 1, 0), cv.Sobel(g, cv.CV_32F, 0, 1)
-    mag = cv.magnitude(dx, dy)
+    # Explicit operations avoid alignment-dependent rounding in the fused magnitude kernel.
+    mag = np.sqrt(dx * dx + dy * dy) if stable else cv.magnitude(dx, dy)
     fine = np.abs(g - cv.blur(g, (5, 5)))
     planes = np.dstack((c, c * c, dx, dy, mag, fine, fine * fine))
     integral = cv.integral(planes, sdepth=cv.CV_64F)

@@ -7,18 +7,18 @@ from .rind import field, fit
 from .sieve import regions
 
 
-def describe(im):
+def describe(im, *, stable=False):
     grid = np.ones(im[::4, ::4].shape[:2], bool)
-    return bands(im, grid).reshape(*grid.shape, 30)
+    return bands(im, grid, stable=stable).reshape(*grid.shape, 30)
 
 
-def bank(images):
+def bank(images, *, stable=False):
     rng = np.random.default_rng(42)
     samples = []
     positions = []
     total = squares = None
     for im in images:
-        a = describe(im).reshape(-1, 30)
+        a = describe(im, stable=stable).reshape(-1, 30)
         center = a[:, :10].astype("d")
         if total is None:
             total = np.zeros_like(center)

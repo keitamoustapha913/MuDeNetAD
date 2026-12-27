@@ -50,3 +50,11 @@ For each of the five highest-mass components, measure its total positive respons
 At a margin of 1.4 the spread rule found no new real defects. The spatial model added one false alarm in A. At the normal maximum alone, the spatial peak rule reached a missed connector at 35.6% Dice in A but increased total good-photo alarms from 2 to 21. The spatial local average rule reached a missed bag at 78.1% Dice in B but increased alarms from 2 to 30. Neither recovery repeated in both runs. The current detector remains unchanged.
 
 The improvement concerns candidate quality. The challenge is selecting a real defect over higher-scoring normal edges. Benchmark feedback informed this investigation and the choice of candidate budgets to highlight. The stored replay reports every allocation and the tested alarm rules.
+
+## Repeating the normal fit
+
+Two extractions on the same good bottle photographs differed by up to 0.00000763 in training features. The differences occurred in edge magnitude and coherence statistics and their position references. Retraining twice on either fixed feature bank gave identical weights within the pair, but rebuilding the bank changed the weights.
+
+The optional stable path computes the gradient norm with separate squares, addition and square root. It avoids variation observed with OpenCV's magnitude kernel. Two fresh extractions on the same bottle images gave identical training features, position references and seed-42 spatial network weights on this CPU. The earlier experiment keeps its original calculation for comparison. This result does not establish exact reproducibility across hardware.
+
+Run `python -m normal_parts.canopy_stability "$HOME/Downloads/juice_bottle"` in the vision environment. Add `--original` for the older calculation. Its differences can depend on the execution environment and may not appear in every pair.

@@ -98,3 +98,16 @@ class CanopyTest(unittest.TestCase):
             np.testing.assert_array_equal(actual[3], expected)
             self.assertGreater(actual[3][1], actual[0][1])
             self.assertEqual(replay(rows, record["plain"]), rows)
+
+    def test_stable_descriptors(self):
+        from unittest.mock import patch
+
+        from normal_parts.canopy import bank
+
+        rng = np.random.default_rng(42)
+        images = [rng.integers(0, 256, (123, 219, 3), dtype=np.uint8) for _ in range(3)]
+        with patch("normal_parts.annulus.cv.magnitude", side_effect=AssertionError):
+            a, x = bank(images, stable=True)
+            b, y = bank((im.copy() for im in images), stable=True)
+        np.testing.assert_array_equal(a, b)
+        np.testing.assert_array_equal(x, y)
