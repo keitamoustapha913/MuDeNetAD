@@ -132,6 +132,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Comparing color and texture predictions](SITE_HIDE.md) recovered 11 logical bottle misses without changing physical or good-photo predictions. Removing the dominant region from the texture classifier failed validation.
 
+[Learning material regions by predicting patch locations](SITE_MIX.md) recovered ten logical and nine physical breakfast-box misses in both runs. Restricting the check to the spatial route avoided oversized warnings on pushpins.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
