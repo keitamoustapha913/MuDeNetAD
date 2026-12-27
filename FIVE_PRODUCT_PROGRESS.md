@@ -29,18 +29,20 @@ Breakfast boxes and connectors account for 40 of the 52 complete physical misses
 
 [Comparing tracked patches with normal appearances](TRACK_RESIDUAL.md) raised combined bottle Dice above 85% and reduced complete physical misses to 23 of 94 at both seeds.
 
-[Learning whether ingredients have mixed or moved](DISPERSION.md) raised combined breakfast-box Dice above 80% at both seeds. All five products now clear the logical and combined targets individually. None clears the structural target. [Checking for material outside the usual parts](REMNANT.md) improved screw-bag structural Dice from 6.98% and 5.27% to 26.32% and 16.53%. Each cell below shows seed 42 followed by seed 7.
+[Learning whether ingredients have mixed or moved](DISPERSION.md) raised combined breakfast-box Dice above 80% at both seeds. All five products now clear the logical and combined targets individually. None clears the structural target. [Checking for material outside the usual parts](REMNANT.md) improved screw-bag structural Dice from 6.98% and 5.27% to 26.32% and 16.53%.
+
+[Learning which colours are unusual](COLOUR_SUPPORT.md) recovered 57 and 55 completely missed physical defects without adding good-photo alarms. Each cell below shows seed 42 followed by seed 7.
 
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
-| Juice bottle | 89.65% / 88.60% | 67.07% / 60.23% | 86.63% / 85.61% |
-| Breakfast box | 87.90% / 85.78% | 81.12% / 74.89% | 86.56% / 84.71% |
-| Screw bag | 85.78% / 85.86% | 26.32% / 16.53% | 84.84% / 84.08% |
-| Pushpins | 89.96% / 90.00% | 22.51% / 16.47% | 89.30% / 88.47% |
-| Splicing connectors | 91.86% / 92.36% | 33.23% / 29.48% | 88.11% / 87.48% |
-| All five | 88.58% / 88.07% | 68.26% / 60.49% | 86.66% / 85.59% |
+| Juice bottle | 89.65% / 88.60% | 67.29% / 60.48% | 86.65% / 85.64% |
+| Breakfast box | 87.90% / 85.78% | 81.13% / 74.90% | 86.56% / 84.72% |
+| Screw bag | 85.78% / 85.86% | 41.72% / 26.93% | 84.98% / 84.21% |
+| Pushpins | 89.96% / 90.00% | 47.51% / 29.88% | 89.44% / 88.60% |
+| Splicing connectors | 91.86% / 92.36% | 39.71% / 35.93% | 89.12% / 88.84% |
+| All five | 88.58% / 88.07% | 70.51% / 62.86% | 86.92% / 85.92% |
 
-The newer detector still uses hand-designed checks. At the two seeds it missed 93 and 102 of 561 logical defects completely and flagged 3 and 4 of 575 good photos. It completely missed 278 and 272 of 432 physical defects. The hybrid system above remains much stronger on damage.
+The newer detector still uses hand-designed checks. At the two seeds it missed 93 and 102 of 561 logical defects completely and flagged 3 and 4 of 575 good photos. It completely missed 221 and 217 of 432 physical defects. The hybrid system above remains much stronger on damage.
 
 ## Learning where moving labels belong
 
