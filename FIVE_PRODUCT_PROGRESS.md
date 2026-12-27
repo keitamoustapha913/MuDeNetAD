@@ -215,6 +215,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Rechecking paired lengths across rotations](SITE_LENGTH.md) reduced healthy bag alarms from 9 and 12 to 7 and 6. Mean logical Dice rose to 74.05% and 75.89%.
 
+[Refining unfamiliar object outlines](SITE_POLISH.md) increased structural Dice on bags to 81.66% and 80.91%.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
