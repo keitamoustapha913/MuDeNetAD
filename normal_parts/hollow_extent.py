@@ -97,10 +97,10 @@ def extent(net, im, point):
 
 
 class ExtentCheck:
-    def __init__(self, train, val):
+    def __init__(self, train, val, seeds=(42, 7, 13, 31)):
         from .local_hollow import Hollow
 
-        self.detector = Hollow.learn(train, val)
+        self.detector = Hollow.learn(train, val, seeds)
         self.limits = self.detector.limits
         self.nets = {s: train_extent(train, s) for s in [42, 7]}
 
@@ -113,3 +113,34 @@ class ExtentCheck:
             for k, net in self.nets.items()
             if net is not None
         }
+
+
+class HollowInspector:
+    """Add a learned outline only when the previous stages issued no warning."""
+
+    def __init__(self, prior, detector, net):
+        self.prior = prior
+        self.detector = detector
+        self.net = net
+
+    @property
+    def route(self):
+        return self.prior.route
+
+    @classmethod
+    def learn(cls, train, val, seed):
+        from .local_hollow import Hollow
+        from .path_shift import ShiftInspector
+
+        return cls(
+            ShiftInspector.learn(train, val, seed),
+            Hollow.learn(train, val),
+            train_extent(train, seed),
+        )
+
+    def predict(self, image):
+        old = self.prior.predict(image)
+        if old.any() or self.net is None:
+            return old
+        point = self.detector.proposals(image).get("full")
+        return old if point is None else extent(self.net, image, point)

@@ -17,7 +17,9 @@ if __name__ == "__main__":
     torch.set_num_threads(1)
     root = Path(sys.argv[1])
     model = ExtentCheck(
-        load_normals(root / "train/good"), load_normals(root / "validation/good")
+        load_normals(root / "train/good"),
+        load_normals(root / "validation/good"),
+        tuple(map(int, sys.argv[3:])) or (42, 7, 13, 31),
     )
     record = evaluate_detector(root, model)
     print([(k, v) for k, (t, v) in record["images"].items() if v])

@@ -4,6 +4,10 @@ Imagine an inspector who learns by looking at good products. A scratch is a phys
 
 We tested 1,568 photographs. There were 575 good products, 561 with logical problems and 432 with physical damage. We ran the evaluation with two different starting points for training, called seeds 42 and 7. Both use the same test photographs.
 
+## Finding small punctures
+
+[Learning from simulated depressions](LOCAL_HOLLOW.md) recovered two breakfast-box defects across two sets of four training starts. The fresh five-product replay reached 91.539% logical, 86.385% structural and 91.080% combined Dice. The mean structural score per damaged photo rose from 66.45% to 66.70%. Complete physical misses fell from 59 to 57 out of 432, including 32 breakfast boxes. All 561 logical cases retained some overlap. Good-image alarms remained at 12 out of 575. The previous stages were replayed from saved counts.
+
 ## Learning to spot a small step in a wire
 
 The last completely missed logical defect was connector 007. The wire ends nearly touch, but their centers are offset. We taught a small network to recognize a lasting sideways step along a path. It practiced on measurements from good images with simulated steps, short deviations and smooth bends. It learned to mark both edges of the affected area. The check runs only when the earlier detector is silent and a suitable path was learned. We reject measurements that jump by more than the largest simulated step (1.1 wire widths), because the tracker sometimes follows a different object.

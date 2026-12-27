@@ -79,3 +79,15 @@ class TestExtent(unittest.TestCase):
         self.assertEqual(out.sum(), 24 * 27)
         self.assertTrue(out[23, 26])
         self.assertFalse(out[-1, -1])
+
+    def test_existing_warning_preserved(self):
+        from unittest.mock import Mock
+
+        from normal_parts.hollow_extent import HollowInspector
+
+        prior, detector = Mock(), Mock()
+        mask = np.eye(4, dtype=bool)
+        prior.predict.return_value = mask
+        inspector = HollowInspector(prior, detector, Mock())
+        self.assertIs(inspector.predict(None), mask)
+        detector.proposals.assert_not_called()

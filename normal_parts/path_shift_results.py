@@ -10,7 +10,7 @@ from .verified_pair_results import validate
 
 def apply_shift(old, record, variant="learned"):
     if set(old) != set(record["images"]):
-        raise ValueError("Different connector test sets")
+        raise ValueError("Different test sets")
     new = old.copy()
     for key, (truth, options) in record["images"].items():
         if truth != old[key][0]:
