@@ -57,6 +57,24 @@ def coverage(rows, result):
     }
 
 
+def structural_bound(rows, data):
+    """Best possible gain in mean damage Dice from these empty-mask proposals."""
+    count = empty = overlaps = 0
+    gain = 0.0
+    for name, old in rows.items():
+        for key, (truth, _, area) in old.items():
+            if not key.startswith("structural_anomalies/"):
+                continue
+            count += 1
+            if area:
+                continue
+            empty += 1
+            _, hit, pred, _ = data[name]["images"][key]
+            overlaps += hit > 0
+            gain += 200 * hit / (truth + pred)
+    return empty, overlaps, gain / count
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", nargs="?", type=Path)
@@ -70,6 +88,7 @@ if __name__ == "__main__":
             records[seed] = {n: read(args.folder / f"{n}{seed}.xz") for n in rows}
         for name, result in records[seed].items():
             print(seed, name, "candidate coverage", coverage(rows[name], result))
+        print(seed, "structural bound", structural_bound(rows, records[seed]))
         for mode in ("mass", "confidence", "both"):
             out = replay(rows, records[seed], mode)
             print(
