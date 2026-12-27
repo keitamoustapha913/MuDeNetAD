@@ -157,6 +157,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 [Estimating missing and extra material from aligned objects](SITE_PIECE.md) recovered nine complete pushpin misses per run. Mean structural Dice per damaged tray reached 32.94% / 34.14%.
 [Localizing color changes around repeated objects](SITE_TINT.md) raised structural Dice to 46.70% / 43.96% on trays and 54.52% / 53.22% on bags. Complete physical misses across the five products fell to 217 / 215.
 
+[Learning from bent and shortened points](SITE_BEND.md) raised experimental pushpin structural Dice to 57.81% / 53.38%. Across all five products both runs missed 198 of 432 physical defects.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
