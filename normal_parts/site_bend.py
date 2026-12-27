@@ -108,7 +108,7 @@ def features(x):
     return torch.cat([v, ridge, x.expand_as(v), y.expand_as(v)], 1)
 
 
-def fit(sets, seed, steps=500, shorten=True):
+def fit(sets, seed, steps=500, shorten=True, *, fine=False):
     normal, ends = sets
     rng = np.random.default_rng(seed)
     fake, target = zip(
@@ -123,29 +123,36 @@ def fit(sets, seed, steps=500, shorten=True):
     masks = torch.from_numpy(np.stack(target))
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(seed)
-        net = nn.Sequential(
-            nn.Conv2d(4, 12, 5, 2, 2),
-            nn.SiLU(),
-            nn.Conv2d(12, 16, 3, 2, 1),
-            nn.SiLU(),
-            nn.Conv2d(16, 24, 3, 1, 1),
-            nn.SiLU(),
-            nn.Conv2d(24, 16, 3, 1, 1),
-            nn.SiLU(),
-            nn.Conv2d(16, 2, 1),
-        )
+        if fine:
+            from .site_arc import Arc, overlap
+
+            net = Arc()
+        else:
+            net = nn.Sequential(
+                nn.Conv2d(4, 12, 5, 2, 2),
+                nn.SiLU(),
+                nn.Conv2d(12, 16, 3, 2, 1),
+                nn.SiLU(),
+                nn.Conv2d(16, 24, 3, 1, 1),
+                nn.SiLU(),
+                nn.Conv2d(24, 16, 3, 1, 1),
+                nn.SiLU(),
+                nn.Conv2d(16, 2, 1),
+            )
         opt = torch.optim.AdamW(net.parameters(), lr=0.004)
         for _ in range(steps):
             i = torch.randint(len(pos), (24,))
             j = torch.randint(len(neg), (48,))
             z = net(torch.cat([pos[i], neg[j]]))
-            m = nn.functional.avg_pool2d(masks[i, None], 4)[:, 0]
+            m = nn.functional.avg_pool2d(masks[i, None], 2 if fine else 4)[:, 0]
             target = torch.cat([m, torch.zeros_like(z[24:, 0])])
             loss = nn.functional.binary_cross_entropy_with_logits(
                 z[:, 0], target, pos_weight=torch.tensor(5.0)
             ) + nn.functional.binary_cross_entropy_with_logits(
                 z[:, 1].mean((1, 2)), (torch.arange(len(z)) < len(i)).float()
             )
+            if fine:
+                loss = loss + overlap(z[: len(i), 0], m)
             opt.zero_grad()
             loss.backward()
             opt.step()

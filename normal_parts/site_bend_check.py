@@ -16,14 +16,14 @@ from .site_bend import examples, fit, geometry, proposals
 from .site_route import candidate
 
 
-def run(root, count, shorten):
+def run(root, count, shorten, fine=False):
     train = load_normals(root / "train/good")
     model = geometry(train, count)
     print(model, flush=True)
     if model is None:
         return None
     sets = examples(train, model)
-    nets = {str(s): fit(sets, s, shorten=shorten) for s in (42, 7)}
+    nets = {str(s): fit(sets, s, shorten=shorten, fine=fine) for s in (42, 7)}
     limits = {}
     for im in load_normals(root / "validation/good"):
         for s, (score, _) in proposals(im, model, nets).items():
@@ -56,8 +56,9 @@ if __name__ == "__main__":
     torch.set_num_threads(1)
     cv.setNumThreads(1)
     routes = archive("site_set")
+    fine = "--fine" in sys.argv
     shorten = "--bend-only" not in sys.argv
-    roots = [Path(v) for v in sys.argv[1:] if v != "--bend-only"]
+    roots = [Path(v) for v in sys.argv[1:] if v not in ("--bend-only", "--fine")]
     if sorted(r.name for r in roots) != sorted(routes):
         raise ValueError("Supply all five collections")
     data = {}
@@ -67,8 +68,10 @@ if __name__ == "__main__":
             info["separation"], info.get("validation", 0), info.get("stable", 0)
         )
         data[root.name] = (
-            run(root, info["count"], shorten) if route == "stationary" else None
+            run(root, info["count"], shorten, fine) if route == "stationary" else None
         )
     name = "site_bend" if shorten else "site_bend_only"
+    if fine:
+        name += "_fine"
     with lzma.open(f"normal_parts_{name}.xz", "wt") as f:
         json.dump(data, f, allow_nan=False)
