@@ -138,6 +138,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Predicting the same path from both ends](SITE_PAIR.md) reduced complete logical misses on connectors to 22 in each run, with one additional false alarm. Pooled structural Dice declined.
 
+[Checking for breaks in a learned foreground](SITE_GAP.md) reduced connector logical misses from 22 / 22 to 12 / 11 and physical misses from 52 / 52 to 42 / 40. A direct color check had more false alarms.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
