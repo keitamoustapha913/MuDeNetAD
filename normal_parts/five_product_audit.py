@@ -64,7 +64,7 @@ def audit(data):
 
 
 if __name__ == "__main__":
-    from .rind_results import current
+    from .habitat_trim import current
 
     for seed in ("42", "7"):
         rows = current(seed)

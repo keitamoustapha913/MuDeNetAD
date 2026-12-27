@@ -16,7 +16,7 @@ from .rupture_results import eligible
 ARCHIVE = Path("normal_parts_rind.xz")
 
 
-def replay(rows, data, expected, mode="peak", factor=1.5, pad=1):
+def replay(rows, data, expected, mode="peak", factor=1.5, pad=1, *, selector=select):
     if data.keys() != expected:
         raise ValueError("Different material coverage")
     out = {n: d.copy() for n, d in rows.items()}
@@ -38,7 +38,7 @@ def replay(rows, data, expected, mode="peak", factor=1.5, pad=1):
                     if len(pair) != 2:
                         raise ValueError("Invalid counts")
                     validate([truth, *pair], truth)
-            j = select(values, cut, mode, factor)
+            j = selector(values, cut, mode, factor)
             if j is not None and not old[2]:
                 out[n][k] = [truth, *opts[j][pad]]
     return out
