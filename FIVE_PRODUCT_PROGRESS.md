@@ -79,16 +79,18 @@ Breakfast boxes and connectors account for 40 of the 52 complete physical misses
 
 [Estimating intact edges around tears](OUTLINE_REPAIR.md) improved 11 outlines in both runs. The number of completely missed defects stayed the same.
 
+[Refining unfamiliar object outlines](MOBILE_POLISH.md) raised screw-bag structural Dice from 84.03% and 83.01% to 84.96% and 83.95%. It changed seven and six outlines respectively, with no change in complete misses.
+
 The newer detector now meets **14 of 15 pooled targets**. Screw bags remain below the structural target. Each cell below shows seed 42 followed by seed 7.
 
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 90.07% / 90.07% | 85.64% / 85.92% | 89.49% / 89.53% |
 | Breakfast box | 87.90% / 88.23% | 85.24% / 85.99% | 87.63% / 87.70% |
-| Screw bag | 88.70% / 89.63% | 84.03% / 83.01% | 88.59% / 89.48% |
+| Screw bag | 88.70% / 89.63% | 84.96% / 83.95% | 88.62% / 89.50% |
 | Pushpins | 91.25% / 91.20% | 85.17% / 85.61% | 91.16% / 91.12% |
 | Splicing connectors | 93.88% / 93.87% | 87.56% / 86.72% | 93.56% / 93.50% |
-| All five | 90.11% / 90.46% | 85.48% / 85.86% | 89.74% / 90.00% |
+| All five | 90.11% / 90.46% | 85.54% / 85.92% | 89.75% / 90.01% |
 
 The newer detector still uses hand-designed checks. At the two seeds it missed 19 and 25 of 561 logical defects completely and flagged two and one of 575 good photos. It completely missed 85 and 84 of 432 physical defects. The hybrid system above remains much stronger on damage.
 
@@ -96,7 +98,7 @@ The newer detector still uses hand-designed checks. At the two seeds it missed 1
 
 Imagine a bag with the right number of parts but one extra nut in place of a washer. The inspector must learn the usual mix and point to the mistake. If it highlights a large missing inventory correctly but overlooks many smaller swaps, its pooled score can still look good. Counting photos where it touched none of the marked area gives a second view.
 
-These counts come from replaying the saved predictions through the [outline repair check](OUTLINE_REPAIR.md). Each pair shows runs 42 and 7 on the same photographs. Even a single overlapping pixel removes a photo from the miss count, so a low count alone cannot show that the outline was accurate.
+These counts come from replaying the saved predictions through the [mobile outline check](MOBILE_POLISH.md). Each pair shows runs 42 and 7 on the same photographs. Even a single overlapping pixel removes a photo from the miss count, so a low count alone cannot show that the outline was accurate.
 
 | Product | What the inspector checks | Logical misses | Physical misses |
 |---|---|---:|---:|
