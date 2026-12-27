@@ -47,30 +47,32 @@ Breakfast boxes and connectors account for 40 of the 52 complete physical misses
 
 [Learning which edges belong to familiar parts](MOBILE_RESIDUE.md) recovered another 11 and 12 damaged bags without new alarms on good bags.
 
-[Comparing the lengths of possible duplicates and narrowing colour warnings](MOBILE_AGREEMENT.md) reduced logical misses on bags to 9 and 11. Two better outlines raised structural Dice on bags by 6.25 and 4.76 percentage points. Neither correction reduced physical misses. Each cell below shows seed 42 followed by seed 7.
+[Comparing the lengths of possible duplicates and narrowing colour warnings](MOBILE_AGREEMENT.md) reduced logical misses on bags to 9 and 11. Two better outlines raised structural Dice on bags by 6.25 and 4.76 percentage points. Neither correction reduced physical misses.
+
+[Learning texture from artificial insertions](MOBILE_COPY.md) improved two damaged bag outlines in each run. Both runs now miss 20 of the 82 damaged bags. Each cell below shows seed 42 followed by seed 7.
 
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 89.65% / 88.60% | 67.29% / 60.48% | 86.65% / 85.64% |
 | Breakfast box | 87.90% / 88.23% | 85.24% / 85.99% | 87.63% / 87.70% |
-| Screw bag | 88.70% / 89.63% | 68.51% / 67.28% | 88.28% / 89.14% |
+| Screw bag | 88.70% / 89.63% | 71.87% / 70.82% | 88.33% / 89.21% |
 | Pushpins | 89.96% / 90.00% | 62.85% / 63.36% | 89.56% / 89.59% |
 | Splicing connectors | 93.88% / 93.87% | 87.56% / 86.72% | 93.56% / 93.50% |
-| All five | 89.92% / 90.11% | 80.47% / 79.11% | 89.05% / 89.14% |
+| All five | 89.92% / 90.11% | 80.63% / 79.31% | 89.06% / 89.16% |
 
-The newer detector still uses hand-designed checks. At the two seeds it missed 25 and 31 of 561 logical defects completely and flagged 2 of 575 good photos in each run. It completely missed 116 and 110 of 432 physical defects. The hybrid system above remains much stronger on damage.
+The newer detector still uses hand-designed checks. At the two seeds it missed 25 and 31 of 561 logical defects completely and flagged 2 of 575 good photos in each run. It completely missed 115 and 110 of 432 physical defects. The hybrid system above remains much stronger on damage.
 
 ## What does the newer inspector miss?
 
 Imagine a bag with the right number of parts but one extra nut in place of a washer. The inspector must learn the usual mix and point to the mistake. If it highlights a large missing inventory correctly but overlooks many smaller swaps, its pooled score can still look good. Counting photos where it touched none of the marked area gives a second view.
 
-These counts come from replaying the saved predictions through the [inventory and colour checks](MOBILE_AGREEMENT.md). Each pair shows runs 42 and 7 on the same photographs. Even a single overlapping pixel removes a photo from the miss count, so a low count alone cannot show that the outline was accurate.
+These counts come from replaying the saved predictions through the [learned texture checks](MOBILE_COPY.md). Each pair shows runs 42 and 7 on the same photographs. Even a single overlapping pixel removes a photo from the miss count, so a low count alone cannot show that the outline was accurate.
 
 | Product | What the inspector checks | Logical misses | Physical misses |
 |---|---|---:|---:|
 | Juice bottle | Does the label match the liquid, and is the fill level typical? | 5 / 6 of 142 | 18 / 17 of 94 |
 | Breakfast box | Is each food in its usual compartment? | 4 / 4 of 83 | 44 / 45 of 90 |
-| Screw bag | Are the counts and the pairing of lengths correct? | 9 / 11 of 137 | 21 / 20 of 82 |
+| Screw bag | Are the counts and the pairing of lengths correct? | 9 / 11 of 137 | 20 / 20 of 82 |
 | Pushpins | Is each expected position occupied by an intact pin? | 4 / 7 of 91 | 9 / 7 of 81 |
 | Splicing connectors | Are the expected terminals connected by an intact wire? | 3 / 3 of 108 | 24 / 21 of 85 |
 
