@@ -163,6 +163,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Checking whether materials moved in both directions](SITE_EXCHANGE.md) corrected four large mixed-region outlines. Breakfast-box structural Dice reached 71.66% / 71.52% with no change in complete misses.
 
+[Comparing patches within learned regions](SITE_OUTLIER.md) recovered 13 missed physical defects in breakfast boxes per run. Structural Dice reached 80.73% / 78.58% on boxes and 69.78% / 68.97% across all five products.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.

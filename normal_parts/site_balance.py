@@ -98,6 +98,24 @@ def choose(records, starts, index, minimum, threshold, motion=False):
     return np.where(value.max(0) > threshold, value.argmax(0), -1)
 
 
+def evidence(train, query, masks, n):
+    records = []
+    for mask in masks:
+        item = {"stats": {}}
+        for seed in (42, 7):
+            model = fit(train, mask, seed)
+            ratio, best, strongest, stats = measure(
+                model, query, mask, n, statistics=True
+            )
+            item["stats"][str(seed)] = stats
+            item[str(seed)] = (
+                ratio,
+                np.column_stack([best, strongest]).astype(float).round(4),
+            )
+        records.append(item)
+    return records
+
+
 def inspect(
     train, validation, photos, prior, minimum=2.0, threshold=1.5, index=0, replace=True
 ):
@@ -109,20 +127,7 @@ def inspect(
     if not masks:
         return list(prior)
     query = np.stack([describe(im) for batch in (validation, photos) for im in batch])
-    records = []
-    for mask in masks:
-        item = {"stats": {}}
-        for seed in (42, 7):
-            model = fit(train, mask, seed)
-            ratio, best, strongest, stats = measure(
-                model, query, mask, len(validation), statistics=True
-            )
-            item["stats"][str(seed)] = stats
-            item[str(seed)] = (
-                ratio,
-                np.column_stack([best, strongest]).astype(float).round(4),
-            )
-        records.append(item)
+    records = evidence(train, query, masks, len(validation))
     selected = choose(records, ("42", "7"), index, minimum, threshold, motion=True)
     results = []
     for j, old in zip(selected, prior, strict=True):
