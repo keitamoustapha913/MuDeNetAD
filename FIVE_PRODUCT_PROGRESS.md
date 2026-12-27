@@ -114,6 +114,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Learning two recurring lengths](EXTENT_SETS.md) recovered 41 and 31 of those 88 missed logical bags after calibration. It added eight and one false alarms respectively. This experiment remains separate from the main detector.
 
+[Checking both ends of a part](EXTENT_PROFILE.md) reduced experimental false alarms on healthy bags from nine and three to two in both runs. Complete logical misses changed from 47 and 57 to 49 and 55. The main detector is unchanged.
+
 [A shared network trained on synthetic marks](FLANK.md) recovered the same damaged breakfast box with two separately trained model pairs. The second pair also flagged two healthy bottles. The current check compares the proposed marks with nearby features on good products. It recovered four and five physical defects over the previous baseline and added one false alarm in run B.
 
 ## How well does the newer detector outline a typical defect?
