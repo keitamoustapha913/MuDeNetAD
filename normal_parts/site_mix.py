@@ -116,10 +116,11 @@ def composition(train, query, mask, seed):
     return np.stack([*distance, (-z).max((1, 2)), np.abs(z).max((1, 2))], 1)
 
 
-def propose(train, query, n, seed):
+def propose(train, query, n, seed, *, masks=None):
     if n < 2 or n >= len(query):
         raise ValueError("Need validation and query images")
-    masks = learn(train, seed)
+    if masks is None:
+        masks = learn(train, seed)
     if not masks:
         return (
             np.zeros((len(query), 4)),
