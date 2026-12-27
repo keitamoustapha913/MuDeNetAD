@@ -201,6 +201,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Revisiting small warnings near a missing end](SITE_ENDPOINT.md) raised screw-bag structural Dice to 72.55% and 71.24%.
 
+[Recovering gaps in a learned outer silhouette](SITE_WRAP.md) raised screw-bag structural Dice to 75.69% and 74.51%, recovering seven complete misses per run.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
