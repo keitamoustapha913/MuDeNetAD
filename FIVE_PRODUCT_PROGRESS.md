@@ -127,6 +127,8 @@ Every product now exceeds 80% mean logical Dice in both runs. Splicing connector
 
 [Testing a learned surface alarm](SIEVE.md) showed that even the best of five candidate outlines could not touch 32 and 34 remaining misses in the two runs. Product-specific calibration improved simulated detections but added false alarms on real good products. The detector remains unchanged.
 
+[Scanning the full image with learned spatial expectations](CANOPY.md) produced candidate masks touching six previously missed physical defects outside breakfast boxes in each run. Sharing five slots between the two searches increased coverage from 17 and 16 misses to 21 and 19. The alarm rules did not reliably select these candidates, so the main scores are unchanged.
+
 No product reaches 85% mean structural Dice. Breakfast boxes show the largest gap between pooled and per-photo performance. These experiments used test feedback, so the results measure progress on this benchmark and still require blind evaluation.
 
 ## What does the newer inspector miss?
