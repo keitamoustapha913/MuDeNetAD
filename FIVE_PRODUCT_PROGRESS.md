@@ -118,6 +118,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Measuring the best possible score with fixed outlines](SITE_SCALE.md) showed that even perfect selection would leave all three spatial products below both targets. Adjusting for normal local variation recovered 17 / 20 logical misses with one extra good-photo alarm per run.
 
+[Learning when the whole scene has changed](SITE_SCENE.md) raised shared selector logical Dice to 69.36% / 70.36% by correcting seven and nine full-frame connector outlines. Complete misses stayed unchanged.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
