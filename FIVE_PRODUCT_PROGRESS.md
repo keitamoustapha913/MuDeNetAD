@@ -90,7 +90,7 @@ Breakfast boxes and connectors account for 40 of the 52 complete physical misses
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 90.07% / 90.07% | 85.64% / 85.92% | 89.49% / 89.53% |
-| Breakfast box | 89.53% / 89.76% | 85.85% / 86.56% | 89.01% / 89.01% |
+| Breakfast box | 89.53% / 89.76% | 85.85% / 86.57% | 89.02% / 89.01% |
 | Screw bag | 93.81% / 93.72% | 85.95% / 85.27% | 93.65% / 93.55% |
 | Pushpins | 91.37% / 91.37% | 85.17% / 85.61% | 91.28% / 91.29% |
 | Splicing connectors | 94.09% / 94.08% | 87.57% / 86.72% | 93.76% / 93.70% |
@@ -111,15 +111,15 @@ The [five-product audit](normal_parts/five_product_audit.py) checks all 15 targe
 | Product | Mean logical Dice | Mean structural Dice | Mean combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 87.83% / 87.81% | 71.34% / 71.73% | 81.26% / 81.41% |
-| Breakfast box | 85.83% / 85.64% | 45.39% / 42.60% | 64.79% / 63.25% |
+| Breakfast box | 85.83% / 85.64% | 45.46% / 42.70% | 64.83% / 63.30% |
 | Screw bag | 84.70% / 84.68% | 74.31% / 74.27% | 80.81% / 80.78% |
 | Pushpins | 89.12% / 89.12% | 80.50% / 80.83% | 85.06% / 85.22% |
 | Splicing connectors | 83.59% / 83.58% | 57.16% / 58.50% | 71.95% / 72.54% |
-| All five | 86.16% / 86.12% | 65.42% / 65.25% | 77.14% / 77.04% |
+| All five | 86.16% / 86.12% | 65.44% / 65.27% | 77.15% / 77.05% |
 
 Every product now exceeds 80% mean logical Dice in both runs. Splicing connectors now have the lowest mean logical Dice at 83.59% and 83.58%.
 
-[Simulating light and shadow on damaged surfaces](RUPTURE.md) recovered the same previously missed fruit defect in both runs without changing any other predictions. [Checking stable surfaces across all five products](MOULD.md) recovered two more damaged boxes per run. A simpler contrast check matched the shared network with the same margin. No product reaches 85% mean structural Dice. Breakfast boxes show the largest gap between pooled and per-photo performance. These experiments used test feedback, so the results measure progress on this benchmark and still require blind evaluation.
+[Simulating light and shadow on damaged surfaces](RUPTURE.md) recovered the same previously missed fruit defect in both runs without changing any other predictions. [Checking stable surfaces across all five products](MOULD.md) recovered two more damaged boxes per run. A simpler contrast check matched the shared network with the same margin. [Learning the two outlines](FISSURE.md) improved both in both runs. No product reaches 85% mean structural Dice. Breakfast boxes show the largest gap between pooled and per-photo performance. These experiments used test feedback, so the results measure progress on this benchmark and still require blind evaluation.
 
 ## What does the newer inspector miss?
 
