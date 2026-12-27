@@ -154,6 +154,7 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 [Learning inventories inside a discovered region](SITE_ORBIT.md) raised combined breakfast-box Dice to 81.13% / 80.82%. All five now pass both pooled logical and combined targets in this experiment.
 [Checking disagreements in predicted size](SITE_RESIDUE.md) raised pooled structural Dice to 58.38% / 58.55% and reduced complete physical misses to 248 / 238.
 [Recognizing oversized parts](SITE_SHELL.md) raised screw-bag structural Dice to 41.99% / 40.29%. Only five and six photos changed, so the improvement is concentrated in large defects.
+[Estimating missing and extra material from aligned objects](SITE_PIECE.md) recovered nine complete pushpin misses per run. Mean structural Dice per damaged tray reached 32.94% / 34.14%.
 
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
