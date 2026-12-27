@@ -82,5 +82,9 @@ def run(root, folder, seeds=("42", "7")):
 if __name__ == "__main__":
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    for r in sys.argv[2:]:
-        run(Path(r), Path(sys.argv[1]))
+    args = sys.argv[1:]
+    paired = args[0] == "--partners"
+    if paired:
+        args.pop(0)
+    for r in args[1:]:
+        run(Path(r), Path(args[0]), ("13", "31") if paired else ("42", "7"))

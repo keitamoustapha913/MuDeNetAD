@@ -123,7 +123,7 @@ def combined(nets, refs, loc, cuts, im, prior, **params):
     return outline(im, pairs[i][0][j][1])
 
 
-def learn(sampled_images, validation, seed):
+def fit_with_validation(sampled_images, validation, seed):
     """Fit both scanners on every fourth normal image supplied by the caller."""
     from .canopy import bank, train
 
@@ -136,4 +136,8 @@ def learn(sampled_images, validation, seed):
             normal, scan(nets, refs, describe(im, stable=True), loc), strict=True
         ):
             store.append(values)
-    return nets, refs, loc, [calibrate(groups) for groups in normal]
+    return (nets, refs, loc, [calibrate(groups) for groups in normal]), normal
+
+
+def learn(sampled_images, validation, seed):
+    return fit_with_validation(sampled_images, validation, seed)[0]

@@ -62,3 +62,31 @@ def predict(models, margin, im, prior):
         return prior
     i, j = selection
     return outline(im, pairs[i][0][j][1])
+
+
+def robust_margin(collections):
+    """Cover eligible normal holdouts and estimate a guard from all channel maxima."""
+    collections = list(collections)
+    observed = shared_margin(collections)
+    gaps = []
+    for groups in collections:
+        maxima = np.asarray(
+            [np.max(group, axis=0)[[1, 3]] if group else [0.0, 0.0] for group in groups]
+        )
+        second, first = np.sort(maxima, axis=0)[-2:]
+        gaps.extend(first / second)
+    lower, upper = np.percentile(gaps, [25, 75])
+    return max(observed, min(max(gaps), upper + 1.5 * (upper - lower)))
+
+
+def learn(collections, seed):
+    """Fit one scanner pair per product and calibrate using only normal images."""
+    from .exemplar import fit_with_validation
+
+    models = {}
+    groups = []
+    for name, (sampled, validation) in collections.items():
+        model, normal = fit_with_validation(sampled, validation, seed)
+        models[name] = [model]
+        groups.extend(normal)
+    return models, robust_margin(groups)
