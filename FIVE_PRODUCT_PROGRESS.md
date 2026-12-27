@@ -161,6 +161,8 @@ Every product now exceeds 80% mean logical Dice in both runs. Splicing connector
 
 [Checking for unusually smooth surfaces](FINISH_TEXTURE.md) recovered one more breakfast box in A without adding false alarms. B already found this object. The tables include this change.
 
+[Sharing a texture network across products](FINISH_CONTEXT.md) improved mean simulated texture-loss AUROC from 82.94% to 91.01% when each product was excluded from neural training. Modeling normal variation improved standalone structural Dice in both runs. It recovered no additional missed defects and added a false alarm in A, so the main results are unchanged.
+
 No product reaches 85% mean structural Dice. Breakfast boxes show the largest gap between pooled and per-photo performance. These experiments used test feedback, so the results measure progress on this benchmark and still require blind evaluation.
 
 ## What does the newer inspector miss?

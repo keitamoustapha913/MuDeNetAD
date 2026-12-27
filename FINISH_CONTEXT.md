@@ -37,6 +37,20 @@ We tested the same alarm rule as the earlier surface check. A 13 × 13 average m
 
 Raw shared weights added no detections to that baseline. Centered inputs added four and two false alarms. When the target product was excluded from training, centered inputs added two false alarms per run. None of those variants recovered an additional defect.
 
+The following scores measure the texture check alone on the complete structural benchmark. Each pair shows seeds 42 and 7. A hit means at least one overlapping pixel. Good-photo alarms are included in pooled Dice.
+
+| Inputs | Pooled structural Dice | Hits out of 432 | Alarms out of 575 |
+|---|---:|---:|---:|
+| Raw shared | 9.56% / 9.55% | 12 / 14 | 0 / 0 |
+| Centered shared | 7.24% / 6.86% | 8 / 8 | 4 / 2 |
+| Variation shared | 13.03% / 13.58% | 14 / 14 | 1 / 0 |
+| Centered held out | 11.68% / 7.38% | 13 / 6 | 2 / 2 |
+| Variation held out | 12.65% / 12.30% | 13 / 13 | 2 / 0 |
+
+Variation improved standalone pooled Dice over centered inputs in both training settings and both seeds. The fixed control reached 10.22% with 17 hits and no healthy alarms. It found more damaged photos than any neural variant.
+
+None of the new checks recovered any previously empty prediction on a defective photo. In run A the shared variation model marked 78,318 pixels on a healthy breakfast box. The held-out model flagged two healthy boxes and the resulting system dropped to 84.20% pooled structural Dice across products. Run B added no alarms. The existing per-product check remains in the main inspector. The gain on simulated texture loss does not establish that the remaining defects involve this kind of change.
+
 ## Reproduction
 
 Set the Bash array `roots` to the five dataset directories. Each contains train, validation and test splits. Run from the repository root.

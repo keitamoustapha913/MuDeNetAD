@@ -44,3 +44,24 @@ class ContextTest(unittest.TestCase):
         prev["product"]["b"][0] = 2
         with self.assertRaises(ValueError):
             replay(d, 0, prev)
+
+
+class ArchiveTest(unittest.TestCase):
+    def test_matched_comparison(self):
+        from normal_parts.extent_mass_results import read
+        from normal_parts.five_product_audit import audit
+
+        left = read("finish_context")
+        right = read("finish_spread")
+        for i in range(7):
+            a = replay(left, i)
+            b = replay(right, i)
+            if i < 3:
+                self.assertEqual(a, b)
+            for rows in (a, b):
+                self.assertEqual(len(list(audit(rows))), 18)
+        for name in left:
+            for field in ("validation", "held"):
+                self.assertEqual(left[name][field][:3], right[name][field][:3])
+            for photo, (truth, _) in left[name]["test"].items():
+                self.assertEqual(right[name]["test"][photo][0], truth)
