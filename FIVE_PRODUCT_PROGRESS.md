@@ -27,18 +27,20 @@ Breakfast boxes and connectors account for 40 of the 52 complete physical misses
 
 [Learning the usual mix of objects and identifying misplaced material](INTRUDER.md) raised breakfast-box logical Dice above 80% at both seeds. All five products now meet the logical target individually.
 
-[Comparing tracked patches with normal appearances](TRACK_RESIDUAL.md) raised combined bottle Dice above 85% and reduced complete physical misses to 23 of 94 at both seeds. Four products now clear the combined target individually. Breakfast boxes remain below 80%. Each cell below shows seed 42 followed by seed 7.
+[Comparing tracked patches with normal appearances](TRACK_RESIDUAL.md) raised combined bottle Dice above 85% and reduced complete physical misses to 23 of 94 at both seeds.
+
+[Learning whether ingredients have mixed or moved](DISPERSION.md) raised combined breakfast-box Dice above 80% at both seeds. All five products now clear the logical and combined targets individually. None clears the structural target. Each cell below shows seed 42 followed by seed 7.
 
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 89.65% / 88.60% | 67.07% / 60.23% | 86.63% / 85.61% |
-| Breakfast box | 82.30% / 81.14% | 51.53% / 47.32% | 74.13% / 72.53% |
+| Breakfast box | 87.90% / 85.78% | 81.12% / 74.89% | 86.56% / 84.71% |
 | Screw bag | 85.78% / 85.90% | 6.98% / 5.27% | 84.49% / 83.76% |
 | Pushpins | 89.96% / 90.00% | 22.51% / 16.47% | 89.30% / 88.47% |
 | Splicing connectors | 91.86% / 92.36% | 33.23% / 29.48% | 88.11% / 87.48% |
-| All five | 87.28% / 86.97% | 49.89% / 44.28% | 83.05% / 82.00% |
+| All five | 88.58% / 88.08% | 67.38% / 59.69% | 86.56% / 85.50% |
 
-The newer detector still uses hand-designed checks. At the two seeds it missed 93 and 103 of 561 logical defects completely and flagged 3 and 4 of 575 good photos. It completely missed 281 and 275 of 432 physical defects. The hybrid system above remains much stronger on damage.
+The newer detector still uses hand-designed checks. At the two seeds it missed 93 and 103 of 561 logical defects completely and flagged 3 and 4 of 575 good photos. It completely missed 279 and 275 of 432 physical defects. The hybrid system above remains much stronger on damage.
 
 ## Learning where moving labels belong
 
