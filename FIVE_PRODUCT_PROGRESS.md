@@ -21,6 +21,10 @@ These are the [material context replay](RING_EXCHANGE.md) results for the fresh 
 
 Breakfast boxes and connectors account for 40 of the 52 complete physical misses. Screw bags cleared the structural target by just 0.04 percentage points and earlier training repeats often fell below it. The system still uses hand-designed checks alongside learned models. Test failures guided development, so a blind evaluation remains necessary.
 
+## Testing shortages and surpluses
+
+[Using the direction of a quantity change](SIGNED_QUANTITY.md) raised the standalone model’s pooled logical Dice from 25.68% to 34.00% and from 26.06% to 33.46%. The largest gain was on pushpins, where narrower outlines also missed several small defects entirely. Structural Dice fell. This experiment has not replaced the hybrid inspector.
+
 ## Learning which quantities stay constant
 
 [A shared neural vocabulary](CONSERVED.md) measured how much of each pattern appeared in normal photos. A finer grid with early averaging raised standalone screw-bag logical Dice from 11.89% to 21.12% and from 14.08% to 22.42%. Both runs had zero good-bag alarms with one learned quantity. Across all five products the finer grid reduced pooled logical Dice at both starts. Broad masks still miss or poorly outline many individual parts. This remains a separate experiment.
