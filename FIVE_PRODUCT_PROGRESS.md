@@ -66,6 +66,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning when to count and when positions matter](SITE_SPACING.md) replaced two 95% rules in the shared selector. With 16 healthy validation photos sampled per product, the full-data count decision held in 250 of 250 subsets at each of four training starts, up from 217. All five full-data routes and their parameters matched. The pixel scores below are from the preceding localization audit.
 
+[Learning from missing and extra peaks](SITE_RECOUNT.md) made the count decision more stable when a component was hard to see. With local blur on 20% of healthy screw-bag validation photos the network retained four compact parts in 40 of 40 trials, up from five. A fixed strength cutoff with a majority vote also passed all 40. Full-data route choices and their parameters matched on all five products.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |

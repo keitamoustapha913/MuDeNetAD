@@ -80,6 +80,11 @@ def resolve(net, pop, train, held):
     k, _ = count(net, held)
     if not corroborate(net, train, k):
         return "spatial", pop, None
+    return layout(net, pop, train, held, k)
+
+
+def layout(net, pop, train, held, k):
+    """Route a confirmed count using the learned site separation score."""
     if k != pop.count:
         low, high = np.quantile(train[::12, :, 0], [0.05, 0.95], axis=0)
         a, b = low[k - 1], high[k]

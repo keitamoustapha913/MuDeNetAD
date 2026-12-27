@@ -4,7 +4,6 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import site_spacing
 from .block_inspect import Reference, Shared
 from .grid_context import describe
 from .mobile_set import MobileSet
@@ -12,6 +11,7 @@ from .peak_set import discover, gradient, scan
 from .site_frame import Trellis
 from .site_frame import learn as learn_frame
 from .site_mass import learn
+from .site_recount import Recount
 from .site_set import Occupancy, sites
 
 
@@ -41,16 +41,16 @@ def peaks_at(images, radius, count=21):
 
 
 def discover_route(train, val):
-    """Learn a count boundary and reuse its network to test site separation."""
+    """Learn repeated counts, per-photo consistency and site separation."""
     sample = train[::12]
     pop = discover(sample)
     if not pop.radius:
         return "spatial", pop, None
-    net = site_spacing.fit(peaks_at(sample, pop.radius)[:, :, 0])
-    held = peaks_at(val, pop.radius)
-    if not site_spacing.count(net, held)[0]:
+    rows = peaks_at(train, pop.radius, 23)
+    model = Recount.learn(rows)
+    if not model.k:
         return "spatial", pop, None
-    return site_spacing.resolve(net, pop, peaks_at(train, pop.radius), held)
+    return model.resolve(pop, rows, peaks_at(val, pop.radius, 23))
 
 
 def bank(images):
