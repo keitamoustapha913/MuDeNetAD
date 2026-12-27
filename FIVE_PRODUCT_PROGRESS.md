@@ -41,34 +41,36 @@ Breakfast boxes and connectors account for 40 of the 52 complete physical misses
 
 [Learning which lengths belong together](MOBILE_EXTENT.md) reduced complete logical misses on screw bags from 67 and 72 to 22 and 20. Both runs retained all previously overlapping logical predictions.
 
-[Checking broken and extra compact parts](MOTIF_DAMAGE.md) reduced logical misses on bags to 13 and 14. Both runs still missed half of the 82 damaged bags. Each cell below shows seed 42 followed by seed 7.
+[Checking broken and extra compact parts](MOTIF_DAMAGE.md) reduced logical misses on bags to 13 and 14. At that stage both runs still missed half of the 82 damaged bags.
+
+[Reconstructing missing foreground](STABLE_OUTLINE.md) recovered nine damaged bags in each run, leaving 32 complete misses. Each cell below shows seed 42 followed by seed 7.
 
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 89.65% / 88.60% | 67.29% / 60.48% | 86.65% / 85.64% |
 | Breakfast box | 87.90% / 88.23% | 85.24% / 85.99% | 87.63% / 87.70% |
-| Screw bag | 88.00% / 89.02% | 44.29% / 43.94% | 87.21% / 88.20% |
+| Screw bag | 88.00% / 89.02% | 53.01% / 52.87% | 87.35% / 88.34% |
 | Pushpins | 89.96% / 90.00% | 62.85% / 63.36% | 89.56% / 89.59% |
 | Splicing connectors | 93.88% / 93.87% | 87.56% / 86.72% | 93.56% / 93.50% |
-| All five | 89.70% / 89.92% | 79.33% / 78.01% | 88.74% / 88.87% |
+| All five | 89.70% / 89.92% | 79.74% / 78.43% | 88.78% / 88.91% |
 
-The newer detector still uses hand-designed checks. At the two seeds it missed 29 and 34 of 561 logical defects completely and flagged 2 of 575 good photos in each run. It completely missed 136 and 131 of 432 physical defects. The hybrid system above remains much stronger on damage.
+The newer detector still uses hand-designed checks. At the two seeds it missed 29 and 34 of 561 logical defects completely and flagged 2 of 575 good photos in each run. It completely missed 127 and 122 of 432 physical defects. The hybrid system above remains much stronger on damage.
 
 ## What does the newer inspector miss?
 
 Imagine a bag with the right number of parts but one extra nut in place of a washer. The inspector must learn the usual mix and point to the mistake. If it highlights a large missing inventory correctly but overlooks many smaller swaps, its pooled score can still look good. Counting photos where it touched none of the marked area gives a second view.
 
-These counts come from replaying the saved predictions through the [compact part checks](MOTIF_DAMAGE.md). Each pair shows runs 42 and 7 on the same photographs. Even a single overlapping pixel removes a photo from the miss count, so a low count alone cannot show that the outline was accurate.
+These counts come from replaying the saved predictions through the [outline checks](STABLE_OUTLINE.md). Each pair shows runs 42 and 7 on the same photographs. Even a single overlapping pixel removes a photo from the miss count, so a low count alone cannot show that the outline was accurate.
 
 | Product | What the inspector checks | Logical misses | Physical misses |
 |---|---|---:|---:|
 | Juice bottle | Does the label match the liquid, and is the fill level typical? | 5 / 6 of 142 | 18 / 17 of 94 |
 | Breakfast box | Is each food in its usual compartment? | 4 / 4 of 83 | 44 / 45 of 90 |
-| Screw bag | Are the counts and the pairing of lengths correct? | 13 / 14 of 137 | 41 / 41 of 82 |
+| Screw bag | Are the counts and the pairing of lengths correct? | 13 / 14 of 137 | 32 / 32 of 82 |
 | Pushpins | Is each expected position occupied by an intact pin? | 4 / 7 of 91 | 9 / 7 of 81 |
 | Splicing connectors | Are the expected terminals connected by an intact wire? | 3 / 3 of 108 | 24 / 21 of 85 |
 
-Screw bags account for just over two fifths of all logical misses in each run. Breakfast boxes and screw bags together account for about two thirds of physical misses. These are the largest opportunities to improve how often the inspector finds the defect on an individual product.
+Screw bags account for just over two fifths of all logical misses in each run. Breakfast boxes and screw bags together account for about three fifths of physical misses. These are the largest opportunities to improve how often the inspector finds the defect on an individual product.
 
 ## Learning where moving labels belong
 
