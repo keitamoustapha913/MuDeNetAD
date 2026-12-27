@@ -4,6 +4,10 @@ Imagine an inspector who learns by looking at good products. A scratch is a phys
 
 We tested 1,568 photographs. There were 575 good products, 561 with logical problems and 432 with physical damage. We ran the evaluation with two different starting points for training, called seeds 42 and 7. Both use the same test photographs.
 
+## Latest experimental results
+
+The [five-product audit](SITE_AUDIT.md) reports 15 of 15 pooled targets in both runs. Each run still missed 76 of 432 physical defects. The audit includes per-image scores and the effect of removing one photograph at a time.
+
 ## Earlier hybrid results across all five products
 
 Dice measures how closely the highlighted area matches the marked defect. A perfect match scores 100%. The first three columns pool pixels across photographs, giving large defects more influence. The fourth gives each physically damaged photo equal weight. A complete miss means the prediction covered none of the marked damage.
