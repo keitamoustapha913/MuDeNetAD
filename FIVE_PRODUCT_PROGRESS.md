@@ -68,6 +68,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning from missing and extra peaks](SITE_RECOUNT.md) made the count decision more stable when a component was hard to see. With local blur on 20% of healthy screw-bag validation photos the network retained four compact parts in 40 of 40 trials, up from five. A fixed strength cutoff with a majority vote also passed all 40. Full-data route choices and their parameters matched on all five products.
 
+[Learning the size of recurring parts](SITE_ZOOM.md) reduced average center drift across four image sizes from 4.78 to 2.94 pixels on pushpin trays and from 1.98 to 1.82 on bags. Two bag sizes got worse and some tray assignments still moved a long way. This measures consistency on healthy photos. The localization figures below still come from the earlier pixel audit.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |

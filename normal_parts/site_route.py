@@ -13,6 +13,7 @@ from .site_frame import learn as learn_frame
 from .site_mass import learn
 from .site_recount import Recount
 from .site_set import Occupancy, sites
+from .site_zoom import discover_scale
 
 
 def candidate(separation, agreement, stable):
@@ -42,13 +43,12 @@ def peaks_at(images, radius, count=21):
 
 def discover_route(train, val):
     """Learn repeated counts, per-photo consistency and site separation."""
-    sample = train[::12]
-    pop = discover(sample)
-    if not pop.radius:
+    accepted, pop = discover_scale(train)
+    if not accepted:
         return "spatial", pop, None
     rows = peaks_at(train, pop.radius, 23)
     model = Recount.learn(rows)
-    if not model.k:
+    if model.k != pop.count:
         return "spatial", pop, None
     return model.resolve(pop, rows, peaks_at(val, pop.radius, 23))
 

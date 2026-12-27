@@ -18,17 +18,23 @@ def encode(x):
     ).flatten(1)
 
 
-def _fit(scores, seed):
+def _fit(scores, seed, margin):
     torch.manual_seed(seed)
     x = torch.tensor(scores, dtype=torch.float32)
     net = nn.Sequential(nn.Linear(32, 16), nn.SiLU(), nn.Linear(16, 1))
     opt = torch.optim.AdamW(net.parameters(), lr=0.005)
-    choices = torch.arange(1, x.shape[1])
+    choices = torch.arange(1, x.shape[-1])
     for _ in range(100):
         rank = choices[torch.randint(len(choices), (64, 1, 1))]
-        ids = torch.randint(len(x), (64, 16, 1))
-        raw = x[ids, rank - torch.arange(2)]
+        ids = torch.randint(x.shape[-2], (64, 16, 1))
+        cols = rank - torch.arange(2)
+        if x.ndim == 3:
+            raw = x[torch.randint(len(x), (64, 1, 1)), ids, cols]
+        else:
+            raw = x[ids, cols]
         lo, hi = raw.flatten(1).sort(1).values.chunk(2, dim=1)
+        if margin:
+            hi = hi + raw.std(dim=(1, 2), unbiased=False)[:, None]
         samples = torch.cat([raw, torch.stack([lo, hi], 2)])
         labels = torch.arange(len(samples)) >= 64
         loss = nn.functional.binary_cross_entropy_with_logits(
@@ -49,10 +55,10 @@ def score(net, x):
     return float(net(encode(b[None])).sigmoid().item())
 
 
-def fit(scores, seed=42):
+def fit(scores, seed=42, *, margin=False):
     """Use real neighboring ranks as noisy negatives and sorted splits as positives."""
     with torch.random.fork_rng(devices=[]):
-        return _fit(scores, seed)
+        return _fit(scores, seed, margin)
 
 
 def count(net, rows):
