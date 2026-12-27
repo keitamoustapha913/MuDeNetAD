@@ -125,6 +125,8 @@ Every product now exceeds 80% mean logical Dice in both runs. Splicing connector
 
 [Comparing separate bands of a surface](ANNULUS.md) recovered part of one more missed breakfast-box defect in each run. No other predictions changed. The margin was chosen after reviewing benchmark results.
 
+[Testing a learned surface alarm](SIEVE.md) showed that even the best of five candidate outlines could not touch 32 and 34 remaining misses in the two runs. Product-specific calibration improved simulated detections but added false alarms on real good products. The detector remains unchanged.
+
 No product reaches 85% mean structural Dice. Breakfast boxes show the largest gap between pooled and per-photo performance. These experiments used test feedback, so the results measure progress on this benchmark and still require blind evaluation.
 
 ## What does the newer inspector miss?
