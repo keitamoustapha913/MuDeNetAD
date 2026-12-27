@@ -10,11 +10,15 @@ from .landmark_targets import correspondence
 from .site_tip import evidence, learn
 
 
-def fit_outline(train, val, seed):
+def fit_table(train, seed):
     detector = learn_landmarks(train, seed, refine=True)
     points = correspondence(np.stack([detector.locate(im)[0][:-1] for im in train]))
     radius = float(getattr(detector, "radius", 3)) * max(train.shape[1:3]) / 96
-    table = CenterColor.learn(train, points, radius, seed).table()
+    return CenterColor.learn(train, points, radius, seed).table()
+
+
+def fit_outline(train, val, seed):
+    table = fit_table(train, seed)
     return Outline.learn(train, val, table, seed)
 
 
