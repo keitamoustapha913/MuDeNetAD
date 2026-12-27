@@ -41,5 +41,15 @@ class TestRepeatable(unittest.TestCase):
         inspector = RepeatableInspector(prior, model)
         model.options.return_value = {}, {}
         self.assertIs(inspector.predict(None), prior.predict.return_value)
-        model.options.return_value = {}, {"learned_1": "result"}
+        model.options.return_value = {}, {"core_1": "result"}
         self.assertEqual(inspector.predict(None), "result")
+
+    def test_interior_drops_boundary(self):
+        from normal_parts.repeatable import interior
+
+        mask = np.zeros((30, 30), bool)
+        mask[5:25, 5:25] = True
+        core = interior(mask)
+        self.assertTrue(core[15, 15])
+        self.assertFalse(core[5, 15])
+        self.assertFalse((core & ~mask).any())

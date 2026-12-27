@@ -52,8 +52,11 @@ if __name__ == "__main__":
             }
         print(seed, "before", describe(pooled(rows)), describe(rows["breakfast_box"]))
         for merge in ("replace", "smaller", "silent"):
-            for method in ("whole", "learned"):
-                for factor in (1, 1.25, 1.5, 2):
+            for method in ("whole", "learned", "core", "either", "common"):
+                factors = [1, 1.25, 1.5, 2]
+                if method in ("core", "either", "learned"):
+                    factors.append("dominant")
+                for factor in factors:
                     key = f"{method}_{factor}"
                     new = replay(rows, data[seed], key, merge)
                     print(

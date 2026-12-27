@@ -21,6 +21,10 @@ These are the [material context replay](RING_EXCHANGE.md) results for the fresh 
 
 Breakfast boxes and connectors account for 40 of the 52 complete physical misses. Screw bags cleared the structural target by just 0.04 percentage points and earlier training repeats often fell below it. The system still uses hand-designed checks alongside learned models. Test failures guided development, so a blind evaluation remains necessary.
 
+## Learning where materials change
+
+[Comparing normal patches at corresponding locations](REPEATABLE.md) separated the dry-food region of breakfast boxes into two areas. Standalone logical Dice reached 73.06% and 74.66% across five products. Logical misses on boxes fell from 51 to 17 at both starts. Each run added one good-photo alarm. The hybrid results above are unchanged.
+
 ## Learning which appearances go together
 
 [Comparing two independently observed regions](MODE_ISLANDS.md) raised standalone logical Dice across five products to 68.74% and 69.70%. The new stage discovered a fruit-icon patch and used surrounding color to predict the same group. It reduced complete logical misses on bottles from 95 to 52 and from 84 to 46. Its broad outline remains a poor fit for small defects. The hybrid results above are unchanged.

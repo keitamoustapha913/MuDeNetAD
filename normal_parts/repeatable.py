@@ -87,6 +87,12 @@ class Distribution:
         return float(self.distance(summarize(x[None], self.mask))[0] / self.limit)
 
 
+def interior(mask):
+    dist = cv.distanceTransform(mask.astype("uint8"), cv.DIST_L2, 5)
+    core = dist > dist.max() * 0.3
+    return core if core.any() else mask
+
+
 class Repeatable:
     @classmethod
     def learn(cls, train, val, seed):
@@ -116,6 +122,7 @@ class Repeatable:
             self.quality.append(score)
         for name, regions in [("whole", masks), ("learned", pieces)]:
             self.groups[name] = [Distribution(data, held, m) for m in regions]
+        self.groups["core"] = [Distribution(data, held, interior(m)) for m in pieces]
         return self
 
     def encode(self, im):
@@ -128,6 +135,10 @@ class Repeatable:
         for name, regions in self.groups.items():
             values = [r.score(x) for r in regions]
             scores[name] = values
+        scores["either"] = np.maximum(scores["core"], scores["learned"]).tolist()
+        scores["common"] = np.minimum(scores["core"], scores["learned"]).tolist()
+        for name, values in scores.items():
+            regions = self.groups["whole" if name == "whole" else "learned"]
             for factor in (1, 1.25, 1.5, 2):
                 out = np.zeros(x.shape[:2], bool)
                 for r, v in zip(regions, values, strict=True):
@@ -142,6 +153,23 @@ class Repeatable:
                         )
                         > 0
                     )
+        for key in ("core", "either", "learned"):
+            values = scores[key]
+            flags = [v > max(1, max(values) / 3) for v in values]
+            if any(flags):
+                out = np.logical_or.reduce(
+                    [
+                        m.mask
+                        for m, flag in zip(self.groups["learned"], flags, strict=True)
+                        if flag
+                    ]
+                )
+                masks[key + "_dominant"] = (
+                    cv.resize(
+                        np.uint8(out), im.shape[1::-1], interpolation=cv.INTER_NEAREST
+                    )
+                    > 0
+                )
         return scores, masks
 
 
@@ -157,6 +185,6 @@ class RepeatableInspector:
     def predict(self, im):
         if self.model is not None:
             _, options = self.model.options(im)
-            if "learned_1" in options:
-                return options["learned_1"]
+            if "core_1" in options:
+                return options["core_1"]
         return self.prior.predict(im)
