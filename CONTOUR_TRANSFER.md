@@ -24,7 +24,7 @@ We regenerated all 119 and 102 regions above the upstream normal mass limit. The
 | Solid object | 96.99 / 97.04 | 97.54 / 97.48 | 97.60 / 98.01 |
 | Coil | 87.33 / 88.07 | 54.27 / 53.58 | 51.39 / 54.77 |
 
-Across all 52 and 54 structural proposals before the alarm policy, mean Dice was 23.11% and 24.80% for color and 21.66% and 23.78% for the shared network. Expanding neural outlines by one pixel reached 23.61% and 25.80%. On good photos the network returned nonempty regions for 10/10 and 7/8 candidates versus 6/10 and 5/8 for color. These are conditional comparisons, not full detector scores. Keep the existing detector unchanged. Development used benchmark feedback.
+Across all 52 and 54 structural proposals before the alarm policy, mean Dice was 23.11% and 24.80% for color and 21.66% and 23.78% for the shared network. Expanding neural outlines by one pixel reached 23.61% and 25.80%. On good photos the network returned nonempty regions for 10/10 and 7/8 candidates versus 6/10 and 5/8 for color. These are conditional comparisons, not full detector scores. This first version was rejected. Development used benchmark feedback.
 
 ## Reproduce
 
@@ -36,8 +36,22 @@ roots=("$HOME/Downloads/juice_bottle" .artifacts/cross/{breakfast_box,screw_bag}
 folder=$(mktemp -d)
 python -m normal_parts.contour_transfer_masks "$folder" "${roots[@]}"
 python -m normal_parts.contour_transfer_check "$folder" "${roots[@]}"
+python -m normal_parts.contour_transfer_check --bridge "$folder" "${roots[@]}"
 python -m normal_parts.contour_transfer_results
 python -m unittest tests.test_contour_transfer
 ```
 
 The last two commands work directly from the saved pixel counts.
+
+## Reconnecting the coil
+
+The rough region covered 248 and 282 of the 773 marked coil pixels. Before selecting a connected region, the classifier recognized 563 and 545 marked pixels among many background responses. Selecting a single fragment retained only 289 and 284. The corrected step allows weaker responses above a logit of −2 within two pixels of a positive response. Only positive responses inside the rough region vote for the winning connected component. This is an engineered connectivity rule chosen after examining benchmark failures.
+
+| Object | Original color A / B | Reconnected neural A / B | Reconnected without box training A / B |
+|---|---:|---:|---:|
+| Solid object | 96.99 / 97.04 | 97.41 / 97.60 | 69.02 / 86.16 |
+| Coil | 87.33 / 88.07 | 91.53 / 90.56 | 54.50 / 70.08 |
+
+The shared network with reconnection reached 24.82% and 27.40% mean Dice across all structural proposals. Its synthetic score fell to 69.69% and 69.04%. Adding a pixel of padding improved the wider proposal average but hurt both selected objects. The five-product audit uses the unpadded shared model on the existing selected regions. Pass the fitted shared model as `contour_net` to `cohort_outline.predict` to use this path. Omitting it reproduces the older color comparison.
+
+Only two previously detected defects changed per run. Mean structural Dice on boxes rose from 50.81% to 50.86% and from 48.51% to 48.54%. No additional defects were found. The four-product control failed to preserve the gains on these objects, so the results do not establish reliable transfer to unseen categories.

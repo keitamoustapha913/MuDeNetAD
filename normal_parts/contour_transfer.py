@@ -137,10 +137,18 @@ def window(mask):
     return np.s_[max(0, y - 48) : y + h + 48, max(0, x - 48) : x + w + 48]
 
 
-def predict(net, image, mask, threshold=0):
+def predict(net, image, mask, threshold=0, *, bridge=False):
     sl = window(mask)
     x = features(image[sl], mask[sl])
     result = np.zeros_like(mask)
     if x is not None:
-        result[sl] = component(response(net, x), mask[sl], threshold)
+        field = response(net, x) - threshold
+        result[sl] = (reconnect if bridge else component)(field, mask[sl])
     return result
+
+
+def reconnect(logits, mask):
+    """Allow weak pixels within two steps of a strong response to join fragments."""
+    strong = logits > 0
+    support = cv.dilate(strong.astype("B"), np.ones((5, 5), "B")).astype(bool)
+    return component(support & (logits > -2), mask & strong)

@@ -4,7 +4,7 @@ import numpy as np
 
 from .cohort_outline_check import OUTPUT as PREVIOUS
 from .cohort_results import ARCHIVE, read, validate
-from .contour_transfer_check import OUTPUT
+from .contour_transfer_check import BRIDGE, OUTPUT
 
 
 def verify(data, record, selected):
@@ -37,11 +37,11 @@ def mean(rows):
     ).round(2)
 
 
-if __name__ == "__main__":
+def report(path):
     archive = read(ARCHIVE)
     previous = read(PREVIOUS)
     print("proposal, color, pooled neural, padded, held-out neural, padded")
-    for seed, record in read(OUTPUT).items():
+    for seed, record in read(path).items():
         selected = previous[seed]
         verify(archive[seed]["second"], record, selected)
         cases = [row for r in record.values() for row in r["validation"]]
@@ -65,3 +65,29 @@ if __name__ == "__main__":
         for n, d in selected.items():
             for k in d:
                 print(n, k, mean([record[n]["test"][k]]))
+
+
+def current(seed):
+    from .cohort_outline_check import selected
+    from .cohort_results import baseline, before, replay
+
+    rows = baseline(seed, before(seed))
+    data = read(ARCHIVE)[seed]["second"]
+    replay(rows, data)
+    record = read(BRIDGE)[seed]
+    reference = read(PREVIOUS)[seed]
+    verify(data, record, reference)
+    pending = selected(rows, data)
+    if pending != {(n, k) for n, d in reference.items() for k in d}:
+        raise ValueError("Different alarm policy")
+    for n, k in pending:
+        truth, _, _, neural, *_ = record[n]["test"][k]
+        if neural[1]:
+            rows[n][k] = [truth, *neural]
+    return rows
+
+
+if __name__ == "__main__":
+    for path in (OUTPUT, BRIDGE):
+        print(path)
+        report(path)

@@ -48,7 +48,7 @@ def trace(distance, mask, threshold=None):
     ).astype(bool)
 
 
-def predict(pair, sub, cut, image, prior):
+def predict(pair, sub, cut, image, prior, *, contour_net=None):
     around = nearby(sub)
     opts = options(pair, sub, around, descriptor(image)[around])
     if not opts:
@@ -59,5 +59,10 @@ def predict(pair, sub, cut, image, prior):
     mask = outline(image, opts[2][1])
     if not eligible(values, cut, mask.sum(), prior.sum()):
         return prior
-    result = trace(unusual(image, mask), mask)
+    if contour_net is None:
+        result = trace(unusual(image, mask), mask)
+    else:
+        from .contour_transfer import predict as refine
+
+        result = refine(contour_net, image, mask, bridge=True)
     return result if result.any() else prior

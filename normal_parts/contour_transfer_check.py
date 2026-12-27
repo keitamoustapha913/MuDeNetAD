@@ -18,6 +18,7 @@ from .contour_transfer import (
     component,
     features,
     fit,
+    reconnect,
     response,
     samples,
     simulate,
@@ -27,6 +28,7 @@ from .contour_transfer_masks import path_for
 from .data import read
 
 OUTPUT = Path("normal_parts_contour_transfer.xz")
+BRIDGE = Path("normal_parts_contour_bridge.xz")
 
 
 def crops(root, split, seed):
@@ -38,7 +40,7 @@ def crops(root, split, seed):
             yield image[y : y + 96, x : x + 96]
 
 
-def compare(im, mask, nets):
+def compare(im, mask, nets, outline=component):
     sl = window(mask)
     x = features(im[sl], mask[sl])
     yield mask
@@ -46,7 +48,7 @@ def compare(im, mask, nets):
     for net in nets:
         out = np.zeros_like(mask)
         if x is not None:
-            out[sl] = component(response(net, x), mask[sl])
+            out[sl] = outline(response(net, x), mask[sl])
         yield out
         yield cv.dilate(
             out.astype("B"), cv.getStructuringElement(cv.MORPH_ELLIPSE, (3, 3))
@@ -57,7 +59,7 @@ def counts(masks, t):
     return [int(t.sum()), *[[int((m & t).sum()), int(m.sum())] for m in masks]]
 
 
-def evaluate(root, folder, seed, data, nets):
+def evaluate(root, folder, seed, data, nets, outline):
     rng = np.random.default_rng(202)
     val = []
     for j, crop in enumerate(crops(root, "validation", 99)):
@@ -65,7 +67,7 @@ def evaluate(root, folder, seed, data, nets):
         if case is None:
             continue
         im, mask, t = case
-        val.append(counts(compare(im, mask, nets), t))
+        val.append(counts(compare(im, mask, nets, outline), t))
     test = {}
     for k, (area, _, prior) in data["images"].items():
         if prior is None:
@@ -80,7 +82,7 @@ def evaluate(root, folder, seed, data, nets):
                 .reshape(im.shape[:2])
                 .astype(bool)
             )
-        predictions = list(compare(im, mask, nets))
+        predictions = list(compare(im, mask, nets, outline))
         t = (
             load_mask(root, p.parent.name, p, mask.shape)
             if p.parent.name != "good"
@@ -93,7 +95,7 @@ def evaluate(root, folder, seed, data, nets):
     return {"validation": val, "test": test}
 
 
-def run(folder, roots):
+def run(folder, roots, bridge=False):
     rows = {
         r.name: samples(crops(r, "train", 41 + i), 91 + i) for i, r in enumerate(roots)
     }
@@ -108,17 +110,26 @@ def run(folder, roots):
                 np.concatenate([v for n, v in rows.items() if n != name]), int(seed)
             )
             record = evaluate(
-                root, folder, seed, archive[seed]["second"][name], [common, transfer]
+                root,
+                folder,
+                seed,
+                archive[seed]["second"][name],
+                [common, transfer],
+                reconnect if bridge else component,
             )
             out[seed][name] = record
             print(
                 seed, name, len(record["validation"]), len(record["test"]), flush=True
             )
-    with lzma.open(OUTPUT, "wt") as f:
+    with lzma.open(BRIDGE if bridge else OUTPUT, "wt") as f:
         json.dump(out, f)
 
 
 if __name__ == "__main__":
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    run(Path(sys.argv[1]), sorted(map(Path, sys.argv[2:])))
+    args = sys.argv[1:]
+    bridge = args[0] == "--bridge"
+    if bridge:
+        args.pop(0)
+    run(Path(args[0]), sorted(map(Path, args[1:])), bridge)

@@ -64,7 +64,7 @@ def audit(data):
 
 
 if __name__ == "__main__":
-    from .cohort_outline_results import current
+    from .contour_transfer_results import current
 
     for seed in ("42", "7"):
         rows = current(seed)
