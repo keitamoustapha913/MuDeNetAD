@@ -25,7 +25,7 @@ class Occupancy(nn.Module):
         return self.classify(torch.cat([z, context], 2))
 
     @classmethod
-    def learn(cls, observations, seed):
+    def learn(cls, observations, seed, *, joint=False):
         torch.manual_seed(seed)
         x = torch.tensor(observations)
         count, n, _ = x.shape
@@ -36,6 +36,9 @@ class Occupancy(nn.Module):
             z = x[torch.randint(count, (48,))].clone()
             labels = torch.randint(3, (len(z), n))
             labels[torch.rand_like(labels, dtype=torch.float32) < 0.5] = 0
+            if joint:
+                # All slots in a single image can change together.
+                labels[: len(z) // 2] = torch.randint(3, (len(z) // 2, 1))
             # Transfer an independently sampled object into a cell, or remove it.
             extra = x[torch.randint(count, (len(z),))]
             mask = labels == 2
