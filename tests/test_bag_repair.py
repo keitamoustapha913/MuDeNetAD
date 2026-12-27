@@ -128,3 +128,21 @@ class RepairTest(unittest.TestCase):
         err = ((bank[:, idx] - q[idx]) ** 2).sum((1, 2))
         expected = bank[err.argsort()[:5], 5].mean(0)
         np.testing.assert_allclose(reference(bank, q, (4, 4))[5], expected, atol=1e-6)
+
+    def test_reference_comparison_preserves_inventory_alarm(self):
+        import json
+        import lzma
+
+        from normal_parts.bag_flow_results import summarize
+
+        with lzma.open("normal_parts_bag_mosaic.xz", "rt") as f:
+            mosaic = json.load(f)
+        with lzma.open("normal_parts_bag_repair_exact.xz", "rt") as f:
+            rows = json.load(f)
+        self.assertEqual(len(list(summarize(mosaic))), 9)
+        for n, d in mosaic.items():
+            for record in d.values():
+                self.assertEqual(record["auc"], rows[n]["fixed42"]["auc"])
+                self.assertEqual(
+                    record["metrics"]["clean"], rows[n]["fixed42"]["metrics"]["clean"]
+                )

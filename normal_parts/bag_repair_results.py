@@ -45,3 +45,8 @@ if __name__ == "__main__":
     probe = json.loads(Path("normal_parts_bag_repair_probe.json").read_text())
     for movement in ("stationary", "moved"):
         print(movement, np.sum([p[movement] for p in probe.values()], axis=0).round(2))
+    with lzma.open("normal_parts_bag_mosaic.xz", "rt") as f:
+        mosaic = json.load(f)
+    print("Local reference comparison")
+    for name, _, auc, hits, proposal, dice, alarms in summarize(mosaic):
+        print(f"{name:15} {hits} {proposal:.2f} {dice:.2f} {alarms}")

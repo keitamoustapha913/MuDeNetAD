@@ -133,3 +133,28 @@ out the query's score. These diagnostics share the normal validation bank
 for preprocessing and estimating variation. They measure responses to
 artificial edits. Run `python -m normal_parts.bag_mosaic` with the five
 directories to regenerate the counts.
+
+## Local references on real test photos
+
+We also trained the shared decoder on fixed-position differences from
+either the mean reference or the locally predicted reference. This uses
+the normal training library. The test photo provides the neighboring
+measurements used for retrieval. The alarm and training edits stay the
+same as in the main comparison.
+
+| Decoder input | Point hits, 42 / 7 | Mean logical Dice, 42 / 7 |
+|---|---:|---:|
+| Product mean | 182 / 194 | 13.09% / 14.26% |
+| Local reference | 244 / 250 | 14.39% / 15.10% |
+| Both | 247 / 250 | 14.09% / 15.07% |
+
+Bottles accounted for 51 of the 62 additional point hits at seed 42 and
+50 of 56 at seed 7. Breakfast boxes lost six and eight hits. Feeding both
+maps to a decoder trained on the other four products achieved 241 point
+hits and 14.84% mean logical Dice. The results favor local context for
+bottles but do not support using this method across all products in the
+main inspector.
+
+Run `python -m normal_parts.bag_mosaic_check` with the same five roots
+to regenerate the real-photo comparison. The results command above
+reports both experiments.
