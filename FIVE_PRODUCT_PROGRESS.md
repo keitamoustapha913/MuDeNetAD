@@ -181,6 +181,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Learning the extent and number of solid parts](SITE_JOINT.md) raised connector structural Dice to 82.72% / 81.61% and recovered one physical miss per run. Most of the gain came from identifying which body was affected.
 
+[Comparing each end with an aligned healthy example](SITE_TEMPLATE.md) raised connector structural Dice to 86.23% / 85.43%. Both runs now pass 12 of 15 experimental targets, with structural localization on juice bottles, screw bags and pushpins still below target.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
