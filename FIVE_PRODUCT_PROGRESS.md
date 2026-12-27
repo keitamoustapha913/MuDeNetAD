@@ -62,18 +62,20 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning how far a broken rim has bent](SITE_SHEAR.md) raised the larger outline to 52.42% and 53.71% Dice. Two additional training starts reproduced the improvement with the same check for bright material inside the opening.
 
+[Learning which side has bent](SITE_FLEX.md) replaced the brightness check. The larger break reached 56.15% and 53.71% Dice. A fixed extension covered more of this particular bend, while learning the length performed better on simulated bends of varying sizes.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |
 |---|---:|---:|---:|---:|---:|
 | Juice bottle | 87.59 / 87.53 | 86.08 / 86.29 | 87.40 / 87.37 | 0 / 0 | 2 / 1 |
 | Breakfast box | 90.07 / 90.00 | 88.52 / 87.92 | 89.74 / 89.60 | 0 / 0 | 16 / 13 |
-| Screw bag | 85.35 / 85.38 | 85.72 / 85.45 | 85.36 / 85.38 | 0 / 0 | 4 / 4 |
+| Screw bag | 85.35 / 85.38 | 85.73 / 85.45 | 85.36 / 85.38 | 0 / 0 | 4 / 4 |
 | Pushpins | 91.99 / 91.99 | 85.11 / 85.35 | 91.89 / 91.90 | 0 / 0 | 1 / 1 |
 | Splicing connectors | 94.86 / 94.85 | 86.55 / 85.74 | 94.44 / 94.39 | 0 / 0 | 6 / 6 |
 | All products | 89.42 / 89.40 | 87.59 / 87.17 | 89.25 / 89.21 | 0 / 0 of 561 | 29 / 25 of 432 |
 
-Both runs passed all 15 pooled thresholds and each flagged 9 of 575 healthy products. Mean Dice per damaged photo was 71.46% and 71.75%. The biggest physical weakness remains breakfast boxes. Removing any one photograph kept 13 and 12 targets consistently above threshold. The audit checks source annotation areas and archived counts. Earlier experiments informed model choices and a blind test remains necessary.
+Both runs passed all 15 pooled thresholds and each flagged 9 of 575 healthy products. Mean Dice per damaged photo was 71.47% and 71.75%. The biggest physical weakness remains breakfast boxes. Removing any one photograph kept 13 and 12 targets consistently above threshold. The audit checks source annotation areas and archived counts. Earlier experiments informed model choices and a blind test remains necessary.
 
 ### What happens if every defective photo counts equally?
 
@@ -83,10 +85,10 @@ Dice measures how closely the highlighted area matches the marked problem. The p
 |---|---:|---:|---:|
 | Juice bottle | 85.60 / 85.52 | 78.17 / 78.66 | 82.64 / 82.79 |
 | Breakfast box | 86.98 / 87.01 | 57.63 / 59.40 | 71.71 / 72.65 |
-| Screw bag | 82.88 / 83.54 | 76.85 / 76.86 | 80.62 / 81.04 |
+| Screw bag | 82.88 / 83.54 | 76.89 / 76.86 | 80.64 / 81.04 |
 | Pushpins | 87.51 / 87.53 | 78.75 / 79.45 | 83.39 / 83.72 |
 | Splicing connectors | 86.08 / 86.03 | 66.53 / 64.92 | 77.47 / 76.73 |
-| All products | 85.54 / 85.68 | 71.46 / 71.75 | 79.42 / 79.62 |
+| All products | 85.54 / 85.68 | 71.47 / 71.75 | 79.42 / 79.62 |
 
 Breakfast boxes show why both views matter. The first run scored 88.52% on pooled damage pixels but missed the marked area entirely on 16 of 90 damaged boxes.
 
