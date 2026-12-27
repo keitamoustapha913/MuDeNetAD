@@ -6,6 +6,32 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Latest experimental comparison
 
+[Learning which way each part extends](ATTACHMENT_EXTENT.md) recovered
+all remaining logical misses in the two main screw-bag groups. The
+first group went from three complete misses to zero, and the fresh
+group from two to zero. A second pair of correction models reproduced
+the recoveries. All 15 pooled goals still pass in both main comparisons.
+
+| Product | Logical Dice | Mean logical Dice per defective photo | Complete logical misses | Structural Dice | Combined Dice |
+|---|---:|---:|---:|---:|---:|
+| Juice bottle | 86.24% | 84.60% | 0/142 | 85.17% | 86.16% |
+| Breakfast box | 86.70% | 82.30% | 0/83 | 87.06% | 86.83% |
+| Screw bag, fresh group | 96.65% | 86.76% | 0/137 | 85.04% | 96.42% |
+| Pushpins | 88.21% | 84.33% | 0/91 | 85.23% | 88.17% |
+| Splicing connectors | 94.14% | 84.06% | 1/108 | 85.89% | 93.72% |
+
+Across 1,568 photographs the fresh comparison reached 91.54% logical,
+86.38% structural and 91.08% combined Dice. Predictions overlapped
+the marked region on 560 of 561 logical cases. Connector 007 remains
+a complete miss. Partial overlap can still mean poor localization.
+Physical misses remained at 59 of 432 and false alarms at 12 of 575
+good photos. The replay retains previous predictions for the other
+four products. Of 924 overlapping bag combinations, 752 had zero
+logical misses and only 455 passed the structural target with the
+fresh correction start. This is a retrospective benchmark.
+
+## Earlier comparison of narrow foreign objects
+
 A [shared neural check for narrow foreign objects](FILAMENT.md) recovered
 one previously missed breakfast-box defect. At training starts 42 and 7
 it covered 703 of 773 marked pixels on that photo. Repeating the new step
