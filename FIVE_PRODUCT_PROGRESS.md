@@ -21,6 +21,10 @@ These are the [material context replay](RING_EXCHANGE.md) results for the fresh 
 
 Breakfast boxes and connectors account for 40 of the 52 complete physical misses. Screw bags cleared the structural target by just 0.04 percentage points and earlier training repeats often fell below it. The system still uses hand-designed checks alongside learned models. Test failures guided development, so a blind evaluation remains necessary.
 
+## Learning how far a product normally extends
+
+[Learning foreground spread](LEARNED_SPREAD.md) raised standalone logical Dice from 46.01% to 52.32% and from 47.00% to 54.65%. The change affected 14 connector scenes with whole-frame annotations. Only three and four complete misses were recovered. Mean logical Dice per photo reached 23.00% and 23.26%. The hybrid scores above are unchanged.
+
 ## Telling a broken part from a missing one
 
 [Checking whether a part is still present](MOTIF_PRESENCE.md) narrowed seven oversized warnings on damaged screw bags and kept all twelve logical shortage warnings. In the standalone experiment, structural Dice on bags rose from 1.93% to 6.98% and from 2.06% to 5.67%. Both runs still missed 69 of 82 damaged bags entirely. The hybrid results above are unchanged.
