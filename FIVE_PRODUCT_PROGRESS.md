@@ -112,6 +112,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Learning how far a replacement extends](BLOCK_EXTENT.md) raised the experimental network’s pooled logical Dice from 24.54% / 24.02% to 35.42% / 36.44% with a separate alarm trained on partial changes. A live fit reproduced the counts on all 1,568 photos per run. It still missed 132 / 131 logical bags and flagged 19 healthy pushpin trays in each run, so the main inspector is unchanged.
 
+[Learning whether recurring centers are stable places or moving parts](SITE_ROUTE.md) gave the experimental selector 91.97% logical Dice on pushpins and 83.52% / 83.50% on bags. Complete logical misses across all five products fell from 338 / 341 to 144 / 146. Physical misses rose from 336 / 334 to 359 / 357. The model still relies on hand-designed decisions and the main inspector remains unchanged.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
