@@ -21,6 +21,10 @@ These are the [material context replay](RING_EXCHANGE.md) results for the fresh 
 
 Breakfast boxes and connectors account for 40 of the 52 complete physical misses. Screw bags cleared the structural target by just 0.04 percentage points and earlier training repeats often fell below it. The system still uses hand-designed checks alongside learned models. Test failures guided development, so a blind evaluation remains necessary.
 
+## Learning where moving labels belong
+
+[Tracking normal movement](MODE_TRACKS.md) raised standalone bottle logical Dice to 72.20% and 71.70%. Five-product logical Dice reached 76.97% and 78.05%. Both runs covered some of the marked area in all 36 missing-label photos without adding good-photo alarms. An extra neural confirmation step did not improve the selected template rule. The hybrid results above are unchanged.
+
 ## Checking which ingredients remain present
 
 [Learning recurring color patterns](INGREDIENT.md) reduced standalone logical misses on breakfast boxes from 17 to 9 and 8. Both runs recovered eight of eleven previously missed substitutions without adding alarms on good photos. Five-product logical Dice reached 73.65% and 75.50%. The hybrid results above are unchanged.
