@@ -177,6 +177,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Learning which patch measurements belong together](SITE_RIPPLE.md) raised screw-bag structural Dice to 58.73% / 56.87% and recovered four / three physical misses without new false alarms.
 
+[Checking connector relationships against visible bodies](SITE_SOCKET.md) raised mean logical Dice per connector to 80.07% / 80.66%. Both runs recovered six logical misses and cleared three false alarms.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
