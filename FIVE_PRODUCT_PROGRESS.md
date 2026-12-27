@@ -21,6 +21,10 @@ These are the [material context replay](RING_EXCHANGE.md) results for the fresh 
 
 Breakfast boxes and connectors account for 40 of the 52 complete physical misses. Screw bags cleared the structural target by just 0.04 percentage points and earlier training repeats often fell below it. The system still uses hand-designed checks alongside learned models. Test failures guided development, so a blind evaluation remains necessary.
 
+## Learning where a shortened part should end
+
+[Estimating available space and expected lengths](MOTIF_SPACE.md) raised standalone screw-bag logical Dice to 85.78% and 85.90%. Across five products, standalone logical Dice reached 65.62% and 66.67%. Complete logical misses on bags rose by one in the first run and stayed unchanged in the second. The hybrid scores above are unchanged.
+
 ## Learning where repeated items belong
 
 [Discovering 15 pushpin positions](CONSTELLATION.md) eliminated all pushpin false alarms and raised standalone logical Dice across five products to 57.84% and 60.57%. Pushpin logical Dice reached 89.96% and 90.00%. A simple area control matched or slightly exceeded the neural classifier. Physical damage remains difficult, with 73 and 68 complete pushpin misses out of 81. The hybrid results above are unchanged.
