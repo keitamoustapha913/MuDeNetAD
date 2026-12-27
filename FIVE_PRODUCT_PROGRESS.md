@@ -9,6 +9,8 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 The [five-product audit](SITE_AUDIT.md) reports 15 of 15 pooled targets in both runs. Each run still missed 76 of 432 physical defects. The audit includes per-image scores and the effect of removing one photograph at a time.
 [Checking for missing texture](SITE_COVER.md) then reduced complete physical misses to 73 and 74 of 432 without adding healthy alarms. Both runs retained all 15 pooled targets.
 [Inspecting individual component surfaces](SITE_BRUISE.md) recovered four and six more damaged boxes. Physical misses fell to 69 and 68 of 432. Both runs passed all 15 pooled targets, with nine false alarms among 575 healthy products.
+[Checking thin cracks and irregular surfaces](SITE_RECOVER.md) gave some correct overlap on all 83 logical breakfast-box photos in each run. Both runs still missed 65 physical defects across the five products.
+[Comparing hidden surface features](SITE_FLECK.md) reduced physical misses to 64 and 63 of 432. The mean structural Dice per damaged box increased to 43.57% and 47.03%.
 
 
 ## Earlier hybrid results across all five products
