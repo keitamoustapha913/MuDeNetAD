@@ -140,11 +140,13 @@ class Surround:
     floor: float
 
     @classmethod
-    def fit(cls, model, train, val):
+    def fit(cls, model, train, val, *, starts=((42, 7), (13, 31))):
         _, a = patches(train[::2], model)
         points, b = patches(val, model)
         predictors = {}
-        for tag, seeds in [("average", ()), ("primary", (42, 7)), ("repeat", (13, 31))]:
+        for tag, seeds in zip(
+            ("average", "primary", "repeat"), ((), *starts), strict=True
+        ):
             nets = [fit_network(a, s) for s in seeds]
             predictors[tag] = (nets, limits(scores(nets, b)))
         return cls(model, predictors, float(np.percentile(points[:, :-1, 2], 25)))
