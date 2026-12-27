@@ -15,8 +15,8 @@ from .data import read
 from .fixed_detail import FixedDetail, learn, planes, reference, samples
 
 
-def evaluate(root, ref, net):
-    check = FixedDetail(
+def evaluate(root, ref, net, detector=FixedDetail):
+    check = detector(
         ref, net, (read(p) for p in sorted((root / "validation/good").glob("*.png")))
     )
     rows = {}
@@ -39,7 +39,12 @@ def evaluate(root, ref, net):
 if __name__ == "__main__":
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    roots = list(map(Path, sys.argv[2:]))
+    from functools import partial
+
+    from .detail_displacement import Displacement, nearby
+
+    shifted = sys.argv[2] == "--nearby"
+    roots = list(map(Path, sys.argv[3:] if shifted else sys.argv[2:]))
     refs = []
     groups = []
     for root in roots:
@@ -48,15 +53,22 @@ if __name__ == "__main__":
         )
         ref = reference(train)
         groups.append(samples(train, ref, 42))
-        refs.append(ref)
+        refs.append(
+            (
+                ref,
+                partial(Displacement, low=nearby(train, ref))
+                if shifted
+                else FixedDetail,
+            )
+        )
         del train
         print(root.name, flush=True)
     records = {}
     for seed in (42, 7):
         model = learn(groups, seed)
         records[str(seed)] = {}
-        for root, ref in zip(roots, refs, strict=True):
-            r = evaluate(root, ref, model)
+        for root, (ref, detector) in zip(roots, refs, strict=True):
+            r = evaluate(root, ref, model, detector)
             records[str(seed)][root.name] = r
             print(seed, root.name, r["limits"], flush=True)
     with lzma.open(sys.argv[1], "wt") as f:

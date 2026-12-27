@@ -3,20 +3,29 @@
 import sys
 from pathlib import Path
 
+from .detail_displacement import prefer_detail
 from .masked_mosaic_results import describe, fill_silent, pooled, read
 
 
-def compare(records, prior):
+def compare(records, prior, kinds=("contrast", "learned")):
     if records.keys() != prior.keys():
         raise ValueError("Different collection coverage")
-    for kind in ("contrast", "learned"):
+    for kind in kinds:
         before = {}
         proposals = {}
         for name, r in records.items():
             empty = {k: [t, 0, 0] for k, (t, _) in prior[name]["images"].items()}
             proposals[name] = fill_silent(empty, r, kind)
             before[name] = fill_silent(empty, prior[name], "base_signed")
-        for mode in ("before", "alone", "replace", "smaller", "silent", "surplus"):
+        for mode in (
+            "before",
+            "alone",
+            "replace",
+            "smaller",
+            "silent",
+            "surplus",
+            "preserve",
+        ):
             rows = {}
             wins = []
             losses = []
@@ -31,6 +40,8 @@ def compare(records, prior):
                         "replace": active,
                         "smaller": active and new[2] < old[2],
                         "silent": active and not old[2],
+                        "preserve": active
+                        and prefer_detail(prior[n]["signs"].get(k, {}).get("base")),
                         "surplus": active
                         and prior[n]["signs"].get(k, {}).get("base") is False,
                     }[mode]
