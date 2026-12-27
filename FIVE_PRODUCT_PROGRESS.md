@@ -120,6 +120,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Checking whether a missing part still has visible material](EXTENT_MASS.md) raised the experimental bag detector to 81.61% and 80.82% pooled logical Dice. Mean logical Dice was 64.50% and 64.64%. This detector still lacks a dedicated physical inspection stage.
 
+[Rechecking damaged components](PARTIAL_PARTS.md) raised the experimental bag detector to 83.53% and 83.50% pooled logical Dice and 81.79% and 82.45% combined Dice. It still missed 70 and 69 physical defects out of 82.
+
 [A shared network trained on synthetic marks](FLANK.md) recovered the same damaged breakfast box with two separately trained model pairs. The second pair also flagged two healthy bottles. The current check compares the proposed marks with nearby features on good products. It recovered four and five physical defects over the previous baseline and added one false alarm in run B.
 
 ## How well does the newer detector outline a typical defect?
