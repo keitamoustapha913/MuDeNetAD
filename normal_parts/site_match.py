@@ -47,7 +47,7 @@ def evidence(d, idx, weights, perm=None):
     for target, links, w in zip(d, idx, weights, strict=True):
         if perm is not None:
             target = target[perm]
-        near = np.partition(target, 3, axis=1)
+        near = np.partition(target, (0, 3), axis=1)
         features = [near[:, 0], near[:, 3], target.mean(1)]
         for source in (
             d[links[0]],
