@@ -221,6 +221,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Checking repeated lengths across brightness levels](SITE_CONTOUR.md) reduced false alarms on healthy bags to one and zero. Structural Dice reached 83.49% and 83.72%.
 
+[Reconstructing torn edges](SITE_SEAM.md) and [checking dim surfaces](SITE_WEAR.md) brought bag structural Dice to 85.64% and 85.37%.
+
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
 [Learning the usual mix of round parts](PEAK_SET.md) found a consistent two-and-two split on all 60 good validation bags. The experimental check still missed 88 of 137 logical bag defects and failed validation on pushpin trays.
