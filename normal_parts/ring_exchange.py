@@ -54,7 +54,7 @@ def fit(bank, seed, steps=1400):
         return net.eval()
 
 
-def train_models(train, seeds=(42, 7)):
+def train_models(train, seeds=(42, 7), *, widths=(16, 24)):
     rng = np.random.default_rng(42)
     rows = []
     for im in train:
@@ -67,7 +67,7 @@ def train_models(train, seeds=(42, 7)):
     return (
         mu,
         scale,
-        {(width, s): fit(x[:, :width], s) for width in (16, 24) for s in seeds},
+        {(width, s): fit(x[:, :width], s) for width in widths for s in seeds},
     )
 
 
