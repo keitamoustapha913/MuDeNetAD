@@ -18,7 +18,7 @@ We train on good examples. People still design some checks, such as how to follo
 
 ## Latest experimental results
 
-[Verifying extra components](SITE_RANK.md) and [checking the direction of each part](SITE_STEM.md) recovered the last complete logical misses in screw bags. Both runs now overlap the marked region on all 561 logical photos. Even a small overlap counts here. Mean logical Dice per photo was 85.01% and 85.22% across the five products. Each product exceeded 80% on that measure in both runs. Of the 561 individual logical photos, 447 and 453 exceeded 80% Dice. Another 3 and 2 fell below 50%.
+[Verifying extra components](SITE_RANK.md) and [checking the direction of each part](SITE_STEM.md) recovered the last complete logical misses in screw bags. Both runs now overlap the marked region on all 561 logical photos. Even a small overlap counts here. Mean logical Dice per photo was 85.38% and 85.55% across the five products. Each product exceeded 80% on that measure in both runs. Of the 561 individual logical photos, 453 and 459 exceeded 80% Dice. Two photos in the first run and one in the second fell below 50%.
 
 [Learning to outline faint reflections](SITE_GLAZE.md) recovered four more physical defects in breakfast boxes in both runs. Mean structural Dice per damaged box rose to 46.61% and 50.06%. No additional healthy photos triggered alarms.
 
@@ -36,18 +36,20 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning how wide the wire normally looks along its length](SITE_DOUBLE.md) brought two connector outlines above 94% Dice in both runs. At that stage four and three logical photos scored below 50% across the five products.
 
-[Predicting one connector end from the other](SITE_FLANK.md) improved all eight warnings for mismatched support sizes. A neural network and a nearest example comparison produced identical counts. Three and two logical photos remain below 50% across all five products.
+[Predicting one connector end from the other](SITE_FLANK.md) improved all eight warnings for mismatched support sizes. A neural network and a nearest example comparison produced identical counts. At that point three and two logical photos scored below 50%.
+
+[Identifying displaced components by their appearance](SITE_PANEL.md) improved 19 of 20 revised bottle outlines in both runs. The weakest remaining logical outlines are all in screw bags.
 
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |
 |---|---:|---:|---:|---:|---:|
-| Juice bottle | 86.11 / 86.17 | 85.91 / 85.82 | 86.08 / 86.13 | 0 / 0 | 9 / 14 |
+| Juice bottle | 87.59 / 87.53 | 85.91 / 85.82 | 87.38 / 87.31 | 0 / 0 | 9 / 14 |
 | Breakfast box | 90.07 / 90.00 | 87.73 / 87.23 | 89.56 / 89.44 | 0 / 0 | 26 / 21 |
 | Screw bag | 85.31 / 85.35 | 85.64 / 85.37 | 85.32 / 85.35 | 0 / 0 | 6 / 6 |
 | Pushpins | 91.99 / 91.99 | 85.11 / 85.35 | 91.89 / 91.90 | 0 / 0 | 1 / 1 |
 | Splicing connectors | 94.86 / 94.85 | 86.55 / 85.74 | 94.44 / 94.39 | 0 / 0 | 6 / 6 |
-| All products | 89.17 / 89.18 | 87.06 / 86.64 | 88.98 / 88.96 | 0 / 0 of 561 | 48 / 48 of 432 |
+| All products | 89.40 / 89.39 | 87.06 / 86.64 | 89.19 / 89.15 | 0 / 0 of 561 | 48 / 48 of 432 |
 
 Both runs passed all 15 pooled thresholds and each flagged 9 of 575 healthy products. Mean Dice per damaged photo was 67.85% and 67.71%. The biggest physical weakness remains breakfast boxes. Removing any one photograph kept 13 and 12 targets consistently above threshold. The audit checks source annotation areas and archived counts. Earlier experiments informed model choices and a blind test remains necessary.
 
@@ -57,12 +59,12 @@ Dice measures how closely the highlighted area matches the marked problem. The p
 
 | Product | Mean logical Dice (%) | Mean structural Dice (%) | Mean across defective photos (%) |
 |---|---:|---:|---:|
-| Juice bottle | 84.13 / 84.18 | 71.28 / 68.12 | 79.01 / 77.79 |
+| Juice bottle | 85.60 / 85.52 | 71.28 / 68.12 | 79.90 / 78.59 |
 | Breakfast box | 86.98 / 87.01 | 48.90 / 52.41 | 67.17 / 69.01 |
 | Screw bag | 82.21 / 83.02 | 75.30 / 75.30 | 79.63 / 80.13 |
 | Pushpins | 87.51 / 87.53 | 78.75 / 79.45 | 83.39 / 83.72 |
 | Splicing connectors | 86.08 / 86.03 | 66.53 / 64.92 | 77.47 / 76.73 |
-| All products | 85.01 / 85.22 | 67.85 / 67.71 | 77.54 / 77.60 |
+| All products | 85.38 / 85.55 | 67.85 / 67.71 | 77.75 / 77.79 |
 
 Breakfast boxes show why both views matter. The first run scored 87.73% on pooled damage pixels but missed the marked area entirely on 26 of 90 damaged boxes.
 
