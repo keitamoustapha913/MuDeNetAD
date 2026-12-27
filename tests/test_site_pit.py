@@ -59,6 +59,7 @@ class TestSpotReview(unittest.TestCase):
         mask = np.zeros((96, 96), bool)
         inspector = SimpleNamespace(
             model=SimpleNamespace(radius=48, limit=0),
+            segment=outline,
             options=lambda im: {"both": np.zeros_like(mask), "unguarded": mask},
         )
         review = SpotReview(inspector, 0.1)

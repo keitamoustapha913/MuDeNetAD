@@ -131,6 +131,7 @@ class Pits:
     model: Crowd
     floor: float
     groups: list
+    segment: Callable = outline
 
     @classmethod
     def learn(cls, train, val, seed):
@@ -179,7 +180,7 @@ class Pits:
             for (xy, _), a, b in zip(row, *decisions, strict=True):
                 if not (a or b):
                     continue
-                mask = outline(crop, xy, point, self.model.radius, im.shape[:2])
+                mask = self.segment(crop, xy, point, self.model.radius, im.shape[:2])
                 if a and b:
                     result["unguarded"] |= mask
                 if point[2] >= self.floor:
@@ -255,7 +256,7 @@ class SpotReview:
                 continue
             pair = np.zeros_like(rows["pair"])
             for _, xy in peaks[:2]:
-                pair |= outline(crop, xy, p, model.radius, im.shape[:2])
+                pair |= self.inspector.segment(crop, xy, p, model.radius, im.shape[:2])
             rows["pair"] |= pair
             if (pair & rows["unguarded"]).any():
                 rows["review"] |= pair
