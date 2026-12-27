@@ -96,3 +96,18 @@ def fit(sets, seed, steps=400):
 @torch.no_grad()
 def predict(net, x):
     return torch.cat([net(features(b))[:, 0].sigmoid() for b in x.split(32)]).numpy()
+
+
+def pairs(train, query):
+    normal = train[-96:]
+    changed, mask = simulate(normal, 191)
+    strength = (
+        np.random.default_rng(42)
+        .uniform(0.1, 1.0, size=(len(normal), 1, 1, 1))
+        .astype("f")
+    )
+    mild = normal + strength * (changed - normal)
+    z, _ = signals(
+        train[:-160], np.concatenate([train[-160:-96], changed, mild, query])
+    )
+    return (z[64:160], mask), (z[160:256], mask), z[256:]

@@ -40,3 +40,57 @@ Set the Bash array `roots` to the five dataset directories. The first command fi
 python -m normal_parts.block_extent_check "${roots[@]}"
 python -m normal_parts.block_extent_results
 ```
+
+## Subtle changes and false alarms
+
+The region model still marked about twice the original number of pixels on healthy products. We repeated training with the same region masks while mixing 10% to 100% of the donor measurements into each edited photo. The mixing fraction is sampled independently for each training image. The goal was to identify small deviations in normal-looking components.
+
+With the original alarm, mild changes made the outlines broader. Healthy pixel counts rose to 814,059 / 698,797. Dividing the original region score by its average at the same position in healthy validation photos plus 0.05 reduced healthy pixel counts to 279,397 / 270,813, but pooled logical Dice dropped to 19.52 / 19.69. Neither correction worked well for outlining.
+
+We next let the new networks supply the spatial alarm signal. The inventory measurement and calibration procedure stayed fixed. The table compares using the same network for both tasks with separating them.
+
+| Alarm and outline | Pooled logical Dice | Mean logical Dice | Pooled structural Dice | Pooled combined Dice | Logical misses | Healthy alarms | Healthy pixels |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Region for both | 34.83 / 36.00 | 19.97 / 19.93 | 18.70 / 20.58 | 32.91 / 34.24 | 348 / 351 | 27 / 25 | 388,912 / 332,855 |
+| Mild for both | 36.02 / 36.48 | 20.50 / 20.12 | 15.88 / 19.09 | 32.98 / 34.22 | 338 / 341 | 26 / 26 | 678,865 / 553,245 |
+| Mild alarm, region outline | 35.42 / 36.44 | 20.91 / 20.78 | 19.06 / 21.29 | 33.44 / 34.71 | 338 / 341 | 26 / 26 | 357,909 / 347,279 |
+
+Compared with using the region model for both decisions, the mild alarm recovered a net ten logical photos in each run. Compared with using the mild model for both, the region outline marked fewer healthy pixels and improved combined Dice in each run. The split was chosen after reviewing these benchmark comparisons. Using the mild model alone still gave slightly higher pooled logical Dice.
+
+## Running the two networks from normal examples
+
+The [experimental inspector](normal_parts/block_inspect.py) shares two convolutional networks across all five products. A normal reference set is still needed for each product. The example uses lists of BGR images resized to a 640-pixel long edge, as returned by `normal_parts.data.read`. Each training bank needs more than 160 photos. The earlier photos fit the reference model, the next 64 estimate normal errors, and the final 96 supply training edits.
+
+```python
+import numpy as np
+from normal_parts.block_inspect import Shared, Reference
+from normal_parts.grid_context import describe
+
+def grid_bank(photos):
+    return np.stack([describe(image) for image in photos])
+
+banks = [grid_bank(photos) for photos in training_sets]
+model = Shared.learn(banks, seed=42)
+ref = Reference.learn(banks[0], grid_bank(validation_sets[0]))
+masks = list(ref.inspect(model, new_photos))
+```
+
+The check below trains from scratch and generates masks before loading the archived evaluation counts. It checks annotation, intersection and predicted area per photograph. Equal counts cannot establish bitwise equality of the masks.
+
+```bash
+python -m normal_parts.block_blend "${roots[@]}"
+python -m normal_parts.block_blend_results
+python -m normal_parts.block_inspect_check "${roots[@]}"
+```
+
+The live rerun matched all 3,136 sets of per-image counts across both seeds. The following table reports the split model only.
+
+| Product | Pooled logical Dice | Mean logical Dice | Logical misses | Healthy alarms |
+|---|---:|---:|---:|---:|
+| Breakfast box | 56.54 / 56.71 | 37.92 / 37.56 | 33 / 33 | 4 / 4 |
+| Juice bottle | 57.37 / 57.44 | 43.43 / 42.13 | 53 / 56 | 1 / 1 |
+| Pushpins | 20.27 / 26.98 | 6.08 / 6.99 | 70 / 70 | 19 / 19 |
+| Screw bag | 0.25 / 0.57 | 0.20 / 0.35 | 132 / 131 | 1 / 1 |
+| Splicing connectors | 29.81 / 31.27 | 16.91 / 16.85 | 50 / 51 | 1 / 1 |
+
+Pushpins account for 19 of 26 healthy alarms. Screw bags account for 132 / 131 logical misses. The next comparison should isolate count and identity errors in moving parts. A decoder trained on spatial replacements cannot be assumed to recognize that one extra familiar part has replaced another.
