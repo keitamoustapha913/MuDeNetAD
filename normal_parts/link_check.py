@@ -19,15 +19,15 @@ from .link_graph import Graph, decorrelate, learn, reliable_fields
 from .role_vacancy_check import GROUPS
 
 
-def collect(root):
-    train = np.stack([describe(im) for _, im in images(root, "train/good")])
-    query = [describe(im) for _, im in images(root, "validation/good")]
+def collect(root, descriptor=describe):
+    train = np.stack([descriptor(im) for _, im in images(root, "train/good")])
+    query = [descriptor(im) for _, im in images(root, "validation/good")]
     n = len(query)
     paths = []
     for group in GROUPS:
         for path, im in images(root, "test/" + group):
             paths.append(path)
-            query.append(describe(im))
+            query.append(descriptor(im))
     return train, np.stack(query), n, paths, im.shape[:2]
 
 

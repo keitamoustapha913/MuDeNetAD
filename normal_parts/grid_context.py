@@ -10,11 +10,11 @@ from torch import nn
 SIZE = 16
 
 
-def describe(image):
-    small = cv.resize(image, (SIZE * 6, SIZE * 6), interpolation=cv.INTER_AREA).astype(
+def describe(image, size=SIZE):
+    small = cv.resize(image, (size * 6, size * 6), interpolation=cv.INTER_AREA).astype(
         "f"
     )
-    pixels = small.reshape(SIZE, 6, SIZE, 6, 3)
+    pixels = small.reshape(size, 6, size, 6, 3)
     return np.concatenate([pixels.mean((1, 3)), pixels.std((1, 3))], axis=2)
 
 
