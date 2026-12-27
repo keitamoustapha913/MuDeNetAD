@@ -64,6 +64,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning which side has bent](SITE_FLEX.md) replaced the brightness check. The larger break reached 56.15% and 53.71% Dice. A fixed extension covered more of this particular bend, while learning the length performed better on simulated bends of varying sizes.
 
+[Learning when to count and when positions matter](SITE_SPACING.md) replaced two 95% rules in the shared selector. With 16 healthy validation photos sampled per product, the full-data count decision held in 250 of 250 subsets at each of four training starts, up from 217. All five full-data routes and their parameters matched. The pixel scores below are from the preceding localization audit.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |

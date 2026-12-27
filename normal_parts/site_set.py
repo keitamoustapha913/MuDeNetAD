@@ -17,10 +17,15 @@ def correspond(template, points):
     return points[idx]
 
 
-def sites(train, val, radius):
+def site_centers(train):
     center = train[0]
     for _ in range(3):
         center = np.median([correspond(center, x) for x in train], axis=0)
+    return center
+
+
+def sites(train, val, radius):
+    center = site_centers(train)
     error = np.array(
         [np.linalg.norm(correspond(center, x) - center, axis=1) for x in val]
     )

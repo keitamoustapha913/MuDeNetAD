@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from . import site_spacing
 from .block_inspect import Reference, Shared
 from .grid_context import describe
 from .mobile_set import MobileSet
@@ -20,7 +21,7 @@ def candidate(separation, agreement, stable):
     return "stationary" if stable >= 0.95 else "mobile"
 
 
-def discover_route(train, val):
+def original_route(train, val):
     pop = discover(train[::12])
     if pop.separation <= 1:
         return "spatial", pop, None
@@ -33,6 +34,23 @@ def discover_route(train, val):
     agreement = np.mean((b[..., 0] > pop.cutoff).sum(1) == k)
     centers, stable, _ = sites(a[:, :k, 1:], b[:, :k, 1:], pop.radius)
     return candidate(pop.separation, agreement, stable), pop, centers
+
+
+def peaks_at(images, radius, count=21):
+    return np.stack([scan(gradient(im), radius, count) for im in images])
+
+
+def discover_route(train, val):
+    """Learn a count boundary and reuse its network to test site separation."""
+    sample = train[::12]
+    pop = discover(sample)
+    if not pop.radius:
+        return "spatial", pop, None
+    net = site_spacing.fit(peaks_at(sample, pop.radius)[:, :, 0])
+    held = peaks_at(val, pop.radius)
+    if not site_spacing.count(net, held)[0]:
+        return "spatial", pop, None
+    return site_spacing.resolve(net, pop, peaks_at(train, pop.radius), held)
 
 
 def bank(images):
