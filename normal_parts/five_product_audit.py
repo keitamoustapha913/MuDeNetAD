@@ -3,7 +3,7 @@
 from collections import Counter
 from pathlib import Path
 
-from .mobile_wear_results import previous, read, replay
+from .blemish_results import baseline, compare, read
 
 SPLITS = ("good", "logical_anomalies", "structural_anomalies")
 COUNTS = {
@@ -67,9 +67,10 @@ def audit(data):
 
 
 if __name__ == "__main__":
-    records = read(Path("normal_parts_mobile_wear.xz"))
+    records = read(Path("normal_parts_blemish.xz"))
+    regions = read(Path("normal_parts_dispersion.xz"))
     for seed in ("42", "7"):
-        rows = replay(previous(seed), records[seed])
+        rows = compare(baseline(seed), records[seed], regions[seed])
         passed = 0
         for n, g, (score, mean, misses, alarms, ok) in audit(rows):
             print(
