@@ -81,30 +81,47 @@ Breakfast boxes and connectors account for 40 of the 52 complete physical misses
 
 [Refining unfamiliar object outlines](MOBILE_POLISH.md) raised screw-bag structural Dice from 84.03% and 83.01% to 84.96% and 83.95%. It changed seven and six outlines respectively, with no change in complete misses.
 
-[Checking openings and smaller copies](MOTIF_CORE.md) recovered three damaged bags in both runs. The newer detector now meets **15 of 15 pooled targets with seed 42 and 14 of 15 with seed 7**. Screw-bag structural Dice remains below 85% in the second run. Each cell below shows seed 42 followed by seed 7.
+[Checking openings and smaller copies](MOTIF_CORE.md) recovered three damaged bags in both runs. Screw-bag structural Dice reached 85.51% and 84.72%.
+
+[Learning when dim material is still present](MOBILE_WEAR.md) improved two damaged bags per run. The newer detector now meets **15 of 15 pooled targets in both runs**. Each cell below shows seed 42 followed by seed 7.
 
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 90.07% / 90.07% | 85.64% / 85.92% | 89.49% / 89.53% |
-| Breakfast box | 87.90% / 88.23% | 85.24% / 85.99% | 87.63% / 87.70% |
-| Screw bag | 88.70% / 89.63% | 85.51% / 84.72% | 88.63% / 89.52% |
+| Breakfast box | 87.90% / 88.23% | 85.24% / 85.98% | 87.63% / 87.70% |
+| Screw bag | 88.70% / 89.63% | 85.95% / 85.27% | 88.64% / 89.53% |
 | Pushpins | 91.25% / 91.20% | 85.17% / 85.61% | 91.16% / 91.12% |
 | Splicing connectors | 93.88% / 93.87% | 87.56% / 86.72% | 93.56% / 93.50% |
-| All five | 90.11% / 90.46% | 85.57% / 85.97% | 89.75% / 90.01% |
+| All five | 90.11% / 90.46% | 85.60% / 86.00% | 89.76% / 90.02% |
 
-The newer detector still uses hand-designed checks. At the two seeds it missed 19 and 25 of 561 logical defects completely and flagged two and one of 575 good photos. It completely missed 82 and 81 of 432 physical defects. The hybrid system above remains much stronger on damage.
+The newer detector still uses hand-designed checks. At the two seeds it missed 19 and 25 of 561 logical defects completely and flagged two and one of 575 good photos. It completely missed 82 and 80 of 432 physical defects. The hybrid system above remains much stronger on damage.
+
+## How well does the newer detector outline a typical defect?
+
+The [five-product audit](normal_parts/five_product_audit.py) checks all 15 targets using unrounded pixel counts. The table below gives each defective photo equal weight. Combined means include both kinds of defective photos. False alarms on good photos are reported separately and included in the pooled scores above.
+
+| Product | Mean logical Dice | Mean structural Dice | Mean combined Dice |
+|---|---:|---:|---:|
+| Juice bottle | 87.83% / 87.81% | 71.34% / 71.24% | 81.26% / 81.21% |
+| Breakfast box | 81.60% / 81.50% | 35.16% / 33.80% | 57.44% / 56.69% |
+| Screw bag | 77.80% / 77.23% | 74.31% / 74.27% | 76.49% / 76.12% |
+| Pushpins | 84.37% / 82.17% | 80.50% / 80.83% | 82.54% / 81.54% |
+| Splicing connectors | 81.41% / 81.43% | 56.80% / 58.27% | 70.57% / 71.23% |
+| All five | 82.66% / 82.15% | 63.22% / 63.26% | 74.20% / 73.93% |
+
+No product reaches 85% mean structural Dice. Breakfast boxes show the largest gap between pooled and per-photo performance. These experiments used test feedback, so the results measure progress on this benchmark and still require blind evaluation.
 
 ## What does the newer inspector miss?
 
 Imagine a bag with the right number of parts but one extra nut in place of a washer. The inspector must learn the usual mix and point to the mistake. If it highlights a large missing inventory correctly but overlooks many smaller swaps, its pooled score can still look good. Counting photos where it touched none of the marked area gives a second view.
 
-These counts come from replaying the saved predictions through the [motif opening check](MOTIF_CORE.md). Each pair shows runs 42 and 7 on the same photographs. Even a single overlapping pixel removes a photo from the miss count, so a low count alone cannot show that the outline was accurate.
+These counts come from replaying the saved predictions through the [aligned surface check](MOBILE_WEAR.md). Each pair shows runs 42 and 7 on the same photographs. Even a single overlapping pixel removes a photo from the miss count, so a low count alone cannot show that the outline was accurate.
 
 | Product | What the inspector checks | Logical misses | Physical misses |
 |---|---|---:|---:|
 | Juice bottle | Does the label match the liquid, and is the fill level typical? | 0 / 0 of 142 | 6 / 6 of 94 |
 | Breakfast box | Is each food in its usual compartment? | 4 / 4 of 83 | 44 / 45 of 90 |
-| Screw bag | Are the counts and the pairing of lengths correct? | 9 / 11 of 137 | 7 / 8 of 82 |
+| Screw bag | Are the counts and the pairing of lengths correct? | 9 / 11 of 137 | 7 / 7 of 82 |
 | Pushpins | Is each expected position occupied by an intact pin? | 3 / 7 of 91 | 1 / 1 of 81 |
 | Splicing connectors | Are the expected terminals connected by an intact wire? | 3 / 3 of 108 | 24 / 21 of 85 |
 
