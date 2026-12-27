@@ -95,13 +95,13 @@ def learn(train, mask, seed, steps=700):
     return net.eval()
 
 
-def field(net, mask, im):
+def field(net, mask, im, *, encode=features):
     x, y, w, h = cv.boundingRect(np.uint8(mask))
     sl = np.s_[
         max(0, y - 24) // 4 * 4 : (y + h + 27) // 4 * 4,
         max(0, x - 24) // 4 * 4 : (x + w + 27) // 4 * 4,
     ]
-    a = features(im[sl])
+    a = encode(im[sl])
     views = []
     for i in range(4):
         b = np.rot90(a, i).copy()
