@@ -38,3 +38,37 @@ The pair trained with seeds 42 and 7 recovered breakfast box 043 on both baselin
 | Both above their limits | 77 / 76 | 2 / 1 |
 
 The strict rule raised mean structural Dice across 432 physically damaged photos from 64.41% to 64.61% and from 64.06% to 64.26%. All of this gain came from one image. The benchmark informed these experiments.
+
+## Did the improvement repeat?
+
+Before spatial adjustment, the short-mark network offered a better potential outline on some photos. Its maximum possible mean structural Dice gains were 0.61 and 0.71 percentage points, with overlap on 11 of 77 and 8 of 76 empty physical misses. The sum cutoff by itself recovered none and added 15 and 12 false alarms.
+
+We repeated the spatially adjusted experiment with fresh surface models trained from seeds 13 and 31. The two original baseline runs stayed fixed. All four combinations of baseline and model pair passed the 15 pooled targets on the same benchmark.
+
+| Surface pair | Baseline | Physical misses | Mean structural Dice | Good photos flagged |
+|---|---:|---:|---:|---:|
+| 42 and 7 | 42 | 77 | 64.61% | 2 |
+| 42 and 7 | 7 | 76 | 64.26% | 1 |
+| 13 and 31 | 42 | 77 | 64.61% | 4 |
+| 13 and 31 | 7 | 75 | 64.45% | 3 |
+
+The fresh pair recovered box 043 with 437 correct pixels out of 536 predicted and 456 marked, or 88.10% Dice. It also recovered box 033 on baseline 7. Baseline 42 already had a prediction there. Two healthy bottles triggered new warnings in both replays. Inspecting the masks showed a reflection at the side of bottle 056 and the leaf on the fruit label of bottle 074. A location-based reference can miss ordinary detail that moves with a component.
+
+We kept the existing detector unchanged. The recovery of box 043 repeated, but the absence of extra false alarms did not. A useful next test would compare each proposed mark with normal patches from the same kind of component, allowing for movement between photos.
+
+## Reproduction
+
+Run from the repository root in the vision environment. Keep the input order fixed because sampling uses one random stream across collections. To replay only, omit the output folder from the two results commands and skip training. The compressed records contain per-photo areas, intersections and scores. They do not contain photographs or trained weights.
+
+```bash
+roots=(.artifacts/five/splicing_connectors .artifacts/cross/breakfast_box .artifacts/five/pushpins .artifacts/cross/screw_bag "$HOME/Downloads/juice_bottle")
+python -m normal_parts.flank_check /tmp/long-strokes "${roots[@]}"
+python -m normal_parts.flank_results /tmp/long-strokes
+python -m normal_parts.flank_check --nick /tmp/short-marks "${roots[@]}"
+python -m normal_parts.flank_results --nick /tmp/short-marks
+python -m normal_parts.flank_pair_check /tmp/paired-marks "${roots[@]}"
+python -m normal_parts.flank_pair_results /tmp/paired-marks
+python -m normal_parts.flank_pair_check --fresh /tmp/fresh-marks "${roots[@]}"
+python -m normal_parts.flank_pair_results --fresh /tmp/fresh-marks
+python -m unittest tests.test_flank tests.test_five_product_audit
+```

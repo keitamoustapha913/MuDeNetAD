@@ -98,6 +98,8 @@ Breakfast boxes and connectors account for 40 of the 52 complete physical misses
 
 The newer detector still uses hand-designed checks. At the two seeds it missed 18 and 24 of 561 logical defects completely and flagged two and one of 575 good photos. It completely missed 78 and 77 of 432 physical defects. The hybrid system above remains much stronger on damage.
 
+[A shared network trained on synthetic marks](FLANK.md) recovered the same damaged breakfast box with two separately trained model pairs. The second pair also flagged two healthy bottles. We kept this experiment separate from the reported detector.
+
 ## How well does the newer detector outline a typical defect?
 
 The [five-product audit](normal_parts/five_product_audit.py) checks all 15 targets using unrounded pixel counts. The table below gives each defective photo equal weight. Combined means include both kinds of defective photos. False alarms on good photos are reported separately and included in the pooled scores above.
