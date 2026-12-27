@@ -21,6 +21,21 @@ These are the [material context replay](RING_EXCHANGE.md) results for the fresh 
 
 Breakfast boxes and connectors account for 40 of the 52 complete physical misses. Screw bags cleared the structural target by just 0.04 percentage points and earlier training repeats often fell below it. The system still uses hand-designed checks alongside learned models. Test failures guided development, so a blind evaluation remains necessary.
 
+## How much can the newer detector learn on its own?
+
+[Learning which wire positions go together](BRIDGE.md) reduced complete logical misses on connectors from 51 to 13 and from 55 to 13. The standalone detector now clears 80% pooled logical Dice across five products at both starts. Three products clear that target individually. Each cell below shows seed 42 followed by seed 7.
+
+| Product | Logical Dice | Structural Dice | Combined Dice |
+|---|---:|---:|---:|
+| Juice bottle | 72.20% / 71.70% | 35.33% / 37.58% | 65.38% / 66.38% |
+| Breakfast box | 74.77% / 74.29% | 51.12% / 46.47% | 68.33% / 67.34% |
+| Screw bag | 85.78% / 85.90% | 6.98% / 5.27% | 84.49% / 83.76% |
+| Pushpins | 89.96% / 90.00% | 22.51% / 16.47% | 89.30% / 88.47% |
+| Splicing connectors | 91.86% / 92.36% | 33.23% / 29.48% | 88.11% / 87.48% |
+| All five | 82.70% / 82.59% | 43.57% / 40.20% | 77.75% / 77.27% |
+
+The newer detector still uses hand-designed checks. It completely missed 320 and 319 of 432 physical defects. The hybrid system above remains much stronger on damage.
+
 ## Learning where moving labels belong
 
 [Tracking normal movement](MODE_TRACKS.md) raised standalone bottle logical Dice to 72.20% and 71.70%. Five-product logical Dice reached 76.97% and 78.05%. Both runs covered some of the marked area in all 36 missing-label photos without adding good-photo alarms. An extra neural confirmation step did not improve the selected template rule. The hybrid results above are unchanged.
