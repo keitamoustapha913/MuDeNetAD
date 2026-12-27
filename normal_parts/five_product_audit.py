@@ -64,7 +64,7 @@ def audit(data):
 
 
 if __name__ == "__main__":
-    from .neighbour_results import current
+    from .trellis_results import current
 
     for seed in ("42", "7"):
         rows = current(seed)
