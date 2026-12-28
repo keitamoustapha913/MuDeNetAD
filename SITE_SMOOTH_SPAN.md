@@ -42,6 +42,6 @@ For a fraction `f`, the changed patch is `f * patch + (1 - f) * patch.mean(axis=
 
 ## Verification and limitations
 
-Run the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on screw bags with `--smooth-span learned`, with `--smooth-span direct` and with the option omitted. Refitting the learned review on the existing fitted mobile models reproduced all 341 replay masks per seed. The other four products retain the previous counts.
+Run the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on screw bags omitting `--rim-color learned`, with `--smooth-span learned`, with `--smooth-span direct` and with the option omitted. Refitting the learned review on the existing fitted mobile models reproduced all 341 replay masks per seed. The other four products retain the previous counts.
 
 The alignment, two measurements, synthetic changes, rectangular outlines and overlap requirement remain engineered. The test benchmark informed the choice of features and selection rules. This is a retrospective improvement on three examples.

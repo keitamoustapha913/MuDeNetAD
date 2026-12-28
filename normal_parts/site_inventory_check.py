@@ -69,6 +69,7 @@ def check(
     arc_texture=False,
     dim_span=False,
     smooth_span=None,
+    rim_color=None,
     span_texture=False,
     span_residual=False,
     expansion=False,
@@ -116,6 +117,7 @@ def check(
         arc_texture=arc_texture,
         dim_span=dim_span,
         smooth_span=smooth_span,
+        rim_color=rim_color,
         span_texture=span_texture,
         span_residual=span_residual,
         expansion=expansion,
@@ -199,6 +201,7 @@ if __name__ == "__main__":
     parser.add_argument("--arc-texture", action="store_true")
     parser.add_argument("--dim-span", action="store_true")
     parser.add_argument("--smooth-span", choices=("direct", "learned"))
+    parser.add_argument("--rim-color", choices=("direct", "learned"))
     parser.add_argument("--faint-opening", choices=("direct", "learned"))
     args = parser.parse_args()
     cv.setNumThreads(1)
@@ -232,6 +235,7 @@ if __name__ == "__main__":
                 arc_texture=args.arc_texture,
                 dim_span=args.dim_span,
                 smooth_span=args.smooth_span,
+                rim_color=args.rim_color,
                 span_texture=args.span_texture,
                 span_residual=args.span_residual,
                 expansion=args.expansion,

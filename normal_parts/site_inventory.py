@@ -35,6 +35,7 @@ from .site_region_inventory import RegionInventory
 from .site_region_local import LocalPatches
 from .site_region_occupancy import Occupancy
 from .site_region_patterns import Patterns
+from .site_rim_color import RimColor
 from .site_smooth_span import SmoothSpan
 from .site_span_agreement import SpanAgreement
 from .site_span_residual import SpanResidual
@@ -84,6 +85,7 @@ class Inventory:
     arc_texture: ArcTexture | None = None
     dim_span: DimSpan | None = None
     smooth_span: SmoothSpan | None = None
+    rim_color: RimColor | None = None
 
     @classmethod
     def learn(
@@ -134,6 +136,7 @@ class Inventory:
         arc_texture=False,
         dim_span=False,
         smooth_span=None,
+        rim_color=None,
     ):
         fragment = (
             fragment
@@ -162,11 +165,27 @@ class Inventory:
             partial=partial,
         )
         if (
-            (arc_gap or arc_search or radial_scale or faint_opening or arc_texture)
+            (
+                arc_gap
+                or arc_search
+                or radial_scale
+                or faint_opening
+                or arc_texture
+                or rim_color
+            )
             and model is not None
             and isinstance(model.model, MobileInventory)
         ):
             model.arc_gap = ArcGap.learn(model.model.compact, train, validation, seed)
+            if rim_color and model.arc_gap is not None:
+                model.rim_color = RimColor.learn(
+                    model.model.compact,
+                    model.arc_gap,
+                    train,
+                    validation,
+                    seed,
+                    rim_color,
+                )
             if arc_texture and model.arc_gap is not None:
                 model.arc_texture = ArcTexture.learn(
                     model.model.compact, model.arc_gap, validation
@@ -423,6 +442,8 @@ class Inventory:
             prior = self.dim_span.predict(image, prior)
         if self.smooth_span is not None:
             prior = self.smooth_span.predict(image, prior)
+        if self.rim_color is not None:
+            prior = self.rim_color.predict(self.model.compact, image, prior)
         if self.fragment is not None and prior.any():
             if self.extra_shape is not None:
                 refined = self.extra_shape.predict(self.model.mass, image, prior)
