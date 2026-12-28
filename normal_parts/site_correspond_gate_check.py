@@ -29,6 +29,7 @@ from .site_field import Field
 from .site_fine_support import FineSupport
 from .site_grid_evidence import GridEvidence
 from .site_housing import Housing
+from .site_imprint import Imprint
 from .site_indent import Indent
 from .site_inset import Inset
 from .site_interleaving import Interleaving
@@ -98,9 +99,11 @@ def run(
     housing=False,
     attachments=False,
     slivers=False,
+    imprint=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    slivers = slivers or imprint
     attachments = attachments or slivers
     housing = housing or attachments
     filaments = filaments or housing
@@ -245,6 +248,7 @@ def run(
             )
             attachment_check = Attachment.learn(visible, val) if attachments else None
             sliver_check = Sliver.learn(inner, train, val, seed) if slivers else None
+            imprint_check = Imprint.learn(inner, train, val, seed) if imprint else None
             inventories.append(
                 (
                     inventory,
@@ -286,6 +290,7 @@ def run(
                     housing_check,
                     attachment_check,
                     sliver_check,
+                    imprint_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -380,6 +385,8 @@ def run(
         names += Attachment.names
     if slivers:
         names += Sliver.names
+    if imprint:
+        names += Imprint.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -437,6 +444,7 @@ def run(
                 housing_check,
                 attachment_check,
                 sliver_check,
+                imprint_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -674,6 +682,12 @@ def run(
                         if sliver_check
                         else [options[-1]] * len(Sliver.names)
                     )
+                if imprint:
+                    options += (
+                        imprint_check.options(im, options[-1])
+                        if imprint_check
+                        else [options[-1]] * len(Imprint.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -740,6 +754,7 @@ if __name__ == "__main__":
     parser.add_argument("--housing", action="store_true")
     parser.add_argument("--attachments", action="store_true")
     parser.add_argument("--slivers", action="store_true")
+    parser.add_argument("--imprint", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -782,4 +797,5 @@ if __name__ == "__main__":
         housing=args.housing,
         attachments=args.attachments,
         slivers=args.slivers,
+        imprint=args.imprint,
     )
