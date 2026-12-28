@@ -31,6 +31,6 @@ Logical case 042 contained the expected pair plus another screw. The contour pro
 
 Logical defect predictions stayed unchanged. The logical score increased because healthy false positives enter its denominator. On damaged bag 064 the first run recovered 2,091 correct pixels after a misleading length warning had covered only 45. On 076 the second run removed a misplaced warning and still missed the defect. Both runs missed 15 of 82 damaged bags.
 
-The test photos informed development. For reproduction compare the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on screw bags with and without `--pair-review`. Earlier color comparisons omit this option.
+The test photos informed development. For reproduction compare the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on screw bags omitting `--arc-texture`, with and without `--pair-review`. Earlier color comparisons omit this option.
 
 Fresh end-to-end fits from the original photos reproduced the replay counts, means, misses and healthy alarm counts at both seeds. All 1,177 site tests passed.

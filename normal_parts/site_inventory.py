@@ -6,6 +6,7 @@ from .local_depth import LocalDepth
 from .masked_outline import OutlineInspector
 from .site_arc_gap import ArcGap
 from .site_arc_search import ArcSearch
+from .site_arc_texture import ArcTexture
 from .site_axis_damage import AxisDamage
 from .site_axis_fragment import Fragment
 from .site_bare_ends import BareEnds
@@ -78,6 +79,7 @@ class Inventory:
     faint_opening: FaintOpening | None = None
     color_extent: ColorExtent | None = None
     pair_review: SpanAgreement | None = None
+    arc_texture: ArcTexture | None = None
 
     @classmethod
     def learn(
@@ -125,6 +127,7 @@ class Inventory:
         faint_opening=None,
         color_extent=False,
         pair_review=False,
+        arc_texture=False,
     ):
         fragment = (
             fragment
@@ -153,11 +156,15 @@ class Inventory:
             partial=partial,
         )
         if (
-            (arc_gap or arc_search or radial_scale or faint_opening)
+            (arc_gap or arc_search or radial_scale or faint_opening or arc_texture)
             and model is not None
             and isinstance(model.model, MobileInventory)
         ):
             model.arc_gap = ArcGap.learn(model.model.compact, train, validation, seed)
+            if arc_texture and model.arc_gap is not None:
+                model.arc_texture = ArcTexture.learn(
+                    model.model.compact, model.arc_gap, validation
+                )
             if faint_opening and model.arc_gap is not None:
                 model.faint_opening = FaintOpening.learn(
                     model.model.compact,
@@ -392,6 +399,10 @@ class Inventory:
             prior = self.edges.predict(self.model, image, prior)
         if self.faint_opening is not None:
             prior = self.faint_opening.predict(self.model.compact, image, prior)
+        if self.arc_texture is not None:
+            prior = self.arc_texture.predict(
+                self.model.compact, self.arc_gap, image, prior
+            )
         if self.fragment is not None and prior.any():
             if self.extra_shape is not None:
                 refined = self.extra_shape.predict(self.model.mass, image, prior)

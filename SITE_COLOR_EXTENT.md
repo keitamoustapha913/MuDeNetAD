@@ -24,6 +24,6 @@ Each pair shows seeds 42 and 7. The distance control selects the largest region 
 
 Both runs recovered structural cases 049 and 050. The final replay preserved logical and healthy predictions. The detector can still replace a correct warning with an unrelated color patch. It has no way to recover damage whose colors all look normal through this check alone.
 
-We inspected test errors and explored growth thresholds and margins during development. The results are retrospective. Use the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on screw bags omitting `--pair-review`, with and without `--color-extent`.
+We inspected test errors and explored growth thresholds and margins during development. The results are retrospective. Use the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on screw bags omitting `--pair-review` and `--arc-texture`, with and without `--color-extent`.
 
 Two fresh fits reproduced the final pixel totals and scores across all 341 bags. The other four products retain their preceding evaluations. All 1,173 site tests passed. The [pooled totals](SITE_INVENTORY_TOTALS.md) now clear 85% structural Dice at seed 42 only. The per-product structural target remains unmet on both screw bags and pushpins.
