@@ -50,6 +50,7 @@ from .site_omission import Omission
 from .site_pitch import Pitch
 from .site_radial_texture import RadialTexture
 from .site_recenter import Recenter
+from .site_recess import Recess
 from .site_region_mixture import Mixture
 from .site_region_presence import Region
 from .site_region_transfer import Transfer
@@ -148,9 +149,11 @@ def run(
     contact=False,
     glint=False,
     cast=False,
+    recess=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    cast = cast or recess
     glint = glint or cast
     contact = contact or glint
     satellite = satellite or contact
@@ -366,6 +369,7 @@ def run(
             )
             glint_check = Glint.learn(split_check, train, val, seed) if glint else None
             cast_check = Cast.learn(glint_check, train, val, seed) if cast else None
+            recess_check = Recess.learn(train, val, seed) if recess else None
             inventories.append(
                 (
                     inventory,
@@ -430,6 +434,7 @@ def run(
                     contact_check,
                     glint_check,
                     cast_check,
+                    recess_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -574,6 +579,8 @@ def run(
         names += Glint.names
     if cast:
         names += Cast.names
+    if recess:
+        names += Recess.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -654,6 +661,7 @@ def run(
                 contact_check,
                 glint_check,
                 cast_check,
+                recess_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -1052,6 +1060,12 @@ def run(
                         if cast_check
                         else [options[-1]] * len(Cast.names)
                     )
+                if recess:
+                    options.extend(
+                        recess_check.options(im, options[-1])
+                        if recess_check
+                        else [options[-1]] * len(Recess.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -1140,6 +1154,7 @@ if __name__ == "__main__":
     parser.add_argument("--contact", action="store_true")
     parser.add_argument("--glint", action="store_true")
     parser.add_argument("--cast", action="store_true")
+    parser.add_argument("--recess", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1212,4 +1227,5 @@ if __name__ == "__main__":
         contact=args.contact,
         glint=args.glint,
         cast=args.cast,
+        recess=args.recess,
     )
