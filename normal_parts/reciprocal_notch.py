@@ -6,6 +6,7 @@ import numpy as np
 import torch
 from torch import nn
 
+from . import reciprocal_cut
 from .reciprocal_tilt import color_cut, support_mask
 
 
@@ -62,6 +63,7 @@ def compare(train, val, test, axis, width, baseline, seed):
     cut = color_cut(train)
     k = len(train) + len(val)
     records = []
+    samples = []
     for i, raw in enumerate(chain(train, val, test)):
         if i >= k and np.any(baseline[i - k]):
             continue
@@ -70,6 +72,7 @@ def compare(train, val, test, axis, width, baseline, seed):
             item = profile(support_mask(side, cut, width))
             if item is not None:
                 records.append((i, flip, *item))
+                samples.append(reciprocal_cut.sample(side, item[1], cut))
     n = sum(i < len(train) for i, *_ in records)
     healthy = sum(i < k for i, *_ in records)
     if n < 8 or healthy == len(records):
@@ -77,6 +80,9 @@ def compare(train, val, test, axis, width, baseline, seed):
     scale = np.median([right - left for *_, (_, _, left, right) in records[:n]])
     depths = np.stack([d for _, _, d, _ in records])
     logits = predict(depths, n, scale, seed)
+    cut_scores = reciprocal_cut.predict(samples, n, seed)
+    varied = reciprocal_cut.predict(samples, n, seed, augment=True)
+    covered = reciprocal_cut.predict(samples, n, seed, augment=True, occlude=True)
     # Control: a sustained drop deeper than every healthy eight-sample window.
     sustained = (
         np.lib.stride_tricks.sliding_window_view(depths, 8, axis=1).min(2).max(1)
@@ -84,6 +90,9 @@ def compare(train, val, test, axis, width, baseline, seed):
     limit = sustained[:healthy].max()
     changes = {}
     for label, alarm, scores in [
+        ("covered", covered.max(1) > max(0, covered[:healthy].max()), covered),
+        ("varied", varied.max(1) > max(0, varied[:healthy].max()), varied),
+        ("cut", cut_scores.max(1) > max(0, cut_scores[:healthy].max()), cut_scores),
         ("depth", sustained > limit, depths - limit),
         ("neural", logits.max(1) > max(0, logits[:healthy].max()), logits),
     ]:

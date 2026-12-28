@@ -49,6 +49,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning to locate missing edge sections](RECIPROCAL.md#locating-missing-sections-along-a-part-edge) recovered 12 damaged connectors in all three runs of the separate experiment. Pooled structural Dice reached 56.35–58.12%. A simpler depth check recovered one or two more photos and scored slightly higher. Neither check changed healthy or logical predictions.
 
+[Learning from partially visible cuts](RECIPROCAL.md#learning-from-partially-visible-cuts) recovered part of one more real connector defect than the depth control in each run. The separate experiment now overlaps 52 of 85 damaged photos with 56.26–58.44% pooled structural Dice. Simulated cuts were much easier. The main detector remains unchanged.
+
 ## Standalone results after learning where surfaces appear
 
 [Discovering exposed regions from healthy images](SITE_EXPOSURE.md) replaced the earlier landmark dependency for this check. It improved the outline on box 006 in both main runs. Complete misses stayed unchanged. Only breakfast boxes activated the check, and a third fit missed the smaller object on 019.

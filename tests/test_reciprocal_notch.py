@@ -48,7 +48,7 @@ class NotchTest(unittest.TestCase):
             result = notch.compare(
                 [good] * 5, [good], [good, bad, bad], axis, 3, [0, 0, 1], 42
             )
-            for key in ("neural", "depth"):
+            for key in ("neural", "depth", "cut", "varied", "covered"):
                 self.assertEqual(list(result[key]), [1])
                 mask = result[key][1]
                 self.assertEqual(mask.shape, good.shape[:2])

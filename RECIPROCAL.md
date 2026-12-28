@@ -306,3 +306,35 @@ Compare `gray_neural`, `notch_depth` and `notch_neural` in the five-root spatial
 python -m normal_parts.reciprocal_notch_check "$CONNECTORS" --width 9
 python -m unittest tests.test_reciprocal_notch
 ```
+
+## Learning from partially visible cuts
+
+The previous network saw one edge depth per row. It could not tell a narrow strip crossing a gap from an intact row with the same outer edge. We kept the same part bounds and extracted a 64 by 24 grid of color support before morphological opening. We train a convolutional network to identify rows affected by a random rectangular erasure in that grid. The existing healthy peak limit and longest-run projection still apply.
+
+We compared three versions. The first uses only erasures (`notch_cut`). The second also shifts the rows of healthy parts to simulate tilt (`notch_varied`). The third adds a partial foreground strip over the synthetic cut and increases the network's vertical field of view using dilated convolutions (`notch_covered`). Both changes in the third version were tested together. We designed them after seeing a healthy tilted part trigger an alarm and a visible wire divide two defective regions.
+
+### Healthy validation stress test
+
+The same image-level cuts as above give 120 trials per size. Each cell reports the range of mean Dice across seeds 42, 7 and 13.
+
+| Height | Original depth network | Erasure | With tilt | With tilt, strip and wider context |
+|---|---:|---:|---:|---:|
+| 1/16 | 21.62–23.01% | 54.82–84.04% | 81.39–83.67% | 76.64–81.61% |
+| 1/8 | 27.39–29.63% | 75.15–84.90% | 84.39–85.40% | 81.60–85.15% |
+| 1/4 | 34.24–34.33% | 85.20–85.44% | 85.43–85.51% | 84.58–85.58% |
+
+The final version overlapped 119–120 of 120 small cuts and every medium and large cut. The tilt-only version often scored higher on these unobstructed rectangles. These artificial cuts match the training task more closely than many real defects do.
+
+### Real connector photos
+
+| Seed | Depth control pooled Dice | Erasure pooled Dice | With tilt | With tilt, strip and wider context | Final mean Dice per damaged photo |
+|---|---:|---:|---:|---:|---:|
+| 42 | 56.43% | 55.68% | 55.86% | 56.26% | 38.11% |
+| 7 | 58.09% | 57.47% | 57.68% | 58.32% | 39.37% |
+| 13 | 58.24% | 57.60% | 57.77% | 58.44% | 39.40% |
+
+Erasure alone increased healthy alerts from one to two in 119 photos. Tilt augmentation removed the added alert. The final version changed only structural masks. It recovered photo 020 in all three runs, scoring 52.79–54.19% there. On 079 the wider model improved Dice from 59.25% to 95.71–96.46%. On 084 it improved 63.94% to 66.70%, 94.83% and 93.97%. The original depth network already scored about 94% on 084, so the first run still lost accuracy there.
+
+The final version reached 52 of 85 damaged photos with overlap in all runs, one more than the depth control. The control still had higher pooled Dice in seed 42. There were 33 complete misses per run. These figures come from the separate connector experiment. The final variant was replayed on the saved in-memory incoming masks for the structural and healthy checks. Every logical prediction already had a nonempty mask, which this stage skips. This retrospective comparison leaves the five-product detector unchanged.
+
+Use the same spatial and simulated-cut commands above. Run `python -m unittest tests.test_reciprocal_cut tests.test_reciprocal_notch` for the targeted checks.
