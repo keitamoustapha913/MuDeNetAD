@@ -108,6 +108,7 @@ class ExtraShape:
     bank: list
     net: nn.Module
     limit: float
+    fringe: bool = False
 
     @classmethod
     def learn(cls, fragment, mass, train, validation, seed):
@@ -136,6 +137,24 @@ class ExtraShape:
             return prior
         out = np.zeros_like(prior, dtype="B")
         out[region] = mask
-        return cv.dilate(
+        outline = cv.dilate(
             out, cv.getStructuringElement(cv.MORPH_ELLIPSE, (3, 3))
         ).astype(bool)
+        if self.fringe:
+            return color_fringe(image, out.astype(bool), prior & ~remaining, outline)
+        return outline
+
+
+def color_fringe(image, core, matched, outline):
+    """Include a faint connected continuation without growing through a matched part."""
+    x = image.astype("f")
+    color = x - x.mean(-1, keepdims=True)
+    direction = np.median(color[core], axis=0)
+    strength = (color @ direction) / max(direction @ direction, 1)
+    allowed = core | ((strength > 0.2) & ~matched)
+    labels = cv.connectedComponents(allowed.astype("B"))[1]
+    extension = (labels == labels[core][0]) & ~outline
+    # Ignore ordinary edge uncertainty and reject runaway background growth.
+    if (outline & ~core).sum() < extension.sum() < core.sum():
+        return outline | extension
+    return outline

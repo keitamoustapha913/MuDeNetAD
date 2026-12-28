@@ -55,6 +55,7 @@ def check(
     extra_shape=False,
     break_check=False,
     site_completion=False,
+    color_fringe=False,
     surface_patch=False,
     recolored=False,
     unassigned=False,
@@ -106,6 +107,7 @@ def check(
         extra_shape=extra_shape,
         break_check=break_check,
         site_completion=site_completion,
+        color_fringe=color_fringe,
         surface_patch=surface_patch,
         recolored=recolored,
         unassigned=unassigned,
@@ -179,6 +181,7 @@ if __name__ == "__main__":
     parser.add_argument("--extra-shape", action="store_true")
     parser.add_argument("--break-check", action="store_true")
     parser.add_argument("--site-completion", action="store_true")
+    parser.add_argument("--color-fringe", action="store_true")
     parser.add_argument("--surface-patch", action="store_true")
     parser.add_argument("--recolored", action="store_true")
     parser.add_argument("--unassigned", action="store_true")
@@ -230,6 +233,7 @@ if __name__ == "__main__":
                 extra_shape=args.extra_shape,
                 break_check=args.break_check,
                 site_completion=args.site_completion,
+                color_fringe=args.color_fringe,
                 surface_patch=args.surface_patch,
                 recolored=args.recolored,
                 unassigned=args.unassigned,

@@ -21,10 +21,12 @@ Each pair shows seeds 42 and 7. These are paired replays on the same 310 photos 
 | Review direction and coverage with three pixels of tolerance | 84.965 / 85.330% | 78.258 / 78.989% |
 | Use directional tolerance from the template | 85.059 / 85.415% | 78.402 / 79.122% |
 
-The final review changed structural cases 018, 019 and 024 in both runs and 007 in seed 42. It left logical and healthy predictions unchanged. It still missed three of the 81 damaged photos in each run. Refitting the review using the existing learned templates and normal validation photos reproduced all prototype masks. Run the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on pushpins with and without `--site-completion`, keeping `--break-check` enabled.
+The final review changed structural cases 018, 019 and 024 in both runs and 007 in seed 42. It left logical and healthy predictions unchanged. It still missed three of the 81 damaged photos in each run. Refitting the review using the existing learned templates and normal validation photos reproduced all prototype masks. Run the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on pushpins omitting `--color-fringe`, with and without `--site-completion`, keeping `--break-check` enabled.
 
 The first pooled result clears 85% by only 0.059 percentage points. The region and component template are estimated from normal photos. Matching, overlap rules, tolerance and the extension weight remain engineered. We explored area factors, weights and margins using these benchmark errors. This is a retrospective result.
 
 ## Sensitivity to individual photos
 
 We removed one photo at a time from the structural pixel totals, including the 138 healthy trays. Without retraining, the score dropped to 85% or below in 21 of 219 removals at seed 42 and one at seed 7. Removing structural case 059 gave the lowest scores, 84.607% and 84.982%. The threshold crossing is fragile.
+
+Fresh training and evaluation at both seeds reproduced the aggregate pixel counts for the compartment review. The runs started before adding the disjoint-warning guard. A replay with that guard kept every mask unchanged.

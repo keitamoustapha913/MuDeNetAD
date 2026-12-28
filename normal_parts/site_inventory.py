@@ -143,8 +143,10 @@ class Inventory:
         rim_color=None,
         patch_memory=False,
         site_completion=False,
+        color_fringe=False,
     ):
         break_check = break_check or site_completion
+        extra_shape = extra_shape or color_fringe
         fragment = (
             fragment
             or extra_shape
@@ -332,6 +334,8 @@ class Inventory:
                 model.extra_shape = ExtraShape.learn(
                     model.fragment, model.model.mass, train, validation, seed
                 )
+                if model.extra_shape is not None:
+                    model.extra_shape.fringe = color_fringe
         return model
 
     @classmethod
