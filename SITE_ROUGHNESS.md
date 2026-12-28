@@ -57,3 +57,13 @@ Expected sorted JSON count digests for `roughness_neural` and `roughness_linear`
 |---|---|
 | 42 | `e061044653fc06abe2212c4aa6d9c70cdeb42a6864a03f07f4f5adc47ba4b8e2` |
 | 7 | `32a27682449d861d72a33dc4ca3acb035a411819298db044ed3a6e20f6e46792` |
+
+## Recovered five-product scoring
+
+The five-product run started at `d514563` encountered the [mixture flag collision](SITE_MIXED.md#full-evaluator-correction) after fitting the five collections. We retained its fitted models, fitted motif and roughness on healthy images, and rescored all 1,568 photos per seed from the first bottle using the corrected loop from `2e7d611`. Both seeds matched the archived count digests for all 12 checks below.
+
+- [Exposure](SITE_EXPOSURE.md), [neural pair review](SITE_PAIR_REVIEW.md), [dark agreement](SITE_DARK_DETAIL.md) and [neural interior](SITE_INTERIOR.md).
+- [Neural curved](SITE_CURVED.md), [mixed fallback](SITE_MIXED.md), [neural furrow](SITE_FURROW.md) and [learned role](SITE_ROLE_MAP.md).
+- [Neural missing role](SITE_MISSING_ROLE.md), [neural displacement](SITE_DISPLACEMENT.md), [neural motif](SITE_MOTIF.md) and neural roughness.
+
+The comparison covers sorted truth, intersection and prediction counts. It cannot certify identical mask boundaries. The linear roughness digest was outside this check.
