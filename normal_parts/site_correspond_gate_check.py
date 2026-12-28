@@ -13,13 +13,16 @@ from .data import load_normals, read
 from .five_product_audit import COUNTS, audit
 from .grid_context import describe
 from .site_agreement import Agreement
+from .site_chromatic_review import ColorReview
 from .site_correspond_gate import Inventory
+from .site_remnant import Review
 from .site_segment import calibrate, evidence, fit, masks, samples, scores
 
 
-def run(roots, *, mobile_only=True):
+def run(roots, *, mobile_only=True, review=False, color=False):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    review = review or color
     groups = {}
     seeds = (42, 7)
     for root in roots:
@@ -30,7 +33,13 @@ def run(roots, *, mobile_only=True):
                 train, val, seed, mobile_only=mobile_only
             )
             print(root.name, seed, stats, inventory is not None, flush=True)
-            inventories.append(inventory)
+            reviewer = (
+                Review.learn(train, val, inventory, seed)
+                if review and inventory
+                else None
+            )
+            tint = ColorReview.learn(train, val, seed) if color else None
+            inventories.append((inventory, reviewer, tint))
         model = Agreement(np.stack([describe(im) for im in train]))
         groups[root] = (
             model,
@@ -39,6 +48,10 @@ def run(roots, *, mobile_only=True):
         )
         del train, val
     names = ("base", "count", "matched", "gap", "guarded")
+    if review:
+        names += ("intact", "hidden", "joint", "local", "deficit")
+    if color:
+        names += ("grid_color", "deficit_color")
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -56,8 +69,19 @@ def run(roots, *, mobile_only=True):
                 if group != "good"
                 else np.zeros(im.shape[:2], bool)
             )
-            for seed, inv, mask in zip(seeds, inventories, base, strict=True):
+            for seed, (inv, reviewer, tint), mask in zip(
+                seeds, inventories, base, strict=True
+            ):
                 options = inv.options(im, mask) if inv else [mask] * 4
+                if review:
+                    options += (
+                        reviewer.options(im, inv, mask, options[1])
+                        if reviewer
+                        else [mask] * 5
+                    )
+                if color:
+                    stain = tint.mask(im)
+                    options += [mask | stain, options[-1] | stain]
                 for n, m in zip(names, [mask, *options], strict=True):
                     records[seed, n][root.name][group + "/" + path.stem] = [
                         int(truth.sum()),
@@ -77,5 +101,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs=5, type=Path)
     parser.add_argument("--allow-stationary", action="store_true")
+    parser.add_argument("--review", action="store_true")
+    parser.add_argument("--color", action="store_true")
     args = parser.parse_args()
-    run(args.roots, mobile_only=not args.allow_stationary)
+    run(
+        args.roots,
+        mobile_only=not args.allow_stationary,
+        review=args.review,
+        color=args.color,
+    )

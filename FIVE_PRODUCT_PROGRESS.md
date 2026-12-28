@@ -110,6 +110,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning one-to-one matches between mobile parts](SITE_CORRESPOND.md) raised standalone logical Dice from 33.80% and 33.02% to 51.82% and 52.13%. Structural Dice fell to 25.70% and 24.29%. Only bags qualified for the new branch. The hybrid results below are unchanged.
 
+[Rechecking weak parts](SITE_REMNANT.md) raised standalone structural Dice to 31.66% and 29.50% while preserving logical miss counts. Adding learned color evidence raised structural Dice to 32.26% and 30.21% but increased healthy alarms from 32 and 30 to 62 and 51. The table below still describes the stronger hybrid system.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |
