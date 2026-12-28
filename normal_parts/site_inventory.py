@@ -19,6 +19,7 @@ from .site_material_codes import MaterialCodes
 from .site_mobile_material import MobileInventory
 from .site_motion_inventory import MotionInventory
 from .site_partial_component import PartialComponent
+from .site_partner import Partner
 from .site_radial_scale import RadialScale
 from .site_region_exchange import Exchange
 from .site_region_inventory import RegionInventory
@@ -50,6 +51,7 @@ class Inventory:
     radial_scale: RadialScale | None = None
     outline: LocalDepth | None = None
     edges: InventoryEdges | None = None
+    partner: Partner | None = None
     faint_opening: FaintOpening | None = None
 
     @classmethod
@@ -78,6 +80,7 @@ class Inventory:
         outline=None,
         edges=False,
         span_texture=False,
+        partner=None,
         faint_opening=None,
     ):
         model = cls._discover(
@@ -126,6 +129,10 @@ class Inventory:
         if interior and model is not None and isinstance(model.model, MobileInventory):
             model.interior = Interior.learn(
                 model.model.compact, train, validation, seed
+            )
+        if partner and model is not None and isinstance(model.model, BorderLink):
+            model.partner = Partner.learn(
+                model.model.bridge, train, validation, seed, partner
             )
         if span_texture and model is not None and isinstance(model.model, BorderLink):
             model.model.texture = SpanTexture.learn(model.model.bridge, train, seed)
@@ -225,6 +232,8 @@ class Inventory:
 
     def predict(self, image):
         prior = self._inventory(image)
+        if self.partner is not None:
+            prior = self.partner.predict(self.model.bridge, image, prior)
         if self.interior is not None:
             prior = self.interior.predict(self.model.compact, image, prior, self.unseen)
         if self.bare_ends is not None:

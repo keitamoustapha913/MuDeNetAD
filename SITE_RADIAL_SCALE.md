@@ -67,3 +67,23 @@ Use `--outline learned` to repeat the neural comparison. The shared five-product
 ## Fresh scale verification
 
 The comparison command completed both seeds from disk. It reproduced the five accepted photos, calibration limit and all displayed pooled scores, per-photo means, misses and healthy alarm counts for the incoming search and both scale variants. This verification ends before the outline fallback. The [next experiment](SITE_INVENTORY_EDGES.md) examines previously unreported objects after the outline fallback.
+
+## Fresh five-product evaluation through the statistical outline
+
+Both runs refit the shared inventory model from the original photos. Each cell gives pooled Dice for seeds 42 and 7 respectively. This comparison predates the later edge, faint opening, link texture and partner checks.
+
+| Product | Logical | Structural | Combined |
+|---|---:|---:|---:|
+| Juice bottle | 85.285 / 86.894% | 74.405 / 85.089% | 83.917 / 86.679% |
+| Breakfast box | 86.994 / 83.958% | 75.441 / 68.964% | 84.087 / 80.240% |
+| Screw bag | 88.882 / 90.220% | 50.139 / 50.918% | 88.179 / 89.494% |
+| Pushpins | 91.390 / 91.620% | 54.536 / 55.300% | 90.744 / 90.986% |
+| Splicing connectors | 94.022 / 93.994% | 14.767 / 15.699% | 89.918 / 89.898% |
+| **All five** | **89.287 / 89.369%** | **67.344 / 65.358%** | **87.024 / 86.966%** |
+
+The detector missed 24 and 21 of 561 logical cases, 173 and 166 of 432 damaged cases and raised 17 and 14 alarms on 575 healthy photos. Mean structural Dice per damaged photo was 37.796% and 39.339%. Only bottles passed the structural target, and only at seed 7.
+
+```sh
+python -m normal_parts.site_inventory_check pushpins splicing_connectors breakfast_box juice_bottle screw_bag \
+  --partial --local --unseen --fragment --interior --bare-ends --arc-search --radial-scale direct --outline stat
+```

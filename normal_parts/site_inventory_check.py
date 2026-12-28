@@ -59,6 +59,7 @@ def check(
     outline=None,
     edges=False,
     span_texture=False,
+    partner=None,
     faint_opening=None,
 ):
     train = load_normals(root / "train/good")
@@ -84,6 +85,7 @@ def check(
         outline=outline,
         edges=edges,
         span_texture=span_texture,
+        partner=partner,
         faint_opening=faint_opening,
     )
     if model is None:
@@ -129,6 +131,7 @@ if __name__ == "__main__":
     parser.add_argument("--arc-search", action="store_true")
     parser.add_argument("--radial-scale", choices=("direct", "learned"))
     parser.add_argument("--outline", choices=("stat", "learned"))
+    parser.add_argument("--partner", choices=("direct", "learned"))
     parser.add_argument("--span-texture", action="store_true")
     parser.add_argument("--edges", action="store_true")
     parser.add_argument("--faint-opening", choices=("direct", "learned"))
@@ -154,6 +157,7 @@ if __name__ == "__main__":
                 outline=args.outline,
                 edges=args.edges,
                 span_texture=args.span_texture,
+                partner=args.partner,
                 faint_opening=args.faint_opening,
             )
             for root in args.roots
