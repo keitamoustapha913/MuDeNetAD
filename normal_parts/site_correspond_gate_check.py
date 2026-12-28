@@ -59,6 +59,7 @@ from .site_segment import calibrate, evidence, fit, masks, samples, scores
 from .site_shuffle import Shuffle
 from .site_sliver import Sliver
 from .site_span_partner import Span
+from .site_split import Split
 from .site_stationary_review import alternatives, stationary
 from .site_step import Step
 from .site_strip import Strip
@@ -135,9 +136,11 @@ def run(
     omission=False,
     step=False,
     shuffle=False,
+    split=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    shuffle = shuffle or split
     step = step or shuffle
     omission = omission or step
     neighbor = neighbor or omission
@@ -334,6 +337,7 @@ def run(
             omission_check = Omission.learn(tr, train, val, seed) if omission else None
             step_check = Step.learn(visible, train, val, seed) if step else None
             shuffle_check = Shuffle.learn(train, val, seed) if shuffle else None
+            split_check = Split.learn(scar_check, train, val, seed) if split else None
             inventories.append(
                 (
                     inventory,
@@ -392,6 +396,7 @@ def run(
                     omission_check,
                     step_check,
                     shuffle_check,
+                    split_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -524,6 +529,8 @@ def run(
         names += Step.names
     if shuffle:
         names += Shuffle.names
+    if split:
+        names += Split.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -598,6 +605,7 @@ def run(
                 omission_check,
                 step_check,
                 shuffle_check,
+                split_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -957,6 +965,12 @@ def run(
                         if shuffle_check
                         else [options[-1]] * len(Shuffle.names)
                     )
+                if split:
+                    options.extend(
+                        split_check.options(im, options[-1])
+                        if split_check
+                        else [options[-1]] * len(Split.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -1038,6 +1052,7 @@ if __name__ == "__main__":
     parser.add_argument("--omission", action="store_true")
     parser.add_argument("--step", action="store_true")
     parser.add_argument("--shuffle", action="store_true")
+    parser.add_argument("--split", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1103,4 +1118,5 @@ if __name__ == "__main__":
         omission=args.omission,
         step=args.step,
         shuffle=args.shuffle,
+        split=args.split,
     )
