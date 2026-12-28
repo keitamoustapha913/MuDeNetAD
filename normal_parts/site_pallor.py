@@ -39,15 +39,18 @@ def features(patch):
     return np.dstack((local, bright)), spread
 
 
-def learners(x, y, seed):
+def learners(x, y, seed, *, deep=False, steps=600):
     linear = np.linalg.lstsq(np.c_[x, np.ones(len(x))], y, rcond=None)[0]
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(seed)
         nn = torch.nn
-        net = nn.Sequential(nn.Linear(3, 24), nn.SiLU(), nn.Linear(24, 1))
+        layers = [nn.Linear(3, 24), nn.SiLU()]
+        if deep:
+            layers.extend([nn.Linear(24, 16), nn.SiLU()])
+        net = nn.Sequential(*layers, nn.Linear(16 if deep else 24, 1))
         opt = torch.optim.AdamW(net.parameters(), lr=0.01)
         a, b = torch.Tensor(x), torch.Tensor(y)
-        for _ in range(600):
+        for _ in range(steps):
             i = torch.randint(len(x), (1024,))
             loss = (net(a[i])[:, 0] - b[i]).square().mean()
             opt.zero_grad()

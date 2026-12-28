@@ -8,7 +8,7 @@ import torch
 
 from .data import load_normals
 from .site_blend import Blend
-from .site_color_transfer import learn
+from .site_color_transfer import RAW, learn
 from .site_cross_patch import Cross
 from .site_cross_section_check import challenge as strip_edits
 from .site_field import Field
@@ -44,7 +44,7 @@ def check(roots, seed):
     views = {(root, seed): discover(root, seed) for root in roots}
     for (root, _), models in learn(views, roots, seed).items():
         images = load_normals(root / "test/good")
-        for mode in ("full", "residual", "positive", "selected"):
+        for mode in ("full", "residual", "positive", "selected", *RAW):
             for kind, setting, scores in challenges(*models[mode], images):
                 print(
                     seed,

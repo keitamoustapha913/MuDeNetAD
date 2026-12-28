@@ -13,7 +13,9 @@ class TransferTest(unittest.TestCase):
     def test_center_encoding_preserves_context_and_source(self):
         x = np.float32([[0.3, 0.75, 0.5], [0.2, 0.75, 1]])
         for mode, expected in zip(
-            transfer.MODES, ([0.5, 1], [0, 0], [0, 1], [0, 1], [0, 0.25]), strict=True
+            transfer.MODES,
+            ([0.5, 1], [0, 0], [0, 1], [0, 1], [0, 0.25], *([[0.5, 1]] * 4)),
+            strict=True,
         ):
             encoded = transfer.encode(x, mode)
             np.testing.assert_array_equal(encoded[:, :2], x[:, :2])

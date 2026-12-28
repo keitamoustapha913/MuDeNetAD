@@ -20,7 +20,7 @@ def samples(images):
 
 
 def encode(x, mode):
-    if mode == "full":
+    if mode == "full" or mode in RAW:
         return x
     values = x.copy()
     if mode == "positive":
@@ -38,14 +38,16 @@ class Predictor(torch.nn.Module):
 
     def forward(self, encoded):
         out = self.net(encoded)
-        return out + encoded[..., :1] if self.mode in RESIDUALS else out
+        return out + encoded[..., :1] if self.mode in CORRECTIONS else out
 
     def inputs(self, x):
         return encode(x, self.mode)
 
 
 RESIDUALS = ("residual", "positive")
-MODES = ("full", "hidden", "clip", *RESIDUALS)
+RAW = ("shallow", "shallow_delta", "deep", "deep_delta")
+CORRECTIONS = (*RESIDUALS, "shallow_delta", "deep_delta")
+MODES = ("full", "hidden", "clip", *RESIDUALS, *RAW)
 OUTPUTS = (*MODES, "selected")
 
 
@@ -53,9 +55,15 @@ def fit(rows, seed, mode):
     if mode not in MODES:
         raise ValueError(mode)
     x = encode(rows[:, :3], mode)
-    residual = mode in RESIDUALS
+    residual = mode in CORRECTIONS
     y = rows[:, 3] - x[:, 0] if residual else rows[:, 3]
-    linear, net = learners(x, y, seed)
+    linear, net = learners(
+        x,
+        y,
+        seed,
+        deep=mode in ("deep", "deep_delta"),
+        steps=900 if mode in RAW else 600,
+    )
     if residual:
         linear[0] += 1
     return linear, Predictor(net, mode).eval()
