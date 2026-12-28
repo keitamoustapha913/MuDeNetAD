@@ -16,6 +16,7 @@ from .site_agreement import Agreement
 from .site_chromatic_review import ColorReview, coherent
 from .site_correspond_gate import Inventory
 from .site_cross_patch import Cross
+from .site_field import Field
 from .site_region_mixture import Mixture
 from .site_region_presence import Region
 from .site_region_transfer import Transfer
@@ -40,9 +41,11 @@ def run(
     mixture=False,
     observe=None,
     transfer=False,
+    field=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    transfer = transfer or field
     mixture = mixture or transfer
     regional = regional or mixture
     cross = cross or regional
@@ -89,6 +92,7 @@ def run(
                 else None
             )
             tr = Transfer(regions, train, val, seed) if transfer and mix else None
+            boundary = Field.learn(regions, train, val, seed) if field else None
             inventories.append(
                 (
                     inventory,
@@ -101,6 +105,7 @@ def run(
                     regions,
                     mix,
                     tr,
+                    boundary,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -137,6 +142,8 @@ def run(
         names += Mixture.names
     if transfer:
         names += Transfer.comparisons
+    if field:
+        names += Field.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -165,6 +172,7 @@ def run(
                 regions,
                 mix,
                 tr,
+                boundary,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -217,6 +225,12 @@ def run(
                         if tr
                         else [options[-1]] * len(Transfer.comparisons)
                     )
+                if field:
+                    options += (
+                        boundary.options(im, options[-1])
+                        if boundary
+                        else [options[-1]] * len(Field.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -254,6 +268,7 @@ if __name__ == "__main__":
     parser.add_argument("--regional", action="store_true")
     parser.add_argument("--mixture", action="store_true")
     parser.add_argument("--transfer", action="store_true")
+    parser.add_argument("--field", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -267,4 +282,5 @@ if __name__ == "__main__":
         regional=args.regional,
         mixture=args.mixture,
         transfer=args.transfer,
+        field=args.field,
     )

@@ -122,6 +122,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning when to narrow a compartment warning](SITE_REGION_MIXTURE.md) and checking for ingredient shortages and surpluses brought standalone logical Dice to 81.25% and 81.55%. Complete logical misses fell to 47 and 43 without additional healthy alarms. Structural Dice was 41.99% and 41.96%, with 248 complete misses in each run. These figures describe a separate experiment from the hybrid results below.
 
+[Learning how far a color change extends](SITE_FIELD.md) raised standalone bottle logical Dice from 72.23% and 72.24% to 78.12% and 78.11%. Across five products, logical Dice reached 82.33% and 82.63%, structural Dice 43.49% and 43.46%, and combined Dice 77.20% and 77.30%. Healthy alarms stayed at 34 and 35. The hybrid results below are unchanged.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |
