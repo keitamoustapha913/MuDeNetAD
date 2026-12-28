@@ -37,7 +37,7 @@ Most synthetic additions were still missed. In the exploratory fit, some normal 
 
 ## Verification
 
-The new review was refitted from normal photos using the existing fitted mobile models. Both replays reproduced every output mask from the exploratory comparison. The other four products retain their preceding results. To reproduce, compare the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on screw bags with and without `--dim-span`. Run the synthetic comparison separately.
+The new review was refitted from normal photos using the existing fitted mobile models. Both replays reproduced every output mask from the exploratory comparison. The other four products retain their preceding results. To reproduce, compare the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on screw bags omitting `--smooth-span learned`, with and without `--dim-span`. Run the synthetic comparison separately.
 
 ```sh
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m normal_parts.site_dim_span_check .artifacts/cross/screw_bag

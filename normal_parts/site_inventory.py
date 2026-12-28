@@ -35,6 +35,7 @@ from .site_region_inventory import RegionInventory
 from .site_region_local import LocalPatches
 from .site_region_occupancy import Occupancy
 from .site_region_patterns import Patterns
+from .site_smooth_span import SmoothSpan
 from .site_span_agreement import SpanAgreement
 from .site_span_residual import SpanResidual
 from .site_span_texture import SpanTexture
@@ -82,6 +83,7 @@ class Inventory:
     pair_review: SpanAgreement | None = None
     arc_texture: ArcTexture | None = None
     dim_span: DimSpan | None = None
+    smooth_span: SmoothSpan | None = None
 
     @classmethod
     def learn(
@@ -131,6 +133,7 @@ class Inventory:
         pair_review=False,
         arc_texture=False,
         dim_span=False,
+        smooth_span=None,
     ):
         fragment = (
             fragment
@@ -204,6 +207,14 @@ class Inventory:
             model.pair_review = SpanAgreement.learn(model.model.span, train, validation)
         if dim_span and model is not None and isinstance(model.model, MobileInventory):
             model.dim_span = DimSpan.learn(model.model, train, validation, seed)
+        if (
+            smooth_span
+            and model is not None
+            and isinstance(model.model, MobileInventory)
+        ):
+            model.smooth_span = SmoothSpan.learn(
+                model.model.span, train, validation, seed, smooth_span
+            )
         if bare_ends and model is not None and isinstance(model.model, MobileInventory):
             model.bare_ends = BareEnds.learn(model.model.span, train, validation, seed)
         if interior and model is not None and isinstance(model.model, MobileInventory):
@@ -410,6 +421,8 @@ class Inventory:
             )
         if self.dim_span is not None:
             prior = self.dim_span.predict(image, prior)
+        if self.smooth_span is not None:
+            prior = self.smooth_span.predict(image, prior)
         if self.fragment is not None and prior.any():
             if self.extra_shape is not None:
                 refined = self.extra_shape.predict(self.model.mass, image, prior)

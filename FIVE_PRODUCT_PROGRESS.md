@@ -15,7 +15,7 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Shared inventory model
 
-The [shared inventory comparison](SITE_INVENTORY_TOTALS.md) through the [faint part check](SITE_DIM_SPAN.md) passes 13 of 15 product targets at both seeds. Logical and combined Dice clear 80% for every product. Bottles, breakfast boxes and connectors clear 85% structural Dice in both runs. Breakfast boxes and connectors still have many missed individual defects. Pooled structural Dice across all five is 85.709% and 85.077%.
+The [shared inventory comparison](SITE_INVENTORY_TOTALS.md) through the [smooth surface check](SITE_SMOOTH_SPAN.md) passes 13 of 15 product targets at both seeds. Logical and combined Dice clear 80% for every product. Bottles, breakfast boxes and connectors clear 85% structural Dice in both runs. Breakfast boxes and connectors still have many missed individual defects. Pooled structural Dice across all five is 85.833% and 85.225%.
 
 ## Earlier hybrid model
 
@@ -1301,3 +1301,5 @@ The [five-product inventory run through the outline check](SITE_RADIAL_SCALE.md#
 [Looking for gaps in normally textured rims](SITE_ARC_TEXTURE.md) recovered three damaged bags per run. Both pooled structural scores across all five products now exceed 85%. Seed 7 clears the target by only 0.022 percentage points. Neither screw bags nor pushpins pass their own structural target.
 
 [Reviewing faint repeating textures](SITE_DIM_SPAN.md) recovered one extra part in both runs and raised screw-bag structural Dice to 69.53% and 68.52%. A stricter direct check matched the real-photo gain. Both approaches missed most simulated additions.
+
+[Learning when surface texture is missing](SITE_SMOOTH_SPAN.md) raised screw-bag structural Dice to 71.59% and 70.91%. It refined three existing warnings per run. Both runs still missed 11 damaged bags.
