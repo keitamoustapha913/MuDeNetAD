@@ -108,3 +108,14 @@ Three convolution layers with dilations 1, 2 and 4 read quarter-resolution color
 python -m normal_parts.site_mobile_material_check "$BAGS" --space
 python -m unittest tests.test_site_free_space tests.test_site_span_count tests.test_site_mobile_material
 ```
+
+### Fresh candidate verification results
+
+The two `--recount` runs reproduced all previous rows through image voting. The third-place cutoffs were −0.08485 and 2.16121 on their respective networks. Logits are specific to each fit.
+
+| Method | Healthy alarms / 122 | Structural alarms / 82 | Logical hits / 137 | Mean logical Dice | Pooled logical Dice |
+|---|---:|---:|---:|---:|---:|
+| Image vote | 9 / 5 | 27 / 27 | 126 / 128 | 66.55 / 69.38% | 84.94 / 86.59% |
+| Also verify additional candidates | 10 / 5 | 28 / 28 | 132 / 133 | 70.61 / 72.67% | 85.18 / 86.83% |
+
+The learned candidate check recovered six and five logical hits and improved mean logical Dice by 4.06 and 3.29 percentage points. It also added one alarm on a healthy bag in the first run. The two-seed result concerns this diagnostic detector only. The full five-product system has not changed.
