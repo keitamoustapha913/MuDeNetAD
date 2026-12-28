@@ -8,6 +8,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+from .site_axis_paths import PathDecoder
 from .site_stable_mass import bins
 
 
@@ -124,7 +125,7 @@ class AxisDamage:
     limit: float
 
     @classmethod
-    def learn(cls, mass, train, validation, seed):
+    def learn(cls, mass, train, validation, seed, *, paths=False):
         examples = [(im, p) for im in train if (p := axes(im, mass)) is not None]
         if len(examples) < 0.9 * len(train) or not examples:
             return None
@@ -133,7 +134,9 @@ class AxisDamage:
             return None
         data = sides(np.stack([crops(im, p, scale) for im, p in examples]))
         detector = fit(data, seed, segment=False)
-        decoder = fit(data, seed, segment=True)
+        decoder = (
+            PathDecoder.fit(data, seed) if paths else fit(data, seed, segment=True)
+        )
         held = [
             crops(im, p, scale)
             for im in validation

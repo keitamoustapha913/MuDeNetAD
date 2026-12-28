@@ -92,6 +92,7 @@ class Inventory:
         partial=False,
         unseen=False,
         axis=False,
+        axis_paths=False,
         fragment=False,
         extra_shape=False,
         break_check=False,
@@ -220,11 +221,13 @@ class Inventory:
         if unseen and model is not None:
             model.unseen = UnseenColor.learn(train, validation)
         if (
-            (axis or fragment)
+            (axis or fragment or axis_paths)
             and model is not None
             and isinstance(model.model, VisibleInventory)
         ):
-            model.axis = AxisDamage.learn(model.model.mass, train, validation, seed)
+            model.axis = AxisDamage.learn(
+                model.model.mass, train, validation, seed, paths=axis_paths
+            )
         if fragment and model is not None and model.axis is not None:
             model.fragment = Fragment.learn(train, model.model.mass, model.axis.scale)
             if unassigned and model.fragment is not None:

@@ -50,6 +50,7 @@ def check(
     partial=False,
     unseen=False,
     axis=False,
+    axis_paths=False,
     fragment=False,
     extra_shape=False,
     break_check=False,
@@ -91,6 +92,7 @@ def check(
         partial=partial,
         unseen=unseen,
         axis=axis,
+        axis_paths=axis_paths,
         fragment=fragment,
         extra_shape=extra_shape,
         break_check=break_check,
@@ -154,6 +156,7 @@ if __name__ == "__main__":
     parser.add_argument("--partial", action="store_true")
     parser.add_argument("--unseen", action="store_true")
     parser.add_argument("--axis", action="store_true")
+    parser.add_argument("--axis-paths", action="store_true")
     parser.add_argument("--fragment", action="store_true")
     parser.add_argument("--extra-shape", action="store_true")
     parser.add_argument("--break-check", action="store_true")
@@ -195,6 +198,7 @@ if __name__ == "__main__":
                 partial=args.partial,
                 unseen=args.unseen,
                 axis=args.axis,
+                axis_paths=args.axis_paths,
                 fragment=args.fragment,
                 extra_shape=args.extra_shape,
                 break_check=args.break_check,

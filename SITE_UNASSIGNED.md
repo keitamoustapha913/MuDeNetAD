@@ -23,6 +23,6 @@ Each pair lists seeds 42 and 7 on the same 310 photos.
 
 The one-pixel version changed only structural cases 050, 056, 058 and 059. Healthy alarms stayed at one and two of 138. Logical Dice stayed at 91.390% and 91.620%. The method depends on reliable separation of the recurring material from the surroundings. Objects with a very different color direction or a narrow outline may be missed.
 
-For reproduction compare the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on pushpins with and without `--unassigned`. Only the fixed layout route uses this option.
+For reproduction compare the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on pushpins omitting `--axis-paths`, with and without `--unassigned`. Only the fixed layout route uses this option.
 
 Two fresh fits reproduced the replay's aggregate predicted, annotated and correctly localized areas, mean and pooled Dice, misses and healthy alarms. The other four products retain their prior counts. All 1,167 tests matching `test_site*.py` passed.
