@@ -65,9 +65,12 @@ def holefeatures(v):
     ).astype("f")
 
 
-def holefit(bank, count, seed):
+def holefit(bank, count, seed, *, shrink=False):
     nn = torch.nn
-    x = torch.tensor(holefeatures(bank[:, :, :40])).flatten(0, 1) / 64
+    x = (
+        torch.tensor(holefeatures(bank if shrink else bank[:, :, :40])).flatten(0, 1)
+        / 64
+    )
     pos = torch.arange(len(x)) % bank.shape[1] < count
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(seed)
@@ -78,7 +81,10 @@ def holefit(bank, count, seed):
         for _ in range(500):
             ids = torch.randint(len(x), (128,))
             b = pos[ids] & (torch.rand(128) > 0.45)
-            scale = torch.where(b, 1.45 + 0.7 * torch.rand(128), 1.0)
+            factor = (
+                0.5 + 0.28 * torch.rand(128) if shrink else 1.45 + 0.7 * torch.rand(128)
+            )
+            scale = torch.where(b, factor, 1.0)
             r = torch.arange(38)[None, :] / scale[:, None]
             i = r.long()
             row = x[ids].transpose(1, 2)

@@ -16,6 +16,7 @@ from .grid_context import describe
 from .site_agreement import Agreement
 from .site_assortment import Assortment
 from .site_attachment import Attachment
+from .site_bend_rim import Bend
 from .site_blend import Blend
 from .site_center_review import CenterReview
 from .site_chroma import Chroma
@@ -117,9 +118,11 @@ def run(
     recheck=False,
     shortfall=False,
     pitch=False,
+    bend=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    pitch = pitch or bend
     shortfall = shortfall or pitch
     recheck = recheck or shortfall
     completion = completion or recheck
@@ -294,6 +297,7 @@ def run(
             twin_check = Twin.learn(length, train, seed) if twins else None
             completion_check = Completion.learn(length, seed) if completion else None
             pitch_check = Pitch.learn(length, train, val, seed) if pitch else None
+            bend_check = Bend.learn(area_check, train, val, seed) if bend else None
             inventories.append(
                 (
                     inventory,
@@ -343,6 +347,7 @@ def run(
                     twin_check,
                     completion_check,
                     pitch_check,
+                    bend_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -457,6 +462,8 @@ def run(
         names += site_shortfall.names
     if pitch:
         names += Pitch.names
+    if bend:
+        names += Bend.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -522,6 +529,7 @@ def run(
                 twin_check,
                 completion_check,
                 pitch_check,
+                bend_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -827,6 +835,12 @@ def run(
                         if pitch_check
                         else [options[-1]] * len(Pitch.names)
                     )
+                if bend:
+                    options.extend(
+                        bend_check.options(im, options[-1])
+                        if bend_check
+                        else [options[-1]] * len(Bend.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -899,6 +913,7 @@ if __name__ == "__main__":
     parser.add_argument("--recenter", action="store_true")
     parser.add_argument("--conflicts", action="store_true")
     parser.add_argument("--pitch", action="store_true")
+    parser.add_argument("--bend", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -955,4 +970,5 @@ if __name__ == "__main__":
         recheck=args.recheck,
         shortfall=args.shortfall,
         pitch=args.pitch,
+        bend=args.bend,
     )
