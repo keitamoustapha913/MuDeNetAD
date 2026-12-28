@@ -287,6 +287,10 @@ class Completion:
         atlas = Atlas.learn(
             train, material.table, len(material.mass.assignments["learned"].typical)
         )
+        return cls.from_atlas(train, val, atlas, seed)
+
+    @classmethod
+    def from_atlas(cls, train, val, atlas, seed):
         if atlas is None:
             return None
         fit = train_direction(atlas, train, seed)
