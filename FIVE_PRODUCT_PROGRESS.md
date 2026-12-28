@@ -82,6 +82,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning where extra material appears](SITE_GLASS.md) recovered two more damaged connectors without adding any healthy alarms. Both runs now miss one of 85 damaged connectors. A simpler statistical check recovered the same photos with less accurate outlines.
 
+[Learning bends that turn back](SITE_SWEEP.md) recovered the last completely missed physical defect on a pushpin tray in both main runs. The new outline covered 160 of 170 marked pixels. No other predictions changed.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |
@@ -89,11 +91,11 @@ Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal p
 | Juice bottle | 87.59 / 87.53 | 86.08 / 86.29 | 87.40 / 87.37 | 0 / 0 | 2 / 1 |
 | Breakfast box | 90.07 / 90.00 | 88.55 / 87.93 | 89.75 / 89.60 | 0 / 0 | 14 / 12 |
 | Screw bag | 85.35 / 85.38 | 85.73 / 85.45 | 85.36 / 85.38 | 0 / 0 | 4 / 4 |
-| Pushpins | 92.69 / 92.72 | 85.11 / 85.35 | 92.59 / 92.61 | 0 / 0 | 1 / 1 |
+| Pushpins | 92.69 / 92.72 | 85.29 / 85.52 | 92.59 / 92.62 | 0 / 0 | 0 / 0 |
 | Splicing connectors | 94.86 / 94.85 | 86.79 / 85.97 | 94.45 / 94.40 | 0 / 0 | 1 / 1 |
-| All products | 89.49 / 89.47 | 87.64 / 87.20 | 89.32 / 89.28 | 0 / 0 of 561 | 22 / 19 of 432 |
+| All products | 89.49 / 89.47 | 87.64 / 87.20 | 89.32 / 89.28 | 0 / 0 of 561 | 21 / 18 of 432 |
 
-Both runs passed all 15 pooled thresholds and each flagged 9 of 575 healthy products. Mean Dice per damaged photo was 72.60% and 72.66%. The biggest physical weakness remains breakfast boxes. In both runs, 13 of 15 targets stayed above threshold when any single photograph was removed. Structural Dice on pushpins and screw bags remained sensitive to this check. The audit checks source annotation areas and archived counts. Earlier experiments informed model choices and a blind test remains necessary.
+Both runs passed all 15 pooled thresholds and each flagged 9 of 575 healthy products. Mean Dice per damaged photo was 72.78% and 72.84%. The biggest physical weakness remains breakfast boxes. When any single photograph was removed, 13 of 15 targets held in the first run and 14 in the second. Screw bags remained sensitive to this check in both runs and pushpins in the first. The audit checks source annotation areas and archived counts. Earlier experiments informed model choices and a blind test remains necessary.
 
 ### What happens if every defective photo counts equally?
 
@@ -104,9 +106,9 @@ Dice measures how closely the highlighted area matches the marked problem. The p
 | Juice bottle | 85.60 / 85.52 | 78.17 / 78.66 | 82.64 / 82.79 |
 | Breakfast box | 86.98 / 87.01 | 59.39 / 60.22 | 72.63 / 73.07 |
 | Screw bag | 82.88 / 83.54 | 76.89 / 76.86 | 80.64 / 81.04 |
-| Pushpins | 88.16 / 88.29 | 78.75 / 79.45 | 83.73 / 84.13 |
+| Pushpins | 88.16 / 88.29 | 79.70 / 80.40 | 84.18 / 84.58 |
 | Splicing connectors | 86.08 / 86.03 | 70.45 / 68.68 | 79.20 / 78.39 |
-| All products | 85.65 / 85.80 | 72.60 / 72.66 | 79.97 / 80.09 |
+| All products | 85.65 / 85.80 | 72.78 / 72.84 | 80.05 / 80.16 |
 
 Breakfast boxes show why both views matter. The first run scored 88.55% on pooled damage pixels but missed the marked area entirely on 14 of 90 damaged boxes.
 
