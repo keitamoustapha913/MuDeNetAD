@@ -111,8 +111,12 @@ class SharedInventoryTests(unittest.TestCase):
             patch.object(
                 inventory.MobileInventory, "learn", return_value=(None, {})
             ) as loose,
+            patch.object(
+                inventory.MaterialCodes, "learn", return_value=None
+            ) as materials,
         ):
             self.assertIsNone(inventory.Inventory.learn("train", "val", 42))
+            materials.assert_called_once_with("train", "val", 42)
             weights.assert_called_once_with("train", 42)
             for fit in (fixed, loose):
                 fit.assert_called_once_with(
@@ -128,7 +132,11 @@ class SharedInventoryTests(unittest.TestCase):
             patch.object(inventory, "weights"),
             patch.object(inventory.VisibleInventory, "learn_from_mass") as fixed,
             patch.object(inventory.MobileInventory, "learn") as loose,
+            patch.object(
+                inventory.MaterialCodes, "learn", return_value=None
+            ) as materials,
         ):
             model = inventory.Inventory.learn("train", "val", 7)
             self.assertIs(model.predict("im"), fixed.return_value.predict.return_value)
             loose.assert_not_called()
+            materials.assert_not_called()

@@ -1239,3 +1239,7 @@ remains below the 85% target and needs an independent test.
 ## Can the system discover loose parts on its own?
 
 In a [separate experiment](SITE_MOBILE_MATERIAL.md), the system looked for shapes that recur in different places across good photographs. Only screw bags passed the checks for freely moving parts in both runs. It inferred four compact parts and found the expected count in 59 of 60 good validation bags in each run. Counting and comparing these parts alone overlapped 52 or 51 of 137 logical defects. A bag can have all four compact parts and still contain a screw of the wrong length. The five-product results above still use the hybrid detector.
+
+## Progress on automatic discovery
+
+The newer experimental model now recognizes three kinds of layouts from healthy photographs. It finds fixed positions on pushpin trays, movable parts in screw bags and [recurring materials in breakfast boxes](SITE_MATERIAL_CODES.md). The new material check achieved 75.42 / 70.18% pooled logical Dice. Its 72 / 71 hits out of 83 logical photos still leave a gap to the hybrid results. Bottles and connectors were declined at both seeds. The separate [presence experiment](SITE_MOBILE_MATERIAL.md#fresh-presence-checks) raised bag logical Dice to 88.88 / 90.22%. These are diagnostic experiments. The hybrid results at the top remain the complete five-product comparison.
