@@ -65,3 +65,14 @@ python -m normal_parts.site_exposure_check --rotate "$JUICE" "$BREAKFAST" "$BAGS
 python -m normal_parts.site_correspond_gate_check "$JUICE" "$BREAKFAST" "$BAGS" "$PINS" "$CONNECTORS" --surface-contrast --exposure
 python -m unittest tests.test_site_exposure tests.test_site_surface_contrast
 ```
+
+## Fresh five-product verification
+
+Starting from the original photos at commit `f456a2c`, we refitted both runs with the second command above. All 15 pooled targets passed in each run. We compared the full per-photo count dictionaries for `exposure_adjacent` with the earlier replay using SHA-256 over `json.dumps(records[seed, "exposure_adjacent"], sort_keys=True).encode()`.
+
+| Seed | Matching digest for 1,568 photos |
+|---|---|
+| 42 | `ea5551ecd22c6510e52ce3596b7ae9ca963d5ded14266a78fa0b5d5349631f01` |
+| 7 | `d26d3d41e9027a4305ad3c9482f1a7ae5722f42f79d3234735cf379b45b4e801` |
+
+Identical areas and intersections can come from different mask shapes. This verification covers the pixel counts on the original benchmark. It predates the subsequent change to neural pair discovery in the bridge check and the separate connector experiments.
