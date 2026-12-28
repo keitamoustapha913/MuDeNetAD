@@ -19,6 +19,7 @@ from .site_blend import Blend
 from .site_center_review import CenterReview
 from .site_chroma import Chroma
 from .site_chromatic_review import ColorReview, coherent
+from .site_completion import Completion
 from .site_conflict import Conflict
 from .site_continuity import Continuity
 from .site_correspond_gate import Inventory
@@ -110,9 +111,11 @@ def run(
     recenter=False,
     conflicts=False,
     twins=False,
+    completion=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    twins = twins or completion
     conflicts = conflicts or twins
     recenter = recenter or conflicts
     terminals = terminals or recenter
@@ -281,6 +284,7 @@ def run(
                 else None
             )
             twin_check = Twin.learn(length, train, seed) if twins else None
+            completion_check = Completion.learn(length, seed) if completion else None
             inventories.append(
                 (
                     inventory,
@@ -328,6 +332,7 @@ def run(
                     center_review,
                     conflict_check,
                     twin_check,
+                    completion_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -434,6 +439,8 @@ def run(
         names += Conflict.names
     if twins:
         names += Twin.names
+    if completion:
+        names += Completion.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -497,6 +504,7 @@ def run(
                 center_review,
                 conflict_check,
                 twin_check,
+                completion_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -770,6 +778,19 @@ def run(
                         if twin_check
                         else [options[-1]] * len(Twin.names)
                     )
+                if completion:
+                    history = dict(
+                        zip(
+                            names[: -len(Completion.names)],
+                            [mask, *options],
+                            strict=True,
+                        )
+                    )
+                    options += (
+                        completion_check.options(options[-1], history)
+                        if completion_check
+                        else [options[-1]] * len(Completion.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -841,6 +862,7 @@ if __name__ == "__main__":
     parser.add_argument("--terminals", action="store_true")
     parser.add_argument("--recenter", action="store_true")
     parser.add_argument("--conflicts", action="store_true")
+    parser.add_argument("--completion", action="store_true")
     parser.add_argument("--twins", action="store_true")
     args = parser.parse_args()
     run(
@@ -890,4 +912,5 @@ if __name__ == "__main__":
         recenter=args.recenter,
         conflicts=args.conflicts,
         twins=args.twins,
+        completion=args.completion,
     )

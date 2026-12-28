@@ -16,7 +16,9 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 We train on good examples. People still design some checks, such as how to follow a wire. We also used mistakes on these test photos to guide development. An independent test on new photos is needed to measure how well this transfers.
 
-## Standalone results after checking lengths and extra parts
+## Standalone results after refining partial outlines
+
+[Completing partial outlines](SITE_COMPLETION.md) raised structural Dice on screw bags from 79.70% and 77.92% to **80.03% and 78.27%**. The combined repair improved six of seven changed bags in the first run and all seven in the second. The number of complete misses stayed unchanged.
 
 [Rechecking both directions](SITE_TWIN.md#rechecking-both-directions) recovered two logical misses per run. Mean logical Dice per bag reached **82.89% and 82.84%**. The earlier [length and inventory check](SITE_TWIN.md) raised mean logical Dice per bag from 71.70% and 72.11% to **81.63% and 81.60%**. The [shaft and packaging check](SITE_CONFLICT.md) improved seven damaged bags and reduced complete misses to 7 of 82 in each run. The [hole and rim check](SITE_RECENTER.md) had recovered two damaged bags and cleared two healthy alarms. The [widened end check](SITE_TERMINAL.md) had recovered two missed screw heads. The [material boundary experiment](SITE_BLEND.md) improved liquid outlines on 12 bottles in both runs. The [orientation and print check](SITE_IMPRINT.md) had already reduced complete physical misses from 15 to 4 of 94 damaged bottles. Both standalone replays now pass **14 of 15 pooled targets**. Each pair shows seeds 42 and 7 on the same photos.
 
@@ -25,12 +27,12 @@ We train on good examples. People still design some checks, such as how to follo
 | Target | >80 | >85 | >80 |
 | Juice bottle | 83.34 / 83.46 | 86.03 / 86.28 | 83.77 / 83.84 |
 | Breakfast box | 85.10 / 83.71 | 86.20 / 85.82 | 85.44 / 84.28 |
-| Screw bag | 94.70 / 94.62 | 79.70 / 77.92 | 94.44 / 94.37 |
+| Screw bag | 94.70 / 94.62 | 80.03 / 78.27 | 94.45 / 94.37 |
 | Pushpins | 92.00 / 92.00 | 85.33 / 85.22 | 91.90 / 91.90 |
 | Splicing connectors | 94.09 / 94.05 | 86.82 / 86.16 | 93.77 / 93.69 |
-| All photos | 90.56 / 90.27 | 85.84 / 85.47 | 90.15 / 89.85 |
+| All photos | 90.57 / 90.27 | 85.85 / 85.48 | 90.15 / 89.85 |
 
-Only screw bags remain below the pooled structural Dice target. Giving every damaged photo equal weight reduces overall structural Dice to 66.68% and 66.29%. The replay uses cached earlier predictions. A [fresh run of the earlier wire checkpoint](SITE_WIRE_REVIEW.md) matched every photo's pixel counts for both seeds. That check predates the latest stages. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
+Only screw bags remain below the pooled structural Dice target. Giving every damaged photo equal weight reduces overall structural Dice to 66.73% and 66.34%. The replay uses cached earlier predictions. A [fresh run of the earlier wire checkpoint](SITE_WIRE_REVIEW.md) matched every photo's pixel counts for both seeds. That check predates the latest stages. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
 
 ## Experimental history
 
