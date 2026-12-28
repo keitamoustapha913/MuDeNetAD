@@ -98,6 +98,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning the shape around a component center](SITE_OCCUPANCY.md) replaced the distance check. Predicting material from both direction and position reduced healthy validation error by about 9% relative to distance alone. Two peel outlines improved in both runs. The second run also gained on box 008 and lost precision on 016.
 
+[Testing one relationship network across five products](SITE_AGREEMENT.md) showed that training on misplaced patches as well as swaps improved localization on all five held-out products. The network beat a simple visual distance check on bags and pushpins in both runs. The distance check won overall, so this experiment leaves the Dice results below unchanged.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |
