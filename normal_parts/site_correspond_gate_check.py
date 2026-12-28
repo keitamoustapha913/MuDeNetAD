@@ -19,6 +19,7 @@ from .site_assortment import Assortment
 from .site_attachment import Attachment
 from .site_bend_rim import Bend
 from .site_blend import Blend
+from .site_cast import Cast
 from .site_center_review import CenterReview
 from .site_chroma import Chroma
 from .site_chromatic_review import ColorReview, coherent
@@ -146,9 +147,11 @@ def run(
     satellite=False,
     contact=False,
     glint=False,
+    cast=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    glint = glint or cast
     contact = contact or glint
     satellite = satellite or contact
     ownership = ownership or satellite
@@ -362,6 +365,7 @@ def run(
                 Contact.learn(visible, train, val, seed) if contact else None
             )
             glint_check = Glint.learn(split_check, train, val, seed) if glint else None
+            cast_check = Cast.learn(glint_check, train, val, seed) if cast else None
             inventories.append(
                 (
                     inventory,
@@ -425,6 +429,7 @@ def run(
                     satellite_check,
                     contact_check,
                     glint_check,
+                    cast_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -567,6 +572,8 @@ def run(
         names += Contact.names
     if glint:
         names += Glint.names
+    if cast:
+        names += Cast.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -646,6 +653,7 @@ def run(
                 satellite_check,
                 contact_check,
                 glint_check,
+                cast_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -1032,10 +1040,17 @@ def run(
                         else [options[-1]] * len(Contact.names)
                     )
                 if glint:
+                    before_glint = options[-1]
                     options.extend(
                         glint_check.options(im, options[-1])
                         if glint_check
                         else [options[-1]] * len(Glint.names)
+                    )
+                if cast:
+                    options.extend(
+                        cast_check.options(im, before_glint, options[-1])
+                        if cast_check
+                        else [options[-1]] * len(Cast.names)
                     )
                 if observe:
                     observe(
@@ -1124,6 +1139,7 @@ if __name__ == "__main__":
     parser.add_argument("--satellite", action="store_true")
     parser.add_argument("--contact", action="store_true")
     parser.add_argument("--glint", action="store_true")
+    parser.add_argument("--cast", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1195,4 +1211,5 @@ if __name__ == "__main__":
         satellite=args.satellite,
         contact=args.contact,
         glint=args.glint,
+        cast=args.cast,
     )
