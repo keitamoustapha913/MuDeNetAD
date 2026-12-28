@@ -126,7 +126,9 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Checking the contents of a moving part](SITE_INSET.md) recovered all 11 missed logical bottle photos and 23 and 26 damaged bottles. Standalone bottle logical Dice reached 83.32% and 83.46%, with combined Dice of 81.90% and 81.96%. Five-product combined Dice rose to 78.75% and 78.61%. Healthy alarms stayed unchanged. The table below describes the separate hybrid detector.
 
-[Learning the available space for missing parts](SITE_ENCLOSURE.md) raised standalone screw-bag logical Dice to 93.22% and 92.89%. Across five products the standalone detector now scores 88.29% and 88.39% logical Dice, 50.84% and 51.26% structural Dice, and 83.95% and 84.16% combined Dice. It still misses 217 and 216 damaged photos. The separate hybrid results follow.
+[Learning the available space for missing parts](SITE_ENCLOSURE.md) raised standalone screw-bag logical Dice to 93.22% and 92.89%. Across five products the standalone detector now scores 88.29% and 88.39% logical Dice, 50.84% and 51.26% structural Dice, and 83.95% and 84.16% combined Dice. It still misses 217 and 216 damaged photos.
+
+[Learning the mix of recurring items](SITE_ASSORTMENT.md) raised standalone breakfast-box logical Dice to 83.87% and 82.85%. All five products now exceed 80% pooled logical Dice in both runs. Across products, standalone logical Dice reached 89.53% and 89.24%, combined Dice reached 85.04% and 84.90%, and physical predictions stayed unchanged. The separate hybrid results follow.
 
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
