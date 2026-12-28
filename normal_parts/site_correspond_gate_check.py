@@ -39,6 +39,7 @@ from .site_continuity import Continuity
 from .site_correspond_gate import Inventory
 from .site_crease import Crease
 from .site_cross_patch import Cross
+from .site_curved import Curved
 from .site_dark_detail import DarkDetail
 from .site_debris import Debris
 from .site_directed import Directed
@@ -173,9 +174,11 @@ def run(
     pair_review=False,
     dark_detail=False,
     interior=False,
+    curved=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    interior = interior or curved
     dark_detail = dark_detail or interior
     pair_review = pair_review or dark_detail
     exposure = exposure or pair_review
@@ -257,6 +260,7 @@ def run(
     pair_reviews = {}
     dark_models = {}
     interior_models = {}
+    curved_models = {}
     line_records = {}
     strip_samples = []
     strip_rng = np.random.default_rng(42)
@@ -427,6 +431,10 @@ def run(
             if exposure:
                 exposure_models[root, seed] = site_exposure.learn(train, val, seed)
             if interior:
+                if curved:
+                    curved_models[root, seed] = Curved.learn(
+                        exposure_models[root, seed], train, val, seed
+                    )
                 interior_models[root, seed] = Interior.learn(
                     exposure_models[root, seed], train, val, seed
                 )
@@ -670,6 +678,8 @@ def run(
         names += DarkDetail.names
     if interior:
         names += Interior.names
+    if curved:
+        names += Curved.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         if continuity_score:
@@ -1241,6 +1251,14 @@ def run(
                         if inspector
                         else [prior] * len(Interior.names)
                     )
+                if curved:
+                    curve_model = curved_models[root, seed]
+                    prior = options[-1]
+                    options.extend(
+                        curve_model.options(im, prior)
+                        if curve_model
+                        else [prior] * len(Curved.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -1340,6 +1358,7 @@ if __name__ == "__main__":
     parser.add_argument("--pair-review", action="store_true")
     parser.add_argument("--dark-detail", action="store_true")
     parser.add_argument("--interior", action="store_true")
+    parser.add_argument("--curved", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1423,4 +1442,5 @@ if __name__ == "__main__":
         pair_review=args.pair_review,
         dark_detail=args.dark_detail,
         interior=args.interior,
+        curved=args.curved,
     )

@@ -61,6 +61,10 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Calibrating outlines and checking attachments](RECIPROCAL.md#fresh-connector-evaluation) brought the separate connector experiment above all three pooled targets in fresh runs. The selected-column variant reached **93.91% logical, 85.43–85.69% structural and 93.47–93.48% combined Dice**. It had zero healthy alarms and 24–28 complete structural misses. Mean Dice per damaged photo was only 47.75–49.05%. Removing one large defect can bring structural Dice below 85%. This experiment has not replaced the main detector.
 
+## Learning to outline an individual dark mark
+
+[Training on curved artificial marks](SITE_CURVED.md) recovered box 069 at 87.55% and 83.18% Dice. A brightness control missed it. Complete structural misses fell to 28 and 30 of 432 in the optional replay. The new stage alone missed every artificial round mark and its sensitivity to bent marks varied by training start.
+
 ## Learning how strong a second spot should be
 
 [Inspecting moving components](SITE_INTERIOR.md) recovered breakfast box 071 in the shared detector at 65.62% Dice. All three predictors gave the same real outlines. The neural network found more artificial marks. In this optional replay complete structural misses fell to 29 and 31 of 432. Mean Dice per damaged box rose to 58.41% and 56.57%.
