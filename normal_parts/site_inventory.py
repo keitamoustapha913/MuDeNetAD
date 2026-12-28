@@ -45,6 +45,7 @@ from .site_smooth_span import SmoothSpan
 from .site_span_agreement import SpanAgreement
 from .site_span_residual import SpanResidual
 from .site_span_texture import SpanTexture
+from .site_surface_loss import SurfaceLoss
 from .site_surface_patch import SurfacePatch
 from .site_unassigned import Unassigned
 from .site_visible_inventory import VisibleInventory
@@ -99,6 +100,7 @@ class Inventory:
     site_completion: bool = False
     short_extra: ShortExtra | None = None
     opening_review: OpeningReview | None = None
+    surface_loss: SurfaceLoss | None = None
 
     @classmethod
     def learn(
@@ -150,6 +152,7 @@ class Inventory:
         pair_review=False,
         short_extra=False,
         opening_review=False,
+        surface_loss=False,
         arc_texture=False,
         dim_span=False,
         dim_mask=False,
@@ -254,6 +257,14 @@ class Inventory:
             and isinstance(model.model, MobileInventory)
         ):
             model.short_extra = ShortExtra.learn(model.model.span, validation)
+        if (
+            surface_loss
+            and model is not None
+            and isinstance(model.model, MobileInventory)
+        ):
+            model.surface_loss = SurfaceLoss.learn(
+                model.model.span, train, validation, seed
+            )
         if (
             opening_review
             and model is not None
@@ -475,6 +486,8 @@ class Inventory:
             prior = self.short_extra.predict(self.model.span, image, prior)
         if self.opening_review is not None:
             prior = self.opening_review.predict(image, prior)
+        if self.surface_loss is not None:
+            prior = self.surface_loss.predict(self.model.span, image, prior)
         if self.surface_patch is not None:
             prior = self.surface_patch.predict(
                 self.model.mass, self.unseen, image, prior

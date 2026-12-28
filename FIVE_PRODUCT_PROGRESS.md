@@ -15,7 +15,7 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Shared inventory model
 
-The [shared inventory comparison](SITE_INVENTORY_TOTALS.md) through the [opening review](SITE_OPENING_REVIEW.md) passes 14 of 15 product targets at both seeds. Logical and combined Dice clear 80% for every product. Bottles, breakfast boxes, pushpins and connectors clear 85% structural Dice in both runs. Breakfast boxes and connectors still have many missed individual defects. Pooled structural Dice across all five is 86.408% and 85.942%.
+The [shared inventory comparison](SITE_INVENTORY_TOTALS.md) through the [surface loss review](SITE_SURFACE_LOSS.md) passes 14 of 15 product targets at both seeds. Logical and combined Dice clear 80% for every product. Bottles, breakfast boxes, pushpins and connectors clear 85% structural Dice in both runs. Breakfast boxes and connectors still have many missed individual defects. Pooled structural Dice across all five is 86.423% and 85.956%.
 
 ## Earlier hybrid model
 
@@ -1325,3 +1325,5 @@ The [five-product inventory run through the outline check](SITE_RADIAL_SCALE.md#
 [Recognizing an unusually short extra part](SITE_SHORT_EXTRA.md) raised screw-bag structural Dice to 78.712% and 79.956%. One extra screw accounts for the gain. Complete structural misses fell to five in the first run and remained at six in the second.
 
 [Checking for exposed background and unusual texture together](SITE_OPENING_REVIEW.md) recovered a tear previously missed by both runs. Screw-bag structural Dice rose to 79.426% and 80.643%. Four and five damaged bags still had zero overlap.
+
+[Learning where material is missing along a shaft](SITE_SURFACE_LOSS.md) recovered two previously missed screw-bag defects per seed. Structural Dice reached 79.702% and 80.890%. Two and three of the 82 damaged bags still had zero overlap.
