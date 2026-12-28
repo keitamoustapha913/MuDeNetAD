@@ -88,3 +88,7 @@ We also reran the common fitting and scoring functions on the cached healthy ima
 As a sensitivity check, we halved the predicted residual before adding it back to the local average and recalibrated on healthy frames. Upper disk hits rose to 49 / 45 with mean Dice 51.40 / 47.17%. Lower disk hits stayed at 88 / 88. Healthy bottle 033 triggered again with 33 / 31 predicted pixels. We did not adopt this change. A fixed reduction traded false alarms for sensitivity.
 
 The [validation selection experiment](SITE_COLOR_SELECTION.md) compares clipping with positive brightness contrast and measures the effect of choosing per view.
+
+## Fresh end-to-end verification
+
+A fresh five-product `--color-transfer` run from healthy training photographs completed at both seeds. The sorted per-photo pixel-count digests for full, hidden, clip, residual, positive, shallow, shallow_delta, deep, deep_delta and selected matched the separate replay records in all 20 comparisons. Selected reproduced residual. All 15 earlier controls from exposure through cross-section also matched their archived digests at both seeds. This closes the fresh-run check above. The digests verify predicted, annotated and overlapping counts per photo. They cannot establish pixel-for-pixel mask identity. The upper-label sensitivity limitation remains.
