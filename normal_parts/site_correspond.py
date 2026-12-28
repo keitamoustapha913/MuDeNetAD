@@ -41,8 +41,12 @@ def normalize(x):
 
 
 def fit(crops, seed, shuffle=False, steps=400):
-    n, k, h, w = crops.shape
-    x = torch.from_numpy(crops)
+    return fit_shared([crops], seed, shuffle, steps)
+
+
+def fit_shared(groups, seed, shuffle=False, steps=400):
+    """Alternate healthy sets, preserving each collection’s own cardinality."""
+    tensors = [torch.from_numpy(crops) for crops in groups]
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(seed)
         net = nn.Sequential(
@@ -57,7 +61,9 @@ def fit(crops, seed, shuffle=False, steps=400):
             nn.Tanh(),
         )
         opt = torch.optim.AdamW(net.parameters(), lr=0.003)
-        for _ in range(steps):
+        for step in range(steps):
+            x = tensors[step % len(tensors)]
+            n, k, h, w = x.shape
             batch = x[torch.randint(n, (24,))].reshape(-1, 1, h, w)
             perm = torch.randperm(len(batch))
             if shuffle:
