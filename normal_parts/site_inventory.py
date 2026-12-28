@@ -35,6 +35,7 @@ from .site_region_patterns import Patterns
 from .site_span_residual import SpanResidual
 from .site_span_texture import SpanTexture
 from .site_surface_patch import SurfacePatch
+from .site_unassigned import Unassigned
 from .site_visible_inventory import VisibleInventory
 
 
@@ -57,6 +58,7 @@ class Inventory:
     break_check: BreakCheck | None = None
     surface_patch: SurfacePatch | None = None
     recolored: Recolored | None = None
+    unassigned: Unassigned | None = None
     interior: Interior | None = None
     bare_ends: BareEnds | None = None
     arc_gap: ArcGap | None = None
@@ -95,6 +97,7 @@ class Inventory:
         break_check=False,
         surface_patch=False,
         recolored=False,
+        unassigned=False,
         interior=False,
         bare_ends=False,
         arc_gap=False,
@@ -116,7 +119,14 @@ class Inventory:
         link_cells=None,
         faint_opening=None,
     ):
-        fragment = fragment or extra_shape or break_check or surface_patch or recolored
+        fragment = (
+            fragment
+            or extra_shape
+            or break_check
+            or surface_patch
+            or recolored
+            or unassigned
+        )
         unseen = unseen or surface_patch or recolored
         model = cls._discover(
             train,
@@ -217,6 +227,10 @@ class Inventory:
             model.axis = AxisDamage.learn(model.model.mass, train, validation, seed)
         if fragment and model is not None and model.axis is not None:
             model.fragment = Fragment.learn(train, model.model.mass, model.axis.scale)
+            if unassigned and model.fragment is not None:
+                model.unassigned = Unassigned.learn(
+                    model.model.mass, model.fragment, train, validation
+                )
             if recolored and model.fragment is not None:
                 model.recolored = Recolored.learn(
                     model.model.mass, model.fragment, train, seed
@@ -326,7 +340,9 @@ class Inventory:
                 self.model.mass, self.unseen, image, prior
             )
         if self.recolored is not None:
-            return self.recolored.predict(self.unseen, image, prior)
+            prior = self.recolored.predict(self.unseen, image, prior)
+        if self.unassigned is not None:
+            return self.unassigned.predict(self.model.mass, image, prior)
         return prior
 
     def _predict(self, image):

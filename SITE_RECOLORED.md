@@ -24,6 +24,6 @@ The fixed comparison added 0.35 times the extension response to the body score a
 
 The replay changed only structural cases 045, 051, 052, 054 and 060–063. It did not recover any of the four and six remaining complete misses. Healthy and logical masks were unchanged. Test errors informed development.
 
-Run the [shared inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on pushpins with and without `--recolored`. Only the fixed layout route uses this option.
+Run the [shared inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on pushpins without `--unassigned`, comparing runs with and without `--recolored`. Only the fixed layout route uses this option.
 
 Fresh fits at both seeds reproduced the replay's pooled and mean Dice, misses, healthy alarms and aggregate pixel counts. The other four products retain their prior counts.
