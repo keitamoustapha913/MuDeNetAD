@@ -95,6 +95,8 @@ class Inventory:
         expansion=False,
         contrast=False,
         spread=False,
+        foreground=False,
+        motion_interior=False,
         partner=None,
         occupancy=None,
         link_cells=None,
@@ -109,6 +111,8 @@ class Inventory:
             presence=presence,
             link=link,
             motion=motion,
+            foreground=foreground,
+            motion_interior=motion_interior,
             exchange=exchange or spread,
             local=local,
             partial=partial,
@@ -209,6 +213,8 @@ class Inventory:
         presence,
         link,
         motion,
+        foreground,
+        motion_interior,
         exchange,
         local,
         partial,
@@ -238,7 +244,13 @@ class Inventory:
                 if pair is not None:
                     return cls(pair)
             if motion:
-                moving = MotionInventory.learn(train, validation, seed)
+                moving = MotionInventory.learn(
+                    train,
+                    validation,
+                    seed,
+                    foreground=foreground,
+                    motion_interior=motion_interior,
+                )
                 if moving is not None:
                     return cls(moving)
             return None

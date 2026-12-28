@@ -63,6 +63,8 @@ def check(
     expansion=False,
     contrast=False,
     spread=False,
+    foreground=False,
+    motion_interior=False,
     partner=None,
     occupancy=None,
     link_cells=None,
@@ -95,6 +97,8 @@ def check(
         expansion=expansion,
         contrast=contrast,
         spread=spread,
+        foreground=foreground,
+        motion_interior=motion_interior,
         partner=partner,
         occupancy=occupancy,
         link_cells=link_cells,
@@ -149,6 +153,8 @@ if __name__ == "__main__":
     )
     parser.add_argument("--partner", choices=("direct", "learned"))
     parser.add_argument("--spread", action="store_true")
+    parser.add_argument("--foreground", action="store_true")
+    parser.add_argument("--motion-interior", action="store_true")
     parser.add_argument("--contrast", action="store_true")
     parser.add_argument("--expansion", action="store_true")
     parser.add_argument("--span-residual", action="store_true")
@@ -181,6 +187,8 @@ if __name__ == "__main__":
                 expansion=args.expansion,
                 contrast=args.contrast,
                 spread=args.spread,
+                foreground=args.foreground,
+                motion_interior=args.motion_interior,
                 partner=args.partner,
                 occupancy=args.occupancy,
                 link_cells=args.link_cells,

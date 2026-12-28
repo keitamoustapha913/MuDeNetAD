@@ -4,6 +4,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 
 from normal_parts import site_inventory as inventory
+from normal_parts.detector import foreground_regions
 from normal_parts.site_inventory_check import metrics
 from normal_parts.site_motion_inventory import (
     Detector,
@@ -13,6 +14,30 @@ from normal_parts.site_motion_inventory import (
 
 
 class MotionInventoryTests(unittest.TestCase):
+    def test_motion_requires_product_support_even_away_from_edges(self):
+        template = np.full((12, 20), 0.1)
+        template[:4, :8] = 0.9
+        edge = (0, 0, 8, 4)
+        background = (8, 4, 6, 6)
+        self.assertEqual(foreground_regions([background, edge], template), [edge])
+        self.assertEqual(foreground_regions([edge], 1 - template), [])
+
+    def test_use_enclosed_variation_only_for_tracked_parts(self):
+        support = np.zeros((12, 14), bool)
+        support[:, :3] = True
+        support[4:8, 6:10] = True
+        first, second = Mock(), Mock(support=support)
+        detector = Mock(atlases=[first, second], relative={2: Mock()})
+        with patch.object(Detector, "fit", return_value=detector) as fit:
+            MotionInventory.learn(
+                range(8), [1], 42, foreground=True, motion_interior=True
+            )
+            fit.assert_called_once_with(range(8), 42, foreground=True)
+        self.assertNotIn("interior", vars(first))
+        expected = support.copy()
+        expected[:, :3] = False
+        np.testing.assert_array_equal(second.interior, expected)
+
     def test_only_decline_known_discovery_failures(self):
         with patch.object(
             Detector,
@@ -48,7 +73,9 @@ class MotionInventoryTests(unittest.TestCase):
             inventory.Inventory.learn("a", "b", 7, motion=True)
             fit.assert_not_called()
             result = inventory.Inventory.learn("a", "b", 7, motion=True)
-            fit.assert_called_once_with("a", "b", 7)
+            fit.assert_called_once_with(
+                "a", "b", 7, foreground=False, motion_interior=False
+            )
             self.assertIs(result.model, fit.return_value)
 
     def test_count_healthy_false_positives_once_in_combined_dice(self):

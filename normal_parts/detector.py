@@ -30,16 +30,27 @@ class UnstableForeground(ValueError):
     """No consistent reference pixels remained after component discovery."""
 
 
+def foreground_regions(boxes, template):
+    """Keep motion groups supported by the mean registered product silhouette."""
+    return [
+        (x, y, w, h)
+        for x, y, w, h in boxes
+        if template[y : y + h, x : x + w].mean() > 0.5
+    ]
+
+
 class Detector:
     resolve_variant = False
 
     @classmethod
-    def fit(cls, normal, seed=42):
+    def fit(cls, normal, seed=42, *, foreground=False):
         aligned, template, _ = register(normal)
         labels = appearance_modes(aligned, seed)
         flow = track(aligned, labels)
         masks, encoder = discover(flow, seed)
         boxes = regions(masks, flow)
+        if foreground:
+            boxes = foreground_regions(boxes, template)
         features = np.stack([detail(im) for im in aligned])
         candidates = [Atlas(features, labels, box) for box in boxes]
         del features
@@ -160,8 +171,8 @@ class Detector:
             for i, motion in self.relative.items():
                 atlas = self.atlases[i - 1]
                 point = positions[i - 1]
-                whole_candidate = (
-                    codes[i].max() >= atlas.floor * 0.7 and displaced(atlas, point)
+                whole_candidate = codes[i].max() >= atlas.floor * 0.7 and displaced(
+                    atlas, point
                 )
                 mask = motion.predict(
                     im, point, codes[i].argmax(), whole_candidate=whole_candidate
