@@ -182,3 +182,36 @@ Both full-resolution methods recovered the same 12 missed logical photos. The si
 The remaining logical misses include incorrect attachment positions. The range variant also changed 17 structural predictions in each run. Its pooled structural Dice rose from 37.27–37.74% to 39.07–39.98%. The separate connector model is designed for logical localization. It still lacks most of the structural checks in the main detector. Neither full-resolution variant replaces the main results. The advantage over the grid includes the effect of applying the same three-pixel blur at different physical scales.
 
 Run the preceding five-root command with `--spatial`. Compare `scale_neural`, `grid_range`, `grid_neural`, `native_range` and `native_neural`. Structural results use the 85 structural photos and the same 119 healthy photos. The checker reads the masks for evaluation only. The new tests are in `tests.test_reciprocal_section`.
+
+## Correcting for the tilt of each end
+
+The remaining missed connections had a continuous span and compatible parts. A tilted body moves the observed attachment up or down relative to the center of the part. Measuring the attachment too far from the body also lets the curve of the wire obscure the error. A first attempt using a short strip confused the background with the connection in two healthy photos.
+
+We estimate the ordinary span thickness from the healthy training traces. We use it to scale a morphological opening that isolates the colored bodies and to choose a sampling window near each inner edge. The attachment row is a weighted median, using the color direction learned from the middle of the span. We describe each end by the slope of its inner edge, its height and the distance from its center to that edge.
+
+A shared neural network sees these pose measurements and estimates a correction to the observed vertical offset. It never receives the attachment row as input. On healthy photos, we minimize the absolute disagreement between the two corrected offsets. The network gets no defect examples, socket numbers or target corrections. We compare this with leaving the offsets unchanged, fitting a linear correction and training on cyclically shifted partners.
+
+A discrepancy larger than any in healthy training and validation produces a warning. We interpolate the band between the two possible offsets. Its margin is the healthy disagreement limit plus half the typical thickness. We retain the existing scale and interruption decisions. Before adding a warning we check that the tilt and relative attachment distance both fall within the healthy range. This guard was introduced after damaged ends caused three misleading spatial warnings in the first neural run. It is an engineered decision informed by benchmark errors.
+
+### Results after correcting the right endpoint index
+
+The previous stage is `native_range`. These results use the same test photos and three training starts. Only connectors qualified. Each neural run raised one warning on the 119 healthy photos.
+
+| Seed | Overlap before → after | Mean logical Dice before → after | Pooled logical Dice | Pooled excluding full-image masks | Mean excluding full-image masks |
+|---|---:|---:|---:|---:|---:|
+| 42 | 95 → 108 | 71.57% → 82.65% | 92.94% | 80.68% | 80.07% |
+| 7 | 103 → 108 | 78.04% → 82.64% | 92.94% | 80.67% | 80.05% |
+| 13 | 101 → 108 | 76.45% → 82.63% | 92.94% | 80.66% | 80.05% |
+
+Only 73 of the 108 logical photos exceeded 80% Dice individually in each run. After excluding 14 full-image annotations, removing the best remaining photo brought mean Dice down to 79.91–79.93%. The poorest individual result was 27.64–29.09% on photo 037, where one end was absent.
+
+| Correction | Logical photos with overlap | Mean logical Dice |
+|---|---:|---:|
+| None | 107 | 81.99–82.02% |
+| Linear | 107 | 82.00–82.04% |
+| Neural with shifted partners | 101–103 | 76.90–78.29% |
+| Neural with intact partners | 108 | 82.63–82.65% |
+
+Most of the gain comes from measuring near the attachment at inspection resolution. The neural correction adds one overlap over the simpler controls and about 0.6 percentage points in mean Dice. That difference rests on one benchmark and is sensitive to individual photos. The processing still assumes paired ends and uses a designed outline. Structural overlap counts and Dice stayed at the preceding stage's levels, well below the structural target for this separate model.
+
+Use the same five-root command with `--spatial`. Compare `native_range` with `tilt_uncorrected`, `tilt_linear`, `tilt_shuffled` and `tilt_neural`. The targeted tests are in `tests.test_reciprocal_tilt`.

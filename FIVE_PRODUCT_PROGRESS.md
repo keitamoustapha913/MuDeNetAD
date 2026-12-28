@@ -41,6 +41,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Checking thin spans at full resolution](RECIPROCAL.md#small-interruptions-and-doubled-spans) recovered twelve more logical photos in the separate connector experiment. Mean logical Dice per photo rose to 71.57–78.04%. Healthy alarms stayed at one of 119. A range learned from healthy measurements slightly outperformed the neural classifier on this measure.
 
+[Learning a correction for each end's tilt](RECIPROCAL.md#correcting-for-the-tilt-of-each-end) brought the separate connector experiment to 108/108 logical photos with some overlap and 82.63–82.65% mean logical Dice. The simpler controls covered 107. Without the full-image annotations the mean was only 80.05–80.07%. This does not change the main detector's scores.
+
 ## Standalone results after learning where surfaces appear
 
 [Discovering exposed regions from healthy images](SITE_EXPOSURE.md) replaced the earlier landmark dependency for this check. It improved the outline on box 006 in both main runs. Complete misses stayed unchanged. Only breakfast boxes activated the check, and a third fit missed the smaller object on 019.

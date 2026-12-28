@@ -7,7 +7,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from . import reciprocal_scale, reciprocal_section
+from . import reciprocal_scale, reciprocal_section, reciprocal_tilt
 
 
 def brightness(grid):
@@ -210,12 +210,26 @@ def refine(train, val, photos, axis, seed, prior, alerts, *, native=None):
         results = {key: value.swapaxes(1, 2) for key, value in results.items()}
     if native is not None:
         for resolution, images in (("grid", coarse), ("native", native)):
-            variants = reciprocal_section.compare(
-                *images, gap, axis, both & ~empty, seed
+            variants, width = reciprocal_section.compare(
+                *images, gap, axis, both & ~empty, seed, with_width=True
             )
             for label, changes in variants.items():
                 maps = list(results["scale_neural"])
                 for i, mask in changes.items():
                     maps[i] = mask.astype("f")
                 results[resolution + "_" + label] = maps
+            if resolution == "native" and width is not None:
+                remaining = eligible & ~(
+                    results["scale_neural"] != results["partner_span"]
+                ).any((1, 2))
+                remaining[list(variants["range"])] = False
+                colors = reciprocal_scale.appearance(grid, gap, cut)
+                poses = reciprocal_tilt.compare(
+                    *native, axis, colors, width, remaining, seed
+                )
+                for label, changes in poses.items():
+                    maps = list(results["native_range"])
+                    for i, mask in changes.items():
+                        maps[i] = mask.astype("f")
+                    results["tilt_" + label] = maps
     return results

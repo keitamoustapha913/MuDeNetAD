@@ -104,7 +104,7 @@ def outline(item, flags, normal_width, shape):
     return out
 
 
-def compare(train, val, test, gap, axis, eligible, seed):
+def compare(train, val, test, gap, axis, eligible, seed, *, with_width=False):
     n, k = len(train), len(train) + len(val)
     examples = []
     for i, photo in enumerate(list(train) + list(val)):
@@ -113,7 +113,7 @@ def compare(train, val, test, gap, axis, eligible, seed):
             examples.append((i, item.features))
     rows = [a for i, a in examples if i < n]
     if not rows:
-        return {}
+        return ({}, None) if with_width else {}
     data = np.concatenate(rows)
     calibration = np.concatenate([a for _, a in examples])
     low, high = calibration.min(0), calibration.max(0)
@@ -135,4 +135,4 @@ def compare(train, val, test, gap, axis, eligible, seed):
             mask = outline(item, flags, width, shape[::-1] if axis else shape)
             if mask is not None:
                 results[label][i] = mask.T if axis else mask
-    return results
+    return (results, float(width)) if with_width else results
