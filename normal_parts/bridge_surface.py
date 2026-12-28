@@ -268,6 +268,21 @@ def terminal(im, b, rects, direction):
     return {}
 
 
+def support_color(b, train):
+    colors = []
+    for image in train[::5]:
+        im = b.orient(image)
+        for x, y, w, h in ends(im, b.cut):
+            colors.append(np.median(im[y : y + h, x : x + w], (0, 1)))
+    if not colors:
+        return None
+    color = np.median(colors, 0)
+    color -= color.mean()
+    if np.linalg.norm(color) < 1:
+        return None
+    return (color / (color @ color)).astype("f")
+
+
 class BridgeSurface:
     @classmethod
     def learn(cls, train, val, seed):
@@ -279,7 +294,6 @@ class BridgeSurface:
         self.model = train_texture(b, train, seed)
         if self.model is None:
             return None
-        colors = []
 
         def samples(images):
             for image in images:
@@ -289,15 +303,9 @@ class BridgeSurface:
                 if z is not None:
                     yield z[2]
 
-        for image in train[::5]:
-            im = b.orient(image)
-            for x, y, w, h in ends(im, b.cut):
-                colors.append(np.median(im[y : y + h, x : x + w], (0, 1)))
-        color = np.median(colors, 0)
-        color -= color.mean()
-        if np.linalg.norm(color) < 1:
+        self.direction = support_color(b, train)
+        if self.direction is None:
             return None
-        self.direction = (color / (color @ color)).astype("f")
         with torch.random.fork_rng(devices=[]):
             self.net = StripNet.learn(seed, list(samples(train)))
         if self.net is None:

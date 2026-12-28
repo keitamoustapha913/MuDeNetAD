@@ -27,6 +27,7 @@ from .site_exterior import Exterior
 from .site_field import Field
 from .site_fine_support import FineSupport
 from .site_grid_evidence import GridEvidence
+from .site_housing import Housing
 from .site_indent import Indent
 from .site_inset import Inset
 from .site_interleaving import Interleaving
@@ -92,9 +93,11 @@ def run(
     rods=False,
     continuity=False,
     filaments=False,
+    housing=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    filaments = filaments or housing
     continuity = continuity or filaments
     rods = rods or continuity
     chroma_review = chroma_review or rods
@@ -231,6 +234,9 @@ def run(
             filament_check = (
                 Filament.learn(visible, train, val, seed) if filaments else None
             )
+            housing_check = (
+                Housing.learn(visible, train, val, seed) if housing else None
+            )
             inventories.append(
                 (
                     inventory,
@@ -269,6 +275,7 @@ def run(
                     rod_check,
                     continuity_check,
                     filament_check,
+                    housing_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -357,6 +364,8 @@ def run(
         names += Continuity.names
     if filaments:
         names += Filament.names
+    if housing:
+        names += Housing.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -411,6 +420,7 @@ def run(
                 rod_check,
                 continuity_check,
                 filament_check,
+                housing_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -630,6 +640,12 @@ def run(
                         if filament_check
                         else [options[-1]] * len(Filament.names)
                     )
+                if housing:
+                    options += (
+                        housing_check.options(im, options[-1])
+                        if housing_check
+                        else [options[-1]] * len(Housing.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -693,6 +709,7 @@ if __name__ == "__main__":
     parser.add_argument("--rods", action="store_true")
     parser.add_argument("--continuity", action="store_true")
     parser.add_argument("--filaments", action="store_true")
+    parser.add_argument("--housing", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -732,4 +749,5 @@ if __name__ == "__main__":
         rods=args.rods,
         continuity=args.continuity,
         filaments=args.filaments,
+        housing=args.housing,
     )

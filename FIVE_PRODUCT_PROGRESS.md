@@ -172,7 +172,9 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Rechecking link continuity](SITE_CONTINUITY.md) reduced healthy connector alarms from nine to one in both runs. Connector structural Dice reached 77.49% and 75.13%. The detector still completely missed 42 and 41 of 85 damaged connectors. Across five products, the standalone replay reached 82.28% and 81.69% structural Dice and passed 12 of 15 targets.
 
-[Learning local wire damage and measuring gaps](SITE_WIRE_REVIEW.md) reduced connector logical misses to four in both runs and structural misses to 24 and 21. Mean logical Dice across all five products reached 80.33% and 80.30%. Structural Dice on connectors reached 79.04% and 78.49%. A fresh five-product run reproduced the earlier [strip checkpoint](SITE_STRIP.md) counts. The newer figures use replay. The separate hybrid results follow.
+[Learning local wire damage and measuring gaps](SITE_WIRE_REVIEW.md) reduced connector logical misses to four in both runs and structural misses to 24 and 21. Mean logical Dice across all five products reached 80.33% and 80.30%. Structural Dice on connectors reached 79.04% and 78.49%. A fresh five-product run reproduced the earlier [strip checkpoint](SITE_STRIP.md) counts. The newer figures use replay.
+
+[Checking connector housings](SITE_HOUSING.md) raised standalone connector structural Dice to 86.33% and 85.67%. Both replays now pass 13 of 15 pooled targets. The second run drops to 84.77% without one large defect. Juice bottles and screw bags still fall short on structural Dice. The separate hybrid results follow.
 
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
@@ -443,7 +445,9 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Rechecking link continuity](SITE_CONTINUITY.md) reduced healthy connector alarms from nine to one in both runs. Connector structural Dice reached 77.49% and 75.13%. The detector still completely missed 42 and 41 of 85 damaged connectors. Across five products, the standalone replay reached 82.28% and 81.69% structural Dice and passed 12 of 15 targets.
 
-[Learning local wire damage and measuring gaps](SITE_WIRE_REVIEW.md) reduced connector logical misses to four in both runs and structural misses to 24 and 21. Mean logical Dice across all five products reached 80.33% and 80.30%. Structural Dice on connectors reached 79.04% and 78.49%. A fresh five-product run reproduced the earlier [strip checkpoint](SITE_STRIP.md) counts. The newer figures use replay. The separate hybrid results follow.
+[Learning local wire damage and measuring gaps](SITE_WIRE_REVIEW.md) reduced connector logical misses to four in both runs and structural misses to 24 and 21. Mean logical Dice across all five products reached 80.33% and 80.30%. Structural Dice on connectors reached 79.04% and 78.49%. A fresh five-product run reproduced the earlier [strip checkpoint](SITE_STRIP.md) counts. The newer figures use replay.
+
+[Checking connector housings](SITE_HOUSING.md) raised standalone connector structural Dice to 86.33% and 85.67%. Both replays now pass 13 of 15 pooled targets. The second run drops to 84.77% without one large defect. Juice bottles and screw bags still fall short on structural Dice. The separate hybrid results follow.
 
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
