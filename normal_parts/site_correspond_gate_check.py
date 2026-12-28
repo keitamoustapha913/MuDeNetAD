@@ -55,6 +55,7 @@ from .site_remnant import Review
 from .site_rim_gap import RimGap
 from .site_ring_scale import RingScale
 from .site_rod import Rod
+from .site_satellite import Satellite
 from .site_scar import Scar
 from .site_segment import calibrate, evidence, fit, masks, samples, scores
 from .site_shuffle import Shuffle
@@ -140,9 +141,11 @@ def run(
     split=False,
     affinity=False,
     ownership=False,
+    satellite=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    ownership = ownership or satellite
     affinity = affinity or ownership
     split = split or affinity
     shuffle = shuffle or split
@@ -348,6 +351,7 @@ def run(
                 if affinity
                 else None
             )
+            satellite_check = Satellite.learn(train, val, seed) if satellite else None
             inventories.append(
                 (
                     inventory,
@@ -408,6 +412,7 @@ def run(
                     shuffle_check,
                     split_check,
                     affinity_check,
+                    satellite_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -544,6 +549,8 @@ def run(
         names += Split.names
     if affinity:
         names += Affinity.ownership_names if ownership else Affinity.names
+    if satellite:
+        names += Satellite.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -620,6 +627,7 @@ def run(
                 shuffle_check,
                 split_check,
                 affinity_check,
+                satellite_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -993,6 +1001,12 @@ def run(
                         if affinity_check
                         else [before_split] * len(Affinity.names)
                     )
+                if satellite:
+                    options.extend(
+                        satellite_check.options(im, options[-1])
+                        if satellite_check
+                        else [options[-1]] * len(Satellite.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -1077,6 +1091,7 @@ if __name__ == "__main__":
     parser.add_argument("--split", action="store_true")
     parser.add_argument("--affinity", action="store_true")
     parser.add_argument("--ownership", action="store_true")
+    parser.add_argument("--satellite", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1145,4 +1160,5 @@ if __name__ == "__main__":
         split=args.split,
         affinity=args.affinity,
         ownership=args.ownership,
+        satellite=args.satellite,
     )
