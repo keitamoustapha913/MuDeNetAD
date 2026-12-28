@@ -9,7 +9,7 @@ import torch
 
 from localization_metrics import load_mask
 
-from . import site_recheck, site_shortfall, site_thread
+from . import site_recheck, site_shortfall, site_strand, site_thread
 from .data import load_normals, read
 from .five_product_audit import COUNTS, audit
 from .grid_context import describe
@@ -151,9 +151,11 @@ def run(
     cast=False,
     recess=False,
     thread=False,
+    strand=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    thread = thread or strand
     recess = recess or thread
     cast = cast or recess
     glint = glint or cast
@@ -221,11 +223,15 @@ def run(
     review = review or color
     groups = {}
     line_records = {}
+    strip_samples = []
+    strip_rng = np.random.default_rng(42)
     seeds = (42, 7)
     for root in roots:
         train, val = [load_normals(root / g / "good") for g in ("train", "validation")]
         if thread:
             line_records[root] = site_thread.collect_images(train, val)
+        if strand:
+            strip_samples.append(site_strand.samples(train, strip_rng))
         support = FineSupport.learn(train, val) if fine_support else None
         inventories = []
         for seed in seeds:
@@ -589,6 +595,12 @@ def run(
     if thread:
         names += site_thread.NAMES
         line_models = {s: site_thread.shared(line_records, s) for s in seeds}
+    if strand:
+        names += site_strand.NAMES
+        bank = torch.cat(strip_samples)
+        strip_samples.clear()
+        strip_nets = {s: site_strand.fit(bank, s) for s in seeds}
+        del bank
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -1075,8 +1087,19 @@ def run(
                         else [options[-1]] * len(Recess.names)
                     )
                 if thread:
+                    before_thread = options[-1]
                     options.extend(
                         site_thread.options(line_models[seed][root], im, options[-1])
+                    )
+                if strand:
+                    options.extend(
+                        site_strand.options(
+                            line_models[seed][root],
+                            strip_nets[seed],
+                            im,
+                            before_thread,
+                            options[-1],
+                        )
                     )
                 if observe:
                     observe(
@@ -1168,6 +1191,7 @@ if __name__ == "__main__":
     parser.add_argument("--cast", action="store_true")
     parser.add_argument("--recess", action="store_true")
     parser.add_argument("--thread", action="store_true")
+    parser.add_argument("--strand", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1242,4 +1266,5 @@ if __name__ == "__main__":
         cast=args.cast,
         recess=args.recess,
         thread=args.thread,
+        strand=args.strand,
     )
