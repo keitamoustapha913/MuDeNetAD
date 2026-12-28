@@ -61,6 +61,7 @@ def check(
     span_texture=False,
     span_residual=False,
     expansion=False,
+    contrast=False,
     partner=None,
     occupancy=None,
     link_cells=None,
@@ -91,6 +92,7 @@ def check(
         span_texture=span_texture,
         span_residual=span_residual,
         expansion=expansion,
+        contrast=contrast,
         partner=partner,
         occupancy=occupancy,
         link_cells=link_cells,
@@ -142,6 +144,7 @@ if __name__ == "__main__":
     parser.add_argument("--link-cells", choices=("direct", "learned"))
     parser.add_argument("--occupancy", choices=("radius", "learned"))
     parser.add_argument("--partner", choices=("direct", "learned"))
+    parser.add_argument("--contrast", action="store_true")
     parser.add_argument("--expansion", action="store_true")
     parser.add_argument("--span-residual", action="store_true")
     parser.add_argument("--span-texture", action="store_true")
@@ -171,6 +174,7 @@ if __name__ == "__main__":
                 span_texture=args.span_texture,
                 span_residual=args.span_residual,
                 expansion=args.expansion,
+                contrast=args.contrast,
                 partner=args.partner,
                 occupancy=args.occupancy,
                 link_cells=args.link_cells,
