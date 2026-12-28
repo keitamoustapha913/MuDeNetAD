@@ -38,3 +38,26 @@ python -m normal_parts.site_inventory_check "$BAGS" --partial --local --unseen -
 ```
 
 Omit `--edges` for the preceding detector. For the uncorrected controls keep the same network, disable candidate recovery by setting its radii to None, use the full support or the four-radius interior and recalibrate the maximum with the new region.
+
+## A faint extra opening
+
+The edge fallback could not correct the warning on 075. It covered 1,536 pixels of a nearby screw without overlapping the 9,439 annotated pixels. The extra part had an opening like those in healthy components but its edges were faint. We tested normalized correlation and a lower-contrast gradient search. Correlation at the original scale scored 0.507 on 075, below the validation maximum of 0.52 in the first exploratory run.
+
+The optional `--faint-opening` check smooths brightness, lowers the minimum gradient magnitude to 22 and gives each qualifying edge equal weight. It votes for centers at four radii beginning at the outer radius of the learned normal band. It excludes the expected number of highest-ranked compact parts. Only the strongest peak above the validation maximum qualifies. The maximum was 5.67 in both starts and the peak on 075 was 6.93.
+
+A healthy photo scored even higher at a curved shadow. To reject partial edges, measure the fraction of directions in which brightness rises by more than ten levels across the opening. Use the first percentile of this fraction on healthy training candidates at their learned inner radius. Both runs required 95.62% coverage. All directions passed on 075. Only 73.44% passed on the strongest healthy test example.
+
+We compared the [previously tested radial outline methods](SITE_RADIAL_SCALE.md). Leave the incoming warning unchanged if the proposed mask is empty or intersects it. Otherwise replace the prior with the new outline. This assumes a single defect explains the photo and can suppress an unrelated valid warning.
+
+| Seed | Method | Structural Dice | Mean per damaged photo | Complete misses / 82 | Combined Dice |
+|---|---|---:|---:|---:|---:|
+| 42 | Incoming | 55.346% | 50.208% | 18 | 88.244% |
+| 42 | Direct | 57.256% | 50.896% | 17 | 88.240% |
+| 42 | Learned | 58.332% | 51.105% | 17 | 88.293% |
+| 7 | Incoming | 56.882% | 48.564% | 18 | 89.567% |
+| 7 | Direct | 58.699% | 49.252% | 17 | 89.562% |
+| 7 | Learned | 60.032% | 49.513% | 17 | 89.618% |
+
+These paired replays refitted the check on healthy images and evaluated all 341 incoming masks in memory. Only 075 changed in each run. Direct thresholding covered 9,003 annotated pixels in a 22,468 pixel warning. The network covered 7,279 annotated pixels with 10,352 and 9,268 predicted respectively. It reduced excess area at the cost of lower recall. Logical and healthy masks were unchanged. This is one retrospective example shared by both seeds. The earlier scale experiment favored direct thresholding on different defects.
+
+Append `--faint-opening learned` or `--faint-opening direct` to the inventory command above. Run `python -m unittest tests.test_site_faint_opening` to check exclusion, coverage and preservation of overlapping masks.

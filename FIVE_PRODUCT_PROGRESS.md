@@ -50,6 +50,10 @@ The [angular gap experiment](SITE_ARC_GAP.md) corrected a whole-bag warning on a
 
 [Learning to recognize and exclude familiar parts](SITE_INVENTORY_EDGES.md) exposed additional objects in nine and eight previously missed photos. The paired inventory replay reached 55.35% and 56.88% structural Dice on bags, with 18 complete misses in each run.
 
+[A search for faint openings](SITE_INVENTORY_EDGES.md#a-faint-extra-opening) corrected one more large miss per run. The neural outline reached 58.33% and 60.03% structural Dice on bags, with 17 complete misses each. These are paired replays on the same benchmark.
+
+The first fresh five-product run through the outline fallback, before the edge and faint opening checks, reached 89.287% logical, 67.344% structural and 87.024% combined Dice at seed 42. It missed 24 of 561 logical cases and 173 of 432 damaged cases, with 17 alarms on 575 healthy photos. The earlier shared predictor missed 220 damaged cases with 16 healthy alarms. This comparison includes the pushpin fragment correction.
+
 ## What did the inspector learn?
 
 | Product | What a good example teaches | Example of a logical problem |

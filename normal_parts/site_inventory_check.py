@@ -58,6 +58,7 @@ def check(
     radial_scale=None,
     outline=None,
     edges=False,
+    faint_opening=None,
 ):
     train = load_normals(root / "train/good")
     validation = load_normals(root / "validation/good")
@@ -81,6 +82,7 @@ def check(
         radial_scale=radial_scale,
         outline=outline,
         edges=edges,
+        faint_opening=faint_opening,
     )
     if model is None:
         print(root.name, seed, "abstain", flush=True)
@@ -126,6 +128,7 @@ if __name__ == "__main__":
     parser.add_argument("--radial-scale", choices=("direct", "learned"))
     parser.add_argument("--outline", choices=("stat", "learned"))
     parser.add_argument("--edges", action="store_true")
+    parser.add_argument("--faint-opening", choices=("direct", "learned"))
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -147,6 +150,7 @@ if __name__ == "__main__":
                 radial_scale=args.radial_scale,
                 outline=args.outline,
                 edges=args.edges,
+                faint_opening=args.faint_opening,
             )
             for root in args.roots
         ]

@@ -12,6 +12,7 @@ from .site_bare_ends import BareEnds
 from .site_border_link import BorderLink
 from .site_color_density import UnseenColor
 from .site_compact_core import Interior
+from .site_faint_opening import FaintOpening
 from .site_inventory_edges import InventoryEdges
 from .site_mass_geometry import weights
 from .site_material_codes import MaterialCodes
@@ -48,6 +49,7 @@ class Inventory:
     radial_scale: RadialScale | None = None
     outline: LocalDepth | None = None
     edges: InventoryEdges | None = None
+    faint_opening: FaintOpening | None = None
 
     @classmethod
     def learn(
@@ -74,6 +76,7 @@ class Inventory:
         radial_scale=None,
         outline=None,
         edges=False,
+        faint_opening=None,
     ):
         model = cls._discover(
             train,
@@ -89,11 +92,20 @@ class Inventory:
             partial=partial,
         )
         if (
-            (arc_gap or arc_search or radial_scale)
+            (arc_gap or arc_search or radial_scale or faint_opening)
             and model is not None
             and isinstance(model.model, MobileInventory)
         ):
             model.arc_gap = ArcGap.learn(model.model.compact, train, validation, seed)
+            if faint_opening and model.arc_gap is not None:
+                model.faint_opening = FaintOpening.learn(
+                    model.model.compact,
+                    model.arc_gap,
+                    train,
+                    validation,
+                    seed,
+                    faint_opening,
+                )
             if radial_scale and model.arc_gap is not None:
                 model.radial_scale = RadialScale.learn(
                     model.model.compact,
@@ -227,6 +239,8 @@ class Inventory:
             prior = self.outline.masks(image)["grow9"]
         if self.edges is not None:
             prior = self.edges.predict(self.model, image, prior)
+        if self.faint_opening is not None:
+            prior = self.faint_opening.predict(self.model.compact, image, prior)
         if self.fragment is not None and prior.any():
             return self.fragment.predict(self.model.mass, image, prior)
         if self.axis is not None:
