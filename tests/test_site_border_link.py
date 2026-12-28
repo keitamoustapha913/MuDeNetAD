@@ -19,6 +19,14 @@ class BorderTests(unittest.TestCase):
         field = response(images[0])
         self.assertGreater(field[32, 48], field[0, 0])
 
+    def test_centered_response_ignores_equal_channel_shifts(self):
+        images = np.zeros((8, 64, 96, 3), np.uint8)
+        images[:, 16:48, 24:72] = [32, 96, 208]
+        field = BorderResponse.learn(images, 42, centered=True, cap=4)
+        scores = field(np.uint8([[[32, 96, 208], [48, 112, 224], [128, 128, 128]]]))
+        self.assertEqual(scores[0, 0], scores[0, 1])
+        self.assertGreater(scores[0, 0], scores[0, 2])
+
     def test_same_response_for_supports_and_span(self):
         im = np.zeros((81, 180, 3), np.uint8)
         im[20:60, 10:40] = im[20:60, 140:170] = 200

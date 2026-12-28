@@ -16,7 +16,7 @@ class BorderResponse:
     table: np.ndarray
 
     @classmethod
-    def learn(cls, train, seed):
+    def learn(cls, train, seed, *, centered=False, cap=1):
         sample = train[:, ::4, ::4]
         h, w = sample.shape[1:3]
         y, x = np.indices((h, w))
@@ -25,6 +25,9 @@ class BorderResponse:
         )
         whole = torch.from_numpy(sample.reshape(-1, 3).copy()).float() / 128 - 1
         edge = torch.from_numpy(sample[:, border].reshape(-1, 3)).float() / 128 - 1
+        if centered:
+            whole -= whole.mean(1, keepdim=True)
+            edge -= edge.mean(1, keepdim=True)
         with torch.random.fork_rng(devices=[]):
             torch.manual_seed(seed)
             net = nn.Sequential(
@@ -47,8 +50,13 @@ class BorderResponse:
                 optimizer.step()
             with torch.no_grad():
                 colors = torch.cartesian_prod(*[torch.arange(32.0) * 8 + 3.5] * 3)
-                logits = net(colors / 128 - 1).flatten().numpy()
-        return cls(np.uint8(np.clip(logits * 255, 0, 255)))
+                features = (
+                    (colors - colors.mean(1, keepdim=True)) / 128
+                    if centered
+                    else colors / 128 - 1
+                )
+                logits = net(features).flatten().numpy()
+        return cls(np.uint8(np.clip(logits * 255 / cap, 0, 255)))
 
     def __call__(self, image):
         b, g, r = cv.split(image.astype(np.int32) >> 3)
@@ -70,10 +78,19 @@ class BorderLink:
     minimum: np.ndarray
 
     @classmethod
-    def learn(cls, train, validation, seed, *, control=False):
+    def learn(cls, train, validation, seed, *, mode="centered"):
         if len(train) < 8 or not len(validation):
             return None
-        kwargs = {} if control else {"response": BorderResponse.learn(train, seed)}
+        if mode not in ("chroma", "border", "centered", "centered_low", "border_high"):
+            raise ValueError(f"Unknown foreground mode {mode}")
+        kwargs = {}
+        if mode != "chroma":
+            kwargs["response"] = BorderResponse.learn(
+                train,
+                seed,
+                centered=mode.startswith("centered"),
+                cap=4 if mode in ("centered", "border_high") else 1,
+            )
         bridge = Bridge.learn(train, validation, seed, **kwargs)
         if bridge is None:
             return None

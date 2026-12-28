@@ -44,7 +44,7 @@ Both replays marked at least one correct pixel in each of the 561 logical cases.
 
 We train on good examples. People still design some checks, such as how to follow a wire. We also used mistakes on these test photos to guide development. An independent test on new photos is needed to measure how well this transfers.
 
-[Learning foreground colors from the picture border](SITE_BORDER_LINK.md) enabled the separate shared inventory model to inspect connectors. Its pooled logical Dice reached 89.89% and 91.66%. Excluding the 14 whole-image annotations reduced those scores to 72.74% and 77.78%. A simpler color comparison localized more faults. Both runs still declined juice bottles.
+[Learning foreground colors from the picture border](SITE_BORDER_LINK.md) enabled the separate shared inventory model to inspect connectors. After removing brightness and retaining a wider range of scores it reached 94.01 / 93.98% pooled logical Dice and 83.99 / 83.90% excluding 14 whole-image annotations. It missed 13 logical photos in each run.
 
 ## Learning whether distant parts belong together
 

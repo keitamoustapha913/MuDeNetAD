@@ -14,16 +14,16 @@ from .site_border_link import BorderLink
 from .site_mass_geometry_check import summarize
 
 
-def check(root, rotate=False):
+def check(root, rotate=False, modes=("chroma", "border", "centered")):
     def orient(a):
         return np.ascontiguousarray(np.rot90(a, axes=(-3, -2))) if rotate else a
 
     train = orient(load_normals(root / "train/good"))
     validation = orient(load_normals(root / "validation/good"))
     for seed in (42, 7):
-        for control in (True, False):
-            model = BorderLink.learn(train, validation, seed, control=control)
-            prefix = (root.name, seed, "chroma" if control else "border")
+        for mode in modes:
+            model = BorderLink.learn(train, validation, seed, mode=mode)
+            prefix = (root.name, seed, mode)
             if model is None:
                 print(*prefix, "abstain", flush=True)
                 continue
@@ -57,7 +57,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--rotate", action="store_true")
+    parser.add_argument("--modes", nargs="+", default=["chroma", "border", "centered"])
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    check(args.root, args.rotate)
+    check(args.root, args.rotate, args.modes)
