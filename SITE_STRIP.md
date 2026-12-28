@@ -22,7 +22,7 @@ Pairs give seeds 42 and 7. Pooled Dice includes healthy alarms.
 
 Both fits changed only the three motivating photos. For 062 the extended mask recovered 5,461 of 5,876 marked pixels. For 064 and 081 it recovered 1,887 of 2,151 and 1,114 of 1,161 respectively. Healthy and logical predictions stayed unchanged. Combined Dice reached 93.47% and 93.43%.
 
-A second fit regenerated synthetic training examples and rescanned all 341 bags per seed. Both outputs matched the replay pixel for pixel in all 1,364 comparisons. Earlier predictions were cached. Reusing the other four products' counts, five-product pooled structural Dice reached 80.58% and 80.10%. Both runs missed 107 of 432 damaged photos and passed 12 of 15 product targets. The structural target is above 85% for each product. A fresh complete run and blind testing remain necessary.
+A second fit regenerated synthetic training examples and rescanned all 341 bags per seed. Both outputs matched the replay pixel for pixel in all 1,364 comparisons. Earlier predictions were cached. Reusing the other four products' counts, five-product pooled structural Dice reached 80.58% and 80.10%. Both runs missed 107 of 432 damaged photos and passed 12 of 15 product targets. The structural target is above 85% for each product. A subsequent full five-product run at 0e0f654 reproduced the per-photo pixel counts for all 1,568 photos at both seeds. The hashes of the complete strip_extent count records matched the replay for each seed. This comparison checks counts, not mask identity. It covers this checkpoint only. Blind testing remains necessary.
 
 ```sh
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1

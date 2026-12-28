@@ -31,7 +31,7 @@ def strip(im, boxes, b):
     return left, path, np.rint(z * 255).astype("uint8")
 
 
-def split_span(im, boxes, b):
+def split_span(im, boxes, b, *, tapered=False):
     if len(boxes) != 2:
         return None
     left = boxes[0][0] + boxes[0][2]
@@ -63,6 +63,12 @@ def split_span(im, boxes, b):
     result = np.zeros(im.shape[:2], "uint8")
     x0, x1 = sorted((a, z))
     pad = round(b.width * 0.45)
+    if tapered and z - a > 2 * b.width:
+        half = b.width / 2
+        u = np.arange(max(0, a - pad), min(right - left, z + pad + 1))
+        center = np.interp(u, [a, z], [p, q])
+        result[:, left + u] = abs(np.arange(len(result))[:, None] - center) <= half
+        return result > 0
     lo = max(0, round(min(p, q) - b.width * 0.55))
     hi = round(max(p, q) + b.width * 0.55)
     result[lo : hi + 1, left + x0 - pad : left + x1 + pad + 1] = 1

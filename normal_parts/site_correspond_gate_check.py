@@ -48,6 +48,7 @@ from .site_surplus import Surplus
 from .site_tile_texture import Texture
 from .site_visible_link import VisibleLink
 from .site_wave import WaveReview
+from .site_wire_review import Filament
 from .stationary import Stationary
 
 
@@ -90,9 +91,11 @@ def run(
     chroma_review=False,
     rods=False,
     continuity=False,
+    filaments=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    continuity = continuity or filaments
     rods = rods or continuity
     chroma_review = chroma_review or rods
     debris = debris or chroma_review
@@ -225,6 +228,9 @@ def run(
             continuity_check = (
                 Continuity.learn(visible, train, val) if continuity else None
             )
+            filament_check = (
+                Filament.learn(visible, train, val, seed) if filaments else None
+            )
             inventories.append(
                 (
                     inventory,
@@ -262,6 +268,7 @@ def run(
                     chroma_check,
                     rod_check,
                     continuity_check,
+                    filament_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -348,6 +355,8 @@ def run(
         names += Rod.names
     if continuity:
         names += Continuity.names
+    if filaments:
+        names += Filament.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -401,6 +410,7 @@ def run(
                 chroma_check,
                 rod_check,
                 continuity_check,
+                filament_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -614,6 +624,12 @@ def run(
                         if continuity_check
                         else [options[-1]] * len(Continuity.names)
                     )
+                if filaments:
+                    options += (
+                        filament_check.options(im, options[-1])
+                        if filament_check
+                        else [options[-1]] * len(Filament.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -676,6 +692,7 @@ if __name__ == "__main__":
     parser.add_argument("--chroma-review", action="store_true")
     parser.add_argument("--rods", action="store_true")
     parser.add_argument("--continuity", action="store_true")
+    parser.add_argument("--filaments", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -714,4 +731,5 @@ if __name__ == "__main__":
         chroma_review=args.chroma_review,
         rods=args.rods,
         continuity=args.continuity,
+        filaments=args.filaments,
     )
