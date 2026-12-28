@@ -106,6 +106,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Training with groups of changed cells](SITE_GROUPED.md) improved recovery of a hidden healthy comparison on all five products. Fixed-area recall on real logical defects rose from 35.39% and 35.22% to 36.57% and 36.27%. Shuffling the learned relationships gave similar real recall and equal weighting reached 37.32%. This experiment leaves the main detector unchanged.
 
+[Training a shared network to outline changed regions](SITE_SEGMENT.md) improved combined Dice over the local network from 29.30% and 30.13% to 34.24% and 33.25%. It missed more defects completely, especially on screw bags. This standalone experiment remains separate from the hybrid results below.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |
