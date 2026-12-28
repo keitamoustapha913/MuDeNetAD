@@ -56,6 +56,7 @@ def check(
     arc_gap=False,
     arc_search=False,
     radial_scale=None,
+    outline=None,
 ):
     train = load_normals(root / "train/good")
     validation = load_normals(root / "validation/good")
@@ -77,6 +78,7 @@ def check(
         arc_gap=arc_gap,
         arc_search=arc_search,
         radial_scale=radial_scale,
+        outline=outline,
     )
     if model is None:
         print(root.name, seed, "abstain", flush=True)
@@ -120,6 +122,7 @@ if __name__ == "__main__":
     parser.add_argument("--arc-gap", action="store_true")
     parser.add_argument("--arc-search", action="store_true")
     parser.add_argument("--radial-scale", choices=("direct", "learned"))
+    parser.add_argument("--outline", choices=("stat", "learned"))
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -139,6 +142,7 @@ if __name__ == "__main__":
                 arc_gap=args.arc_gap,
                 arc_search=args.arc_search,
                 radial_scale=args.radial_scale,
+                outline=args.outline,
             )
             for root in args.roots
         ]

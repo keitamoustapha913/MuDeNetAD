@@ -63,3 +63,7 @@ This removed the final structural warning larger than 100,000 pixels. Of the rem
 python -m unittest tests.test_site_arc_search tests.test_site_arc_gap
 python -m normal_parts.site_inventory_check "$BAGS" --partial --local --unseen --interior --bare-ends --arc-search
 ```
+
+## Fresh verification of angular gaps
+
+The full inventory command with `--arc-gap` refitted both runs and reproduced 11.719% and 11.657% structural Dice, including the reported per-photo means, misses, logical Dice, combined Dice and healthy alarms. This check covers the original candidates. The subsequent search for missed centers is evaluated separately.

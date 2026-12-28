@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from .local_depth import LocalDepth
+from .masked_outline import OutlineInspector
 from .site_arc_gap import ArcGap
 from .site_arc_search import ArcSearch
 from .site_axis_damage import AxisDamage
@@ -43,6 +45,7 @@ class Inventory:
     arc_gap: ArcGap | None = None
     arc_search: ArcSearch | None = None
     radial_scale: RadialScale | None = None
+    outline: LocalDepth | None = None
 
     @classmethod
     def learn(
@@ -67,6 +70,7 @@ class Inventory:
         arc_gap=False,
         arc_search=False,
         radial_scale=None,
+        outline=None,
     ):
         model = cls._discover(
             train,
@@ -106,6 +110,12 @@ class Inventory:
             model.interior = Interior.learn(
                 model.model.compact, train, validation, seed
             )
+        if outline is not None and model is not None:
+            if outline not in ("stat", "learned"):
+                raise ValueError(f"Unknown outline method {outline}")
+            inspector = OutlineInspector.learn(train, validation, seed)
+            if inspector is not None:
+                model.outline = inspector.models[outline]
         if unseen and model is not None:
             model.unseen = UnseenColor.learn(train, validation)
         if (
@@ -206,6 +216,8 @@ class Inventory:
             prior = self.radial_scale.predict(self.model.compact, image, prior)
         if self.unseen is not None:
             prior = self.unseen.predict(image, prior)
+        if self.outline is not None and not prior.any():
+            prior = self.outline.masks(image)["grow9"]
         if self.fragment is not None and prior.any():
             return self.fragment.predict(self.model.mass, image, prior)
         if self.axis is not None:

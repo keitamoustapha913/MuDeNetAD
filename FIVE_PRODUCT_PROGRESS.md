@@ -46,6 +46,8 @@ The [angular gap experiment](SITE_ARC_GAP.md) corrected a whole-bag warning on a
 
 [Looking for larger versions of familiar parts](SITE_RADIAL_SCALE.md) recovered five previously missed defects per run. Direct thresholding reached 36.72% and 37.54% structural Dice on bags, ahead of the neural outline at 35.33% and 35.96%. Both still miss about half the damaged photos.
 
+[Checking the expected package outline](SITE_RADIAL_SCALE.md#can-a-learned-outline-find-tears-missed-by-the-inventory) recovered another 15 damaged bags in each paired replay. Structural Dice reached 50.14% and 50.92% with statistical fitting and 49.80% and 49.69% with neural fitting. Neither reached the structural target.
+
 ## What did the inspector learn?
 
 | Product | What a good example teaches | Example of a logical problem |

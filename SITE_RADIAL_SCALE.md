@@ -37,3 +37,29 @@ python -m normal_parts.site_inventory_check "$BAGS" --partial --local --unseen -
 ```
 
 The comparison command fits the incoming detector once per seed and reports both outline controls. The last command selects the stronger control. Substitute `learned` for `direct` for the network. The optional radial check requires an enclosed bright band learned from the mobile inventory. It receives no product names or supplied part coordinates.
+
+## Can a learned outline find tears missed by the inventory?
+
+After checking oversized parts, 42 and 41 damaged bags still had no overlap. Several of the largest remaining defects were tears. We tested the existing [masked outline models](MASKED_OUTLINE.md) as a fallback on empty predictions. This preserves existing local warnings, including some on the wrong part.
+
+The eligibility check measures how consistently normal products occupy the foreground. In the previous five-product comparison only bags passed. Each model estimates how the normal boundary should continue through a suspicious area. Two depth checks must agree on an exposed patch of background. One accounts for how much each location varies on healthy images. A nine-pixel dilation kernel expands the outline to cover rough edges.
+
+We refit both models on healthy training and validation images and applied them to the direct scale replay. The area and intersection of every newly selected statistical outline matched the archived gap counts on those photos. These numbers come from applying the refitted models to the incoming masks in memory.
+
+| Seed | Outline | Structural Dice | Mean per damaged photo | Complete misses / 82 | Combined Dice |
+|---|---|---:|---:|---:|---:|
+| 42 | None | 36.724% | 28.128% | 42 | 88.010% |
+| 42 | Neural | 49.802% | 42.103% | 27 | 88.165% |
+| 42 | Statistical | 50.139% | 42.226% | 27 | 88.179% |
+| 7 | None | 37.543% | 26.787% | 41 | 89.342% |
+| 7 | Neural | 49.694% | 39.547% | 27 | 89.467% |
+| 7 | Statistical | 50.918% | 40.885% | 26 | 89.494% |
+
+The statistical model recovered 15 previously missed damaged photos per run. Both methods preserved logical Dice and healthy alarm counts. The neural fit improved on using no outline, but the simpler estimate still performed better. The three largest remaining complete misses in both statistical runs were 075, 068 and 067. Their annotations together cover 19,381 pixels.
+
+```bash
+python -m unittest tests.test_site_inventory_outline tests.test_masked_outline
+python -m normal_parts.site_inventory_check "$BAGS" --partial --local --unseen --interior --bare-ends --arc-search --radial-scale direct --outline stat
+```
+
+Use `--outline learned` to repeat the neural comparison. The shared five-product check adds `--fragment` and passes all five roots to the same command.
