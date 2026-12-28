@@ -11,6 +11,7 @@ from . import site_exposure
 from .data import load_normals, read
 from .site_curved import Curved
 from .site_interior import Interior, centers
+from .site_mixed import WIDTHS, Mixed
 
 
 def probe(model, images):
@@ -77,7 +78,8 @@ def counts(images, support, fill):
     return np.bincount([len(centers(im, support, fill)) for im in images])
 
 
-def check(root, seed, curved=False):
+def check(root, seed, curved=False, mixed=False):
+    curved = curved or mixed
     train, val = [
         load_normals(root / group / "good") for group in ("train", "validation")
     ]
@@ -88,7 +90,17 @@ def check(root, seed, curved=False):
     if model is None:
         print(root.name, seed, "no model")
         return
-    print(root.name, seed, model.names, "limits", model.limits)
+    if mixed:
+        model = Mixed.learn(model, train, val, seed)
+        print(
+            root.name,
+            seed,
+            model.names,
+            "selected widths",
+            [WIDTHS[m.selected] for m in model.models],
+        )
+    else:
+        print(root.name, seed, model.names, "limits", model.limits)
     if not curved:
         print("validation RMSE", model.validation_rmse)
     for fill in (False, True):
@@ -131,7 +143,8 @@ if __name__ == "__main__":
     torch.set_num_threads(1)
     cv.setNumThreads(1)
     parser.add_argument("--curved", action="store_true")
+    parser.add_argument("--mixed", action="store_true")
     args = parser.parse_args()
     for path in args.roots:
         for start in (42, 7):
-            check(path, start, args.curved)
+            check(path, start, args.curved, args.mixed)

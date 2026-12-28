@@ -57,6 +57,7 @@ from .site_inset import Inset
 from .site_interior import Interior
 from .site_interleaving import Interleaving
 from .site_material_range import MaterialRange
+from .site_mixed import Mixed
 from .site_neighbor import Neighbor
 from .site_omission import Omission
 from .site_pair_review import PairReview
@@ -175,9 +176,11 @@ def run(
     dark_detail=False,
     interior=False,
     curved=False,
+    mixed=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    curved = curved or mixed
     interior = interior or curved
     dark_detail = dark_detail or interior
     pair_review = pair_review or dark_detail
@@ -261,6 +264,7 @@ def run(
     dark_models = {}
     interior_models = {}
     curved_models = {}
+    mixed_models = {}
     line_records = {}
     strip_samples = []
     strip_rng = np.random.default_rng(42)
@@ -434,6 +438,10 @@ def run(
                 if curved:
                     curved_models[root, seed] = Curved.learn(
                         exposure_models[root, seed], train, val, seed
+                    )
+                if mixed:
+                    mixed_models[root, seed] = Mixed.learn(
+                        curved_models[root, seed], train, val, seed
                     )
                 interior_models[root, seed] = Interior.learn(
                     exposure_models[root, seed], train, val, seed
@@ -680,6 +688,8 @@ def run(
         names += Interior.names
     if curved:
         names += Curved.names
+    if mixed:
+        names += Mixed.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         if continuity_score:
@@ -1259,6 +1269,14 @@ def run(
                         if curve_model
                         else [prior] * len(Curved.names)
                     )
+                if mixed:
+                    # Compare all variants with the same pre-curve prediction.
+                    mixture = mixed_models[root, seed]
+                    options.extend(
+                        mixture.options(im, prior)
+                        if mixture
+                        else [prior] * len(Mixed.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -1359,6 +1377,7 @@ if __name__ == "__main__":
     parser.add_argument("--dark-detail", action="store_true")
     parser.add_argument("--interior", action="store_true")
     parser.add_argument("--curved", action="store_true")
+    parser.add_argument("--mixed", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1443,4 +1462,5 @@ if __name__ == "__main__":
         dark_detail=args.dark_detail,
         interior=args.interior,
         curved=args.curved,
+        mixed=args.mixed,
     )

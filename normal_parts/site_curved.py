@@ -37,11 +37,11 @@ def reduce_crop(c):
 
 
 @torch.random.fork_rng(devices=[])
-def fit(train, seed, steps=400):
+def fit(train, seed, steps=400, edit=simulate):
     rng = np.random.default_rng(seed)
     data = []
     for c in train:
-        im, y = simulate(reduce_crop(c), rng)
+        im, y = edit(reduce_crop(c), rng)
         data.append(np.vstack([channels(im), y[None]]))
     data = torch.from_numpy(np.stack(data))
     nn = torch.nn
