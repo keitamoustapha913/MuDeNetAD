@@ -39,6 +39,7 @@ from .site_continuity import Continuity
 from .site_correspond_gate import Inventory
 from .site_crease import Crease
 from .site_cross_patch import Cross
+from .site_dark_detail import DarkDetail
 from .site_debris import Debris
 from .site_directed import Directed
 from .site_direction import Direction
@@ -169,9 +170,11 @@ def run(
     surface_contrast=False,
     exposure=False,
     pair_review=False,
+    dark_detail=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    pair_review = pair_review or dark_detail
     exposure = exposure or pair_review
     color_prediction = color_prediction or surface_contrast or exposure
     color_pair = color_pair or color_prediction
@@ -249,6 +252,7 @@ def run(
     surfaces = {}
     exposure_models = {}
     pair_reviews = {}
+    dark_models = {}
     line_records = {}
     strip_samples = []
     strip_rng = np.random.default_rng(42)
@@ -414,6 +418,8 @@ def run(
             glint_check = Glint.learn(split_check, train, val, seed) if glint else None
             if pair_review:
                 pair_reviews[root, seed] = PairReview.learn(train, val, seed)
+            if dark_detail:
+                dark_models[root, seed] = DarkDetail.learn(train, val, seed)
             if exposure:
                 exposure_models[root, seed] = site_exposure.learn(train, val, seed)
             if surface_contrast:
@@ -652,6 +658,8 @@ def run(
         names += site_exposure.NAMES
     if pair_review:
         names += PairReview.names
+    if dark_detail:
+        names += DarkDetail.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         if continuity_score:
@@ -1207,6 +1215,14 @@ def run(
                         if checker
                         else [prior] * len(PairReview.names)
                     )
+                if dark_detail:
+                    detail = dark_models[root, seed]
+                    prior = options[-1]
+                    options.extend(
+                        detail.options(im, prior)
+                        if detail
+                        else [prior] * len(DarkDetail.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -1304,6 +1320,7 @@ if __name__ == "__main__":
     parser.add_argument("--surface-contrast", action="store_true")
     parser.add_argument("--exposure", action="store_true")
     parser.add_argument("--pair-review", action="store_true")
+    parser.add_argument("--dark-detail", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1385,4 +1402,5 @@ if __name__ == "__main__":
         surface_contrast=args.surface_contrast,
         exposure=args.exposure,
         pair_review=args.pair_review,
+        dark_detail=args.dark_detail,
     )
