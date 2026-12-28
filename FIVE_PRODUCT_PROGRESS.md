@@ -118,6 +118,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Predicting opposite attachments from image patches](SITE_CROSS_PATCH.md) and checking for absent or unusually short assemblies reduced standalone connector logical misses to 15 and 14. Five-product logical Dice reached 75.66% and 76.10%. The whole-photo rule accounted for much of the pooled gain. The neural position check recovered 24 logical defects per run and performed similarly to the correspondence table. The hybrid results below remain unchanged.
 
+[Checking the contents of learned regions](SITE_REGION_PRESENCE.md) reduced standalone logical misses to 53 and 50. Existing region checks achieved 79.77% and 80.05% pooled logical Dice. The shared patch classifier still trails that comparison. A separate mixture experiment recovered 11 and 10 substitutions with extra healthy alarms and is excluded from those totals. The hybrid results below remain unchanged.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |

@@ -16,6 +16,7 @@ from .site_agreement import Agreement
 from .site_chromatic_review import ColorReview, coherent
 from .site_correspond_gate import Inventory
 from .site_cross_patch import Cross
+from .site_region_presence import Region
 from .site_remnant import Review
 from .site_segment import calibrate, evidence, fit, masks, samples, scores
 from .site_span_partner import Span
@@ -33,9 +34,11 @@ def run(
     erase=False,
     span=False,
     cross=False,
+    regional=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    cross = cross or regional
     span = span or cross
     erase = erase or span
     layout = layout or erase
@@ -72,8 +75,9 @@ def run(
                 Span.learn(train, val, seed) if span and inventory is not None else None
             )
             link = Cross.learn(train, val, seed) if cross else None
+            regions = Region.learn(train, val, seed) if regional else None
             inventories.append(
-                (inventory, reviewer, tint, fixed, structure, length, link)
+                (inventory, reviewer, tint, fixed, structure, length, link, regions)
             )
         model = Agreement(np.stack([describe(im) for im in train]))
         groups[root] = (
@@ -103,6 +107,8 @@ def run(
             "pairs_global",
             "patch_global",
         )
+    if regional:
+        names += ("variant", "classic", "minimum", "margin", "half", "supplement")
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -128,6 +134,7 @@ def run(
                 structure,
                 length,
                 link,
+                regions,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -156,6 +163,12 @@ def run(
                 if cross:
                     previous = options[-2]
                     options += link.options(im, previous) if link else [previous] * 7
+                if regional:
+                    options += (
+                        regions.options(im, options[-1])
+                        if regions
+                        else [options[-1]] * 6
+                    )
                 for n, m in zip(names, [mask, *options], strict=True):
                     records[seed, n][root.name][group + "/" + path.stem] = [
                         int(truth.sum()),
@@ -181,6 +194,7 @@ if __name__ == "__main__":
     parser.add_argument("--erase", action="store_true")
     parser.add_argument("--span", action="store_true")
     parser.add_argument("--cross", action="store_true")
+    parser.add_argument("--regional", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -191,4 +205,5 @@ if __name__ == "__main__":
         erase=args.erase,
         span=args.span,
         cross=args.cross,
+        regional=args.regional,
     )
