@@ -19,6 +19,7 @@ from .site_chromatic_review import ColorReview, coherent
 from .site_correspond_gate import Inventory
 from .site_cross_patch import Cross
 from .site_enclosure import Enclosure
+from .site_exterior import Exterior
 from .site_field import Field
 from .site_fine_support import FineSupport
 from .site_inset import Inset
@@ -62,9 +63,11 @@ def run(
     material_range=False,
     fine_support=False,
     visible_link=False,
+    exterior=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    visible_link = visible_link or exterior
     fine_support = fine_support or visible_link
     material_range = material_range or fine_support
     centers = centers or material_range
@@ -149,6 +152,7 @@ def run(
             visible = (
                 VisibleLink.learn(link, train, val, seed) if visible_link else None
             )
+            outside = Exterior.learn(area_check, train, val, seed) if exterior else None
             inventories.append(
                 (
                     inventory,
@@ -172,6 +176,7 @@ def run(
                     material_check,
                     support,
                     visible,
+                    outside,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -230,6 +235,8 @@ def run(
         names += FineSupport.names
     if visible_link:
         names += VisibleLink.names
+    if exterior:
+        names += Exterior.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -269,6 +276,7 @@ def run(
                 material_check,
                 support,
                 visible,
+                outside,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -385,6 +393,12 @@ def run(
                         if visible
                         else [options[-1]] * len(VisibleLink.names)
                     )
+                if exterior:
+                    options += (
+                        outside.options(im, options[-1])
+                        if outside
+                        else [options[-1]] * len(Exterior.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -433,6 +447,7 @@ if __name__ == "__main__":
     parser.add_argument("--material-range", action="store_true")
     parser.add_argument("--fine-support", action="store_true")
     parser.add_argument("--visible-link", action="store_true")
+    parser.add_argument("--exterior", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -457,4 +472,5 @@ if __name__ == "__main__":
         material_range=args.material_range,
         fine_support=args.fine_support,
         visible_link=args.visible_link,
+        exterior=args.exterior,
     )

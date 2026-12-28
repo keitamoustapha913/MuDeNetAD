@@ -142,7 +142,9 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Checking local support for coarse predictions](SITE_FINE_SUPPORT.md) raised standalone breakfast-box structural Dice to 86.20% and 85.82% in replay. The five-product results reached 89.90% and 89.57% logical Dice, 88.27% and 87.86% combined Dice and 72.42% and 71.29% structural Dice. Four products remain below 85% structural Dice.
 
-[Checking visible wires and damaged supports](SITE_VISIBLE_LINK.md) improved standalone connector structural Dice to 69.14% and 68.11% in replay. Across five products, structural Dice reached 76.00% and 74.82%. The standalone pipeline still passes 11 of 15 pooled targets. The separate hybrid results follow.
+[Checking visible wires and damaged supports](SITE_VISIBLE_LINK.md) improved standalone connector structural Dice to 69.14% and 68.11% in replay. Across five products, structural Dice reached 76.00% and 74.82%. The standalone pipeline still passes 11 of 15 pooled targets.
+
+[Learning the exterior of an enclosure](SITE_EXTERIOR.md) recovered seven previously missed torn bags in both runs. Standalone screw-bag structural Dice rose to 16.28% and 15.53%. Across all five products the replay reached 76.12% and 74.95% structural Dice, with 11 of 15 targets met. The separate hybrid results follow.
 
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
