@@ -15,7 +15,7 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Shared inventory model
 
-The [shared inventory comparison](SITE_INVENTORY_TOTALS.md) through the [motion checks](SITE_MOTION_FOREGROUND.md) passes 13 of 15 product targets at both seeds. Logical and combined Dice clear 80% for every product. Bottles, breakfast boxes and connectors clear 85% structural Dice in both runs. Breakfast boxes and connectors still have many missed individual defects. Pooled structural Dice across all five is 84.37% and 83.97%.
+The [shared inventory comparison](SITE_INVENTORY_TOTALS.md) through the [extra shape check](SITE_EXTRA_SHAPE.md) passes 13 of 15 product targets at both seeds. Logical and combined Dice clear 80% for every product. Bottles, breakfast boxes and connectors clear 85% structural Dice in both runs. Breakfast boxes and connectors still have many missed individual defects. Pooled structural Dice across all five is 84.48% and 84.08%.
 
 ## Earlier hybrid model
 

@@ -51,6 +51,7 @@ def check(
     unseen=False,
     axis=False,
     fragment=False,
+    extra_shape=False,
     interior=False,
     bare_ends=False,
     arc_gap=False,
@@ -87,6 +88,7 @@ def check(
         unseen=unseen,
         axis=axis,
         fragment=fragment,
+        extra_shape=extra_shape,
         interior=interior,
         bare_ends=bare_ends,
         arc_gap=arc_gap,
@@ -145,6 +147,7 @@ if __name__ == "__main__":
     parser.add_argument("--unseen", action="store_true")
     parser.add_argument("--axis", action="store_true")
     parser.add_argument("--fragment", action="store_true")
+    parser.add_argument("--extra-shape", action="store_true")
     parser.add_argument("--interior", action="store_true")
     parser.add_argument("--bare-ends", action="store_true")
     parser.add_argument("--arc-gap", action="store_true")
@@ -181,6 +184,7 @@ if __name__ == "__main__":
                 unseen=args.unseen,
                 axis=args.axis,
                 fragment=args.fragment,
+                extra_shape=args.extra_shape,
                 interior=args.interior,
                 bare_ends=args.bare_ends,
                 arc_gap=args.arc_gap,

@@ -13,6 +13,7 @@ from .site_border_link import BorderLink
 from .site_color_density import UnseenColor
 from .site_compact_core import Interior
 from .site_expansion import Expansion
+from .site_extra_shape import ExtraShape
 from .site_faint_opening import FaintOpening
 from .site_inventory_edges import InventoryEdges
 from .site_link_cells import LinkCells
@@ -49,6 +50,7 @@ class Inventory:
     unseen: UnseenColor | None = None
     axis: AxisDamage | None = None
     fragment: Fragment | None = None
+    extra_shape: ExtraShape | None = None
     interior: Interior | None = None
     bare_ends: BareEnds | None = None
     arc_gap: ArcGap | None = None
@@ -83,6 +85,7 @@ class Inventory:
         unseen=False,
         axis=False,
         fragment=False,
+        extra_shape=False,
         interior=False,
         bare_ends=False,
         arc_gap=False,
@@ -104,6 +107,7 @@ class Inventory:
         link_cells=None,
         faint_opening=None,
     ):
+        fragment = fragment or extra_shape
         model = cls._discover(
             train,
             validation,
@@ -203,6 +207,10 @@ class Inventory:
             model.axis = AxisDamage.learn(model.model.mass, train, validation, seed)
         if fragment and model is not None and model.axis is not None:
             model.fragment = Fragment.learn(train, model.model.mass, model.axis.scale)
+            if extra_shape and model.fragment is not None:
+                model.extra_shape = ExtraShape.learn(
+                    model.fragment, model.model.mass, train, validation, seed
+                )
         return model
 
     @classmethod
@@ -314,6 +322,10 @@ class Inventory:
         if self.faint_opening is not None:
             prior = self.faint_opening.predict(self.model.compact, image, prior)
         if self.fragment is not None and prior.any():
+            if self.extra_shape is not None:
+                refined = self.extra_shape.predict(self.model.mass, image, prior)
+                if refined is not prior:
+                    return refined
             return self.fragment.predict(self.model.mass, image, prior)
         if self.occupancy is not None:
             prior = self.occupancy.predict(self.model.mix, image, prior)
