@@ -134,12 +134,12 @@ def fit(bank, seed, steps=500):
 
 
 @torch.no_grad()
-def response(features, net, mode):
+def logits(features, net, mode):
     selected = abs(features[:, :, 0]) > features[:, :, 1]
-    result = np.zeros(selected.shape, bool)
+    result = np.full(selected.shape, -np.inf, "f")
     if net is not None:
         x = torch.from_numpy(encode(features[selected], mode))
-        result[selected] = net(x).numpy().ravel() > 0
+        result[selected] = net(x).numpy().ravel()
     return result
 
 
@@ -185,7 +185,7 @@ class Detail:
     def components(self, features):
         if self.mode == "direct":
             return regions(direct(features))
-        return regions(response(features, self.model, self.mode))
+        return regions(logits(features, self.model, self.mode) > 0)
 
     def predict(self, image, prior):
         if prior.any():
@@ -207,3 +207,78 @@ def calibrate(models, validation):
         features = ref.features(aligned)
         for model in models:
             model.limit = max(model.limit, int(model.components(features)[0].max()))
+
+
+def supported(shape, mat):
+    """Retain the full 25-pixel contrast window at every 7-pixel search offset."""
+    valid = warp(np.full(shape, 255, "B"), mat)
+    return (
+        cv.erode(
+            valid, np.ones((31, 31), "B"), borderType=cv.BORDER_CONSTANT, borderValue=0
+        )
+        == 255
+    )
+
+
+@dataclass
+class NeuralDetail:
+    reference: Reference
+    model: nn.Module | None
+    cutoff: float
+    limit: int = 0
+
+    @classmethod
+    def learn(cls, ref, train, seed):
+        bank = ref.examples(train, seed, "paired")
+        net = fit(bank, seed)
+        limit = (
+            np.inf
+            if net is None
+            else float(np.quantile(net(bank[0]).detach().numpy(), [0.999])[0])
+        )
+        return cls(ref, net, max(0.0, limit))
+
+    def scores(self, features, valid):
+        values = logits(features, self.model, "paired")
+        values[~valid] = -np.inf
+        return values
+
+    def outline(self, values, mat):
+        return project(
+            regions(values > self.cutoff),
+            mat,
+            self.limit,
+            extension=regions(values > 0),
+        )
+
+    def predict(self, image, prior):
+        if prior.any():
+            return prior
+        x, mat = self.reference.align(image)
+        return self.outline(
+            self.scores(self.reference.features(x), supported(x.shape, mat)), mat
+        )
+
+
+def calibrate_neural(models, images):
+    ref = models[0].reference
+    for model in models:
+        if model.reference is not ref:
+            raise ValueError("Calibration requires a shared reference")
+        model.limit = 0
+    for im in images:
+        x, mat = ref.align(im)
+        valid = supported(x.shape, mat)
+        features = ref.features(x)
+        for model in models:
+            areas, _ = regions(model.scores(features, valid) > model.cutoff)
+            model.limit = max(model.limit, int(areas.max()))
+
+
+def unexplained(mask, contents):
+    """Retain separate warnings unless moving material covers most of the region."""
+    if not mask.any():
+        return mask
+    area, labels = regions(mask)
+    covered = np.bincount(labels[contents], minlength=len(area))
+    return (area > 0)[labels] & (2 * covered <= area)[labels]

@@ -69,3 +69,54 @@ class DetailTests(unittest.TestCase):
         self.assertFalse(
             detail.project(detail.regions(mask), mat, 12, extension=extension).any()
         )
+
+    def test_padding_and_search_margin_are_excluded(self):
+        shape = (80, 100)
+        valid = detail.supported(shape, np.float32([[1, 0, 10], [0, 1, -4]]))
+        expected = np.zeros(shape, bool)
+        expected[19:65, 15:75] = True
+        np.testing.assert_array_equal(valid, expected)
+
+    def test_network_outline_needs_a_confident_center(self):
+        model = detail.NeuralDetail(None, None, 3.0, 4)
+        scores = np.zeros((20, 30), "f")
+        scores[4:8, 5:14] = 1.0
+        scores[13:16, 6:9] = 1.0
+        mat = np.eye(2, 3, dtype="f")
+        self.assertFalse(model.outline(scores, mat).any())
+        scores[4:6, 5:8] = 4.0
+        pred = model.outline(scores, mat)
+        self.assertEqual(pred.sum(), 36)
+        self.assertTrue(pred[4:8, 5:14].all())
+        self.assertIs(model.predict(None, pred), pred)
+
+    def test_no_contrast_disables_neural_detail(self):
+        images = np.full((8, 48, 64, 3), 127, "B")
+        ref, train = detail.Reference.learn(images)
+        model = detail.NeuralDetail.learn(ref, train, 42)
+        detail.calibrate_neural([model], images)
+        self.assertFalse(model.predict(images[0], np.zeros((48, 64), bool)).any())
+
+    def test_neural_training_learns_from_nonempty_bank(self):
+        rng = np.random.default_rng(42)
+        x = rng.integers(10, 60, (4, 48, 48), dtype="B")
+        x[:, :, 12:17] = 180
+        ref = detail.Reference(
+            x[0], None, detail.contrast(x[0]), np.ones_like(x[0]), np.ones_like(x[0])
+        )
+        model = detail.NeuralDetail.learn(ref, x, 42)
+        self.assertIsNotNone(model.model)
+        self.assertTrue(np.isfinite(model.cutoff))
+        self.assertTrue(model.model.training is False)
+
+    def test_covered_region_does_not_cancel_disjoint_warning(self):
+        mask = np.zeros((20, 30), bool)
+        mask[1:4, 2:9] = True
+        mask[10:15, 10:22] = True
+        active = np.zeros_like(mask)
+        active[1:4, 2:7] = True
+        active[10:15, 10:12] = True
+        result = detail.unexplained(mask, active)
+        self.assertFalse(result[:4].any())
+        self.assertEqual(result.sum(), 60)
+        np.testing.assert_array_equal(detail.unexplained(mask, active & False), mask)
