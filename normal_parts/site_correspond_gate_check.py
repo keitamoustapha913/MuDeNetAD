@@ -9,7 +9,13 @@ import torch
 
 from localization_metrics import load_mask
 
-from . import site_recheck, site_shortfall, site_strand, site_thread
+from . import (
+    site_recheck,
+    site_shortfall,
+    site_strand,
+    site_thread,
+    site_thread_confidence,
+)
 from .data import load_normals, read
 from .five_product_audit import COUNTS, audit
 from .grid_context import describe
@@ -152,9 +158,11 @@ def run(
     recess=False,
     thread=False,
     strand=False,
+    continuity_score=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    strand = strand or continuity_score
     thread = thread or strand
     recess = recess or thread
     cast = cast or recess
@@ -601,8 +609,19 @@ def run(
         strip_samples.clear()
         strip_nets = {s: site_strand.fit(bank, s) for s in seeds}
         del bank
+    if continuity_score:
+        names += site_thread_confidence.NAMES
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
+        if continuity_score:
+            healthy = (
+                read(p)
+                for split in ("train", "validation")
+                for p in sorted((root / split / "good").glob("*.png"))
+            )
+            pair_limits = site_thread_confidence.calibrate(
+                healthy, {s: line_models[s][root] for s in seeds}, strip_nets
+            )
         training = [v for r, (_, v, _) in groups.items() if r != root]
         nets = [(fit(training, seed), False) for seed in seeds]
         limits = calibrate(scores(clean, nets))
@@ -1101,6 +1120,16 @@ def run(
                             options[-1],
                         )
                     )
+                if continuity_score:
+                    options.extend(
+                        site_thread_confidence.options(
+                            line_models[seed][root],
+                            strip_nets[seed],
+                            pair_limits[seed],
+                            im,
+                            options[-1],
+                        )
+                    )
                 if observe:
                     observe(
                         root,
@@ -1192,6 +1221,7 @@ if __name__ == "__main__":
     parser.add_argument("--recess", action="store_true")
     parser.add_argument("--thread", action="store_true")
     parser.add_argument("--strand", action="store_true")
+    parser.add_argument("--continuity-score", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1267,4 +1297,5 @@ if __name__ == "__main__":
         recess=args.recess,
         thread=args.thread,
         strand=args.strand,
+        continuity_score=args.continuity_score,
     )
