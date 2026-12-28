@@ -10,6 +10,7 @@ import torch
 from . import site_exposure
 from .data import load_normals, read
 from .site_curved import Curved
+from .site_furrow import Furrow
 from .site_interior import Interior, centers
 from .site_mixed import WIDTHS, Mixed
 
@@ -78,7 +79,9 @@ def counts(images, support, fill):
     return np.bincount([len(centers(im, support, fill)) for im in images])
 
 
-def check(root, seed, curved=False, mixed=False):
+def check(root, seed, curved=False, mixed=False, furrow=False):
+    if furrow:
+        curved = mixed = False
     curved = curved or mixed
     train, val = [
         load_normals(root / group / "good") for group in ("train", "validation")
@@ -86,7 +89,8 @@ def check(root, seed, curved=False, mixed=False):
     support = site_exposure.discover(
         site_exposure.fit(site_exposure.downsample(train), seed), train
     )
-    model = (Curved if curved else Interior).learn(support, train, val, seed)
+    inspector = Furrow if furrow else Curved if curved else Interior
+    model = inspector.learn(support, train, val, seed)
     if model is None:
         print(root.name, seed, "no model")
         return
@@ -112,7 +116,7 @@ def check(root, seed, curved=False, mixed=False):
             counts(val, support, fill),
         )
     paths = sorted((root / "test/good").glob("*.png"))
-    if curved:
+    if curved or furrow:
         bends = stroke_probe(model, (read(p) for p in paths))
         if len(bends):
             print(
@@ -142,9 +146,10 @@ if __name__ == "__main__":
     parser.add_argument("roots", nargs="+", type=Path)
     torch.set_num_threads(1)
     cv.setNumThreads(1)
+    parser.add_argument("--furrow", action="store_true")
     parser.add_argument("--curved", action="store_true")
     parser.add_argument("--mixed", action="store_true")
     args = parser.parse_args()
     for path in args.roots:
         for start in (42, 7):
-            check(path, start, args.curved, args.mixed)
+            check(path, start, args.curved, args.mixed, args.furrow)

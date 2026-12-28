@@ -48,6 +48,7 @@ from .site_enclosure import Enclosure
 from .site_exterior import Exterior
 from .site_field import Field
 from .site_fine_support import FineSupport
+from .site_furrow import Furrow
 from .site_glint import Glint
 from .site_grid_evidence import GridEvidence
 from .site_housing import Housing
@@ -177,9 +178,11 @@ def run(
     interior=False,
     curved=False,
     mixed=False,
+    furrow=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    mixed = mixed or furrow
     curved = curved or mixed
     interior = interior or curved
     dark_detail = dark_detail or interior
@@ -265,6 +268,7 @@ def run(
     interior_models = {}
     curved_models = {}
     mixed_models = {}
+    furrow_models = {}
     line_records = {}
     strip_samples = []
     strip_rng = np.random.default_rng(42)
@@ -442,6 +446,10 @@ def run(
                 if mixed:
                     mixed_models[root, seed] = Mixed.learn(
                         curved_models[root, seed], train, val, seed
+                    )
+                if furrow:
+                    furrow_models[root, seed] = Furrow.learn(
+                        exposure_models[root, seed], train, val, seed
                     )
                 interior_models[root, seed] = Interior.learn(
                     exposure_models[root, seed], train, val, seed
@@ -690,6 +698,8 @@ def run(
         names += Curved.names
     if mixed:
         names += Mixed.names
+    if furrow:
+        names += Furrow.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         if continuity_score:
@@ -1277,6 +1287,14 @@ def run(
                         if mixture
                         else [prior] * len(Mixed.names)
                     )
+                if furrow:
+                    trough = furrow_models[root, seed]
+                    prior = options[-1]
+                    options.extend(
+                        trough.options(im, prior)
+                        if trough
+                        else [prior] * len(Furrow.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -1378,6 +1396,7 @@ if __name__ == "__main__":
     parser.add_argument("--interior", action="store_true")
     parser.add_argument("--curved", action="store_true")
     parser.add_argument("--mixed", action="store_true")
+    parser.add_argument("--furrow", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1463,4 +1482,5 @@ if __name__ == "__main__":
         interior=args.interior,
         curved=args.curved,
         mixed=args.mixed,
+        furrow=args.furrow,
     )
