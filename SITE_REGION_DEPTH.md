@@ -16,3 +16,7 @@ We now test empty predictions when the landmark count matches the learned count.
 Both variants matched the prototype masks on all 275 photos at both seeds. Both methods recovered photo 010 and, in the first run, 016. Using depth recovered 008 in both runs. It covered 3,367 and 3,354 of 4,011 annotated pixels on that photo. No healthy or logical predictions changed. The new check still misses more than half of all damaged boxes.
 
 Replace `--occupancy learned` in the [spread command](SITE_REGION_SPREAD.md#reproduction) with `--occupancy learned-depth` or `--occupancy learned-area`. Run `python -m unittest tests.test_site_region_occupancy` to check the patch selection and count requirement.
+
+## Fresh verification
+
+We refit the shared inventory pipeline from the original photos in separate processes for seeds 42 and 7, with all options in the [five-product comparison](SITE_INVENTORY_TOTALS.md#reproduction). Both runs reproduced the depth rows, including the healthy alarms, missed defects and all pixel totals. The 1,447,627 annotated structural pixels overlapped 1,182,454 and 1,162,444 predicted pixels out of 1,255,158 and 1,239,090 respectively. The same 275 photos were used for both runs.
