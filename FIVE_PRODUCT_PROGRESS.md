@@ -18,6 +18,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 ## Standalone results after checking for separated signs of damage
 
+[Learning which marks belong together](SITE_AFFINITY.md) replaced the explicit spacing and surface checks for split warnings at inspection time. The learned alternative matched all earlier masks in both runs. Its training examples still encode a preference for separated marks on the same surface.
+
 [Learning from simulated splits](SITE_SPLIT.md) recovered two damaged breakfast boxes per run. Mean structural Dice per damaged box rose to **51.98% and 49.66%**. The first run lost 0.0004 percentage point of pooled structural Dice on boxes. All 15 pooled targets still pass.
 
 [Learning from shuffled patches](SITE_SHUFFLE.md) recovered two breakfast boxes and one connector in both runs. The same training procedure ran on all five products. Checking whether each patch would look ordinary elsewhere prevented false alarms on healthy pushpin trays. All 15 pooled targets still pass in both runs.

@@ -13,6 +13,7 @@ from . import site_recheck, site_shortfall
 from .data import load_normals, read
 from .five_product_audit import COUNTS, audit
 from .grid_context import describe
+from .site_affinity import Affinity
 from .site_agreement import Agreement
 from .site_assortment import Assortment
 from .site_attachment import Attachment
@@ -137,9 +138,11 @@ def run(
     step=False,
     shuffle=False,
     split=False,
+    affinity=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    split = split or affinity
     shuffle = shuffle or split
     step = step or shuffle
     omission = omission or step
@@ -338,6 +341,11 @@ def run(
             step_check = Step.learn(visible, train, val, seed) if step else None
             shuffle_check = Shuffle.learn(train, val, seed) if shuffle else None
             split_check = Split.learn(scar_check, train, val, seed) if split else None
+            affinity_check = (
+                Affinity.learn(mix_check, split_check, train, val, seed)
+                if affinity
+                else None
+            )
             inventories.append(
                 (
                     inventory,
@@ -397,6 +405,7 @@ def run(
                     step_check,
                     shuffle_check,
                     split_check,
+                    affinity_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -531,6 +540,8 @@ def run(
         names += Shuffle.names
     if split:
         names += Split.names
+    if affinity:
+        names += Affinity.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -606,6 +617,7 @@ def run(
                 step_check,
                 shuffle_check,
                 split_check,
+                affinity_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -971,6 +983,14 @@ def run(
                         if split_check
                         else [options[-1]] * len(Split.names)
                     )
+                if affinity:
+                    # Compare both decision methods on the same incoming masks.
+                    before_split = options[-1 - len(Split.names)]
+                    options.extend(
+                        affinity_check.options(im, before_split)
+                        if affinity_check
+                        else [before_split] * len(Affinity.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -1053,6 +1073,7 @@ if __name__ == "__main__":
     parser.add_argument("--step", action="store_true")
     parser.add_argument("--shuffle", action="store_true")
     parser.add_argument("--split", action="store_true")
+    parser.add_argument("--affinity", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1119,4 +1140,5 @@ if __name__ == "__main__":
         step=args.step,
         shuffle=args.shuffle,
         split=args.split,
+        affinity=args.affinity,
     )
