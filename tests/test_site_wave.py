@@ -71,3 +71,67 @@ class WaveReviewTests(unittest.TestCase):
         self.assertIs(check.model, self.model)
         self.assertEqual(learn.call_args.args[2:], ((7, 6, 14, 10), 18, 7))
         self.assertTrue(torch.equal(before, torch.random.get_rng_state()))
+
+    def test_inventory_uses_selected_brightness_control_only_after_patch_review(self):
+        from normal_parts.site_inventory import Inventory
+
+        inventory = Inventory(Mock(), wave_review=self.check)
+        with patch.object(inventory, "_inventory", return_value=self.empty):
+            for mode, expected in zip(
+                WaveReview.names, [False, True, True], strict=True
+            ):
+                inventory.wave_mode = mode
+                self.assertEqual(inventory.predict(self.im).any(), expected)
+            inventory.patch_memory = Mock()
+            inventory.patch_memory.predict.return_value = self.hit
+            self.model.response.reset_mock()
+            self.assertIs(inventory.predict(self.im), self.hit)
+            self.model.response.assert_not_called()
+
+    def test_region_fit_skips_missing_training_or_validation_photos(self):
+        for train, val in [([], [self.im]), ([self.im], [])]:
+            self.assertIsNone(WaveReview.from_region(self.hit, 9, train, val, 42))
+
+    def test_dim_calibration_uses_all_candidates_as_a_floor(self):
+        self.model.response.side_effect = [
+            (v, (0, 0), None) for v in [0.0, 1.0, 2.0, 3.0]
+        ]
+        self.check.calibrate_dim([self.im, self.im - 15, self.im, self.im])
+        self.assertAlmostEqual(self.check.dim_limit, 2.9)
+        self.model.response.side_effect = None
+        self.model.response.return_value = (4.0, (0, 0), None)
+        self.assertIs(
+            self.check.predict(self.im, self.empty, "wave_conditional"), self.hit
+        )
+
+    def test_dim_calibration_retains_strongest_dark_candidate(self):
+        self.model.response.side_effect = [(v, (0, 0), None) for v in [1.0, 4.0]]
+        self.check.calibrate_dim([self.im, self.im - 15])
+        self.assertEqual(self.check.dim_limit, 4.0)
+        self.assertIs(
+            self.check.predict(self.im, self.hit, "wave_conditional"), self.hit
+        )
+        self.assertEqual(self.model.response.call_count, 2)
+
+    def test_dim_calibration_without_dark_examples_retains_original_limit(self):
+        with self.assertRaises(ValueError):
+            self.check.predict(self.im, self.empty, "wave_conditional")
+        self.check.calibrate_dim([self.im])
+        self.assertEqual(self.check.dim_limit, self.model.limit)
+        self.model.segment.return_value = None
+        self.assertIs(
+            self.check.predict(self.im, self.empty, "wave_conditional"), self.empty
+        )
+
+    def test_stronger_evidence_required_for_bright_patterns(self):
+        self.check.dim_limit = 1.0
+        self.assertIs(
+            self.check.predict(self.im, self.empty, "wave_conditional"), self.empty
+        )
+        self.assertIs(
+            self.check.predict(self.im - 15, self.empty, "wave_conditional"), self.hit
+        )
+        self.model.response.return_value = (3.1, (1, 1), None)
+        self.assertIs(
+            self.check.predict(self.im, self.empty, "wave_conditional"), self.hit
+        )

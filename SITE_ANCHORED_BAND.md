@@ -30,4 +30,4 @@ Reproduce with `python -m normal_parts.site_band_check "$BAGS"`. Training and si
 
 We refitted the opening network and compared all 341 bags per seed on the existing upstream models. Only 075 changed. Both runs now cover 8,755 of 9,439 annotated pixels, up from 7,279. The new warning contains 9,676 pixels. Later checks preserved the revised mask. Logical and healthy predictions were unchanged.
 
-Run the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on screw bags with `--faint-opening learned` and `--faint-opening anchored`. The real-photo gain comes from one example that motivated the change. This is a retrospective benchmark comparison.
+Run the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on screw bags omitting `--wave-mode wave_conditional`, with `--faint-opening learned` and `--faint-opening anchored`. The real-photo gain comes from one example that motivated the change. This is a retrospective benchmark comparison.

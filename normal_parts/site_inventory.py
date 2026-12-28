@@ -44,6 +44,7 @@ from .site_span_texture import SpanTexture
 from .site_surface_patch import SurfacePatch
 from .site_unassigned import Unassigned
 from .site_visible_inventory import VisibleInventory
+from .site_wave import WaveReview
 
 
 @dataclass
@@ -88,6 +89,8 @@ class Inventory:
     smooth_span: SmoothSpan | None = None
     rim_color: RimColor | None = None
     patch_memory: PatchMemory | None = None
+    wave_review: WaveReview | None = None
+    wave_mode: str = "wave_dim"
     site_completion: bool = False
 
     @classmethod
@@ -142,6 +145,7 @@ class Inventory:
         smooth_span=None,
         rim_color=None,
         patch_memory=False,
+        wave_mode=None,
         site_completion=False,
         color_fringe=False,
     ):
@@ -259,6 +263,14 @@ class Inventory:
             model.patch_memory = PatchMemory.learn(
                 model.model.span, train, validation, seed
             )
+        if wave_mode and model is not None and isinstance(model.model, MobileInventory):
+            compact = model.model.compact
+            model.wave_review = WaveReview.from_region(
+                compact.boundary, compact.population.radius, train, validation, seed
+            )
+            model.wave_mode = wave_mode
+            if wave_mode == "wave_conditional" and model.wave_review is not None:
+                model.wave_review.calibrate_dim(validation)
         if interior and model is not None and isinstance(model.model, MobileInventory):
             model.interior = Interior.learn(
                 model.model.compact, train, validation, seed
@@ -480,6 +492,8 @@ class Inventory:
             )
         if self.patch_memory is not None:
             prior = self.patch_memory.predict(image, prior)
+        if self.wave_review is not None:
+            prior = self.wave_review.predict(image, prior, self.wave_mode)
         if self.fragment is not None and prior.any():
             if self.extra_shape is not None:
                 refined = self.extra_shape.predict(self.model.mass, image, prior)

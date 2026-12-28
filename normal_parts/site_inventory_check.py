@@ -11,6 +11,7 @@ from localization_metrics import load_mask
 
 from .data import load_normals, read
 from .site_inventory import Inventory
+from .site_wave import WaveReview
 
 
 def metrics(rows):
@@ -63,6 +64,7 @@ def check(
     bare_ends=False,
     end_profile=False,
     patch_memory=False,
+    wave_mode=None,
     arc_gap=False,
     arc_search=False,
     radial_scale=None,
@@ -115,6 +117,7 @@ def check(
         bare_ends=bare_ends,
         end_profile=end_profile,
         patch_memory=patch_memory,
+        wave_mode=wave_mode,
         arc_gap=arc_gap,
         arc_search=arc_search,
         radial_scale=radial_scale,
@@ -189,6 +192,7 @@ if __name__ == "__main__":
     parser.add_argument("--bare-ends", action="store_true")
     parser.add_argument("--end-profile", action="store_true")
     parser.add_argument("--patch-memory", action="store_true")
+    parser.add_argument("--wave-mode", choices=WaveReview.modes)
     parser.add_argument("--arc-gap", action="store_true")
     parser.add_argument("--arc-search", action="store_true")
     parser.add_argument("--radial-scale", choices=("direct", "learned"))
@@ -241,6 +245,7 @@ if __name__ == "__main__":
                 bare_ends=args.bare_ends,
                 end_profile=args.end_profile,
                 patch_memory=args.patch_memory,
+                wave_mode=args.wave_mode,
                 arc_gap=args.arc_gap,
                 arc_search=args.arc_search,
                 radial_scale=args.radial_scale,
