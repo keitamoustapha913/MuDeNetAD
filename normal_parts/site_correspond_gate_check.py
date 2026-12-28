@@ -50,6 +50,7 @@ from .site_span_partner import Span
 from .site_stationary_review import alternatives, stationary
 from .site_strip import Strip
 from .site_surplus import Surplus
+from .site_terminal import Terminal
 from .site_tile_texture import Texture
 from .site_visible_link import VisibleLink
 from .site_wave import WaveReview
@@ -102,9 +103,11 @@ def run(
     slivers=False,
     imprint=False,
     blend=False,
+    terminals=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    blend = blend or terminals
     imprint = imprint or blend
     slivers = slivers or imprint
     attachments = attachments or slivers
@@ -257,6 +260,9 @@ def run(
                 if blend
                 else None
             )
+            terminal_check = (
+                Terminal.learn(rod_check, train, val, seed) if terminals else None
+            )
             inventories.append(
                 (
                     inventory,
@@ -300,6 +306,7 @@ def run(
                     sliver_check,
                     imprint_check,
                     blend_check,
+                    terminal_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -398,6 +405,8 @@ def run(
         names += Imprint.names
     if blend:
         names += Blend.names
+    if terminals:
+        names += Terminal.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -457,6 +466,7 @@ def run(
                 sliver_check,
                 imprint_check,
                 blend_check,
+                terminal_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -706,6 +716,12 @@ def run(
                         if blend_check
                         else [options[-1]] * len(Blend.names)
                     )
+                if terminals:
+                    options += (
+                        terminal_check.options(im, options[-1])
+                        if terminal_check
+                        else [options[-1]] * len(Terminal.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -774,6 +790,7 @@ if __name__ == "__main__":
     parser.add_argument("--slivers", action="store_true")
     parser.add_argument("--imprint", action="store_true")
     parser.add_argument("--blend", action="store_true")
+    parser.add_argument("--terminals", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -818,4 +835,5 @@ if __name__ == "__main__":
         slivers=args.slivers,
         imprint=args.imprint,
         blend=args.blend,
+        terminals=args.terminals,
     )
