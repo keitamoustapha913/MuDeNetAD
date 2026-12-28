@@ -90,14 +90,18 @@ def observe(image, model):
     votes = np.einsum("ijkl,kl->ij", views, template)
     angle = votes.argmax(1) * 3
     aligned, grid = sample(image, centers, scale, angle[:, None], compact=False)
+    return scores, measure(endpoint, aligned[:, 0]), grid[:, 0]
+
+
+@torch.no_grad()
+def measure(endpoint, crops):
     z = (
-        endpoint(torch.from_numpy(aligned[:, 0, None]).float() / 128 - 1)[:, 0, 0]
+        endpoint(torch.from_numpy(crops[:, None]).float() / 128 - 1)[:, 0, 0]
         .numpy()
         .clip(-5, 5)
     )
     z[:, :12] = 0
-    lengths = z.cumsum(1).argmax(1) + 1
-    return scores, lengths, grid[:, 0]
+    return z.cumsum(1).argmax(1) + 1
 
 
 def calibrate(records):

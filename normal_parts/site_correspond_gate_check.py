@@ -9,6 +9,7 @@ import torch
 
 from localization_metrics import load_mask
 
+from . import site_recheck
 from .data import load_normals, read
 from .five_product_audit import COUNTS, audit
 from .grid_context import describe
@@ -112,9 +113,11 @@ def run(
     conflicts=False,
     twins=False,
     completion=False,
+    recheck=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    completion = completion or recheck
     twins = twins or completion
     conflicts = conflicts or twins
     recenter = recenter or conflicts
@@ -441,6 +444,8 @@ def run(
         names += Twin.names
     if completion:
         names += Completion.names
+    if recheck:
+        names += site_recheck.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -781,7 +786,7 @@ def run(
                 if completion:
                     history = dict(
                         zip(
-                            names[: -len(Completion.names)],
+                            names[: len(options) + 1],
                             [mask, *options],
                             strict=True,
                         )
@@ -790,6 +795,15 @@ def run(
                         completion_check.options(options[-1], history)
                         if completion_check
                         else [options[-1]] * len(Completion.names)
+                    )
+                if recheck:
+                    options += site_recheck.options(
+                        twin_check,
+                        debris_check,
+                        im,
+                        options[-1],
+                        history["erasure"],
+                        history["dense"],
                     )
                 if observe:
                     observe(
@@ -862,6 +876,7 @@ if __name__ == "__main__":
     parser.add_argument("--terminals", action="store_true")
     parser.add_argument("--recenter", action="store_true")
     parser.add_argument("--conflicts", action="store_true")
+    parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
     parser.add_argument("--twins", action="store_true")
     args = parser.parse_args()
@@ -913,4 +928,5 @@ if __name__ == "__main__":
         conflicts=args.conflicts,
         twins=args.twins,
         completion=args.completion,
+        recheck=args.recheck,
     )
