@@ -31,6 +31,7 @@ from .site_region_mixture import Mixture
 from .site_region_presence import Region
 from .site_region_transfer import Transfer
 from .site_remnant import Review
+from .site_rim_gap import RimGap
 from .site_ring_scale import RingScale
 from .site_segment import calibrate, evidence, fit, masks, samples, scores
 from .site_span_partner import Span
@@ -68,9 +69,11 @@ def run(
     exterior=False,
     ring_scale=False,
     grid_evidence=False,
+    rim_gap=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    grid_evidence = grid_evidence or rim_gap
     ring_scale = ring_scale or grid_evidence
     exterior = exterior or ring_scale
     visible_link = visible_link or exterior
@@ -165,6 +168,7 @@ def run(
             grid_check = (
                 GridEvidence.learn(area_check, outside, val) if grid_evidence else None
             )
+            gap_check = RimGap.learn(area_check, train, val, seed) if rim_gap else None
             inventories.append(
                 (
                     inventory,
@@ -191,6 +195,7 @@ def run(
                     outside,
                     scale_check,
                     grid_check,
+                    gap_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -255,6 +260,8 @@ def run(
         names += RingScale.names
     if grid_evidence:
         names += GridEvidence.names
+    if rim_gap:
+        names += RimGap.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -297,6 +304,7 @@ def run(
                 outside,
                 scale_check,
                 grid_check,
+                gap_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -437,6 +445,17 @@ def run(
                         if grid_check
                         else [options[-1]] * len(GridEvidence.names)
                     )
+                if rim_gap:
+                    options += (
+                        gap_check.options(
+                            im,
+                            options[-1],
+                            options[names.index("exterior") - 1],
+                            options[names.index("ring_scale") - 1],
+                        )
+                        if gap_check
+                        else [options[-1]] * len(RimGap.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -488,6 +507,7 @@ if __name__ == "__main__":
     parser.add_argument("--exterior", action="store_true")
     parser.add_argument("--ring-scale", action="store_true")
     parser.add_argument("--grid-evidence", action="store_true")
+    parser.add_argument("--rim-gap", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -515,4 +535,5 @@ if __name__ == "__main__":
         exterior=args.exterior,
         ring_scale=args.ring_scale,
         grid_evidence=args.grid_evidence,
+        rim_gap=args.rim_gap,
     )
