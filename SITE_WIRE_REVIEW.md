@@ -29,10 +29,17 @@ The network recovered most of the newly located physical defects. Explicit gap r
 
 Two training passes reproduced the network state and normal limits. Repeating the three variants with a refitted bridge gave identical masks on all 312 connector photos for each seed. The earlier predictions were cached. Including the other four products' previous counts, pooled logical Dice reached 90.28% and 90.00%, structural Dice 82.45% and 82.07%, and combined Dice 89.55% and 89.27%. Mean logical Dice across 561 logical photos reached 80.33% and 80.30%. Both runs still missed 15 logical photos and 81 or 82 damaged photos. Both passed 12 of 15 pooled targets.
 
-The [earlier strip checkpoint](SITE_STRIP.md) passed a separate full rerun. The results here await a full rerun of the latest pipeline. All comparisons use the same retrospective benchmark. Independent blind evaluation is still needed.
+The [earlier strip checkpoint](SITE_STRIP.md) passed a separate full rerun. A fresh fit and evaluation of the five-product wire checkpoint at `6d5a686` reproduced the replay counts for all 1,568 photos per seed. The comparison covers annotated, overlapping and predicted pixel counts per photo. It does not establish pixel-for-pixel equality of outlines or verify subsequent stages. All comparisons use the same retrospective benchmark. Independent blind evaluation is still needed.
 
 ```sh
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python -m normal_parts.site_correspond_gate_check "$JUICE" "$BREAKFAST" "$BAGS" "$PINS" "$CONNECTORS" --filaments
 python -m unittest tests.test_site_wire_review tests.test_bridge_surface
 ```
+
+For each seed the fresh and replay dictionaries for `filament_adaptive` gave the same SHA-256 digest of `json.dumps(records, sort_keys=True).encode()` using the single-seed, single-stage dictionary as `records`.
+
+| Seed | SHA-256 |
+|---|---|
+| 42 | `df4d78b3522baa15609ced152d15dcb6d07b9c17f4cf03a9d83a5220e2c3af53` |
+| 7 | `20d0a7c440e838f3441140360cce1d7c83adc07f2eba9d0508fd3d37b79e001f` |

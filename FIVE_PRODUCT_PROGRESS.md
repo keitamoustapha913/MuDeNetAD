@@ -30,7 +30,7 @@ The [widened end check](SITE_TERMINAL.md) recovered two missed screw heads in ea
 | Splicing connectors | 94.09 / 94.05 | 86.82 / 86.16 | 93.77 / 93.69 |
 | All photos | 90.34 / 90.06 | 85.61 / 85.27 | 89.93 / 89.64 |
 
-Only screw bags remain below the pooled structural Dice target. Giving every damaged photo equal weight reduces overall structural Dice to 65.63% and 65.28%. The replay uses cached earlier predictions. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
+Only screw bags remain below the pooled structural Dice target. Giving every damaged photo equal weight reduces overall structural Dice to 65.63% and 65.28%. The replay uses cached earlier predictions. A [fresh run of the earlier wire checkpoint](SITE_WIRE_REVIEW.md) matched every photo's pixel counts for both seeds. That check predates the latest stages. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
 
 ## Experimental history
 
