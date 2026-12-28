@@ -9,7 +9,7 @@ import torch
 
 from localization_metrics import load_mask
 
-from . import site_recheck
+from . import site_recheck, site_shortfall
 from .data import load_normals, read
 from .five_product_audit import COUNTS, audit
 from .grid_context import describe
@@ -114,9 +114,11 @@ def run(
     twins=False,
     completion=False,
     recheck=False,
+    shortfall=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    recheck = recheck or shortfall
     completion = completion or recheck
     twins = twins or completion
     conflicts = conflicts or twins
@@ -446,6 +448,8 @@ def run(
         names += Completion.names
     if recheck:
         names += site_recheck.names
+    if shortfall:
+        names += site_shortfall.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -805,6 +809,10 @@ def run(
                         history["erasure"],
                         history["dense"],
                     )
+                if shortfall:
+                    options += site_shortfall.options(
+                        twin_check, area_check, im, options[-1]
+                    )
                 if observe:
                     observe(
                         root,
@@ -876,6 +884,7 @@ if __name__ == "__main__":
     parser.add_argument("--terminals", action="store_true")
     parser.add_argument("--recenter", action="store_true")
     parser.add_argument("--conflicts", action="store_true")
+    parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
     parser.add_argument("--twins", action="store_true")
@@ -929,4 +938,5 @@ if __name__ == "__main__":
         twins=args.twins,
         completion=args.completion,
         recheck=args.recheck,
+        shortfall=args.shortfall,
     )
