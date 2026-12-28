@@ -12,6 +12,7 @@ from localization_metrics import load_mask
 from . import (
     site_color_pair,
     site_color_prediction,
+    site_exposure,
     site_recheck,
     site_shortfall,
     site_strand,
@@ -165,10 +166,11 @@ def run(
     color_pair=False,
     color_prediction=False,
     surface_contrast=False,
+    exposure=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
-    color_prediction = color_prediction or surface_contrast
+    color_prediction = color_prediction or surface_contrast or exposure
     color_pair = color_pair or color_prediction
     continuity_score = continuity_score or color_pair
     strand = strand or continuity_score
@@ -242,6 +244,7 @@ def run(
     color_models = {}
     prediction_models = {}
     surfaces = {}
+    exposure_models = {}
     line_records = {}
     strip_samples = []
     strip_rng = np.random.default_rng(42)
@@ -405,6 +408,8 @@ def run(
                 Contact.learn(visible, train, val, seed) if contact else None
             )
             glint_check = Glint.learn(split_check, train, val, seed) if glint else None
+            if exposure:
+                exposure_models[root, seed] = site_exposure.learn(train, val, seed)
             if surface_contrast:
                 surfaces[root, seed] = Surface.learn(glint_check, train, val)
             cast_check = Cast.learn(glint_check, train, val, seed) if cast else None
@@ -637,6 +642,8 @@ def run(
         names += site_color_prediction.NAMES
     if surface_contrast:
         names += Surface.names
+    if exposure:
+        names += site_exposure.NAMES
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         if continuity_score:
@@ -1169,12 +1176,20 @@ def run(
                             prediction_models[root], seed, im, before_color
                         )
                     )
+                if exposure:
+                    before_exposure = options[-1]
                 if surface_contrast:
                     surface = surfaces[root, seed]
                     options.extend(
                         surface.options(im, options[-1])
                         if surface
                         else [options[-1]] * len(Surface.names)
+                    )
+                if exposure:
+                    options.extend(
+                        site_exposure.options(
+                            exposure_models[root, seed], im, before_exposure
+                        )
                     )
                 if observe:
                     observe(
@@ -1271,6 +1286,7 @@ if __name__ == "__main__":
     parser.add_argument("--color-pair", action="store_true")
     parser.add_argument("--color-prediction", action="store_true")
     parser.add_argument("--surface-contrast", action="store_true")
+    parser.add_argument("--exposure", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1350,4 +1366,5 @@ if __name__ == "__main__":
         color_pair=args.color_pair,
         color_prediction=args.color_prediction,
         surface_contrast=args.surface_contrast,
+        exposure=args.exposure,
     )

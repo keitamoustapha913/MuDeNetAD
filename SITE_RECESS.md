@@ -73,3 +73,14 @@ for images, seed in [(val, 17), (healthy, 23)]:
     if len(result):
         print(len(result), result.mean(0), (result > 0).sum(0))
 ```
+
+## Fresh five-product verification
+
+A fresh run from the source photographs at commit `3c205d3` reproduced the archived `recess_selected` pixel counts on all 1,568 photographs for both training seeds. Each record contains the annotated area, intersection and predicted area. Comparing these counts does not verify identical mask shapes. The run predates the subsequent strip, color and surface experiments.
+
+We compared SHA-256 digests of `json.dumps(records[seed, "recess_selected"], sort_keys=True).encode()` from the replay and the fresh fit.
+
+| Seed | Matching digest |
+|---|---|
+| 42 | `8030f010d64ade04ec9f6d70671997b4247fae06b1de86deb0d8919b718f2b0a` |
+| 7 | `69226b276c611bbb3af6480b4cdf5ef9e0ecff8be76e71c7c5a98ecda19dda94` |
