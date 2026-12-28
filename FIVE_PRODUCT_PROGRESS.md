@@ -108,6 +108,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Training a shared network to outline changed regions](SITE_SEGMENT.md) improved combined Dice over the local network from 29.30% and 30.13% to 34.24% and 33.25%. It missed more defects completely, especially on screw bags. This standalone experiment remains separate from the hybrid results below.
 
+[Learning one-to-one matches between mobile parts](SITE_CORRESPOND.md) raised standalone logical Dice from 33.80% and 33.02% to 51.82% and 52.13%. Structural Dice fell to 25.70% and 24.29%. Only bags qualified for the new branch. The hybrid results below are unchanged.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |
