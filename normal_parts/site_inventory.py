@@ -24,6 +24,7 @@ from .site_region_exchange import Exchange
 from .site_region_inventory import RegionInventory
 from .site_region_local import LocalPatches
 from .site_region_patterns import Patterns
+from .site_span_texture import SpanTexture
 from .site_visible_inventory import VisibleInventory
 
 
@@ -76,6 +77,7 @@ class Inventory:
         radial_scale=None,
         outline=None,
         edges=False,
+        span_texture=False,
         faint_opening=None,
     ):
         model = cls._discover(
@@ -125,6 +127,8 @@ class Inventory:
             model.interior = Interior.learn(
                 model.model.compact, train, validation, seed
             )
+        if span_texture and model is not None and isinstance(model.model, BorderLink):
+            model.model.texture = SpanTexture.learn(model.model.bridge, train, seed)
         if edges and model is not None and isinstance(model.model, MobileInventory):
             model.edges = InventoryEdges.learn(
                 model.model, train, validation, seed, model.arc_gap, model.arc_search

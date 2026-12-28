@@ -9,6 +9,7 @@ import torch
 from torch import nn
 
 from .bridge import Bridge, ends
+from .site_span_texture import SpanTexture
 
 
 @dataclass
@@ -76,6 +77,7 @@ def reach(bridge, image):
 class BorderLink:
     bridge: Bridge
     minimum: np.ndarray
+    texture: SpanTexture | None = None
 
     @classmethod
     def learn(cls, train, validation, seed, *, mode="centered"):
@@ -98,9 +100,10 @@ class BorderLink:
         return cls(bridge, minimum)
 
     def options(self, image):
-        local = next(
-            iter(self.bridge.options(image).values()), np.zeros(image.shape[:2], bool)
-        )
+        options = self.bridge.options(image)
+        local = next(iter(options.values()), np.zeros(image.shape[:2], bool))
+        if "missing" in options and self.texture is not None:
+            local = self.texture.refine(self.bridge, image, local)
         # Neither expected side is occupied. No single end explains the fault.
         global_fault = (reach(self.bridge, image) < self.minimum).all()
         return {
