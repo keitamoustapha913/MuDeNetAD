@@ -31,6 +31,19 @@ All rows raised zero healthy alarms and 34 alarms on the 90 structurally damaged
 
 The optional pattern check reuses the [appearance network](SITE_PRESENCE.md) on the learned interiors. In an otherwise empty prediction, a learned appearance must have less than half its minimum healthy mean probability and less than half its minimum healthy neighborhood peak. Both tests must concern the same appearance. The strongest qualifying region supplies the outline.
 
+## Checking for a missing appearance
+
+The shared run with `--patterns --presence` refitted both starts from healthy images. The comparison below holds the region model fixed within each run. "Overlap" means at least one correctly marked pixel on a logical photograph.
+
+| Seed | Method | Overlap | Pooled logical Dice | Mean logical Dice per photo |
+|---|---|---:|---:|---:|
+| 42 | Region mixture | 79/83 | 86.106% | 79.555% |
+| 42 | With patterns | 81/83 | 86.994% | 81.736% |
+| 7 | Region mixture | 76/83 | 83.030% | 75.055% |
+| 7 | With patterns | 78/83 | 83.958% | 77.181% |
+
+The pattern check recovered two logical photos per start. Healthy alarms stayed at 0/102 and structural alarms at 34/90. Only one start exceeded 80% mean logical Dice per photo. The improvement on these boxes does not establish performance on unseen products or on physical damage.
+
 ## Reproduction
 
 ```bash
