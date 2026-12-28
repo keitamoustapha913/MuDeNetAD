@@ -166,7 +166,9 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning foreground texture from healthy inventory masks](SITE_DEBRIS.md) recovered two logical misses in each run and four and two structural misses on screw bags. Standalone screw-bag structural Dice reached 69.56% and 67.22%. The five-product replay reached 80.90% and 80.34% structural Dice, with 12 of 15 targets met.
 
-[Separating color changes from whole components](SITE_CHROMA.md) improved standalone screw-bag structural Dice to 74.74% and 73.37%. The five-product replay reached 81.22% and 80.74% structural Dice, with 12 of 15 targets met. The separate hybrid results follow.
+[Separating color changes from whole components](SITE_CHROMA.md) improved standalone screw-bag structural Dice to 74.74% and 73.37%. The five-product replay reached 81.22% and 80.74% structural Dice, with 12 of 15 targets met.
+
+[Learning which end is missing](SITE_ROD.md) removed one false warning on a screw while keeping all correct pixels. Standalone screw-bag structural Dice reached 75.07% and 73.68%. Forcing a decision introduced two complete misses, so uncertain cases retain both warnings. The separate hybrid results follow.
 
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
@@ -431,7 +433,9 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 
 [Learning foreground texture from healthy inventory masks](SITE_DEBRIS.md) recovered two logical misses in each run and four and two structural misses on screw bags. Standalone screw-bag structural Dice reached 69.56% and 67.22%. The five-product replay reached 80.90% and 80.34% structural Dice, with 12 of 15 targets met.
 
-[Separating color changes from whole components](SITE_CHROMA.md) improved standalone screw-bag structural Dice to 74.74% and 73.37%. The five-product replay reached 81.22% and 80.74% structural Dice, with 12 of 15 targets met. The separate hybrid results follow.
+[Separating color changes from whole components](SITE_CHROMA.md) improved standalone screw-bag structural Dice to 74.74% and 73.37%. The five-product replay reached 81.22% and 80.74% structural Dice, with 12 of 15 targets met.
+
+[Learning which end is missing](SITE_ROD.md) removed one false warning on a screw while keeping all correct pixels. Standalone screw-bag structural Dice reached 75.07% and 73.68%. Forcing a decision introduced two complete misses, so uncertain cases retain both warnings. The separate hybrid results follow.
 
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 

@@ -38,6 +38,7 @@ from .site_remainder import Remainder
 from .site_remnant import Review
 from .site_rim_gap import RimGap
 from .site_ring_scale import RingScale
+from .site_rod import Rod
 from .site_segment import calibrate, evidence, fit, masks, samples, scores
 from .site_span_partner import Span
 from .site_stationary_review import alternatives, stationary
@@ -86,9 +87,11 @@ def run(
     indent=False,
     debris=False,
     chroma_review=False,
+    rods=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    chroma_review = chroma_review or rods
     debris = debris or chroma_review
     indent = indent or debris
     strips = strips or indent
@@ -215,6 +218,7 @@ def run(
             chroma_check = (
                 Chroma.learn(area_check, train, val, seed) if chroma_review else None
             )
+            rod_check = Rod.learn(area_check, train, val, seed) if rods else None
             inventories.append(
                 (
                     inventory,
@@ -250,6 +254,7 @@ def run(
                     indent_check,
                     debris_check,
                     chroma_check,
+                    rod_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -332,6 +337,8 @@ def run(
         names += Debris.names
     if chroma_review:
         names += Chroma.names
+    if rods:
+        names += Rod.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -383,6 +390,7 @@ def run(
                 indent_check,
                 debris_check,
                 chroma_check,
+                rod_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -583,6 +591,12 @@ def run(
                         if chroma_check
                         else [options[-1]] * len(Chroma.names)
                     )
+                if rods:
+                    options += (
+                        rod_check.options(im, options[-1])
+                        if rod_check
+                        else [options[-1]] * len(Rod.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -643,6 +657,7 @@ if __name__ == "__main__":
     parser.add_argument("--indent", action="store_true")
     parser.add_argument("--debris", action="store_true")
     parser.add_argument("--chroma-review", action="store_true")
+    parser.add_argument("--rods", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -679,4 +694,5 @@ if __name__ == "__main__":
         indent=args.indent,
         debris=args.debris,
         chroma_review=args.chroma_review,
+        rods=args.rods,
     )
