@@ -53,6 +53,7 @@ from .site_housing import Housing
 from .site_imprint import Imprint
 from .site_indent import Indent
 from .site_inset import Inset
+from .site_interior import Interior
 from .site_interleaving import Interleaving
 from .site_material_range import MaterialRange
 from .site_neighbor import Neighbor
@@ -171,9 +172,11 @@ def run(
     exposure=False,
     pair_review=False,
     dark_detail=False,
+    interior=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    dark_detail = dark_detail or interior
     pair_review = pair_review or dark_detail
     exposure = exposure or pair_review
     color_prediction = color_prediction or surface_contrast or exposure
@@ -253,6 +256,7 @@ def run(
     exposure_models = {}
     pair_reviews = {}
     dark_models = {}
+    interior_models = {}
     line_records = {}
     strip_samples = []
     strip_rng = np.random.default_rng(42)
@@ -422,6 +426,10 @@ def run(
                 dark_models[root, seed] = DarkDetail.learn(train, val, seed)
             if exposure:
                 exposure_models[root, seed] = site_exposure.learn(train, val, seed)
+            if interior:
+                interior_models[root, seed] = Interior.learn(
+                    exposure_models[root, seed], train, val, seed
+                )
             if surface_contrast:
                 surfaces[root, seed] = Surface.learn(glint_check, train, val)
             cast_check = Cast.learn(glint_check, train, val, seed) if cast else None
@@ -660,6 +668,8 @@ def run(
         names += PairReview.names
     if dark_detail:
         names += DarkDetail.names
+    if interior:
+        names += Interior.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         if continuity_score:
@@ -1223,6 +1233,14 @@ def run(
                         if detail
                         else [prior] * len(DarkDetail.names)
                     )
+                if interior:
+                    inspector = interior_models[root, seed]
+                    prior = options[-1]
+                    options.extend(
+                        inspector.options(im, prior)
+                        if inspector
+                        else [prior] * len(Interior.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -1321,6 +1339,7 @@ if __name__ == "__main__":
     parser.add_argument("--exposure", action="store_true")
     parser.add_argument("--pair-review", action="store_true")
     parser.add_argument("--dark-detail", action="store_true")
+    parser.add_argument("--interior", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1403,4 +1422,5 @@ if __name__ == "__main__":
         exposure=args.exposure,
         pair_review=args.pair_review,
         dark_detail=args.dark_detail,
+        interior=args.interior,
     )
