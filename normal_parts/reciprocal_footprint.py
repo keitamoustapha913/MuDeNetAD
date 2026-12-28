@@ -14,6 +14,7 @@ from . import (
     reciprocal_origin,
     reciprocal_scale,
     reciprocal_section,
+    reciprocal_socket,
     reciprocal_surface,
     reciprocal_tilt,
     reciprocal_verify,
@@ -307,7 +308,7 @@ def refine(train, val, photos, axis, seed, prior, alerts, *, native=None):
                     *native, masks, axis, width, seed, inventory=True
                 )
                 for label, changes in surfaces.items():
-                    if label.startswith("inventory_"):
+                    if label.startswith(("inventory_", "boundary_")):
                         continue
                     maps = list(results.get("notch_covered", baseline))
                     for i, mask in changes.items():
@@ -324,9 +325,18 @@ def refine(train, val, photos, axis, seed, prior, alerts, *, native=None):
                         maps[i] = mask.astype("f")
                     results["gap_" + label] = maps
                 for label, changes in surfaces.items():
-                    if label.startswith("inventory_"):
+                    if label.startswith(("inventory_", "boundary_")):
                         maps = list(results.get("gap_normalized", incoming))
                         for i, mask in changes.items():
                             maps[i] = mask.astype("f")
                         results[label] = maps
+                if "boundary_gradient" in results:
+                    body_maps = results["boundary_gradient"]
+                    for label, changes in reciprocal_socket.compare(
+                        *native, axis, frames, width, body_maps, seed
+                    ).items():
+                        maps = list(body_maps)
+                        for i, mask in changes.items():
+                            maps[i] = mask.astype("f")
+                        results["socket_" + label] = maps
     return results

@@ -468,3 +468,19 @@ The table shows pooled structural Dice except in the final column. We completed 
 The position check kept the normalized branch's zero healthy alerts on 119 photos and all 108 logical overlaps. Pooled logical Dice was 93.91% to two decimal places in all three runs. Structural overlap stayed at 55 of 85. The main benefit came from avoiding large overpredictions. These retrospective results still fall short of the structural target, and 30 photos still have no structural overlap. The mixed gap branch is a separate comparison.
 
 Compare `gap_normalized`, `inventory_size_neural` and `inventory_position_neural` in the spatial command. Run `python -m unittest tests.test_reciprocal_inventory` for the targeted checks.
+
+## Calibrating the edge of a visible body
+
+The grayscale network reliably found the interiors of many visible parts. Its training labels omit uncertain pixels near the outline. In the first run, 120,273 of the 120,451 pixels marked across structural photos 055–066 were correct, but the annotations covered 146,893 pixels. The masks often stopped inside the visible edge.
+
+We measure this gap on healthy validation images. Starting from the largest predicted region on each half, we average the grayscale gradient on each successive square ring, including the inner edge. The distance with the strongest mean signal gives a single expansion radius for the fit. A maximum on the outer search limit leaves the mask alone. The search extends one learned trace width. The control uses half the trace width rounded to a whole pixel.
+
+Only direct neural body predictions and surplus parts from the position check receive this correction. The method assumes a consistent edge offset across these two types of prediction. We inspected the test outlines and compared several expansion sizes during development. The final radius is computed using healthy images only.
+
+## Detecting a missing attachment from the inside
+
+A wire can end near the right place while leaving the opening empty. We built a separate check that learns from the relationship between the visible trace outside a part and the appearance of the rows inside it. Each end is oriented toward its partner and adjusted for tilt. A small convolutional network predicts attachment evidence for each interior row. The positive labels come from rows near the measured exterior attachment on healthy training photos.
+
+The full model sees all 30 sampled columns. The selected model sees the longest contiguous region with a strong standardized color difference between rows near and far from healthy attachments. We determine that interval by Otsu thresholding the column scores. Both variants use that interval to draw the warning. The expected row comes from the opposite end's attachment relative to its center.
+
+Each end must have at least one row with evidence as strong as the weakest healthy example. We leave previous warnings untouched and abstain if either pose is missing. This makes some detached ends ineligible. A small interior warning may overlap a real defect but miss the disconnected stretch outside the opening.

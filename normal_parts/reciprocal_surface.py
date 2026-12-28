@@ -7,7 +7,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from . import reciprocal_inventory
+from . import reciprocal_boundary, reciprocal_inventory
 from .reciprocal_tilt import color_cut, support_mask
 
 
@@ -133,13 +133,18 @@ def largest(active):
     )
 
 
-def calibrate(models, val, axis, width):
+def calibrate(models, val, axis, width, *, profiles=None):
     """Abstain when intact and distractor areas overlap on validation photos."""
     sizes = {name: [] for name in models}
     for raw in val:
         for side in halves(raw, axis):
             for name, active in segment(models, features(side, width)).items():
-                sizes[name].append(largest(active)[1:])
+                region, area, other = largest(active)
+                sizes[name].append((area, other))
+                if profiles is not None and name == "neural":
+                    curve = reciprocal_boundary.profile(side, region, round(width))
+                    if curve is not None:
+                        profiles.append(curve)
     limits = {}
     for name, pairs in sizes.items():
         if pairs:
@@ -157,7 +162,8 @@ def compare(train, val, test, masks, axis, width, seed, *, inventory=False):
     if len(rows) < 16:
         return {}
     models = {name: fit(rows, seed, name == "linear") for name in ("linear", "neural")}
-    limits = calibrate(models, val, axis, width)
+    profiles = []
+    limits = calibrate(models, val, axis, width, profiles=profiles)
     results = {name: {} for name in (*models, "coarse")}
     results.update({"direct_" + name: {} for name in limits})
     for i, j in chosen:
@@ -194,4 +200,15 @@ def compare(train, val, test, masks, axis, width, seed, *, inventory=False):
             val, test, axis, limits, predict
         ).items():
             results["inventory_" + label] = changes
+        if "direct_neural" in results:
+            regions = {
+                **results["direct_neural"],
+                **results.get("inventory_position_neural", {}),
+            }
+            results["boundary_fixed"] = reciprocal_boundary.expand(
+                regions, round(width / 2)
+            )
+            results["boundary_gradient"] = reciprocal_boundary.expand(
+                regions, reciprocal_boundary.offset(profiles)
+            )
     return results

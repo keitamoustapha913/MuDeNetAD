@@ -27,14 +27,14 @@ def localization(coarse, groups, truth, target="logical_anomalies"):
     per_image = []
     hits = predicted = actual = overlap = 0
     for i, group in enumerate(groups):
-        if group not in ("good", target):
+        if target != "combined" and group not in ("good", target):
             continue
         mask = truth[i]
         pred = (
             cv.resize(coarse[i], mask.shape[::-1], interpolation=cv.INTER_LINEAR) > 0.5
         )
         hit = int((pred & mask).sum())
-        if group == target:
+        if group != "good":
             per_image.append(2 * hit / max(1, int(pred.sum() + mask.sum())))
         hits += hit
         predicted += int(pred.sum())
@@ -47,7 +47,10 @@ def localization(coarse, groups, truth, target="logical_anomalies"):
     )
 
 
-def evaluate(train, val, test, groups, truth, *, spatial=False):
+DEFAULT_SEEDS = (42, 7, 13)
+
+
+def evaluate(train, val, test, groups, truth, *, spatial=False, seeds=DEFAULT_SEEDS):
     grid = pair.downsample(train)
     held = np.arange(len(grid)) % 5 == 0
     candidate = pair.regions(grid[~held])
@@ -59,7 +62,7 @@ def evaluate(train, val, test, groups, truth, *, spatial=False):
     data = context.pixels(grid)
     validation = pair.downsample(val)
     photos = pair.downsample(test)
-    for seed in (42, 7, 13):
+    for seed in seeds:
         if not (pair.skill(features[~held], features[held], seed) > 0).all():
             print(seed, "no predictive pair")
             continue
@@ -148,11 +151,13 @@ def evaluate(train, val, test, groups, truth, *, spatial=False):
                             reduced,
                             "structural",
                             localization(maps, groups, truth, "structural_anomalies"),
+                            "combined",
+                            localization(maps, groups, truth, "combined"),
                             flush=True,
                         )
 
 
-def run(root, spatial=False):
+def run(root, spatial=False, seeds=DEFAULT_SEEDS):
     paths = sorted(root.glob("test/*/*.png"))
     train = load_normals(root / "train/good")
     val = load_normals(root / "validation/good")
@@ -164,7 +169,7 @@ def run(root, spatial=False):
         else np.zeros(im.shape[:2], bool)
         for g, p, im in zip(groups, paths, test, strict=True)
     ]
-    evaluate(train, val, test, groups, truth, spatial=spatial)
+    evaluate(train, val, test, groups, truth, spatial=spatial, seeds=seeds)
 
 
 if __name__ == "__main__":
@@ -172,8 +177,14 @@ if __name__ == "__main__":
     cv.setNumThreads(1)
     parser = argparse.ArgumentParser()
     parser.add_argument("--spatial", action="store_true")
+    parser.add_argument(
+        "--seed",
+        type=int,
+        action="append",
+        help="Repeat to run selected training starts",
+    )
     parser.add_argument("roots", nargs="+")
     args = parser.parse_args()
     for path in args.roots:
         print(Path(path).name)
-        run(Path(path), args.spatial)
+        run(Path(path), args.spatial, args.seed or DEFAULT_SEEDS)
