@@ -25,6 +25,7 @@ from .site_completion import Completion
 from .site_conflict import Conflict
 from .site_continuity import Continuity
 from .site_correspond_gate import Inventory
+from .site_crease import Crease
 from .site_cross_patch import Cross
 from .site_debris import Debris
 from .site_directed import Directed
@@ -121,9 +122,11 @@ def run(
     pitch=False,
     bend=False,
     tinted=False,
+    crease=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    tinted = tinted or crease
     bend = bend or tinted
     pitch = pitch or bend
     shortfall = shortfall or pitch
@@ -304,6 +307,7 @@ def run(
             tinted_check = (
                 Tinted.learn(area_check, train, val, seed) if tinted else None
             )
+            crease_check = Crease.learn(area_check, train, seed) if crease else None
             inventories.append(
                 (
                     inventory,
@@ -355,6 +359,7 @@ def run(
                     pitch_check,
                     bend_check,
                     tinted_check,
+                    crease_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -473,6 +478,8 @@ def run(
         names += Bend.names
     if tinted:
         names += Tinted.names
+    if crease:
+        names += Crease.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -540,6 +547,7 @@ def run(
                 pitch_check,
                 bend_check,
                 tinted_check,
+                crease_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -857,6 +865,12 @@ def run(
                         if tinted_check
                         else [options[-1]] * len(Tinted.names)
                     )
+                if crease:
+                    options.extend(
+                        crease_check.options(im, options[-1])
+                        if crease_check
+                        else [options[-1]] * len(Crease.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -931,6 +945,7 @@ if __name__ == "__main__":
     parser.add_argument("--pitch", action="store_true")
     parser.add_argument("--bend", action="store_true")
     parser.add_argument("--tinted", action="store_true")
+    parser.add_argument("--crease", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -989,4 +1004,5 @@ if __name__ == "__main__":
         pitch=args.pitch,
         bend=args.bend,
         tinted=args.tinted,
+        crease=args.crease,
     )

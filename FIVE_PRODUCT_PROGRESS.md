@@ -16,7 +16,9 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 We train on good examples. People still design some checks, such as how to follow a wire. We also used mistakes on these test photos to guide development. An independent test on new photos is needed to measure how well this transfers.
 
-## Standalone results after learning to expand partial color warnings
+## Standalone results after learning rough texture near tears
+
+[Finding damaged plastic around an opening](SITE_CREASE.md) improved 11 bags in the first run and nine in the second. Two and three outlines worsened. Mean structural Dice per damaged bag reached **79.41% and 80.23%**. No healthy or logical predictions changed.
 
 [Learning from tinted cutouts](SITE_TINTED.md) improved the outlines of two foreign parts in each run. Mean structural Dice per damaged screw bag reached **78.30% and 79.13%**. The detector needs a starting warning, so the number of complete misses stayed unchanged.
 
@@ -37,12 +39,12 @@ We train on good examples. People still design some checks, such as how to follo
 | Target | >80 | >85 | >80 |
 | Juice bottle | 83.34 / 83.46 | 86.03 / 86.28 | 83.77 / 83.84 |
 | Breakfast box | 85.10 / 83.71 | 86.20 / 85.82 | 85.44 / 84.28 |
-| Screw bag | 94.81 / 94.76 | 83.11 / 83.80 | 94.59 / 94.55 |
+| Screw bag | 94.81 / 94.76 | 84.31 / 84.93 | 94.61 / 94.57 |
 | Pushpins | 92.00 / 92.00 | 85.33 / 85.22 | 91.90 / 91.90 |
 | Splicing connectors | 94.09 / 94.05 | 86.82 / 86.16 | 93.77 / 93.69 |
-| All photos | 90.60 / 90.32 | 86.03 / 85.82 | 90.19 / 89.90 |
+| All photos | 90.60 / 90.32 | 86.10 / 85.89 | 90.20 / 89.91 |
 
-Only screw bags remain below the pooled structural Dice target. Giving every damaged photo equal weight reduces overall structural Dice to 67.90% and 67.73%. The replay uses cached earlier predictions. A [fresh fit through the widened end check](SITE_TERMINAL.md#five-product-verification) reproduced the pixel counts on all 1,568 photos in both seeds. That check predates the latest stages. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
+Only screw bags remain below the pooled structural Dice target. Giving every damaged photo equal weight reduces overall structural Dice to 68.11% and 67.94%. The replay uses cached earlier predictions. A [fresh fit through the widened end check](SITE_TERMINAL.md#five-product-verification) reproduced the pixel counts on all 1,568 photos in both seeds. That check predates the latest stages. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
 
 ## Experimental history
 
