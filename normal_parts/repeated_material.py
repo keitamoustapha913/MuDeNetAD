@@ -161,28 +161,35 @@ class Material:
                 if erased is not None:
                     return erased
             return np.zeros_like(prior)
-        if (core & prior).sum() < 1.25 * self.typical:
-            return prior
-        ys, xs = np.nonzero(prior)
-        region = np.s_[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
-        local = core[region] & prior[region]
-        _, expected = match(opened(local), self.bank)
-        rest = local & (expected < 0.15)
-        clean = opened(rest)
-        pieces, _, _, order = islands(clean)
-        if not len(order):
-            return prior
-        score, _ = match(clean, self.bank)
-        if score >= self.min_score and fill(pieces == order[0]) <= self.max_fill:
-            return prior
-        # Include weaker foreground responses next to the unexplained core.
-        nearby = cv.dilate(np.uint8(rest), np.ones((7, 7), "uint8")) > 0
-        residual = nearby & prior[region] & (expected < 0.15)
-        labels, area, _, ids = islands(residual)
-        out = np.zeros_like(prior)
-        if len(ids):
-            out[region] = (labels > 0) & (area[labels] > self.typical * 0.04)
-        return out if out.any() else prior
+        return separate(
+            core, prior, self.typical, self.bank, self.max_fill, self.min_score
+        )
+
+
+def separate(core, prior, typical, bank, max_fill, min_score):
+    """Match one expected silhouette and keep unfamiliar neighboring material."""
+    if (core & prior).sum() < 1.25 * typical:
+        return prior
+    ys, xs = np.nonzero(prior)
+    region = np.s_[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+    local = core[region] & prior[region]
+    _, expected = match(opened(local), bank)
+    rest = local & (expected < 0.15)
+    clean = opened(rest)
+    pieces, _, _, order = islands(clean)
+    if not len(order):
+        return prior
+    score, _ = match(clean, bank)
+    if score >= min_score and fill(pieces == order[0]) <= max_fill:
+        return prior
+    # Include weaker foreground responses next to the unexplained core.
+    nearby = cv.dilate(np.uint8(rest), np.ones((7, 7), "uint8")) > 0
+    residual = nearby & prior[region] & (expected < 0.15)
+    labels, area, _, ids = islands(residual)
+    out = np.zeros_like(prior)
+    if len(ids):
+        out[region] = (labels > 0) & (area[labels] > typical * 0.04)
+    return out if out.any() else prior
 
 
 @dataclass

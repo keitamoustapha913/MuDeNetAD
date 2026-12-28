@@ -31,6 +31,7 @@ from .site_radial_texture import RadialTexture
 from .site_region_mixture import Mixture
 from .site_region_presence import Region
 from .site_region_transfer import Transfer
+from .site_remainder import Remainder
 from .site_remnant import Review
 from .site_rim_gap import RimGap
 from .site_ring_scale import RingScale
@@ -72,9 +73,11 @@ def run(
     grid_evidence=False,
     rim_gap=False,
     directed=False,
+    remainder=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    directed = directed or remainder
     rim_gap = rim_gap or directed
     grid_evidence = grid_evidence or rim_gap
     ring_scale = ring_scale or grid_evidence
@@ -175,6 +178,11 @@ def run(
             directed_check = (
                 Directed.learn(fixed, train, val, seed) if directed else None
             )
+            remaining = (
+                Remainder.learn(directed_check, fixed, train, val)
+                if remainder
+                else None
+            )
             inventories.append(
                 (
                     inventory,
@@ -203,6 +211,7 @@ def run(
                     grid_check,
                     gap_check,
                     directed_check,
+                    remaining,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -271,6 +280,8 @@ def run(
         names += RimGap.names
     if directed:
         names += Directed.names
+    if remainder:
+        names += Remainder.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -315,6 +326,7 @@ def run(
                 grid_check,
                 gap_check,
                 directed_check,
+                remaining,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -467,10 +479,17 @@ def run(
                         else [options[-1]] * len(RimGap.names)
                     )
                 if directed:
+                    before_direction = options[-1]
                     options += (
                         directed_check.options(im, options[-1])
                         if directed_check
                         else [options[-1]] * len(Directed.names)
+                    )
+                if remainder:
+                    options += (
+                        remaining.options(im, options[-1], before_direction)
+                        if remaining
+                        else [options[-1]] * len(Remainder.names)
                     )
                 if observe:
                     observe(
@@ -525,6 +544,7 @@ if __name__ == "__main__":
     parser.add_argument("--grid-evidence", action="store_true")
     parser.add_argument("--rim-gap", action="store_true")
     parser.add_argument("--directed", action="store_true")
+    parser.add_argument("--remainder", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -554,4 +574,5 @@ if __name__ == "__main__":
         grid_evidence=args.grid_evidence,
         rim_gap=args.rim_gap,
         directed=args.directed,
+        remainder=args.remainder,
     )

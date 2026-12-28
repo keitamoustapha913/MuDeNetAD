@@ -152,7 +152,9 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning missing rim sections](SITE_RIM_GAP.md) recovered seven damaged bags in both runs. Standalone screw-bag structural Dice reached 51.73% and 51.45%. The five-product replay reached 79.32% and 78.85% structural Dice, with 11 of 15 pooled targets met.
 
-[Reconstructing missing sections of repeated parts](SITE_DIRECTED.md) recovered 45 of 48 previously missed damaged pushpin photos in both runs. Standalone pushpin structural Dice reached 59.48% and 59.66%. The five-product replay reached 79.48% and 79.02% structural Dice, with 11 of 15 targets met. The separate hybrid results follow.
+[Reconstructing missing sections of repeated parts](SITE_DIRECTED.md) recovered 45 of 48 previously missed damaged pushpin photos in both runs. Standalone pushpin structural Dice reached 59.48% and 59.66%. The five-product replay reached 79.48% and 79.02% structural Dice, with 11 of 15 targets met.
+
+[Separating foreign objects from familiar parts](SITE_REMAINDER.md) recovered the last three missed pushpin defects in both runs. Standalone pushpin structural Dice reached 85.33% and 85.22%. The five-product replay passed 12 of 15 pooled targets. The separate hybrid results follow.
 
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
