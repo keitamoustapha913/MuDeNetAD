@@ -75,3 +75,21 @@ class FragmentTests(unittest.TestCase):
         u, power = direction(im, np.array([40.0, 40.0]), 10)
         np.testing.assert_allclose(u, [1, 0], atol=0.04)
         self.assertGreater(power, 80)
+
+    def test_weak_direction_retains_multiple_plausible_orientations(self):
+        from unittest.mock import patch
+
+        from normal_parts.site_axis_fragment import Fragment
+
+        image = np.zeros((80, 80, 3), "B")
+        image[38:42, 38:42] = 255
+        model = SimpleNamespace(weights=np.arange(512), threshold=500)
+        fragment = Fragment(np.ones((5, 10), bool), np.zeros_like(image), 1.0)
+        with patch(
+            "normal_parts.site_axis_fragment.direction",
+            return_value=(np.array([1.0, 0.0]), 5.0),
+        ):
+            mask = fragment.predict(model, image, np.ones((80, 80), bool))
+        self.assertGreater(mask.sum(), 35)
+        self.assertLess(mask.sum(), 150)
+        self.assertLess(np.where(mask)[1].mean(), 40)

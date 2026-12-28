@@ -47,3 +47,18 @@ The direct count covered more photos and raised fewer healthy alarms than any le
 The learned estimates varied across seeds. At seed 7 the threshold of three saved one healthy alarm relative to direct counting but covered 35 fewer damaged photos. There is no consistent neural advantage here.
 
 The first shared predictor run with the strict empty-mask check recovered 24 damaged pushpin photos and eight damaged connector photos. Structural Dice rose from 15.60% to 30.55% on pins and from 13.95% to 14.77% on connectors. It also recovered two logical connector photos. Neither collection raised a healthy alarm. These seed 42 results use the same test photos for both comparisons.
+
+## Full first pass with the three additions
+
+This seed 42 pass evaluated the same 1,568 photographs as the [shared baseline](SITE_INVENTORY_CHECK.md). It included the local region, partial component and unseen color options. It preceded the [axis damage experiment](SITE_AXIS_DAMAGE.md).
+
+| Product | Logical Dice | Structural Dice | Combined Dice | Structural misses |
+|---|---:|---:|---:|---:|
+| Juice bottles | 85.285% | 74.405% | 83.917% | 10/94 |
+| Breakfast boxes | 86.994% | 75.441% | 84.087% | 52/90 |
+| Screw bags | 88.882% | 3.124% | 80.927% | 47/82 |
+| Pushpins | 91.398% | 30.550% | 89.766% | 43/81 |
+| Splicing connectors | 94.022% | 14.767% | 89.918% | 68/85 |
+| Pooled | 89.288% | 53.061% | 84.740% | 220/432 |
+
+The three additions together reduced structural misses by 50 and logical misses by two. Healthy alarms stayed at 16/575. Relative to the local and partial checks on their own, the color check recovered one damaged box and six damaged bags. The pooled structural score remains below 85% on every collection. Mean per-photo Dice was 79.481% logical, 28.512% structural and 57.307% combined.

@@ -42,3 +42,9 @@ python -m unittest tests.test_site_axis_damage tests.test_site_color_density
 ```
 
 The fragment option includes the end detector. Both apply only when healthy discovery selects a fixed layout. The earlier hybrid pipeline remains separate.
+
+## Fragment comparison
+
+Using one radius for the extension search raised pooled structural Dice from 34.40 / 34.84% to 53.99 / 54.80%. Mean Dice per damaged photo rose to 45.91 / 46.73%. Complete misses changed from 16 / 18 to 17 / 18. The first run lost overlap on photo 015 because a nearby divider obscured the direction of the fragment.
+
+We investigated that one error by varying the radius between half the learned scale and the full scale. A slight change in center shifted the best direction sharply. For contrast below 20 we now test each integer radius in that range and take the strongest response. Instead of snapping to a single principal axis, combine predictions within 30 degrees of the estimated direction at five-degree intervals. We tested angular margins of 0, 15, 30 and 45 degrees on photo 015. This choice is retrospective and its evidence rests on one difficult example. The comparison command retains the original single-radius control.

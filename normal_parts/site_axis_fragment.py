@@ -63,7 +63,7 @@ class Fragment:
             return None
         return cls(template, np.median(train[::10], axis=0).astype("B"), scale)
 
-    def predict(self, mass, image, prior):
+    def predict(self, mass, image, prior, *, multiscale=True):
         expected = self.template.sum() * self.scale**2
         if prior.sum() < 2 * expected:
             return prior
@@ -76,10 +76,30 @@ class Fragment:
         if area < 3 or not 0.2 * expected < area < 0.75 * expected:
             return prior
         center = centers[i]
-        unit, power = direction(
-            cv.absdiff(image, self.background), center, 14 * self.scale
-        )
+        residual = cv.absdiff(image, self.background)
+        unit, power = direction(residual, center, 14 * self.scale)
         if power < 20:
+            if multiscale:
+                radii = range(max(1, round(7 * self.scale)), round(14 * self.scale) + 1)
+                unit, _ = max(
+                    (direction(residual, center, r) for r in radii),
+                    key=lambda result: result[1],
+                )
+                # A weak ray does not justify a single precise orientation.
+                combined = np.zeros_like(prior)
+                for angle in range(-30, 31, 5):
+                    rotation = cv.getRotationMatrix2D((0, 0), angle, 1)[:, :2]
+                    proposal = complete(
+                        self.template,
+                        area,
+                        center,
+                        rotation @ unit,
+                        self.scale,
+                        prior.shape,
+                    )
+                    if proposal is not None:
+                        combined |= proposal
+                return combined if combined.any() else prior
             yy, xx = np.where(labels == i)
             a = np.linalg.eigh(np.cov(xx, yy))[1][:, 0]
             b = a[::-1] * [1, -1]

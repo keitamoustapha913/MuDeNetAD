@@ -35,6 +35,13 @@ def check(root):
             )
             options = model.axis.options(model.model.mass, image, prior)
             if model.fragment is not None:
+                options["single_radius"] = (
+                    model.fragment.predict(
+                        model.model.mass, image, prior, multiscale=False
+                    )
+                    if prior.any()
+                    else options["axis"]
+                )
                 options["fragment"] = (
                     model.fragment.predict(model.model.mass, image, prior)
                     if prior.any()
