@@ -59,7 +59,7 @@ The following challenge starts with an empty mask, runs the earlier neural textu
 
 Only breakfast boxes supplied an eligible surface. We refit the two models using the previously discovered surfaces and checked every empty incoming prediction among the 275 boxes. The other photos retained their earlier counts. Width 9 alone added 266 and 267 incorrectly marked pixels on healthy box 096. Agreement preserved the preceding five-product count dictionaries exactly for both seeds. It recovered **zero additional real defects**. The second width alone gave the same real counts.
 
-The window sizes, radial bands and fallback are engineered. Benchmark errors and artificial challenges informed the choices. These results establish sensitivity to a specific synthetic texture. They leave the small natural defects unresolved. Fresh complete evaluation and blind validation remain open.
+The window sizes, radial bands and fallback are engineered. Benchmark errors and artificial challenges informed the choices. These results establish sensitivity to a specific synthetic texture. They leave the small natural defects unresolved. Blind validation remains open.
 
 ## Reproduction
 
@@ -70,3 +70,7 @@ python -m unittest tests.test_site_grain tests.test_site_roughness tests.test_si
 ```
 
 Compare the sorted JSON count digests for `grain_agreement` and `grain_wide` against the [previous neural texture digests](SITE_ROUGHNESS.md#reproduction).
+
+## Fresh five-product verification
+
+A clean run at `7b2b8bf` refitted from healthy images and scored all 1,568 photographs per seed. The two sorted JSON count digests for both `grain_wide` and `grain_agreement` matched the [neural roughness digests](SITE_ROUGHNESS.md#reproduction). All twelve earlier checks listed in the [recovered scoring comparison](SITE_ROUGHNESS.md#recovered-five-product-scoring) also matched their archived counts in this fresh run. The comparison covers per-image truth, intersection and prediction counts. Different mask shapes can produce those same counts.
