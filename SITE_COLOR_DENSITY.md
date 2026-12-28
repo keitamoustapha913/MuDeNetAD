@@ -33,3 +33,17 @@ The first command reports the collection, seed, method, validation limit, health
 | Below 4 | 21 | 54 | 2.944% | 6.937% |
 
 The direct count covered more photos and raised fewer healthy alarms than any learned threshold in this run. The threshold of three gave higher pooled Dice but raised six times as many healthy alarms. None of the methods is an adequate standalone structural detector. The direct result is identical by construction across seeds.
+
+## Second start and first integrated checks
+
+| Seed 7 method | Healthy alarms / 575 | Structural overlap / 432 | Pooled structural Dice | Mean per damaged photo |
+|---|---:|---:|---:|---:|
+| Unseen colors | 3 | 84 | 4.084% | 9.635% |
+| Predicted log count below 1 | 3 | 50 | 2.140% | 5.945% |
+| Below 2 | 3 | 60 | 3.077% | 7.598% |
+| Below 3 | 2 | 49 | 2.587% | 7.018% |
+| Below 4 | 22 | 49 | 2.636% | 6.513% |
+
+The learned estimates varied across seeds. At seed 7 the threshold of three saved one healthy alarm relative to direct counting but covered 35 fewer damaged photos. There is no consistent neural advantage here.
+
+The first shared predictor run with the strict empty-mask check recovered 24 damaged pushpin photos and eight damaged connector photos. Structural Dice rose from 15.60% to 30.55% on pins and from 13.95% to 14.77% on connectors. It also recovered two logical connector photos. Neither collection raised a healthy alarm. These seed 42 results use the same test photos for both comparisons.
