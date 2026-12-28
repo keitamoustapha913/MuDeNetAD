@@ -97,7 +97,28 @@ def refine(images, table, centers, steps=250, *, borders=False):
         opt.zero_grad()
         loss.backward()
         opt.step()
-    return z.detach().numpy() * scale
+    return visible_centers(images.shape[1:3], z.detach().numpy() * scale, centers)
+
+
+def visible_centers(shape, fitted, initial):
+    """Recover physical centers when optimized bisectors have off-image generators."""
+    bounds = np.array(shape[::-1]) - 1
+    if np.all((fitted >= 0) & (fitted <= bounds)):
+        return fitted
+    # Symmetric movement of adjacent generators can preserve their shared edge.
+    # Recenter the partition together to avoid moving just one side of such a pair.
+    labels, _ = partition(shape, fitted)
+    index = labels.ravel() - 1
+    area = np.bincount(index, minlength=len(fitted))
+    if not area.all():
+        return initial.copy()
+    return np.stack(
+        [
+            np.bincount(index, weights=ax.ravel()) / area
+            for ax in np.indices(shape)[::-1]
+        ],
+        axis=1,
+    )
 
 
 @dataclass

@@ -63,9 +63,25 @@ python -m normal_parts.site_correspond_gate_check "$JUICE" "$BREAKFAST" "$BAGS" 
 python -m unittest tests.test_site_cross_section tests.test_site_correspond_flags tests.test_site_pallor tests.test_site_wire_review
 ```
 
-Expected sorted JSON count digests for `section_flanks` and `section_agreement` use the [exposure convention](SITE_EXPOSURE.md#fresh-five-product-verification). A fresh complete run and blind evaluation remain open.
+Expected sorted JSON count digests for `section_flanks` and `section_agreement` use the [exposure convention](SITE_EXPOSURE.md#fresh-five-product-verification). Blind evaluation remains open.
 
 | Seed | SHA-256 |
 |---|---|
 | 42 | `e5a16aca1c5432d9de35fa372cd047e23be62ca0cdb388a9a37d32a10063d51e` |
 | 7 | `aee433c7f1648e196b604e6c1b7d68d550c2124023cc1092cf674aa74e6e8d03` |
+
+## Fresh five-product verification
+
+A fresh run started at `483de85` refitted from healthy images and scored all 1,568 photographs per seed. The two count digests above matched for both the flank and agreement variants. The pooled control matched [the earlier joint color check](SITE_PALLOR.md), and the other 13 preceding comparisons through [grain agreement](SITE_GRAIN.md) matched their archives. Each digest covers sorted per-image counts of annotated, intersecting and predicted pixels. It does not determine the exact shape of the mask.
+
+All 15 pooled localization targets passed at both seeds. Pairs below show 42 / 7. Pooled scores include healthy false positives. A complete miss means zero annotated pixels overlapped the prediction.
+
+| Product | Logical Dice | Structural Dice | Combined Dice | Structural misses | Healthy alarms |
+|---|---:|---:|---:|---:|---:|
+| Juice bottle | 85.03 / 85.16% | 86.11 / 86.36% | 85.26 / 85.33% | 1 / 1 | 1 / 0 |
+| Breakfast box | 88.82 / 88.77% | 87.45 / 87.19% | 88.57 / 88.47% | 12 / 16 | 6 / 5 |
+| Screw bag | 94.81 / 94.76% | 85.15 / 85.78% | 94.63 / 94.59% | 2 / 1 | 4 / 2 |
+| Pushpins | 92.00 / 92.00% | 85.33 / 85.22% | 91.90 / 91.90% | 0 / 0 | 0 / 0 |
+| Splicing connectors | 94.16 / 94.12% | 88.85 / 88.30% | 93.88 / 93.81% | 7 / 6 | 0 / 0 |
+
+No logical defect was completely missed on the 561 logical photographs. The 432 structural photographs still included 22 / 24 complete misses. These results belong to the hybrid detector. The newer learned site discovery experiments are evaluated separately.

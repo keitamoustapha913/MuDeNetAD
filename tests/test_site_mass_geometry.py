@@ -90,3 +90,26 @@ class GeometryTests(unittest.TestCase):
             learn.return_value.refine.return_value = np.array([[12, 16], [36, 16]])
             mass.return_value.predict.return_value = masks
             self.assertIsNone(VisibleInventory.learn_from_mass(train, train, 42))
+
+    def test_outside_generators_recover_visible_cell_centers(self):
+        initial = np.array([[7.0, 6.0], [7.0, 14.0]])
+        fitted = np.array([[7.0, -30.0], [7.0, 49.0]])
+        actual = geo.visible_centers((20, 16), fitted, initial)
+        np.testing.assert_array_equal(actual, [[7.5, 4.5], [7.5, 14.5]])
+        self.assertIs(geo.visible_centers((20, 16), initial, initial), initial)
+
+    def test_empty_cell_reverts_to_evidence(self):
+        initial = np.array([[7.0, 6.0], [7.0, 14.0]])
+        fitted = np.array([[7.0, -30.0], [7.0, 6.0]])
+        np.testing.assert_array_equal(
+            geo.visible_centers((20, 16), fitted, initial), initial
+        )
+
+    def test_generated_two_rows_recover_missing_compartments(self):
+        from normal_parts.site_mass_geometry_probe import probe
+
+        result = probe((2, 3), 42)
+        self.assertEqual(result["sites"], 6)
+        self.assertEqual(result["healthy"], 0)
+        self.assertEqual(result["hits"], 60)
+        self.assertGreater(result["mean"], 90)

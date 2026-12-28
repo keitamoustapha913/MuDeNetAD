@@ -54,3 +54,15 @@ The learned route removes the circular shape assumption at a small cost to overl
 The probe puts one movable rectangle in each compartment. It generates 120 healthy training images, 30 validation images and 60 further healthy images per layout. In each of 60 paired tests it removes one rectangle and marks that entire compartment as the target. Missing positions cycle through every site. This measures the geometry and quantity checks alone.
 
 Each run discovered the correct count, raised no healthy alarms and overlapped all 60 missing sites. Mean Dice exposed a problem. The original optimizer reached 37.94 / 38.02% on two by three, 93.86 / 93.88% on three by four and 44.92 / 44.92% on two by five. On the two-row layouts, centers moved beyond the image even as the shared boundary stayed in the correct place. The outline uses center positions as well as boundaries, so much of each predicted region was clipped away.
+
+## Correcting off-image centers
+
+Moving two centers equally far away from their shared boundary can leave the partition unchanged. Constraining the centers closer to their starting points helped the two-row examples but lowered pooled quantity Dice on the original trays. Instead, when any fitted center falls outside the photograph we compute the centroid of every visible nearest-site region. This gives each site a physical location within the image. We revert to the starting proposals if any region is empty. In-frame fits pass through unchanged.
+
+| Generated layout | Before, mean Dice | After, mean Dice |
+|---|---:|---:|
+| Two by three | 37.94 / 38.02% | 99.44 / 99.21% |
+| Three by four | 93.86 / 93.88% | 93.86 / 93.88% |
+| Two by five | 44.92 / 44.92% | 99.12 / 99.13% |
+
+The correction maintained all 60 hits and zero healthy alarms per layout and seed. We recomputed the boundary-aware fits on all original collections with proposals and verified that every set of centers remained unchanged. This check targets a specific ambiguity on generated layouts. It does not establish accuracy on unseen industrial products.
