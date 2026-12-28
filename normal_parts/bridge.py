@@ -7,6 +7,7 @@ from torch import nn
 
 from .constellation import chroma
 from .discovery import feature_modes
+from .reciprocal import discover_axis
 
 
 def ends(im, cut):
@@ -19,20 +20,14 @@ def ends(im, cut):
     return sorted([tuple(map(int, s[:4])) for s in stats[1:] if s[-1] > width**2])
 
 
-def discover(train):
+def discover(train, seed=42):
+    axis = discover_axis(train, int(seed))
+    if axis is None:
+        return None
     sample = train[:: max(1, len(train) // 48)]
     cut = cv.threshold(
         np.vstack([chroma(im)[::6, ::6] for im in sample]), 0, 1, cv.THRESH_OTSU
     )[0]
-    rows = [ends(im, cut) for im in sample]
-    pairs = np.array([r for r in rows if len(r) == 2])
-    if len(pairs) < 0.9 * len(rows):
-        return None
-    centers = pairs[:, :, :2] + pairs[:, :, 2:] / 2
-    delta = np.abs(centers[:, 1] - centers[:, 0])
-    axis = int(delta.mean(0).argmax())
-    if np.min(delta[:, axis]) < np.median(pairs[:, :, axis + 2]) * 2:
-        return None
     return cut, axis
 
 
@@ -108,7 +103,7 @@ def correspondence(points, seed):
 class Bridge:
     @classmethod
     def learn(cls, train, val, seed):
-        found = discover(train)
+        found = discover(train, seed)
         if found is None:
             return None
         self = cls()

@@ -168,7 +168,7 @@ def select(score, limit, coverage, thick, maximum, method="guarded"):
 
 
 def inspect(train, val, photos, prior, seed):
-    found = discover(train)
+    found = discover(train, seed)
     model = fit(train, found, seed) if found is not None else None
     if model is None:
         yield from prior

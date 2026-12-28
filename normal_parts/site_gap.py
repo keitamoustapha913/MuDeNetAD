@@ -20,7 +20,7 @@ def crop(im, cut, axis):
 
 
 def learn(train, seed):
-    found = discover(train)
+    found = discover(train, seed)
     if found is None:
         return None
     rng = np.random.default_rng(seed)

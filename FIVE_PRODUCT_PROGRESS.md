@@ -27,6 +27,10 @@ Both runs marked at least one correct pixel in each of the 561 logical cases. Fo
 
 We train on good examples. People still design some checks, such as how to follow a wire. We also used mistakes on these test photos to guide development. An independent test on new photos is needed to measure how well this transfers.
 
+## Learning whether distant parts belong together
+
+[Predicting one region from the other](RECIPROCAL.md) replaced the distance rule that enabled bridge inspection. All five intact collections kept the same discovery decisions in three fits. The old rule accepted all ten deliberately shuffled connector collections. The new rule rejected all ten in every fit. This checks how the system chooses a strategy for a collection. The pixel scores below predate this change.
+
 ## Standalone results after learning where surfaces appear
 
 [Discovering exposed regions from healthy images](SITE_EXPOSURE.md) replaced the earlier landmark dependency for this check. It improved the outline on box 006 in both main runs. Complete misses stayed unchanged. Only breakfast boxes activated the check, and a third fit missed the smaller object on 019.

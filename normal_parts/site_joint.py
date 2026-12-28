@@ -184,7 +184,7 @@ def select(kind, prior, areas, index=5):
 def inspect(train, val, photos, prior, seed):
     from .bridge import discover
 
-    found = discover(train)
+    found = discover(train, seed)
     samples = sample(train, found) if found is not None else None
     model = fit(samples, int(seed)) if samples is not None else None
     if model is None or any(
