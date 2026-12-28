@@ -59,6 +59,7 @@ from .site_segment import calibrate, evidence, fit, masks, samples, scores
 from .site_sliver import Sliver
 from .site_span_partner import Span
 from .site_stationary_review import alternatives, stationary
+from .site_step import Step
 from .site_strip import Strip
 from .site_surplus import Surplus
 from .site_terminal import Terminal
@@ -131,9 +132,11 @@ def run(
     scar=False,
     neighbor=False,
     omission=False,
+    step=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    omission = omission or step
     neighbor = neighbor or omission
     scar = scar or neighbor
     direction = direction or scar
@@ -326,6 +329,7 @@ def run(
             scar_check = Scar.learn(mix_check, train, val, seed) if scar else None
             neighbor_check = Neighbor.learn(train, val, seed) if neighbor else None
             omission_check = Omission.learn(tr, train, val, seed) if omission else None
+            step_check = Step.learn(visible, train, val, seed) if step else None
             inventories.append(
                 (
                     inventory,
@@ -382,6 +386,7 @@ def run(
                     scar_check,
                     neighbor_check,
                     omission_check,
+                    step_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -510,6 +515,8 @@ def run(
         names += Neighbor.names
     if omission:
         names += Omission.names
+    if step:
+        names += Step.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -582,6 +589,7 @@ def run(
                 scar_check,
                 neighbor_check,
                 omission_check,
+                step_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -929,6 +937,12 @@ def run(
                         if omission_check
                         else [options[-1]] * len(Omission.names)
                     )
+                if step:
+                    options.extend(
+                        step_check.options(im, options[-1])
+                        if step_check
+                        else [options[-1]] * len(Step.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -1008,6 +1022,7 @@ if __name__ == "__main__":
     parser.add_argument("--scar", action="store_true")
     parser.add_argument("--neighbor", action="store_true")
     parser.add_argument("--omission", action="store_true")
+    parser.add_argument("--step", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1071,4 +1086,5 @@ if __name__ == "__main__":
         scar=args.scar,
         neighbor=args.neighbor,
         omission=args.omission,
+        step=args.step,
     )

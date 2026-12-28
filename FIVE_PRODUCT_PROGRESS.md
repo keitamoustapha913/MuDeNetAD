@@ -16,9 +16,11 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 We train on good examples. People still design some checks, such as how to follow a wire. We also used mistakes on these test photos to guide development. An independent test on new photos is needed to measure how well this transfers.
 
-## Standalone results after checking for missing ingredients
+## Standalone results after learning abrupt changes in position
 
-[Checking for missing or misplaced ingredients](SITE_OMISSION.md) recovered six and seven breakfast boxes. Both runs now overlap the marked problem in 560 of 561 logical photos. The remaining miss is a connector. Across all five products, mean logical Dice per defective photo reached 85.51% and 85.29%. Healthy false alarms stayed at 12 and 8 of 575.
+[Learning abrupt changes in position](SITE_STEP.md) recovered the last missed connector in both runs. Predictions now overlap all **561 logical defects** at least partially. Mean logical Dice per defective photo reached **85.66% and 85.44%**. No healthy or physical damage predictions changed.
+
+[Checking for missing or misplaced ingredients](SITE_OMISSION.md) recovered six and seven breakfast boxes. At that stage both runs overlapped the marked problem in 560 of 561 logical photos. Across all five products, mean logical Dice per defective photo reached 85.51% and 85.29%. Healthy false alarms stayed at 12 and 8 of 575.
 
 [Learning which colors appear together](SITE_NEIGHBOR.md) recovered three damaged connectors in seed 42 and two in seed 7. Mean structural Dice per damaged connector reached **62.81% and 63.33%**. The same procedure ran on all five products. Only connectors improved. All healthy and logical predictions stayed unchanged.
 
@@ -49,7 +51,7 @@ We train on good examples. People still design some checks, such as how to follo
 | Breakfast box | 87.23 / 87.18 | 86.22 / 85.85 | 87.07 / 86.93 |
 | Screw bag | 94.81 / 94.76 | 85.15 / 85.78 | 94.63 / 94.59 |
 | Pushpins | 92.00 / 92.00 | 85.33 / 85.22 | 91.90 / 91.90 |
-| Splicing connectors | 94.09 / 94.05 | 87.34 / 86.64 | 93.79 / 93.72 |
+| Splicing connectors | 94.10 / 94.05 | 87.34 / 86.64 | 93.79 / 93.72 |
 | All photos | 91.04 / 91.03 | 86.22 / 86.01 | 90.61 / 90.57 |
 
 Giving every damaged photo equal weight reduces overall structural Dice to 69.01% and 68.65%. The detector completely missed 47 and 49 of 432 damaged photos, including 25 and 30 of 90 breakfast boxes. The replay uses cached earlier predictions. A [fresh fit through the shortfall check](SITE_SHORTFALL.md#five-product-verification) reproduced the pixel counts on all 1,568 photos in both seeds. That check predates the latest stages. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
