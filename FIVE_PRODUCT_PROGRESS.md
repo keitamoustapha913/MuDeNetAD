@@ -100,6 +100,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Testing one relationship network across five products](SITE_AGREEMENT.md) showed that training on misplaced patches as well as swaps improved localization on all five held-out products. The network beat a simple visual distance check on bags and pushpins in both runs. The distance check won overall, so this experiment leaves the Dice results below unchanged.
 
+[Correcting camera changes](SITE_FIXTURE.md) stabilized healthy measurements but gave inconsistent results on real defects. [Choosing healthy references by distant appearance](SITE_RERANK.md) raised average recall across 561 logical photos from 35.70% to 37.29% when inspecting the same 26 of 256 cells. Neural scoring helped most on freely moving parts. These separate experiments do not change the full detector.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |

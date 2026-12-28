@@ -85,9 +85,7 @@ def fit(groups, seed, steps=600, *, mixed=False):
             torch.from_numpy(g.transpose(1, 0, 2, 3, 4).reshape(3, -1, 10))
             for g in groups
         ]
-        net = nn.Sequential(
-            nn.Linear(10, 32), nn.SiLU(), nn.Linear(32, 16), nn.SiLU(), nn.Linear(16, 1)
-        )
+        net = scorer()
         opt = torch.optim.AdamW(net.parameters(), lr=0.01)
         for i in range(steps):
             rows = batches[i % len(batches)]
@@ -110,3 +108,38 @@ def scores(x, nets):
         [x[..., 9], local, near, far]
         + [net(torch.from_numpy(x)).squeeze(-1).numpy() for net in nets]
     )
+
+
+def scorer():
+    return nn.Sequential(
+        nn.Linear(10, 32), nn.SiLU(), nn.Linear(32, 16), nn.SiLU(), nn.Linear(16, 1)
+    )
+
+
+def spatial_loss(logits):
+    """Rank replacements against clean cells near the inspection cutoff."""
+    # Each row has an original, a same-position donor and a displaced view.
+    original, donor, moved = logits.unbind(1)
+    k = max(1, round(original.size(1) / 10))
+    # Smooth the frontier by averaging the toughest tenth.
+    hard = original.topk(k).values.mean(1, keepdim=True)
+    return (
+        nn.functional.softplus(hard - moved).mean()
+        + nn.functional.softplus(original - donor).mean()
+    )
+
+
+def spatial_fit(groups, seed, steps=600):
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(seed)
+        batches = [torch.from_numpy(g.reshape(len(g), 3, -1, 10)) for g in groups]
+        net = scorer()
+        opt = torch.optim.AdamW(net.parameters(), lr=0.01)
+        for i in range(steps):
+            rows = batches[i % len(batches)]
+            batch = rows[torch.randint(len(rows), (2,))]
+            loss = spatial_loss(net(batch).squeeze(-1))
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+        return net.eval()

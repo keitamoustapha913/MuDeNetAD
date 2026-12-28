@@ -1,6 +1,6 @@
 """Rotate the held-out product and measure context swaps and logical pixel localization."""
 
-import sys
+import argparse
 from pathlib import Path
 
 import cv2 as cv
@@ -11,7 +11,7 @@ from localization_metrics import load_mask
 
 from .data import read
 from .grid_context import describe
-from .site_agreement import Agreement, fit, scores
+from .site_agreement import Agreement, fit, scores, spatial_fit
 
 
 def normal(root, group):
@@ -29,7 +29,7 @@ def win(delta):
     return (delta > 0) + 0.5 * (delta == 0)
 
 
-def overlap(s, truth):
+def overlap(s, truth, *, original_area=None):
     # Count true pixels inside the highest-scoring tenth of cells, sharing ties.
     z = s.reshape(len(s), -1)
     k = round(z.shape[1] / 10)
@@ -40,10 +40,12 @@ def overlap(s, truth):
     weights = cv.resize(
         truth.astype("f"), s.shape[:0:-1], interpolation=cv.INTER_AREA
     ).flatten()
+    if original_area is not None:
+        return (pred @ weights) * (truth.size / weights.size) / original_area
     return pred @ weights / weights.sum()
 
 
-def run(roots):
+def run(roots, *, spatial=False):
     if len(set(roots)) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Supply five distinct collections")
     groups = {}
@@ -55,6 +57,8 @@ def run(roots):
         nets = [
             fit(train, seed, mixed=mixed) for mixed in (False, True) for seed in (42, 7)
         ]
+        if spatial:
+            nets.extend(spatial_fit(train, seed) for seed in (42, 7))
         z = scores(pairs, nets)
         print(
             root.name,
@@ -91,4 +95,8 @@ def run(roots):
 if __name__ == "__main__":
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    run(list(map(Path, sys.argv[1:])))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("roots", nargs=5, type=Path)
+    parser.add_argument("--spatial", action="store_true")
+    args = parser.parse_args()
+    run(args.roots, spatial=args.spatial)
