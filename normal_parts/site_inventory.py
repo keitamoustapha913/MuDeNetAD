@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from .site_axis_damage import AxisDamage
+from .site_axis_fragment import Fragment
 from .site_border_link import BorderLink
 from .site_color_density import UnseenColor
 from .site_mass_geometry import weights
@@ -29,6 +31,8 @@ class Inventory:
 
     partial: PartialComponent | None = None
     unseen: UnseenColor | None = None
+    axis: AxisDamage | None = None
+    fragment: Fragment | None = None
 
     @classmethod
     def learn(
@@ -46,6 +50,8 @@ class Inventory:
         local=False,
         partial=False,
         unseen=False,
+        axis=False,
+        fragment=False,
     ):
         model = cls._discover(
             train,
@@ -62,6 +68,14 @@ class Inventory:
         )
         if unseen and model is not None:
             model.unseen = UnseenColor.learn(train, validation)
+        if (
+            (axis or fragment)
+            and model is not None
+            and isinstance(model.model, VisibleInventory)
+        ):
+            model.axis = AxisDamage.learn(model.model.mass, train, validation, seed)
+        if fragment and model is not None and model.axis is not None:
+            model.fragment = Fragment.learn(train, model.model.mass, model.axis.scale)
         return model
 
     @classmethod
@@ -138,7 +152,13 @@ class Inventory:
 
     def predict(self, image):
         prior = self._inventory(image)
-        return prior if self.unseen is None else self.unseen.predict(image, prior)
+        if self.unseen is not None:
+            prior = self.unseen.predict(image, prior)
+        if self.fragment is not None and prior.any():
+            return self.fragment.predict(self.model.mass, image, prior)
+        if self.axis is not None:
+            return self.axis.options(self.model.mass, image, prior)["axis"]
+        return prior
 
     def _inventory(self, image):
         if isinstance(self.model, MobileInventory):
