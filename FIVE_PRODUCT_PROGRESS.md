@@ -40,6 +40,8 @@ A [separate check for blocked openings and stains](SITE_COMPACT_CORE.md#paired-r
 
 A [network trained on the two ends of healthy parts](SITE_BARE_ENDS.md) narrowed two more whole-bag warnings per run. Structural Dice reached 6.89% and 8.36% in this separate experiment. It still cannot tell which end lost its attachment.
 
+The [angular gap experiment](SITE_ARC_GAP.md) corrected a whole-bag warning on a washer with a 102-pixel defect. Structural Dice reached 11.72% and 11.66% on the paired replay. One large warning and many missed defects remain.
+
 ## What did the inspector learn?
 
 | Product | What a good example teaches | Example of a logical problem |

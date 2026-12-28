@@ -12,6 +12,12 @@ from . import site_correspond as sets
 from .site_mobile_material import crops, rescore, scan
 
 
+def broad_warning(model, prior):
+    """An inventory warning larger than one full crop per expected part."""
+    side = 3 * (len(model.pattern) // 3)
+    return prior.sum() > model.population.count * side**2
+
+
 def candidates(model, images):
     raw = np.stack([scan(im, model.pattern) for im in images])
     rows = rescore(model.detector, crops(images, raw, model.pattern), raw)

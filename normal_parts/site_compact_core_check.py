@@ -12,13 +12,14 @@ from localization_metrics import load_mask
 from .data import load_normals, read
 from .site_inventory import Inventory
 from .site_inventory_check import metrics
+from .site_partial_component import broad_warning
 
 
 def compare(model, review, image, prior):
     compact = model.model.compact
     learned = review.predict(compact, image, prior)
     color = prior
-    if prior.sum() > compact.population.count * (3 * (len(compact.pattern) // 3)) ** 2:
+    if broad_warning(compact, prior):
         stain = model.unseen.predict(image, np.zeros_like(prior))
         if stain.any():
             color = stain

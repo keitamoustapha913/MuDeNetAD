@@ -8,7 +8,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from .site_partial_component import candidates, project
+from .site_partial_component import broad_warning, candidates, project
 
 
 def interior(x, k):
@@ -99,7 +99,7 @@ class Interior:
     def predict(self, model, image, prior, unseen=None):
         k = model.population.count
         side = 3 * (len(model.pattern) // 3)
-        if prior.sum() <= k * side**2:
+        if not broad_warning(model, prior):
             return prior
         if unseen is not None:
             stain = unseen.predict(image, np.zeros_like(prior))

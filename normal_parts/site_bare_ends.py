@@ -8,6 +8,7 @@ import torch
 
 from .extent_dense import teachers
 from .extent_sets import proposals
+from .site_partial_component import broad_warning
 
 
 def shortened(im, span):
@@ -181,10 +182,7 @@ class BareEnds:
 
     def predict(self, inventory, image, prior):
         compact = inventory.compact
-        if (
-            prior.sum()
-            <= compact.population.count * (3 * (len(compact.pattern) // 3)) ** 2
-        ):
+        if not broad_warning(compact, prior):
             return prior
         score, pair = self.match(inventory.span, image)
         if score <= self.limit:
