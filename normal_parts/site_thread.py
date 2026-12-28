@@ -46,7 +46,13 @@ def examples(im, ref, rng):
 
 
 def collect(root):
-    train = load_normals(root / "train/good")
+    return collect_images(
+        load_normals(root / "train/good"), load_normals(root / "validation/good")
+    )
+
+
+def collect_images(train, validation):
+    """Reuse the healthy arrays loaded by the standalone pipeline."""
     lines = [segments(im) for im in train]
     ref = reference_lines(lines, train.shape[1:3])
     base = np.concatenate(
@@ -54,12 +60,7 @@ def collect(root):
     )
     rng = np.random.default_rng(42)
     fake = np.concatenate([examples(im, ref, rng) for im in train[::2]])
-    val = np.concatenate(
-        [
-            describe(im, segments(im), ref)
-            for im in load_normals(root / "validation/good")
-        ]
-    )
+    val = np.concatenate([describe(im, segments(im), ref) for im in validation])
     return base, fake, val, ref
 
 
@@ -182,3 +183,30 @@ def inspect(net, limit, ref, im, previous):
         return previous
     a = segments(im)
     return propose(net, limit, a, describe(im, a, ref), im.shape[:2])
+
+
+NAMES = ("thread_no_context", "thread_single", "thread_paired")
+
+
+def shared(records, seed):
+    """Fit once across all healthy collections, with per-collection calibration."""
+    rows = list(records.values())
+    pooled = fit(rows, seed)
+    reduced = fit(rows, seed, (0, 2, 3, 5))
+    return {
+        key: (row[3], reduced, calibrate(reduced, row), pooled, calibrate(pooled, row))
+        for key, row in records.items()
+    }
+
+
+def options(model, image, prior):
+    if prior.any():
+        return [prior] * len(NAMES)
+    ref, reduced, reduced_limit, net, limit = model
+    lines = segments(image)
+    features = describe(image, lines, ref)
+    return [
+        propose(reduced, reduced_limit, lines, features, prior.shape),
+        propose(net, limit, lines, features, prior.shape, single=True),
+        propose(net, limit, lines, features, prior.shape),
+    ]

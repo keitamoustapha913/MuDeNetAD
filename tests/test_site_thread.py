@@ -50,3 +50,62 @@ class TestThread(unittest.TestCase):
     def test_limit_ignores_synthetic_scores(self):
         v = np.array([1.0, 2.0])
         self.assertEqual(st.calibrate(lambda a: a, (v, 10 * v, 2 * v, None)), 4.0)
+
+    def test_shared_classifiers_and_collection_specific_limits(self):
+        from unittest.mock import patch
+
+        def response(features):
+            return features[:, 0]
+
+        def record(limit):
+            return (
+                np.full((2, 6), limit - 1),
+                np.full((3, 6), limit + 100),
+                np.full((1, 6), limit),
+                np.zeros((20, 30)),
+            )
+
+        records = {"first": record(3), "second": record(8)}
+        with patch.object(st, "fit", return_value=response) as fit:
+            models = st.shared(records, 42)
+        self.assertEqual(fit.call_count, 2)
+        for call in fit.call_args_list:
+            self.assertEqual(len(call.args[0]), 2)
+            self.assertIs(call.args[0][0], records["first"])
+            self.assertIs(call.args[0][1], records["second"])
+        self.assertIs(models["first"][3], models["second"][3])
+        self.assertEqual(models["first"][4], 3)
+        self.assertEqual(models["second"][4], 8)
+
+    def test_standalone_preserves_prior_and_handles_blank_photo(self):
+        prior = np.eye(16, dtype=bool)
+        self.assertTrue(all(m is prior for m in st.options(None, None, prior)))
+        image = np.zeros((80, 80, 3), "B")
+        masks = st.options(
+            (np.zeros((80, 80), "f"), None, 0, None, 0), image, np.zeros((80, 80), bool)
+        )
+        self.assertEqual(len(masks), len(st.NAMES))
+        self.assertFalse(any(mask.any() for mask in masks))
+
+    def test_standalone_context_and_pair_controls(self):
+        from unittest.mock import patch
+
+        def net(x):
+            return np.float32([8, 2, 1, 1])
+
+        def reduced(x):
+            return np.zeros(4, "f")
+
+        image = np.zeros((32, 110, 3), "B")
+        prior = np.zeros(image.shape[:2], bool)
+        with (
+            patch.object(st, "segments", return_value=self.lines),
+            patch.object(st, "describe", return_value=self.x),
+        ):
+            no_context, single, paired = st.options(
+                (None, reduced, 2, net, 6), image, prior
+            )
+        self.assertFalse(no_context.any())
+        self.assertTrue(single.any())
+        self.assertFalse(paired.any())
+        self.assertFalse(prior.any())

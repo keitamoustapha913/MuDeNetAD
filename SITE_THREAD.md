@@ -44,3 +44,28 @@ Use this order so the training examples and batches match. The first command fit
 python -m normal_parts.site_thread_check "$JUICE" "$BOX" "$BAG" "$PINS" "$CONNECTORS"
 python -m normal_parts.site_thread_results "$JUICE" "$BOX" "$BAG" "$PINS" "$CONNECTORS"
 ```
+
+## Standalone five-product replay
+
+We integrated the shared classifier into the standalone pipeline after [edge reconstruction](SITE_RECESS.md). The earlier results above used a different upstream detector. In this replay box 023 already had a prediction, so the line check left it untouched. Box 043 was still empty. A narrow, straight object crossed a compartment with a highly variable texture.
+
+We refit both shared classifiers from healthy training photos and synthetic insertions. The five collections share one set of network weights for each method and seed. Each collection supplies its own healthy edge frequency map and threshold. The standalone runner reuses the loaded training and validation arrays. Existing predictions bypass the check. The method does not read ground truth or archived counts at prediction time.
+
+| Method | Additional real defects found, seeds 42 / 7 | Additional healthy alarms |
+|---|---:|---:|
+| Paired edges without surrounding texture and frequency | 0 / 0 | 0 / 0 |
+| Full classifier, single edge | 1 / 1 | 2 / 4 |
+| Full classifier, paired edges | 1 / 1 | 0 / 0 |
+
+We scored 597 and 604 empty predictions and compared the three methods' pixel counts with the earlier proposal archive. All eligible counts matched. The remaining records came from the preceding replay. The paired classifier changed only box 043, where 342 of 360 predicted pixels overlapped the 456 annotated pixels. Dice was 83.82%. It missed 114 annotated pixels. No logical prediction changed.
+
+Mean structural Dice per damaged box rose from 54.25% and 51.96% to 55.18% and 52.89%. Complete structural misses across all five collections fell from 35 and 38 to 34 and 37 of 432. All 15 pooled thresholds still passed in both replays.
+
+For a transfer control, we trained the classifier on the other four products and rescored all eligible breakfast boxes. Both runs again changed only 043 and produced the same counts. This tests transfer of the classifier on one real example. Healthy box images still supplied the frequency map and calibration threshold. This result was already known from the earlier experiment, and the geometric pairing and outline rules are still engineered.
+
+To refit the complete standalone pipeline, compare `recess_selected`, `thread_no_context`, `thread_single` and `thread_paired`. Supply the roots in the order shown to reproduce the training batches.
+
+```sh
+python -m unittest tests.test_site_thread
+python -m normal_parts.site_correspond_gate_check "$JUICE" "$BREAKFAST" "$BAGS" "$PINS" "$CONNECTORS" --thread
+```

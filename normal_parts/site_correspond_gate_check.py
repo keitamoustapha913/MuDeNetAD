@@ -9,7 +9,7 @@ import torch
 
 from localization_metrics import load_mask
 
-from . import site_recheck, site_shortfall
+from . import site_recheck, site_shortfall, site_thread
 from .data import load_normals, read
 from .five_product_audit import COUNTS, audit
 from .grid_context import describe
@@ -150,9 +150,11 @@ def run(
     glint=False,
     cast=False,
     recess=False,
+    thread=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    recess = recess or thread
     cast = cast or recess
     glint = glint or cast
     contact = contact or glint
@@ -218,9 +220,12 @@ def run(
     color = color or layout
     review = review or color
     groups = {}
+    line_records = {}
     seeds = (42, 7)
     for root in roots:
         train, val = [load_normals(root / g / "good") for g in ("train", "validation")]
+        if thread:
+            line_records[root] = site_thread.collect_images(train, val)
         support = FineSupport.learn(train, val) if fine_support else None
         inventories = []
         for seed in seeds:
@@ -581,6 +586,9 @@ def run(
         names += Cast.names
     if recess:
         names += Recess.names
+    if thread:
+        names += site_thread.NAMES
+        line_models = {s: site_thread.shared(line_records, s) for s in seeds}
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -1066,6 +1074,10 @@ def run(
                         if recess_check
                         else [options[-1]] * len(Recess.names)
                     )
+                if thread:
+                    options.extend(
+                        site_thread.options(line_models[seed][root], im, options[-1])
+                    )
                 if observe:
                     observe(
                         root,
@@ -1155,6 +1167,7 @@ if __name__ == "__main__":
     parser.add_argument("--glint", action="store_true")
     parser.add_argument("--cast", action="store_true")
     parser.add_argument("--recess", action="store_true")
+    parser.add_argument("--thread", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1228,4 +1241,5 @@ if __name__ == "__main__":
         glint=args.glint,
         cast=args.cast,
         recess=args.recess,
+        thread=args.thread,
     )
