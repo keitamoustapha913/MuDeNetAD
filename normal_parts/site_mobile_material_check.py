@@ -15,7 +15,8 @@ from .site_mass_geometry_check import summarize
 from .site_mobile_material import MobileInventory, MobileMaterial
 
 
-def check(root, spans=False, turns=False, shared=False, recount=False):
+def check(root, spans=False, turns=False, shared=False, recount=False, space=False):
+    recount = recount or space
     turns = turns or recount
     spans = spans or turns
     train = load_normals(root / "train/good")
@@ -37,6 +38,11 @@ def check(root, spans=False, turns=False, shared=False, recount=False):
 
             mobile.counter = SpanCount.learn(train, validation, mobile.span, seed)
             print("surplus threshold", mobile.counter.threshold, flush=True)
+            if space:
+                from .site_free_space import FreeSpace
+
+                mobile.space = FreeSpace.learn(train, mobile.compact, mobile.span, seed)
+                print("learned free space", flush=True)
         records = {}
         for path in sorted(root.glob("test/*/*.png")):
             image = read(path)
@@ -86,6 +92,11 @@ if __name__ == "__main__":
         action="store_true",
         help="learn aligned candidate validity (implies --turns)",
     )
+    parser.add_argument(
+        "--space",
+        action="store_true",
+        help="predict available area for missing parts (implies --recount)",
+    )
     args = parser.parse_args()
     for root in args.roots:
-        check(root, args.spans, args.turns, args.shared, args.recount)
+        check(root, args.spans, args.turns, args.shared, args.recount, args.space)

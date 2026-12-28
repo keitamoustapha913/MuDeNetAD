@@ -91,3 +91,20 @@ Run `python -m normal_parts.site_mobile_material_check "$BAGS" --recount` for a 
 For each healthy validation photo we sort the five neural scores separately at each quarter-turn and take the median at each rank. An additional part must score above both the highest validation third-place score and the fifth percentile of validation second-place scores. The latter requires evidence comparable to a relatively weak genuine part.
 
 For a new image the check preserves compact and whole-inventory alarms. Elsewhere, if the third candidate clears the limit, each view groups its three best candidates by nearest learned length and outlines the repeated type using the learned templates. We retain the union of the four outlines. Otherwise we retain the image vote. The assumption of a normal pair and the repeated-type rule remain hand-designed. The command reports this variant as `recount` alongside the existing controls.
+
+### End-to-end inventory selection
+
+A fresh `--shared` run fitted both seeds on all five healthy collections. Both runs selected the mobile inventory on bags. The template, count, intact matching, length, missing, partner, envelope, union, pixel vote and image vote rows all reproduced the separate runs to the three decimals printed by the audit. Together with the fixed layouts above, this covers two of five products. Declined products still require a different representation.
+
+## Learning where a missing part could have been
+
+The broad alarm covered a fixed rectangle, including pixels visibly occupied by existing parts. The largest errors on bags included two kinds of failure. Many correct inventory warnings had inaccurate outlines. Some incorrect inventory warnings covered nearly the entire bag for a localized length defect. This experiment addresses the first problem only.
+
+The optional `--space` experiment learns two pixel maps from healthy photographs. The first estimates where parts can move. Its positive examples come from the convex hull of detected compact centers expanded by two estimated radii. Points farther than another four estimated radii outside this support supply negatives. Intermediate points receive no membership loss. The second map predicts currently occupied pixels. Its provisional labels come from disks around detected compact parts and aligned templates of elongated parts. Those shapes are still engineered. No hand-drawn bag boundary enters the network.
+
+Three convolution layers with dilations 1, 2 and 4 read quarter-resolution color images without position channels. Two logits predict membership and occupancy. The audit reports membership alone as `area` and membership excluding occupied pixels as `free`. Only whole-inventory alarms are eligible. A wrong decision to issue a whole-inventory warning can still erase the actual local defect.
+
+```bash
+python -m normal_parts.site_mobile_material_check "$BAGS" --space
+python -m unittest tests.test_site_free_space tests.test_site_span_count tests.test_site_mobile_material
+```
