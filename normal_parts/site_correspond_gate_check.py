@@ -20,6 +20,7 @@ from .site_cross_patch import Cross
 from .site_enclosure import Enclosure
 from .site_field import Field
 from .site_inset import Inset
+from .site_interleaving import Interleaving
 from .site_region_mixture import Mixture
 from .site_region_presence import Region
 from .site_region_transfer import Transfer
@@ -50,9 +51,11 @@ def run(
     enclosure=False,
     assortment=False,
     texture=False,
+    interleaving=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    texture = texture or interleaving
     assortment = assortment or texture
     enclosure = enclosure or assortment
     inset = inset or enclosure
@@ -115,6 +118,7 @@ def run(
                 Assortment.learn(regions, train, val, seed) if assortment else None
             )
             surface = Texture.learn(tr, train, val, seed) if texture else None
+            order = Interleaving.learn(tr, val) if interleaving else None
             inventories.append(
                 (
                     inventory,
@@ -132,6 +136,7 @@ def run(
                     area_check,
                     mix_check,
                     surface,
+                    order,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -178,6 +183,8 @@ def run(
         names += Assortment.names
     if texture:
         names += Texture.names
+    if interleaving:
+        names += Interleaving.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -211,6 +218,7 @@ def run(
                 area_check,
                 mix_check,
                 surface,
+                order,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -293,6 +301,12 @@ def run(
                         if surface
                         else [options[-1]] * len(Texture.names)
                     )
+                if interleaving:
+                    options += (
+                        order.options(im, options[-1])
+                        if order
+                        else [options[-1]] * len(Interleaving.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -335,6 +349,7 @@ if __name__ == "__main__":
     parser.add_argument("--enclosure", action="store_true")
     parser.add_argument("--assortment", action="store_true")
     parser.add_argument("--texture", action="store_true")
+    parser.add_argument("--interleaving", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -353,4 +368,5 @@ if __name__ == "__main__":
         enclosure=args.enclosure,
         assortment=args.assortment,
         texture=args.texture,
+        interleaving=args.interleaving,
     )
