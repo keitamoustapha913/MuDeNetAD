@@ -48,3 +48,16 @@ The fragment option includes the end detector. Both apply only when healthy disc
 Using one radius for the extension search raised pooled structural Dice from 34.40 / 34.84% to 53.99 / 54.80%. Mean Dice per damaged photo rose to 45.91 / 46.73%. Complete misses changed from 16 / 18 to 17 / 18. The first run lost overlap on photo 015 because a nearby divider obscured the direction of the fragment.
 
 We investigated that one error by varying the radius between half the learned scale and the full scale. A slight change in center shifted the best direction sharply. For contrast below 20 we now test each integer radius in that range and take the strongest response. Instead of snapping to a single principal axis, combine predictions within 30 degrees of the estimated direction at five-degree intervals. We tested angular margins of 0, 15, 30 and 45 degrees on photo 015. This choice is retrospective and its evidence rests on one difficult example. The comparison command retains the original single-radius control.
+
+## Multiple radii and direction uncertainty
+
+The complete pushpin comparison used all 310 photos in each run. Both methods used the same fitted detector within each run.
+
+| Seed | Direction search | Structural Dice | Mean per damaged photo | Complete misses / 81 | Healthy alarms / 138 |
+|---|---|---:|---:|---:|---:|
+| 42 | Single radius | 53.99% | 45.91% | 17 | 1 |
+| 42 | Multiple radii and angular sweep | 54.54% | 46.49% | 16 | 1 |
+| 7 | Single radius | 54.80% | 46.73% | 18 | 2 |
+| 7 | Multiple radii and angular sweep | 55.30% | 47.29% | 18 | 2 |
+
+The sweep restored overlap in one run and improved the outline in the other. Logical Dice stayed at 91.39% and 91.62%. The two runs reuse the same photographs, so they cannot establish how often this correction helps on new fragments. Structural localization remains well below 85%.

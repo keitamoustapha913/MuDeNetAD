@@ -32,6 +32,8 @@ Both replays marked at least one correct pixel in each of the 561 logical cases.
 
 [Learning separate limits for different wire colors](SITE_CROSS_SECTION.md) recovered two narrow marks on connectors. The direct comparison and neural agreement gave identical real-photo counts. Mean combined Dice across all 993 defective photos reached 80.78% and 80.50%.
 
+In the separate [shared inventory experiment on pushpins](SITE_AXIS_DAMAGE.md#multiple-radii-and-direction-uncertainty), trying several directions for a broken part raised structural Dice to 54.54% and 55.30%. This remains below the hybrid results in the table above.
+
 ## What did the inspector learn?
 
 | Product | What a good example teaches | Example of a logical problem |
