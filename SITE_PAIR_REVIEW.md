@@ -56,3 +56,14 @@ python -m normal_parts.site_correspond_gate_check "$JUICE" "$BREAKFAST" "$BAGS" 
 python -m normal_parts.site_pair_review_check "$JUICE" "$BREAKFAST" "$BAGS" "$PINS" "$CONNECTORS"
 python -m unittest tests.test_site_pair_review tests.test_reciprocal_verify
 ```
+
+## Fresh evaluation
+
+A fresh fit and evaluation across all five collections produced 1,568 records per training start. Both review methods reproduced the replay counts for every photo, as checked by hashing the sorted JSON count dictionaries. The incoming exposure baseline also matched [its reference digests](SITE_EXPOSURE.md#fresh-five-product-verification).
+
+| Seed | Linear and neural review SHA-256 |
+|---|---|
+| 42 | `adc7d1426c8a66876534e4c7021f5fbb159b093d759bc1faa208d81b36f0f15b` |
+| 7 | `921252172570f014727a7ddf44c356cc82ad7c3d2210fe61bdc5e147fe5114a0` |
+
+This process loaded the review before the interior brightness check was added. The cut challenge above tests that additional check separately. Identical counts cannot establish identical pixel locations.
