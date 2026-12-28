@@ -10,13 +10,18 @@ from torch import nn
 from .constellation import chroma
 
 
+def support_mask(image, cut, width):
+    side = image[:, : image.shape[1] // 2]
+    size = 2 * round(0.75 * width) + 1
+    return cv.morphologyEx(
+        np.uint8(chroma(side) > cut), cv.MORPH_OPEN, np.ones((size, size), "uint8")
+    )
+
+
 def measure(image, direction, cut, width):
     """Return contact, attachment row, body center and local pose features."""
     side = image[:, : image.shape[1] // 2]
-    size = 2 * round(0.75 * width) + 1
-    mask = cv.morphologyEx(
-        np.uint8(chroma(side) > cut), cv.MORPH_OPEN, np.ones((size, size), "uint8")
-    )
+    mask = support_mask(image, cut, width)
     rows, x = np.where(mask)
     if not len(rows):
         return None
@@ -89,11 +94,15 @@ def supported(features, healthy, width):
     return (tilt <= tilt[healthy].max()).all(1) & (reach <= reach[healthy].max()).all(1)
 
 
-def observations(train, val, test, axis, colors, width):
+def color_cut(train):
     sample = train[:: max(1, len(train) // 48)]
-    cut = cv.threshold(
+    return cv.threshold(
         np.vstack([chroma(im)[::6, ::6] for im in sample]), 0, 1, cv.THRESH_OTSU
     )[0]
+
+
+def observations(train, val, test, axis, colors, width):
+    cut = color_cut(train)
     frames = np.full((len(colors), 2, 6), np.nan)
     for i, raw in enumerate(chain(train, val, test)):
         im = raw.swapaxes(0, 1) if axis else raw

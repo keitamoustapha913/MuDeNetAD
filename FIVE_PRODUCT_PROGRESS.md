@@ -47,6 +47,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Tracing a connection with unfamiliar color](RECIPROCAL.md#tracing-a-visible-connection-with-unfamiliar-color) raised pooled structural Dice from 39.07–39.98% to 49.43–51.05% in the separate connector experiment. The grayscale classifier tightened six outlines. It recovered no complete misses. Healthy and logical predictions stayed unchanged.
 
+[Learning to locate missing edge sections](RECIPROCAL.md#locating-missing-sections-along-a-part-edge) recovered 12 damaged connectors in all three runs of the separate experiment. Pooled structural Dice reached 56.35–58.12%. A simpler depth check recovered one or two more photos and scored slightly higher. Neither check changed healthy or logical predictions.
+
 ## Standalone results after learning where surfaces appear
 
 [Discovering exposed regions from healthy images](SITE_EXPOSURE.md) replaced the earlier landmark dependency for this check. It improved the outline on box 006 in both main runs. Complete misses stayed unchanged. Only breakfast boxes activated the check, and a third fit missed the smaller object on 019.

@@ -271,3 +271,38 @@ Only structural photos 067–072 changed. Their mean Dice rose from 19.91% to 80
 This is retrospective evidence from six photos selected after inspecting the errors. It does not show generalization to other colors or products. At least 47 damaged photos still had no correctly localized pixels. The separate connector experiment remains below the structural target.
 
 Compare `origin_neural`, `gray_linear` and `gray_neural` in the same five-root run with `--spatial`. The targeted tests are in `tests.test_reciprocal_gray`.
+
+## Locating missing sections along a part edge
+
+On 12 previously missed connector photos, one colored part had a deep indentation. We inspected those failures before designing this experiment. We reused the healthy color threshold, trace width and paired orientation from the pose experiment. For each end we trace the edge facing its partner. The distance from the furthest point on that edge gives a 64-sample profile. We interpolate across empty rows, so a completely absent part cannot produce a useful profile.
+
+We train a one-dimensional convolutional network on healthy profiles with artificial indentations. Training adds depth over a random interval of 2–32 samples. The network predicts which samples changed. We require a peak above every healthy training and validation peak and project the longest positive run across the observed part width. The simpler control requires eight consecutive samples deeper than the deepest sustained drop on healthy examples. Both checks run only on empty incoming predictions. The edge representation, synthetic damage and rectangular projection are engineered choices.
+
+### Simulated cuts on healthy validation images
+
+We removed the inward three quarters of one part across a central band and repeated this on the opposite end. Each band height gives 120 examples from the same 60 validation photos. Mirroring puts the edited end on the left. The reference mask is the entire removed rectangle, including any background it contained. These images share their healthy originals with calibration. This tests sensitivity to the simulation and is not an independent evaluation.
+
+| Band height relative to part | Depth control mean Dice | Neural mean Dice across three seeds | Control photos with overlap | Neural photos with overlap |
+|---|---:|---:|---:|---:|
+| 1/16 | 17.46% | 21.62–23.01% | 61 | 42–44 |
+| 1/8 | 44.19% | 27.39–29.63% | 84 | 45–49 |
+| 1/4 | 44.52% | 34.24–34.33% | 70 | 51 |
+
+The network missed more simulated cuts at all sizes. Adding depth to an existing profile during training can leave the original edge variation inside a cut. Removing material from the image can flatten that variation or erase a row entirely.
+
+### Structural results on 85 connector photos
+
+| Seed | Previous pooled Dice | Depth pooled Dice | Neural pooled Dice | Mean per photo before → neural | Overlap before → neural | Depth overlap |
+|---|---:|---:|---:|---:|---:|---:|
+| 42 | 49.43% | 56.43% | 56.35% | 24.71% → 37.62% | 38 → 50 | 51 |
+| 7 | 50.88% | 58.09% | 57.96% | 24.74% → 37.65% | 37 → 49 | 51 |
+| 13 | 51.05% | 58.24% | 58.12% | 24.78% → 37.69% | 37 → 49 | 51 |
+
+Both approaches recovered structural photos 073–084. The neural check changed only those 12 masks. The depth control also overlapped photo 023 and, for seeds 7 and 13, photo 016. Both retained the single healthy alert and all 108 logical overlaps. The other four products had no eligible pair. These results do not establish a neural advantage. They leave at least 34 complete misses even with the simpler check, so this remains separate from the main detector.
+
+Compare `gray_neural`, `notch_depth` and `notch_neural` in the five-root spatial run. For the simulation, supply the width measured in that run.
+
+```bash
+python -m normal_parts.reciprocal_notch_check "$CONNECTORS" --width 9
+python -m unittest tests.test_reciprocal_notch
+```

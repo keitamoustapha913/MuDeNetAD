@@ -9,6 +9,7 @@ from torch import nn
 
 from . import (
     reciprocal_gray,
+    reciprocal_notch,
     reciprocal_origin,
     reciprocal_scale,
     reciprocal_section,
@@ -273,4 +274,18 @@ def refine(train, val, photos, axis, seed, prior, alerts, *, native=None):
                     for i, mask in changes.items():
                         maps[i] = mask.astype("f")
                     results["gray_" + label] = maps
+                baseline = results.get(
+                    "gray_neural",
+                    results.get(
+                        "origin_neural",
+                        results.get("tilt_neural", results["native_range"]),
+                    ),
+                )
+                for label, changes in reciprocal_notch.compare(
+                    *native, axis, width, baseline, seed
+                ).items():
+                    maps = list(baseline)
+                    for i, mask in changes.items():
+                        maps[i] = mask.astype("f")
+                    results["notch_" + label] = maps
     return results
