@@ -17,6 +17,7 @@ from .site_chromatic_review import ColorReview, coherent
 from .site_correspond_gate import Inventory
 from .site_cross_patch import Cross
 from .site_field import Field
+from .site_inset import Inset
 from .site_region_mixture import Mixture
 from .site_region_presence import Region
 from .site_region_transfer import Transfer
@@ -42,9 +43,11 @@ def run(
     observe=None,
     transfer=False,
     field=False,
+    inset=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    field = field or inset
     transfer = transfer or field
     mixture = mixture or transfer
     regional = regional or mixture
@@ -93,6 +96,7 @@ def run(
             )
             tr = Transfer(regions, train, val, seed) if transfer and mix else None
             boundary = Field.learn(regions, train, val, seed) if field else None
+            inner = Inset.learn(regions, train, val, seed) if inset else None
             inventories.append(
                 (
                     inventory,
@@ -106,6 +110,7 @@ def run(
                     mix,
                     tr,
                     boundary,
+                    inner,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -144,6 +149,8 @@ def run(
         names += Transfer.comparisons
     if field:
         names += Field.names
+    if inset:
+        names += Inset.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -173,6 +180,7 @@ def run(
                 mix,
                 tr,
                 boundary,
+                inner,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -231,6 +239,12 @@ def run(
                         if boundary
                         else [options[-1]] * len(Field.names)
                     )
+                if inset:
+                    options += (
+                        inner.options(im, options[-1])
+                        if inner
+                        else [options[-1]] * len(Inset.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -269,6 +283,7 @@ if __name__ == "__main__":
     parser.add_argument("--mixture", action="store_true")
     parser.add_argument("--transfer", action="store_true")
     parser.add_argument("--field", action="store_true")
+    parser.add_argument("--inset", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -283,4 +298,5 @@ if __name__ == "__main__":
         mixture=args.mixture,
         transfer=args.transfer,
         field=args.field,
+        inset=args.inset,
     )
