@@ -74,6 +74,7 @@ from .site_remnant import Review
 from .site_rim_gap import RimGap
 from .site_ring_scale import RingScale
 from .site_rod import Rod
+from .site_role_map import Roles
 from .site_satellite import Satellite
 from .site_scar import Scar
 from .site_segment import calibrate, evidence, fit, masks, samples, scores
@@ -179,9 +180,11 @@ def run(
     curved=False,
     mixed=False,
     furrow=False,
+    role_map=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    furrow = furrow or role_map
     mixed = mixed or furrow
     curved = curved or mixed
     interior = interior or curved
@@ -269,6 +272,7 @@ def run(
     curved_models = {}
     mixed_models = {}
     furrow_models = {}
+    role_models = {}
     line_records = {}
     strip_samples = []
     strip_rng = np.random.default_rng(42)
@@ -449,6 +453,10 @@ def run(
                     )
                 if furrow:
                     furrow_models[root, seed] = Furrow.learn(
+                        exposure_models[root, seed], train, val, seed
+                    )
+                if role_map:
+                    role_models[root, seed] = Roles.learn(
                         exposure_models[root, seed], train, val, seed
                     )
                 interior_models[root, seed] = Interior.learn(
@@ -700,6 +708,8 @@ def run(
         names += Mixed.names
     if furrow:
         names += Furrow.names
+    if role_map:
+        names += Roles.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         if continuity_score:
@@ -1295,6 +1305,14 @@ def run(
                         if trough
                         else [prior] * len(Furrow.names)
                     )
+                if role_map:
+                    roles = role_models[root, seed]
+                    prior = options[-1]
+                    options.extend(
+                        roles.options(im, prior)
+                        if roles
+                        else [prior] * len(Roles.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -1397,6 +1415,7 @@ if __name__ == "__main__":
     parser.add_argument("--curved", action="store_true")
     parser.add_argument("--mixed", action="store_true")
     parser.add_argument("--furrow", action="store_true")
+    parser.add_argument("--role-map", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1483,4 +1502,5 @@ if __name__ == "__main__":
         curved=args.curved,
         mixed=args.mixed,
         furrow=args.furrow,
+        role_map=args.role_map,
     )

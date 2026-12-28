@@ -61,6 +61,10 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Calibrating outlines and checking attachments](RECIPROCAL.md#fresh-connector-evaluation) brought the separate connector experiment above all three pooled targets in fresh runs. The selected-column variant reached **93.91% logical, 85.43–85.69% structural and 93.47–93.48% combined Dice**. It had zero healthy alarms and 24–28 complete structural misses. Mean Dice per damaged photo was only 47.75–49.05%. Removing one large defect can bring structural Dice below 85%. This experiment has not replaced the main detector.
 
+## Learning which positions are implicated in an inventory error
+
+[Learning positions from unordered healthy groups](SITE_ROLE_MAP.md) narrowed three compartment warnings in each replay. Breakfast box logical Dice rose from 87.23% and 87.18% to 87.89% and 87.84%. The nearest-center control captured most of the gain. No structural or healthy prediction changed.
+
 ## Learning expected line contrast
 
 [Comparing a narrow line with both sides](SITE_FURROW.md) recovered box 065 at 80.08% Dice in both starts. The neural predictor improved healthy contrast estimates. Both simpler controls matched the real outline. The replay left 27 and 29 of 432 damaged photos with no overlap. Mean Dice across all 993 defective photos reached 80.02% and 79.75%.
