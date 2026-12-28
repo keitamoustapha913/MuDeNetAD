@@ -21,3 +21,17 @@ python -m unittest tests.test_site_motion_inventory tests.test_site_border_link 
 ```
 
 The earlier shared diagnostic with patterns and presence alone declined bottles and connectors at both seeds. It selected regions for boxes, moving components for bags and stable positions for pins. These measurements use the same retrospective development benchmark as the [complete hybrid detector](FIVE_PRODUCT_PROGRESS.md). Its scores cannot be transferred to this experiment.
+
+## Logical localization by selected representation
+
+This comparison combines the unchanged branches from three diagnostic commands. The first three branches took precedence in the run with `--patterns --presence`. The two previously declined collections were refitted through the full sequence with `--patterns --presence --motion`. All measurements are from real test photographs at seeds 42 / 7. Healthy alarms contribute to pooled Dice.
+
+| Product | Selected representation | Logical Dice | Mean per logical photo | Complete misses | Healthy alarms |
+|---|---|---:|---:|---:|---:|
+| Juice bottles | Motion groups | 85.285 / 86.894% | 83.343 / 85.560% | 6 / 1 | 6 / 7 |
+| Breakfast boxes | Material regions | 86.994 / 83.958% | 81.736 / 77.181% | 2 / 5 | 0 / 0 |
+| Screw bags | Mobile inventory | 88.882 / 90.223% | 72.520 / 74.386% | 5 / 4 | 10 / 5 |
+| Pushpins | Fixed sites | 91.398 / 91.629% | 85.483 / 86.287% | 0 / 0 | 0 / 0 |
+| Splicing connectors | Paired supports | 94.008 / 93.980% | 75.643 / 75.544% | 13 / 13 | 0 / 0 |
+
+All ten pooled logical comparisons exceed 80%. The lower per-photo results on bags and connectors show why a pooled score alone is insufficient. The preliminary end-to-end seed 42 results also expose a gap in physical damage localization. Structural Dice was 46.32% for boxes, 1.79% for bags and 15.60% for pins. These branches were designed to inspect inventory. Treat the results as a baseline for adding physical damage detection.
