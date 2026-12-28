@@ -26,6 +26,7 @@ from .site_radial_scale import RadialScale
 from .site_region_exchange import Exchange
 from .site_region_inventory import RegionInventory
 from .site_region_local import LocalPatches
+from .site_region_occupancy import Occupancy
 from .site_region_patterns import Patterns
 from .site_span_residual import SpanResidual
 from .site_span_texture import SpanTexture
@@ -55,6 +56,7 @@ class Inventory:
     outline: LocalDepth | None = None
     edges: InventoryEdges | None = None
     partner: Partner | None = None
+    occupancy: Occupancy | None = None
     link_cells: LinkCells | None = None
     expansion: Expansion | None = None
     span_residual: SpanResidual | None = None
@@ -89,6 +91,7 @@ class Inventory:
         span_residual=False,
         expansion=False,
         partner=None,
+        occupancy=None,
         link_cells=None,
         faint_opening=None,
     ):
@@ -144,6 +147,10 @@ class Inventory:
         if link_cells and model is not None and isinstance(model.model, BorderLink):
             model.link_cells = LinkCells.learn(
                 model.model.bridge, train, validation, seed, link_cells
+            )
+        if occupancy and model is not None and isinstance(model.model, RegionInventory):
+            model.occupancy = Occupancy.learn(
+                model.model.mix, train, validation, seed, occupancy
             )
         if partner and model is not None and isinstance(model.model, BorderLink):
             model.partner = Partner.learn(
@@ -279,6 +286,8 @@ class Inventory:
             prior = self.faint_opening.predict(self.model.compact, image, prior)
         if self.fragment is not None and prior.any():
             return self.fragment.predict(self.model.mass, image, prior)
+        if self.occupancy is not None:
+            prior = self.occupancy.predict(self.model.mix, image, prior)
         if self.expansion is not None:
             prior = self.expansion.predict(self.model.bridge, image, prior)
         if self.link_cells is not None:

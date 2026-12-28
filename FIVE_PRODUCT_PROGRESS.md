@@ -1281,3 +1281,5 @@ The [five-product inventory run through the outline check](SITE_RADIAL_SCALE.md#
 [Finding unexpected material in the gap](SITE_SPAN_RESIDUAL.md) recovered 12 and 11 more damaged connectors. Structural Dice reached 84.47% and 83.72%. Mean structural Dice per damaged photo remained below 47% in both runs.
 
 [Checking whether a support has spread apart](SITE_EXPANSION.md) raised shared inventory connector structural Dice to 85.82% and 85.58%. Both seeds cleared all three pooled targets on connectors. One large defect accounts for crossing the structural threshold. The model still missed 31 and 32 damaged connectors out of 85.
+
+[Learning occupancy from relative position](SITE_REGION_OCCUPANCY.md) narrowed whole-compartment warnings in the shared breakfast-box model. Paired structural Dice rose to 81.21% and 76.60%. Both seeds outperformed the circular comparison and preserved the original logical predictions. The number of completely missed defects stayed unchanged.

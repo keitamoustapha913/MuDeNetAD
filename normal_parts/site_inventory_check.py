@@ -62,6 +62,7 @@ def check(
     span_residual=False,
     expansion=False,
     partner=None,
+    occupancy=None,
     link_cells=None,
     faint_opening=None,
 ):
@@ -91,6 +92,7 @@ def check(
         span_residual=span_residual,
         expansion=expansion,
         partner=partner,
+        occupancy=occupancy,
         link_cells=link_cells,
         faint_opening=faint_opening,
     )
@@ -138,6 +140,7 @@ if __name__ == "__main__":
     parser.add_argument("--radial-scale", choices=("direct", "learned"))
     parser.add_argument("--outline", choices=("stat", "learned"))
     parser.add_argument("--link-cells", choices=("direct", "learned"))
+    parser.add_argument("--occupancy", choices=("radius", "learned"))
     parser.add_argument("--partner", choices=("direct", "learned"))
     parser.add_argument("--expansion", action="store_true")
     parser.add_argument("--span-residual", action="store_true")
@@ -169,6 +172,7 @@ if __name__ == "__main__":
                 span_residual=args.span_residual,
                 expansion=args.expansion,
                 partner=args.partner,
+                occupancy=args.occupancy,
                 link_cells=args.link_cells,
                 faint_opening=args.faint_opening,
             )
