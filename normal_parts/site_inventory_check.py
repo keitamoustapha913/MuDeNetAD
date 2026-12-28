@@ -214,7 +214,7 @@ if __name__ == "__main__":
     parser.add_argument("--dim-span", action="store_true")
     parser.add_argument("--smooth-span", choices=("direct", "learned"))
     parser.add_argument("--rim-color", choices=("direct", "learned"))
-    parser.add_argument("--faint-opening", choices=("direct", "learned"))
+    parser.add_argument("--faint-opening", choices=("direct", "learned", "anchored"))
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)

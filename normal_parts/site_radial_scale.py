@@ -88,8 +88,21 @@ def fit(data, radii, seed):
     return n.eval()
 
 
+def anchored_band(logits, start):
+    """Select the most likely contiguous band beginning at the detected opening."""
+    band = np.zeros(len(logits), bool)
+    if not 0 <= start < len(logits):
+        return band
+    # Relative to an empty band, each included radius contributes its log odds.
+    gain = np.cumsum(logits[start:])
+    stop = gain.argmax()
+    if gain[stop] > 0:
+        band[start : start + stop + 1] = True
+    return band
+
+
 @torch.no_grad()
-def segment(im, pt, net, radii):
+def segment(im, pt, net, radii, *, start=None):
     length = 4 * radii[1]
     a = polar(im, pt[None], 2 * length)[0]
     profile = np.median(a, axis=0)
@@ -99,7 +112,11 @@ def segment(im, pt, net, radii):
     else:
         v = torch.from_numpy(profile) / 255
         logits = net(((v - v.mean()) / (0.03 + v.std()))[None, None])[0, 0]
-        band = logits.numpy() > 0
+        band = (
+            logits.numpy() > 0
+            if start is None
+            else anchored_band(logits.numpy(), start)
+        )
     y, x = np.ogrid[: im.shape[0], : im.shape[1]]
     d = np.rint(np.hypot(y - pt[1], x - pt[0])).astype(int)
     return (d < length) & band[d.clip(0, length - 1)]

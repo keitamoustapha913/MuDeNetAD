@@ -45,3 +45,33 @@ class RadialScaleTest(unittest.TestCase):
             review.predict(self.model, np.zeros_like(self.image), prior), prior
         )
         self.assertFalse(review.predict(self.model, self.image, prior)[90, 95])
+
+
+class AnchoredBandTest(unittest.TestCase):
+    def test_select_interval_by_total_log_odds(self):
+        from normal_parts.site_radial_scale import anchored_band
+
+        logits = np.array([9.0, -1.0, 4.0, -1.0, 2.0, -7.0, 3.0])
+        np.testing.assert_array_equal(
+            anchored_band(logits, 1), [False, True, True, True, True, False, False]
+        )
+
+    def test_require_positive_evidence_after_opening(self):
+        from normal_parts.site_radial_scale import anchored_band
+
+        logits = np.array([9.0, -3.0, 2.0])
+        for start in [-1, 1, 3]:
+            self.assertFalse(anchored_band(logits, start).any())
+
+    def test_agrees_with_exhaustive_search_over_single_bands(self):
+        from normal_parts.site_radial_scale import anchored_band
+
+        rng = np.random.default_rng(4)
+        for start in range(12):
+            logits = rng.normal(size=12)
+            scores = [
+                logits[start:stop].sum() for stop in range(start, len(logits) + 1)
+            ]
+            expected = np.zeros(len(logits), bool)
+            expected[start : start + np.argmax(scores)] = True
+            np.testing.assert_array_equal(anchored_band(logits, start), expected)

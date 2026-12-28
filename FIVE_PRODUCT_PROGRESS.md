@@ -15,7 +15,7 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Shared inventory model
 
-The [shared inventory comparison](SITE_INVENTORY_TOTALS.md) through the [color fringe review](SITE_COLOR_FRINGE.md) passes 14 of 15 product targets at both seeds. Logical and combined Dice clear 80% for every product. Bottles, breakfast boxes, pushpins and connectors clear 85% structural Dice in both runs. Breakfast boxes and connectors still have many missed individual defects. Pooled structural Dice across all five is 86.139% and 85.666%.
+The [shared inventory comparison](SITE_INVENTORY_TOTALS.md) through the [connected band review](SITE_ANCHORED_BAND.md) passes 14 of 15 product targets at both seeds. Logical and combined Dice clear 80% for every product. Bottles, breakfast boxes, pushpins and connectors clear 85% structural Dice in both runs. Breakfast boxes and connectors still have many missed individual defects. Pooled structural Dice across all five is 86.217% and 85.724%.
 
 ## Earlier hybrid model
 
@@ -1313,3 +1313,5 @@ The [five-product inventory run through the outline check](SITE_RADIAL_SCALE.md#
 [Keeping missing parts within their learned compartments](SITE_CONSTRAINED_BREAK.md) raised pushpin structural Dice to 85.059% and 85.415%. The shared inventory model now clears 14 of 15 pooled targets at both seeds. Screw-bag structural Dice remains below 85%.
 
 [Following faint color beside a detected object](SITE_COLOR_FRINGE.md) raised pushpin structural Dice to 85.754% and 86.098%. The result stayed above 85% after removing any single photo. All additional overlap came from one annotation that included a reflection.
+
+[Keeping the outline attached to an opening](SITE_ANCHORED_BAND.md) raised screw-bag structural Dice to 76.556% and 77.417%. It corrected one oversized ring in both runs. Eight damaged bags still had no overlap.

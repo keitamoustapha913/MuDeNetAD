@@ -27,6 +27,6 @@ On 031 the warnings shrank from 5,408 and 5,287 pixels to 1,188 and 1,123. Corre
 
 ## Reproduction and limits
 
-Run the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on screw bags with and without `--patch-memory`. Other products retain their preceding results. The patch measurements, neighborhood sizes and decision rules are engineered. We inspected benchmark errors and tried different smoothing, overlap and size choices. This is a retrospective improvement and does not demonstrate fully neural discovery.
+Run the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on screw bags with `--faint-opening learned` in place of `--faint-opening anchored`, with and without `--patch-memory`. Other products retain their preceding results. The patch measurements, neighborhood sizes and decision rules are engineered. We inspected benchmark errors and tried different smoothing, overlap and size choices. This is a retrospective improvement and does not demonstrate fully neural discovery.
 
 Refitting the patch collection from healthy images on the existing upstream span models reproduced all 341 prototype masks per seed.

@@ -52,17 +52,18 @@ class FaintOpening:
     limit: float
     minimum: float
     net: torch.nn.Module | None
+    anchored: bool = False
 
     @classmethod
     def learn(cls, model, arc, train, validation, seed, method):
-        if method not in ("learned", "direct"):
+        if method not in ("learned", "direct", "anchored"):
             raise ValueError(method)
         if arc.radii[0] < 6 or arc.radii[0] + 6 > len(model.pattern) // 2:
             return None
         _, data = collect(train, model)
         minimum = float(np.quantile(coverage(data, arc.radii[0]), 0.01))
-        net = fit(data, arc.radii, seed) if method == "learned" else None
-        detector = cls(arc.radii, 0.0, minimum, net)
+        net = fit(data, arc.radii, seed) if method != "direct" else None
+        detector = cls(arc.radii, 0.0, minimum, net, method == "anchored")
         detector.limit = max(detector.locate(model, im)[0] for im in validation)
         return detector
 
@@ -79,7 +80,9 @@ class FaintOpening:
         profiles = polar(image, point[None], 2 * (r + 7))[0]
         if coverage(profiles, r) < self.minimum:
             return prior
-        mask = segment(image, point, self.net, self.radii)
+        mask = segment(
+            image, point, self.net, self.radii, start=r if self.anchored else None
+        )
         if not mask.any() or (mask & prior).any():
             return prior
         return mask
