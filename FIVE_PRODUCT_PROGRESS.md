@@ -13,7 +13,11 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
-## Latest five-product replay
+## Shared inventory model
+
+The [shared inventory comparison](SITE_INVENTORY_TOTALS.md) through the [depth check](SITE_REGION_DEPTH.md) passes 12 of 15 product targets at both seeds. Logical and combined Dice clear 80% for every product. Only breakfast boxes and connectors clear 85% structural Dice in both runs. Both still have many missed individual defects. Pooled structural Dice across all five is 81.82% and 83.75%.
+
+## Earlier hybrid model
 
 The [wire cross-section experiment](SITE_CROSS_SECTION.md) includes the optional checks through `--cross-section`. Each pair shows seeds 42 and 7. Pooled Dice gives large defects more influence. The last column gives each damaged photo equal weight.
 

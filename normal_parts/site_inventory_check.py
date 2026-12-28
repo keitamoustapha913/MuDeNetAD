@@ -144,7 +144,9 @@ if __name__ == "__main__":
     parser.add_argument("--radial-scale", choices=("direct", "learned"))
     parser.add_argument("--outline", choices=("stat", "learned"))
     parser.add_argument("--link-cells", choices=("direct", "learned"))
-    parser.add_argument("--occupancy", choices=("radius", "learned"))
+    parser.add_argument(
+        "--occupancy", choices=("radius", "learned", "learned-area", "learned-depth")
+    )
     parser.add_argument("--partner", choices=("direct", "learned"))
     parser.add_argument("--spread", action="store_true")
     parser.add_argument("--contrast", action="store_true")

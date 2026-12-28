@@ -5,7 +5,13 @@ from unittest.mock import Mock
 import numpy as np
 import torch
 
-from normal_parts.site_region_occupancy import Occupancy, fit, largest, offsets
+from normal_parts.site_region_occupancy import (
+    Occupancy,
+    fit,
+    largest,
+    offsets,
+    thickest,
+)
 
 
 class RegionOccupancyTests(unittest.TestCase):
@@ -51,3 +57,34 @@ class RegionOccupancyTests(unittest.TestCase):
         self.assertIs(obj.predict(mix, None, local), local)
         obj.extension.proposal.assert_not_called()
         self.assertIs(obj.predict(mix, None, prior), prior)
+
+    def test_depth_favors_compact_patch_over_long_strip(self):
+        roi = np.ones((20, 40), bool)
+        mask = np.zeros_like(roi)
+        mask[:2] = True
+        mask[10:15, 10:15] = True
+        depth, selected = thickest(roi, mask[roi])
+        self.assertEqual(depth, 3)
+        self.assertEqual(selected.sum(), 25)
+        self.assertEqual(largest(roi, mask[roi])[0], 80)
+        empty = np.zeros_like(mask)
+        self.assertFalse(thickest(roi, empty[roi])[1].any())
+        self.assertEqual(thickest(roi, roi[roi])[0], 10)
+
+    def test_blank_check_requires_expected_count_and_exceeds_limit(self):
+        prior = np.zeros((20, 20), bool)
+        obj = Occupancy(None, None, 0, Mock(), None, fallback="depth", fallback_limit=4)
+        obj.measure = Mock(return_value=(4, np.ones((5, 5), bool)))
+        detector = Mock()
+        mix = SimpleNamespace(
+            crowd=SimpleNamespace(limit=1, radius=2, detector=detector),
+            layouts=np.zeros((1, 2, 2)),
+        )
+        detector.locate.return_value = ([5], [5], [2])
+        self.assertIs(obj.predict(mix, None, prior), prior)
+        obj.measure.assert_not_called()
+        detector.locate.return_value = ([5, 12], [5, 11], [2, 2])
+        self.assertIs(obj.predict(mix, None, prior), prior)
+        obj.measure.return_value = (5, np.ones((5, 5), bool))
+        self.assertTrue(obj.predict(mix, None, prior).all())
+        self.assertFalse(prior.any())

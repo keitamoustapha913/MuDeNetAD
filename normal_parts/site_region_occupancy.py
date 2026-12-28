@@ -29,6 +29,17 @@ def largest(roi, visible):
     return int(stats[i, cv.CC_STAT_AREA]), labels == i
 
 
+def thickest(roi, visible):
+    """Choose the connected patch with the largest inscribed disk."""
+    mask = np.zeros(roi.shape, "B")
+    mask[roi] = visible
+    if not mask.any():
+        return 0.0, mask > 0
+    distance = cv.distanceTransform(np.pad(mask, 1), cv.DIST_L2, 5)[1:-1, 1:-1]
+    _, labels = cv.connectedComponents(mask)
+    return float(distance.max()), labels == labels.flat[distance.argmax()]
+
+
 def fit(delta, occupied, seed):
     x = torch.from_numpy(delta.reshape(-1, 2))
     y = torch.from_numpy(occupied.reshape(-1)).float()
@@ -57,10 +68,12 @@ class Occupancy:
     extension: Extension
     net: nn.Module | None
     limit: int = 0
+    fallback: str | None = None
+    fallback_limit: float = 0.0
 
     @classmethod
     def learn(cls, mix, train, validation, seed, method):
-        if method not in ("radius", "learned"):
+        if method not in ("radius", "learned", "learned-area", "learned-depth"):
             raise ValueError(f"Unknown occupancy model {method}")
         crowd = mix.crowd
         distance = cv.distanceTransform((~crowd.part).astype("B"), cv.DIST_L2, 5)
@@ -70,7 +83,7 @@ class Occupancy:
         colors = np.stack([saturation(im)[roi] for im in train])
         cut = cv.threshold(colors.reshape(-1, 1), 0, 1, cv.THRESH_OTSU)[0]
         net = None
-        if method == "learned":
+        if method.startswith("learned"):
             delta = np.stack(
                 [offsets(xy, points[:, ::-1], crowd.radius) for points in mix.layouts]
             )
@@ -81,20 +94,44 @@ class Occupancy:
             result.measure(im, pts[:-1], crowd.radius)[0]
             for im, pts in zip(validation, locations, strict=True)
         )
+        if method.startswith("learned-"):
+            result.fallback = method.split("-")[1]
+            peak = result.limit
+            if result.fallback == "depth":
+                peak = max(
+                    result.measure(im, pts[:-1], crowd.radius, thickest)[0]
+                    for im, pts in zip(validation, locations, strict=True)
+                )
+            result.fallback_limit = 1.5 * peak
         return result
 
     @torch.no_grad()
-    def measure(self, image, points, radius):
+    def measure(self, image, points, radius, score=largest):
         delta = offsets(self.xy, points, radius)
         if self.net is None:
             outside = np.linalg.norm(delta, axis=1) > 1
         else:
             outside = self.net(torch.from_numpy(delta)).sigmoid().numpy()[:, 0] < 0.2
         visible = saturation(image)[self.roi] > self.cut
-        return largest(self.roi, visible & outside)
+        return score(self.roi, visible & outside)
 
     def predict(self, mix, image, prior):
         c = mix.crowd
+        if self.fallback and not prior.any():
+            points = np.column_stack(c.detector.locate(image))
+            active = points[points[:, 2] > c.limit]
+            if len(active) != mix.layouts.shape[1]:
+                return prior
+            score = thickest if self.fallback == "depth" else largest
+            value, mask = self.measure(image, active, c.radius, score)
+            if value <= self.fallback_limit:
+                return prior
+            return (
+                cv.resize(
+                    mask.astype("B"), prior.shape[::-1], interpolation=cv.INTER_NEAREST
+                )
+                > 0
+            )
         if not np.array_equal(prior, c.part):
             return prior
         extended = self.extension.proposal(image, prior)
