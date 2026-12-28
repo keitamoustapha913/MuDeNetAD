@@ -154,6 +154,14 @@ class MaterialCodes:
         probabilities = encode(model, val)
         if np.mean(probabilities.argmax(3) == reference.argmax(2)) < 0.9:
             return None
+        return cls.from_parts(model, parts, train, validation, val, probabilities)
+
+    @classmethod
+    def from_parts(cls, model, parts, train, validation, val=None, probabilities=None):
+        if val is None:
+            val = np.stack([patches(im) for im in validation])
+        if probabilities is None:
+            probabilities = encode(model, val)
         statistics = summarize_images(model, parts, train)
         limits = calibrate(statistics, describe(model, parts, val))
         disagreement = np.max([fields(p, parts) for p in probabilities], axis=0)

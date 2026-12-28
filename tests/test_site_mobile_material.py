@@ -140,3 +140,24 @@ class SharedInventoryTests(unittest.TestCase):
             self.assertIs(model.predict("im"), fixed.return_value.predict.return_value)
             loose.assert_not_called()
             materials.assert_not_called()
+
+    def test_shared_presence_requested_once_on_mobile_path(self):
+        from unittest.mock import Mock, patch
+
+        from normal_parts import site_inventory as inventory
+
+        mobile = Mock(spec=inventory.MobileInventory)
+        with (
+            patch.object(inventory, "weights"),
+            patch.object(
+                inventory.VisibleInventory, "learn_from_mass", return_value=None
+            ),
+            patch.object(inventory.MobileInventory, "learn", return_value=(mobile, {})),
+            patch.object(inventory.MaterialCodes, "learn") as materials,
+        ):
+            model = inventory.Inventory.learn(
+                "train", "val", 42, presence=True, patterns=True
+            )
+            self.assertIs(model.model, mobile)
+            mobile.fit_checks.assert_called_once_with("train", "val", 42, presence=True)
+            materials.assert_not_called()

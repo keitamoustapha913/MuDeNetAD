@@ -237,6 +237,22 @@ class MobileInventory:
             return None, report
         return cls(compact, Span.learn(train, validation, seed)), report
 
+    def fit_checks(self, train, validation, seed, *, space=False, presence=False):
+        """Learn all requested refinements from healthy examples."""
+        from .site_span_count import SpanCount
+
+        if self.span is None:
+            return
+        self.counter = SpanCount.learn(train, validation, self.span, seed)
+        if space or presence:
+            from .site_free_space import FreeSpace
+
+            self.space = FreeSpace.learn(train, self.compact, self.span, seed)
+        if presence:
+            from .site_span_presence import Presence
+
+            self.presence = Presence.learn(validation, self.span, self.counter, seed)
+
     def options(self, image, *, turns=False):
         masks = self.compact.options(image)
         if self.span is None:

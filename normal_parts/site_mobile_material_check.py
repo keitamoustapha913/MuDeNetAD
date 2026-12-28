@@ -23,7 +23,11 @@ def check(
     recount=False,
     space=False,
     presence=False,
+    nested=False,
+    patterns=False,
 ):
+    nested = nested or patterns
+    shared = shared or nested
     space = space or presence
     recount = recount or space
     turns = turns or recount
@@ -32,7 +36,14 @@ def check(
     validation = load_normals(root / "validation/good")
     for seed in (42, 7):
         if shared:
-            model = Inventory.learn(train, validation, seed)
+            model = Inventory.learn(
+                train,
+                validation,
+                seed,
+                nested=nested,
+                patterns=patterns,
+                presence=presence,
+            )
             report = type(model.model).__name__ if model else "abstain"
         else:
             model, report = (MobileInventory if spans else MobileMaterial).learn(
@@ -43,22 +54,13 @@ def check(
             continue
         mobile = model.model if shared else model
         if recount and isinstance(mobile, MobileInventory) and mobile.span is not None:
-            from .site_span_count import SpanCount
-
-            mobile.counter = SpanCount.learn(train, validation, mobile.span, seed)
+            if not (shared and presence):
+                mobile.fit_checks(
+                    train, validation, seed, space=space, presence=presence
+                )
             print("surplus threshold", mobile.counter.threshold, flush=True)
-            if space:
-                from .site_free_space import FreeSpace
-
-                mobile.space = FreeSpace.learn(train, mobile.compact, mobile.span, seed)
-                print("learned free space", flush=True)
-                if presence:
-                    from .site_span_presence import Presence
-
-                    mobile.presence = Presence.learn(
-                        validation, mobile.span, mobile.counter, seed
-                    )
-                    print("absence limit", mobile.presence.absent, flush=True)
+            if presence:
+                print("absence limit", mobile.presence.absent, flush=True)
         records = {}
         for path in sorted(root.glob("test/*/*.png")):
             image = read(path)
@@ -118,6 +120,16 @@ if __name__ == "__main__":
         action="store_true",
         help="compare missing and wrong-length explanations (implies --space)",
     )
+    parser.add_argument(
+        "--nested",
+        action="store_true",
+        help="discover inventories inside recurring materials (implies --shared)",
+    )
+    parser.add_argument(
+        "--patterns",
+        action="store_true",
+        help="check the amount and peak of recurring appearances (implies --nested)",
+    )
     args = parser.parse_args()
     for root in args.roots:
         check(
@@ -128,4 +140,6 @@ if __name__ == "__main__":
             args.recount,
             args.space,
             args.presence,
+            args.nested,
+            args.patterns,
         )
