@@ -22,6 +22,7 @@ from .site_enclosure import Enclosure
 from .site_exterior import Exterior
 from .site_field import Field
 from .site_fine_support import FineSupport
+from .site_grid_evidence import GridEvidence
 from .site_inset import Inset
 from .site_interleaving import Interleaving
 from .site_material_range import MaterialRange
@@ -66,9 +67,11 @@ def run(
     visible_link=False,
     exterior=False,
     ring_scale=False,
+    grid_evidence=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    ring_scale = ring_scale or grid_evidence
     exterior = exterior or ring_scale
     visible_link = visible_link or exterior
     fine_support = fine_support or visible_link
@@ -159,6 +162,9 @@ def run(
             scale_check = (
                 RingScale.learn(area_check, train, val, seed) if ring_scale else None
             )
+            grid_check = (
+                GridEvidence.learn(area_check, outside, val) if grid_evidence else None
+            )
             inventories.append(
                 (
                     inventory,
@@ -184,6 +190,7 @@ def run(
                     visible,
                     outside,
                     scale_check,
+                    grid_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -246,6 +253,8 @@ def run(
         names += Exterior.names
     if ring_scale:
         names += RingScale.names
+    if grid_evidence:
+        names += GridEvidence.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -287,6 +296,7 @@ def run(
                 visible,
                 outside,
                 scale_check,
+                grid_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -415,6 +425,18 @@ def run(
                         if scale_check
                         else [options[-1]] * len(RingScale.names)
                     )
+                if grid_evidence:
+                    options += (
+                        grid_check.options(
+                            im,
+                            options[-1],
+                            mask,
+                            options[names.index("patch_global") - 1],
+                            options[names.index("exterior") - 1],
+                        )
+                        if grid_check
+                        else [options[-1]] * len(GridEvidence.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -465,6 +487,7 @@ if __name__ == "__main__":
     parser.add_argument("--visible-link", action="store_true")
     parser.add_argument("--exterior", action="store_true")
     parser.add_argument("--ring-scale", action="store_true")
+    parser.add_argument("--grid-evidence", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -491,4 +514,5 @@ if __name__ == "__main__":
         visible_link=args.visible_link,
         exterior=args.exterior,
         ring_scale=args.ring_scale,
+        grid_evidence=args.grid_evidence,
     )
