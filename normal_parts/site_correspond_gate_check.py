@@ -42,6 +42,7 @@ from .site_inset import Inset
 from .site_interleaving import Interleaving
 from .site_material_range import MaterialRange
 from .site_neighbor import Neighbor
+from .site_omission import Omission
 from .site_pitch import Pitch
 from .site_radial_texture import RadialTexture
 from .site_recenter import Recenter
@@ -129,9 +130,11 @@ def run(
     direction=False,
     scar=False,
     neighbor=False,
+    omission=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    neighbor = neighbor or omission
     scar = scar or neighbor
     direction = direction or scar
     crease = crease or direction
@@ -322,6 +325,7 @@ def run(
             )
             scar_check = Scar.learn(mix_check, train, val, seed) if scar else None
             neighbor_check = Neighbor.learn(train, val, seed) if neighbor else None
+            omission_check = Omission.learn(tr, train, val, seed) if omission else None
             inventories.append(
                 (
                     inventory,
@@ -377,6 +381,7 @@ def run(
                     direction_check,
                     scar_check,
                     neighbor_check,
+                    omission_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -503,6 +508,8 @@ def run(
         names += Scar.names
     if neighbor:
         names += Neighbor.names
+    if omission:
+        names += Omission.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -574,6 +581,7 @@ def run(
                 direction_check,
                 scar_check,
                 neighbor_check,
+                omission_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -915,6 +923,12 @@ def run(
                         if neighbor_check
                         else [options[-1]] * len(Neighbor.names)
                     )
+                if omission:
+                    options.extend(
+                        omission_check.options(im, options[-1])
+                        if omission_check
+                        else [options[-1]] * len(Omission.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -993,6 +1007,7 @@ if __name__ == "__main__":
     parser.add_argument("--direction", action="store_true")
     parser.add_argument("--scar", action="store_true")
     parser.add_argument("--neighbor", action="store_true")
+    parser.add_argument("--omission", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1055,4 +1070,5 @@ if __name__ == "__main__":
         direction=args.direction,
         scar=args.scar,
         neighbor=args.neighbor,
+        omission=args.omission,
     )
