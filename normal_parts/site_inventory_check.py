@@ -67,6 +67,7 @@ def check(
     color_extent=False,
     pair_review=False,
     arc_texture=False,
+    dim_span=False,
     span_texture=False,
     span_residual=False,
     expansion=False,
@@ -112,6 +113,7 @@ def check(
         color_extent=color_extent,
         pair_review=pair_review,
         arc_texture=arc_texture,
+        dim_span=dim_span,
         span_texture=span_texture,
         span_residual=span_residual,
         expansion=expansion,
@@ -193,6 +195,7 @@ if __name__ == "__main__":
     parser.add_argument("--color-extent", action="store_true")
     parser.add_argument("--pair-review", action="store_true")
     parser.add_argument("--arc-texture", action="store_true")
+    parser.add_argument("--dim-span", action="store_true")
     parser.add_argument("--faint-opening", choices=("direct", "learned"))
     args = parser.parse_args()
     cv.setNumThreads(1)
@@ -224,6 +227,7 @@ if __name__ == "__main__":
                 color_extent=args.color_extent,
                 pair_review=args.pair_review,
                 arc_texture=args.arc_texture,
+                dim_span=args.dim_span,
                 span_texture=args.span_texture,
                 span_residual=args.span_residual,
                 expansion=args.expansion,

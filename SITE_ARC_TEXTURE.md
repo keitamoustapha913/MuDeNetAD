@@ -24,7 +24,7 @@ Each pair shows seeds 42 and 7. We compared different ways of drawing a mask aft
 
 Only three masks changed per run. Both recovered 023 and 029. The third was 039 at seed 42 and 032 at seed 7. Logical and healthy predictions were unchanged. We compared margins from zero to three pixels using test performance, so this is a retrospective result.
 
-Use the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on screw bags with and without `--arc-texture`. The angular window, score cutoff, margin and choice of when to replace an earlier warning remain engineered.
+Use the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on screw bags omitting `--dim-span`, with and without `--arc-texture`. The angular window, score cutoff, margin and choice of when to replace an earlier warning remain engineered.
 
 ## Verification and remaining errors
 

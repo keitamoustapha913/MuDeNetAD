@@ -15,6 +15,7 @@ from .site_break import BreakCheck
 from .site_color_density import UnseenColor
 from .site_color_extent import ColorExtent
 from .site_compact_core import Interior
+from .site_dim_span import DimSpan
 from .site_expansion import Expansion
 from .site_extra_shape import ExtraShape
 from .site_faint_opening import FaintOpening
@@ -80,6 +81,7 @@ class Inventory:
     color_extent: ColorExtent | None = None
     pair_review: SpanAgreement | None = None
     arc_texture: ArcTexture | None = None
+    dim_span: DimSpan | None = None
 
     @classmethod
     def learn(
@@ -128,6 +130,7 @@ class Inventory:
         color_extent=False,
         pair_review=False,
         arc_texture=False,
+        dim_span=False,
     ):
         fragment = (
             fragment
@@ -199,6 +202,8 @@ class Inventory:
             and isinstance(model.model, MobileInventory)
         ):
             model.pair_review = SpanAgreement.learn(model.model.span, train, validation)
+        if dim_span and model is not None and isinstance(model.model, MobileInventory):
+            model.dim_span = DimSpan.learn(model.model, train, validation, seed)
         if bare_ends and model is not None and isinstance(model.model, MobileInventory):
             model.bare_ends = BareEnds.learn(model.model.span, train, validation, seed)
         if interior and model is not None and isinstance(model.model, MobileInventory):
@@ -403,6 +408,8 @@ class Inventory:
             prior = self.arc_texture.predict(
                 self.model.compact, self.arc_gap, image, prior
             )
+        if self.dim_span is not None:
+            prior = self.dim_span.predict(image, prior)
         if self.fragment is not None and prior.any():
             if self.extra_shape is not None:
                 refined = self.extra_shape.predict(self.model.mass, image, prior)

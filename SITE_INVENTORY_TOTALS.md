@@ -1,4 +1,4 @@
-# Shared inventory results through the rim texture check
+# Shared inventory results through the faint part check
 
 Each product uses the same discovery procedure with the same options, refitted on its own healthy photos. The procedure selects among specialized models. The networks learn some component properties and relationships, while the selection logic, some shape assumptions and many decisions remain engineered. The same benchmark photos guided development. Independent generalization is unproven.
 
@@ -8,12 +8,12 @@ We pooled pixel counts from separate product evaluations and paired replays. The
 |---|---:|---:|---:|---:|
 | [Juice bottle](SITE_MOTION_FOREGROUND.md) | 86.758 / 86.894% | 85.838 / 86.092% | 86.653 / 86.816% | 2 / 0 |
 | [Breakfast box](SITE_REGION_DEPTH.md) | 87.018 / 84.110% | 87.499 / 86.533% | 87.127 / 84.668% | 49 / 52 |
-| [Screw bag](SITE_ARC_TEXTURE.md) | 88.989 / 90.256% | 68.516 / 67.492% | 88.570 / 89.804% | 12 / 12 |
+| [Screw bag](SITE_DIM_SPAN.md) | 88.989 / 90.256% | 69.531 / 68.517% | 88.587 / 89.820% | 11 / 11 |
 | [Pushpins](SITE_AXIS_PATHS.md) | 91.396 / 91.623% | 83.829 / 84.491% | 91.277 / 91.515% | 3 / 3 |
 | [Splicing connectors](SITE_EXPANSION.md) | 94.022 / 93.994% | 85.816 / 85.576% | 93.611 / 93.571% | 31 / 32 |
-| **All five** | **89.545 / 89.412%** | **85.655 / 85.022%** | **89.179 / 89.002%** | **97 / 99** |
+| **All five** | **89.545 / 89.412%** | **85.709 / 85.077%** | **89.184 / 89.007%** | **96 / 98** |
 
-Thirteen of the fifteen product targets passed in both runs. The rim texture check affects the mobile inventory route, which only screw bags used here. The other four rows retain the preceding evaluation counts. Both screw bags and pushpins were below 85% structural Dice in both runs. Logical misses affected 19 and 21 of 561 photos, structural misses 97 and 99 of 432, and false alarms 9 and 11 of 575 healthy photos.
+Thirteen of the fifteen product targets passed in both runs. The faint part check affects the mobile inventory route, which only screw bags used here. The other four rows retain the preceding evaluation counts. Both screw bags and pushpins were below 85% structural Dice in both runs. Logical misses affected 19 and 21 of 561 photos, structural misses 96 and 98 of 432, and false alarms 9 and 11 of 575 healthy photos.
 
 ## Pixel accounting
 
@@ -25,8 +25,8 @@ For each score divide twice the overlap by predicted area plus annotated area. A
 | Juice bottle | 7 | 2817 | 2839781 | 3291084 | 2664893 | 498583 | 493257 | 428162 |
 | Breakfast box | 42 | 0 | 4608324 | 4566898 | 3992034 | 1255158 | 1447627 | 1182454 |
 | Breakfast box | 7 | 0 | 4415973 | 4566898 | 3777743 | 1239090 | 1447627 | 1162444 |
-| Screw bag | 42 | 4232 | 6431278 | 6974841 | 5966892 | 146546 | 148078 | 102382 |
-| Screw bag | 7 | 2488 | 7641870 | 6974841 | 6597320 | 155141 | 148078 | 103164 |
+| Screw bag | 42 | 4232 | 6431278 | 6974841 | 5966892 | 150352 | 148078 | 105222 |
+| Screw bag | 7 | 2488 | 7641870 | 6974841 | 6597320 | 158909 | 148078 | 106022 |
 | Pushpins | 42 | 97 | 1877908 | 2078659 | 1808110 | 31324 | 32867 | 26946 |
 | Pushpins | 7 | 286 | 1886842 | 2078659 | 1816783 | 31521 | 32867 | 27322 |
 | Splicing connectors | 42 | 0 | 4614907 | 4550955 | 4308968 | 223529 | 259765 | 207372 |
@@ -40,7 +40,7 @@ Pass the five dataset roots in place of the directory names below. A run with on
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python -m normal_parts.site_inventory_check juice_bottle breakfast_box screw_bag pushpins splicing_connectors \
   --partial --local --unseen --fragment --extra-shape --break-check --surface-patch --recolored --unassigned --axis-paths --interior --bare-ends --arc-search \
-  --radial-scale direct --outline stat --edges --color-extent --pair-review --arc-texture --faint-opening learned \
+  --radial-scale direct --outline stat --edges --color-extent --pair-review --arc-texture --dim-span --faint-opening learned \
   --span-texture --partner direct --link-cells learned --span-residual --expansion \
   --occupancy learned-depth --contrast --spread \
   --foreground --motion-interior --motion-context --motion-frame
