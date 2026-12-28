@@ -24,3 +24,24 @@ python -m normal_parts.site_inventory_check "$BAGS" --partial --local --unseen -
 ```
 
 The comparison command evaluates the original masks, the learned check alone, color alone and both checks on the same images for each training seed. The two controls change only the treatment of broad warnings. The original predictor already checks unseen colors on empty masks.
+
+## Paired replay on all 341 bags
+
+We reused each seed's saved-in-memory incoming masks and fitted the two networks on that seed's healthy candidates. The comparison covers 122 healthy, 137 logical and 82 physically damaged photos. Healthy warnings contribute to the pooled denominator.
+
+| Seed | Broad warning review | Structural Dice | Mean per damaged photo | Combined Dice |
+|---|---|---:|---:|---:|
+| 42 | None | 3.124% | 15.662% | 80.927% |
+| 42 | Learned opening | 3.480% | 16.499% | 81.666% |
+| 42 | Color | 4.287% | 18.248% | 83.122% |
+| 42 | Both | 4.981% | 19.084% | 83.902% |
+| 7 | None | 3.571% | 15.452% | 82.527% |
+| 7 | Learned opening | 4.072% | 16.286% | 83.378% |
+| 7 | Color | 4.574% | 17.923% | 84.841% |
+| 7 | Both | 5.543% | 18.758% | 85.742% |
+
+Only four damaged photos changed per run. The learned check reduced the warning on 071 from 134,274 and 163,934 pixels to 692 and 698. Both smaller outlines included all 364 annotated pixels. The evidence for that check comes from a single real example. Color narrowed warnings on 041, 046 and 048 for seed 42 and on 041, 056 and 057 for seed 7.
+
+No healthy or logical mask changed. Logical Dice remained 88.882% and 90.220%, with 10 and 5 healthy alarms respectively. Complete structural misses stayed at 47 and 46. The experiment improved outlines without recovering a missed defect.
+
+After both checks, five large warnings accounted for 634,567 of 699,217 false-positive pixels in the structural evaluation for seed 42. Four accounted for 591,787 of 654,557 for seed 7. Both runs still highlighted most of bags 017, 024, 037 and 038. On 037 both runs found the expected count and then rejected the combination. On 024 the initial compact inventory was correct and the later elongated part check raised the alarm. This distinction matters when choosing which predictor to improve next.
