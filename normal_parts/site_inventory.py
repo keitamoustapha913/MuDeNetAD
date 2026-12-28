@@ -39,6 +39,7 @@ from .site_region_local import LocalPatches
 from .site_region_occupancy import Occupancy
 from .site_region_patterns import Patterns
 from .site_rim_color import RimColor
+from .site_short_extra import ShortExtra
 from .site_smooth_span import SmoothSpan
 from .site_span_agreement import SpanAgreement
 from .site_span_residual import SpanResidual
@@ -95,6 +96,7 @@ class Inventory:
     wave_review: WaveReview | None = None
     wave_mode: str = "wave_dim"
     site_completion: bool = False
+    short_extra: ShortExtra | None = None
 
     @classmethod
     def learn(
@@ -144,6 +146,7 @@ class Inventory:
         faint_opening=None,
         color_extent=False,
         pair_review=False,
+        short_extra=False,
         arc_texture=False,
         dim_span=False,
         dim_mask=False,
@@ -242,6 +245,12 @@ class Inventory:
             and isinstance(model.model, MobileInventory)
         ):
             model.pair_review = SpanAgreement.learn(model.model.span, train, validation)
+        if (
+            short_extra
+            and model is not None
+            and isinstance(model.model, MobileInventory)
+        ):
+            model.short_extra = ShortExtra.learn(model.model.span, validation)
         if (
             (dim_span or dim_mask)
             and model is not None
@@ -451,6 +460,8 @@ class Inventory:
 
     def predict(self, image):
         prior = self._predict(image)
+        if self.short_extra is not None:
+            prior = self.short_extra.predict(self.model.span, image, prior)
         if self.surface_patch is not None:
             prior = self.surface_patch.predict(
                 self.model.mass, self.unseen, image, prior

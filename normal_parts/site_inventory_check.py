@@ -73,6 +73,7 @@ def check(
     edges=False,
     color_extent=False,
     pair_review=False,
+    short_extra=False,
     arc_texture=False,
     dim_span=False,
     dim_mask=False,
@@ -128,6 +129,7 @@ def check(
         edges=edges,
         color_extent=color_extent,
         pair_review=pair_review,
+        short_extra=short_extra,
         arc_texture=arc_texture,
         dim_span=dim_span,
         dim_mask=dim_mask,
@@ -219,6 +221,7 @@ if __name__ == "__main__":
     parser.add_argument("--edges", action="store_true")
     parser.add_argument("--color-extent", action="store_true")
     parser.add_argument("--pair-review", action="store_true")
+    parser.add_argument("--short-extra", action="store_true")
     parser.add_argument("--arc-texture", action="store_true")
     parser.add_argument("--dim-span", action="store_true")
     parser.add_argument("--dim-mask", action="store_true")
@@ -260,6 +263,7 @@ if __name__ == "__main__":
                 edges=args.edges,
                 color_extent=args.color_extent,
                 pair_review=args.pair_review,
+                short_extra=args.short_extra,
                 arc_texture=args.arc_texture,
                 dim_span=args.dim_span,
                 dim_mask=args.dim_mask,
