@@ -27,6 +27,7 @@ from .site_remnant import Review
 from .site_segment import calibrate, evidence, fit, masks, samples, scores
 from .site_span_partner import Span
 from .site_stationary_review import alternatives, stationary
+from .site_tile_texture import Texture
 from .stationary import Stationary
 
 
@@ -48,9 +49,11 @@ def run(
     inset=False,
     enclosure=False,
     assortment=False,
+    texture=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    assortment = assortment or texture
     enclosure = enclosure or assortment
     inset = inset or enclosure
     field = field or inset
@@ -111,6 +114,7 @@ def run(
             mix_check = (
                 Assortment.learn(regions, train, val, seed) if assortment else None
             )
+            surface = Texture.learn(tr, train, val, seed) if texture else None
             inventories.append(
                 (
                     inventory,
@@ -127,6 +131,7 @@ def run(
                     inner,
                     area_check,
                     mix_check,
+                    surface,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -171,6 +176,8 @@ def run(
         names += Enclosure.names
     if assortment:
         names += Assortment.names
+    if texture:
+        names += Texture.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -203,6 +210,7 @@ def run(
                 inner,
                 area_check,
                 mix_check,
+                surface,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -279,6 +287,12 @@ def run(
                         if mix_check
                         else [options[-1]] * len(Assortment.names)
                     )
+                if texture:
+                    options += (
+                        surface.options(im, options[-1])
+                        if surface
+                        else [options[-1]] * len(Texture.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -320,6 +334,7 @@ if __name__ == "__main__":
     parser.add_argument("--inset", action="store_true")
     parser.add_argument("--enclosure", action="store_true")
     parser.add_argument("--assortment", action="store_true")
+    parser.add_argument("--texture", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -337,4 +352,5 @@ if __name__ == "__main__":
         inset=args.inset,
         enclosure=args.enclosure,
         assortment=args.assortment,
+        texture=args.texture,
     )
