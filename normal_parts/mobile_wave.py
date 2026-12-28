@@ -103,18 +103,16 @@ class MobileWave(MobileTransplant):
         ]
         self.net = train(images, box, seed, shuffled_negatives=shuffled_negatives)
         self.limit = max(self.response(im)[0] for im in validation)
-        self.brightness = float(
-            np.median(
-                np.stack(
-                    [
-                        cv.cvtColor(im, cv.COLOR_BGR2GRAY)[
-                            y + margin : y + h - margin, x + margin : x + w - margin
-                        ]
-                        for im in validation
-                    ]
-                )
-            )
+        interiors = np.stack(
+            [
+                cv.cvtColor(im, cv.COLOR_BGR2GRAY)[
+                    y + margin : y + h - margin, x + margin : x + w - margin
+                ]
+                for im in validation
+            ]
         )
+        self.brightness = float(np.median(interiors))
+        self.max_median = float(np.median(interiors, axis=(1, 2)).max())
         return self
 
     free_limit = None

@@ -41,6 +41,7 @@ from .site_stationary_review import alternatives, stationary
 from .site_surplus import Surplus
 from .site_tile_texture import Texture
 from .site_visible_link import VisibleLink
+from .site_wave import WaveReview
 from .stationary import Stationary
 
 
@@ -76,9 +77,11 @@ def run(
     directed=False,
     remainder=False,
     surplus=False,
+    wave_review=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    surplus = surplus or wave_review
     remainder = remainder or surplus
     directed = directed or remainder
     rim_gap = rim_gap or directed
@@ -189,6 +192,9 @@ def run(
             surplus_check = (
                 Surplus.learn(area_check, train, val, seed) if surplus else None
             )
+            waves = (
+                WaveReview.learn(area_check, train, val, seed) if wave_review else None
+            )
             inventories.append(
                 (
                     inventory,
@@ -219,6 +225,7 @@ def run(
                     directed_check,
                     remaining,
                     surplus_check,
+                    waves,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -291,6 +298,8 @@ def run(
         names += Remainder.names
     if surplus:
         names += Surplus.names
+    if wave_review:
+        names += WaveReview.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -337,6 +346,7 @@ def run(
                 directed_check,
                 remaining,
                 surplus_check,
+                waves,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -507,6 +517,12 @@ def run(
                         if surplus_check
                         else [options[-1]] * len(Surplus.names)
                     )
+                if wave_review:
+                    options += (
+                        waves.options(im, options[-1])
+                        if waves
+                        else [options[-1]] * len(WaveReview.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -562,6 +578,7 @@ if __name__ == "__main__":
     parser.add_argument("--directed", action="store_true")
     parser.add_argument("--remainder", action="store_true")
     parser.add_argument("--surplus", action="store_true")
+    parser.add_argument("--wave-review", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -593,4 +610,5 @@ if __name__ == "__main__":
         directed=args.directed,
         remainder=args.remainder,
         surplus=args.surplus,
+        wave_review=args.wave_review,
     )

@@ -156,7 +156,9 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Separating foreign objects from familiar parts](SITE_REMAINDER.md) recovered the last three missed pushpin defects in both runs. Standalone pushpin structural Dice reached 85.33% and 85.22%. The five-product replay passed 12 of 15 pooled targets.
 
-[Checking which component type is overrepresented](SITE_SURPLUS.md) improved standalone screw-bag structural Dice to 55.85% and 55.44%. The five-product replay reached 80.22% and 79.75% structural Dice. Both runs still passed 12 of 15 targets. The separate hybrid results follow.
+[Checking which component type is overrepresented](SITE_SURPLUS.md) improved standalone screw-bag structural Dice to 55.85% and 55.44%. The five-product replay reached 80.22% and 79.75% structural Dice. Both runs still passed 12 of 15 targets.
+
+[Learning from faint artificial insertions](SITE_WAVE.md) recovered three and five missed screw-bag defects. Standalone screw-bag structural Dice rose to 58.33% and 58.65%. The five-product replay reached 80.33% and 79.90% structural Dice, with 12 of 15 targets met. The separate hybrid results follow.
 
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
