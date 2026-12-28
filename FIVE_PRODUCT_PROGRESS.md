@@ -16,7 +16,9 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 We train on good examples. People still design some checks, such as how to follow a wire. We also used mistakes on these test photos to guide development. An independent test on new photos is needed to measure how well this transfers.
 
-## Standalone results after learning abrupt changes in position
+## Standalone results after learning which patch features belong together
+
+[Learning from shuffled patches](SITE_SHUFFLE.md) recovered two breakfast boxes and one connector in both runs. The same training procedure ran on all five products. Checking whether each patch would look ordinary elsewhere prevented false alarms on healthy pushpin trays. All 15 pooled targets still pass in both runs.
 
 [Learning abrupt changes in position](SITE_STEP.md) recovered the last missed connector in both runs. Predictions now overlap all **561 logical defects** at least partially. Mean logical Dice per defective photo reached **85.66% and 85.44%**. No healthy or physical damage predictions changed.
 
@@ -48,13 +50,13 @@ We train on good examples. People still design some checks, such as how to follo
 |---|---:|---:|---:|
 | Target | >80 | >85 | >80 |
 | Juice bottle | 83.34 / 83.46 | 86.03 / 86.28 | 83.77 / 83.84 |
-| Breakfast box | 87.23 / 87.18 | 86.22 / 85.85 | 87.07 / 86.93 |
+| Breakfast box | 87.23 / 87.18 | 86.51 / 86.16 | 87.14 / 87.00 |
 | Screw bag | 94.81 / 94.76 | 85.15 / 85.78 | 94.63 / 94.59 |
 | Pushpins | 92.00 / 92.00 | 85.33 / 85.22 | 91.90 / 91.90 |
-| Splicing connectors | 94.10 / 94.05 | 87.34 / 86.64 | 93.79 / 93.72 |
-| All photos | 91.04 / 91.03 | 86.22 / 86.01 | 90.61 / 90.57 |
+| Splicing connectors | 94.10 / 94.05 | 87.39 / 86.69 | 93.80 / 93.72 |
+| All photos | 91.04 / 91.03 | 86.41 / 86.20 | 90.63 / 90.59 |
 
-Giving every damaged photo equal weight reduces overall structural Dice to 69.01% and 68.65%. The detector completely missed 47 and 49 of 432 damaged photos, including 25 and 30 of 90 breakfast boxes. The replay uses cached earlier predictions. A [fresh fit through the shortfall check](SITE_SHORTFALL.md#five-product-verification) reproduced the pixel counts on all 1,568 photos in both seeds. That check predates the latest stages. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
+Giving every damaged photo equal weight reduces overall structural Dice to 69.46% and 69.11%. The detector completely missed 44 and 46 of 432 damaged photos, including 23 and 28 of 90 breakfast boxes. The replay uses cached earlier predictions. A [fresh fit through the shortfall check](SITE_SHORTFALL.md#five-product-verification) reproduced the pixel counts on all 1,568 photos in both seeds. That check predates the latest stages. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
 
 ### How much does one photo matter?
 
@@ -63,12 +65,12 @@ For each product we removed one healthy or physically damaged photo at a time an
 | Product | Lowest structural Dice (%) | Removals that missed the target |
 |---|---:|---:|
 | Juice bottle | 85.24 / 85.51 | 0 / 0 |
-| Breakfast box | 85.49 / 85.06 | 0 / 0 |
+| Breakfast box | 85.81 / 85.40 | 0 / 0 |
 | Screw bag | 84.16 / 84.84 | 8 / 1 |
 | Pushpins | 84.94 / 84.83 | 3 / 9 |
-| Splicing connectors | 86.56 / 85.82 | 0 / 0 |
+| Splicing connectors | 86.62 / 85.87 | 0 / 0 |
 
-Screw bags and pushpins are sensitive to individual photos. A different concern is complete misses. Breakfast boxes and connectors together account for 41 of 47 and 44 of 49 missed physical defects. Improving those two groups would help the most photos if we could recover the same fraction of misses in each group.
+Screw bags and pushpins are sensitive to individual photos. A different concern is complete misses. Breakfast boxes and connectors together account for 38 of 44 and 41 of 46 missed physical defects. Improving those two groups would help the most photos if we could recover the same fraction of misses in each group.
 
 ## Experimental history
 
