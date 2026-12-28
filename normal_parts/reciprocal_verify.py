@@ -22,7 +22,7 @@ def examples(frames, colors, width):
     return inputs, targets
 
 
-def predict(inputs, targets, seed, steps=250):
+def fit_network(inputs, targets, seed, steps=250):
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(seed)
         net = nn.Sequential(nn.Linear(inputs.shape[2], 24), nn.SiLU(), nn.Linear(24, 2))
@@ -32,32 +32,53 @@ def predict(inputs, targets, seed, steps=250):
         scale = y.std((0, 1)).clamp_min(1e-6)
         opt = torch.optim.AdamW(net.parameters(), lr=0.025)
         for _ in range(steps):
-            loss = (net(x[: len(y)]) - (y - mean) / scale).abs().mean()
+            loss = (net(x) - (y - mean) / scale).abs().mean()
             opt.zero_grad()
             loss.backward()
             opt.step()
-        with torch.no_grad():
-            return (net(x) * scale + mean).numpy()
+
+    @torch.no_grad()
+    def predict(values):
+        return (net(torch.tensor(values, dtype=torch.float32)) * scale + mean).numpy()
+
+    return predict
+
+
+def fit(frames, colors, width, n, seed):
+    """Fit on the first n intact pairs and calibrate with all supplied healthy pairs."""
+    x, y = examples(frames, colors, width)
+    if n < 8 or len(x) <= n or not np.isfinite(x).all() or not np.isfinite(y).all():
+        return None
+
+    def design(values):
+        return np.concatenate([values, np.ones((*values.shape[:2], 1))], axis=2)
+
+    coeff = np.linalg.lstsq(
+        design(x[:n]).reshape(2 * n, -1), y[:n].reshape(2 * n, 2), rcond=None
+    )[0]
+    predictors = {
+        "linear": lambda values: design(values) @ coeff,
+        "neural": fit_network(x[:n], y[:n], seed),
+    }
+    limits = {
+        name: np.abs(model(x) - y).max((0, 1)) for name, model in predictors.items()
+    }
+
+    def check(observed, directions):
+        inputs, targets = examples(observed, directions, width)
+        valid = np.isfinite(inputs).all((1, 2)) & np.isfinite(targets).all((1, 2))
+        return {
+            name: valid & (np.abs(model(inputs) - targets) <= limits[name]).all((1, 2))
+            for name, model in predictors.items()
+        }
+
+    return check
 
 
 def compatible(frames, colors, width, n, k, seed):
     """Require both measurements at both ends to pass healthy error limits."""
-    x, y = examples(frames, colors, width)
-    valid = np.isfinite(x).all((1, 2)) & np.isfinite(y).all((1, 2))
-    if n < 8 or k <= n or not valid[:k].all():
-        return {}
-    design = np.concatenate([x, np.ones((*x.shape[:2], 1))], axis=2)
-    coeff = np.linalg.lstsq(
-        design[:n].reshape(2 * n, -1), y[:n].reshape(2 * n, 2), rcond=None
-    )[0]
-    results = {}
-    for name, pred in [
-        ("linear", design @ coeff),
-        ("neural", predict(x, y[:n], seed)),
-    ]:
-        errors = np.abs(pred - y).max(1)
-        results[name] = valid[k:] & (errors[k:] <= errors[:k].max(0)).all(1)
-    return results
+    check = fit(frames[:k], colors[:k], width, n, seed)
+    return check(frames[k:], colors[k:]) if check else {}
 
 
 def review(baseline, unresolved, accepted):

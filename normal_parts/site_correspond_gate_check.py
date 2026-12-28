@@ -56,6 +56,7 @@ from .site_interleaving import Interleaving
 from .site_material_range import MaterialRange
 from .site_neighbor import Neighbor
 from .site_omission import Omission
+from .site_pair_review import PairReview
 from .site_pitch import Pitch
 from .site_radial_texture import RadialTexture
 from .site_recenter import Recenter
@@ -167,9 +168,11 @@ def run(
     color_prediction=False,
     surface_contrast=False,
     exposure=False,
+    pair_review=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    exposure = exposure or pair_review
     color_prediction = color_prediction or surface_contrast or exposure
     color_pair = color_pair or color_prediction
     continuity_score = continuity_score or color_pair
@@ -245,6 +248,7 @@ def run(
     prediction_models = {}
     surfaces = {}
     exposure_models = {}
+    pair_reviews = {}
     line_records = {}
     strip_samples = []
     strip_rng = np.random.default_rng(42)
@@ -408,6 +412,8 @@ def run(
                 Contact.learn(visible, train, val, seed) if contact else None
             )
             glint_check = Glint.learn(split_check, train, val, seed) if glint else None
+            if pair_review:
+                pair_reviews[root, seed] = PairReview.learn(train, val, seed)
             if exposure:
                 exposure_models[root, seed] = site_exposure.learn(train, val, seed)
             if surface_contrast:
@@ -644,6 +650,8 @@ def run(
         names += Surface.names
     if exposure:
         names += site_exposure.NAMES
+    if pair_review:
+        names += PairReview.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         if continuity_score:
@@ -1191,6 +1199,14 @@ def run(
                             exposure_models[root, seed], im, before_exposure
                         )
                     )
+                if pair_review:
+                    checker = pair_reviews[root, seed]
+                    prior = options[-1]
+                    options.extend(
+                        checker.options(im, prior)
+                        if checker
+                        else [prior] * len(PairReview.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -1287,6 +1303,7 @@ if __name__ == "__main__":
     parser.add_argument("--color-prediction", action="store_true")
     parser.add_argument("--surface-contrast", action="store_true")
     parser.add_argument("--exposure", action="store_true")
+    parser.add_argument("--pair-review", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1367,4 +1384,5 @@ if __name__ == "__main__":
         color_prediction=args.color_prediction,
         surface_contrast=args.surface_contrast,
         exposure=args.exposure,
+        pair_review=args.pair_review,
     )
