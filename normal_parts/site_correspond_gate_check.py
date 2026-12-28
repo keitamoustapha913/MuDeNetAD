@@ -15,6 +15,7 @@ from .grid_context import describe
 from .site_agreement import Agreement
 from .site_assortment import Assortment
 from .site_center_review import CenterReview
+from .site_chroma import Chroma
 from .site_chromatic_review import ColorReview, coherent
 from .site_correspond_gate import Inventory
 from .site_cross_patch import Cross
@@ -84,9 +85,11 @@ def run(
     strips=False,
     indent=False,
     debris=False,
+    chroma_review=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    debris = debris or chroma_review
     indent = indent or debris
     strips = strips or indent
     wave_review = wave_review or strips
@@ -209,6 +212,9 @@ def run(
             debris_check = (
                 Debris.learn(area_check, train, val, seed) if debris else None
             )
+            chroma_check = (
+                Chroma.learn(area_check, train, val, seed) if chroma_review else None
+            )
             inventories.append(
                 (
                     inventory,
@@ -243,6 +249,7 @@ def run(
                     strip_check,
                     indent_check,
                     debris_check,
+                    chroma_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -323,6 +330,8 @@ def run(
         names += Indent.names
     if debris:
         names += Debris.names
+    if chroma_review:
+        names += Chroma.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -373,6 +382,7 @@ def run(
                 strip_check,
                 indent_check,
                 debris_check,
+                chroma_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -567,6 +577,12 @@ def run(
                         if debris_check
                         else [options[-1]] * len(Debris.names)
                     )
+                if chroma_review:
+                    options += (
+                        chroma_check.options(im, options[-1])
+                        if chroma_check
+                        else [options[-1]] * len(Chroma.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -626,6 +642,7 @@ if __name__ == "__main__":
     parser.add_argument("--strips", action="store_true")
     parser.add_argument("--indent", action="store_true")
     parser.add_argument("--debris", action="store_true")
+    parser.add_argument("--chroma-review", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -661,4 +678,5 @@ if __name__ == "__main__":
         strips=args.strips,
         indent=args.indent,
         debris=args.debris,
+        chroma_review=args.chroma_review,
     )
