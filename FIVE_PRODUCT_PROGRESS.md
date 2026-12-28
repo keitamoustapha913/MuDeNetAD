@@ -61,6 +61,10 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Calibrating outlines and checking attachments](RECIPROCAL.md#fresh-connector-evaluation) brought the separate connector experiment above all three pooled targets in fresh runs. The selected-column variant reached **93.91% logical, 85.43–85.69% structural and 93.47–93.48% combined Dice**. It had zero healthy alarms and 24–28 complete structural misses. Mean Dice per damaged photo was only 47.75–49.05%. Removing one large defect can bring structural Dice below 85%. This experiment has not replaced the main detector.
 
+## Predicting missing positions from visible neighbors
+
+[Learning where an absent item belongs](SITE_MISSING_ROLE.md) improved all eight changed logical boxes. Mean logical Dice per box rose to 85.67% and 85.52%. Neural completion predicted hidden centers more accurately. Using typical positions gave slightly better pooled localization. No structural or healthy prediction changed in the replay.
+
 ## Learning which positions are implicated in an inventory error
 
 [Learning positions from unordered healthy groups](SITE_ROLE_MAP.md) narrowed three compartment warnings in each replay. Breakfast box logical Dice rose from 87.23% and 87.18% to 87.89% and 87.84%. The nearest-center control captured most of the gain. No structural or healthy prediction changed.

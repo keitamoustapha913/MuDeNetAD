@@ -58,6 +58,7 @@ from .site_inset import Inset
 from .site_interior import Interior
 from .site_interleaving import Interleaving
 from .site_material_range import MaterialRange
+from .site_missing_role import Missing
 from .site_mixed import Mixed
 from .site_neighbor import Neighbor
 from .site_omission import Omission
@@ -181,9 +182,11 @@ def run(
     mixed=False,
     furrow=False,
     role_map=False,
+    missing_role=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    role_map = role_map or missing_role
     furrow = furrow or role_map
     mixed = mixed or furrow
     curved = curved or mixed
@@ -273,6 +276,7 @@ def run(
     mixed_models = {}
     furrow_models = {}
     role_models = {}
+    missing_models = {}
     line_records = {}
     strip_samples = []
     strip_rng = np.random.default_rng(42)
@@ -458,6 +462,10 @@ def run(
                 if role_map:
                     role_models[root, seed] = Roles.learn(
                         exposure_models[root, seed], train, val, seed
+                    )
+                if missing_role:
+                    missing_models[root, seed] = Missing.learn(
+                        role_models[root, seed], train, val, seed
                     )
                 interior_models[root, seed] = Interior.learn(
                     exposure_models[root, seed], train, val, seed
@@ -710,6 +718,8 @@ def run(
         names += Furrow.names
     if role_map:
         names += Roles.names
+    if missing_role:
+        names += Missing.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         if continuity_score:
@@ -1313,6 +1323,14 @@ def run(
                         if roles
                         else [prior] * len(Roles.names)
                     )
+                if missing_role:
+                    missing = missing_models[root, seed]
+                    prior = options[-1]
+                    options.extend(
+                        missing.options(im, prior)
+                        if missing
+                        else [prior] * len(Missing.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -1416,6 +1434,7 @@ if __name__ == "__main__":
     parser.add_argument("--mixed", action="store_true")
     parser.add_argument("--furrow", action="store_true")
     parser.add_argument("--role-map", action="store_true")
+    parser.add_argument("--missing-role", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1503,4 +1522,5 @@ if __name__ == "__main__":
         mixed=args.mixed,
         furrow=args.furrow,
         role_map=args.role_map,
+        missing_role=args.missing_role,
     )
