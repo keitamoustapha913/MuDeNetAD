@@ -83,3 +83,54 @@ class TwinTest(unittest.TestCase):
         a = np.arange(100).reshape(10, 10)
         np.testing.assert_allclose(normalize(a), normalize(a + 13))
         self.assertFalse(normalize(np.ones_like(a)).any())
+
+    def rescan(self, lengths=(1, 57, 55), logits=(-6.0, -6.0), match=0.8, axes=None):
+        from unittest.mock import patch
+
+        wide = np.full((2, 2), match), self.axes[:2] if axes is None else axes, None
+        with (
+            patch("normal_parts.site_twin.align", return_value=wide) as search,
+            patch("normal_parts.site_twin.predict", return_value=np.array(logits)),
+        ):
+            results = self.model.reorient(
+                None, self.prior, np.array([3, 2, 0]), np.array(lengths), self.axes
+            )
+            self.assertTrue(search.call_args.kwargs["wide"])
+            return results
+
+    def test_recover_both_directions_even_if_previous_outline_is_wrong(self):
+        self.prior[:] = False
+        self.prior[155:, :10] = True
+        a, b = self.rescan()
+        self.assertTrue(b[24, 170] and b[84, 170])
+        self.assertFalse((b & self.prior).any())
+        np.testing.assert_array_equal(a, b)
+        np.testing.assert_array_equal(
+            b, self.rescan((57, 1, 55), axes=self.axes[1::-1])[1]
+        )
+
+    def test_require_measured_length_in_predicted_group(self):
+        for other in (35, 85):
+            a, b = self.rescan((1, other, 55))
+            self.assertIsNot(a, self.prior)
+            self.assertIs(b, self.prior)
+
+    def test_rescan_rejects_normal_uncertain_or_overlapping_pair(self):
+        for kwargs in (
+            {"logits": (6.0, -6.0)},
+            {"logits": (-0.3, -6.0)},
+            {"match": 0.2},
+            {"axes": self.axes[[0, 0]]},
+        ):
+            self.assertTrue(all(x is self.prior for x in self.rescan(**kwargs)))
+
+    def test_no_search_for_ambiguous_count_or_complete_endpoints(self):
+        for scores, lengths in [
+            ([3, 2, 2], [1, 57, 57]),
+            ([3, 0.5, 0], [1, 57, 57]),
+            ([3, 2, 0], [57, 57, 1]),
+        ]:
+            result = self.model.reorient(
+                None, self.prior, np.array(scores), np.array(lengths), None
+            )
+            self.assertTrue(all(x is self.prior for x in result))

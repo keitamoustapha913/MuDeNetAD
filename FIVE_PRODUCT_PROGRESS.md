@@ -18,17 +18,17 @@ We train on good examples. People still design some checks, such as how to follo
 
 ## Standalone results after checking lengths and extra parts
 
-The [length and inventory check](SITE_TWIN.md) raised mean logical Dice per bag from 71.70% and 72.11% to **81.63% and 81.60%**. The [shaft and packaging check](SITE_CONFLICT.md) improved seven damaged bags and reduced complete misses to 7 of 82 in each run. The [hole and rim check](SITE_RECENTER.md) had recovered two damaged bags and cleared two healthy alarms. The [widened end check](SITE_TERMINAL.md) had recovered two missed screw heads. The [material boundary experiment](SITE_BLEND.md) improved liquid outlines on 12 bottles in both runs. The [orientation and print check](SITE_IMPRINT.md) had already reduced complete physical misses from 15 to 4 of 94 damaged bottles. Both standalone replays now pass **14 of 15 pooled targets**. Each pair shows seeds 42 and 7 on the same photos.
+[Rechecking both directions](SITE_TWIN.md#rechecking-both-directions) recovered two logical misses per run. Mean logical Dice per bag reached **82.89% and 82.84%**. The earlier [length and inventory check](SITE_TWIN.md) raised mean logical Dice per bag from 71.70% and 72.11% to **81.63% and 81.60%**. The [shaft and packaging check](SITE_CONFLICT.md) improved seven damaged bags and reduced complete misses to 7 of 82 in each run. The [hole and rim check](SITE_RECENTER.md) had recovered two damaged bags and cleared two healthy alarms. The [widened end check](SITE_TERMINAL.md) had recovered two missed screw heads. The [material boundary experiment](SITE_BLEND.md) improved liquid outlines on 12 bottles in both runs. The [orientation and print check](SITE_IMPRINT.md) had already reduced complete physical misses from 15 to 4 of 94 damaged bottles. Both standalone replays now pass **14 of 15 pooled targets**. Each pair shows seeds 42 and 7 on the same photos.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Target | >80 | >85 | >80 |
 | Juice bottle | 83.34 / 83.46 | 86.03 / 86.28 | 83.77 / 83.84 |
 | Breakfast box | 85.10 / 83.71 | 86.20 / 85.82 | 85.44 / 84.28 |
-| Screw bag | 94.63 / 94.56 | 79.70 / 77.92 | 94.38 / 94.31 |
+| Screw bag | 94.70 / 94.62 | 79.70 / 77.92 | 94.44 / 94.37 |
 | Pushpins | 92.00 / 92.00 | 85.33 / 85.22 | 91.90 / 91.90 |
 | Splicing connectors | 94.09 / 94.05 | 86.82 / 86.16 | 93.77 / 93.69 |
-| All photos | 90.54 / 90.25 | 85.84 / 85.47 | 90.13 / 89.83 |
+| All photos | 90.56 / 90.27 | 85.84 / 85.47 | 90.15 / 89.85 |
 
 Only screw bags remain below the pooled structural Dice target. Giving every damaged photo equal weight reduces overall structural Dice to 66.68% and 66.29%. The replay uses cached earlier predictions. A [fresh run of the earlier wire checkpoint](SITE_WIRE_REVIEW.md) matched every photo's pixel counts for both seeds. That check predates the latest stages. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
 

@@ -113,7 +113,14 @@ class Twin:
     templates: np.ndarray
     bounds: tuple
     head: tuple
-    names = ("twin_width", "twin_align", "twin_template", "twin_inventory")
+    names = (
+        "twin_width",
+        "twin_align",
+        "twin_template",
+        "twin_inventory",
+        "twin_rescan",
+        "twin_anchor",
+    )
 
     @classmethod
     def learn(cls, span, train, seed):
@@ -188,6 +195,34 @@ class Twin:
             return [prior] * len(self.names)
         return self.review(im, prior, observe(im, self.span.dense))
 
+    def reorient(self, im, prior, scores, lengths, initial):
+        """A lost endpoint can also invalidate the other part's direction."""
+        expected, tolerance, _ = self.span.limits
+        unchanged = [prior, prior]
+        if (
+            scores[1] <= self.span.weak
+            or scores[2] > self.span.weak
+            or min(lengths[:2]) >= min(expected) / 3
+        ):
+            return unchanged
+        match, axes, views = align(
+            im, initial[:2], self.templates, self.span.dense[3], wide=True
+        )
+        if match.max(1).min() <= 0.55:
+            return unchanged
+        logits = predict(self.net, views)
+        labels = (logits > 0).astype(int)
+        if np.ptp(labels) or min(abs(logits)) <= np.log(4):
+            return unchanged
+        label = labels[0]
+        if not independent([self.shape(prior.shape, g, label) for g in axes]):
+            return unchanged
+        revised = outline(
+            prior.shape, axes, self.bounds, [(i, *expected) for i in range(2)]
+        )
+        anchored = np.any(abs(lengths[:2] - expected[label]) <= tolerance)
+        return [revised, revised if anchored else prior]
+
     def review(self, im, prior, record):
         scale = self.span.dense[3]
         scores, lengths, initial = (a[:3] for a in record)
@@ -243,4 +278,4 @@ class Twin:
                     rescanned=rescanned,
                 )
             )
-        return out
+        return out + self.reorient(im, out[-1], scores, lengths, initial)
