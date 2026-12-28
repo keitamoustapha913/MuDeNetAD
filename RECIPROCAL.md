@@ -34,3 +34,36 @@ Run from the repository root with the five dataset paths. The checker reads only
 python -m normal_parts.reciprocal_check "$JUICE" "$BREAKFAST" "$BAGS" "$PINS" "$CONNECTORS"
 python -m unittest tests.test_reciprocal tests.test_bridge tests.test_site_joint tests.test_site_gap tests.test_site_support
 ```
+
+## Can the relationship locate a defect on one photo?
+
+The discovery step decides whether a whole collection resembles a pair. It does not say which individual photos contain a mismatch. A small fixed region can also miss much of a moving part. We tested whether learning how far each part extends and predicting the area around the pair could help.
+
+On all five training sets we applied the same discovery step. Only connectors qualified. We initialized two soft circular regions at the discovered centers with a common radius based on their average area. Each pixel contributes the remaining weight to a third region. Each region reports three color sums after subtracting the average of each pixel's channels. In turn, the network hides one region's measurements and tries to predict them from the others. We adjusted both the network and the radius to reduce standardized prediction error on the 360 healthy training photos. The radius grew from 6.51 grid cells to 14.91, 14.68 and 14.69.
+
+We then froze the regions and trained fresh predictors. The initial control retains the original radius. The pair control uses the learned radius but removes the surrounding area from the final predictor. All three use the same fitting budget for that final step. Each threshold is the highest average error among 60 healthy validation photos. For a flagged image we highlight regions exceeding their own healthy maximum wherever their combined weight exceeds half. Logical Dice includes false positives on healthy photos.
+
+| Seed | Regions | Logical image AUROC | Healthy alerts / 119 | Logical alerts / 108 | Logical photos with overlap / 108 | Pooled logical Dice |
+|---|---|---:|---:|---:|---:|---:|
+| 42 | Initial | 69.11% | 10 | 34 | 32 | 53.46% |
+| 42 | Pair | 76.70% | 9 | 40 | 39 | 35.39% |
+| 42 | Learned with surroundings | 87.08% | 1 | 50 | 50 | 51.68% |
+| 7 | Initial | 69.09% | 10 | 32 | 31 | 49.29% |
+| 7 | Pair | 76.94% | 7 | 46 | 45 | 32.10% |
+| 7 | Learned with surroundings | 85.73% | 1 | 52 | 52 | 51.58% |
+| 13 | Initial | 71.58% | 10 | 31 | 31 | 43.75% |
+| 13 | Pair | 79.19% | 9 | 45 | 43 | 35.51% |
+| 13 | Learned with surroundings | 86.38% | 1 | 52 | 52 | 50.45% |
+
+Learning the extent and using the surroundings improved image ranking and overlap counts in every run. The larger regions can also highlight many unaffected pixels. Pooled Dice fell relative to the initial radius in seed 42. A single color sum per channel discards the positions of individual contacts within each region. Predicting smaller areas inside each part is a promising next experiment.
+
+This standalone experiment remains outside the main detector. It misses over half the logical photos and falls well short of the 80% localization target. We inspected benchmark outcomes while developing the representation. All runs reuse the same test images. The approach assumes two similar parts and a common radial scale.
+
+### Reproduce the individual photo comparison
+
+The checker prints the seed and radii followed by logical AUROC, healthy alerts, logical alerts, structural alerts and a pair containing logical overlap count and pooled Dice. The structural alert count is incidental to this logical experiment.
+
+```bash
+python -m normal_parts.reciprocal_context_check "$JUICE" "$BREAKFAST" "$BAGS" "$PINS" "$CONNECTORS"
+python -m unittest tests.test_reciprocal_context tests.test_reciprocal
+```

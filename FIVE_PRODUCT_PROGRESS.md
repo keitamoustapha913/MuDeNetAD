@@ -31,6 +31,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Predicting one region from the other](RECIPROCAL.md) replaced the distance rule that enabled bridge inspection. All five intact collections kept the same discovery decisions in three fits. The old rule accepted all ten deliberately shuffled connector collections. The new rule rejected all ten in every fit. This checks how the system chooses a strategy for a collection. The pixel scores below predate this change.
 
+[Learning the size of each part](RECIPROCAL.md#can-the-relationship-locate-a-defect-on-one-photo) improved individual connector inspections in a separate experiment. It overlapped 50–52 of 108 logical defects, up from 31–32 at the initial size. Healthy alerts fell from ten to one. The coarse regions scored only 50.45–51.68% pooled logical Dice, so we kept them out of the main detector.
+
 ## Standalone results after learning where surfaces appear
 
 [Discovering exposed regions from healthy images](SITE_EXPOSURE.md) replaced the earlier landmark dependency for this check. It improved the outline on box 006 in both main runs. Complete misses stayed unchanged. Only breakfast boxes activated the check, and a third fit missed the smaller object on 019.
