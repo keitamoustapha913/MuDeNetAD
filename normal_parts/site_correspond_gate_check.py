@@ -29,6 +29,7 @@ from .site_crease import Crease
 from .site_cross_patch import Cross
 from .site_debris import Debris
 from .site_directed import Directed
+from .site_direction import Direction
 from .site_enclosure import Enclosure
 from .site_exterior import Exterior
 from .site_field import Field
@@ -123,9 +124,11 @@ def run(
     bend=False,
     tinted=False,
     crease=False,
+    direction=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    crease = crease or direction
     tinted = tinted or crease
     bend = bend or tinted
     pitch = pitch or bend
@@ -308,6 +311,9 @@ def run(
                 Tinted.learn(area_check, train, val, seed) if tinted else None
             )
             crease_check = Crease.learn(area_check, train, seed) if crease else None
+            direction_check = (
+                Direction.learn(rod_check, train, val, seed) if direction else None
+            )
             inventories.append(
                 (
                     inventory,
@@ -360,6 +366,7 @@ def run(
                     bend_check,
                     tinted_check,
                     crease_check,
+                    direction_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -480,6 +487,8 @@ def run(
         names += Tinted.names
     if crease:
         names += Crease.names
+    if direction:
+        names += Direction.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -548,6 +557,7 @@ def run(
                 bend_check,
                 tinted_check,
                 crease_check,
+                direction_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -871,6 +881,12 @@ def run(
                         if crease_check
                         else [options[-1]] * len(Crease.names)
                     )
+                if direction:
+                    options.extend(
+                        direction_check.options(im, options[-1])
+                        if direction_check
+                        else [options[-1]] * len(Direction.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -946,6 +962,7 @@ if __name__ == "__main__":
     parser.add_argument("--bend", action="store_true")
     parser.add_argument("--tinted", action="store_true")
     parser.add_argument("--crease", action="store_true")
+    parser.add_argument("--direction", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1005,4 +1022,5 @@ if __name__ == "__main__":
         bend=args.bend,
         tinted=args.tinted,
         crease=args.crease,
+        direction=args.direction,
     )
