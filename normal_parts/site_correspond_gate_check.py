@@ -36,6 +36,7 @@ from .site_inset import Inset
 from .site_interleaving import Interleaving
 from .site_material_range import MaterialRange
 from .site_radial_texture import RadialTexture
+from .site_recenter import Recenter
 from .site_region_mixture import Mixture
 from .site_region_presence import Region
 from .site_region_transfer import Transfer
@@ -104,9 +105,11 @@ def run(
     imprint=False,
     blend=False,
     terminals=False,
+    recenter=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    terminals = terminals or recenter
     blend = blend or terminals
     imprint = imprint or blend
     slivers = slivers or imprint
@@ -263,6 +266,9 @@ def run(
             terminal_check = (
                 Terminal.learn(rod_check, train, val, seed) if terminals else None
             )
+            center_review = (
+                Recenter.learn(surplus_check, train, val, seed) if recenter else None
+            )
             inventories.append(
                 (
                     inventory,
@@ -307,6 +313,7 @@ def run(
                     imprint_check,
                     blend_check,
                     terminal_check,
+                    center_review,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -407,6 +414,8 @@ def run(
         names += Blend.names
     if terminals:
         names += Terminal.names
+    if recenter:
+        names += Recenter.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -467,6 +476,7 @@ def run(
                 imprint_check,
                 blend_check,
                 terminal_check,
+                center_review,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -722,6 +732,12 @@ def run(
                         if terminal_check
                         else [options[-1]] * len(Terminal.names)
                     )
+                if recenter:
+                    options += (
+                        center_review.options(im, options[-1])
+                        if center_review
+                        else [options[-1]] * len(Recenter.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -791,6 +807,7 @@ if __name__ == "__main__":
     parser.add_argument("--imprint", action="store_true")
     parser.add_argument("--blend", action="store_true")
     parser.add_argument("--terminals", action="store_true")
+    parser.add_argument("--recenter", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -836,4 +853,5 @@ if __name__ == "__main__":
         imprint=args.imprint,
         blend=args.blend,
         terminals=args.terminals,
+        recenter=args.recenter,
     )
