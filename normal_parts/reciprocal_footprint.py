@@ -13,6 +13,7 @@ from . import (
     reciprocal_origin,
     reciprocal_scale,
     reciprocal_section,
+    reciprocal_surface,
     reciprocal_tilt,
 )
 
@@ -288,4 +289,11 @@ def refine(train, val, photos, axis, seed, prior, alerts, *, native=None):
                     for i, mask in changes.items():
                         maps[i] = mask.astype("f")
                     results["notch_" + label] = maps
+                for label, changes in reciprocal_surface.compare(
+                    *native, masks, axis, width, seed
+                ).items():
+                    maps = list(results.get("notch_covered", baseline))
+                    for i, mask in changes.items():
+                        maps[i] = mask.astype("f")
+                    results["surface_" + label] = maps
     return results

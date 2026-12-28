@@ -338,3 +338,44 @@ Erasure alone increased healthy alerts from one to two in 119 photos. Tilt augme
 The final version reached 52 of 85 damaged photos with overlap in all runs, one more than the depth control. The control still had higher pooled Dice in seed 42. There were 33 complete misses per run. These figures come from the separate connector experiment. The final variant was replayed on the saved in-memory incoming masks for the structural and healthy checks. Every logical prediction already had a nonempty mask, which this stage skips. This retrospective comparison leaves the five-product detector unchanged.
 
 Use the same spatial and simulated-cut commands above. Run `python -m unittest tests.test_reciprocal_cut tests.test_reciprocal_notch` for the targeted checks.
+
+## Recognizing a visible part after its color changes
+
+In structural photos 055–066, the usual colored face almost disappears on one side. The body remains visible. In 12 logical examples an entire part is absent. A useful detector has to distinguish these two cases. The previous stage touched all 12 structural annotations but often included the other end or highlighted only a small portion.
+
+### Learning a body outline
+
+For each healthy training photo we alternate between the two ends. We use the coarse brightness footprint as an automatic training label, leaving out a one-cell margin around uncertain edges. We draw 64 inside and 64 outside pixels. The predictors see grayscale intensity and the local average, variation and extrema at four scales relative to the learned trace width. We compare logistic regression with a network with one hidden layer of 24 units.
+
+We require stable color support on both sides throughout healthy training and validation. When exactly one side loses that support, we ask whether the part itself remains visible.
+
+* The coarse control uses the existing brightness footprint on that side.
+* The guided classifiers keep the connected region that overlaps the footprint most. They need both footprints to be visible.
+* The direct classifiers use the largest connected prediction. On healthy validation halves we compare the smallest dominant region with the largest runner-up. If these ranges separate, we place the area cutoff halfway between them. Otherwise we abstain. A missing body leaves the earlier partner prediction intact.
+
+The direct decision removes the requirement for a coarse test footprint. Training still depends on coarse labels, the paired layout and the rule for missing color.
+
+### Results on real photos
+
+| Seed | Incoming structural Dice | Coarse control | Linear | Neural | Mean per damaged photo, neural | Mean on the 12 changed photos, before → neural |
+|---|---:|---:|---:|---:|---:|---:|
+| 42 | 56.26% | 50.65% | 70.58% | 69.86% | 41.44% | 65.80% → 89.40% |
+| 7 | 58.32% | 53.25% | 73.51% | 71.50% | 42.48% | 65.32% → 87.40% |
+| 13 | 58.44% | 53.11% | 73.56% | 74.37% | 43.15% | 65.65% → 92.23% |
+
+The linear classifier led on two starts and the neural classifier led on one. The coarse control by itself averaged 52.86% Dice on these 12 photos. The gain comes from recovering more accurate boundaries. Structural overlap stayed at 52 of 85. The 108 logical overlaps and one healthy alarm in 119 photos did not change. Only the connector collection activated paired inspection in the five-root run.
+
+### Removing color without removing a part
+
+Desaturating one side at a time on 60 healthy validation photos exposed a failure. The guided method could not select the edited side in any of 120 cases because the coarse brightness footprint disappeared. We developed the direct area check in response.
+
+With seed 42, we repeated the edit on both sides separately for 119 healthy test photos. Both direct classifiers highlighted the edited side in 238 of 238 trials. The coarse and guided variants recovered zero. This checks which side is selected. We have no reference outline for these synthetic edits, and each edit affects the entire half including its background. This is a stress test of the surface stage alone.
+
+On the real benchmark we replayed the direct check using the in-memory upstream predictions. For each classifier, all 12 changed masks matched the corresponding guided masks exactly across all three seeds. Neither direct classifier replaced any genuinely missing part. This retrospective result does not establish an advantage for the neural classifier or transfer to new products. The main detector is unchanged.
+
+Compare `notch_covered`, `surface_coarse`, `surface_linear`, `surface_neural`, `surface_direct_linear` and `surface_direct_neural` in the five-root spatial command. The simulation uses the measured trace width.
+
+```bash
+python -m normal_parts.reciprocal_surface_check "$CONNECTORS" --width 9 --seed 42
+python -m unittest tests.test_reciprocal_surface
+```
