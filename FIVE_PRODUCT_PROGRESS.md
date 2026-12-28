@@ -136,7 +136,9 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Checking texture relative to each moving component](SITE_RADIAL_TEXTURE.md) raised standalone breakfast-box structural Dice to 78.78% and 79.90%. Combined Dice on boxes now stays above 80% after dropping any one photo. Across five products, standalone logical Dice reached 89.69% and 89.40%, structural Dice 67.45% and 66.75%, and combined Dice 87.57% and 87.21%. Both runs still missed 210 damaged photos.
 
-[Rechecking component centers](SITE_CENTER_REVIEW.md) recovered 14 and 12 small physical defects in breakfast boxes. Standalone structural Dice reached 67.63% and 66.97% across all products. Complete physical misses fell to 196 and 198. The separate hybrid results follow.
+[Rechecking component centers](SITE_CENTER_REVIEW.md) recovered 14 and 12 small physical defects in breakfast boxes. Standalone structural Dice reached 67.63% and 66.97% across all products. Complete physical misses fell to 196 and 198.
+
+[Checking local color and contrast](SITE_MATERIAL_RANGE.md) narrowed three oversized warnings per run. Standalone breakfast-box structural Dice reached 82.78% and 84.00%. The separate hybrid results follow.
 
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 

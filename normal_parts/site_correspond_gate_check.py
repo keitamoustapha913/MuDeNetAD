@@ -22,6 +22,7 @@ from .site_enclosure import Enclosure
 from .site_field import Field
 from .site_inset import Inset
 from .site_interleaving import Interleaving
+from .site_material_range import MaterialRange
 from .site_radial_texture import RadialTexture
 from .site_region_mixture import Mixture
 from .site_region_presence import Region
@@ -56,9 +57,11 @@ def run(
     interleaving=False,
     radial=False,
     centers=False,
+    material_range=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    centers = centers or material_range
     radial = radial or centers
     interleaving = interleaving or radial
     texture = texture or interleaving
@@ -131,6 +134,11 @@ def run(
             center_check = (
                 CenterReview.learn(mix_check, train, val, seed) if centers else None
             )
+            material_check = (
+                MaterialRange.learn(tr, mix_check, train, val)
+                if material_range
+                else None
+            )
             inventories.append(
                 (
                     inventory,
@@ -151,6 +159,7 @@ def run(
                     order,
                     local_texture,
                     center_check,
+                    material_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -203,6 +212,8 @@ def run(
         names += RadialTexture.names
     if centers:
         names += CenterReview.names
+    if material_range:
+        names += MaterialRange.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -239,6 +250,7 @@ def run(
                 order,
                 local_texture,
                 center_check,
+                material_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -339,6 +351,12 @@ def run(
                         if center_check
                         else [options[-1]] * len(CenterReview.names)
                     )
+                if material_range:
+                    options += (
+                        material_check.options(im, options[-1])
+                        if material_check
+                        else [options[-1]] * len(MaterialRange.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -384,6 +402,7 @@ if __name__ == "__main__":
     parser.add_argument("--interleaving", action="store_true")
     parser.add_argument("--radial", action="store_true")
     parser.add_argument("--centers", action="store_true")
+    parser.add_argument("--material-range", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -405,4 +424,5 @@ if __name__ == "__main__":
         interleaving=args.interleaving,
         radial=args.radial,
         centers=args.centers,
+        material_range=args.material_range,
     )
