@@ -7,6 +7,7 @@ import numpy as np
 import torch
 from torch import nn
 
+from . import reciprocal_inventory
 from .reciprocal_tilt import color_cut, support_mask
 
 
@@ -148,9 +149,9 @@ def calibrate(models, val, axis, width):
     return limits
 
 
-def compare(train, val, test, masks, axis, width, seed):
+def compare(train, val, test, masks, axis, width, seed, *, inventory=False):
     chosen = candidates(train, val, test, axis, width)
-    if not chosen:
+    if not chosen and not inventory:
         return {}
     rows = samples(train, masks, axis, width, seed)
     if len(rows) < 16:
@@ -182,4 +183,15 @@ def compare(train, val, test, masks, axis, width, seed):
             view = oriented[:, ::-1] if j else oriented
             view[:, : side.shape[1]] = region
             results[name][i] = result
+    if inventory and limits:
+        available = {name: models[name] for name in limits}
+
+        def predict(raw):
+            image = raw.swapaxes(0, 1) if axis else raw
+            return segment(available, features(image, width))
+
+        for label, changes in reciprocal_inventory.compare(
+            val, test, axis, limits, predict
+        ).items():
+            results["inventory_" + label] = changes
     return results

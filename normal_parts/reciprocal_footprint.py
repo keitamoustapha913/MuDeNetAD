@@ -16,6 +16,7 @@ from . import (
     reciprocal_section,
     reciprocal_surface,
     reciprocal_tilt,
+    reciprocal_verify,
 )
 
 
@@ -283,6 +284,18 @@ def refine(train, val, photos, axis, seed, prior, alerts, *, native=None):
                         results.get("tilt_neural", results["native_range"]),
                     ),
                 )
+                # Only a provisional two-body warning may be withdrawn.
+                # Preserve all specific span, size, pose and color findings.
+                unresolved = remaining & alerts
+                for overrides in (poses, gray):
+                    unresolved[list(overrides.get("neural", {}))] = False
+                for label, accepted in reciprocal_verify.compatible(
+                    frames, colors, width, n, k, seed
+                ).items():
+                    results["verify_" + label] = reciprocal_verify.review(
+                        baseline, unresolved, accepted
+                    )
+                baseline = results.get("verify_neural", baseline)
                 for label, changes in reciprocal_notch.compare(
                     *native, axis, width, baseline, seed
                 ).items():
@@ -290,9 +303,12 @@ def refine(train, val, photos, axis, seed, prior, alerts, *, native=None):
                     for i, mask in changes.items():
                         maps[i] = mask.astype("f")
                     results["notch_" + label] = maps
-                for label, changes in reciprocal_surface.compare(
-                    *native, masks, axis, width, seed
-                ).items():
+                surfaces = reciprocal_surface.compare(
+                    *native, masks, axis, width, seed, inventory=True
+                )
+                for label, changes in surfaces.items():
+                    if label.startswith("inventory_"):
+                        continue
                     maps = list(results.get("notch_covered", baseline))
                     for i, mask in changes.items():
                         maps[i] = mask.astype("f")
@@ -307,4 +323,10 @@ def refine(train, val, photos, axis, seed, prior, alerts, *, native=None):
                     for i, mask in changes.items():
                         maps[i] = mask.astype("f")
                     results["gap_" + label] = maps
+                for label, changes in surfaces.items():
+                    if label.startswith("inventory_"):
+                        maps = list(results.get("gap_normalized", incoming))
+                        for i, mask in changes.items():
+                            maps[i] = mask.astype("f")
+                        results[label] = maps
     return results

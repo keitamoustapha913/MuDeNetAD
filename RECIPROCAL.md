@@ -420,3 +420,51 @@ Compare `surface_direct_neural`, `gap_plain`, `gap_normalized`, `gap_mixed` and 
 python -m normal_parts.reciprocal_gap_check "$CONNECTORS" --seed 42
 python -m unittest tests.test_reciprocal_gap
 ```
+
+## Rechecking provisional pair warnings
+
+One healthy photo contributed 32,208 excess pixels in each run. Its two large parts triggered a broad context warning. Before accepting that warning we now predict the height and attachment offset of each part. A shared network sees the color direction of the intervening material, the opposite attachment offset and pose measurements on both ends. We fit on healthy photographs. For each output we use the maximum absolute error over both ends of all healthy training and validation pairs as its limit.
+
+Only a provisional two-part warning is eligible. A missing measurement prevents withdrawal. A specific finding about size, missing parts, interruptions, extra spans, attachment mismatch or unfamiliar color takes priority. This matters because compatible attachment measurements alone cannot rule out damage or an interruption elsewhere. The damage checks still run after a warning is withdrawn.
+
+### Probing the measurements
+
+For a separate control we fit on 300 healthy training photos and calibrate with the remaining 60. We then check 60 healthy validation photos and change their measurements in three ways. These are feature interventions. They do not measure performance on photographs of physical alterations.
+
+| Input | Rejected by linear regression | Rejected by neural prediction |
+|---|---:|---:|
+| Unchanged | 0/60 | 0/60 |
+| Shift one attachment by one third of the median part height | 60/60 | 60/60 |
+| Replace one end with the preceding example's end | 53/60 | 53/60 |
+| Replace the connecting color with the preceding example's color | 45/60 | 45/60 |
+
+All three starts gave the same decisions by count. Cyclic replacement can preserve a valid relationship. The experiment does not show a neural advantage.
+
+On the benchmark both checks cleared the healthy warning. In seed 42 the verifier also withdrew a two-body warning on damaged photo 016. This initially lost an overlap. The subsequent cut classifier localized the damage instead. The incoming prediction had marked 17,040 pixels for a defect of 867 pixels. Seeds 7 and 13 had already localized that defect. The intervention was designed after inspecting these errors.
+
+Compare `gray_neural`, `verify_linear`, `verify_neural`, `notch_covered` and `gap_normalized` with the spatial command. The feature probe uses the measured trace width.
+
+```bash
+python -m normal_parts.reciprocal_verify_check "$CONNECTORS" --width 9
+python -m unittest tests.test_reciprocal_verify
+```
+
+## Choosing the surplus part by position
+
+A third component can be larger than either expected part. On structural photo 050, picking the smallest component pointed to a correctly installed part and lost all overlap with the actual defect. We tested whether normal placements could resolve the ambiguity.
+
+We apply the same grayscale segmenter across the entire image so an object crossing the center stays connected. We reuse the area threshold learned from healthy halves. On full healthy validation photos we require a stable object count and separate ranges of horizontal center positions along the discovered pairing axis. At inference each range must contain exactly one qualifying object. Only then can objects outside all ranges replace an earlier warning. The size control marks the smallest surplus regions using the same detected count.
+
+This method assumes stable non-overlapping positions and separated objects. A merged prediction can hide an extra part. The count and position checks are engineered rules using neural segmentation. They do not learn general inventory reasoning.
+
+| Seed | Previous normalized gap Dice | After pair verification | Size control | Position check | Mean per damaged photo after position check |
+|---|---:|---:|---:|---:|---:|
+| 42 | 71.16% | 78.65% | 77.63% | 80.34% | 45.62% |
+| 7 | 72.81% | 77.86% | 76.81% | 79.46% | 45.75% |
+| 13 | 75.66% | 80.80% | 79.88% | 82.66% | 46.56% |
+
+The table shows pooled structural Dice except in the final column. We completed a fresh five-root spatial run through pair verification and the normalized gap check. Only connectors activated this experiment. We then replayed the inventory check on all 312 connector photos with the in-memory upstream results. The incoming structural scores matched the fresh run for each seed. Only the neural segmenter passed the inventory calibration checks. Both controls changed only 049 and 050. The position check scored 85.69–91.82% on 049 and 88.79–90.13% on 050. The size control lost 050 in every run.
+
+The position check kept the normalized branch's zero healthy alerts on 119 photos and all 108 logical overlaps. Pooled logical Dice was 93.91% to two decimal places in all three runs. Structural overlap stayed at 55 of 85. The main benefit came from avoiding large overpredictions. These retrospective results still fall short of the structural target, and 30 photos still have no structural overlap. The mixed gap branch is a separate comparison.
+
+Compare `gap_normalized`, `inventory_size_neural` and `inventory_position_neural` in the spatial command. Run `python -m unittest tests.test_reciprocal_inventory` for the targeted checks.

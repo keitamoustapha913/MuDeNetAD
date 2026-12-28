@@ -55,6 +55,10 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning to find loose objects between parts](RECIPROCAL.md#learning-to-find-loose-objects-between-parts) recovered three missed connector defects in all three runs without additional healthy alerts. The normalized network reached 71.16–75.66% pooled structural Dice. Mixed training with pixel calibration recovered a fourth defect and added a healthy alert in one run. This separate experiment still misses 29 of 85 damaged photos even with mixed training.
 
+[Rechecking provisional pair warnings](RECIPROCAL.md#rechecking-provisional-pair-warnings) removed the remaining healthy alert from the separate connector experiment's normalized branch. The neural and linear checks agreed on the benchmark intervention. All 108 logical defects retained overlap, with 93.91% pooled logical Dice across three runs.
+
+[Choosing the surplus part by position](RECIPROCAL.md#choosing-the-surplus-part-by-position) improved the outlines of two additional components. The normalized branch reached 79.46–82.66% pooled structural Dice, with overlap on 55 of 85 damaged photos and no alerts on 119 healthy photos. The main five-product scores remain unchanged.
+
 ## Standalone results after learning where surfaces appear
 
 [Discovering exposed regions from healthy images](SITE_EXPOSURE.md) replaced the earlier landmark dependency for this check. It improved the outline on box 006 in both main runs. Complete misses stayed unchanged. Only breakfast boxes activated the check, and a third fit missed the smaller object on 019.
