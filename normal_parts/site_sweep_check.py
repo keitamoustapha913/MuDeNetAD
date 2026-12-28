@@ -19,7 +19,7 @@ def collect(roots):
         prepared = prepare(train, val)
         print(root.name, prepared is not None, flush=True)
         data[root.name] = {}
-        for seed in (42, 7):
+        for seed in (42, 7, 17, 23):
             rows = None
             if prepared is not None:
                 model = Sweep.learn(prepared, seed)

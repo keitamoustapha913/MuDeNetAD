@@ -25,6 +25,14 @@ def bend(patch, rng):
     return cv.remap(patch, x + 8, y + 16 - d.astype("f"), cv.INTER_LINEAR)
 
 
+def tilt(patch, rng):
+    """Keep the extension straight while changing its angle in the crop."""
+    y, x = np.indices((16, 32), dtype="f")
+    return cv.remap(
+        patch, x + 8, y + 16 + x * rng.uniform(-0.12, 0.12), cv.INTER_LINEAR
+    )
+
+
 def features(x):
     t = torch.from_numpy(np.stack(x)).float()[:, None] / 128
     return torch.cat([t, t - nn.functional.avg_pool2d(t, (7, 1), 1, (3, 0))], 1)
@@ -34,7 +42,8 @@ def train(sets, seed, steps=300):
     normal, ends = sets
     rng = np.random.default_rng(seed)
     pos = features([bend(ends[i], rng) for i in rng.integers(len(ends), size=3000)])
-    neg = features(normal[:, 16:32, 8:40])
+    straight = [tilt(ends[i], rng) for i in rng.integers(len(ends), size=4500)]
+    neg = features(np.concatenate([normal[:, 16:32, 8:40], straight]))
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(seed)
         net = nn.Sequential(
@@ -75,6 +84,10 @@ def scores(net, patches):
     return np.minimum(score(net, x), score(net, np.roll(x[:, ::-1], 1, 1)))
 
 
+def consensus(nets, patches):
+    return np.mean([scores(net, patches) for net in nets], axis=0)
+
+
 def reference(ends):
     strip = np.median(ends[:, 16:32, 8:40], axis=0)
     axis = strip.argmax(0)
@@ -112,23 +125,23 @@ def prepare(train_images, val):
 @dataclass
 class Sweep:
     frame: tuple
-    net: nn.Module
+    nets: tuple[nn.Module, ...]
     ref: tuple
     limit: float
 
     @classmethod
     def learn(cls, prepared, seed):
         frame, sets, held = prepared
-        net = train(sets, seed)
-        limit = max(float(scores(net, x).max()) for x in (sets[0], held))
-        return cls(frame, net, reference(sets[1]), limit)
+        nets = tuple(train(sets, s) for s in (seed, seed + 1))
+        limit = max(float(consensus(nets, x).max()) for x in (sets[0], held))
+        return cls(frame, nets, reference(sets[1]), limit)
 
     def predict(self, im):
         patches, poses = views(im, self.frame)
         blank = np.zeros(im.shape[:2], bool)
         if not patches:
             return blank
-        values = scores(self.net, patches)
+        values = consensus(self.nets, patches)
         i = values.argmax()
         if values[i] <= self.limit:
             return blank

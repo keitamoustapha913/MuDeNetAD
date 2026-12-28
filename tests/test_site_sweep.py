@@ -4,7 +4,16 @@ from unittest.mock import patch
 import numpy as np
 import torch
 
-from normal_parts.site_sweep import Sweep, bend, outline, reference, scores, train
+from normal_parts.site_sweep import (
+    Sweep,
+    bend,
+    consensus,
+    outline,
+    reference,
+    scores,
+    tilt,
+    train,
+)
 
 
 class SweepTests(unittest.TestCase):
@@ -52,9 +61,28 @@ class SweepTests(unittest.TestCase):
         with (
             patch("normal_parts.site_sweep.views", return_value=views),
             patch(
-                "normal_parts.site_sweep.scores",
+                "normal_parts.site_sweep.consensus",
                 side_effect=[np.array([3.0]), np.array([3.1])],
             ),
         ):
             self.assertFalse(model.predict(self.patch).any())
             self.assertTrue(model.predict(self.patch).any())
+
+    def test_tilt_keeps_a_straight_axis(self):
+        image = tilt(self.patch, np.random.default_rng(42))
+        axis = np.average(
+            np.arange(16)[:, None] * np.ones_like(image), axis=0, weights=image - 25
+        )
+        self.assertGreater(abs(axis[-1] - axis[0]), 1)
+        np.testing.assert_allclose(
+            axis, np.linspace(axis[0], axis[-1], len(axis)), atol=0.04
+        )
+
+    def test_average_after_reflection(self):
+        with patch(
+            "normal_parts.site_sweep.scores",
+            side_effect=[np.array([3, 5]), np.array([4, 1])],
+        ):
+            np.testing.assert_array_equal(
+                consensus((None, None), self.bank[:2]), [3.5, 3]
+            )

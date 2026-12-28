@@ -19,9 +19,24 @@ Both main runs changed only damaged tray 067. The outline covered 160 of 170 mar
 
 The result depends on the training procedure. With healthy strips as photographed, starts 42 and 7 recovered the bend. Starts 43 and 8 missed it and added two and one healthy warnings respectively. Averaging the lower orientation scores from four consecutive starts beginning at 42, 7, 17 and 23 recovered the bend in each group but added one, two, two and zero healthy warnings. The false alarms involved straight tips at a slight angle.
 
+## Learning the difference between tilt and bending
+
+We added 4,500 straight but tilted examples to the healthy class alongside the original views. Each column shifts in proportion to its distance from the base. This changes the angle without introducing a turn. In a single-network trial the bend passed for starts 42, 7, 43, 8, 17 and 23. Starts 42 and 23 each added a healthy alarm.
+
+The revised detector averages two networks after taking each network’s lower orientation score. We calibrate that average on healthy training and validation strips. These are raw scores, so a larger number only has meaning relative to the limit for the same pair.
+
+| Starts | Healthy calibration limit | Bend score | Highest healthy test score |
+|---|---:|---:|---:|
+| 42, 43 | 1.3151 | 7.2664 | 0.8319 |
+| 7, 8 | 0.2388 | 8.7382 | −0.1466 |
+| 17, 18 | 2.8994 | 2.9028 | 1.2016 |
+| 23, 24 | 1.4623 | 6.0227 | 1.4181 |
+
+The last two pairs are checks on this stage only. The bend barely passed for the third pair and the highest healthy score nearly triggered the fourth. All pairs used the same healthy photos and the same development benchmark. The result rests on a single recovered photo.
+
 ## Reproduction
 
-Use the five dataset directories in the order shown in the progress report. The first command refits the new stage and checks the archived counts. The second replays earlier counts and checks areas against the original annotations. The development examples informed the design, so these checks cannot establish performance on unseen data.
+Set the roots array to the juice_bottle, breakfast_box, screw_bag, pushpins and splicing_connectors directories. The first command refits the new stage and checks the archived counts. The second replays earlier counts and checks areas against the original annotations. The development examples informed the design, so these checks cannot establish performance on unseen data.
 
 ```bash
 python -m normal_parts.site_sweep_check "${roots[@]}"

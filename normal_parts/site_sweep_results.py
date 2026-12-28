@@ -21,6 +21,13 @@ def runs(verbose=False):
         for name, rows in before.items():
             record = data[name][seed]
             after[name] = fill(rows, record, tag)
+            # Vary only the new stage while preserving each upstream run.
+            for start in ("17", "23"):
+                alternate = fill(rows, data[name][start], tag)
+                if alternate != after[name]:
+                    raise ValueError(
+                        f"Different replacements for {name} with start {start}"
+                    )
             if verbose and rows != after[name]:
                 print(
                     seed,
