@@ -86,6 +86,11 @@ class SpanTexture:
         return cls(net.eval(), radius)
 
     @torch.no_grad()
+    def field(self, region, *, stride=1):
+        windows = patches(region, self.radius)[::stride, ::stride]
+        rows = windows.reshape(windows.shape[0] * windows.shape[1], -1)
+        return self.net(centered(rows)).numpy().reshape(windows.shape[:2])
+
     def refine(self, bridge, image, prior):
         im = bridge.orient(image)
         bounds = interval(bridge, im)
@@ -93,10 +98,7 @@ class SpanTexture:
             return prior
         left, right = bounds
         region = im[:, left:right]
-        windows = patches(region, self.radius)
-        rows = windows.reshape(region.shape[0] * region.shape[1], -1)
-        field = self.net(centered(rows)).numpy().reshape(region.shape[:2])
-        mask = spanning(field)
+        mask = spanning(self.field(region))
         if not mask.any():
             return prior
         result = np.zeros(im.shape[:2], bool)

@@ -1277,3 +1277,5 @@ The newer experimental model now recognizes three kinds of layouts from healthy 
 The [five-product inventory run through the outline check](SITE_RADIAL_SCALE.md#fresh-five-product-evaluation-through-the-statistical-outline) reached 67.34% and 65.36% pooled structural Dice before the subsequent bag and connector improvements. All five logical and combined targets passed at both seeds.
 
 [Learning repeated parts within each support](SITE_LINK_CELLS.md) reduced structural misses on connectors from 59 to 43 and 44 in the shared inventory model. Pooled structural Dice reached 82.84% and 82.08%. The simpler color check matched the learned model at the second seed.
+
+[Finding unexpected material in the gap](SITE_SPAN_RESIDUAL.md) recovered 12 and 11 more damaged connectors. Structural Dice reached 84.47% and 83.72%. Mean structural Dice per damaged photo remained below 47% in both runs.

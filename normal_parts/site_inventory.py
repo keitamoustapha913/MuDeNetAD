@@ -26,6 +26,7 @@ from .site_region_exchange import Exchange
 from .site_region_inventory import RegionInventory
 from .site_region_local import LocalPatches
 from .site_region_patterns import Patterns
+from .site_span_residual import SpanResidual
 from .site_span_texture import SpanTexture
 from .site_visible_inventory import VisibleInventory
 
@@ -54,6 +55,7 @@ class Inventory:
     edges: InventoryEdges | None = None
     partner: Partner | None = None
     link_cells: LinkCells | None = None
+    span_residual: SpanResidual | None = None
     faint_opening: FaintOpening | None = None
 
     @classmethod
@@ -82,6 +84,7 @@ class Inventory:
         outline=None,
         edges=False,
         span_texture=False,
+        span_residual=False,
         partner=None,
         link_cells=None,
         faint_opening=None,
@@ -141,8 +144,16 @@ class Inventory:
             model.partner = Partner.learn(
                 model.model.bridge, train, validation, seed, partner
             )
-        if span_texture and model is not None and isinstance(model.model, BorderLink):
+        if (
+            (span_texture or span_residual)
+            and model is not None
+            and isinstance(model.model, BorderLink)
+        ):
             model.model.texture = SpanTexture.learn(model.model.bridge, train, seed)
+            if span_residual and model.model.texture is not None:
+                model.span_residual = SpanResidual.learn(
+                    model.model.texture, model.model.bridge, validation
+                )
         if edges and model is not None and isinstance(model.model, MobileInventory):
             model.edges = InventoryEdges.learn(
                 model.model, train, validation, seed, model.arc_gap, model.arc_search
@@ -265,6 +276,8 @@ class Inventory:
             return self.fragment.predict(self.model.mass, image, prior)
         if self.link_cells is not None:
             prior = self.link_cells.predict(self.model.bridge, image, prior)
+        if self.span_residual is not None:
+            prior = self.span_residual.predict(self.model.bridge, image, prior)
         if self.axis is not None:
             return self.axis.options(self.model.mass, image, prior)["axis"]
         return prior
