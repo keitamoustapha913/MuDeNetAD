@@ -108,8 +108,9 @@ class Span:
         )
         return cls(dense, limits, partner, material, weak, low)
 
-    def options(self, im, prior, region):
-        record = extent_dense.observe(im, self.dense)
+    def options(self, im, prior, region, *, record=None):
+        if record is None:
+            record = extent_dense.observe(im, self.dense)
         dense = extent_dense.outline(prior.shape, record, self.limits, self.dense[-1])
         neural = repair(record, self.limits, self.dense[-1], self.partner, prior.shape)
         missing = (

@@ -205,6 +205,10 @@ def turn_masks(image, original, detect):
     for k in range(1, 4):
         rotated = np.ascontiguousarray(np.rot90(image, k))
         masks.append(np.rot90(detect(rotated), -k))
+    return vote_masks(masks)
+
+
+def vote_masks(masks):
     votes = np.sum(masks, axis=0)
     majority = sum(mask.any() for mask in masks) >= 3
     return {
@@ -239,7 +243,17 @@ class MobileInventory:
             return masks
         compact = masks["matched"]
         region = self.compact.boundary
-        dense, _, missing, partner = self.span.options(image, compact, region)
+        observations = None
+        if self.counter is not None:
+            from .site_span_count import views
+
+            observations = list(views(image, self.span))
+        dense, _, missing, partner = self.span.options(
+            image,
+            compact,
+            region,
+            record=None if observations is None else observations[0][1],
+        )
         masks["length"] = dense
         masks["missing"] = missing
         masks["partner"] = partner
@@ -250,12 +264,19 @@ class MobileInventory:
                 keep = masks["envelope"] if broad else compact
                 masks.update(dict.fromkeys(("union", "pixel_vote", "turns"), keep))
             else:
-                masks.update(turn_masks(image, dense, self.length_mask))
+                if observations is None:
+                    masks.update(turn_masks(image, dense, self.length_mask))
+                else:
+                    aligned = [dense]
+                    for k, (_, record) in enumerate(observations[1:], 1):
+                        view = np.rot90(image, k)
+                        aligned.append(np.rot90(self.length_mask(view, record), -k))
+                    masks.update(vote_masks(aligned))
         if self.counter is not None:
             extra = (
                 None
                 if broad or compact.any()
-                else self.counter.surplus(image, self.span)
+                else self.counter.surplus(image, self.span, observations=observations)
             )
             masks["recount"] = (
                 masks.get("turns", masks["envelope"]) if extra is None else extra
@@ -266,13 +287,16 @@ class MobileInventory:
                 self.space.predict(image) if broad else (base, base)
             )
         if self.presence is not None:
-            masks["presence"] = self.presence.review(image, self, broad, masks["free"])
+            masks["presence"] = self.presence.review(
+                image, self, broad, masks["free"], observations=observations
+            )
         return masks
 
-    def length_mask(self, image):
+    def length_mask(self, image, record=None):
         from . import extent_dense
 
-        record = extent_dense.observe(image, self.span.dense)
+        if record is None:
+            record = extent_dense.observe(image, self.span.dense)
         return extent_dense.outline(
             image.shape[:2], record, self.span.limits, self.span.dense[-1]
         )

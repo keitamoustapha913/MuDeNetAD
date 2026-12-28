@@ -76,8 +76,9 @@ class SpanCount:
         pairs = [rank(model, list(views(im, span)))[1] for im in validation]
         return cls(model, limit(pairs))
 
-    def surplus(self, image, span):
-        observations = list(views(image, span))
+    def surplus(self, image, span, *, observations=None):
+        if observations is None:
+            observations = list(views(image, span))
         scores, pair = rank(self.model, observations)
         if pair[0] <= self.threshold:
             return None

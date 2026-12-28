@@ -52,9 +52,10 @@ class Presence:
         return cls(net.eval(), center, scale, threshold)
 
     @torch.no_grad()
-    def review(self, image, inventory, broad, previous):
+    def review(self, image, inventory, broad, previous, *, observations=None):
         span = inventory.span
-        observations = list(views(image, span))
+        if observations is None:
+            observations = list(views(image, span))
         x = evidence(inventory.counter, observations)[0]
         score = self.net(
             torch.tensor((x - self.center) / self.scale, dtype=torch.float32)

@@ -59,3 +59,34 @@ class PresenceTests(unittest.TestCase):
         self.assertTrue(self.review(-1.0, True, [[40, 25]] * 4).all())
         self.assertTrue(self.review(-4.0, False, []).all())
         self.assertFalse(self.review(-5.0, False, []).any())
+
+    def test_inventory_reuses_four_observations(self):
+        from normal_parts.site_mobile_material import MobileInventory
+
+        compact, span, counter, space, reviewer = (Mock() for _ in range(5))
+        image = np.zeros((5, 9, 3), "B")
+        compact.boundary = np.eye(5, 9, dtype=bool)
+        blank = np.zeros((5, 9), bool)
+        compact.options.return_value = {"matched": blank}
+        span.options.return_value = [blank] * 4
+        counter.surplus.return_value = None
+        reviewer.review.return_value = blank
+        model = MobileInventory(compact, span, counter, space, reviewer)
+        observations = [(None, object()) for _ in range(4)]
+        with (
+            patch(
+                "normal_parts.site_span_count.views", return_value=observations
+            ) as views,
+            patch.object(
+                model,
+                "length_mask",
+                side_effect=lambda image, record: np.zeros(image.shape[:2], bool),
+            ),
+        ):
+            self.assertFalse(model.predict(image, turns=True).any())
+        views.assert_called_once()
+        self.assertIs(span.options.call_args.kwargs["record"], observations[0][1])
+        self.assertIs(
+            counter.surplus.call_args.kwargs["observations"],
+            reviewer.review.call_args.kwargs["observations"],
+        )
