@@ -15,6 +15,7 @@ from .grid_context import describe
 from .site_agreement import Agreement
 from .site_chromatic_review import ColorReview, coherent
 from .site_correspond_gate import Inventory
+from .site_cross_patch import Cross
 from .site_remnant import Review
 from .site_segment import calibrate, evidence, fit, masks, samples, scores
 from .site_span_partner import Span
@@ -31,9 +32,11 @@ def run(
     layout=False,
     erase=False,
     span=False,
+    cross=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    span = span or cross
     erase = erase or span
     layout = layout or erase
     color = color or layout
@@ -68,7 +71,10 @@ def run(
             length = (
                 Span.learn(train, val, seed) if span and inventory is not None else None
             )
-            inventories.append((inventory, reviewer, tint, fixed, structure, length))
+            link = Cross.learn(train, val, seed) if cross else None
+            inventories.append(
+                (inventory, reviewer, tint, fixed, structure, length, link)
+            )
         model = Agreement(np.stack([describe(im) for im in train]))
         groups[root] = (
             model,
@@ -87,6 +93,16 @@ def run(
         names += ("erasure",)
     if span:
         names += ("dense", "partner", "dense_missing", "partner_missing")
+    if cross:
+        names += (
+            "other",
+            "pairs",
+            "continuous",
+            "shuffled",
+            "patch",
+            "pairs_global",
+            "patch_global",
+        )
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -104,9 +120,15 @@ def run(
                 if group != "good"
                 else np.zeros(im.shape[:2], bool)
             )
-            for seed, (inv, reviewer, tint, fixed, structure, length), mask in zip(
-                seeds, inventories, base, strict=True
-            ):
+            for seed, (
+                inv,
+                reviewer,
+                tint,
+                fixed,
+                structure,
+                length,
+                link,
+            ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
                     options += (
@@ -131,6 +153,9 @@ def run(
                         if length
                         else [options[-1]] * 4
                     )
+                if cross:
+                    previous = options[-2]
+                    options += link.options(im, previous) if link else [previous] * 7
                 for n, m in zip(names, [mask, *options], strict=True):
                     records[seed, n][root.name][group + "/" + path.stem] = [
                         int(truth.sum()),
@@ -155,6 +180,7 @@ if __name__ == "__main__":
     parser.add_argument("--layout", action="store_true")
     parser.add_argument("--erase", action="store_true")
     parser.add_argument("--span", action="store_true")
+    parser.add_argument("--cross", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -164,4 +190,5 @@ if __name__ == "__main__":
         layout=args.layout,
         erase=args.erase,
         span=args.span,
+        cross=args.cross,
     )

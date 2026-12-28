@@ -116,6 +116,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Checking lengths of mobile parts](SITE_SPAN_PARTNER.md) reduced standalone logical misses on bags from 86 and 84 to eight and six. Matching both parts jointly outperformed neural partner regression. Five-product logical Dice reached 63.78% and 63.96%, with 33 and 34 healthy alarms. The stronger hybrid scores below are unchanged.
 
+[Predicting opposite attachments from image patches](SITE_CROSS_PATCH.md) and checking for absent or unusually short assemblies reduced standalone connector logical misses to 15 and 14. Five-product logical Dice reached 75.66% and 76.10%. The whole-photo rule accounted for much of the pooled gain. The neural position check recovered 24 logical defects per run and performed similarly to the correspondence table. The hybrid results below remain unchanged.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |
