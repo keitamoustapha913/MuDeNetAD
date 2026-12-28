@@ -27,6 +27,7 @@ from .site_mass_geometry import weights
 from .site_material_codes import MaterialCodes
 from .site_mobile_material import MobileInventory
 from .site_motion_inventory import MotionInventory
+from .site_opening_review import OpeningReview
 from .site_partial_component import PartialComponent
 from .site_partner import Partner
 from .site_patch_memory import PatchMemory
@@ -97,6 +98,7 @@ class Inventory:
     wave_mode: str = "wave_dim"
     site_completion: bool = False
     short_extra: ShortExtra | None = None
+    opening_review: OpeningReview | None = None
 
     @classmethod
     def learn(
@@ -147,6 +149,7 @@ class Inventory:
         color_extent=False,
         pair_review=False,
         short_extra=False,
+        opening_review=False,
         arc_texture=False,
         dim_span=False,
         dim_mask=False,
@@ -251,6 +254,14 @@ class Inventory:
             and isinstance(model.model, MobileInventory)
         ):
             model.short_extra = ShortExtra.learn(model.model.span, validation)
+        if (
+            opening_review
+            and model is not None
+            and isinstance(model.model, MobileInventory)
+        ):
+            model.opening_review = OpeningReview.learn(
+                model.model.compact, train, validation, seed
+            )
         if (
             (dim_span or dim_mask)
             and model is not None
@@ -462,6 +473,8 @@ class Inventory:
         prior = self._predict(image)
         if self.short_extra is not None:
             prior = self.short_extra.predict(self.model.span, image, prior)
+        if self.opening_review is not None:
+            prior = self.opening_review.predict(image, prior)
         if self.surface_patch is not None:
             prior = self.surface_patch.predict(
                 self.model.mass, self.unseen, image, prior
