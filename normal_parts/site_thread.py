@@ -30,19 +30,23 @@ def insert(im, rng):
 def examples(im, ref, rng):
     alt, ends, width = insert(im, rng)
     a = segments(alt)
+    return describe(alt, a, ref)[matching(a, ends, width)]
+
+
+def matching(a, ends, width):
+    """Identify edges aligned with a known synthetic insertion."""
     delta = ends[1] - ends[0]
     span = np.linalg.norm(delta)
     u = delta / span
     rel = a.reshape(-1, 2, 2) - ends[0]
     along = rel @ u
     across = rel @ np.array([-u[1], u[0]])
-    match = (
+    return (
         (abs(across).max(1) < width / 2 + 3)
         & (along.min(1) > -5)
         & (along.max(1) < span + 5)
         & (np.ptp(along, axis=1) > 0.98 * length(a))
     )
-    return describe(alt, a, ref)[match]
 
 
 def collect(root):

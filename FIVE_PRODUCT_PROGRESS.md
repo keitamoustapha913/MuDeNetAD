@@ -29,6 +29,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 ## Standalone results after calibrating pairs of edges
 
+[Learning from color profiles across an edge](SITE_EDGE_PROFILE.md) improved mean Dice on 575 simulated strips to 66.47% and 57.39%. It recovered no additional real defects and introduced healthy warnings, so it remains a separate experiment.
+
 [Calibrating pairs of edges](SITE_THREAD_CONFIDENCE.md) recovered part of one missed thin object in the second run. Mean structural Dice per damaged breakfast box reached **55.77% and 53.95%**. Healthy and logical predictions stayed unchanged.
 
 [Learning the width and ends of thin objects](SITE_STRAND.md) improved two breakfast box outlines in both runs. Mean structural Dice per damaged box rose to **55.77% and 53.40%**. The number of complete misses stayed unchanged. All 15 pooled targets still pass in the replay.
