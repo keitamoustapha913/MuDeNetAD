@@ -16,7 +16,9 @@ from .site_agreement import Agreement
 from .site_chromatic_review import ColorReview, coherent
 from .site_correspond_gate import Inventory
 from .site_cross_patch import Cross
+from .site_region_mixture import Mixture
 from .site_region_presence import Region
+from .site_region_transfer import Transfer
 from .site_remnant import Review
 from .site_segment import calibrate, evidence, fit, masks, samples, scores
 from .site_span_partner import Span
@@ -35,9 +37,14 @@ def run(
     span=False,
     cross=False,
     regional=False,
+    mixture=False,
+    observe=None,
+    transfer=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    mixture = mixture or transfer
+    regional = regional or mixture
     cross = cross or regional
     span = span or cross
     erase = erase or span
@@ -76,8 +83,25 @@ def run(
             )
             link = Cross.learn(train, val, seed) if cross else None
             regions = Region.learn(train, val, seed) if regional else None
+            mix = (
+                Mixture(regions.box, train, val, seed)
+                if mixture and regions and regions.box
+                else None
+            )
+            tr = Transfer(regions, train, val) if transfer and mix else None
             inventories.append(
-                (inventory, reviewer, tint, fixed, structure, length, link, regions)
+                (
+                    inventory,
+                    reviewer,
+                    tint,
+                    fixed,
+                    structure,
+                    length,
+                    link,
+                    regions,
+                    mix,
+                    tr,
+                )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
         groups[root] = (
@@ -109,6 +133,10 @@ def run(
         )
     if regional:
         names += ("variant", "classic", "minimum", "margin", "half", "supplement")
+    if mixture:
+        names += Mixture.names
+    if transfer:
+        names += Transfer.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -135,6 +163,8 @@ def run(
                 length,
                 link,
                 regions,
+                mix,
+                tr,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -169,6 +199,26 @@ def run(
                         if regions
                         else [options[-1]] * 6
                     )
+                if mixture:
+                    baseline = options[names.index("classic") - 1]
+                    options += (
+                        mix.options(im, baseline)
+                        if mix
+                        else [baseline] * len(Mixture.names)
+                    )
+                if transfer:
+                    options += (
+                        tr.options(im, options[-1])
+                        if tr
+                        else [options[-1]] * len(Transfer.names)
+                    )
+                if observe:
+                    observe(
+                        root,
+                        path,
+                        seed,
+                        dict(zip(names, [mask, *options], strict=True)),
+                    )
                 for n, m in zip(names, [mask, *options], strict=True):
                     records[seed, n][root.name][group + "/" + path.stem] = [
                         int(truth.sum()),
@@ -180,6 +230,8 @@ def run(
         for name, g, row in audit(data):
             if name == "all" or data[name] != records[seed, "base"][name]:
                 print(seed, label, name, g, row, flush=True)
+
+    return records
 
 
 if __name__ == "__main__":
@@ -195,6 +247,8 @@ if __name__ == "__main__":
     parser.add_argument("--span", action="store_true")
     parser.add_argument("--cross", action="store_true")
     parser.add_argument("--regional", action="store_true")
+    parser.add_argument("--mixture", action="store_true")
+    parser.add_argument("--transfer", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -206,4 +260,6 @@ if __name__ == "__main__":
         span=args.span,
         cross=args.cross,
         regional=args.regional,
+        mixture=args.mixture,
+        transfer=args.transfer,
     )

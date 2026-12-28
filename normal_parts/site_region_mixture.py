@@ -10,6 +10,7 @@ from torch import nn
 
 from localization_metrics import load_mask
 
+from . import site_shrink
 from .data import load_normals, read
 from .five_product_audit import metrics
 from .repeatable import Repeatable, features
@@ -59,6 +60,62 @@ def score(healthy, observed):
     return (ratio.min(-1) < 0.5), (observed > healthy.max(0)).any(-1)
 
 
+def learn_checks(train, val, masks, seed):
+    a, b = [collect(images, masks, seed) for images in (train, val)]
+    checks = []
+    for balanced in (False, True):
+        group = []
+        for i in range(len(masks)):
+            model = fit(a[:, i], seed, balanced=balanced)
+            healthy = np.concatenate([measure(model, d[:, i]) for d in (a, b)])
+            group.append((model, healthy))
+        checks.append(group)
+    return checks
+
+
+def evaluate(checks, x):
+    """Return flags indexed by training objective, shortage/excess, image and region."""
+    return np.stack(
+        [
+            np.stack(
+                [
+                    score(bank, measure(model, x[:, i]))
+                    for i, (model, bank) in enumerate(group)
+                ],
+                axis=-1,
+            )
+            for group in checks
+        ]
+    )
+
+
+class Mixture:
+    """Check for absent appearances in an otherwise occupied region."""
+
+    names = ("shortage", "balanced", "surplus", "consensus", "refined")
+
+    def __init__(self, box, train, val, seed):
+        self.box = box
+        self.seed = seed
+        self.masks = [r.mask for r in box.groups["core"]]
+        self.checks = learn_checks(train, val, self.masks, seed)
+        self.shrink = site_shrink.learn(train, val, seed)
+
+    def flags(self, im):
+        x = collect([im], self.masks, self.seed)
+        (raw, _), (balanced, high) = evaluate(self.checks, x)[:, :, 0]
+        return raw, balanced, balanced & high, raw & balanced
+
+    def options(self, im, prior):
+        if prior.any():
+            return [prior] * 4 + [site_shrink.refine(self.shrink, im, prior)]
+        proposals = [
+            outline(prior.shape, self.box, None, (0, 0), flags)
+            for flags in self.flags(im)
+        ]
+        return proposals + [proposals[-1]]
+
+
 def run(root, seed):
     train, val = [load_normals(root / g / "good") for g in ("train", "validation")]
     base = Repeatable.learn(train, val, seed)
@@ -67,15 +124,9 @@ def run(root, seed):
     masks = [r.mask for r in base.groups["core"]]
     paths = sorted(root.glob("test/*/*.png"))
     test = [read(p) for p in paths]
-    a, b, c = [collect(images, masks, seed) for images in (train, val, test)]
+    checks = learn_checks(train, val, masks, seed)
     options = []
-    for balanced in (False, True):
-        groups = []
-        for i in range(len(masks)):
-            model = fit(a[:, i], seed, balanced=balanced)
-            healthy = np.concatenate([measure(model, d[:, i]) for d in (a, b)])
-            groups.append(score(healthy, measure(model, c[:, i])))
-        low, high = np.stack(groups, axis=-1).astype(bool)
+    for low, high in evaluate(checks, collect(test, masks, seed)):
         options.extend([low, low & high])
     labels = ["reference", "raw", "raw_both", "balanced", "balanced_both"]
     rows = {label: [] for label in labels}
