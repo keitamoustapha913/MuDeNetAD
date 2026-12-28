@@ -1,4 +1,4 @@
-# Shared inventory results through the extra shape check
+# Shared inventory results through the break check
 
 Each product uses the same discovery procedure with the same options, refitted on its own healthy photos. The procedure selects among specialized models. The networks learn some component properties and relationships, while the selection logic, some shape assumptions and many decisions remain engineered. The same benchmark photos guided development. Independent generalization is unproven.
 
@@ -9,11 +9,11 @@ We pooled pixel counts from separate product evaluations and paired replays. The
 | [Juice bottle](SITE_MOTION_FOREGROUND.md) | 86.758 / 86.894% | 85.838 / 86.092% | 86.653 / 86.816% | 2 / 0 |
 | [Breakfast box](SITE_REGION_DEPTH.md) | 87.018 / 84.110% | 87.499 / 86.533% | 87.127 / 84.668% | 49 / 52 |
 | [Screw bag](SITE_INVENTORY_EDGES.md) | 88.882 / 90.220% | 58.332 / 60.032% | 88.293 / 89.618% | 17 / 17 |
-| [Pushpins](SITE_EXTRA_SHAPE.md) | 91.390 / 91.620% | 60.093 / 60.471% | 90.874 / 91.112% | 16 / 18 |
+| [Pushpins](SITE_BREAK.md) | 91.390 / 91.620% | 66.657 / 67.236% | 90.959 / 91.201% | 4 / 6 |
 | [Splicing connectors](SITE_EXPANSION.md) | 94.022 / 93.994% | 85.816 / 85.576% | 93.611 / 93.571% | 31 / 32 |
-| **All five** | **89.510 / 89.400%** | **84.483 / 84.075%** | **89.062 / 88.910%** | **115 / 119** |
+| **All five** | **89.510 / 89.400%** | **84.564 / 84.160%** | **89.070 / 88.918%** | **103 / 107** |
 
-Thirteen of the fifteen product targets passed in both runs. The new shape check affects only fixed layouts, which only pushpins used here. The other four rows retain the preceding evaluation counts. Both screw bags and pushpins were below 85% structural Dice in both runs. Logical misses affected 19 and 21 of 561 photos, structural misses 115 and 119 of 432, and false alarms 15 and 14 of 575 healthy photos.
+Thirteen of the fifteen product targets passed in both runs. The new break check affects only fixed layouts, which only pushpins used here. The other four rows retain the preceding evaluation counts. Both screw bags and pushpins were below 85% structural Dice in both runs. Logical misses affected 19 and 21 of 561 photos, structural misses 103 and 107 of 432, and false alarms 15 and 14 of 575 healthy photos.
 
 ## Pixel accounting
 
@@ -27,8 +27,8 @@ For each score divide twice the overlap by predicted area plus annotated area. A
 | Breakfast box | 7 | 0 | 4415973 | 4566898 | 3777743 | 1239090 | 1447627 | 1162444 |
 | Screw bag | 42 | 20471 | 6431278 | 6974841 | 5966892 | 155576 | 148078 | 94535 |
 | Screw bag | 7 | 8325 | 7641870 | 6974841 | 6597320 | 166113 | 148078 | 96807 |
-| Pushpins | 42 | 354 | 1877908 | 2078659 | 1808110 | 34108 | 32867 | 20230 |
-| Pushpins | 7 | 407 | 1886842 | 2078659 | 1816783 | 33704 | 32867 | 20251 |
+| Pushpins | 42 | 354 | 1877908 | 2078659 | 1808110 | 38282 | 32867 | 23831 |
+| Pushpins | 7 | 407 | 1886842 | 2078659 | 1816783 | 37629 | 32867 | 23836 |
 | Splicing connectors | 42 | 0 | 4614907 | 4550955 | 4308968 | 223529 | 259765 | 207372 |
 | Splicing connectors | 7 | 0 | 4610099 | 4550955 | 4305403 | 223954 | 259765 | 206974 |
 
@@ -39,7 +39,7 @@ Pass the five dataset roots in place of the directory names below. A run with on
 ```sh
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python -m normal_parts.site_inventory_check juice_bottle breakfast_box screw_bag pushpins splicing_connectors \
-  --partial --local --unseen --fragment --extra-shape --interior --bare-ends --arc-search \
+  --partial --local --unseen --fragment --extra-shape --break-check --interior --bare-ends --arc-search \
   --radial-scale direct --outline stat --edges --faint-opening learned \
   --span-texture --partner direct --link-cells learned --span-residual --expansion \
   --occupancy learned-depth --contrast --spread \

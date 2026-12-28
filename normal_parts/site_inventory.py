@@ -10,6 +10,7 @@ from .site_axis_damage import AxisDamage
 from .site_axis_fragment import Fragment
 from .site_bare_ends import BareEnds
 from .site_border_link import BorderLink
+from .site_break import BreakCheck
 from .site_color_density import UnseenColor
 from .site_compact_core import Interior
 from .site_expansion import Expansion
@@ -51,6 +52,7 @@ class Inventory:
     axis: AxisDamage | None = None
     fragment: Fragment | None = None
     extra_shape: ExtraShape | None = None
+    break_check: BreakCheck | None = None
     interior: Interior | None = None
     bare_ends: BareEnds | None = None
     arc_gap: ArcGap | None = None
@@ -86,6 +88,7 @@ class Inventory:
         axis=False,
         fragment=False,
         extra_shape=False,
+        break_check=False,
         interior=False,
         bare_ends=False,
         arc_gap=False,
@@ -107,7 +110,7 @@ class Inventory:
         link_cells=None,
         faint_opening=None,
     ):
-        fragment = fragment or extra_shape
+        fragment = fragment or extra_shape or break_check
         model = cls._discover(
             train,
             validation,
@@ -207,6 +210,10 @@ class Inventory:
             model.axis = AxisDamage.learn(model.model.mass, train, validation, seed)
         if fragment and model is not None and model.axis is not None:
             model.fragment = Fragment.learn(train, model.model.mass, model.axis.scale)
+            if break_check and model.fragment is not None:
+                model.break_check = BreakCheck.learn(
+                    model.fragment, model.model.mass, validation
+                )
             if extra_shape and model.fragment is not None:
                 model.extra_shape = ExtraShape.learn(
                     model.fragment, model.model.mass, train, validation, seed
@@ -326,7 +333,16 @@ class Inventory:
                 refined = self.extra_shape.predict(self.model.mass, image, prior)
                 if refined is not prior:
                     return refined
-            return self.fragment.predict(self.model.mass, image, prior)
+            refined = self.fragment.predict(self.model.mass, image, prior)
+            if self.break_check is None or refined is prior:
+                return refined
+            prior = refined
+        if self.break_check is not None:
+            completed = self.break_check.predict(self.fragment, self.model.mass, image)
+            if completed is not None:
+                return completed
+            if prior.any():
+                return prior
         if self.occupancy is not None:
             prior = self.occupancy.predict(self.model.mix, image, prior)
         if self.contrast is not None:

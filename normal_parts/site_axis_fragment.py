@@ -42,10 +42,12 @@ class Fragment:
     template: np.ndarray
     background: np.ndarray
     scale: float
+    appearance: np.ndarray | None = None
 
     @classmethod
     def learn(cls, train, mass, scale):
         all_masks = []
+        appearances = []
         for im in train[::8]:
             p = axes(im, mass)
             if p is None:
@@ -55,13 +57,19 @@ class Fragment:
             x = crops(im, p, scale)
             contrast = x[:, 14].astype("f") - x[:, [7, 21]].mean(1)
             flip = contrast[:, 7:30].mean(1) > contrast[:, -30:-7].mean(1)
+            appearances.append(np.where(flip[:, None, None], x[:, ::-1, ::-1], x))
             all_masks.append(np.where(flip[:, None, None], b[:, ::-1, ::-1], b))
         if not all_masks:
             return None
         template = np.median(np.concatenate(all_masks), axis=0) > 127
         if not template.any():
             return None
-        return cls(template, np.median(train[::10], axis=0).astype("B"), scale)
+        return cls(
+            template,
+            np.median(train[::10], axis=0).astype("B"),
+            scale,
+            np.median(np.concatenate(appearances), axis=0),
+        )
 
     def predict(self, mass, image, prior, *, multiscale=True):
         expected = self.template.sum() * self.scale**2
