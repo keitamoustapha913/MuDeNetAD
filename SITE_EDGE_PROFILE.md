@@ -37,6 +37,8 @@ We also checked whether the line detector proposed a useful edge at all. Of 34 a
 
 The main detector remains unchanged. The simulations reward finding the same family of artificial strips used in training. Real foreign objects can differ in shape, material and contrast. Test failures informed this investigation.
 
+A separate run from the source photographs reproduced every pooled and excluded-product row for both seeds. That run began before the healthy-only comparison was added.
+
 ## Reproduction
 
 Run in the stated collection order because the simulated examples share one random stream.

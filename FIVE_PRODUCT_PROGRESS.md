@@ -13,7 +13,7 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
-Both runs marked at least one correct pixel in each of the 561 logical cases. For the 432 damaged products, 34 and 36 photos had no correct pixels.
+Both runs marked at least one correct pixel in each of the 561 logical cases. For the 432 damaged products, 33 and 35 photos had no correct pixels.
 
 ## What did the inspector learn?
 
@@ -27,7 +27,9 @@ Both runs marked at least one correct pixel in each of the 561 logical cases. Fo
 
 We train on good examples. People still design some checks, such as how to follow a wire. We also used mistakes on these test photos to guide development. An independent test on new photos is needed to measure how well this transfers.
 
-## Standalone results after calibrating pairs of edges
+## Standalone results after learning which nearby colors belong together
+
+[Comparing small patches with their surroundings](SITE_COLOR_PAIR.md) recovered a missed mark on one bottle in both runs with 93.56% Dice. The neural check also prevented a false alarm on a healthy pushpin tray. A separate seed 13 check of this stage missed the bottle mark. All 15 pooled targets pass in the replay.
 
 [Learning from color profiles across an edge](SITE_EDGE_PROFILE.md) improved mean Dice on 575 simulated strips to 66.47% and 57.39%. It recovered no additional real defects and introduced healthy warnings, so it remains a separate experiment.
 
@@ -90,14 +92,14 @@ We train on good examples. People still design some checks, such as how to follo
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Target | >80 | >85 | >80 |
-| Juice bottle | 83.34 / 83.46 | 86.03 / 86.28 | 83.77 / 83.84 |
+| Juice bottle | 83.34 / 83.46 | 86.07 / 86.31 | 83.78 / 83.85 |
 | Breakfast box | 87.23 / 87.18 | 86.93 / 86.66 | 87.24 / 87.12 |
 | Screw bag | 94.81 / 94.76 | 85.15 / 85.78 | 94.63 / 94.59 |
 | Pushpins | 92.00 / 92.00 | 85.33 / 85.22 | 91.90 / 91.90 |
 | Splicing connectors | 94.10 / 94.05 | 87.73 / 87.01 | 93.81 / 93.74 |
-| All photos | 91.04 / 91.03 | 86.71 / 86.55 | 90.66 / 90.62 |
+| All photos | 91.04 / 91.03 | 86.72 / 86.55 | 90.66 / 90.62 |
 
-Giving every damaged photo equal weight reduces overall structural Dice to 71.38% and 71.06%. The detector completely missed 34 and 36 of 432 damaged photos, including 18 and 22 of 90 breakfast boxes. The replay uses cached earlier predictions. A [fresh fit through the split check](SITE_SPLIT.md#five-product-verification) reproduced the pixel counts on all 1,568 photos in both seeds. That check predates the latest stages. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
+Giving every damaged photo equal weight reduces overall structural Dice to 71.60% and 71.28%. The detector completely missed 33 and 35 of 432 damaged photos, including 18 and 22 of 90 breakfast boxes. The replay uses cached earlier predictions. A [fresh fit through the split check](SITE_SPLIT.md#five-product-verification) reproduced the pixel counts on all 1,568 photos in both seeds. That check predates the latest stages. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
 
 ### How much does one photo matter?
 
@@ -105,13 +107,13 @@ For each product we removed one healthy or physically damaged photo at a time an
 
 | Product | Lowest structural Dice (%) | Removals that missed the target |
 |---|---:|---:|
-| Juice bottle | 85.24 / 85.51 | 0 / 0 |
+| Juice bottle | 85.28 / 85.55 | 0 / 0 |
 | Breakfast box | 86.26 / 85.95 | 0 / 0 |
 | Screw bag | 84.16 / 84.84 | 8 / 1 |
 | Pushpins | 84.94 / 84.83 | 3 / 9 |
 | Splicing connectors | 86.99 / 86.23 | 0 / 0 |
 
-Screw bags and pushpins are sensitive to individual photos. A different concern is complete misses. Breakfast boxes and connectors together account for 28 of 34 and 31 of 36 missed physical defects. Improving those two groups would help the most photos if we could recover the same fraction of misses in each group.
+Screw bags and pushpins are sensitive to individual photos. A different concern is complete misses. Breakfast boxes and connectors together account for 28 of 33 and 31 of 35 missed physical defects. Improving those two groups would help the most photos if we could recover the same fraction of misses in each group.
 
 ## Experimental history
 
