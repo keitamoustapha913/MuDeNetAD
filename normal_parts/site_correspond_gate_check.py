@@ -11,6 +11,7 @@ from localization_metrics import load_mask
 
 from . import (
     site_color_pair,
+    site_color_prediction,
     site_recheck,
     site_shortfall,
     site_strand,
@@ -161,9 +162,11 @@ def run(
     strand=False,
     continuity_score=False,
     color_pair=False,
+    color_prediction=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    color_pair = color_pair or color_prediction
     continuity_score = continuity_score or color_pair
     strand = strand or continuity_score
     thread = thread or strand
@@ -234,6 +237,7 @@ def run(
     review = review or color
     groups = {}
     color_models = {}
+    prediction_models = {}
     line_records = {}
     strip_samples = []
     strip_rng = np.random.default_rng(42)
@@ -241,7 +245,11 @@ def run(
     for root in roots:
         train, val = [load_normals(root / g / "good") for g in ("train", "validation")]
         if color_pair:
-            color_models[root] = site_color_pair.learn(train, val, seeds)
+            reference = site_color_pair.reference(train, val)
+            color_models[root] = site_color_pair.fit_reference(reference, seeds)
+            if color_prediction:
+                prediction_models[root] = site_color_prediction.learn(reference, seeds)
+            del reference
         if thread:
             line_records[root] = site_thread.collect_images(train, val)
         if strand:
@@ -619,6 +627,8 @@ def run(
         names += site_thread_confidence.NAMES
     if color_pair:
         names += site_color_pair.NAMES
+    if color_prediction:
+        names += site_color_prediction.NAMES
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         if continuity_score:
@@ -1139,9 +1149,16 @@ def run(
                         )
                     )
                 if color_pair:
+                    before_color = options[-1]
                     options.extend(
                         site_color_pair.options(
                             color_models[root], seed, im, options[-1]
+                        )
+                    )
+                if color_prediction:
+                    options.extend(
+                        site_color_prediction.options(
+                            prediction_models[root], seed, im, before_color
                         )
                     )
                 if observe:
@@ -1237,6 +1254,7 @@ if __name__ == "__main__":
     parser.add_argument("--strand", action="store_true")
     parser.add_argument("--continuity-score", action="store_true")
     parser.add_argument("--color-pair", action="store_true")
+    parser.add_argument("--color-prediction", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1314,4 +1332,5 @@ if __name__ == "__main__":
         strand=args.strand,
         continuity_score=args.continuity_score,
         color_pair=args.color_pair,
+        color_prediction=args.color_prediction,
     )

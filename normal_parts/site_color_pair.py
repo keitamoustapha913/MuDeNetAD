@@ -115,7 +115,7 @@ def weighted(raw, logits):
     return raw * np.sqrt(torch.from_numpy(logits).sigmoid().numpy())
 
 
-def learn(train, validation, seeds):
+def reference(train, validation):
     """Hold back complete photos when estimating healthy neighbor distances."""
     bank = [candidates(im) for im in train]
     if len(bank) < 5 or any(len(x) < 3 for x in bank):
@@ -134,7 +134,15 @@ def learn(train, validation, seeds):
     tree = cKDTree(rows[:, 4:10])
     val = np.vstack([candidates(im) for im in validation])
     vd = distance(tree, val)
-    td = np.concatenate(raw)
+    return tree, rows, val, np.concatenate(raw), vd
+
+
+def learn(train, validation, seeds):
+    return fit_reference(reference(train, validation), seeds)
+
+
+def fit_reference(bank, seeds):
+    tree, rows, val, td, vd = bank
     models = {}
     for seed in seeds:
         net = fit(rows, seed)

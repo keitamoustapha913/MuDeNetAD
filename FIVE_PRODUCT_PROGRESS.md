@@ -27,7 +27,9 @@ Both runs marked at least one correct pixel in each of the 561 logical cases. Fo
 
 We train on good examples. People still design some checks, such as how to follow a wire. We also used mistakes on these test photos to guide development. An independent test on new photos is needed to measure how well this transfers.
 
-## Standalone results after learning which nearby colors belong together
+## Standalone results after predicting local color variation
+
+[Predicting local color and its variation](SITE_COLOR_PREDICTION.md) recovered the same bottle mark in five groups of training starts. The new stage raised no alarms on 575 healthy photos. The two main replays retained the same results on real photos. Mean Dice on simulated discoloration improved from 38.26% and 41.39% to 53.69% and 52.23%.
 
 [Comparing small patches with their surroundings](SITE_COLOR_PAIR.md) recovered a missed mark on one bottle in both runs with 93.56% Dice. The neural check also prevented a false alarm on a healthy pushpin tray. A separate seed 13 check of this stage missed the bottle mark. All 15 pooled targets pass in the replay.
 
