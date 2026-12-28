@@ -113,6 +113,7 @@ class Inventory:
         unassigned=False,
         interior=False,
         bare_ends=False,
+        end_profile=False,
         arc_gap=False,
         arc_search=False,
         radial_scale=None,
@@ -234,8 +235,14 @@ class Inventory:
             model.smooth_span = SmoothSpan.learn(
                 model.model.span, train, validation, seed, smooth_span
             )
-        if bare_ends and model is not None and isinstance(model.model, MobileInventory):
-            model.bare_ends = BareEnds.learn(model.model.span, train, validation, seed)
+        if (
+            (bare_ends or end_profile)
+            and model is not None
+            and isinstance(model.model, MobileInventory)
+        ):
+            model.bare_ends = BareEnds.learn(
+                model.model.span, train, validation, seed, end_profile
+            )
         if interior and model is not None and isinstance(model.model, MobileInventory):
             model.interior = Interior.learn(
                 model.model.compact, train, validation, seed
@@ -444,6 +451,10 @@ class Inventory:
             prior = self.smooth_span.predict(image, prior)
         if self.rim_color is not None:
             prior = self.rim_color.predict(self.model.compact, image, prior)
+        if self.bare_ends is not None and self.bare_ends.profile is not None:
+            prior = self.bare_ends.profile.predict(
+                self.bare_ends, self.model.span, image, prior
+            )
         if self.fragment is not None and prior.any():
             if self.extra_shape is not None:
                 refined = self.extra_shape.predict(self.model.mass, image, prior)

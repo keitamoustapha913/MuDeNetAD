@@ -154,9 +154,10 @@ class BareEnds:
     net: torch.nn.Module
     limit: float
     width: float
+    profile: "EndProfile | None" = None
 
     @classmethod
-    def learn(cls, span, train, validation, seed):
+    def learn(cls, span, train, validation, seed, end_profile=False):
         if span is None:
             return None
         data = examples(train, span)
@@ -167,6 +168,8 @@ class BareEnds:
             np.median([p[:, :10].sum(0).mean() for p in span.dense[-1]]) * scale / 20
         )
         model = cls(fit(*data, seed), 0.0, float(width))
+        if end_profile:
+            model.profile = EndProfile.learn(data[0], seed)
         for im in validation:
             score, _ = model.match(span, im)
             model.limit = max(model.limit, score)
@@ -188,3 +191,55 @@ class BareEnds:
         if score <= self.limit:
             return prior
         return outline(prior.shape, pair, inventory.span.dense[3], self.width)
+
+
+def profiles(patches):
+    """Eight brightness measurements from outside the endpoint into the shaft."""
+    x = torch.tensor(patches[..., 10:27, 8:40], dtype=torch.float32) / 128 - 1
+    return x.mean(-2).reshape(-1, 8, 4).mean(-1)
+
+
+@dataclass
+class EndProfile:
+    net: torch.nn.Module
+    limit: float
+
+    @classmethod
+    def learn(cls, healthy, seed):
+        from torch import nn
+
+        with torch.random.fork_rng(devices=[]):
+            torch.manual_seed(seed)
+            x = profiles(healthy)
+            net = nn.Sequential(nn.Linear(8, 16), nn.SiLU(), nn.Linear(16, 1))
+            opt = torch.optim.AdamW(net.parameters(), lr=0.01)
+            for _ in range(250):
+                z = net(x).reshape(-1, 2)
+                loss = (
+                    nn.functional.softplus(z[:, 0]).mean()
+                    + nn.functional.softplus(-z[:, 1]).mean()
+                )
+                opt.zero_grad()
+                loss.backward()
+                opt.step()
+            with torch.no_grad():
+                tips = net(x).reshape(-1, 2)[:, 1].numpy()
+            return cls(net.eval(), float(np.percentile(tips, 5)))
+
+    @torch.no_grad()
+    def predict(self, bare, span, image, prior):
+        if not prior.any():
+            return prior
+        score, pair = bare.match(span, image)
+        if score <= bare.limit:
+            return prior
+        scale = span.dense[3]
+        mask = outline(prior.shape, pair, scale, bare.width)
+        # Keep localized warnings. Require overlap equivalent to half of one end.
+        area = mask.sum()
+        if prior.sum() <= area or (prior & mask).sum() <= area / 4:
+            return prior
+        patches = endpoints(image, pair[None], scale)
+        if self.net(profiles(patches)).min().item() <= self.limit:
+            return prior
+        return mask

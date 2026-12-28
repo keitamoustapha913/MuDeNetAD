@@ -26,4 +26,4 @@ The direct and learned masks differed only on 016. Most of the gain comes from m
 
 ## Reproduction
 
-Run the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on screw bags with `--rim-color learned`, with `--rim-color direct` and with that option omitted. Refitting the learned module on the existing upstream models reproduced all 341 prototype masks per seed. The other four products use different routes and retain their earlier counts.
+Run the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on screw bags omitting `--end-profile`, with `--rim-color learned`, with `--rim-color direct` and with that option omitted. Refitting the learned module on the existing upstream models reproduced all 341 prototype masks per seed. The other four products use different routes and retain their earlier counts.
