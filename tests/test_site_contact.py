@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import numpy as np
+import torch
 
 from normal_parts import site_contact as contact
 
@@ -44,11 +45,12 @@ class ContactTests(unittest.TestCase):
             patch.object(contact, "score", side_effect=[-2, -1]),
             patch.object(contact, "masks", return_value=(mark, mark)) as project,
         ):
-            _, extent, aligned, supported = model.options(None, prior)
+            _, extent, aligned, supported, learned = model.options(None, prior)
         project.assert_called_once()
         np.testing.assert_array_equal(extent, mark)
         self.assertFalse(aligned.any())
         self.assertFalse(supported.any())
+        self.assertFalse(learned.any())
         self.assertFalse(prior.any())
 
     def test_complete_only_matching_opening_and_keep_original_outline(self):
@@ -73,8 +75,8 @@ class ContactTests(unittest.TestCase):
                 patch.object(contact, "score", return_value=-1),
                 patch.object(contact, "masks", return_value=(window, extent)),
             ):
-                *controls, supported = model.options(None, prior)
-            for mask in [prior, *controls]:
+                *controls, supported, learned = model.options(None, prior)
+            for mask in [prior, learned, *controls]:
                 np.testing.assert_array_equal(mask, original)
             np.testing.assert_array_equal(
                 supported, original | window.T if y == 6 else original
@@ -90,3 +92,39 @@ class ContactTests(unittest.TestCase):
         self.assertFalse(
             contact.at_opening(z, 2, np.array([[1, 0], [6, 0], [3, 2], [-1, 0]]))
         )
+
+    def test_learned_choice_is_independent_of_area_and_majority_rules(self):
+        bridge = SimpleNamespace(orient=lambda a: a, depth=1, pitch=1, width=1)
+        model = contact.Contact(bridge, (None,), np.zeros(1), 0, torch.nn.Identity())
+        z = SimpleNamespace(step=np.array([1, 0]))
+        prior = np.eye(8, dtype=bool)
+        window = np.fliplr(prior)
+        with (
+            patch.object(contact, "supports", return_value=[z]),
+            patch.object(contact, "score", return_value=-1),
+            patch.object(contact, "masks", return_value=(window, window)),
+            patch.object(contact, "needs_completion", return_value=True),
+        ):
+            *_, fixed, learned = model.options(None, prior)
+        np.testing.assert_array_equal(fixed, prior)
+        np.testing.assert_array_equal(learned, prior | window)
+
+    def test_train_from_healthy_spans_and_reject_completed_examples(self):
+        xy = np.column_stack([np.arange(100), np.zeros(100)])
+        window = xy[:12] - [22, 0]
+        self.assertIsNone(contact.train_gate([(xy[:2], 10)], 42, window))
+        state = torch.get_rng_state()
+        gate = contact.train_gate([(xy, 10)] * 50, 42, window)
+        self.assertTrue(torch.equal(state, torch.get_rng_state()))
+        z = SimpleNamespace(
+            step=np.array([0, 1]), centers=np.array([[0, 0], [10, 0]]), selected=0
+        )
+        tip = xy[:10, ::-1]
+        self.assertTrue(contact.needs_completion(gate, z, tip))
+        for points in (
+            tip + [10, 0],
+            xy[:, ::-1],
+            tip + [0, 50],
+            np.vstack([tip, window[:, ::-1]]),
+        ):
+            self.assertFalse(contact.needs_completion(gate, z, points))

@@ -20,7 +20,7 @@ class Support(NamedTuple):
     coords: np.ndarray
 
 
-def supports(image, b):
+def supports(image, b, spans=None):
     im = b.orient(image)
     boxes = ends(im, b.cut)
     if len(boxes) != 2:
@@ -67,6 +67,9 @@ def supports(image, b):
             im, xy.reshape(-1, xy.shape[2], 2).astype("f"), None, cv.INTER_LINEAR
         ).reshape(*xy.shape[:-1], 3)
         results.append(Support(crops, chosen, centers, step, color, xy))
+    if spans is not None:
+        points = np.column_stack((x + lo, y))
+        spans.extend(local_span(z, points) for z in results)
     return results
 
 
@@ -176,20 +179,92 @@ def at_opening(z, depth, points):
     return 2 * inside.sum() > len(points)
 
 
+def local_span(z, points):
+    basis = np.stack([z.step, z.step[::-1] * [-1, 1]])
+    xy = (points - z.centers[z.selected]) @ basis.T
+    return xy, np.linalg.norm(z.centers[0] - z.centers[1])
+
+
+def signature(xy, pitch):
+    return np.log1p(np.r_[abs(xy.mean(0)), xy.std(0), abs(xy).min(0)] / pitch)
+
+
+def examples(bank, seed, window):
+    """A tip alone needs completion. Shifted, distant, full and completed spans do not."""
+    rng = np.random.default_rng(seed)
+    for xy, pitch in bank:
+        x = xy[:, 0]
+        lo, hi = x.min(), x.max()
+        length = rng.uniform(0.25, 1.5) * pitch
+        if hi - lo < 2 * length:
+            continue
+        start = rng.uniform(lo + length, hi - length)
+        tip = xy[x <= lo + length]
+        middle = xy[(x >= start) & (x <= start + length)]
+        if not len(middle):
+            continue
+        for index, a in enumerate(
+            (
+                tip,
+                tip + [0, pitch * rng.choice([-1, 1])],
+                middle,
+                xy,
+                np.vstack([tip, window]),
+            )
+        ):
+            yield signature(a, pitch), index == 0
+
+
+def train_gate(bank, seed, window):
+    raw = list(examples(bank, seed, window))
+    if not raw:
+        return None
+    features, labels = zip(*raw, strict=True)
+    x = torch.tensor(np.stack(features), dtype=torch.float32)
+    y = torch.tensor(labels)
+    nn = torch.nn
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(seed)
+        model = nn.Sequential(nn.Linear(x.size(1), 16), nn.SiLU(), nn.Linear(16, 1))
+        opt = torch.optim.AdamW(model.parameters(), lr=0.025)
+        for _ in range(200):
+            loss = nn.functional.binary_cross_entropy_with_logits(
+                model(x).flatten(), y.float()
+            )
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+    return model.eval()
+
+
+@torch.no_grad()
+def needs_completion(gate, z, points):
+    x = signature(*local_span(z, points))
+    return gate(torch.as_tensor(x, dtype=torch.float32)).item() > 0
+
+
 @dataclass
 class Contact:
     bridge: object
     net: tuple
     limits: np.ndarray
     tilt: float
-    names = ("contact_window", "contact_extent", "contact_aligned", "contact_supported")
+    gate: torch.nn.Module | None = None
+    names = (
+        "contact_window",
+        "contact_extent",
+        "contact_aligned",
+        "contact_supported",
+        "contact_learned",
+    )
 
     @classmethod
     def learn(cls, visible, train, val, seed):
         if visible is None or not len(train) or not len(val):
             return None
         b = visible.bridge
-        bank = [row for im in train if (row := supports(im, b)) is not None]
+        spans = []
+        bank = [row for im in train if (row := supports(im, b, spans)) is not None]
         held = [row for im in val if (row := supports(im, b)) is not None]
         if not bank or not held:
             return None
@@ -199,14 +274,15 @@ class Contact:
         net = fit(bank, reg, seed)
         limits = np.min([[score(net, z) for z in row] for row in held], 0).clip(max=0)
         tilt = max(abs(z.step[1]) for row in bank + held for z in row)
-        return cls(b, net, limits, tilt)
+        window = np.argwhere(reg)[:, ::-1] - [reg.shape[1], reg.shape[0] // 2]
+        return cls(b, net, limits, tilt, train_gate(spans, seed, window))
 
     def options(self, im, prior):
         points = None
         if prior.any():
             b = self.bridge
             area = (2 * round(b.pitch / 2) + 1) * round(3 * b.width)
-            if prior.sum() > area:
+            if self.gate is None and prior.sum() > area:
                 return [prior] * len(self.names)
             points = np.argwhere(b.orient(prior))[:, ::-1]
         row = supports(im, self.bridge)
@@ -214,8 +290,6 @@ class Contact:
             return [prior] * len(self.names)
         out = [prior.copy() for _ in self.names]
         for z, limit in zip(row, self.limits, strict=True):
-            if points is not None and not at_opening(z, self.bridge.depth, points):
-                continue
             if score(self.net, z) >= limit:
                 continue
             window, extent = masks(
@@ -223,11 +297,18 @@ class Contact:
             )
             if points is not None:
                 if abs(z.step[1]) <= self.tilt:
-                    out[3] |= self.bridge.orient(window)
+                    fixed = len(points) <= area and at_opening(
+                        z, self.bridge.depth, points
+                    )
+                    if fixed:
+                        out[3] |= self.bridge.orient(window)
+                    if self.gate is not None and needs_completion(self.gate, z, points):
+                        out[4] |= self.bridge.orient(window)
                 continue
             out[0] |= self.bridge.orient(window)
             out[1] |= self.bridge.orient(extent)
             if abs(z.step[1]) <= self.tilt:
                 out[2] |= self.bridge.orient(extent)
                 out[3] |= self.bridge.orient(extent)
+                out[4] |= self.bridge.orient(extent)
         return out

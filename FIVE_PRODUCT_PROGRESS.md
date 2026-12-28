@@ -18,6 +18,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 ## Standalone results after checking wire connections
 
+[Learning which wire warnings need completion](SITE_CONTACT.md#learning-which-warning-belongs-to-an-opening) replaced the area and overlap rules with a neural decision trained on healthy spans. It preserved all earlier outlines in both replays. On simulated examples from 60 healthy validation photos it recognized 114 and 115 of 120 incomplete tips and rejected all 480 alternatives in each run.
+
 [Completing partial connection warnings](SITE_CONTACT.md#completing-a-partial-warning) improved three damaged connector outlines in seed 42 and five in seed 7. Mean structural Dice per damaged connector reached **67.96% and 67.62%**. All 15 pooled targets still pass. The number of complete misses stayed unchanged.
 
 [Checking whether a wire is connected](SITE_CONTACT.md) recovered four damaged connectors in seed 42 and two in seed 7. Mean structural Dice per damaged connector reached **67.45% and 66.64%**. Both runs still pass all 15 pooled targets. Neither changed any healthy or logical predictions.

@@ -34,6 +34,40 @@ All changed outlines improved. On 026 in seed 7 the earlier mask covered 151 of 
 
 This comparison reused earlier per-photo counts. For eligible existing warnings where the connection check fired, we checked the reconstructed or cached masks against the previous pixel and overlap counts before scoring the union. Only connectors activated this stage. This is a retrospective replay, pending a fresh fit of the complete pipeline.
 
+## Learning which warning belongs to an opening
+
+The fifth output, `contact_learned`, replaces the area cap and majority vote for completing a warning. A small neural network sees the warning's location, spread and closest approach along and across the wire, relative to spacing between openings. The fourth output retains both original rules for comparison. If no examples are available, the learned output leaves existing warnings alone.
+
+On each healthy training photo we extract the visible span from both ends. We sample a short piece at the tip as a warning needing completion. Four alternatives teach the network when to stop. We move the tip sideways by one opening, take a piece farther along the wire, use the whole span, or include the learned window in the tip warning. Without the last alternative, the network expanded two already covered warnings in each run. Dice fell from 73.86% to 73.68% on 025 and from 56.74% to 55.37% on 030.
+
+With all four alternatives, the learned check matched the previous outlines for both runs. We refit the contact stage, screened all 312 connector photos for empty-window predictions and reconstructed the earlier masks for every existing warning where the check could fire. We verified those masks against their recorded areas and overlap counts. Three completions in seed 42 and five in seed 7 survived. The other four products had no eligible bridge model, so we retained their previous counts.
+
+We also generated 600 synthetic warnings from the 60 healthy validation images, using sampling seed 17 in both runs. These are related examples from the same photos. The result measures the completion decision in isolation.
+
+| Training seed | Tips identified | Shifted tips accepted | Middle pieces accepted | Whole spans accepted | Completed tips accepted |
+|---|---:|---:|---:|---:|---:|
+| 42 | 114/120 | 0/120 | 0/120 | 0/120 | 0/120 |
+| 7 | 115/120 | 0/120 | 0/120 | 0/120 | 0/120 |
+
+For a fitted `Contact` instance named `model` and the healthy validation images `val`, reproduce the five counts in column order with the following code.
+
+```python
+import numpy as np
+import torch
+from normal_parts.site_contact import examples, supports
+
+spans = []
+for image in val:
+    supports(image, model.bridge, spans)
+region = model.net[-1]
+window = np.argwhere(region)[:, ::-1] - [region.shape[1], region.shape[0] // 2]
+features = np.stack([x for x, _ in examples(spans, 17, window)])
+with torch.no_grad():
+    print((model.gate(torch.Tensor(features)) > 0).reshape(-1, 5).sum(0))
+```
+
+The training examples still encode which relationships we expect. The detector also relies on engineered span extraction and geometric alignment. This experiment replaces one decision while keeping benchmark performance unchanged. It does not establish transfer to new products.
+
 ## Reproduce
 
 Run the following from the repository root with the five dataset paths set. The full command refits earlier stages too.
