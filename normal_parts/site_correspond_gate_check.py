@@ -78,6 +78,7 @@ from .site_rim_gap import RimGap
 from .site_ring_scale import RingScale
 from .site_rod import Rod
 from .site_role_map import Roles
+from .site_roughness import Roughness
 from .site_satellite import Satellite
 from .site_scar import Scar
 from .site_segment import calibrate, evidence, fit, masks, samples, scores
@@ -187,9 +188,11 @@ def run(
     missing_role=False,
     displacement=False,
     motif=False,
+    roughness=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    motif = motif or roughness
     displacement = displacement or motif
     missing_role = missing_role or displacement
     role_map = role_map or missing_role
@@ -285,6 +288,7 @@ def run(
     missing_models = {}
     displacement_models = {}
     motif_models = {}
+    roughness_models = {}
     line_records = {}
     strip_samples = []
     strip_rng = np.random.default_rng(42)
@@ -482,6 +486,10 @@ def run(
                 if motif:
                     motif_models[root, seed] = Motif.learn(
                         displacement_models[root, seed], train, val, seed
+                    )
+                if roughness:
+                    roughness_models[root, seed] = Roughness.learn(
+                        exposure_models[root, seed], train, val, seed
                     )
                 interior_models[root, seed] = Interior.learn(
                     exposure_models[root, seed], train, val, seed
@@ -740,13 +748,15 @@ def run(
         names += Displacement.names
     if motif:
         names += Motif.names
+    if roughness:
+        names += Roughness.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         if continuity_score:
             healthy = (
                 read(p)
-                for split in ("train", "validation")
-                for p in sorted((root / split / "good").glob("*.png"))
+                for subset in ("train", "validation")
+                for p in sorted((root / subset / "good").glob("*.png"))
             )
             pair_limits = site_thread_confidence.calibrate(
                 healthy, {s: line_models[s][root] for s in seeds}, strip_nets
@@ -1321,10 +1331,10 @@ def run(
                     )
                 if mixed:
                     # Compare all variants with the same pre-curve prediction.
-                    mixture = mixed_models[root, seed]
+                    mixed_model = mixed_models[root, seed]
                     options.extend(
-                        mixture.options(im, prior)
-                        if mixture
+                        mixed_model.options(im, prior)
+                        if mixed_model
                         else [prior] * len(Mixed.names)
                     )
                 if furrow:
@@ -1366,6 +1376,14 @@ def run(
                         pattern.options(im, prior)
                         if pattern
                         else [prior] * len(Motif.names)
+                    )
+                if roughness:
+                    texture_check = roughness_models[root, seed]
+                    prior = options[-1]
+                    options.extend(
+                        texture_check.options(im, prior)
+                        if texture_check
+                        else [prior] * len(Roughness.names)
                     )
                 if observe:
                     observe(
@@ -1473,6 +1491,7 @@ if __name__ == "__main__":
     parser.add_argument("--missing-role", action="store_true")
     parser.add_argument("--displacement", action="store_true")
     parser.add_argument("--motif", action="store_true")
+    parser.add_argument("--roughness", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1563,4 +1582,5 @@ if __name__ == "__main__":
         missing_role=args.missing_role,
         displacement=args.displacement,
         motif=args.motif,
+        roughness=args.roughness,
     )

@@ -55,3 +55,9 @@ python -m normal_parts.site_interior_check "$JUICE" "$BREAKFAST" "$BAGS" "$PINS"
 python -m normal_parts.site_correspond_gate_check "$JUICE" "$BREAKFAST" "$BAGS" "$PINS" "$CONNECTORS" --mixed
 python -m unittest tests.test_site_mixed tests.test_site_curved tests.test_site_interior tests.test_site_scar tests.test_site_exposure
 ```
+
+## Full evaluator correction
+
+The fresh run through this stage stopped on the second seed of the first bottle. A local variable named `mixture` replaced the earlier five-output mixture switch with an absent mixed texture model. The next seed skipped five predictions and strict pairing raised an exception. The earlier replay used the saved per-photo counts and did not exercise this loop.
+
+The evaluator now keeps the switch and model separate. The regression test in `tests.test_site_correspond_flags` checks that the fitting and scoring loops preserve all boolean parameters. The interrupted run's partial records are invalid. Verification requires scoring from the first photo and comparing every count digest.
