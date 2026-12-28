@@ -4,6 +4,17 @@ Imagine an inspector who learns by looking at good products. A scratch is a phys
 
 We tested 1,568 photographs. There were 575 good products, 561 with logical problems and 432 with physical damage. We ran the evaluation with two different starting points for training, called seeds 42 and 7. Both use the same test photographs.
 
+| Product | Good | Logical defects | Physical damage | Total |
+|---|---:|---:|---:|---:|
+| Juice bottle | 94 | 142 | 94 | 330 |
+| Breakfast box | 102 | 83 | 90 | 275 |
+| Screw bag | 122 | 137 | 82 | 341 |
+| Pushpins | 138 | 91 | 81 | 310 |
+| Splicing connectors | 119 | 108 | 85 | 312 |
+| **Total** | **575** | **561** | **432** | **1,568** |
+
+Both runs marked at least one correct pixel in each of the 561 logical cases. For the 432 damaged products, 34 and 36 photos had no correct pixels.
+
 ## What did the inspector learn?
 
 | Product | What a good example teaches | Example of a logical problem |
