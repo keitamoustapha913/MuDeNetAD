@@ -138,7 +138,9 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Rechecking component centers](SITE_CENTER_REVIEW.md) recovered 14 and 12 small physical defects in breakfast boxes. Standalone structural Dice reached 67.63% and 66.97% across all products. Complete physical misses fell to 196 and 198.
 
-[Checking local color and contrast](SITE_MATERIAL_RANGE.md) narrowed three oversized warnings per run. Standalone breakfast-box structural Dice reached 82.78% and 84.00%. The separate hybrid results follow.
+[Checking local color and contrast](SITE_MATERIAL_RANGE.md) narrowed three oversized warnings per run. Standalone breakfast-box structural Dice reached 82.78% and 84.00%.
+
+[Checking local support for coarse predictions](SITE_FINE_SUPPORT.md) raised standalone breakfast-box structural Dice to 86.20% and 85.82% in replay. The five-product results reached 89.90% and 89.57% logical Dice, 88.27% and 87.86% combined Dice and 72.42% and 71.29% structural Dice. Four products remain below 85% structural Dice. The separate hybrid results follow.
 
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 

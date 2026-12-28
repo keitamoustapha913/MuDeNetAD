@@ -20,6 +20,7 @@ from .site_correspond_gate import Inventory
 from .site_cross_patch import Cross
 from .site_enclosure import Enclosure
 from .site_field import Field
+from .site_fine_support import FineSupport
 from .site_inset import Inset
 from .site_interleaving import Interleaving
 from .site_material_range import MaterialRange
@@ -58,9 +59,11 @@ def run(
     radial=False,
     centers=False,
     material_range=False,
+    fine_support=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    material_range = material_range or fine_support
     centers = centers or material_range
     radial = radial or centers
     interleaving = interleaving or radial
@@ -82,6 +85,7 @@ def run(
     seeds = (42, 7)
     for root in roots:
         train, val = [load_normals(root / g / "good") for g in ("train", "validation")]
+        support = FineSupport.learn(train, val) if fine_support else None
         inventories = []
         for seed in seeds:
             inventory, stats = Inventory.learn(
@@ -160,6 +164,7 @@ def run(
                     local_texture,
                     center_check,
                     material_check,
+                    support,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -214,6 +219,8 @@ def run(
         names += CenterReview.names
     if material_range:
         names += MaterialRange.names
+    if fine_support:
+        names += FineSupport.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -251,6 +258,7 @@ def run(
                 local_texture,
                 center_check,
                 material_check,
+                support,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -357,6 +365,10 @@ def run(
                         if material_check
                         else [options[-1]] * len(MaterialRange.names)
                     )
+                if fine_support:
+                    options += support.options(
+                        im, options[-1], mask, options[names.index("patch_global") - 1]
+                    )
                 if observe:
                     observe(
                         root,
@@ -403,6 +415,7 @@ if __name__ == "__main__":
     parser.add_argument("--radial", action="store_true")
     parser.add_argument("--centers", action="store_true")
     parser.add_argument("--material-range", action="store_true")
+    parser.add_argument("--fine-support", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -425,4 +438,5 @@ if __name__ == "__main__":
         radial=args.radial,
         centers=args.centers,
         material_range=args.material_range,
+        fine_support=args.fine_support,
     )
