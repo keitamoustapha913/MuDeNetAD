@@ -38,6 +38,7 @@ from .site_indent import Indent
 from .site_inset import Inset
 from .site_interleaving import Interleaving
 from .site_material_range import MaterialRange
+from .site_pitch import Pitch
 from .site_radial_texture import RadialTexture
 from .site_recenter import Recenter
 from .site_region_mixture import Mixture
@@ -115,9 +116,11 @@ def run(
     completion=False,
     recheck=False,
     shortfall=False,
+    pitch=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    shortfall = shortfall or pitch
     recheck = recheck or shortfall
     completion = completion or recheck
     twins = twins or completion
@@ -290,6 +293,7 @@ def run(
             )
             twin_check = Twin.learn(length, train, seed) if twins else None
             completion_check = Completion.learn(length, seed) if completion else None
+            pitch_check = Pitch.learn(length, train, val, seed) if pitch else None
             inventories.append(
                 (
                     inventory,
@@ -338,6 +342,7 @@ def run(
                     conflict_check,
                     twin_check,
                     completion_check,
+                    pitch_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -450,6 +455,8 @@ def run(
         names += site_recheck.names
     if shortfall:
         names += site_shortfall.names
+    if pitch:
+        names += Pitch.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -514,6 +521,7 @@ def run(
                 conflict_check,
                 twin_check,
                 completion_check,
+                pitch_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -813,6 +821,12 @@ def run(
                     options += site_shortfall.options(
                         twin_check, area_check, im, options[-1]
                     )
+                if pitch:
+                    options += (
+                        pitch_check.options(im, options[-1])
+                        if pitch_check
+                        else [options[-1]] * len(Pitch.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -884,6 +898,7 @@ if __name__ == "__main__":
     parser.add_argument("--terminals", action="store_true")
     parser.add_argument("--recenter", action="store_true")
     parser.add_argument("--conflicts", action="store_true")
+    parser.add_argument("--pitch", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -939,4 +954,5 @@ if __name__ == "__main__":
         completion=args.completion,
         recheck=args.recheck,
         shortfall=args.shortfall,
+        pitch=args.pitch,
     )
