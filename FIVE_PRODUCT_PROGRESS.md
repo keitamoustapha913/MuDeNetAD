@@ -120,7 +120,7 @@ Dice measures how closely the highlighted area matches the marked problem. The p
 | Splicing connectors | 86.08 / 86.03 | 70.45 / 68.68 | 79.20 / 78.39 |
 | All products | 85.70 / 85.96 | 73.14 / 73.19 | 80.24 / 80.40 |
 
-Breakfast boxes show why both views matter. The first run scored 88.55% on pooled damage pixels but missed the marked area entirely on 14 of 90 damaged boxes.
+Breakfast boxes show why both views matter. The two runs scored 88.70% and 88.07% on pooled damage pixels but missed the marked area entirely on 13 and 11 of the 90 damaged boxes, respectively.
 
 ### How the recent results changed
 
