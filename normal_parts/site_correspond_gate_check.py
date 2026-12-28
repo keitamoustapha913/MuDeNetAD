@@ -88,7 +88,7 @@ def run(
                 if mixture and regions and regions.box
                 else None
             )
-            tr = Transfer(regions, train, val) if transfer and mix else None
+            tr = Transfer(regions, train, val, seed) if transfer and mix else None
             inventories.append(
                 (
                     inventory,
@@ -136,7 +136,7 @@ def run(
     if mixture:
         names += Mixture.names
     if transfer:
-        names += Transfer.names
+        names += Transfer.comparisons
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -208,9 +208,14 @@ def run(
                     )
                 if transfer:
                     options += (
-                        tr.options(im, options[-1])
+                        tr.compare(
+                            im,
+                            baseline,
+                            options[-1],
+                            options[names.index("surplus") - 1],
+                        )
                         if tr
-                        else [options[-1]] * len(Transfer.names)
+                        else [options[-1]] * len(Transfer.comparisons)
                     )
                 if observe:
                     observe(

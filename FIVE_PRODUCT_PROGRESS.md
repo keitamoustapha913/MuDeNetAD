@@ -120,6 +120,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Checking the contents of learned regions](SITE_REGION_PRESENCE.md) reduced standalone logical misses to 53 and 50. Existing region checks achieved 79.77% and 80.05% pooled logical Dice. The shared patch classifier still trails that comparison. A separate mixture experiment recovered 11 and 10 substitutions with extra healthy alarms and is excluded from those totals. The hybrid results below remain unchanged.
 
+[Learning when to narrow a compartment warning](SITE_REGION_MIXTURE.md) and checking for ingredient shortages and surpluses brought standalone logical Dice to 81.25% and 81.55%. Complete logical misses fell to 47 and 43 without additional healthy alarms. Structural Dice was 41.99% and 41.96%, with 248 complete misses in each run. These figures describe a separate experiment from the hybrid results below.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |
