@@ -7,7 +7,13 @@ import numpy as np
 import torch
 from torch import nn
 
-from . import reciprocal_origin, reciprocal_scale, reciprocal_section, reciprocal_tilt
+from . import (
+    reciprocal_gray,
+    reciprocal_origin,
+    reciprocal_scale,
+    reciprocal_section,
+    reciprocal_tilt,
+)
 
 
 def brightness(grid):
@@ -256,4 +262,15 @@ def refine(train, val, photos, axis, seed, prior, alerts, *, native=None):
                                 patch[:, -half:] = placed[index, 1, :, ::-1]
                             maps[i] = patch.T if axis else patch
                         results["origin_" + name] = maps
+                gray = reciprocal_gray.compare(*native, gap, axis, colors, both, seed)
+                for label, changes in gray.items():
+                    maps = list(
+                        results.get(
+                            "origin_neural",
+                            results.get("tilt_neural", results["native_range"]),
+                        )
+                    )
+                    for i, mask in changes.items():
+                        maps[i] = mask.astype("f")
+                    results["gray_" + label] = maps
     return results

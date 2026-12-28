@@ -247,3 +247,27 @@ The large gain comes from using the endpoint. The neural predictor added less th
 All 108 logical photos retained some overlap. The minimum per-photo Dice rose to 53.27%. The 119 healthy and 85 structurally damaged photos retained their earlier masks. This remains an experimental connector model with poor structural localization. It does not replace the main five-product detector.
 
 Compare `tilt_neural`, `origin_copy` and `origin_neural` in the same five-root run with `--spatial`. The targeted tests are in `tests.test_reciprocal_origin`.
+
+## Tracing a visible connection with unfamiliar color
+
+The largest source of structural overprediction in the first endpoint run was a group of six unfamiliar wire colors. The logical checks interpreted some as missing connections and others as a conflict between the end pieces. On those six photos alone the masks included 134,110 pixels outside the annotation. The detector had already touched each defect, so the problem was its outline.
+
+We use the existing color trace on healthy training photos as an automatic label. From the interior of each span we sample 40 pixels on the trace and 40 off it. A small network learns to distinguish those pixels using only grayscale intensity and the local average and variation in several windows. A linear classifier uses the same samples. Neither predictor receives a hue or a product identifier.
+
+For calibration we compare the widest connected prediction on each healthy validation span with the prediction after removing its central third. We use the midpoint between the weakest intact coverage and the strongest interrupted coverage. We abstain if they overlap. This is a control on the predicted mask, not a simulation of a photographed break.
+
+We apply the check to unfamiliar span colors between two visible parts. The novelty limit comes from Otsu thresholding distances among healthy color directions. A sufficiently continuous grayscale prediction replaces the earlier warning. A truly empty gap retains its original mask. The rule assumes a connected span, and the feature windows and sampling rule were hand-selected.
+
+### Results on 85 structural connector photos
+
+| Seed | Previous pooled Dice | Linear pooled Dice | Neural pooled Dice | Mean Dice per damaged photo before → after | Photos with overlap |
+|---|---:|---:|---:|---:|---:|
+| 42 | 39.07% | 49.03% | 49.43% | 20.41% → 24.71% | 38 |
+| 7 | 39.77% | 50.26% | 50.88% | 20.28% → 24.74% | 37 |
+| 13 | 39.98% | 50.49% | 51.05% | 20.33% → 24.78% | 37 |
+
+Only structural photos 067–072 changed. Their mean Dice rose from 19.91% to 80.96%, 83.11% and 82.90% respectively. The linear comparison reached 76.23%, 75.78% and 75.88%. Neural predictions included 3,156, 2,932 and 2,291 excess pixels. Each also covered more annotated pixels than before. The logical and healthy predictions stayed unchanged.
+
+This is retrospective evidence from six photos selected after inspecting the errors. It does not show generalization to other colors or products. At least 47 damaged photos still had no correctly localized pixels. The separate connector experiment remains below the structural target.
+
+Compare `origin_neural`, `gray_linear` and `gray_neural` in the same five-root run with `--spatial`. The targeted tests are in `tests.test_reciprocal_gray`.
