@@ -61,3 +61,20 @@ The evaluator retains the original separate models and starts each transfer opti
 |---|---|
 | 42 | `e390696ece3d6693c17eee8f5885e46a71b1877ffbd444b8a39f19e684ce4eaf` |
 | 7 | `7ca23cdf4f19982aa1f5553f55525c1c69b4335da7aeab66f545cdbd181a2e91` |
+
+## Do the four real marks represent the wider task?
+
+We repeated the [label disk edits](SITE_PALLOR.md) and [thin wire edits](SITE_CROSS_SECTION.md) on good test photos with an empty incoming mask. Each entry gives the number of images with overlap and mean Dice including all misses, in seed order 42 / 7. These edits are controlled tests of sensitivity. They may change few pixels where the surface already has little color.
+
+| Edit | Residual hits | Residual mean Dice | Separate predictors, hits |
+|---|---:|---:|---:|
+| Upper frame, 94 disks | 16 / 15 | 16.53 / 15.46% | 66 / 74 |
+| Lower frame, 93 disks | 88 / 88 | 89.35 / 89.35% | 83 / 86 |
+| Wire, 119 halfway edits | 113 / 108 | 84.13 / 80.45% | 114 / 114 |
+| Wire, 119 three-quarter edits | 108 / 108 | 79.96 / 79.96% | 111 / 111 |
+
+The real bottle recoveries both came from the lower frame. They concealed a severe loss of sensitivity on the upper frame. The controlled experiments are why the shared predictor remains optional. A useful next test would vary how often healthy pixels reach maximum brightness and check whether restricting the center information suppresses genuine color loss in those regions.
+
+```bash
+python -m normal_parts.site_color_transfer_check "$JUICE" "$BREAKFAST" "$BAGS" "$PINS" "$CONNECTORS"
+```
