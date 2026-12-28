@@ -59,6 +59,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Choosing the surplus part by position](RECIPROCAL.md#choosing-the-surplus-part-by-position) improved the outlines of two additional components. The normalized branch reached 79.46–82.66% pooled structural Dice, with overlap on 55 of 85 damaged photos and no alerts on 119 healthy photos. The main five-product scores remain unchanged.
 
+[Calibrating outlines and checking attachments](RECIPROCAL.md#fresh-connector-evaluation) brought the separate connector experiment above all three pooled targets in fresh runs. The selected-column variant reached **93.91% logical, 85.43–85.69% structural and 93.47–93.48% combined Dice**. It had zero healthy alarms and 24–28 complete structural misses. Mean Dice per damaged photo was only 47.75–49.05%. Removing one large defect can bring structural Dice below 85%. This experiment has not replaced the main detector.
+
 ## Standalone results after learning where surfaces appear
 
 [Discovering exposed regions from healthy images](SITE_EXPOSURE.md) replaced the earlier landmark dependency for this check. It improved the outline on box 006 in both main runs. Complete misses stayed unchanged. Only breakfast boxes activated the check, and a third fit missed the smaller object on 019.

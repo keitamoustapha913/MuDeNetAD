@@ -484,3 +484,44 @@ A wire can end near the right place while leaving the opening empty. We built a 
 The full model sees all 30 sampled columns. The selected model sees the longest contiguous region with a strong standardized color difference between rows near and far from healthy attachments. We determine that interval by Otsu thresholding the column scores. Both variants use that interval to draw the warning. The expected row comes from the opposite end's attachment relative to its center.
 
 Each end must have at least one row with evidence as strong as the weakest healthy example. We leave previous warnings untouched and abstain if either pose is missing. This makes some detached ends ineligible. A small interior warning may overlap a real defect but miss the disconnected stretch outside the opening.
+
+### Fresh connector evaluation
+
+At `9f02d2f` we fitted the experimental pipeline from the original photos for each of three training seeds. The five-root invocation skipped the four collections without eligible pairs and finished seed 42 for connectors before the process stopped. We then completed fresh connector runs for all three seeds, including both attachment variants. The normalized gap branch feeds the inventory and boundary stages. Each column below is pooled structural Dice.
+
+| Seed | After inventory | Half-width expansion | Healthy gradient | Full attachment input | Selected columns |
+|---|---:|---:|---:|---:|---:|
+| 42 | 80.34% | 85.34% | 85.38% | 85.40% | 85.43% |
+| 7 | 79.46% | 85.14% | 85.65% | 85.64% | 85.68% |
+| 13 | 82.66% | 85.65% | 85.65% | 85.69% | 85.69% |
+
+Both expansion methods passed the pooled target. The fixed control used four pixels throughout. The gradient method expanded five pixels in the first two runs and four in the third. The improvement mainly reflects more complete outlines on large parts. Both methods still overlapped 55 of 85 damaged photos before the attachment check.
+
+The full attachment input overlapped 60, 58 and 61 damaged photos, with one healthy alert in seed 7. The selected input used six of the 30 columns. It recovered three, two and six additional damaged photos over the gradient stage with zero alerts on 119 healthy photos. Neither variant consistently won on individual defects. For example, on photo 025 the new interior warning covered only a small fraction of the disconnected wire and scored 6.09% Dice when triggered.
+
+| Selected input | Logical Dice | Structural Dice | Combined Dice | Mean structural Dice per damaged photo | Complete structural misses |
+|---|---:|---:|---:|---:|---:|
+| 42 | 93.91% | 85.43% | 93.47% | 47.76% | 27/85 |
+| 7 | 93.91% | 85.68% | 93.48% | 47.75% | 28/85 |
+| 13 | 93.91% | 85.69% | 93.48% | 49.05% | 24/85 |
+
+All 108 logical defects had overlap. Mean logical Dice was 85.03–85.05%. Excluding the 14 full-image annotations reduced pooled logical Dice to 83.25–83.26%. Combined Dice sums intersections and areas across the two defect groups and counts healthy predictions once.
+
+### Sensitivity to individual photos
+
+We independently re-counted the selected variant's structural masks in memory. All runs used 259,765 annotated structural pixels. For each of the 85 damaged photos, we subtracted its intersection and areas from the totals and recomputed Dice without refitting. Removing any healthy photo leaves the scores unchanged because this variant had zero healthy false positives.
+
+| Seed | Predicted pixels | Intersection | Lowest Dice after one omission | Omissions at or below 85% |
+|---|---:|---:|---:|---:|
+| 42 | 235,830 | 211,691 | 84.48% | 8 |
+| 7 | 231,459 | 210,447 | 84.75% | 4 |
+| 13 | 239,437 | 213,884 | 84.75% | 4 |
+
+These retrospective scores clear the three pooled targets on this connector collection. They remain sensitive to individual photos and to the inclusion of large defects. The shape rules, sampling layout and thresholds still involve design choices. The separate experiment has no demonstrated transfer to other product types.
+
+Compare `inventory_position_neural`, `boundary_fixed`, `boundary_gradient`, `socket_full` and `socket_selected`. To resume specific starts, repeat the optional seed flag.
+
+```bash
+python -m normal_parts.reciprocal_context_check --spatial --seed 42 --seed 7 --seed 13 "$CONNECTORS"
+python -m unittest tests.test_reciprocal_boundary tests.test_reciprocal_socket
+```
