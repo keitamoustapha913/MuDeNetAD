@@ -152,3 +152,14 @@ Predicting the area alone gave inconsistent gains. Excluding occupied pixels imp
 ### Reusing rotated observations
 
 We compared the inspection path from `2b8ab73` with `7e8eb75` on all 341 bag photos. Both paths received the same in-memory models, mixing seeds across components for this implementation check. All 4,774 boolean masks (14 variants per image) agreed pixel for pixel. Accumulated inference time was 156.35 seconds before and 65.86 seconds after reusing the four observations across checks on this machine. This timing excludes training. The mixed fit is excluded from the two-seed performance tables.
+
+### Fresh presence checks
+
+Two fresh `--presence` fits at `2b8ab73` reproduced the preceding available-space rows. The learned absence limits were −5.87489 and −6.10220.
+
+| Method | Healthy alarms / 122 | Structural alarms / 82 | Logical hits / 137 | Mean logical Dice | Pooled logical Dice |
+|---|---:|---:|---:|---:|---:|
+| Available space | 10 / 5 | 28 / 28 | 132 / 133 | 71.01 / 73.28% | 86.28 / 88.46% |
+| Also check presence | 10 / 5 | 28 / 28 | 132 / 133 | 72.52 / 74.39% | 88.88 / 90.22% |
+
+The additional check improved pooled logical Dice by 2.605 and 1.759 percentage points at the precision reported by the audit. The aggregate hit and alarm counts were unchanged. Mean performance remains below 80% in both runs. These are isolated logical predictions. This comparison does not measure structural damage localization or replace the full hybrid detector.
