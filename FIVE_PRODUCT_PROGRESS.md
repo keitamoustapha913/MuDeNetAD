@@ -44,6 +44,8 @@ The [angular gap experiment](SITE_ARC_GAP.md) corrected a whole-bag warning on a
 
 [Searching beyond the original candidates](SITE_ARC_GAP.md#looking-beyond-the-original-candidates) located the last overlooked fragment behind a whole-bag warning. The separate inventory detector reached 17.56% and 18.39% structural Dice on bags. It still missed 47 and 46 of 82 damaged photos.
 
+[Looking for larger versions of familiar parts](SITE_RADIAL_SCALE.md) recovered five previously missed defects per run. Direct thresholding reached 36.72% and 37.54% structural Dice on bags, ahead of the neural outline at 35.33% and 35.96%. Both still miss about half the damaged photos.
+
 ## What did the inspector learn?
 
 | Product | What a good example teaches | Example of a logical problem |

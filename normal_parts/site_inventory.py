@@ -15,6 +15,7 @@ from .site_material_codes import MaterialCodes
 from .site_mobile_material import MobileInventory
 from .site_motion_inventory import MotionInventory
 from .site_partial_component import PartialComponent
+from .site_radial_scale import RadialScale
 from .site_region_exchange import Exchange
 from .site_region_inventory import RegionInventory
 from .site_region_local import LocalPatches
@@ -41,6 +42,7 @@ class Inventory:
     bare_ends: BareEnds | None = None
     arc_gap: ArcGap | None = None
     arc_search: ArcSearch | None = None
+    radial_scale: RadialScale | None = None
 
     @classmethod
     def learn(
@@ -64,6 +66,7 @@ class Inventory:
         bare_ends=False,
         arc_gap=False,
         arc_search=False,
+        radial_scale=None,
     ):
         model = cls._discover(
             train,
@@ -79,11 +82,20 @@ class Inventory:
             partial=partial,
         )
         if (
-            (arc_gap or arc_search)
+            (arc_gap or arc_search or radial_scale)
             and model is not None
             and isinstance(model.model, MobileInventory)
         ):
             model.arc_gap = ArcGap.learn(model.model.compact, train, validation, seed)
+            if radial_scale and model.arc_gap is not None:
+                model.radial_scale = RadialScale.learn(
+                    model.model.compact,
+                    model.arc_gap,
+                    train,
+                    validation,
+                    seed,
+                    radial_scale,
+                )
             if arc_search and model.arc_gap is not None:
                 model.arc_search = ArcSearch.learn(
                     model.model.compact, model.arc_gap, validation
@@ -190,6 +202,8 @@ class Inventory:
             prior = self.arc_search.predict(
                 self.model.compact, self.arc_gap, image, prior
             )
+        if self.radial_scale is not None:
+            prior = self.radial_scale.predict(self.model.compact, image, prior)
         if self.unseen is not None:
             prior = self.unseen.predict(image, prior)
         if self.fragment is not None and prior.any():
