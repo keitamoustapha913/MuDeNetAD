@@ -77,6 +77,7 @@ from .site_split import Split
 from .site_stationary_review import alternatives, stationary
 from .site_step import Step
 from .site_strip import Strip
+from .site_surface_contrast import Surface
 from .site_surplus import Surplus
 from .site_terminal import Terminal
 from .site_tile_texture import Texture
@@ -163,9 +164,11 @@ def run(
     continuity_score=False,
     color_pair=False,
     color_prediction=False,
+    surface_contrast=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    color_prediction = color_prediction or surface_contrast
     color_pair = color_pair or color_prediction
     continuity_score = continuity_score or color_pair
     strand = strand or continuity_score
@@ -238,6 +241,7 @@ def run(
     groups = {}
     color_models = {}
     prediction_models = {}
+    surfaces = {}
     line_records = {}
     strip_samples = []
     strip_rng = np.random.default_rng(42)
@@ -401,6 +405,8 @@ def run(
                 Contact.learn(visible, train, val, seed) if contact else None
             )
             glint_check = Glint.learn(split_check, train, val, seed) if glint else None
+            if surface_contrast:
+                surfaces[root, seed] = Surface.learn(glint_check, train, val)
             cast_check = Cast.learn(glint_check, train, val, seed) if cast else None
             recess_check = Recess.learn(train, val, seed) if recess else None
             inventories.append(
@@ -629,6 +635,8 @@ def run(
         names += site_color_pair.NAMES
     if color_prediction:
         names += site_color_prediction.NAMES
+    if surface_contrast:
+        names += Surface.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         if continuity_score:
@@ -1161,6 +1169,13 @@ def run(
                             prediction_models[root], seed, im, before_color
                         )
                     )
+                if surface_contrast:
+                    surface = surfaces[root, seed]
+                    options.extend(
+                        surface.options(im, options[-1])
+                        if surface
+                        else [options[-1]] * len(Surface.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -1255,6 +1270,7 @@ if __name__ == "__main__":
     parser.add_argument("--continuity-score", action="store_true")
     parser.add_argument("--color-pair", action="store_true")
     parser.add_argument("--color-prediction", action="store_true")
+    parser.add_argument("--surface-contrast", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1333,4 +1349,5 @@ if __name__ == "__main__":
         continuity_score=args.continuity_score,
         color_pair=args.color_pair,
         color_prediction=args.color_prediction,
+        surface_contrast=args.surface_contrast,
     )
