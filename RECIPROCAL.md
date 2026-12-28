@@ -94,3 +94,35 @@ Run the comparison with the same five roots. Spatial rows print the calibration 
 python -m normal_parts.reciprocal_context_check --spatial "$JUICE" "$BREAKFAST" "$BAGS" "$PINS" "$CONNECTORS"
 python -m unittest tests.test_reciprocal_position tests.test_reciprocal_context tests.test_reciprocal
 ```
+
+## Predicting the footprint of an absent part
+
+The largest error in the first position run was marking too much of the photo. We counted 5,322,594 extra pixels, 680,221 missed pixels on photos with no prediction and 196,244 missed pixels on photos with a partial prediction. A missing part often disrupted all three regional predictions, turning the whole image into a warning.
+
+We now use the healthy training images to generate rough masks of the two parts. We smooth the brightest color channel, use Otsu thresholding and an opening operation, and keep the largest component in each half. We reflect the second side so that a single network can learn both directions. Its inputs describe the size and center of one part. Its target is the entire opposite mask. A missing side receives a predicted footprint using only the visible side. If both parts are present we can highlight their observed footprints. We keep the original warning when both are absent or both have moved inward beyond the healthy range.
+
+A further check measures how much color occurs between the parts at two thresholds. Both must agree that coverage falls outside the healthy range. When the span is empty, the mask uses the middle 98% of observed healthy vertical offsets relative to the two parts. For excess coverage it marks the visible colored pixels. For a partial interruption longer than any healthy gap it interpolates the trace between the visible ends using typical healthy thickness. The interpolation recovered two overlaps lost when limiting broad warnings to the parts.
+
+### Results on the connector development set
+
+The earlier pair discovery step still excludes the other four products. The comparison uses 108 logical and 119 healthy connector photos. Each run raised one healthy alarm. No earlier logical overlap was lost by the complete sequence.
+
+| Seed | Position only, pooled Dice | Predicted parts, pooled Dice | Parts and span, pooled Dice | Mean Dice per logical photo | Photos with overlap before → after |
+|---|---:|---:|---:|---:|---:|
+| 42 | 54.24% | 79.69% | 86.00% | 53.42% | 64 → 77 |
+| 7 | 55.87% | 81.72% | 87.81% | 59.93% | 75 → 86 |
+| 13 | 54.01% | 80.89% | 87.36% | 58.34% | 71 → 84 |
+
+The first run reduced excess pixels to 320,729. The total score benefits greatly from 14 annotations covering the entire image. Excluding those photos while keeping all healthy photos gives the following sensitivity check.
+
+| Seed | Position only | Parts and span |
+|---|---:|---:|
+| 42 | 20.66% | 57.44% |
+| 7 | 24.21% | 64.29% |
+| 13 | 22.49% | 62.78% |
+
+### How much did the network contribute?
+
+Substituting the average training mask for the predicted missing part gave 85.79%, 87.62% and 87.17% pooled Dice with the same span checks. On the 12 missing-part examples numbered 035 through 046, mean Dice was 61.37% with the average mask and 67.49%, 67.19% and 67.27% with the network. The large overall gain comes mostly from restricting broad warnings and checking the span. The mask predictor makes a smaller, consistent contribution.
+
+These are retrospective results. The fixed opening size, half views, coverage checks and mask selection rules are engineered. We used test failures to choose them. The experiment remains separate from the main five-product detector. Run the preceding command with `--spatial` to include these comparisons. The footprint rows report healthy masks, then logical overlap count, pooled Dice and mean Dice, followed by the same measures excluding full-image annotations.

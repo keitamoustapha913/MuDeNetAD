@@ -11,6 +11,7 @@ from localization_metrics import load_mask
 
 from . import reciprocal as pair
 from . import reciprocal_context as context
+from . import reciprocal_footprint as footprint
 from . import reciprocal_position as position
 from .data import load_normals, read
 
@@ -113,6 +114,29 @@ def evaluate(train, val, test, groups, truth, *, spatial=False):
                     localization(combined, groups, truth),
                     flush=True,
                 )
+
+                if label == "learned":
+                    for mode, maps in footprint.refine(
+                        grid, validation, photos, axis, seed, combined, scores > limit
+                    ).items():
+                        keep = np.array([not mask.all() for mask in truth])
+                        reduced = localization(
+                            maps[keep],
+                            groups[keep],
+                            [
+                                mask
+                                for mask, use in zip(truth, keep, strict=True)
+                                if use
+                            ],
+                        )
+                        print(
+                            mode,
+                            int((maps[groups == "good"] > 0.5).any((1, 2)).sum()),
+                            localization(maps, groups, truth),
+                            "excluding whole",
+                            reduced,
+                            flush=True,
+                        )
 
 
 def run(root, spatial=False):

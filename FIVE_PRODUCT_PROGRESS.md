@@ -35,6 +35,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning which positions correspond](RECIPROCAL.md#learning-which-positions-correspond) recovered 14–23 additional connector defects without additional healthy alerts in the separate experiment. It still missed 33–44 logical photos. The main detector remains unchanged.
 
+[Predicting missing footprints and checking the space between parts](RECIPROCAL.md#predicting-the-footprint-of-an-absent-part) raised pooled logical Dice to 86.00–87.81% in the separate connector experiment. Mean Dice per logical photo was 53.42–59.93%. Most of the gain came from engineered localization rules. A neural predictor improved outlines on 12 missing-part photos compared with the average training mask. The main results below are unchanged.
+
 ## Standalone results after learning where surfaces appear
 
 [Discovering exposed regions from healthy images](SITE_EXPOSURE.md) replaced the earlier landmark dependency for this check. It improved the outline on box 006 in both main runs. Complete misses stayed unchanged. Only breakfast boxes activated the check, and a third fit missed the smaller object on 019.
