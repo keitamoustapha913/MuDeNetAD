@@ -25,9 +25,10 @@ def check(
     presence=False,
     nested=False,
     patterns=False,
+    link=False,
 ):
     nested = nested or patterns
-    shared = shared or nested
+    shared = shared or nested or link
     space = space or presence
     recount = recount or space
     turns = turns or recount
@@ -43,6 +44,7 @@ def check(
                 nested=nested,
                 patterns=patterns,
                 presence=presence,
+                link=link,
             )
             report = type(model.model).__name__ if model else "abstain"
         else:
@@ -130,6 +132,11 @@ if __name__ == "__main__":
         action="store_true",
         help="check the amount and peak of recurring appearances (implies --nested)",
     )
+    parser.add_argument(
+        "--link",
+        action="store_true",
+        help="try learned border contrast and paired supports after materials decline (implies --shared)",
+    )
     args = parser.parse_args()
     for root in args.roots:
         check(
@@ -142,4 +149,5 @@ if __name__ == "__main__":
             args.presence,
             args.nested,
             args.patterns,
+            args.link,
         )

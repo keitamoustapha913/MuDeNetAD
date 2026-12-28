@@ -8,9 +8,9 @@ from torch import nn
 from .constellation import chroma
 
 
-def regions(images):
+def regions(images, response=chroma):
     """Estimate persistent color occupancy on the fitting split only."""
-    color = np.stack([chroma(im) for im in images])
+    color = np.stack([response(im) for im in images])
     cut = cv.threshold(np.vstack(color), 0, 1, cv.THRESH_OTSU)[0]
     active = color > cut
     rate = np.uint8(active.mean(0) * 255)
@@ -72,12 +72,12 @@ def downsample(train):
     )
 
 
-def discover_axis(train, seed):
+def discover_axis(train, seed, response=chroma):
     if len(train) < 8:
         return None
     grid = downsample(train)
     held = np.arange(len(grid)) % 5 == 0
-    pair = regions(grid[~held])
+    pair = regions(grid[~held], response)
     if pair is None:
         return None
     parts, axis = pair

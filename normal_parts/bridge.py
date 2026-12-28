@@ -10,8 +10,8 @@ from .discovery import feature_modes
 from .reciprocal import discover_axis
 
 
-def ends(im, cut):
-    color = chroma(im)
+def ends(im, cut, response=chroma):
+    color = response(im)
     width = round(min(im.shape[:2]) ** 0.5)
     kernel = np.ones((width, width), "uint8")
     mask = cv.morphologyEx(np.uint8(color > cut), cv.MORPH_OPEN, kernel)
@@ -20,19 +20,19 @@ def ends(im, cut):
     return sorted([tuple(map(int, s[:4])) for s in stats[1:] if s[-1] > width**2])
 
 
-def discover(train, seed=42):
-    axis = discover_axis(train, int(seed))
+def discover(train, seed=42, response=chroma):
+    axis = discover_axis(train, int(seed), response)
     if axis is None:
         return None
     sample = train[:: max(1, len(train) // 48)]
     cut = cv.threshold(
-        np.vstack([chroma(im)[::6, ::6] for im in sample]), 0, 1, cv.THRESH_OTSU
+        np.vstack([response(im)[::6, ::6] for im in sample]), 0, 1, cv.THRESH_OTSU
     )[0]
     return cut, axis
 
 
-def span(im, lo, hi, cut):
-    c = chroma(im[:, lo:hi])
+def span(im, lo, hi, cut, response=chroma):
+    c = response(im[:, lo:hi])
     bw = cv.morphologyEx(np.uint8(c > cut / 2), cv.MORPH_OPEN, np.ones((3, 3), "uint8"))
     _, labels, stats, _ = cv.connectedComponentsWithStats(bw)
     allowed = np.flatnonzero(stats[1:, 2] > (hi - lo) / 2) + 1
@@ -47,13 +47,13 @@ def endpoints(mask, width):
     return np.array([np.median(np.nonzero(a)[0]) for a in edges])
 
 
-def measure(im, boxes, cut):
+def measure(im, boxes, cut, response=chroma):
     (x, _y, w, _h), (u, _v, _b, _d) = boxes
     left = x + w
     right = u
     if right <= left:
         return None
-    mask = span(im, left, right, cut)
+    mask = span(im, left, right, cut, response)
     length = right - left
     points = endpoints(mask, max(1, length // 24))
     color = np.median(im[:, left:right][mask], 0) if mask.any() else np.zeros(3)
@@ -101,21 +101,24 @@ def correspondence(points, seed):
 
 
 class Bridge:
+    response = staticmethod(chroma)
+
     @classmethod
-    def learn(cls, train, val, seed):
-        found = discover(train, seed)
+    def learn(cls, train, val, seed, *, response=chroma):
+        found = discover(train, seed, response)
         if found is None:
             return None
         self = cls()
+        self.response = response
         self.cut, self.axis = found
         samples = []
         profiles = []
         for image in train:
             im = self.orient(image)
-            boxes = ends(im, self.cut)
+            boxes = ends(im, self.cut, self.response)
             if len(boxes) != 2:
                 continue
-            result = measure(im, boxes, self.cut)
+            result = measure(im, boxes, self.cut, self.response)
             if result is None or result[1] is None:
                 continue
             mask, points, color = result
@@ -184,7 +187,7 @@ class Bridge:
     @torch.no_grad()
     def options(self, image, *, span_cut=None):
         im = self.orient(image)
-        boxes = ends(im, self.cut)
+        boxes = ends(im, self.cut, self.response)
         out = np.zeros(im.shape[:2], "uint8")
         kind = None
         if len(boxes) == 1:
@@ -194,7 +197,7 @@ class Bridge:
             if end - start < self.gap:
                 return {}
             bw = cv.morphologyEx(
-                np.uint8(chroma(im[:, start:end]) > self.cut / 2),
+                np.uint8(self.response(im[:, start:end]) > self.cut / 2),
                 cv.MORPH_OPEN,
                 np.ones((3, 3), "uint8"),
             )
@@ -221,14 +224,14 @@ class Bridge:
             if right - left < self.gap * 0.75:
                 return {}
             mask, points, color = measure(
-                im, boxes, self.cut if span_cut is None else span_cut
+                im, boxes, self.cut if span_cut is None else span_cut, self.response
             )
             heights = np.array([a[3], b[3]])
             centers = np.array([a[1], b[1]]) + heights / 2
             sizes = np.abs(heights[:, None] - self.heights).argmin(1)
             if not mask.any():
                 # Keep fragmented links separate from complete absence.
-                raw = chroma(im[:, left:right]) > self.cut / 2
+                raw = self.response(im[:, left:right]) > self.cut / 2
                 if (
                     cv.morphologyEx(
                         np.uint8(raw), cv.MORPH_OPEN, np.ones((3, 3), "uint8")

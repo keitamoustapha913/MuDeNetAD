@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from .site_border_link import BorderLink
 from .site_mass_geometry import weights
 from .site_material_codes import MaterialCodes
 from .site_mobile_material import MobileInventory
@@ -12,13 +13,27 @@ from .site_visible_inventory import VisibleInventory
 
 @dataclass
 class Inventory:
-    model: VisibleInventory | MobileInventory | MaterialCodes | RegionInventory
+    model: (
+        VisibleInventory
+        | MobileInventory
+        | MaterialCodes
+        | RegionInventory
+        | BorderLink
+    )
 
     @classmethod
     def learn(
-        cls, train, validation, seed, *, nested=False, patterns=False, presence=False
+        cls,
+        train,
+        validation,
+        seed,
+        *,
+        nested=False,
+        patterns=False,
+        presence=False,
+        link=False,
     ):
-        """Try stable sites, moving parts, then recurring materials."""
+        """Try stable sites, moving parts, recurring materials and optional paired supports."""
         table = weights(train, seed)
         layout = VisibleInventory.learn_from_mass(train, validation, seed, table=table)
         if layout is not None:
@@ -30,6 +45,10 @@ class Inventory:
             return cls(mobile)
         materials = MaterialCodes.learn(train, validation, seed)
         if materials is None:
+            if link:
+                pair = BorderLink.learn(train, validation, seed)
+                if pair is not None:
+                    return cls(pair)
             return None
         if nested or patterns:
             inventory = RegionInventory.learn(materials, train, validation, seed)
@@ -44,7 +63,7 @@ class Inventory:
     def options(self, image):
         if isinstance(self.model, MobileInventory):
             return self.model.options(image, turns=True)
-        if isinstance(self.model, (MaterialCodes, RegionInventory)):
+        if isinstance(self.model, (MaterialCodes, RegionInventory, BorderLink)):
             return self.model.options(image)
         return {"layout": self.model.predict(image)}
 
