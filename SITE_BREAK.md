@@ -31,6 +31,6 @@ Each pair lists seeds 42 and 7 on the same 310 photos.
 
 The replay changed 16 damaged photos in each run, recovering 12 complete misses. Small chips and faint foreign objects remain difficult. This is a retrospective benchmark, and both structural scores remain below 85%.
 
-Run the [shared inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on the pushpins directory with and without `--break-check`. This option only runs on the fixed layout route.
+Run the [shared inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on the pushpins directory without `--surface-patch`, then compare with and without `--break-check`. This option only runs on the fixed layout route.
 
 Two fresh fits reproduced the aggregate area, overlap, Dice, misses and false alarms from the paired replay. A synthetic test exposed an ambiguity when multiple rows of an extension have equal length. Taking the median row fixed that case and left every replay mask unchanged at both seeds. The four other product rows retain their prior counts.

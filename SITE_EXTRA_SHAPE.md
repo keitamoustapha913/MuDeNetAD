@@ -22,6 +22,6 @@ At inspection we reconsider only material warnings roughly the size of two compo
 
 Seeds 42 and 7 use the same 310 photos. The paired replay changed only structural cases 046, 047, 048, 049, 053, 055, 057 and 064. Logical Dice stayed at 91.390% and 91.620%. Neither run recovered a complete miss. There are still 16 and 18 of 81 damaged trays with zero overlap, including many partial components. Healthy alarms stayed at one and two of 138. Test feedback informed the design, so independent evaluation remains necessary.
 
-Use the [shared inventory command](SITE_INVENTORY_TOTALS.md#reproduction) with the pushpins directory and omit `--break-check`. Compare runs with and without `--extra-shape`. Only the fixed layout route uses this option.
+Use the [shared inventory command](SITE_INVENTORY_TOTALS.md#reproduction) with the pushpins directory and omit `--break-check` and `--surface-patch`. Compare runs with and without `--extra-shape`. Only the fixed layout route uses this option.
 
 Two fresh training processes reproduced the replay's aggregate predicted, annotated and overlapping pixel counts, mean Dice, misses and false alarms at their respective seeds. The other four products use different routes and their prior counts were retained.

@@ -33,6 +33,7 @@ from .site_region_occupancy import Occupancy
 from .site_region_patterns import Patterns
 from .site_span_residual import SpanResidual
 from .site_span_texture import SpanTexture
+from .site_surface_patch import SurfacePatch
 from .site_visible_inventory import VisibleInventory
 
 
@@ -53,6 +54,7 @@ class Inventory:
     fragment: Fragment | None = None
     extra_shape: ExtraShape | None = None
     break_check: BreakCheck | None = None
+    surface_patch: SurfacePatch | None = None
     interior: Interior | None = None
     bare_ends: BareEnds | None = None
     arc_gap: ArcGap | None = None
@@ -89,6 +91,7 @@ class Inventory:
         fragment=False,
         extra_shape=False,
         break_check=False,
+        surface_patch=False,
         interior=False,
         bare_ends=False,
         arc_gap=False,
@@ -110,7 +113,8 @@ class Inventory:
         link_cells=None,
         faint_opening=None,
     ):
-        fragment = fragment or extra_shape or break_check
+        fragment = fragment or extra_shape or break_check or surface_patch
+        unseen = unseen or surface_patch
         model = cls._discover(
             train,
             validation,
@@ -210,6 +214,10 @@ class Inventory:
             model.axis = AxisDamage.learn(model.model.mass, train, validation, seed)
         if fragment and model is not None and model.axis is not None:
             model.fragment = Fragment.learn(train, model.model.mass, model.axis.scale)
+            if surface_patch and model.fragment is not None:
+                model.surface_patch = SurfacePatch.learn(
+                    model.model.mass, model.fragment, train, seed
+                )
             if break_check and model.fragment is not None:
                 model.break_check = BreakCheck.learn(
                     model.fragment, model.model.mass, validation
@@ -305,6 +313,14 @@ class Inventory:
         return {"layout": self.model.predict(image)}
 
     def predict(self, image):
+        prior = self._predict(image)
+        if self.surface_patch is not None:
+            return self.surface_patch.predict(
+                self.model.mass, self.unseen, image, prior
+            )
+        return prior
+
+    def _predict(self, image):
         prior = self._inventory(image)
         if self.partner is not None:
             prior = self.partner.predict(self.model.bridge, image, prior)
