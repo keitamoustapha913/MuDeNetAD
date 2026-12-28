@@ -31,7 +31,7 @@ Each pair gives seeds 42 and 7. We evaluated 91 logical and 138 healthy tray pho
 | Relearned | Global mean | 92.87 / 93.26 | 0 / 0 | 92.83 / 93.20 | 1 / 0 |
 | Relearned | Per site | 92.90 / 93.26 | 0 / 0 | 92.86 / 93.20 | 0 / 0 |
 
-The previous-position control here is a fresh fit. Its scores differ from the earlier shared-center experiment by up to 0.32 percentage points. The cause is unresolved. A second fit of the current experiment on the two selected collections, with individual images processed separately, matched every archived count in all six configurations.
+The previous-position control here is a fresh fit. Its scores differ from the earlier shared-center experiment by up to 0.32 percentage points. A [controlled replay](SITE_STABLE.md) reproduced the discrepancy by changing only the provisional training centers. The original cause of all the center changes remains unknown. A second fit of the current experiment on the two selected collections, with individual images processed separately, matched every archived count in all six configurations.
 
 ## Effect on the five-product detector
 

@@ -12,15 +12,20 @@ from .radial import profiles
 SCALES = (3, 4, 5, 6, 8, 10, 12, 15, 19, 24, 30, 38)
 
 
-def gradient(image):
+def derivatives(image):
     small = cv.resize(image, None, fx=0.5, fy=0.5, interpolation=cv.INTER_AREA)
     gray = cv.cvtColor(small, cv.COLOR_BGR2GRAY)
     smooth = cv.GaussianBlur(gray, (3, 3), 0.7)
     dx = cv.Sobel(smooth, cv.CV_32F, 1, 0)
     dy = cv.Sobel(smooth, cv.CV_32F, 0, 1)
+    return dx, dy
+
+
+def gradient(image):
+    dx, dy = derivatives(image)
     mag = cv.magnitude(dx, dy)
     y, x = np.where(mag > max(12, np.percentile(mag, 85)))
-    return gray.shape, x, y, dx[y, x] / mag[y, x], dy[y, x] / mag[y, x]
+    return dx.shape, x, y, dx[y, x] / mag[y, x], dy[y, x] / mag[y, x]
 
 
 def vote_field(edges, radius):

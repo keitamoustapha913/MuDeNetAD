@@ -90,6 +90,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Relearning the layout and the normal area of each site](SITE_REBASE.md) raised pushpin logical Dice from 92.69% and 92.72% to 93.18% and 93.54%. It changed 78 logical outlines in each run, improving 45 and 54 of them. The full detector retained its existing healthy alarms. No other product changed.
 
+[Replaying small changes in training centers](SITE_STABLE.md) reproduced the difference between two earlier counting experiments. An optional training mode kept all center targets identical under two OpenCV optimization settings. It passed all 15 pooled thresholds but reduced pushpin logical Dice slightly, so the scores below retain the current training method.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |

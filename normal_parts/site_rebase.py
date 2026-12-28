@@ -16,11 +16,17 @@ from .site_route import discover_route, peaks_at
 from .site_set import Occupancy, correspond, measure, site_centers
 
 
-def groups(collections):
+def groups(collections, *, stable=False):
+    """Choose the original or order-independent training targets after routing."""
     for key, train, val in collections:
         mode, pop, sites = discover_route(train, val)
         if mode != "spatial":
-            points = peaks_at(train, pop.radius, pop.count)[:, :, 1:]
+            if stable:
+                from .site_stable import targets
+
+                points = targets(train, pop)
+            else:
+                points = peaks_at(train, pop.radius, pop.count)[:, :, 1:]
             yield key, train, pop, sites, points, mode
 
 
