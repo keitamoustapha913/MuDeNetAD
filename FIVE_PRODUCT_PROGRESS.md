@@ -144,7 +144,9 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Checking visible wires and damaged supports](SITE_VISIBLE_LINK.md) improved standalone connector structural Dice to 69.14% and 68.11% in replay. Across five products, structural Dice reached 76.00% and 74.82%. The standalone pipeline still passes 11 of 15 pooled targets.
 
-[Learning the exterior of an enclosure](SITE_EXTERIOR.md) recovered seven previously missed torn bags in both runs. Standalone screw-bag structural Dice rose to 16.28% and 15.53%. Across all five products the replay reached 76.12% and 74.95% structural Dice, with 11 of 15 targets met. The separate hybrid results follow.
+[Learning the exterior of an enclosure](SITE_EXTERIOR.md) recovered seven previously missed torn bags in both runs. Standalone screw-bag structural Dice rose to 16.28% and 15.53%. Across all five products the replay reached 76.12% and 74.95% structural Dice, with 11 of 15 targets met.
+
+[Learning changes in component size](SITE_RING_SCALE.md) raised standalone screw-bag structural Dice to 34.12% and 30.99%. Five-product structural Dice reached 77.49% and 76.31% in replay. Four products remain below 85% structural Dice. The separate hybrid results follow.
 
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 

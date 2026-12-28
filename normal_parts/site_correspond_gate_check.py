@@ -30,6 +30,7 @@ from .site_region_mixture import Mixture
 from .site_region_presence import Region
 from .site_region_transfer import Transfer
 from .site_remnant import Review
+from .site_ring_scale import RingScale
 from .site_segment import calibrate, evidence, fit, masks, samples, scores
 from .site_span_partner import Span
 from .site_stationary_review import alternatives, stationary
@@ -64,9 +65,11 @@ def run(
     fine_support=False,
     visible_link=False,
     exterior=False,
+    ring_scale=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    exterior = exterior or ring_scale
     visible_link = visible_link or exterior
     fine_support = fine_support or visible_link
     material_range = material_range or fine_support
@@ -153,6 +156,9 @@ def run(
                 VisibleLink.learn(link, train, val, seed) if visible_link else None
             )
             outside = Exterior.learn(area_check, train, val, seed) if exterior else None
+            scale_check = (
+                RingScale.learn(area_check, train, val, seed) if ring_scale else None
+            )
             inventories.append(
                 (
                     inventory,
@@ -177,6 +183,7 @@ def run(
                     support,
                     visible,
                     outside,
+                    scale_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -237,6 +244,8 @@ def run(
         names += VisibleLink.names
     if exterior:
         names += Exterior.names
+    if ring_scale:
+        names += RingScale.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -277,6 +286,7 @@ def run(
                 support,
                 visible,
                 outside,
+                scale_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -399,6 +409,12 @@ def run(
                         if outside
                         else [options[-1]] * len(Exterior.names)
                     )
+                if ring_scale:
+                    options += (
+                        scale_check.options(im, options[-1])
+                        if scale_check
+                        else [options[-1]] * len(RingScale.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -448,6 +464,7 @@ if __name__ == "__main__":
     parser.add_argument("--fine-support", action="store_true")
     parser.add_argument("--visible-link", action="store_true")
     parser.add_argument("--exterior", action="store_true")
+    parser.add_argument("--ring-scale", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -473,4 +490,5 @@ if __name__ == "__main__":
         fine_support=args.fine_support,
         visible_link=args.visible_link,
         exterior=args.exterior,
+        ring_scale=args.ring_scale,
     )
