@@ -78,3 +78,11 @@ The real bottle recoveries both came from the lower frame. They concealed a seve
 ```bash
 python -m normal_parts.site_color_transfer_check "$JUICE" "$BREAKFAST" "$BAGS" "$PINS" "$CONNECTORS"
 ```
+
+## Checking the upper label failure
+
+In the tracked healthy training frames, 20.42% of upper-label samples reached the maximum smoothed brightness. No lower-label sample reached that level. In the upper frame, full brightness recovered 69 / 72 edited disks, compared with 16 / 15 for the residual predictor. Direct comparison alone found 83 in both runs. The residual neural alarm alone found the same 16 / 15 as agreement, locating the loss of sensitivity before fusion. The different rates of clipping suggest a possible cause. The two frames also differ in texture and typical color spread.
+
+We also reran the common fitting and scoring functions on the cached healthy images with the previously learned trackers. All four variants matched the per-photo counts of the separate replays at both seeds. The five-product audit confirmed 15 passes per seed for Residual. This check covers the new stage and leaves fresh end-to-end verification open.
+
+As a sensitivity check, we halved the predicted residual before adding it back to the local average and recalibrated on healthy frames. Upper disk hits rose to 49 / 45 with mean Dice 51.40 / 47.17%. Lower disk hits stayed at 88 / 88. Healthy bottle 033 triggered again with 33 / 31 predicted pixels. We did not adopt this change. A fixed reduction traded false alarms for sensitivity.
