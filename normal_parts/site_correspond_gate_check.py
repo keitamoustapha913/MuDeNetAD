@@ -14,6 +14,7 @@ from .five_product_audit import COUNTS, audit
 from .grid_context import describe
 from .site_agreement import Agreement
 from .site_assortment import Assortment
+from .site_center_review import CenterReview
 from .site_chromatic_review import ColorReview, coherent
 from .site_correspond_gate import Inventory
 from .site_cross_patch import Cross
@@ -54,9 +55,11 @@ def run(
     texture=False,
     interleaving=False,
     radial=False,
+    centers=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    radial = radial or centers
     interleaving = interleaving or radial
     texture = texture or interleaving
     assortment = assortment or texture
@@ -125,6 +128,9 @@ def run(
             local_texture = (
                 RadialTexture.learn(mix_check, tr, train, val, seed) if radial else None
             )
+            center_check = (
+                CenterReview.learn(mix_check, train, val, seed) if centers else None
+            )
             inventories.append(
                 (
                     inventory,
@@ -144,6 +150,7 @@ def run(
                     surface,
                     order,
                     local_texture,
+                    center_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -194,6 +201,8 @@ def run(
         names += Interleaving.names
     if radial:
         names += RadialTexture.names
+    if centers:
+        names += CenterReview.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -229,6 +238,7 @@ def run(
                 surface,
                 order,
                 local_texture,
+                center_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -323,6 +333,12 @@ def run(
                         if local_texture
                         else [options[-1]] * len(RadialTexture.names)
                     )
+                if centers:
+                    options += (
+                        center_check.options(im, options[-1])
+                        if center_check
+                        else [options[-1]] * len(CenterReview.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -367,6 +383,7 @@ if __name__ == "__main__":
     parser.add_argument("--texture", action="store_true")
     parser.add_argument("--interleaving", action="store_true")
     parser.add_argument("--radial", action="store_true")
+    parser.add_argument("--centers", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -387,4 +404,5 @@ if __name__ == "__main__":
         texture=args.texture,
         interleaving=args.interleaving,
         radial=args.radial,
+        centers=args.centers,
     )
