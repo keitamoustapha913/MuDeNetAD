@@ -16,21 +16,21 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 We train on good examples. People still design some checks, such as how to follow a wire. We also used mistakes on these test photos to guide development. An independent test on new photos is needed to measure how well this transfers.
 
-## Standalone results after checking wire attachments
+## Standalone results after checking narrow obstructions
 
-The [attachment experiment](SITE_ATTACHMENT.md) recovered three logical and two physical connector defects per run. Both standalone replays now pass **13 of 15 pooled targets**. Each pair shows seeds 42 and 7 on the same photos.
+The [local obstruction network](SITE_SLIVER.md) reduced complete physical misses to 15 of 94 damaged bottles in each run. The [attachment experiment](SITE_ATTACHMENT.md) recovered three logical and two physical connector defects per run. Both standalone replays now pass **13 of 15 pooled targets**. Each pair shows seeds 42 and 7 on the same photos.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Target | >80 | >85 | >80 |
-| Juice bottle | 83.34 / 83.46 | 74.97 / 75.33 | 82.28 / 82.36 |
+| Juice bottle | 83.34 / 83.46 | 78.92 / 79.36 | 82.83 / 82.92 |
 | Breakfast box | 85.10 / 83.71 | 86.20 / 85.82 | 85.44 / 84.28 |
 | Screw bag | 94.04 / 94.01 | 75.07 / 73.68 | 93.72 / 93.69 |
 | Pushpins | 92.00 / 92.00 | 85.33 / 85.22 | 91.90 / 91.90 |
 | Splicing connectors | 94.09 / 94.05 | 86.82 / 86.16 | 93.77 / 93.69 |
-| All photos | 90.34 / 90.06 | 83.27 / 82.90 | 89.69 / 89.41 |
+| All photos | 90.34 / 90.06 | 84.12 / 83.78 | 89.78 / 89.50 |
 
-The two remaining pooled targets are structural Dice on bottles and bags. Giving every damaged photo equal weight reduces overall structural Dice to 61.06% and 60.83%. The replay uses cached earlier predictions. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
+The two remaining pooled targets are structural Dice on bottles and bags. Giving every damaged photo equal weight reduces overall structural Dice to 62.63% and 62.32%. The replay uses cached earlier predictions. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
 
 ## Experimental history
 

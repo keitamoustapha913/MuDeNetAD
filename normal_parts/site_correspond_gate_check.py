@@ -43,6 +43,7 @@ from .site_rim_gap import RimGap
 from .site_ring_scale import RingScale
 from .site_rod import Rod
 from .site_segment import calibrate, evidence, fit, masks, samples, scores
+from .site_sliver import Sliver
 from .site_span_partner import Span
 from .site_stationary_review import alternatives, stationary
 from .site_strip import Strip
@@ -96,9 +97,11 @@ def run(
     filaments=False,
     housing=False,
     attachments=False,
+    slivers=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    attachments = attachments or slivers
     housing = housing or attachments
     filaments = filaments or housing
     continuity = continuity or filaments
@@ -241,6 +244,7 @@ def run(
                 Housing.learn(visible, train, val, seed) if housing else None
             )
             attachment_check = Attachment.learn(visible, val) if attachments else None
+            sliver_check = Sliver.learn(inner, train, val, seed) if slivers else None
             inventories.append(
                 (
                     inventory,
@@ -281,6 +285,7 @@ def run(
                     filament_check,
                     housing_check,
                     attachment_check,
+                    sliver_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -373,6 +378,8 @@ def run(
         names += Housing.names
     if attachments:
         names += Attachment.names
+    if slivers:
+        names += Sliver.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -429,6 +436,7 @@ def run(
                 filament_check,
                 housing_check,
                 attachment_check,
+                sliver_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -660,6 +668,12 @@ def run(
                         if attachment_check
                         else [options[-1]] * len(Attachment.names)
                     )
+                if slivers:
+                    options += (
+                        sliver_check.options(im, options[-1])
+                        if sliver_check
+                        else [options[-1]] * len(Sliver.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -725,6 +739,7 @@ if __name__ == "__main__":
     parser.add_argument("--filaments", action="store_true")
     parser.add_argument("--housing", action="store_true")
     parser.add_argument("--attachments", action="store_true")
+    parser.add_argument("--slivers", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -766,4 +781,5 @@ if __name__ == "__main__":
         filaments=args.filaments,
         housing=args.housing,
         attachments=args.attachments,
+        slivers=args.slivers,
     )
