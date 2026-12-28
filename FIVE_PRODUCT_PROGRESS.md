@@ -102,6 +102,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Correcting camera changes](SITE_FIXTURE.md) stabilized healthy measurements but gave inconsistent results on real defects. [Choosing healthy references by distant appearance](SITE_RERANK.md) raised average recall across 561 logical photos from 35.70% to 37.29% when inspecting the same 26 of 256 cells. Neural scoring helped most on freely moving parts. These separate experiments do not change the full detector.
 
+[Learning which regions predict each other](SITE_ATTENTION.md) raised healthy reference agreement from 69.24% with correlation to 70.69% and 70.67% with the network. The gain held on all five excluded products. Real logical recall at a fixed area remained lower than equal weighting, so the main detector is unchanged.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |
