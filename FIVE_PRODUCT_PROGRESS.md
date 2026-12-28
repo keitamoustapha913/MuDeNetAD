@@ -132,7 +132,9 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning local texture](SITE_TILE_TEXTURE.md) recovered five damaged boxes per run and narrowed several oversized warnings. Standalone structural Dice reached 56.81% and 57.07% across all five products, with combined Dice of 86.23% and 86.02%. Logical and healthy predictions stayed unchanged.
 
-[Checking the order of neighboring materials](SITE_INTERLEAVING.md) improved five mixed-box outlines. All five standalone products now exceed 80% pooled logical and combined Dice in both runs. Breakfast-box combined Dice is sensitive to individual photos at 80.32% and 80.02%. Structural Dice reached 61.82% and 61.93% across products. No product meets the standalone structural target yet. The separate hybrid results follow.
+[Checking the order of neighboring materials](SITE_INTERLEAVING.md) improved five mixed-box outlines. All five standalone products now exceed 80% pooled logical and combined Dice in both runs. Breakfast-box combined Dice is sensitive to individual photos at 80.32% and 80.02%. Structural Dice reached 61.82% and 61.93% across products. No product meets the standalone structural target yet.
+
+[Checking texture relative to each moving component](SITE_RADIAL_TEXTURE.md) raised standalone breakfast-box structural Dice to 78.78% and 79.90%. Combined Dice on boxes now stays above 80% after dropping any one photo. Across five products, standalone logical Dice reached 89.69% and 89.40%, structural Dice 67.45% and 66.75%, and combined Dice 87.57% and 87.21%. Both runs still missed 210 damaged photos. The separate hybrid results follow.
 
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 

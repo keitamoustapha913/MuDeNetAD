@@ -30,26 +30,36 @@ def tiles(im):
     return np.dstack((f, cv.blur(f, (3, 3)), cv.blur(f, (7, 7))))
 
 
-def tilefit(a, seed):
+def tilefit(a, seed, context=None):
     from torch import nn
 
     mu = a.mean(0)
     d, u = np.linalg.eigh(np.cov(a.T))
     mat = (u / np.sqrt(d + 0.01)).astype("f")
     samples = torch.from_numpy((a - mu) @ mat)
+    conditions = torch.from_numpy(context) if context is not None else None
+    dims = a.shape[1] + (context.shape[1] if context is not None else 0)
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(seed)
         net = nn.Sequential(
-            nn.Linear(a.shape[1], 64),
+            nn.Linear(dims, 64),
             nn.SiLU(),
             nn.Linear(64, 32),
             nn.SiLU(),
             nn.Linear(32, 1),
         )
         opt = torch.optim.AdamW(net.parameters(), lr=0.004)
-        for _ in range(600):
-            x = samples[torch.randint(len(a), (512,))]
-            fake = x + torch.randn_like(x) * torch.rand((len(x), 1)) * 2
+        for _ in range(600 if conditions is None else 1200):
+            idx = torch.randint(len(a), (512,))
+            x = samples[idx]
+            noise = torch.randn_like(x) * torch.rand((len(x), 1))
+            fake = x + noise * (2 if conditions is None else 1.5)
+            if conditions is not None:
+                # A plausible patch can be abnormal at a different location.
+                fake[:256] = x[torch.randperm(len(x))[:256]]
+                context_batch = conditions[idx] * 4
+                x = torch.cat([x, context_batch], 1)
+                fake = torch.cat([fake, context_batch], 1)
             loss = (
                 nn.functional.softplus(net(x)).mean()
                 + nn.functional.softplus(-net(fake)).mean()
