@@ -32,6 +32,8 @@ Both replays marked at least one correct pixel in each of the 561 logical cases.
 
 [Learning separate limits for different wire colors](SITE_CROSS_SECTION.md) recovered two narrow marks on connectors. The direct comparison and neural agreement gave identical real-photo counts. Mean combined Dice across all 993 defective photos reached 80.78% and 80.50%.
 
+The newer [shared inventory predictor](SITE_COLOR_DENSITY.md#second-complete-five-product-pass) passed all five logical and combined targets in two full runs. Pooled structural Dice was 53.06% and 50.77%. Bottles cleared 85% in only one run. No product cleared that structural target in both runs.
+
 In the separate [shared inventory experiment on pushpins](SITE_AXIS_DAMAGE.md#multiple-radii-and-direction-uncertainty), trying several directions for a broken part raised structural Dice to 54.54% and 55.30%. This remains below the hybrid results in the table above.
 
 A [separate check for blocked openings and stains](SITE_COMPACT_CORE.md#paired-replay-on-all-341-bags) narrowed four oversized screw-bag warnings per run in the shared inventory experiment. Its structural Dice reached only 4.98% and 5.54%. Most false-positive pixels still came from four or five broad warnings.

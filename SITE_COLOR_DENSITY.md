@@ -62,3 +62,18 @@ This seed 42 pass evaluated the same 1,568 photographs as the [shared baseline](
 | Pooled | 89.288% | 53.061% | 84.740% | 220/432 |
 
 The three additions together reduced structural misses by 50 and logical misses by two. Healthy alarms stayed at 16/575. Relative to the local and partial checks on their own, the color check recovered one damaged box and six damaged bags. The pooled structural score remains below 85% on every collection. Mean per-photo Dice was 79.481% logical, 28.512% structural and 57.307% combined.
+
+## Second complete five-product pass
+
+The same command with seed 7 finished all 1,568 photographs. These runs precede the separate [fragment](SITE_AXIS_DAMAGE.md) and [opening](SITE_COMPACT_CORE.md) experiments.
+
+| Product | Logical Dice | Structural Dice | Combined Dice | Structural misses |
+|---|---:|---:|---:|---:|
+| Juice bottles | 86.894% | 85.089% | 86.679% | 0/94 |
+| Breakfast boxes | 83.958% | 68.964% | 80.240% | 54/90 |
+| Screw bags | 90.220% | 3.571% | 82.527% | 46/82 |
+| Pushpins | 91.629% | 30.889% | 90.003% | 43/81 |
+| Splicing connectors | 93.994% | 15.699% | 89.898% | 68/85 |
+| Pooled | 89.370% | 50.772% | 84.656% | 211/432 |
+
+Seed 7 missed 21 of 561 logical cases and raised 12 alarms on 575 healthy products. Mean per-photo Dice was 79.935% logical, 30.157% structural and 58.279% combined. Seed 42 missed 24 logical cases with 16 healthy alarms. Both starts pass all five pooled logical and all five pooled combined targets. The structural target passed only for bottles in seed 7. The 10.684 percentage point swing in bottle structural Dice and the change from ten misses to zero warrant checking sensitivity to training initialization. The benchmark photographs were the same in both runs.
