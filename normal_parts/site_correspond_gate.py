@@ -35,7 +35,7 @@ class Inventory:
     limit: np.ndarray
 
     @classmethod
-    def learn(cls, train, val, seed, *, mobile_only=True):
+    def learn(cls, train, val, seed, *, mobile_only=True, return_sites=False):
         pop = discover(train[::12])
         k = pop.count
         if pop.separation <= 1:
@@ -45,9 +45,12 @@ class Inventory:
             return None, ()
         a, u = collect(train, pop)
         if mobile_only:
-            _, stable, _ = sites(a[:, :k, 1:], b[:, :k, 1:], pop.radius)
+            centers, stable, _ = sites(a[:, :k, 1:], b[:, :k, 1:], pop.radius)
             if stable >= 0.95:
-                return None, ("stationary", stable)
+                return None, ("stationary", stable, centers) if return_sites else (
+                    "stationary",
+                    stable,
+                )
         net = fit(u, seed)
         bank, limit, rate = calibrate(net, u, v)
         if rate <= 0.5:

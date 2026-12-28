@@ -56,3 +56,13 @@ class ColorReview:
 
     def mask(self, im):
         return field(im, self.table) > self.limit
+
+
+def coherent(mask, minimum=25):
+    """Retain components covering at least one scoring window."""
+    if not mask.any():
+        return mask
+    _, labels, stats, _ = cv.connectedComponentsWithStats(mask.astype(np.uint8))
+    keep = stats[:, cv.CC_STAT_AREA] >= minimum
+    keep[0] = False
+    return keep[labels]

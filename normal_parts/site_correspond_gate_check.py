@@ -13,15 +13,21 @@ from .data import load_normals, read
 from .five_product_audit import COUNTS, audit
 from .grid_context import describe
 from .site_agreement import Agreement
-from .site_chromatic_review import ColorReview
+from .site_chromatic_review import ColorReview, coherent
 from .site_correspond_gate import Inventory
 from .site_remnant import Review
 from .site_segment import calibrate, evidence, fit, masks, samples, scores
+from .site_stationary_review import alternatives, stationary
+from .stationary import Stationary
 
 
-def run(roots, *, mobile_only=True, review=False, color=False):
+def run(
+    roots, *, mobile_only=True, review=False, color=False, layout=False, erase=False
+):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    layout = layout or erase
+    color = color or layout
     review = review or color
     groups = {}
     seeds = (42, 7)
@@ -30,8 +36,12 @@ def run(roots, *, mobile_only=True, review=False, color=False):
         inventories = []
         for seed in seeds:
             inventory, stats = Inventory.learn(
-                train, val, seed, mobile_only=mobile_only
+                train, val, seed, mobile_only=mobile_only, return_sites=layout
             )
+            fixed = None
+            if layout and len(stats) == 3 and stats[0] == "stationary":
+                fixed = stationary(train, val, stats[2], seed)
+                stats = (*stats[:2], fixed is not None)
             print(root.name, seed, stats, inventory is not None, flush=True)
             reviewer = (
                 Review.learn(train, val, inventory, seed)
@@ -39,7 +49,14 @@ def run(roots, *, mobile_only=True, review=False, color=False):
                 else None
             )
             tint = ColorReview.learn(train, val, seed) if color else None
-            inventories.append((inventory, reviewer, tint))
+            structure = (
+                Stationary.learn(train, val, seed)
+                if erase and fixed is not None
+                else None
+            )
+            if erase:
+                print(root.name, seed, "structure", structure is not None, flush=True)
+            inventories.append((inventory, reviewer, tint, fixed, structure))
         model = Agreement(np.stack([describe(im) for im in train]))
         groups[root] = (
             model,
@@ -52,6 +69,10 @@ def run(roots, *, mobile_only=True, review=False, color=False):
         names += ("intact", "hidden", "joint", "local", "deficit")
     if color:
         names += ("grid_color", "deficit_color")
+    if layout:
+        names += ("coherent", "override", "occupancy")
+    if erase:
+        names += ("erasure",)
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -69,7 +90,7 @@ def run(roots, *, mobile_only=True, review=False, color=False):
                 if group != "good"
                 else np.zeros(im.shape[:2], bool)
             )
-            for seed, (inv, reviewer, tint), mask in zip(
+            for seed, (inv, reviewer, tint, fixed, structure), mask in zip(
                 seeds, inventories, base, strict=True
             ):
                 options = inv.options(im, mask) if inv else [mask] * 4
@@ -80,8 +101,16 @@ def run(roots, *, mobile_only=True, review=False, color=False):
                         else [mask] * 5
                     )
                 if color:
+                    prior = options[-1]
                     stain = tint.mask(im)
-                    options += [mask | stain, options[-1] | stain]
+                    options += [mask | stain, prior | stain]
+                if layout:
+                    options += alternatives(im, fixed, prior, coherent(stain))
+                if erase:
+                    missing = structure.predict(im) if structure is not None else None
+                    options.append(
+                        options[-1] if missing is None else options[-1] | missing
+                    )
                 for n, m in zip(names, [mask, *options], strict=True):
                     records[seed, n][root.name][group + "/" + path.stem] = [
                         int(truth.sum()),
@@ -103,10 +132,14 @@ if __name__ == "__main__":
     parser.add_argument("--allow-stationary", action="store_true")
     parser.add_argument("--review", action="store_true")
     parser.add_argument("--color", action="store_true")
+    parser.add_argument("--layout", action="store_true")
+    parser.add_argument("--erase", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
         mobile_only=not args.allow_stationary,
         review=args.review,
         color=args.color,
+        layout=args.layout,
+        erase=args.erase,
     )

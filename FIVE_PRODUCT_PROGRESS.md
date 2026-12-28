@@ -112,6 +112,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Rechecking weak parts](SITE_REMNANT.md) raised standalone structural Dice to 31.66% and 29.50% while preserving logical miss counts. Adding learned color evidence raised structural Dice to 32.26% and 30.21% but increased healthy alarms from 32 and 30 to 62 and 51. The table below still describes the stronger hybrid system.
 
+[Learning occupancy and detecting erased structure](SITE_STATIONARY_REVIEW.md) raised standalone logical Dice to 59.98% and 60.48%, structural Dice to 33.30% and 31.40%, and combined Dice to 57.35% and 57.43%. Both runs flagged 24 healthy products. All 91 logical tray defects had overlap, including after retraining on rotated images. The hybrid results below remain unchanged.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |
