@@ -22,7 +22,7 @@ def collect(roots):
         for seed in (42, 7, 17, 23):
             rows = None
             if prepared is not None:
-                model = Sweep.learn(prepared, seed)
+                model = Sweep.learn(prepared, seed, learn_outline=False)
                 rows = {"learned": {}}
                 for path in sorted(root.glob("test/*/*.png")):
                     mask = model.predict(read(path))

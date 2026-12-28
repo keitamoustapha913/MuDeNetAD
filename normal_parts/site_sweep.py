@@ -7,6 +7,7 @@ import numpy as np
 import torch
 from torch import nn
 
+from . import site_ribbon
 from .site_bend import examples, geometry, views
 from .site_route import discover_route
 
@@ -128,13 +129,16 @@ class Sweep:
     nets: tuple[nn.Module, ...]
     ref: tuple
     limit: float
+    head: nn.Module | None = None
 
     @classmethod
-    def learn(cls, prepared, seed):
+    def learn(cls, prepared, seed, *, learn_outline=True):
         frame, sets, held = prepared
         nets = tuple(train(sets, s) for s in (seed, seed + 1))
         limit = max(float(consensus(nets, x).max()) for x in (sets[0], held))
-        return cls(frame, nets, reference(sets[1]), limit)
+        ref = reference(sets[1])
+        head = site_ribbon.fit(sets[1], ref, seed) if learn_outline else None
+        return cls(frame, nets, ref, limit, head)
 
     def predict(self, im):
         patches, poses = views(im, self.frame)
@@ -145,10 +149,12 @@ class Sweep:
         i = values.argmax()
         if values[i] <= self.limit:
             return blank
-        return (
-            cv.warpAffine(outline(patches[i], self.ref), poses[i], im.shape[1::-1])
-            > 0.5
+        mask = (
+            outline(patches[i], self.ref)
+            if self.head is None
+            else site_ribbon.outline(self.head, patches[i])
         )
+        return cv.warpAffine(mask, poses[i], im.shape[1::-1]) > 0.5
 
     def refine(self, im, prior):
         return prior if prior.any() else self.predict(im)
