@@ -60,6 +60,7 @@ def check(
     edges=False,
     span_texture=False,
     span_residual=False,
+    expansion=False,
     partner=None,
     link_cells=None,
     faint_opening=None,
@@ -88,6 +89,7 @@ def check(
         edges=edges,
         span_texture=span_texture,
         span_residual=span_residual,
+        expansion=expansion,
         partner=partner,
         link_cells=link_cells,
         faint_opening=faint_opening,
@@ -137,6 +139,7 @@ if __name__ == "__main__":
     parser.add_argument("--outline", choices=("stat", "learned"))
     parser.add_argument("--link-cells", choices=("direct", "learned"))
     parser.add_argument("--partner", choices=("direct", "learned"))
+    parser.add_argument("--expansion", action="store_true")
     parser.add_argument("--span-residual", action="store_true")
     parser.add_argument("--span-texture", action="store_true")
     parser.add_argument("--edges", action="store_true")
@@ -164,6 +167,7 @@ if __name__ == "__main__":
                 edges=args.edges,
                 span_texture=args.span_texture,
                 span_residual=args.span_residual,
+                expansion=args.expansion,
                 partner=args.partner,
                 link_cells=args.link_cells,
                 faint_opening=args.faint_opening,

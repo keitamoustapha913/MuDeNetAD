@@ -1279,3 +1279,5 @@ The [five-product inventory run through the outline check](SITE_RADIAL_SCALE.md#
 [Learning repeated parts within each support](SITE_LINK_CELLS.md) reduced structural misses on connectors from 59 to 43 and 44 in the shared inventory model. Pooled structural Dice reached 82.84% and 82.08%. The simpler color check matched the learned model at the second seed.
 
 [Finding unexpected material in the gap](SITE_SPAN_RESIDUAL.md) recovered 12 and 11 more damaged connectors. Structural Dice reached 84.47% and 83.72%. Mean structural Dice per damaged photo remained below 47% in both runs.
+
+[Checking whether a support has spread apart](SITE_EXPANSION.md) raised shared inventory connector structural Dice to 85.82% and 85.58%. Both seeds cleared all three pooled targets on connectors. One large defect accounts for crossing the structural threshold. The model still missed 31 and 32 damaged connectors out of 85.

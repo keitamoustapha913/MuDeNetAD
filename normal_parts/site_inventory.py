@@ -12,6 +12,7 @@ from .site_bare_ends import BareEnds
 from .site_border_link import BorderLink
 from .site_color_density import UnseenColor
 from .site_compact_core import Interior
+from .site_expansion import Expansion
 from .site_faint_opening import FaintOpening
 from .site_inventory_edges import InventoryEdges
 from .site_link_cells import LinkCells
@@ -55,6 +56,7 @@ class Inventory:
     edges: InventoryEdges | None = None
     partner: Partner | None = None
     link_cells: LinkCells | None = None
+    expansion: Expansion | None = None
     span_residual: SpanResidual | None = None
     faint_opening: FaintOpening | None = None
 
@@ -85,6 +87,7 @@ class Inventory:
         edges=False,
         span_texture=False,
         span_residual=False,
+        expansion=False,
         partner=None,
         link_cells=None,
         faint_opening=None,
@@ -136,6 +139,8 @@ class Inventory:
             model.interior = Interior.learn(
                 model.model.compact, train, validation, seed
             )
+        if expansion and model is not None and isinstance(model.model, BorderLink):
+            model.expansion = Expansion.learn(model.model.bridge, train)
         if link_cells and model is not None and isinstance(model.model, BorderLink):
             model.link_cells = LinkCells.learn(
                 model.model.bridge, train, validation, seed, link_cells
@@ -274,6 +279,8 @@ class Inventory:
             prior = self.faint_opening.predict(self.model.compact, image, prior)
         if self.fragment is not None and prior.any():
             return self.fragment.predict(self.model.mass, image, prior)
+        if self.expansion is not None:
+            prior = self.expansion.predict(self.model.bridge, image, prior)
         if self.link_cells is not None:
             prior = self.link_cells.predict(self.model.bridge, image, prior)
         if self.span_residual is not None:
