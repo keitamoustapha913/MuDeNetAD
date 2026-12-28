@@ -379,3 +379,44 @@ Compare `notch_covered`, `surface_coarse`, `surface_linear`, `surface_neural`, `
 python -m normal_parts.reciprocal_surface_check "$CONNECTORS" --width 9 --seed 42
 python -m unittest tests.test_reciprocal_surface
 ```
+
+## Learning to find loose objects between parts
+
+Several missed defects lie between the paired parts. An object can have the same colors as the background, and a healthy wire already crosses that space. We trained a small convolutional network on random crops of healthy gaps. The two inner edges of the existing coarse footprints set the crop boundaries. We reduce each dimension by a factor of four and sample 32 by 32 training patches.
+
+We blend noisy ellipses into the crops and ask the model to predict the changed pixels. The plain and normalized versions differ only in batch normalization after each convolution in the feature extractor. A third version replaces about half of the artificial fills with texture from a rotated copy of the same training patch. It uses batch normalization too. All versions train for 400 updates with batches of 16. The decoder uses a fixed threshold of zero on logits and keeps only connected regions containing a five-by-five mean score above every healthy training and validation peak. Existing nonempty predictions are left alone.
+
+### Stress test on 119 healthy test photos
+
+With seed 42, we rearranged a central square without changing its color histogram. Rotation turns it by 90 degrees. A shift exchanges its left and right halves. The table gives the number of trials with overlap and mean Dice including misses. Sizes refer to reduced gap samples. This test measures the gap classifier alone.
+
+| Edit | Plain | Normalized | Mixed training |
+|---|---:|---:|---:|
+| Unchanged photos, alarms | 0 | 0 | 1 |
+| Rotate 8 × 8 | 1 / 0.63% | 1 / 0.42% | 119 / 88.02% |
+| Rotate 16 × 16 | 73 / 50.15% | 22 / 10.47% | 119 / 94.26% |
+| Shift 8 × 8 | 0 / 0% | 0 / 0% | 49 / 31.77% |
+| Shift 16 × 16 | 2 / 0.68% | 0 / 0% | 0 / 0% |
+
+We added mixed training after reviewing the rotation failures. It makes the training examples more like the rotation test. Its failure on the larger horizontal shifts limits what we can conclude about unfamiliar textures. The square is the reference area even when some pixels happen to keep their original values.
+
+### Real structural defects
+
+| Seed | Incoming pooled Dice | Plain | Normalized | Mixed | Calibrated mixed | Mean per damaged photo, calibrated mixed |
+|---|---:|---:|---:|---:|---:|---:|
+| 42 | 69.86% | 70.62% | 71.16% | 71.26% | 71.26% | 44.95% |
+| 7 | 71.50% | 72.78% | 72.81% | 72.96% | 72.96% | 45.93% |
+| 13 | 74.37% | 75.36% | 75.66% | 57.82% | 75.56% | 46.39% |
+
+The normalized network recovered 047, 048 and 051 in all three runs. It reached 55 of 85 photos with overlap and kept the single existing healthy alarm. The plain control missed 051 in seed 42 and raised an extra healthy alarm in seed 13. Mixed training also found part of 018 in all runs, reaching 56 of 85. It added a healthy alarm in seed 42. Every incoming logical mask was already nonempty, so all 108 remained unchanged.
+
+In the third mixed run the median sampled healthy pixel score was positive. The peak test still selected four damaged photos correctly but the connected regions spread across the background. The four masks contained 52,062, 35,474, 23,462 and 58,094 pixels respectively. We kept the peak test and raised the pixel threshold to the larger of zero and the 99th percentile of healthy logits sampled every fourth row and column. The masks shrank to 1,088, 3,616, 4,122 and 1,668 pixels. The two other starts retained a zero threshold. This correction was designed after observing the failure. It does not remove the extra healthy alarm.
+
+The five-root run confirmed that the other four products had no eligible pair before the process terminated during connector evaluation. We fitted the gap networks on the original healthy connector crops and replayed the full 312-photo test set using in-memory incoming masks for the structural and healthy checks. All logical masks were protected by the nonempty check. We verified the calibrated branch using the same fitted mixed networks and checked that the original mixed masks matched exactly. These are retrospective stage results. No main detector predictions changed.
+
+Compare `surface_direct_neural`, `gap_plain`, `gap_normalized`, `gap_mixed` and `gap_calibrated` with the spatial command. Reproduce the stress test and unit checks with
+
+```bash
+python -m normal_parts.reciprocal_gap_check "$CONNECTORS" --seed 42
+python -m unittest tests.test_reciprocal_gap
+```

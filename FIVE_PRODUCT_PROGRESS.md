@@ -53,6 +53,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Recognizing a visible part after its color changes](RECIPROCAL.md#recognizing-a-visible-part-after-its-color-changes) improved 12 connector outlines as a group. Pooled structural Dice reached 69.86–74.37% with the neural classifier and 70.58–73.56% with logistic regression. Both recovered the edited side in all 238 grayscale trials using the direct area check. The separate experiment still misses 33 of 85 damaged connectors.
 
+[Learning to find loose objects between parts](RECIPROCAL.md#learning-to-find-loose-objects-between-parts) recovered three missed connector defects in all three runs without additional healthy alerts. The normalized network reached 71.16–75.66% pooled structural Dice. Mixed training with pixel calibration recovered a fourth defect and added a healthy alert in one run. This separate experiment still misses 29 of 85 damaged photos even with mixed training.
+
 ## Standalone results after learning where surfaces appear
 
 [Discovering exposed regions from healthy images](SITE_EXPOSURE.md) replaced the earlier landmark dependency for this check. It improved the outline on box 006 in both main runs. Complete misses stayed unchanged. Only breakfast boxes activated the check, and a third fit missed the smaller object on 019.

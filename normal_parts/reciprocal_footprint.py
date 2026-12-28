@@ -8,6 +8,7 @@ import torch
 from torch import nn
 
 from . import (
+    reciprocal_gap,
     reciprocal_gray,
     reciprocal_notch,
     reciprocal_origin,
@@ -296,4 +297,14 @@ def refine(train, val, photos, axis, seed, prior, alerts, *, native=None):
                     for i, mask in changes.items():
                         maps[i] = mask.astype("f")
                     results["surface_" + label] = maps
+                incoming = results.get(
+                    "surface_direct_neural", results.get("notch_covered", baseline)
+                )
+                for label, changes in reciprocal_gap.compare(
+                    *native, masks, axis, incoming, seed
+                ).items():
+                    maps = list(incoming)
+                    for i, mask in changes.items():
+                        maps[i] = mask.astype("f")
+                    results["gap_" + label] = maps
     return results
