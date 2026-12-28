@@ -41,6 +41,7 @@ from .site_indent import Indent
 from .site_inset import Inset
 from .site_interleaving import Interleaving
 from .site_material_range import MaterialRange
+from .site_neighbor import Neighbor
 from .site_pitch import Pitch
 from .site_radial_texture import RadialTexture
 from .site_recenter import Recenter
@@ -127,9 +128,11 @@ def run(
     crease=False,
     direction=False,
     scar=False,
+    neighbor=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    scar = scar or neighbor
     direction = direction or scar
     crease = crease or direction
     tinted = tinted or crease
@@ -318,6 +321,7 @@ def run(
                 Direction.learn(rod_check, train, val, seed) if direction else None
             )
             scar_check = Scar.learn(mix_check, train, val, seed) if scar else None
+            neighbor_check = Neighbor.learn(train, val, seed) if neighbor else None
             inventories.append(
                 (
                     inventory,
@@ -372,6 +376,7 @@ def run(
                     crease_check,
                     direction_check,
                     scar_check,
+                    neighbor_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -496,6 +501,8 @@ def run(
         names += Direction.names
     if scar:
         names += Scar.names
+    if neighbor:
+        names += Neighbor.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -566,6 +573,7 @@ def run(
                 crease_check,
                 direction_check,
                 scar_check,
+                neighbor_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -901,6 +909,12 @@ def run(
                         if scar_check
                         else [options[-1]] * len(Scar.names)
                     )
+                if neighbor:
+                    options.extend(
+                        neighbor_check.options(im, options[-1])
+                        if neighbor_check
+                        else [options[-1]] * len(Neighbor.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -978,6 +992,7 @@ if __name__ == "__main__":
     parser.add_argument("--crease", action="store_true")
     parser.add_argument("--direction", action="store_true")
     parser.add_argument("--scar", action="store_true")
+    parser.add_argument("--neighbor", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1039,4 +1054,5 @@ if __name__ == "__main__":
         crease=args.crease,
         direction=args.direction,
         scar=args.scar,
+        neighbor=args.neighbor,
     )

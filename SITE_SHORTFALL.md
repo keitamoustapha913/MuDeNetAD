@@ -37,3 +37,12 @@ python -m unittest tests.test_site_shortfall
 ```
 
 Compare `recheck_extra`, `short_partner`, `short_visible` and `short_obstruction`.
+
+## Five-product verification
+
+A separate process fitted the pipeline from the healthy images through this stage and scored all 1,568 photos per seed. The SHA-256 digests of the sorted JSON count dictionaries matched the replay for both seeds. Each record contains the annotated area, intersection and predicted area in pixels. This check compares counts and cannot establish pixel-for-pixel identity of masks with the same counts.
+
+| Seed | SHA-256 of `json.dumps(records[seed, "short_obstruction"], sort_keys=True).encode()` |
+|---|---|
+| 42 | `4f32cee187520701e2cf409b72b0c3261a1a450b9df47f54277c5bce5e6b50ee` |
+| 7 | `3f70c19abe92e7fea3d5aa5be869b2816f2f01dd7adfed5f0ad9d7c4cbdd03c8` |
