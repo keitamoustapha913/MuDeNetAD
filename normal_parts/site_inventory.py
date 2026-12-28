@@ -27,6 +27,7 @@ from .site_mobile_material import MobileInventory
 from .site_motion_inventory import MotionInventory
 from .site_partial_component import PartialComponent
 from .site_partner import Partner
+from .site_patch_memory import PatchMemory
 from .site_radial_scale import RadialScale
 from .site_recolored import Recolored
 from .site_region_contrast import RegionContrast
@@ -86,6 +87,7 @@ class Inventory:
     dim_span: DimSpan | None = None
     smooth_span: SmoothSpan | None = None
     rim_color: RimColor | None = None
+    patch_memory: PatchMemory | None = None
 
     @classmethod
     def learn(
@@ -138,6 +140,7 @@ class Inventory:
         dim_span=False,
         smooth_span=None,
         rim_color=None,
+        patch_memory=False,
     ):
         fragment = (
             fragment
@@ -242,6 +245,14 @@ class Inventory:
         ):
             model.bare_ends = BareEnds.learn(
                 model.model.span, train, validation, seed, end_profile
+            )
+        if (
+            patch_memory
+            and model is not None
+            and isinstance(model.model, MobileInventory)
+        ):
+            model.patch_memory = PatchMemory.learn(
+                model.model.span, train, validation, seed
             )
         if interior and model is not None and isinstance(model.model, MobileInventory):
             model.interior = Interior.learn(
@@ -455,6 +466,8 @@ class Inventory:
             prior = self.bare_ends.profile.predict(
                 self.bare_ends, self.model.span, image, prior
             )
+        if self.patch_memory is not None:
+            prior = self.patch_memory.predict(image, prior)
         if self.fragment is not None and prior.any():
             if self.extra_shape is not None:
                 refined = self.extra_shape.predict(self.model.mass, image, prior)

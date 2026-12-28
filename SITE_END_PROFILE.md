@@ -21,7 +21,7 @@ After the [rim color review](SITE_RIM_COLOR.md), we reconsider nonempty warnings
 
 Refitting both endpoint networks on the existing upstream span models and replaying all 341 photos changed only structural cases 030 and 040 in both runs. Correctly covered pixels on 030 rose from zero to 940 and 902. On 040 they rose from 770 to 882 and from 569 to 934. Healthy alarms and logical masks stayed unchanged.
 
-Run the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on screw bags with and without `--end-profile`, keeping `--bare-ends` enabled. The other four products retain the previous counts. The crop, overlap rule, quantile and two possible attachment locations are engineered. We inspected benchmark errors to design this check. Two improved photos do not establish independent generalization.
+Run the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on screw bags omitting `--patch-memory`, with and without `--end-profile`, keeping `--bare-ends` enabled. The other four products retain the previous counts. The crop, overlap rule, quantile and two possible attachment locations are engineered. We inspected benchmark errors to design this check. Two improved photos do not establish independent generalization.
 
 ## What did the second network contribute?
 

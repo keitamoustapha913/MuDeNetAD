@@ -60,6 +60,7 @@ def check(
     interior=False,
     bare_ends=False,
     end_profile=False,
+    patch_memory=False,
     arc_gap=False,
     arc_search=False,
     radial_scale=None,
@@ -109,6 +110,7 @@ def check(
         interior=interior,
         bare_ends=bare_ends,
         end_profile=end_profile,
+        patch_memory=patch_memory,
         arc_gap=arc_gap,
         arc_search=arc_search,
         radial_scale=radial_scale,
@@ -180,6 +182,7 @@ if __name__ == "__main__":
     parser.add_argument("--interior", action="store_true")
     parser.add_argument("--bare-ends", action="store_true")
     parser.add_argument("--end-profile", action="store_true")
+    parser.add_argument("--patch-memory", action="store_true")
     parser.add_argument("--arc-gap", action="store_true")
     parser.add_argument("--arc-search", action="store_true")
     parser.add_argument("--radial-scale", choices=("direct", "learned"))
@@ -229,6 +232,7 @@ if __name__ == "__main__":
                 interior=args.interior,
                 bare_ends=args.bare_ends,
                 end_profile=args.end_profile,
+                patch_memory=args.patch_memory,
                 arc_gap=args.arc_gap,
                 arc_search=args.arc_search,
                 radial_scale=args.radial_scale,

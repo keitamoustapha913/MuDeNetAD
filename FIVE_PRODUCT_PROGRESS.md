@@ -15,7 +15,7 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Shared inventory model
 
-The [shared inventory comparison](SITE_INVENTORY_TOTALS.md) through the [endpoint profile check](SITE_END_PROFILE.md) passes 13 of 15 product targets at both seeds. Logical and combined Dice clear 80% for every product. Bottles, breakfast boxes and connectors clear 85% structural Dice in both runs. Breakfast boxes and connectors still have many missed individual defects. Pooled structural Dice across all five is 86.011% and 85.391%.
+The [shared inventory comparison](SITE_INVENTORY_TOTALS.md) through the [patch comparison](SITE_PATCH_MEMORY.md) passes 13 of 15 product targets at both seeds. Logical and combined Dice clear 80% for every product. Bottles, breakfast boxes and connectors clear 85% structural Dice in both runs. Breakfast boxes and connectors still have many missed individual defects. Pooled structural Dice across all five is 86.112% and 85.644%.
 
 ## Earlier hybrid model
 
@@ -1307,3 +1307,5 @@ The [five-product inventory run through the outline check](SITE_RADIAL_SCALE.md#
 [Learning where rim color changes](SITE_RIM_COLOR.md) raised screw-bag structural Dice to 72.84% and 72.11%. It recovered one missed patch and narrowed one broad warning per run. A direct color comparison recovered most of the gain.
 
 [Checking for attachments using brightness profiles](SITE_END_PROFILE.md) raised screw-bag structural Dice to 74.02% and 73.15%. Both runs missed nine damaged bags. The learned check preserved logical predictions while allowing smaller warnings to be reviewed.
+
+[Comparing color and texture with healthy patches](SITE_PATCH_MEMORY.md) raised screw-bag structural Dice to 75.39% and 76.54%. Both runs missed eight damaged bags. The detector narrowed oversized warnings without changing healthy or logical predictions.
