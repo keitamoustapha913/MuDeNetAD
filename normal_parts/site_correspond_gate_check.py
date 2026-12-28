@@ -17,6 +17,7 @@ from .site_assortment import Assortment
 from .site_center_review import CenterReview
 from .site_chroma import Chroma
 from .site_chromatic_review import ColorReview, coherent
+from .site_continuity import Continuity
 from .site_correspond_gate import Inventory
 from .site_cross_patch import Cross
 from .site_debris import Debris
@@ -88,9 +89,11 @@ def run(
     debris=False,
     chroma_review=False,
     rods=False,
+    continuity=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    rods = rods or continuity
     chroma_review = chroma_review or rods
     debris = debris or chroma_review
     indent = indent or debris
@@ -219,6 +222,9 @@ def run(
                 Chroma.learn(area_check, train, val, seed) if chroma_review else None
             )
             rod_check = Rod.learn(area_check, train, val, seed) if rods else None
+            continuity_check = (
+                Continuity.learn(visible, train, val) if continuity else None
+            )
             inventories.append(
                 (
                     inventory,
@@ -255,6 +261,7 @@ def run(
                     debris_check,
                     chroma_check,
                     rod_check,
+                    continuity_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -339,6 +346,8 @@ def run(
         names += Chroma.names
     if rods:
         names += Rod.names
+    if continuity:
+        names += Continuity.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -391,6 +400,7 @@ def run(
                 debris_check,
                 chroma_check,
                 rod_check,
+                continuity_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -502,6 +512,7 @@ def run(
                         im, options[-1], mask, options[names.index("patch_global") - 1]
                     )
                 if visible_link:
+                    before_visible = options[-1]
                     options += (
                         visible.options(im, options[-1])
                         if visible
@@ -597,6 +608,12 @@ def run(
                         if rod_check
                         else [options[-1]] * len(Rod.names)
                     )
+                if continuity:
+                    options += (
+                        continuity_check.options(im, options[-1], before_visible)
+                        if continuity_check
+                        else [options[-1]] * len(Continuity.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -658,6 +675,7 @@ if __name__ == "__main__":
     parser.add_argument("--debris", action="store_true")
     parser.add_argument("--chroma-review", action="store_true")
     parser.add_argument("--rods", action="store_true")
+    parser.add_argument("--continuity", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -695,4 +713,5 @@ if __name__ == "__main__":
         debris=args.debris,
         chroma_review=args.chroma_review,
         rods=args.rods,
+        continuity=args.continuity,
     )
