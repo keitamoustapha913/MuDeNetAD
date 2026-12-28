@@ -42,6 +42,25 @@ class VisibleInventory:
         calibrate_neural([detail], chain(train, validation))
         return cls(mass, detail)
 
+    @classmethod
+    def learn_from_mass(cls, train, validation, seed):
+        """Learn positions from changing material without geometric peak targets."""
+        from .site_mass_geometry import Geometry, alignment
+
+        geometry = Geometry.learn(train, seed)
+        if geometry is None:
+            return None
+        centers = geometry.refine(train, borders=True)
+        if alignment(validation, centers) < 0.99:
+            return None
+        mass = StableMass.learn(train, centers, seed)
+        if any(mass.predict(image).any() for image in validation):
+            return None
+        ref, frames = Reference.learn(train)
+        detail = NeuralDetail.learn(ref, frames, seed)
+        calibrate_neural([detail], chain(train, validation))
+        return cls(mass, detail)
+
     def filter_detail(self, image, mask):
         if not mask.any():
             return mask
