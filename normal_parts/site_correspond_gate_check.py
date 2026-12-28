@@ -38,6 +38,7 @@ from .site_ring_scale import RingScale
 from .site_segment import calibrate, evidence, fit, masks, samples, scores
 from .site_span_partner import Span
 from .site_stationary_review import alternatives, stationary
+from .site_strip import Strip
 from .site_surplus import Surplus
 from .site_tile_texture import Texture
 from .site_visible_link import VisibleLink
@@ -78,9 +79,11 @@ def run(
     remainder=False,
     surplus=False,
     wave_review=False,
+    strips=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    wave_review = wave_review or strips
     surplus = surplus or wave_review
     remainder = remainder or surplus
     directed = directed or remainder
@@ -195,6 +198,7 @@ def run(
             waves = (
                 WaveReview.learn(area_check, train, val, seed) if wave_review else None
             )
+            strip_check = Strip.learn(area_check, train, val, seed) if strips else None
             inventories.append(
                 (
                     inventory,
@@ -226,6 +230,7 @@ def run(
                     remaining,
                     surplus_check,
                     waves,
+                    strip_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -300,6 +305,8 @@ def run(
         names += Surplus.names
     if wave_review:
         names += WaveReview.names
+    if strips:
+        names += Strip.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -347,6 +354,7 @@ def run(
                 remaining,
                 surplus_check,
                 waves,
+                strip_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -523,6 +531,12 @@ def run(
                         if waves
                         else [options[-1]] * len(WaveReview.names)
                     )
+                if strips:
+                    options += (
+                        strip_check.options(im, options[-1])
+                        if strip_check
+                        else [options[-1]] * len(Strip.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -579,6 +593,7 @@ if __name__ == "__main__":
     parser.add_argument("--remainder", action="store_true")
     parser.add_argument("--surplus", action="store_true")
     parser.add_argument("--wave-review", action="store_true")
+    parser.add_argument("--strips", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -611,4 +626,5 @@ if __name__ == "__main__":
         remainder=args.remainder,
         surplus=args.surplus,
         wave_review=args.wave_review,
+        strips=args.strips,
     )

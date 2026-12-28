@@ -35,3 +35,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python -m normal_parts.site_correspond_gate_check "$JUICE" "$BREAKFAST" "$BAGS" "$PINS" "$CONNECTORS" --rim-gap
 python -m unittest tests.test_site_rim_gap
 ```
+
+## Full five-product confirmation
+
+A subsequent end-to-end run of the rim checkpoint at 040abbb refitted all five collections. The hashes of all 1,568 per-photo pixel-count records matched the replay independently for seeds 42 and 7. Pooled structural Dice was 79.32% and 78.85%. This confirms the counts through the rim check only. The comparison does not establish pixel-for-pixel identity of masks with equal counts.
