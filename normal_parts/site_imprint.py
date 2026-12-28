@@ -25,13 +25,15 @@ def matches(view, box, bank):
     )
 
 
-def frame(inner, train):
-    h, w = inner.refs.shape[1:3]
-    pad = min(h, w) // 5
+def frame(inner, train, part=None):
+    part = inner.part if part is None else part
+    ref = inner.ref if part is inner.part else part.ref
+    w, h = part.dims
+    pad = min(inner.refs.shape[1:3]) // 5
     patches = []
     for im in train:
         row = aligned(im, inner.obj)
-        x, y = np.int32(extract(row, inner.part, inner.ref)[1][:2])
+        x, y = np.int32(extract(row, part, ref)[1][:2])
         if min(x, y) < pad:
             continue
         patch = row[2][y - pad : y + h + pad, x - pad : x + w + pad]

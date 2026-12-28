@@ -15,6 +15,7 @@ from .grid_context import describe
 from .site_agreement import Agreement
 from .site_assortment import Assortment
 from .site_attachment import Attachment
+from .site_blend import Blend
 from .site_center_review import CenterReview
 from .site_chroma import Chroma
 from .site_chromatic_review import ColorReview, coherent
@@ -100,9 +101,11 @@ def run(
     attachments=False,
     slivers=False,
     imprint=False,
+    blend=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    imprint = imprint or blend
     slivers = slivers or imprint
     attachments = attachments or slivers
     housing = housing or attachments
@@ -249,6 +252,11 @@ def run(
             attachment_check = Attachment.learn(visible, val) if attachments else None
             sliver_check = Sliver.learn(inner, train, val, seed) if slivers else None
             imprint_check = Imprint.learn(inner, train, val, seed) if imprint else None
+            blend_check = (
+                Blend.learn(imprint_check, boundary, train, val, seed)
+                if blend
+                else None
+            )
             inventories.append(
                 (
                     inventory,
@@ -291,6 +299,7 @@ def run(
                     attachment_check,
                     sliver_check,
                     imprint_check,
+                    blend_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -387,6 +396,8 @@ def run(
         names += Sliver.names
     if imprint:
         names += Imprint.names
+    if blend:
+        names += Blend.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -445,6 +456,7 @@ def run(
                 attachment_check,
                 sliver_check,
                 imprint_check,
+                blend_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -688,6 +700,12 @@ def run(
                         if imprint_check
                         else [options[-1]] * len(Imprint.names)
                     )
+                if blend:
+                    options += (
+                        blend_check.options(im, options[-1])
+                        if blend_check
+                        else [options[-1]] * len(Blend.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -755,6 +773,7 @@ if __name__ == "__main__":
     parser.add_argument("--attachments", action="store_true")
     parser.add_argument("--slivers", action="store_true")
     parser.add_argument("--imprint", action="store_true")
+    parser.add_argument("--blend", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -798,4 +817,5 @@ if __name__ == "__main__":
         attachments=args.attachments,
         slivers=args.slivers,
         imprint=args.imprint,
+        blend=args.blend,
     )
