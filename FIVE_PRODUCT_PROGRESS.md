@@ -15,20 +15,20 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Latest five-product replay
 
-The [surface texture experiment](SITE_ROUGHNESS.md) includes the optional checks through `--roughness`. Each pair shows seeds 42 and 7. Pooled Dice gives large defects more influence. The last column gives each damaged photo equal weight.
+The [color loss experiment](SITE_PALLOR.md) includes the optional checks through `--pallor`. Each pair shows seeds 42 and 7. Pooled Dice gives large defects more influence. The last column gives each damaged photo equal weight.
 
 | Product | Logical Dice | Structural Dice | Combined Dice | Mean structural Dice per damaged photo |
 |---|---:|---:|---:|---:|
-| Juice bottle | 85.03 / 85.16% | 86.07 / 86.31% | 85.25 / 85.32% | 75.11 / 75.17% |
+| Juice bottle | 85.03 / 85.16% | 86.11 / 86.36% | 85.26 / 85.33% | 76.97 / 77.03% |
 | Breakfast box | 88.82 / 88.77% | 87.45 / 87.19% | 88.57 / 88.47% | 61.29 / 59.40% |
 | Screw bag | 94.81 / 94.76% | 85.15 / 85.78% | 94.63 / 94.59% | 80.11 / 80.93% |
 | Pushpins | 92.00 / 92.00% | 85.33 / 85.22% | 91.90 / 91.90% | 80.32 / 80.06% |
 | Splicing connectors | 94.16 / 94.12% | 88.83 / 88.28% | 93.88 / 93.81% | 68.76 / 68.42% |
-| **All five** | **91.67 / 91.65%** | **87.15 / 87.01%** | **91.25 / 91.21%** | **72.91 / 72.57%** |
+| **All five** | **91.67 / 91.65%** | **87.16 / 87.02%** | **91.25 / 91.21%** | **73.31 / 72.97%** |
 
-Both replays marked at least one correct pixel in each of the 561 logical cases. Of 432 damaged products, 26 and 28 had no correct pixels. Healthy alarms affected 11 and 7 of 575 photos. The latest replay still needs a fresh end-to-end run. The [pair review verification](SITE_PAIR_REVIEW.md#fresh-evaluation) covers an earlier checkpoint.
+Both replays marked at least one correct pixel in each of the 561 logical cases. Of 432 damaged products, 24 and 26 had no correct pixels. Healthy alarms affected 11 and 7 of 575 photos. The latest replay still needs a fresh end-to-end run. The [pair review verification](SITE_PAIR_REVIEW.md#fresh-evaluation) covers an earlier checkpoint.
 
-[Learning to predict hidden pixels](SITE_GRAIN.md) improved detection of small artificial grain from 2 to 102 of 102 boxes in both runs. With smoothed noise the combined check still found only 2 of 102 small patches. The optional replay preserved all real-photo counts above.
+[Learning to predict hidden pixels](SITE_GRAIN.md) improved detection of small artificial grain from 2 to 102 of 102 boxes in both runs. With smoothed noise the combined check still found only 2 of 102 small patches. That check preserved the [preceding texture results](SITE_ROUGHNESS.md). The subsequent [color loss check](SITE_PALLOR.md) recovered two bottle defects in both runs without new healthy alarms.
 
 ## What did the inspector learn?
 

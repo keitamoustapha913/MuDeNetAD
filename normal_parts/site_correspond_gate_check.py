@@ -66,6 +66,7 @@ from .site_motif import Motif
 from .site_neighbor import Neighbor
 from .site_omission import Omission
 from .site_pair_review import PairReview
+from .site_pallor import Pallor
 from .site_pitch import Pitch
 from .site_radial_texture import RadialTexture
 from .site_recenter import Recenter
@@ -191,9 +192,11 @@ def run(
     motif=False,
     roughness=False,
     grain=False,
+    pallor=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    grain = grain or pallor
     roughness = roughness or grain
     motif = motif or roughness
     displacement = displacement or motif
@@ -293,6 +296,7 @@ def run(
     motif_models = {}
     roughness_models = {}
     grain_models = {}
+    pallor_models = {}
     line_records = {}
     strip_samples = []
     strip_rng = np.random.default_rng(42)
@@ -498,6 +502,10 @@ def run(
                 if grain:
                     grain_models[root, seed] = Grain.learn(
                         exposure_models[root, seed], train, val, seed
+                    )
+                if pallor:
+                    pallor_models[root, seed] = Pallor.learn(
+                        blend_check, train, val, seed
                     )
                 interior_models[root, seed] = Interior.learn(
                     exposure_models[root, seed], train, val, seed
@@ -760,6 +768,8 @@ def run(
         names += Roughness.names
     if grain:
         names += Grain.names
+    if pallor:
+        names += Pallor.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         if continuity_score:
@@ -1403,6 +1413,14 @@ def run(
                         if grain_check
                         else [prior] * len(Grain.names)
                     )
+                if pallor:
+                    pallor_check = pallor_models[root, seed]
+                    prior = options[-1]
+                    options.extend(
+                        pallor_check.options(im, prior)
+                        if pallor_check
+                        else [prior] * len(Pallor.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -1511,6 +1529,7 @@ if __name__ == "__main__":
     parser.add_argument("--motif", action="store_true")
     parser.add_argument("--roughness", action="store_true")
     parser.add_argument("--grain", action="store_true")
+    parser.add_argument("--pallor", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1603,4 +1622,5 @@ if __name__ == "__main__":
         motif=args.motif,
         roughness=args.roughness,
         grain=args.grain,
+        pallor=args.pallor,
     )
