@@ -253,17 +253,19 @@ class MobileInventory:
 
             self.presence = Presence.learn(validation, self.span, self.counter, seed)
 
-    def options(self, image, *, turns=False):
+    def options(self, image, *, turns=False, records=None):
         masks = self.compact.options(image)
         if self.span is None:
             return masks
         compact = masks["matched"]
         region = self.compact.boundary
         observations = None
-        if self.counter is not None:
+        if self.counter is not None or records is not None:
             from .site_span_count import views
 
             observations = list(views(image, self.span))
+            if records is not None:
+                records.extend(record for _, record in observations)
         dense, _, missing, partner = self.span.options(
             image,
             compact,

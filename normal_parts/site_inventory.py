@@ -47,6 +47,7 @@ from .site_span_residual import SpanResidual
 from .site_span_texture import SpanTexture
 from .site_surface_loss import SurfaceLoss
 from .site_surface_patch import SurfacePatch
+from .site_turn_review import TurnReview
 from .site_unassigned import Unassigned
 from .site_visible_inventory import VisibleInventory
 from .site_wave import WaveReview
@@ -101,6 +102,7 @@ class Inventory:
     short_extra: ShortExtra | None = None
     opening_review: OpeningReview | None = None
     surface_loss: SurfaceLoss | None = None
+    turn_review: TurnReview | None = None
 
     @classmethod
     def learn(
@@ -153,6 +155,7 @@ class Inventory:
         short_extra=False,
         opening_review=False,
         surface_loss=False,
+        turn_review=False,
         arc_texture=False,
         dim_span=False,
         dim_mask=False,
@@ -257,6 +260,12 @@ class Inventory:
             and isinstance(model.model, MobileInventory)
         ):
             model.short_extra = ShortExtra.learn(model.model.span, validation)
+        if (
+            turn_review
+            and model is not None
+            and isinstance(model.model, MobileInventory)
+        ):
+            model.turn_review = TurnReview.learn(model.model.span, train, seed)
         if (
             surface_loss
             and model is not None
@@ -481,13 +490,20 @@ class Inventory:
         return {"layout": self.model.predict(image)}
 
     def predict(self, image):
-        prior = self._predict(image)
+        if self.turn_review is None:
+            prior = self._predict(image)
+        else:
+            records = []
+            masks = self.model.options(image, turns=True, records=records)
+            prior = self._predict(image, self._mobile_prior(image, masks))
         if self.short_extra is not None:
             prior = self.short_extra.predict(self.model.span, image, prior)
         if self.opening_review is not None:
             prior = self.opening_review.predict(image, prior)
         if self.surface_loss is not None:
             prior = self.surface_loss.predict(self.model.span, image, prior)
+        if self.turn_review is not None:
+            prior = self.turn_review.predict(image, prior, masks, records)
         if self.surface_patch is not None:
             prior = self.surface_patch.predict(
                 self.model.mass, self.unseen, image, prior
@@ -502,8 +518,8 @@ class Inventory:
             )
         return prior
 
-    def _predict(self, image):
-        prior = self._inventory(image)
+    def _predict(self, image, initial=None):
+        prior = self._inventory(image) if initial is None else initial
         if self.partner is not None:
             prior = self.partner.predict(self.model.bridge, image, prior)
         if self.interior is not None:
@@ -592,16 +608,15 @@ class Inventory:
             return self.axis.options(self.model.mass, image, prior)["axis"]
         return prior
 
+    def _mobile_prior(self, image, masks):
+        prior = self.model.select(masks, turns=True)
+        if self.pair_review is not None:
+            prior = self.pair_review.review(image, self.model.span, masks, prior)
+        if self.partial is not None:
+            prior = self.partial.predict(self.model.compact, image, prior)
+        return prior
+
     def _inventory(self, image):
         if isinstance(self.model, MobileInventory):
-            if self.pair_review is None:
-                prior = self.model.predict(image, turns=True)
-            else:
-                masks = self.model.options(image, turns=True)
-                prior = self.pair_review.review(
-                    image, self.model.span, masks, self.model.select(masks, turns=True)
-                )
-            if self.partial is not None:
-                return self.partial.predict(self.model.compact, image, prior)
-            return prior
+            return self._mobile_prior(image, self.model.options(image, turns=True))
         return self.model.predict(image)

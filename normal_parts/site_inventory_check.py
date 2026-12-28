@@ -76,6 +76,7 @@ def check(
     short_extra=False,
     opening_review=False,
     surface_loss=False,
+    turn_review=False,
     arc_texture=False,
     dim_span=False,
     dim_mask=False,
@@ -134,6 +135,7 @@ def check(
         short_extra=short_extra,
         opening_review=opening_review,
         surface_loss=surface_loss,
+        turn_review=turn_review,
         arc_texture=arc_texture,
         dim_span=dim_span,
         dim_mask=dim_mask,
@@ -228,6 +230,7 @@ if __name__ == "__main__":
     parser.add_argument("--short-extra", action="store_true")
     parser.add_argument("--opening-review", action="store_true")
     parser.add_argument("--surface-loss", action="store_true")
+    parser.add_argument("--turn-review", action="store_true")
     parser.add_argument("--arc-texture", action="store_true")
     parser.add_argument("--dim-span", action="store_true")
     parser.add_argument("--dim-mask", action="store_true")
@@ -272,6 +275,7 @@ if __name__ == "__main__":
                 short_extra=args.short_extra,
                 opening_review=args.opening_review,
                 surface_loss=args.surface_loss,
+                turn_review=args.turn_review,
                 arc_texture=args.arc_texture,
                 dim_span=args.dim_span,
                 dim_mask=args.dim_mask,
