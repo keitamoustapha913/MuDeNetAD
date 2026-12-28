@@ -136,3 +136,19 @@ These rules use the learned evidence in a manually designed order. Concurrent co
 python -m normal_parts.site_mobile_material_check "$BAGS" --presence
 python -m unittest tests.test_site_span_presence tests.test_site_free_space
 ```
+
+### Available-space verification
+
+Both fresh `--space` runs reproduced the candidate verification controls. Each row overlapped 132 / 133 of 137 logical defects. There were 10 / 5 alarms on 122 healthy bags and 28 / 28 alarms on 82 damaged bags.
+
+| Prediction for a whole-inventory alarm | Mean logical Dice | Pooled logical Dice |
+|---|---:|---:|
+| Fixed envelope after candidate verification | 70.61 / 72.67% | 85.18 / 86.83% |
+| Predicted area | 70.41 / 72.76% | 84.71 / 87.06% |
+| Predicted area excluding occupied pixels | 71.01 / 73.28% | 86.28 / 88.46% |
+
+Predicting the area alone gave inconsistent gains. Excluding occupied pixels improved pooled Dice over the predicted area by 1.57 and 1.40 percentage points. The benefit is mainly on large masks. This stage leaves the decisions to issue the alarms unchanged.
+
+### Reusing rotated observations
+
+We compared the inspection path from `2b8ab73` with `7e8eb75` on all 341 bag photos. Both paths received the same in-memory models, mixing seeds across components for this implementation check. All 4,774 boolean masks (14 variants per image) agreed pixel for pixel. Accumulated inference time was 156.35 seconds before and 65.86 seconds after reusing the four observations across checks on this machine. This timing excludes training. The mixed fit is excluded from the two-seed performance tables.
