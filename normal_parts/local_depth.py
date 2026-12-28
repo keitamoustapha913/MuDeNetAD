@@ -86,3 +86,19 @@ def constrain(field, prior):
     )
     trimmed = prior & near & (field > -0.5)
     return trimmed if trimmed.sum() > 0.5 * prior.sum() else prior
+
+
+def typical_peak(outline, validation):
+    """Typical maximum apparent loss due to healthy boundary variation."""
+    peaks = [depth(outline, image).max() for image in validation]
+    return float(np.median(peaks)) if peaks else None
+
+
+def near_core(mask, field, limit, width):
+    """Trim shallow extensions while preserving a margin around deep losses."""
+    core = mask & (field > limit)
+    if not core.any():
+        return mask
+    diameter = 2 * max(1, round(width / 10)) + 1
+    kernel = cv.getStructuringElement(cv.MORPH_ELLIPSE, (diameter, diameter))
+    return mask & (cv.dilate(core.astype("uint8"), kernel) > 0)

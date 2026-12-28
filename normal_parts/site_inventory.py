@@ -2,7 +2,9 @@
 
 from dataclasses import dataclass
 
-from .local_depth import LocalDepth
+import numpy as np
+
+from .local_depth import LocalDepth, depth, near_core, typical_peak
 from .masked_outline import OutlineInspector
 from .site_arc_gap import ArcGap
 from .site_arc_search import ArcSearch
@@ -73,6 +75,7 @@ class Inventory:
     arc_search: ArcSearch | None = None
     radial_scale: RadialScale | None = None
     outline: LocalDepth | None = None
+    core_limit: float | None = None
     edges: InventoryEdges | None = None
     partner: Partner | None = None
     occupancy: Occupancy | None = None
@@ -124,6 +127,7 @@ class Inventory:
         arc_search=False,
         radial_scale=None,
         outline=None,
+        outline_core=False,
         edges=False,
         span_texture=False,
         span_residual=False,
@@ -307,12 +311,16 @@ class Inventory:
             model.edges = InventoryEdges.learn(
                 model.model, train, validation, seed, model.arc_gap, model.arc_search
             )
+        if outline_core and outline is None:
+            raise ValueError("Outline core requires an outline model")
         if outline is not None and model is not None:
             if outline not in ("stat", "learned"):
                 raise ValueError(f"Unknown outline method {outline}")
             inspector = OutlineInspector.learn(train, validation, seed)
             if inspector is not None:
                 model.outline = inspector.models[outline]
+                if outline_core:
+                    model.core_limit = typical_peak(model.outline.outline, validation)
         if unseen and model is not None:
             model.unseen = UnseenColor.learn(train, validation)
         if (
@@ -470,8 +478,11 @@ class Inventory:
             prior = self.radial_scale.predict(self.model.compact, image, prior)
         if self.unseen is not None:
             prior = self.unseen.predict(image, prior)
+        outline_mask = None
         if self.outline is not None and not prior.any():
             prior = self.outline.masks(image)["grow9"]
+            if self.core_limit is not None and prior.any():
+                outline_mask = prior.copy()
         if self.edges is not None:
             prior = self.edges.predict(self.model, image, prior)
         if self.faint_opening is not None:
@@ -494,6 +505,13 @@ class Inventory:
             prior = self.patch_memory.predict(image, prior)
         if self.wave_review is not None:
             prior = self.wave_review.predict(image, prior, self.wave_mode)
+        if outline_mask is not None and np.array_equal(prior, outline_mask):
+            prior = near_core(
+                prior,
+                depth(self.outline.outline, image),
+                self.core_limit,
+                self.outline.width,
+            )
         if self.fragment is not None and prior.any():
             if self.extra_shape is not None:
                 refined = self.extra_shape.predict(self.model.mass, image, prior)
