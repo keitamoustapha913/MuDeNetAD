@@ -140,7 +140,7 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Checking local color and contrast](SITE_MATERIAL_RANGE.md) narrowed three oversized warnings per run. Standalone breakfast-box structural Dice reached 82.78% and 84.00%.
 
-[Checking local support for coarse predictions](SITE_FINE_SUPPORT.md) raised standalone breakfast-box structural Dice to 86.20% and 85.82% in replay. The five-product results reached 89.90% and 89.57% logical Dice, 88.27% and 87.86% combined Dice and 72.42% and 71.29% structural Dice. Four products remain below 85% structural Dice.
+[Checking local support for coarse predictions](SITE_FINE_SUPPORT.md) raised standalone breakfast-box structural Dice to 86.20% and 85.82% in replay. The five-product results reached 89.90% and 89.57% logical Dice, 88.27% and 87.86% combined Dice and 72.42% and 71.29% structural Dice. Four products remain below 85% structural Dice. A fresh five-product run reproduced the per-image counts for all 1,568 photos under both seeds through this stage.
 
 [Checking visible wires and damaged supports](SITE_VISIBLE_LINK.md) improved standalone connector structural Dice to 69.14% and 68.11% in replay. Across five products, structural Dice reached 76.00% and 74.82%. The standalone pipeline still passes 11 of 15 pooled targets.
 

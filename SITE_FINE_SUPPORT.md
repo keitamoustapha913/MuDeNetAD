@@ -43,3 +43,14 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python -m normal_parts.site_correspond_gate_check "$JUICE" "$BREAKFAST" "$BAGS" "$PINS" "$CONNECTORS" --fine-support
 python -m unittest tests.test_site_fine_support
 ```
+
+## Full rerun of the baseline
+
+We ran the five-product command above from revision `0e6d8d3` and compared the complete `fine90` per-photo count dictionaries against the original replay. Each seed matched across 1,568 images. These SHA-256 digests cover image keys and the three counts (marked pixels, overlap, predicted pixels), serialized with Python's `json.dumps(records[seed, "fine90"], sort_keys=True).encode()`.
+
+| Seed | SHA-256 of both the fresh run and replay |
+|---|---|
+| 42 | `22131a81ad1a3de1f57ae2d2d4346448de671de34681a90ae721196fb9859c2d` |
+| 7 | `e53e9798dcab90353987b8bd2a5ba8ac5ef188762d974a00ff16cd19d27049bb` |
+
+This establishes count reproducibility through the fine support stage. Equal counts cannot prove pixel identity. Later connector and inventory refinements were outside this run.
