@@ -4,7 +4,7 @@ import numpy as np
 import torch
 
 from normal_parts import reciprocal_context as rc
-from normal_parts.reciprocal_context_check import localization
+from normal_parts.reciprocal_context_check import localization, regions
 
 
 class ContextTest(unittest.TestCase):
@@ -50,6 +50,8 @@ class ContextTest(unittest.TestCase):
         errors = np.array([[4, 0, 0]] * 3)
         groups = ["logical_anomalies", "good", "structural_anomalies"]
         self.assertEqual(
-            localization(model, errors, np.ones((1, 3)), photos, groups, truth),
-            (1, 0.66667),
+            localization(
+                regions(model, errors, np.ones((1, 3)), photos), groups, truth
+            ),
+            (1, 0.66667, 1.0),
         )

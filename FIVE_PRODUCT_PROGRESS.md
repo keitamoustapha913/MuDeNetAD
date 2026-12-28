@@ -33,6 +33,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning the size of each part](RECIPROCAL.md#can-the-relationship-locate-a-defect-on-one-photo) improved individual connector inspections in a separate experiment. It overlapped 50–52 of 108 logical defects, up from 31–32 at the initial size. Healthy alerts fell from ten to one. The coarse regions scored only 50.45–51.68% pooled logical Dice, so we kept them out of the main detector.
 
+[Learning which positions correspond](RECIPROCAL.md#learning-which-positions-correspond) recovered 14–23 additional connector defects without additional healthy alerts in the separate experiment. It still missed 33–44 logical photos. The main detector remains unchanged.
+
 ## Standalone results after learning where surfaces appear
 
 [Discovering exposed regions from healthy images](SITE_EXPOSURE.md) replaced the earlier landmark dependency for this check. It improved the outline on box 006 in both main runs. Complete misses stayed unchanged. Only breakfast boxes activated the check, and a third fit missed the smaller object on 019.

@@ -61,9 +61,36 @@ This standalone experiment remains outside the main detector. It misses over hal
 
 ### Reproduce the individual photo comparison
 
-The checker prints the seed and radii followed by logical AUROC, healthy alerts, logical alerts, structural alerts and a pair containing logical overlap count and pooled Dice. The structural alert count is incidental to this logical experiment.
+The checker prints the seed and radii followed by logical AUROC, healthy alerts, logical alerts, structural alerts and logical overlap count, pooled Dice and mean Dice per logical photo. The structural alert count is incidental to this logical experiment.
 
 ```bash
 python -m normal_parts.reciprocal_context_check "$JUICE" "$BREAKFAST" "$BAGS" "$PINS" "$CONNECTORS"
 python -m unittest tests.test_reciprocal_context tests.test_reciprocal
+```
+
+## Learning which positions correspond
+
+A wire can move to the wrong opening without much change in total color. The earlier regional predictor missed all 25 logical connector photos numbered 083 through 107 in the first run. Examining those failures motivated the following retrospective experiment.
+
+We split a view along the axis found by the pair detector and read both sides from the outside inward. Each column supplies a color strength and a position relative to the center of the color mass. Two attention heads in one shared network weight the columns to estimate two vertical positions per side. We use the difference between those positions to remove the effect of translation. The loss encourages the differences on opposite sides to agree on healthy photos. A second term encourages variation across photos, using the typical variation of frequently visible columns as a reference. This discourages two heads that always attend to the same point.
+
+A healthy validation limit alone gave six extra healthy test alerts in an early prototype. We subsequently used the largest disagreement observed across healthy training and validation. When the previous context model gives no warning, we outline the area between the two estimated offsets, using that same limit as a margin. The straight interpolation, color weighting, equal halves and assumption of matching offsets are engineered. There are no supplied endpoint coordinates, socket counts or defect labels in the fit.
+
+Only connectors qualified in the five-product comparison. Each row uses the same 108 logical and 119 healthy test photos. Both versions raised one healthy alarm in each run.
+
+| Seed | Logical photos with overlap before → after | Pooled logical Dice before → after | Mean Dice per logical photo before → after |
+|---|---:|---:|---:|
+| 42 | 50 → 64 | 51.68% → 54.24% | 18.63% → 28.48% |
+| 7 | 52 → 75 | 51.58% → 55.87% | 19.06% → 36.06% |
+| 13 | 52 → 71 | 50.45% → 54.01% | 18.96% → 33.06% |
+
+We repeated the comparison with random initial weights and with the second side cyclically shifted by one training photo during optimization. All controls used intact healthy calibration. Random weights added 0, 1 and 1 overlaps. Shuffled pairs added 2, 0 and 0. Intact pairs added 14, 23 and 19. The limit ranged from 2.78 to 3.24 grid cells, which helps explain why borderline decisions differed.
+
+The controls support the usefulness of training on true pairs. Several photos still have small breaks and multiple paths that a single relative position cannot describe. The color predictor also continues to issue broad warnings. These results remain below the main detector and the experiment stays separate.
+
+Run the comparison with the same five roots. Spatial rows print the calibration limit in place of AUROC. All rows end with overlap count, pooled Dice and mean Dice per logical photo.
+
+```bash
+python -m normal_parts.reciprocal_context_check --spatial "$JUICE" "$BREAKFAST" "$BAGS" "$PINS" "$CONNECTORS"
+python -m unittest tests.test_reciprocal_position tests.test_reciprocal_context tests.test_reciprocal
 ```
