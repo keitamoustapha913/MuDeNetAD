@@ -38,6 +38,7 @@ from .site_ring_scale import RingScale
 from .site_segment import calibrate, evidence, fit, masks, samples, scores
 from .site_span_partner import Span
 from .site_stationary_review import alternatives, stationary
+from .site_surplus import Surplus
 from .site_tile_texture import Texture
 from .site_visible_link import VisibleLink
 from .stationary import Stationary
@@ -74,9 +75,11 @@ def run(
     rim_gap=False,
     directed=False,
     remainder=False,
+    surplus=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    remainder = remainder or surplus
     directed = directed or remainder
     rim_gap = rim_gap or directed
     grid_evidence = grid_evidence or rim_gap
@@ -183,6 +186,9 @@ def run(
                 if remainder
                 else None
             )
+            surplus_check = (
+                Surplus.learn(area_check, train, val, seed) if surplus else None
+            )
             inventories.append(
                 (
                     inventory,
@@ -212,6 +218,7 @@ def run(
                     gap_check,
                     directed_check,
                     remaining,
+                    surplus_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -282,6 +289,8 @@ def run(
         names += Directed.names
     if remainder:
         names += Remainder.names
+    if surplus:
+        names += Surplus.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -327,6 +336,7 @@ def run(
                 gap_check,
                 directed_check,
                 remaining,
+                surplus_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -491,6 +501,12 @@ def run(
                         if remaining
                         else [options[-1]] * len(Remainder.names)
                     )
+                if surplus:
+                    options += (
+                        surplus_check.options(im, options[-1])
+                        if surplus_check
+                        else [options[-1]] * len(Surplus.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -545,6 +561,7 @@ if __name__ == "__main__":
     parser.add_argument("--rim-gap", action="store_true")
     parser.add_argument("--directed", action="store_true")
     parser.add_argument("--remainder", action="store_true")
+    parser.add_argument("--surplus", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -575,4 +592,5 @@ if __name__ == "__main__":
         rim_gap=args.rim_gap,
         directed=args.directed,
         remainder=args.remainder,
+        surplus=args.surplus,
     )
