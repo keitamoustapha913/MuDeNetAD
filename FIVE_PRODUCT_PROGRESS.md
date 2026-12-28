@@ -58,7 +58,7 @@ We train on good examples. People still design some checks, such as how to follo
 | Splicing connectors | 94.10 / 94.05 | 87.39 / 86.69 | 93.80 / 93.72 |
 | All photos | 91.04 / 91.03 | 86.41 / 86.25 | 90.63 / 90.59 |
 
-Giving every damaged photo equal weight reduces overall structural Dice to 69.67% and 69.40%. The detector completely missed 42 and 44 of 432 damaged photos, including 21 and 26 of 90 breakfast boxes. The replay uses cached earlier predictions. A [fresh fit through the shortfall check](SITE_SHORTFALL.md#five-product-verification) reproduced the pixel counts on all 1,568 photos in both seeds. That check predates the latest stages. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
+Giving every damaged photo equal weight reduces overall structural Dice to 69.67% and 69.40%. The detector completely missed 42 and 44 of 432 damaged photos, including 21 and 26 of 90 breakfast boxes. The replay uses cached earlier predictions. A [fresh fit through the direction check](SITE_DIRECTION.md#five-product-verification) reproduced the pixel counts on all 1,568 photos in both seeds. That check predates the latest stages. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
 
 ### How much does one photo matter?
 

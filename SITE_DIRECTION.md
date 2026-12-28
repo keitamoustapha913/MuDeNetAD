@@ -29,7 +29,7 @@ Both seeds passed all 15 pooled thresholds in the five-product replay. The struc
 
 ## Reproduction
 
-Refitting on the same extracted pairs reproduced all three masks on every bag for both seeds. The replay used cached upstream predictions and carried forward counts for the other four products. A fresh five-product run including this stage is underway. Independent evaluation on new products and photos is still needed.
+Refitting on the same extracted pairs reproduced all three masks on every bag for both seeds. The replay used cached upstream predictions and carried forward counts for the other four products. The fresh five-product run is recorded below. Independent evaluation on new products and photos is still needed.
 
 ```sh
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
@@ -54,3 +54,14 @@ for seed in (42, 7):
     dice = 200 * hit / (truth + predicted)
     print(seed, passed, dice.min(), (dice <= 85).sum())
 ```
+
+## Five-product verification
+
+A fresh run at de709e2 retrained all stages through direction_extent on both seeds and scored all 1,568 photographs per seed. The three counts per photograph matched the earlier replay exactly. Both runs passed all 15 pooled thresholds. This verifies reproducibility through this stage on the development data. It does not cover subsequent stages or demonstrate generalization.
+
+The following SHA-256 digests cover the dictionary of product, photo and counts serialized with Python json.dumps using sort_keys=True and default separators, then encoded as UTF-8.
+
+| Seed | Fresh and replay digest |
+|---|---|
+| 42 | `1b3e3df0af68f73daeb6df7253e0ce182e6345b69b966a2c9d4e66f0aef7bcbe` |
+| 7 | `8b8d2d2c79af5ef3b956d9c33750b6571147ddc2cd9efb368ba6da8e9d2acb62` |
