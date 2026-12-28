@@ -22,3 +22,7 @@ Only 049 changed with the final settings. Of 1,207 annotated pixels, correct cov
 Refitting the neural shape classifier on the existing upstream models reproduced the prototype masks. Removing each of the 219 healthy or structurally damaged photos in turn left minimum pooled scores of 85.336% and 85.699%. These are sensitivity checks on the same benchmark. The gain comes from one example and its annotation convention. A different inspection task may exclude reflections.
 
 Run the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on pushpins with and without `--color-fringe`, keeping `--extra-shape` enabled.
+
+## Fresh verification
+
+Starting from the original photos reproduced all aggregate pixel counts at both seeds. The first job printed seed 42 results and was terminated before reporting seed 7. A separate seed 7 job printed both the metrics and the final counts before exiting with status 143. The printed results agree with the paired replay. Neither job recorded a clean process exit.
