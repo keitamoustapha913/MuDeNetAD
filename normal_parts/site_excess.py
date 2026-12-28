@@ -24,11 +24,18 @@ def distance(shape, pts):
     return cv.distanceTransform(m, cv.DIST_L2, 5)
 
 
-def sample(im, p, mask, level, limit):
+def material(im, p, mask, level, limit):
     x, y = p[:-1, :2].astype(int).T
     if p[-1, 2] > limit or p[-2, 2] <= limit or not mask[y, x].all():
         return None
     active = (cv.cvtColor(im, cv.COLOR_BGR2HSV)[:, :, 1] > level) & mask
+    return active
+
+
+def sample(im, p, mask, level, limit):
+    active = material(im, p, mask, level, limit)
+    if active is None:
+        return None
     return active, distance(active.shape, p)
 
 
@@ -56,22 +63,10 @@ class Excess:
 
     @classmethod
     def learn(cls, train, val, seed):
-        level, parts = compartments(train)
-        if len(parts) < 2:
+        setup = landmarks(train, val, seed)
+        if setup is None:
             return None
-        detector = learn_landmarks(train, seed, refine=True)
-        if not hasattr(detector, "radius"):
-            return None
-        t, v = locate(detector, train), locate(detector, val)
-        limit = max(t[:, -1, 2].max(), v[:, -1, 2].max())
-        r = round(detector.radius * max(train.shape[1:3]) / 96)
-        if r < 2 or limit >= v[:, -2, 2].min():
-            return None
-        x, y = t[:, :-1, :2].astype(int).transpose(2, 0, 1)
-        rates = [part[y, x].mean() for part in parts]
-        if max(rates) <= 0.5:
-            return None
-        mask = region(parts, np.argmax(rates), r)
+        detector, mask, level, limit, _, t, v = setup
 
         def rows(images, points):
             for im, p in zip(images, points, strict=True):
@@ -112,3 +107,23 @@ class Excess:
     def refine(self, im, previous):
         m = self.options(im).get("learned")
         return m if m is not None and replace(previous.sum(), m.sum()) else previous
+
+
+def landmarks(train, val, seed):
+    level, parts = compartments(train)
+    if len(parts) < 2:
+        return None
+    detector = learn_landmarks(train, seed, refine=True)
+    if not hasattr(detector, "radius"):
+        return None
+    t, v = locate(detector, train), locate(detector, val)
+    limit = max(t[:, -1, 2].max(), v[:, -1, 2].max())
+    r = round(detector.radius * max(train.shape[1:3]) / 96)
+    if r < 2 or limit >= v[:, -2, 2].min():
+        return None
+    x, y = t[:, :-1, :2].astype(int).transpose(2, 0, 1)
+    rates = [part[y, x].mean() for part in parts]
+    if max(rates) <= 0.5:
+        return None
+    mask = region(parts, np.argmax(rates), r)
+    return detector, mask, level, limit, r, t, v
