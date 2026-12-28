@@ -16,7 +16,23 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 We train on good examples. People still design some checks, such as how to follow a wire. We also used mistakes on these test photos to guide development. An independent test on new photos is needed to measure how well this transfers.
 
-## Latest experimental results
+## Standalone results after checking wire attachments
+
+The [attachment experiment](SITE_ATTACHMENT.md) recovered three logical and two physical connector defects per run. Both standalone replays now pass **13 of 15 pooled targets**. Each pair shows seeds 42 and 7 on the same photos.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Target | >80 | >85 | >80 |
+| Juice bottle | 83.34 / 83.46 | 74.97 / 75.33 | 82.28 / 82.36 |
+| Breakfast box | 85.10 / 83.71 | 86.20 / 85.82 | 85.44 / 84.28 |
+| Screw bag | 94.04 / 94.01 | 75.07 / 73.68 | 93.72 / 93.69 |
+| Pushpins | 92.00 / 92.00 | 85.33 / 85.22 | 91.90 / 91.90 |
+| Splicing connectors | 94.09 / 94.05 | 86.82 / 86.16 | 93.77 / 93.69 |
+| All photos | 90.34 / 90.06 | 83.27 / 82.90 | 89.69 / 89.41 |
+
+The two remaining pooled targets are structural Dice on bottles and bags. Giving every damaged photo equal weight reduces overall structural Dice to 61.06% and 60.83%. The replay uses cached earlier predictions. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
+
+## Experimental history
 
 [Verifying extra components](SITE_RANK.md) and [checking the direction of each part](SITE_STEM.md) recovered the last complete logical misses in screw bags. Both runs now overlap the marked region on all 561 logical photos. Even a small overlap counts here. Mean logical Dice per photo was 85.70% and 85.96% across the five products. Each product exceeded 80% on that measure in both runs. Of the 561 individual logical photos, 457 and 467 exceeded 80% Dice. No logical photo fell below 50% Dice in either run.
 

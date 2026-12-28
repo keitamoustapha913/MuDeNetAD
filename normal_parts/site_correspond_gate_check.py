@@ -14,6 +14,7 @@ from .five_product_audit import COUNTS, audit
 from .grid_context import describe
 from .site_agreement import Agreement
 from .site_assortment import Assortment
+from .site_attachment import Attachment
 from .site_center_review import CenterReview
 from .site_chroma import Chroma
 from .site_chromatic_review import ColorReview, coherent
@@ -94,9 +95,11 @@ def run(
     continuity=False,
     filaments=False,
     housing=False,
+    attachments=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    housing = housing or attachments
     filaments = filaments or housing
     continuity = continuity or filaments
     rods = rods or continuity
@@ -237,6 +240,7 @@ def run(
             housing_check = (
                 Housing.learn(visible, train, val, seed) if housing else None
             )
+            attachment_check = Attachment.learn(visible, val) if attachments else None
             inventories.append(
                 (
                     inventory,
@@ -276,6 +280,7 @@ def run(
                     continuity_check,
                     filament_check,
                     housing_check,
+                    attachment_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -366,6 +371,8 @@ def run(
         names += Filament.names
     if housing:
         names += Housing.names
+    if attachments:
+        names += Attachment.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -421,6 +428,7 @@ def run(
                 continuity_check,
                 filament_check,
                 housing_check,
+                attachment_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -646,6 +654,12 @@ def run(
                         if housing_check
                         else [options[-1]] * len(Housing.names)
                     )
+                if attachments:
+                    options += (
+                        attachment_check.options(im, options[-1])
+                        if attachment_check
+                        else [options[-1]] * len(Attachment.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -710,6 +724,7 @@ if __name__ == "__main__":
     parser.add_argument("--continuity", action="store_true")
     parser.add_argument("--filaments", action="store_true")
     parser.add_argument("--housing", action="store_true")
+    parser.add_argument("--attachments", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -750,4 +765,5 @@ if __name__ == "__main__":
         continuity=args.continuity,
         filaments=args.filaments,
         housing=args.housing,
+        attachments=args.attachments,
     )
