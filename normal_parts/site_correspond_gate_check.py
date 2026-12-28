@@ -61,6 +61,7 @@ from .site_interleaving import Interleaving
 from .site_material_range import MaterialRange
 from .site_missing_role import Missing
 from .site_mixed import Mixed
+from .site_motif import Motif
 from .site_neighbor import Neighbor
 from .site_omission import Omission
 from .site_pair_review import PairReview
@@ -185,9 +186,11 @@ def run(
     role_map=False,
     missing_role=False,
     displacement=False,
+    motif=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    displacement = displacement or motif
     missing_role = missing_role or displacement
     role_map = role_map or missing_role
     furrow = furrow or role_map
@@ -281,6 +284,7 @@ def run(
     role_models = {}
     missing_models = {}
     displacement_models = {}
+    motif_models = {}
     line_records = {}
     strip_samples = []
     strip_rng = np.random.default_rng(42)
@@ -474,6 +478,10 @@ def run(
                 if displacement:
                     displacement_models[root, seed] = Displacement.learn(
                         blend_check, train, val, seed
+                    )
+                if motif:
+                    motif_models[root, seed] = Motif.learn(
+                        displacement_models[root, seed], train, val, seed
                     )
                 interior_models[root, seed] = Interior.learn(
                     exposure_models[root, seed], train, val, seed
@@ -730,6 +738,8 @@ def run(
         names += Missing.names
     if displacement:
         names += Displacement.names
+    if motif:
+        names += Motif.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         if continuity_score:
@@ -1349,6 +1359,14 @@ def run(
                         if move
                         else [prior] * len(Displacement.names)
                     )
+                if motif:
+                    pattern = motif_models[root, seed]
+                    prior = options[-1]
+                    options.extend(
+                        pattern.options(im, prior)
+                        if pattern
+                        else [prior] * len(Motif.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -1454,6 +1472,7 @@ if __name__ == "__main__":
     parser.add_argument("--role-map", action="store_true")
     parser.add_argument("--missing-role", action="store_true")
     parser.add_argument("--displacement", action="store_true")
+    parser.add_argument("--motif", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1543,4 +1562,5 @@ if __name__ == "__main__":
         role_map=args.role_map,
         missing_role=args.missing_role,
         displacement=args.displacement,
+        motif=args.motif,
     )
