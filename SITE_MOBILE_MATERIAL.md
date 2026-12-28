@@ -66,3 +66,28 @@ The image vote can join unrelated alarms. Only the local length check is repeate
 python -m normal_parts.site_mobile_material_check "$BAGS" --turns
 python -m normal_parts.site_mobile_material_check "$JUICE" "$BREAKFAST" "$BAGS" "$PINS" "$CONNECTORS" --shared
 ```
+
+### Bag rotation results
+
+Fresh `--turns` runs reproduced the single-view controls above. These results also change precedence for local compact alarms relative to the single-view envelope. The last three rows share the same precedence.
+
+| Method | Healthy alarms / 122 | Structural alarms / 82 | Logical hits / 137 | Mean logical Dice | Pooled logical Dice |
+|---|---:|---:|---:|---:|---:|
+| Single-view envelope | 9 / 10 | 29 / 27 | 129 / 131 | 62.78 / 64.37% | 84.87 / 86.44% |
+| Union | 37 / 33 | 49 / 44 | 132 / 132 | 69.02 / 71.02% | 84.83 / 86.54% |
+| Pixel vote | 7 / 5 | 20 / 23 | 124 / 127 | 55.28 / 57.94% | 84.62 / 86.29% |
+| Image vote | 9 / 5 | 27 / 27 | 126 / 128 | 66.55 / 69.38% | 84.94 / 86.59% |
+
+Image voting improved average Dice per logical photograph by 3.77 and 5.01 percentage points over a single view. It lost three logical hits in each run, with unchanged healthy alarms at seed 42 and five fewer at seed 7. Unconditional union recovered more cases but alarmed on over a quarter of good bags. The next question is whether weak proposals for an additional part can be verified using their visual appearance.
+
+### Shared model coverage
+
+At both seeds the shared model declined bottles, boxes and connectors. It selected a fixed layout on trays and overlapped 91 of 91 logical defects with no alarms on 138 good trays. Mean logical Dice was 85.48 / 86.29% and pooled logical Dice was 91.40 / 91.63%. There were 14 alarms on 81 structurally damaged trays in both runs. This is a logical inspection experiment. No structural localization claim follows from those alarms.
+
+## Learning to verify an additional elongated part
+
+Run `python -m normal_parts.site_mobile_material_check "$BAGS" --recount` for a separate experiment. In each healthy training photo the existing paired detector orders five candidates. The first two supply provisional positives and the rest supply negatives. These provisional labels can be wrong. A convolutional network inspects a grayscale crop along each candidate, sampled every second pixel from the existing alignment grid. It receives no category names, anomaly masks or test scores.
+
+For each healthy validation photo we sort the five neural scores separately at each quarter-turn and take the median at each rank. An additional part must score above both the highest validation third-place score and the fifth percentile of validation second-place scores. The latter requires evidence comparable to a relatively weak genuine part.
+
+For a new image the check preserves compact and whole-inventory alarms. Elsewhere, if the third candidate clears the limit, each view groups its three best candidates by nearest learned length and outlines the repeated type using the learned templates. We retain the union of the four outlines. Otherwise we retain the image vote. The assumption of a normal pair and the repeated-type rule remain hand-designed. The command reports this variant as `recount` alongside the existing controls.

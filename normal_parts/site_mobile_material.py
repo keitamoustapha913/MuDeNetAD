@@ -218,6 +218,7 @@ def turn_masks(image, original, detect):
 class MobileInventory:
     compact: MobileMaterial
     span: object
+    counter: object = None
 
     @classmethod
     def learn(cls, train, validation, seed, *, control=False, table=None):
@@ -248,6 +249,15 @@ class MobileInventory:
                 masks.update(dict.fromkeys(("union", "pixel_vote", "turns"), keep))
             else:
                 masks.update(turn_masks(image, dense, self.length_mask))
+        if self.counter is not None:
+            extra = (
+                None
+                if broad or compact.any()
+                else self.counter.surplus(image, self.span)
+            )
+            masks["recount"] = (
+                masks.get("turns", masks["envelope"]) if extra is None else extra
+            )
         return masks
 
     def length_mask(self, image):
@@ -260,4 +270,6 @@ class MobileInventory:
 
     def predict(self, image, *, turns=False):
         masks = self.options(image, turns=turns)
+        if "recount" in masks:
+            return masks["recount"]
         return masks.get("turns" if turns else "envelope", masks["matched"])
