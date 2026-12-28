@@ -12,6 +12,7 @@ from .site_bare_ends import BareEnds
 from .site_border_link import BorderLink
 from .site_break import BreakCheck
 from .site_color_density import UnseenColor
+from .site_color_extent import ColorExtent
 from .site_compact_core import Interior
 from .site_expansion import Expansion
 from .site_extra_shape import ExtraShape
@@ -74,6 +75,7 @@ class Inventory:
     spread: bool = False
     span_residual: SpanResidual | None = None
     faint_opening: FaintOpening | None = None
+    color_extent: ColorExtent | None = None
 
     @classmethod
     def learn(
@@ -119,6 +121,7 @@ class Inventory:
         occupancy=None,
         link_cells=None,
         faint_opening=None,
+        color_extent=False,
     ):
         fragment = (
             fragment
@@ -174,6 +177,12 @@ class Inventory:
                 model.arc_search = ArcSearch.learn(
                     model.model.compact, model.arc_gap, validation
                 )
+        if (
+            color_extent
+            and model is not None
+            and isinstance(model.model, MobileInventory)
+        ):
+            model.color_extent = ColorExtent.learn(train, validation, seed)
         if bare_ends and model is not None and isinstance(model.model, MobileInventory):
             model.bare_ends = BareEnds.learn(model.model.span, train, validation, seed)
         if interior and model is not None and isinstance(model.model, MobileInventory):
@@ -362,6 +371,8 @@ class Inventory:
             prior = self.arc_search.predict(
                 self.model.compact, self.arc_gap, image, prior
             )
+        if self.color_extent is not None:
+            prior = self.color_extent.predict(image, prior)
         if self.radial_scale is not None:
             prior = self.radial_scale.predict(self.model.compact, image, prior)
         if self.unseen is not None:

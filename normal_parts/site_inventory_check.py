@@ -64,6 +64,7 @@ def check(
     radial_scale=None,
     outline=None,
     edges=False,
+    color_extent=False,
     span_texture=False,
     span_residual=False,
     expansion=False,
@@ -106,6 +107,7 @@ def check(
         radial_scale=radial_scale,
         outline=outline,
         edges=edges,
+        color_extent=color_extent,
         span_texture=span_texture,
         span_residual=span_residual,
         expansion=expansion,
@@ -184,6 +186,7 @@ if __name__ == "__main__":
     parser.add_argument("--span-residual", action="store_true")
     parser.add_argument("--span-texture", action="store_true")
     parser.add_argument("--edges", action="store_true")
+    parser.add_argument("--color-extent", action="store_true")
     parser.add_argument("--faint-opening", choices=("direct", "learned"))
     args = parser.parse_args()
     cv.setNumThreads(1)
@@ -212,6 +215,7 @@ if __name__ == "__main__":
                 radial_scale=args.radial_scale,
                 outline=args.outline,
                 edges=args.edges,
+                color_extent=args.color_extent,
                 span_texture=args.span_texture,
                 span_residual=args.span_residual,
                 expansion=args.expansion,
