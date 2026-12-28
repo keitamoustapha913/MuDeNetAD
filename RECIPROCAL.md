@@ -126,3 +126,29 @@ The first run reduced excess pixels to 320,729. The total score benefits greatly
 Substituting the average training mask for the predicted missing part gave 85.79%, 87.62% and 87.17% pooled Dice with the same span checks. On the 12 missing-part examples numbered 035 through 046, mean Dice was 61.37% with the average mask and 67.49%, 67.19% and 67.27% with the network. The large overall gain comes mostly from restricting broad warnings and checking the span. The mask predictor makes a smaller, consistent contribution.
 
 These are retrospective results. The fixed opening size, half views, coverage checks and mask selection rules are engineered. We used test failures to choose them. The experiment remains separate from the main five-product detector. Run the preceding command with `--spatial` to include these comparisons. The footprint rows report healthy masks, then logical overlap count, pooled Dice and mean Dice, followed by the same measures excluding full-image annotations.
+
+## Predicting part size from the material between parts
+
+Several missed connectors had a continuous wire and two matching ends. Their size was incompatible with the wire color. Summing color over a broad region made it hard to separate the wire from the parts around it. Even inside the detected gap, pixels near the ends could dominate the color estimate.
+
+We measure the middle half of the gap, subtract each pixel's average channel intensity and give more weight to vivid colors. We normalize the resulting vector so the total amount of color has less influence. A shared network predicts the area, width and height of a normal end from that vector. The targets are the rough footprints discovered on 360 healthy photos. The model receives no color names or component counts.
+
+We use the larger of the two absolute height errors as the alarm score. The threshold is the highest score across the healthy training and validation photos. On 60 healthy validation photos the network's mean absolute height errors were 0.48, 0.48 and 0.47 grid cells. This validation set also contributed to the threshold.
+
+The check only runs when both ends are present in an ordinary arrangement and the earlier span checks find no empty, crowded or interrupted span. We highlight the visible connection and the bands that would change if we added or removed the predicted difference at either edge. We align the bands by the observed attachments. This outline rule is engineered. A disagreement alone cannot tell us whether the connecting material or the end pieces should be replaced.
+
+### Development results
+
+| Seed | Logical photos with overlap before → after | Pooled logical Dice before → after | Mean Dice per logical photo before → after | Pooled Dice excluding 14 full-image annotations before → after |
+|---|---:|---:|---:|---:|
+| 42 | 77 → 83 | 86.00% → 89.43% | 53.42% → 61.66% | 57.44% → 69.36% |
+| 7 | 86 → 91 | 87.81% → 91.24% | 59.93% → 68.14% | 64.29% → 75.39% |
+| 13 | 84 → 89 | 87.36% → 90.82% | 58.34% → 66.54% | 62.78% → 74.07% |
+
+The same 21 logical photos changed in every run. Each improved by at least 4.59 percentage points. Mean Dice on that subset rose from 32.89–33.09% to 75.29%. One of 119 healthy test photos still raised an alarm in each run. Three structural masks also changed, so this is not evidence that a complete structural detector would retain its scores.
+
+Shifting the healthy training targets by one photograph removed all improvement on logical photos. Linear regression produced exactly the same masks as the neural network on all 312 test photos in each run. The useful finding is that the relationship can be estimated from healthy photos. These controls give no evidence that a nonlinear predictor is necessary.
+
+The experiment still misses 17–25 logical defects. Some small interruptions disappear at the current resolution, and several incorrect attachments remain within the learned tolerance. The representations and outline rules were developed using feedback from this benchmark. Only connectors qualified for this check across the five products. These are separate experimental scores.
+
+Use the same five-root command with `--spatial` above. Compare `partner_span`, `scale_linear`, `scale_shuffled` and `scale_neural`. The targeted tests are in `tests.test_reciprocal_scale`.

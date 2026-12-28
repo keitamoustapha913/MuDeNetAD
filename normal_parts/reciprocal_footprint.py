@@ -7,6 +7,8 @@ import numpy as np
 import torch
 from torch import nn
 
+from . import reciprocal_scale
+
 
 def brightness(grid):
     return np.stack([cv.blur(im.max(2), (3, 3)) for im in grid])
@@ -197,7 +199,12 @@ def refine(train, val, photos, axis, seed, prior, alerts):
                 out[empty] = (gap[k:] & (offset[k:] > lo) & (offset[k:] < hi))[empty]
                 out[crowded] = active[k:][crowded]
                 out[partial] = breaks[partial]
-            results[name + "_" + mode] = (
-                out.swapaxes(1, 2).copy() if axis else out.copy()
-            )
+            results[name + "_" + mode] = out.copy()
+    eligible = both & ~empty & ~crowded & ~partial
+    for label, refined in reciprocal_scale.compare(
+        grid, gap, color, cut, feat, n, k, eligible, results["partner_span"], seed
+    ):
+        results["scale_" + label] = refined
+    if axis:
+        return {key: value.swapaxes(1, 2) for key, value in results.items()}
     return results
