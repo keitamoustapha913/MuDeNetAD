@@ -52,6 +52,7 @@ from .site_remnant import Review
 from .site_rim_gap import RimGap
 from .site_ring_scale import RingScale
 from .site_rod import Rod
+from .site_scar import Scar
 from .site_segment import calibrate, evidence, fit, masks, samples, scores
 from .site_sliver import Sliver
 from .site_span_partner import Span
@@ -125,9 +126,11 @@ def run(
     tinted=False,
     crease=False,
     direction=False,
+    scar=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    direction = direction or scar
     crease = crease or direction
     tinted = tinted or crease
     bend = bend or tinted
@@ -314,6 +317,7 @@ def run(
             direction_check = (
                 Direction.learn(rod_check, train, val, seed) if direction else None
             )
+            scar_check = Scar.learn(mix_check, train, val, seed) if scar else None
             inventories.append(
                 (
                     inventory,
@@ -367,6 +371,7 @@ def run(
                     tinted_check,
                     crease_check,
                     direction_check,
+                    scar_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -489,6 +494,8 @@ def run(
         names += Crease.names
     if direction:
         names += Direction.names
+    if scar:
+        names += Scar.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -558,6 +565,7 @@ def run(
                 tinted_check,
                 crease_check,
                 direction_check,
+                scar_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -887,6 +895,12 @@ def run(
                         if direction_check
                         else [options[-1]] * len(Direction.names)
                     )
+                if scar:
+                    options.extend(
+                        scar_check.options(im, options[-1])
+                        if scar_check
+                        else [options[-1]] * len(Scar.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -963,6 +977,7 @@ if __name__ == "__main__":
     parser.add_argument("--tinted", action="store_true")
     parser.add_argument("--crease", action="store_true")
     parser.add_argument("--direction", action="store_true")
+    parser.add_argument("--scar", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1023,4 +1038,5 @@ if __name__ == "__main__":
         tinted=args.tinted,
         crease=args.crease,
         direction=args.direction,
+        scar=args.scar,
     )
