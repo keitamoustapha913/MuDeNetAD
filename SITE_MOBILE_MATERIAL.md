@@ -1,0 +1,36 @@
+# Finding a mobile inventory from learned material
+
+A [stable layout](SITE_MASS_GEOMETRY.md) requires parts to keep returning to the same places. Bag contents can move freely. The earlier [center network](SITE_CENTER_FIELD.md) learned from gradient votes for circular shapes. Here we learn the appearance and scale of a compact part from normal photographs without using circle votes, supplied coordinates or a known count.
+
+## From gaps to a learned detector
+
+1. Fit the material network to the whole image. In each photograph keep the highest-weight colors accounting for 99% of its response. Close small gaps with a seven-pixel kernel. Discard the largest connected background region and examine up to ten of the largest remaining regions. These are candidate openings in the material. This assumption limits the method on solid parts.
+2. Estimate typical area from the median largest opening. Collect square crops around openings between half and one and a half times this area. Their median grayscale appearance supplies a template. Its half-width is the rounded square root of that typical area. The template can follow noncircular shapes.
+3. Rank ten candidate positions using normalized correlation and suppress nearby maxima. Choose the rank giving the greatest ratio of the fifth percentile at that rank to the 95th percentile at the next rank across all healthy training photographs. This search can represent one to nine expected parts.
+4. Teach a small convolutional network to distinguish the top group from weaker matches, with random rotations, scaling and shifts. It sees image crops only. Reorder candidates by its scores and calibrate a cutoff from healthy validation photographs. Require at least two parts, the expected count on at least 95% of validation photographs and fewer than 95% of positions fixed within the learned tolerance.
+5. Learn [set embeddings](SITE_CORRESPOND.md) on the accepted parts. If the count is right, compare each observed set to 64 healthy sets using different partners for different parts. Calibrate matching cost on healthy validation photographs with the expected number of detections. As a control, train a second encoder with parts shuffled between sets.
+
+## Selection across five collections
+
+Only bags qualified in both runs. Bottles and connectors proposed one part. Boxes proposed five or eight, with the expected count on 13 or 15 of 62 validation photographs. Trays proposed nine, with the expected count on 29 or 27 of 69. Bags proposed **four** with template widths 55 / 57 pixels. Their original template counts agreed on 54 / 52 of 60 validation photographs. The neural detector raised this to 59 / 59.
+
+## Compact inventory on bags
+
+Pairs give seeds 42 / 7. A shortage or incompatible set marks the learned support of healthy centers. A surplus marks the detected candidates. The raw comparison uses the same support and the original template scores. A logical hit requires overlap with the annotation. Structural alarms count nonempty masks on damaged images regardless of correctness. Mean Dice gives all 137 logical photos equal weight. Pooled Dice includes healthy false positives.
+
+| Method | Healthy alarms / 122 | Structural alarms / 82 | Logical hits / 137 | Mean logical Dice | Pooled logical Dice |
+|---|---:|---:|---:|---:|---:|
+| Template count | 9 / 14 | 15 / 19 | 27 / 29 | 9.75 / 10.39% | 27.52 / 31.38% |
+| Learned count | 0 / 0 | 7 / 7 | 25 / 26 | 10.89 / 11.42% | 32.93 / 35.75% |
+| Learned count and shuffled sets | 0 / 0 | 9 / 9 | 40 / 50 | 19.50 / 26.20% | 56.74 / 72.21% |
+| Learned count and intact sets | 0 / 0 | 11 / 9 | 52 / 51 | 26.26 / 26.84% | 69.95 / 73.38% |
+
+Intact sets improved overlap at both seeds. The second seed's small margin over shuffled sets limits the evidence for the contribution of the set objective. The architecture still uses engineered shape extraction, ranking, thresholds, assignment and broad support masks. The full five-product detector remains unchanged.
+
+## Reproduction
+
+```bash
+python -m normal_parts.site_mobile_material_check "$JUICE" "$BREAKFAST" "$BAGS" "$PINS" "$CONNECTORS"
+python -m normal_parts.site_mobile_material_check "$BAGS" --spans
+python -m unittest tests.test_site_mobile_material tests.test_site_center_field tests.test_site_correspond
+```

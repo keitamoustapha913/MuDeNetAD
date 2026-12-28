@@ -26,7 +26,7 @@ The [wire cross-section experiment](SITE_CROSS_SECTION.md) includes the optional
 | Splicing connectors | 94.16 / 94.12% | 88.85 / 88.30% | 93.88 / 93.81% | 70.73 / 70.39% |
 | **All five** | **91.67 / 91.65%** | **87.16 / 87.02%** | **91.25 / 91.21%** | **73.70 / 73.36%** |
 
-Both replays marked at least one correct pixel in each of the 561 logical cases. Of 432 damaged products, 22 and 24 had no correct pixels. Healthy alarms affected 11 and 7 of 575 photos. The latest replay still needs a fresh end-to-end run. The [pair review verification](SITE_PAIR_REVIEW.md#fresh-evaluation) covers an earlier checkpoint.
+Both replays marked at least one correct pixel in each of the 561 logical cases. Of 432 damaged products, 22 and 24 had no correct pixels. Healthy alarms affected 11 and 7 of 575 photos. A [fresh end-to-end run](SITE_CROSS_SECTION.md#fresh-five-product-verification) reproduced the per-photo pixel counts at both seeds.
 
 [Learning to predict hidden pixels](SITE_GRAIN.md) improved detection of small artificial grain from 2 to 102 of 102 boxes in both runs. With smoothed noise the combined check still found only 2 of 102 small patches. That check preserved the [preceding texture results](SITE_ROUGHNESS.md). The subsequent [color loss check](SITE_PALLOR.md) recovered two bottle defects in both runs without new healthy alarms.
 
@@ -1235,3 +1235,7 @@ recovered 760 of its 1,552 pixels. In a replay, fresh-group structural Dice
 rose from 78.04% to 79.60% and complete misses fell from seven to six. The
 first group was unchanged. All improvement came from one photo. This
 remains below the 85% target and needs an independent test.
+
+## Can the system discover loose parts on its own?
+
+In a [separate experiment](SITE_MOBILE_MATERIAL.md), the system looked for shapes that recur in different places across good photographs. Only screw bags passed the checks for freely moving parts in both runs. It inferred four compact parts and found the expected count in 59 of 60 good validation bags in each run. Counting and comparing these parts alone overlapped 52 or 51 of 137 logical defects. A bag can have all four compact parts and still contain a screw of the wrong length. The five-product results above still use the hybrid detector.

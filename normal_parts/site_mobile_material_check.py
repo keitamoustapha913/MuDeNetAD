@@ -1,0 +1,59 @@
+"""Audit learned mobile inventory without using gradient center labels."""
+
+import argparse
+from pathlib import Path
+
+import cv2 as cv
+import numpy as np
+import torch
+
+from localization_metrics import load_mask
+
+from .data import load_normals, read
+from .site_mass_geometry_check import summarize
+from .site_mobile_material import MobileInventory, MobileMaterial
+
+
+def check(root, spans=False):
+    train = load_normals(root / "train/good")
+    validation = load_normals(root / "validation/good")
+    for seed in (42, 7):
+        model, report = (MobileInventory if spans else MobileMaterial).learn(
+            train, validation, seed, control=True
+        )
+        print(root.name, seed, report, flush=True)
+        if model is None:
+            continue
+        records = {}
+        for path in sorted(root.glob("test/*/*.png")):
+            image = read(path)
+            group = path.parent.name
+            masks = model.options(image)
+            truth = (
+                load_mask(root, group, path, image.shape[:2])
+                if group != "good"
+                else np.zeros(image.shape[:2], bool)
+            )
+            for label, mask in masks.items():
+                records.setdefault(label, []).append(
+                    (
+                        group == "good",
+                        group == "logical_anomalies",
+                        mask.sum(),
+                        truth.sum(),
+                        (mask & truth).sum(),
+                    )
+                )
+        for label, rows in records.items():
+            print(root.name, seed, label, summarize(rows), flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("roots", nargs="+", type=Path)
+    cv.setNumThreads(1)
+    torch.set_num_threads(1)
+    parser.add_argument("--spans", action="store_true")
+    args = parser.parse_args()
+    for root in args.roots:
+        check(root, args.spans)
