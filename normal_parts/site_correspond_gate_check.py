@@ -51,6 +51,7 @@ from .site_field import Field
 from .site_fine_support import FineSupport
 from .site_furrow import Furrow
 from .site_glint import Glint
+from .site_grain import Grain
 from .site_grid_evidence import GridEvidence
 from .site_housing import Housing
 from .site_imprint import Imprint
@@ -189,9 +190,11 @@ def run(
     displacement=False,
     motif=False,
     roughness=False,
+    grain=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    roughness = roughness or grain
     motif = motif or roughness
     displacement = displacement or motif
     missing_role = missing_role or displacement
@@ -289,6 +292,7 @@ def run(
     displacement_models = {}
     motif_models = {}
     roughness_models = {}
+    grain_models = {}
     line_records = {}
     strip_samples = []
     strip_rng = np.random.default_rng(42)
@@ -489,6 +493,10 @@ def run(
                     )
                 if roughness:
                     roughness_models[root, seed] = Roughness.learn(
+                        exposure_models[root, seed], train, val, seed
+                    )
+                if grain:
+                    grain_models[root, seed] = Grain.learn(
                         exposure_models[root, seed], train, val, seed
                     )
                 interior_models[root, seed] = Interior.learn(
@@ -750,6 +758,8 @@ def run(
         names += Motif.names
     if roughness:
         names += Roughness.names
+    if grain:
+        names += Grain.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         if continuity_score:
@@ -1385,6 +1395,14 @@ def run(
                         if texture_check
                         else [prior] * len(Roughness.names)
                     )
+                if grain:
+                    grain_check = grain_models[root, seed]
+                    prior = options[-1]
+                    options.extend(
+                        grain_check.options(im, prior)
+                        if grain_check
+                        else [prior] * len(Grain.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -1492,6 +1510,7 @@ if __name__ == "__main__":
     parser.add_argument("--displacement", action="store_true")
     parser.add_argument("--motif", action="store_true")
     parser.add_argument("--roughness", action="store_true")
+    parser.add_argument("--grain", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1583,4 +1602,5 @@ if __name__ == "__main__":
         displacement=args.displacement,
         motif=args.motif,
         roughness=args.roughness,
+        grain=args.grain,
     )

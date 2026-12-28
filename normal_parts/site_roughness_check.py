@@ -13,7 +13,7 @@ from .site_interior import centers
 from .site_roughness import Roughness
 
 
-def challenge(model, images, fraction):
+def challenge(model, images, fraction, smooth=False):
     rng = np.random.default_rng(83)
     noise = np.random.default_rng(84)
     scores = []
@@ -30,9 +30,13 @@ def challenge(model, images, fraction):
         cv.circle(mask, xy, round(fraction * r), 1, -1)
         truth = mask > 0
         changed = image.copy()
-        changed[truth] = (image[truth] + noise.normal(0, 20, (truth.sum(), 1))).clip(
-            0, 255
-        )
+        perturbation = noise.normal(0, 20, (truth.sum(), 1))
+        if smooth:
+            field = np.zeros(truth.shape, dtype="f")
+            field[truth] = perturbation[:, 0]
+            filtered = cv.GaussianBlur(field, (7, 7), 1.0)[truth]
+            perturbation = (filtered * (20 / max(filtered.std(), 1e-6)))[:, None]
+        changed[truth] = (image[truth] + perturbation).clip(0, 255)
         scores.append(
             [
                 2 * (truth & m).sum() / (truth.sum() + m.sum())

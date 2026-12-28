@@ -28,6 +28,8 @@ The [surface texture experiment](SITE_ROUGHNESS.md) includes the optional checks
 
 Both replays marked at least one correct pixel in each of the 561 logical cases. Of 432 damaged products, 26 and 28 had no correct pixels. Healthy alarms affected 11 and 7 of 575 photos. The latest replay still needs a fresh end-to-end run. The [pair review verification](SITE_PAIR_REVIEW.md#fresh-evaluation) covers an earlier checkpoint.
 
+[Learning to predict hidden pixels](SITE_GRAIN.md) improved detection of small artificial grain from 2 to 102 of 102 boxes in both runs. With smoothed noise the combined check still found only 2 of 102 small patches. The optional replay preserved all real-photo counts above.
+
 ## What did the inspector learn?
 
 | Product | What a good example teaches | Example of a logical problem |
