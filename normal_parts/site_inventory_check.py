@@ -1,0 +1,92 @@
+"""Measure the shared predictor on all defect types, including healthy false positives."""
+
+import argparse
+from pathlib import Path
+
+import cv2 as cv
+import numpy as np
+import torch
+
+from localization_metrics import load_mask
+
+from .data import load_normals, read
+from .site_inventory import Inventory
+
+
+def metrics(rows):
+    """Rows hold class, predicted area, annotated area and intersection."""
+    totals = {}
+    for group in ("logical_anomalies", "structural_anomalies", "combined"):
+        subset = [
+            (p, a, i)
+            for name, p, a, i in rows
+            if name == "good" or group == "combined" or name == group
+        ]
+        area = sum(p + a for p, a, i in subset)
+        defects = [(p, a, i) for p, a, i in subset if a]
+        if not defects:
+            continue
+        totals[group] = {
+            "pooled": round(200 * sum(i for _, _, i in subset) / area, 3),
+            "mean": round(
+                sum(200 * i / (p + a) for p, a, i in defects) / len(defects), 3
+            ),
+            "misses": sum(int(i == 0) for _, _, i in defects),
+            "defects": len(defects),
+        }
+    totals["healthy_alarms"] = sum(
+        int(p > 0) for name, p, _, _ in rows if name == "good"
+    )
+    totals["healthy"] = sum(name == "good" for name, *_ in rows)
+    return totals
+
+
+def check(root, seed):
+    train = load_normals(root / "train/good")
+    validation = load_normals(root / "validation/good")
+    model = Inventory.learn(
+        train, validation, seed, patterns=True, presence=True, motion=True
+    )
+    if model is None:
+        print(root.name, seed, "abstain", flush=True)
+        return None
+    print(root.name, seed, type(model.model).__name__, flush=True)
+    rows = []
+    for group in ("good", "logical_anomalies", "structural_anomalies"):
+        paths = sorted((root / "test" / group).glob("*.png"))
+        if not paths:
+            raise ValueError(f"No test photos in {root}/test/{group}")
+        for path in paths:
+            image = read(path)
+            mask = model.predict(image)
+            if mask.shape != image.shape[:2] or mask.dtype != bool:
+                raise ValueError(f"Expected a boolean pixel mask for {path}")
+            truth = (
+                np.zeros_like(mask)
+                if group == "good"
+                else load_mask(root, group, path, mask.shape)
+            )
+            if group != "good" and not truth.any():
+                raise ValueError(f"Empty annotation for {path}")
+            rows.append(
+                (group, int(mask.sum()), int(truth.sum()), int((mask & truth).sum()))
+            )
+    print(root.name, seed, metrics(rows), flush=True)
+    return rows
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("roots", nargs="+", type=Path)
+    args = parser.parse_args()
+    cv.setNumThreads(1)
+    torch.set_num_threads(1)
+    for seed in (42, 7):
+        groups = [check(root, seed) for root in args.roots]
+        if all(groups):
+            print(
+                "all supplied collections",
+                seed,
+                metrics([row for rows in groups for row in rows]),
+                flush=True,
+            )

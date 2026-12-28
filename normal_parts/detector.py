@@ -26,6 +26,10 @@ def divided_evidence(distances):
     return votes.max() * 2 <= votes.sum()
 
 
+class UnstableForeground(ValueError):
+    """No consistent reference pixels remained after component discovery."""
+
+
 class Detector:
     resolve_variant = False
 
@@ -91,7 +95,7 @@ class Detector:
         for a in model.atlases:
             valid &= ~box_mask(valid.shape, a.anchor, np.array(a.box[2:]) // 2)
         if not valid.any() or not stable.any():
-            raise ValueError(
+            raise UnstableForeground(
                 "No stable foreground could be estimated from the normal views"
             )
         model.pixel = PixelNet.fit(aligned, labels, model.avg, model.scale, valid, seed)

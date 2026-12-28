@@ -6,6 +6,7 @@ from .site_border_link import BorderLink
 from .site_mass_geometry import weights
 from .site_material_codes import MaterialCodes
 from .site_mobile_material import MobileInventory
+from .site_motion_inventory import MotionInventory
 from .site_region_inventory import RegionInventory
 from .site_region_patterns import Patterns
 from .site_visible_inventory import VisibleInventory
@@ -18,6 +19,7 @@ class Inventory:
         | MobileInventory
         | MaterialCodes
         | RegionInventory
+        | MotionInventory
         | BorderLink
     )
 
@@ -32,8 +34,10 @@ class Inventory:
         patterns=False,
         presence=False,
         link=False,
+        motion=False,
     ):
-        """Try stable sites, moving parts, recurring materials and optional paired supports."""
+        """Try stable sites, moving parts, materials, paired supports and motion groups."""
+        link = link or motion
         table = weights(train, seed)
         layout = VisibleInventory.learn_from_mass(train, validation, seed, table=table)
         if layout is not None:
@@ -49,6 +53,10 @@ class Inventory:
                 pair = BorderLink.learn(train, validation, seed)
                 if pair is not None:
                     return cls(pair)
+            if motion:
+                moving = MotionInventory.learn(train, validation, seed)
+                if moving is not None:
+                    return cls(moving)
             return None
         if nested or patterns:
             inventory = RegionInventory.learn(materials, train, validation, seed)
@@ -65,6 +73,8 @@ class Inventory:
             return self.model.options(image, turns=True)
         if isinstance(self.model, (MaterialCodes, RegionInventory, BorderLink)):
             return self.model.options(image)
+        if isinstance(self.model, MotionInventory):
+            return {"motion": self.model.predict(image)}
         return {"layout": self.model.predict(image)}
 
     def predict(self, image):

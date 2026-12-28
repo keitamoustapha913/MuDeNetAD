@@ -26,9 +26,10 @@ def check(
     nested=False,
     patterns=False,
     link=False,
+    motion=False,
 ):
     nested = nested or patterns
-    shared = shared or nested or link
+    shared = shared or nested or link or motion
     space = space or presence
     recount = recount or space
     turns = turns or recount
@@ -45,6 +46,7 @@ def check(
                 patterns=patterns,
                 presence=presence,
                 link=link,
+                motion=motion,
             )
             report = type(model.model).__name__ if model else "abstain"
         else:
@@ -137,6 +139,11 @@ if __name__ == "__main__":
         action="store_true",
         help="try learned border contrast and paired supports after materials decline (implies --shared)",
     )
+    parser.add_argument(
+        "--motion",
+        action="store_true",
+        help="try learned motion groups after paired supports decline (implies --link)",
+    )
     args = parser.parse_args()
     for root in args.roots:
         check(
@@ -150,4 +157,5 @@ if __name__ == "__main__":
             args.nested,
             args.patterns,
             args.link,
+            args.motion,
         )
