@@ -50,3 +50,20 @@ The seed 42 run used the default end-to-end command above. It includes all 1,568
 | Pooled | 89.285% | 36.006% | 82.102% | 270/432 |
 
 There were 26 logical misses and 16 healthy alarms. Average per-photo Dice was 79.327% for logical defects, 19.900% for structural defects and 53.474% across all 993 defective photos. Large logical masks dominate the pooled combined score. None of the five structural scores reached 85%.
+
+## Second complete pass through the shared predictor
+
+Seed 7 used the same default command, evaluation photos and settings. No product declined in either complete run.
+
+| Product | Logical Dice | Structural Dice | Combined Dice | Structural misses |
+|---|---:|---:|---:|---:|
+| Juice bottles | 86.894% | 85.089% | 86.679% | 0/94 |
+| Breakfast boxes | 83.958% | 44.654% | 73.537% | 57/90 |
+| Screw bags | 90.223% | 2.345% | 81.746% | 61/82 |
+| Pushpins | 91.629% | 16.760% | 89.946% | 67/81 |
+| Splicing connectors | 93.980% | 14.898% | 89.870% | 76/85 |
+| Pooled | 89.368% | 37.744% | 82.694% | 261/432 |
+
+There were 23 logical misses and 12 healthy alarms. Average per-photo Dice was 79.781% for logical defects, 21.970% for structural defects and 54.630% across all defective photos. Juice bottles alone reached the structural threshold in this run. The 10.684 percentage point difference in bottle structural Dice between training starts warrants further investigation.
+
+Both complete passes reproduced the preceding pooled logical scores. The same training call selected a representation for each product without category names. The selection sequence and many of the intermediate checks are still hand designed. This work has yet to demonstrate fully learned reasoning or independent generalization.

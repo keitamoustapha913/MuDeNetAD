@@ -46,7 +46,7 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning foreground colors from the picture border](SITE_BORDER_LINK.md) enabled the separate shared inventory model to inspect connectors. After removing brightness and retaining a wider range of scores it reached 94.01 / 93.98% pooled logical Dice and 83.99 / 83.90% excluding 14 whole-image annotations. It missed 13 logical photos in each run.
 
-[The shared predictor](SITE_INVENTORY_CHECK.md) reached 89.29% logical, 36.01% structural and 82.10% combined pooled Dice in its first five-product run. [Learning to recognize material exchanges and checking local patches](SITE_REGION_EXCHANGE.md) subsequently improved breakfast-box structural Dice to 75.40 / 68.92% and combined Dice to 84.08 / 80.23%. These are separate experiments from the complete hybrid results above.
+[The shared predictor](SITE_INVENTORY_CHECK.md) reached 89.29 / 89.37% logical, 36.01 / 37.74% structural and 82.10 / 82.69% combined pooled Dice in two complete five-product runs. [Learning to recognize material exchanges and checking local patches](SITE_REGION_EXCHANGE.md) subsequently improved breakfast-box structural Dice to 75.40 / 68.92% and combined Dice to 84.08 / 80.23%. These are separate experiments from the complete hybrid results above.
 
 ## Learning whether distant parts belong together
 
