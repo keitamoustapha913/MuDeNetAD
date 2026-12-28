@@ -61,3 +61,7 @@ We compared the [previously tested radial outline methods](SITE_RADIAL_SCALE.md)
 These paired replays refitted the check on healthy images and evaluated all 341 incoming masks in memory. Only 075 changed in each run. Direct thresholding covered 9,003 annotated pixels in a 22,468 pixel warning. The network covered 7,279 annotated pixels with 10,352 and 9,268 predicted respectively. It reduced excess area at the cost of lower recall. Logical and healthy masks were unchanged. This is one retrospective example shared by both seeds. The earlier scale experiment favored direct thresholding on different defects.
 
 Append `--faint-opening learned` or `--faint-opening direct` to the inventory command above. Run `python -m unittest tests.test_site_faint_opening` to check exclusion, coverage and preservation of overlapping masks.
+
+## Fresh verification of both bag checks
+
+A new fit from the original photos reproduced the outline, edge and learned opening scores for both seeds. The three stages were applied to the same 341 photos in order. With the last stage enabled, structural Dice was 58.332% and 60.032%, with 17 misses in 82 damaged photos for both seeds. The healthy alarms remained 10 and 5 out of 122. The two runs still fall short of the 85% structural target.

@@ -1275,3 +1275,5 @@ The newer experimental model now recognizes three kinds of layouts from healthy 
 [Estimating a weak component from its partner](SITE_PARTNER.md) recovered nine more damaged connectors in each shared inventory replay. Structural Dice reached 72.75% and 72.83% with brightness localization and 72.52% and 72.63% with neural localization. Both methods still missed 59 of 85 damaged connectors.
 
 The [five-product inventory run through the outline check](SITE_RADIAL_SCALE.md#fresh-five-product-evaluation-through-the-statistical-outline) reached 67.34% and 65.36% pooled structural Dice before the subsequent bag and connector improvements. All five logical and combined targets passed at both seeds.
+
+[Learning repeated parts within each support](SITE_LINK_CELLS.md) reduced structural misses on connectors from 59 to 43 and 44 in the shared inventory model. Pooled structural Dice reached 82.84% and 82.08%. The simpler color check matched the learned model at the second seed.

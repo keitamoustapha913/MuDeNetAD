@@ -14,6 +14,7 @@ from .site_color_density import UnseenColor
 from .site_compact_core import Interior
 from .site_faint_opening import FaintOpening
 from .site_inventory_edges import InventoryEdges
+from .site_link_cells import LinkCells
 from .site_mass_geometry import weights
 from .site_material_codes import MaterialCodes
 from .site_mobile_material import MobileInventory
@@ -52,6 +53,7 @@ class Inventory:
     outline: LocalDepth | None = None
     edges: InventoryEdges | None = None
     partner: Partner | None = None
+    link_cells: LinkCells | None = None
     faint_opening: FaintOpening | None = None
 
     @classmethod
@@ -81,6 +83,7 @@ class Inventory:
         edges=False,
         span_texture=False,
         partner=None,
+        link_cells=None,
         faint_opening=None,
     ):
         model = cls._discover(
@@ -129,6 +132,10 @@ class Inventory:
         if interior and model is not None and isinstance(model.model, MobileInventory):
             model.interior = Interior.learn(
                 model.model.compact, train, validation, seed
+            )
+        if link_cells and model is not None and isinstance(model.model, BorderLink):
+            model.link_cells = LinkCells.learn(
+                model.model.bridge, train, validation, seed, link_cells
             )
         if partner and model is not None and isinstance(model.model, BorderLink):
             model.partner = Partner.learn(
@@ -256,6 +263,8 @@ class Inventory:
             prior = self.faint_opening.predict(self.model.compact, image, prior)
         if self.fragment is not None and prior.any():
             return self.fragment.predict(self.model.mass, image, prior)
+        if self.link_cells is not None:
+            prior = self.link_cells.predict(self.model.bridge, image, prior)
         if self.axis is not None:
             return self.axis.options(self.model.mass, image, prior)["axis"]
         return prior
