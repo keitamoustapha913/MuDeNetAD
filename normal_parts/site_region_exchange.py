@@ -85,3 +85,43 @@ class Exchange:
             )
             > 0
         )
+
+
+def complete_regions(materials, pairs, probabilities, prior):
+    """Fill scattered predictions only when the partner material is widespread."""
+    masses = pair_features(probabilities[None], materials.parts, pairs)[0]
+    out = prior.copy()
+    for (i, j), (_, transferred, retained, _) in zip(pairs, masses, strict=True):
+        if transferred <= 0.5 or retained <= 0.5:
+            continue
+        mask, _ = materials.parts[i]
+        other, code = materials.parts[j]
+        region = (
+            cv.resize(
+                mask.astype("B"), prior.shape[::-1], interpolation=cv.INTER_NEAREST
+            )
+            > 0
+        )
+        if (prior & region).sum() < 0.5 * region.sum():
+            continue
+        nearby = cv.blur(probabilities[:, :, code], (7, 7))
+        if (nearby[mask] > 0.15).mean() < 0.8:
+            continue
+        out |= region
+        # The source may have stayed normal during a one-way substitution.
+        if 1 - retained > materials.disagreement[j]:
+            out |= (
+                cv.resize(
+                    other.astype("B"), prior.shape[::-1], interpolation=cv.INTER_NEAREST
+                )
+                > 0
+            )
+    return out
+
+
+def spread_warning(inventory, image, prior):
+    if not prior.any() or inventory.exchange is None:
+        return prior
+    materials = inventory.materials
+    probability = encode(materials.model, patches(image)[None])[0]
+    return complete_regions(materials, inventory.exchange.pairs, probability, prior)

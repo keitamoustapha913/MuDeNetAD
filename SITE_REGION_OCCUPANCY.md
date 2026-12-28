@@ -23,7 +23,7 @@ We reconsider only exact whole-region warnings. We require enough visible center
 | 7 | Extension and radius | 83.702% | 73.334% | 26.314% | 81.236% |
 | 7 | Extension and learned occupancy | 83.958% | 76.602% | 27.571% | 82.283% |
 
-Both methods refit on healthy photos and reproduced their prototype masks pixel for pixel. The circle also shrank logical photo 054 incorrectly. The learned model preserved all logical predictions. On 007 it marked 7,584 pixels in the first run, with 4,748 correct. The smaller mask reduced excess area at the cost of some missed pixels.
+A fresh end-to-end refit reproduced the learned scores at both seeds. Both methods refit on healthy photos and reproduced their prototype masks pixel for pixel. The circle also shrank logical photo 054 incorrectly. The learned model preserved all logical predictions. On 007 it marked 7,584 pixels in the first run, with 4,748 correct. The smaller mask reduced excess area at the cost of some missed pixels.
 
 No method produced an alarm on the 102 healthy photos. None reduced the 52 and 54 complete misses out of 90 damaged boxes. This is a retrospective improvement in outlining existing detections. Fifteen large structural annotations account for 82.3% of all structural pixels, so pooled results alone can be misleading.
 

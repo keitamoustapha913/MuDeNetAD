@@ -4,7 +4,12 @@ from types import SimpleNamespace
 import numpy as np
 import torch
 
-from normal_parts.site_region_exchange import Exchange, fit, pair_features
+from normal_parts.site_region_exchange import (
+    Exchange,
+    complete_regions,
+    fit,
+    pair_features,
+)
 from normal_parts.site_region_local import PatchBank
 
 
@@ -52,3 +57,39 @@ class RegionExchangeTests(unittest.TestCase):
         self.assertEqual(local.sum(), 1)
         x[:4] = 1
         self.assertIsNone(bank.refine(x, m))
+
+    def test_fill_widespread_transfer_and_check_partner_independently(self):
+        left = np.zeros((32, 80), bool)
+        left[:, :40] = True
+        material = SimpleNamespace(
+            parts=[(left, 0), (~left, 1)], disagreement=[0.1, 0.1]
+        )
+        pairs = np.array([[0, 1]])
+        p = np.zeros((*left.shape, 2), "f")
+        p[left] = [0.3, 0.7]
+        p[~left] = [0, 1]
+        prior = left.copy()
+        prior[:8] = False
+        out = complete_regions(material, pairs, p, prior)
+        np.testing.assert_array_equal(out, left)
+        self.assertFalse(prior[:8].any())
+        p[~left] = [0.2, 0.8]
+        self.assertTrue(complete_regions(material, pairs, p, prior).all())
+        prior[9:] = False
+        np.testing.assert_array_equal(
+            complete_regions(material, pairs, p, prior), prior
+        )
+
+    def test_local_replacement_is_not_a_diffuse_mixture(self):
+        left = np.zeros((32, 80), bool)
+        left[:, :40] = True
+        material = SimpleNamespace(
+            parts=[(left, 0), (~left, 1)], disagreement=[0.1, 0.1]
+        )
+        p = np.zeros((*left.shape, 2), "f")
+        p[:, :, 1] = 1
+        p[:, :16] = [1, 0]
+        prior = left.copy()
+        prior[:, :16] = False
+        out = complete_regions(material, np.array([[0, 1]]), p, prior)
+        np.testing.assert_array_equal(out, prior)

@@ -24,7 +24,7 @@ from .site_partial_component import PartialComponent
 from .site_partner import Partner
 from .site_radial_scale import RadialScale
 from .site_region_contrast import RegionContrast
-from .site_region_exchange import Exchange
+from .site_region_exchange import Exchange, spread_warning
 from .site_region_inventory import RegionInventory
 from .site_region_local import LocalPatches
 from .site_region_occupancy import Occupancy
@@ -61,6 +61,7 @@ class Inventory:
     link_cells: LinkCells | None = None
     expansion: Expansion | None = None
     contrast: RegionContrast | None = None
+    spread: bool = False
     span_residual: SpanResidual | None = None
     faint_opening: FaintOpening | None = None
 
@@ -93,6 +94,7 @@ class Inventory:
         span_residual=False,
         expansion=False,
         contrast=False,
+        spread=False,
         partner=None,
         occupancy=None,
         link_cells=None,
@@ -107,7 +109,7 @@ class Inventory:
             presence=presence,
             link=link,
             motion=motion,
-            exchange=exchange,
+            exchange=exchange or spread,
             local=local,
             partial=partial,
         )
@@ -145,6 +147,8 @@ class Inventory:
             model.interior = Interior.learn(
                 model.model.compact, train, validation, seed
             )
+        if spread and model is not None and isinstance(model.model, RegionInventory):
+            model.spread = True
         if contrast and model is not None and isinstance(model.model, RegionInventory):
             model.contrast = RegionContrast.learn(model.model, train, validation)
         if expansion and model is not None and isinstance(model.model, BorderLink):
@@ -295,6 +299,8 @@ class Inventory:
             prior = self.occupancy.predict(self.model.mix, image, prior)
         if self.contrast is not None:
             prior = self.contrast.predict(self.model.materials, image, prior)
+        if self.spread:
+            prior = spread_warning(self.model, image, prior)
         if self.expansion is not None:
             prior = self.expansion.predict(self.model.bridge, image, prior)
         if self.link_cells is not None:

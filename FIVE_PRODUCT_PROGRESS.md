@@ -1285,3 +1285,5 @@ The [five-product inventory run through the outline check](SITE_RADIAL_SCALE.md#
 [Learning occupancy from relative position](SITE_REGION_OCCUPANCY.md) narrowed whole-compartment warnings in the shared breakfast-box model. Paired structural Dice rose to 81.21% and 76.60%. Both seeds outperformed the circular comparison and preserved the original logical predictions. The number of completely missed defects stayed unchanged.
 
 [Comparing local contrast with the whole material](SITE_REGION_CONTRAST.md) raised breakfast-box structural Dice to 86.21% and 79.72% in paired replays. Seed 7 still missed parts of several large mixtures.
+
+[Checking the spread of exchanged materials](SITE_REGION_SPREAD.md) raised breakfast-box structural Dice to 86.92% and 86.19% in paired replays. Both runs still missed most of the 75 smaller defects.
