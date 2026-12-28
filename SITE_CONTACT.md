@@ -19,6 +19,21 @@ The first run recovered photos 024, 026, 028 and 032. The second recovered 024 a
 
 The window location is learned. The geometry assumptions, nearest-tip rule and outline construction are engineered. This check leaves existing outlines alone, including incomplete ones. Test errors informed development, so the results need independent validation.
 
+## Completing a partial warning
+
+The earlier check skipped every photo with an existing warning. On some detached ends a separate detector already marked the exposed wire. That prevented the learned window from adding the missing part inside the opening.
+
+The fourth output, `contact_supported`, keeps the earlier outline and adds just the learned window if the classifier reports an empty opening at a reliable angle. The existing warning must fit within the area of one exterior crop and more than half its pixels must fall in that opening's exterior crop. This spatial rule is engineered. It prevents a distant mark or a warning along the entire wire from triggering completion. For example, adding the window indiscriminately on 039 would have lowered seed 42 Dice from 69.05% to 39.95%.
+
+| Seed | Photos improved | Pooled structural Dice (%) | Mean per damaged connector (%) |
+|---|---|---:|---:|
+| 42 | 027, 029, 031 | 87.69 → 87.73 | 67.45 → 67.96 |
+| 7 | 026, 027, 028, 029, 031 | 86.95 → 87.01 | 66.64 → 67.62 |
+
+All changed outlines improved. On 026 in seed 7 the earlier mask covered 151 of 436 defective pixels. Adding the window raised that to 331, with 190 false positive pixels in the final outline. Dice rose from 49.11% to 69.17%. Complete misses stayed at 10 and 9 of 85. Healthy and logical counts were unchanged.
+
+This comparison reused earlier per-photo counts. For eligible existing warnings where the connection check fired, we checked the reconstructed or cached masks against the previous pixel and overlap counts before scoring the union. Only connectors activated this stage. This is a retrospective replay, pending a fresh fit of the complete pipeline.
+
 ## Reproduce
 
 Run the following from the repository root with the five dataset paths set. The full command refits earlier stages too.

@@ -166,13 +166,23 @@ def masks(z, b, reg, shape):
     return window, out > 0
 
 
+def at_opening(z, depth, points):
+    """Does most of the warning fall in the exposed part of this slot crop?"""
+    height, width = z.crops.shape[1:3]
+    relative = points - z.centers[z.selected]
+    along = relative @ z.step
+    across = relative @ np.array([-z.step[1], z.step[0]])
+    inside = (along >= 0) & (along < width - depth) & (abs(across) < height / 2)
+    return 2 * inside.sum() > len(points)
+
+
 @dataclass
 class Contact:
     bridge: object
     net: tuple
     limits: np.ndarray
     tilt: float
-    names = ("contact_window", "contact_extent", "contact_aligned")
+    names = ("contact_window", "contact_extent", "contact_aligned", "contact_supported")
 
     @classmethod
     def learn(cls, visible, train, val, seed):
@@ -192,20 +202,32 @@ class Contact:
         return cls(b, net, limits, tilt)
 
     def options(self, im, prior):
+        points = None
         if prior.any():
-            return [prior] * len(self.names)
+            b = self.bridge
+            area = (2 * round(b.pitch / 2) + 1) * round(3 * b.width)
+            if prior.sum() > area:
+                return [prior] * len(self.names)
+            points = np.argwhere(b.orient(prior))[:, ::-1]
         row = supports(im, self.bridge)
         if row is None:
             return [prior] * len(self.names)
         out = [prior.copy() for _ in self.names]
         for z, limit in zip(row, self.limits, strict=True):
+            if points is not None and not at_opening(z, self.bridge.depth, points):
+                continue
             if score(self.net, z) >= limit:
                 continue
             window, extent = masks(
                 z, self.bridge, self.net[-1], self.bridge.orient(prior).shape
             )
+            if points is not None:
+                if abs(z.step[1]) <= self.tilt:
+                    out[3] |= self.bridge.orient(window)
+                continue
             out[0] |= self.bridge.orient(window)
             out[1] |= self.bridge.orient(extent)
             if abs(z.step[1]) <= self.tilt:
                 out[2] |= self.bridge.orient(extent)
+                out[3] |= self.bridge.orient(extent)
         return out

@@ -29,7 +29,7 @@ class ContactTests(unittest.TestCase):
 
     def test_preserve_existing_warning(self):
         prior = np.eye(4, dtype=bool)
-        model = contact.Contact(None, (), np.zeros(2), 0)
+        model = contact.Contact(SimpleNamespace(pitch=1, width=1), (), np.zeros(2), 0)
         for mask in model.options(None, prior):
             np.testing.assert_array_equal(mask, prior)
 
@@ -44,8 +44,49 @@ class ContactTests(unittest.TestCase):
             patch.object(contact, "score", side_effect=[-2, -1]),
             patch.object(contact, "masks", return_value=(mark, mark)) as project,
         ):
-            _, extent, aligned = model.options(None, prior)
+            _, extent, aligned, supported = model.options(None, prior)
         project.assert_called_once()
         np.testing.assert_array_equal(extent, mark)
         self.assertFalse(aligned.any())
+        self.assertFalse(supported.any())
         self.assertFalse(prior.any())
+
+    def test_complete_only_matching_opening_and_keep_original_outline(self):
+        bridge = SimpleNamespace(orient=lambda a: a.T, depth=2, pitch=4, width=2)
+        model = contact.Contact(bridge, (None,), np.zeros(1), 0)
+        z = SimpleNamespace(
+            crops=np.zeros((2, 5, 8, 3)),
+            selected=1,
+            centers=np.array([[8, 1], [8, 6]]),
+            step=np.array([-1, 0]),
+        )
+        window = np.zeros((10, 12), bool)
+        window[6, 9] = True
+        extent = window.copy()
+        extent[6, 7] = True
+        for y in (1, 6):
+            prior = np.zeros((12, 10), bool)
+            prior[4:7, y] = True
+            original = prior.copy()
+            with (
+                patch.object(contact, "supports", return_value=[z]),
+                patch.object(contact, "score", return_value=-1),
+                patch.object(contact, "masks", return_value=(window, extent)),
+            ):
+                *controls, supported = model.options(None, prior)
+            for mask in [prior, *controls]:
+                np.testing.assert_array_equal(mask, original)
+            np.testing.assert_array_equal(
+                supported, original | window.T if y == 6 else original
+            )
+
+    def test_half_inside_is_insufficient(self):
+        z = SimpleNamespace(
+            crops=np.zeros((2, 5, 8, 3)),
+            selected=0,
+            centers=np.zeros((2, 2)),
+            step=np.array([1, 0]),
+        )
+        self.assertFalse(
+            contact.at_opening(z, 2, np.array([[1, 0], [6, 0], [3, 2], [-1, 0]]))
+        )
