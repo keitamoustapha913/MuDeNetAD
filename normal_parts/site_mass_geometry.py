@@ -127,8 +127,9 @@ class Geometry:
     table: np.ndarray
 
     @classmethod
-    def learn(cls, images, seed):
-        table = weights(images, seed)
+    def learn(cls, images, seed, *, table=None):
+        if table is None:
+            table = weights(images, seed)
         centers = candidates(average(images, table))
         if len(centers) < 2:
             return None

@@ -43,11 +43,11 @@ class VisibleInventory:
         return cls(mass, detail)
 
     @classmethod
-    def learn_from_mass(cls, train, validation, seed):
+    def learn_from_mass(cls, train, validation, seed, *, table=None):
         """Learn positions from changing material without geometric peak targets."""
         from .site_mass_geometry import Geometry, alignment
 
-        geometry = Geometry.learn(train, seed)
+        geometry = Geometry.learn(train, seed, table=table)
         if geometry is None:
             return None
         centers = geometry.refine(train, borders=True)

@@ -49,3 +49,20 @@ A fresh fit with `--spans` gave the following results on the same bag test set. 
 | Missing check with envelope | 9 / 10 | 29 / 27 | 129 / 131 | 62.78 / 64.37% | 84.87 / 86.44% |
 
 The length model explains most of the additional hits. The envelope improves pooled overlap without finding another defective photograph. The partner model loses hits in both runs. The gap between pooled and per-photo Dice remains large.
+
+## Shared discovery and rotation check
+
+`Inventory.learn(train, validation, seed)` fits one material response from healthy examples. It tests whether that response forms [stable sites](SITE_MASS_GEOMETRY.md) with reliable boundaries and no validation quantity alarms. If this fails, it reuses the same response to search for freely moving parts. A return value of `None` means neither hypothesis qualified. An abstention offers no prediction and must be counted separately when discussing coverage. The ordering and qualification tests are manually designed.
+
+For a mobile inventory we keep whole-inventory alarms first and then local compact alarms. Otherwise we apply the length detector to the original photograph and three quarter-turns, rotating each mask back into the original coordinates. We compare three ways of using the same four predictions.
+
+* Union accepts every predicted pixel.
+* Pixel vote requires three views to mark the same pixel.
+* Image vote (`turns`) requires at least three nonempty views and keeps the union of their outlines, including any pixels marked only by the fourth view.
+
+The image vote can join unrelated alarms. Only the local length check is repeated at different angles. A rotation of the entire system could still change the prediction. Test errors informed these choices.
+
+```bash
+python -m normal_parts.site_mobile_material_check "$BAGS" --turns
+python -m normal_parts.site_mobile_material_check "$JUICE" "$BREAKFAST" "$BAGS" "$PINS" "$CONNECTORS" --shared
+```

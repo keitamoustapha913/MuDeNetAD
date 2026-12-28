@@ -127,8 +127,8 @@ class MobileMaterial:
     encoders: list
 
     @classmethod
-    def learn(cls, train, validation, seed, *, control=False):
-        pattern = template(train, weights(train, seed))
+    def learn(cls, train, validation, seed, *, control=False, table=None):
+        pattern = template(train, weights(train, seed) if table is None else table)
         if pattern is None:
             return None, {"reason": "no pattern"}
         rows = np.stack([scan(im, pattern) for im in train])
@@ -199,21 +199,38 @@ def envelope(region):
     return box
 
 
+def turn_masks(image, original, detect):
+    """Align length predictions from all four orientations to the original."""
+    masks = [original]
+    for k in range(1, 4):
+        rotated = np.ascontiguousarray(np.rot90(image, k))
+        masks.append(np.rot90(detect(rotated), -k))
+    votes = np.sum(masks, axis=0)
+    majority = sum(mask.any() for mask in masks) >= 3
+    return {
+        "union": votes > 0,
+        "pixel_vote": votes >= 3,
+        "turns": (votes > 0) & majority,
+    }
+
+
 @dataclass
 class MobileInventory:
     compact: MobileMaterial
     span: object
 
     @classmethod
-    def learn(cls, train, validation, seed, *, control=False):
+    def learn(cls, train, validation, seed, *, control=False, table=None):
         from .site_span_partner import Span
 
-        compact, report = MobileMaterial.learn(train, validation, seed, control=control)
+        compact, report = MobileMaterial.learn(
+            train, validation, seed, control=control, table=table
+        )
         if compact is None:
             return None, report
         return cls(compact, Span.learn(train, validation, seed)), report
 
-    def options(self, image):
+    def options(self, image, *, turns=False):
         masks = self.compact.options(image)
         if self.span is None:
             return masks
@@ -223,13 +240,24 @@ class MobileInventory:
         masks["length"] = dense
         masks["missing"] = missing
         masks["partner"] = partner
-        masks["envelope"] = (
-            envelope(region)
-            if np.array_equal(missing, region) or np.array_equal(compact, region)
-            else missing
-        )
+        broad = np.array_equal(missing, region) or np.array_equal(compact, region)
+        masks["envelope"] = envelope(region) if broad else missing
+        if turns:
+            if broad or compact.any():
+                keep = masks["envelope"] if broad else compact
+                masks.update(dict.fromkeys(("union", "pixel_vote", "turns"), keep))
+            else:
+                masks.update(turn_masks(image, dense, self.length_mask))
         return masks
 
-    def predict(self, image):
-        masks = self.options(image)
-        return masks.get("envelope", masks["matched"])
+    def length_mask(self, image):
+        from . import extent_dense
+
+        record = extent_dense.observe(image, self.span.dense)
+        return extent_dense.outline(
+            image.shape[:2], record, self.span.limits, self.span.dense[-1]
+        )
+
+    def predict(self, image, *, turns=False):
+        masks = self.options(image, turns=turns)
+        return masks.get("turns" if turns else "envelope", masks["matched"])

@@ -62,3 +62,73 @@ class MobileMaterialTests(unittest.TestCase):
         mask = np.eye(10, dtype=bool)
         compact.options.return_value = {"matched": mask}
         self.assertIs(mobile.MobileInventory(compact, None).predict(None), mask)
+
+    def test_vote_aligns_non_square_masks_and_retains_partial_edges(self):
+        image = np.zeros((5, 9), dtype="B")
+        image[1, 3:6] = [1, 2, 3]
+        predictions = iter((1, 2, 3))
+
+        def detect(view):
+            self.assertTrue(view.flags.c_contiguous)
+            return view == next(predictions)
+
+        options = mobile.turn_masks(image, np.zeros_like(image, bool), detect)
+        np.testing.assert_array_equal(options["turns"], image > 0)
+        self.assertFalse(options["pixel_vote"].any())
+
+    def test_two_views_are_insufficient_for_majority(self):
+        image = np.eye(4, 9, dtype=bool)
+        masks = iter(
+            [np.rot90(image), np.zeros_like(image), np.rot90(image, 3) & False]
+        )
+        options = mobile.turn_masks(image, image, lambda _: next(masks))
+        self.assertFalse(options["turns"].any())
+        np.testing.assert_array_equal(options["union"], image)
+
+    def test_whole_inventory_takes_priority_over_length(self):
+        from unittest.mock import Mock
+
+        compact, span = Mock(), Mock()
+        region = compact.boundary = np.eye(6, dtype=bool)
+        compact.options.return_value = {"matched": region}
+        extra = region | np.fliplr(region)
+        span.options.return_value = [extra] * 4
+        model = mobile.MobileInventory(compact, span)
+        self.assertTrue(model.predict(None, turns=True).all())
+
+
+class SharedInventoryTests(unittest.TestCase):
+    def test_mobile_reuses_layout_material_and_can_abstain(self):
+        from unittest.mock import patch
+
+        from normal_parts import site_inventory as inventory
+
+        with (
+            patch.object(inventory, "weights") as weights,
+            patch.object(
+                inventory.VisibleInventory, "learn_from_mass", return_value=None
+            ) as fixed,
+            patch.object(
+                inventory.MobileInventory, "learn", return_value=(None, {})
+            ) as loose,
+        ):
+            self.assertIsNone(inventory.Inventory.learn("train", "val", 42))
+            weights.assert_called_once_with("train", 42)
+            for fit in (fixed, loose):
+                fit.assert_called_once_with(
+                    "train", "val", 42, table=weights.return_value
+                )
+
+    def test_validated_layout_short_circuits_mobile_fit(self):
+        from unittest.mock import patch
+
+        from normal_parts import site_inventory as inventory
+
+        with (
+            patch.object(inventory, "weights"),
+            patch.object(inventory.VisibleInventory, "learn_from_mass") as fixed,
+            patch.object(inventory.MobileInventory, "learn") as loose,
+        ):
+            model = inventory.Inventory.learn("train", "val", 7)
+            self.assertIs(model.predict("im"), fixed.return_value.predict.return_value)
+            loose.assert_not_called()

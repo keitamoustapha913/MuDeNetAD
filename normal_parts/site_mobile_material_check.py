@@ -10,17 +10,23 @@ import torch
 from localization_metrics import load_mask
 
 from .data import load_normals, read
+from .site_inventory import Inventory
 from .site_mass_geometry_check import summarize
 from .site_mobile_material import MobileInventory, MobileMaterial
 
 
-def check(root, spans=False):
+def check(root, spans=False, turns=False, shared=False):
+    spans = spans or turns
     train = load_normals(root / "train/good")
     validation = load_normals(root / "validation/good")
     for seed in (42, 7):
-        model, report = (MobileInventory if spans else MobileMaterial).learn(
-            train, validation, seed, control=True
-        )
+        if shared:
+            model = Inventory.learn(train, validation, seed)
+            report = type(model.model).__name__ if model else "abstain"
+        else:
+            model, report = (MobileInventory if spans else MobileMaterial).learn(
+                train, validation, seed, control=True
+            )
         print(root.name, seed, report, flush=True)
         if model is None:
             continue
@@ -28,7 +34,11 @@ def check(root, spans=False):
         for path in sorted(root.glob("test/*/*.png")):
             image = read(path)
             group = path.parent.name
-            masks = model.options(image)
+            masks = (
+                model.options(image, turns=True)
+                if turns and not shared
+                else model.options(image)
+            )
             truth = (
                 load_mask(root, group, path, image.shape[:2])
                 if group != "good"
@@ -54,6 +64,16 @@ if __name__ == "__main__":
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     parser.add_argument("--spans", action="store_true")
+    parser.add_argument(
+        "--turns",
+        action="store_true",
+        help="compare rotated length predictions (implies --spans)",
+    )
+    parser.add_argument(
+        "--shared",
+        action="store_true",
+        help="discover fixed or mobile inventory, including rotated lengths",
+    )
     args = parser.parse_args()
     for root in args.roots:
-        check(root, args.spans)
+        check(root, args.spans, args.turns, args.shared)
