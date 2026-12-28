@@ -11,6 +11,8 @@ from .site_assortment import Assortment, deviation
 from .site_crowd import Crowd, interiorvec, locate
 from .site_material_codes import MaterialCodes
 from .site_orbit import vacancy
+from .site_region_exchange import Exchange
+from .site_region_local import LocalPatches
 from .site_region_patterns import Patterns
 
 
@@ -29,6 +31,8 @@ class RegionInventory:
     materials: MaterialCodes
     mix: Assortment
     patterns: Patterns | None = None
+    exchange: Exchange | None = None
+    local: LocalPatches | None = None
 
     @classmethod
     def learn(cls, materials, train, validation, seed):
@@ -90,8 +94,15 @@ class RegionInventory:
         masks = self.review(image, self.materials.options(image), points)
         if self.patterns is not None:
             masks["patterns"] = self.patterns.predict(image, masks["region_mix"])
+        if self.exchange is not None:
+            prior = masks.get("patterns", masks["region_mix"])
+            masks["exchange"] = self.exchange.predict(self.materials, image, prior)
+        if self.local is not None:
+            masks["local"] = self.local.predict(image, masks["exchange"])
         return masks
 
     def predict(self, image):
         masks = self.options(image)
-        return masks.get("patterns", masks["region_mix"])
+        if "local" in masks:
+            return masks["local"]
+        return masks.get("exchange", masks.get("patterns", masks["region_mix"]))

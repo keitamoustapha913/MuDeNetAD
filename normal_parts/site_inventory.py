@@ -7,7 +7,10 @@ from .site_mass_geometry import weights
 from .site_material_codes import MaterialCodes
 from .site_mobile_material import MobileInventory
 from .site_motion_inventory import MotionInventory
+from .site_partial_component import PartialComponent
+from .site_region_exchange import Exchange
 from .site_region_inventory import RegionInventory
+from .site_region_local import LocalPatches
 from .site_region_patterns import Patterns
 from .site_visible_inventory import VisibleInventory
 
@@ -23,6 +26,8 @@ class Inventory:
         | BorderLink
     )
 
+    partial: PartialComponent | None = None
+
     @classmethod
     def learn(
         cls,
@@ -35,8 +40,13 @@ class Inventory:
         presence=False,
         link=False,
         motion=False,
+        exchange=False,
+        local=False,
+        partial=False,
     ):
         """Try stable sites, moving parts, materials, paired supports and motion groups."""
+        exchange = exchange or local
+        patterns = patterns or exchange
         link = link or motion
         table = weights(train, seed)
         layout = VisibleInventory.learn_from_mass(train, validation, seed, table=table)
@@ -46,6 +56,11 @@ class Inventory:
         if mobile is not None:
             if presence:
                 mobile.fit_checks(train, validation, seed, presence=True)
+            if partial:
+                return cls(
+                    mobile,
+                    PartialComponent.learn(mobile.compact, train, validation, seed),
+                )
             return cls(mobile)
         materials = MaterialCodes.learn(train, validation, seed)
         if materials is None:
@@ -65,6 +80,14 @@ class Inventory:
                     inventory.patterns = Patterns.learn(
                         inventory.materials.parts, train, validation, seed
                     )
+                if exchange:
+                    inventory.exchange = Exchange.learn(
+                        inventory.materials, train, seed
+                    )
+                if local and inventory.exchange is not None:
+                    inventory.local = LocalPatches.learn(
+                        inventory.materials.parts, train, validation
+                    )
                 return cls(inventory)
         return cls(materials)
 
@@ -79,5 +102,8 @@ class Inventory:
 
     def predict(self, image):
         if isinstance(self.model, MobileInventory):
-            return self.model.predict(image, turns=True)
+            prior = self.model.predict(image, turns=True)
+            if self.partial is not None:
+                return self.partial.predict(self.model.compact, image, prior)
+            return prior
         return self.model.predict(image)

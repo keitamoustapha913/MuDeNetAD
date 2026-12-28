@@ -41,11 +41,19 @@ def metrics(rows):
     return totals
 
 
-def check(root, seed):
+def check(root, seed, *, exchange=False, local=False, partial=False):
     train = load_normals(root / "train/good")
     validation = load_normals(root / "validation/good")
     model = Inventory.learn(
-        train, validation, seed, patterns=True, presence=True, motion=True
+        train,
+        validation,
+        seed,
+        patterns=True,
+        presence=True,
+        motion=True,
+        exchange=exchange,
+        local=local,
+        partial=partial,
     )
     if model is None:
         print(root.name, seed, "abstain", flush=True)
@@ -78,11 +86,23 @@ def check(root, seed):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument("--exchange", action="store_true")
+    parser.add_argument("--local", action="store_true")
+    parser.add_argument("--partial", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     for seed in (42, 7):
-        groups = [check(root, seed) for root in args.roots]
+        groups = [
+            check(
+                root,
+                seed,
+                exchange=args.exchange,
+                local=args.local,
+                partial=args.partial,
+            )
+            for root in args.roots
+        ]
         if all(groups):
             print(
                 "all supplied collections",

@@ -35,3 +35,18 @@ This comparison combines the unchanged branches from three diagnostic commands. 
 | Splicing connectors | Paired supports | 94.008 / 93.980% | 75.643 / 75.544% | 13 / 13 | 0 / 0 |
 
 All ten pooled logical comparisons exceed 80%. The lower per-photo results on bags and connectors show why a pooled score alone is insufficient. The preliminary end-to-end seed 42 results also expose a gap in physical damage localization. Structural Dice was 46.32% for boxes, 1.79% for bags and 15.60% for pins. These branches were designed to inspect inventory. Treat the results as a baseline for adding physical damage detection.
+
+## First complete pass through the shared predictor
+
+The seed 42 run used the default end-to-end command above. It includes all 1,568 photographs. Subsequent experiments on [region size](SITE_REGION_EXCHANGE.md) and [partly visible components](SITE_PARTIAL_COMPONENT.md) are disabled in this baseline.
+
+| Product | Logical Dice | Structural Dice | Combined Dice | Structural misses |
+|---|---:|---:|---:|---:|
+| Juice bottles | 85.285% | 74.405% | 83.917% | 10/94 |
+| Breakfast boxes | 86.994% | 46.321% | 76.428% | 56/90 |
+| Screw bags | 88.882% | 1.794% | 78.873% | 61/82 |
+| Pushpins | 91.398% | 15.600% | 89.696% | 67/81 |
+| Splicing connectors | 94.008% | 13.952% | 89.890% | 76/85 |
+| Pooled | 89.285% | 36.006% | 82.102% | 270/432 |
+
+There were 26 logical misses and 16 healthy alarms. Average per-photo Dice was 79.327% for logical defects, 19.900% for structural defects and 53.474% across all 993 defective photos. Large logical masks dominate the pooled combined score. None of the five structural scores reached 85%.
