@@ -37,3 +37,14 @@ Compare shuffle_location, split_single, split_pair and split_surface.
 python -m unittest tests.test_site_split
 python -m normal_parts.site_correspond_gate_check "$JUICE" "$BREAKFAST" "$BAGS" "$PINS" "$CONNECTORS" --split
 ```
+
+## Five-product verification
+
+A fresh run at 5f2a9b4 retrained the pipeline through `split_surface` using seeds 42 and 7. Both runs scored 330 bottles, 275 boxes, 341 bags, 310 pushpin trays and 312 connectors. For each seed the complete record of annotated, overlapping and predicted pixel counts matched the earlier replay across all 1,568 photographs. This verifies counts on the development data. It does not establish identical mask geometry, blind generalization or reproducibility of later stages.
+
+The digests cover `hashlib.sha256(json.dumps(records[seed, "split_surface"], sort_keys=True).encode()).hexdigest()` using the dictionary returned by the five-product runner with `split=True`.
+
+| Seed | SHA-256 for both fresh run and replay |
+|---|---|
+| 42 | `da5588e4ab267982714859812a60b69c842b7d3acc945a072530cb2bdae60dde` |
+| 7 | `4f6e6a09979bfc5e58f9dbce54ee80b5a7741ef6fc53e96d71e4e5b64b1aa5ca` |
