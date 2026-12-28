@@ -18,7 +18,7 @@ We train on good examples. People still design some checks, such as how to follo
 
 ## Latest experimental results
 
-[Verifying extra components](SITE_RANK.md) and [checking the direction of each part](SITE_STEM.md) recovered the last complete logical misses in screw bags. Both runs now overlap the marked region on all 561 logical photos. Even a small overlap counts here. Mean logical Dice per photo was 85.65% and 85.80% across the five products. Each product exceeded 80% on that measure in both runs. Of the 561 individual logical photos, 456 and 462 exceeded 80% Dice. No logical photo fell below 50% Dice in either run.
+[Verifying extra components](SITE_RANK.md) and [checking the direction of each part](SITE_STEM.md) recovered the last complete logical misses in screw bags. Both runs now overlap the marked region on all 561 logical photos. Even a small overlap counts here. Mean logical Dice per photo was 85.70% and 85.96% across the five products. Each product exceeded 80% on that measure in both runs. Of the 561 individual logical photos, 457 and 467 exceeded 80% Dice. No logical photo fell below 50% Dice in either run.
 
 [Learning to outline faint reflections](SITE_GLAZE.md) recovered four more physical defects in breakfast boxes in both runs. Mean structural Dice per damaged box rose to 46.61% and 50.06%. No additional healthy photos triggered alarms.
 
@@ -86,7 +86,9 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning where the bend begins](SITE_RIBBON.md) replaced the rule that drew an outline along the whole tip. Dice on tray 067 rose from 77.48% to 82.29% and 78.84%. The learned outlines included fewer healthy pixels but missed more damaged pixels. No other final masks changed.
 
-[Tracking component centers with a shared network](SITE_BEACON.md) reduced average position errors after simulated camera motion on healthy bags and trays. Tray counting Dice improved in one training run and declined in the other. The first run also added healthy alarms. This experiment is excluded from the localization scores below.
+[Tracking component centers with a shared network](SITE_BEACON.md) reduced average position errors after simulated camera motion on healthy bags and trays. Tray counting Dice improved in one training run and declined in the other. The first run also added healthy alarms. That version kept the previous reference positions.
+
+[Relearning the layout and the normal area of each site](SITE_REBASE.md) raised pushpin logical Dice from 92.69% and 92.72% to 93.18% and 93.54%. It changed 78 logical outlines in each run, improving 45 and 54 of them. The full detector retained its existing healthy alarms. No other product changed.
 
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
@@ -95,9 +97,9 @@ Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal p
 | Juice bottle | 87.59 / 87.53 | 86.08 / 86.29 | 87.40 / 87.37 | 0 / 0 | 2 / 1 |
 | Breakfast box | 90.07 / 90.00 | 88.55 / 87.93 | 89.75 / 89.60 | 0 / 0 | 14 / 12 |
 | Screw bag | 85.35 / 85.38 | 85.73 / 85.45 | 85.36 / 85.38 | 0 / 0 | 4 / 4 |
-| Pushpins | 92.69 / 92.72 | 85.32 / 85.54 | 92.59 / 92.62 | 0 / 0 | 0 / 0 |
+| Pushpins | 93.18 / 93.54 | 85.32 / 85.54 | 93.06 / 93.42 | 0 / 0 | 0 / 0 |
 | Splicing connectors | 94.86 / 94.85 | 86.79 / 85.97 | 94.45 / 94.40 | 0 / 0 | 1 / 1 |
-| All products | 89.49 / 89.47 | 87.64 / 87.20 | 89.32 / 89.28 | 0 / 0 of 561 | 21 / 18 of 432 |
+| All products | 89.53 / 89.54 | 87.64 / 87.20 | 89.36 / 89.34 | 0 / 0 of 561 | 21 / 18 of 432 |
 
 Both runs passed all 15 pooled thresholds and each flagged 9 of 575 healthy products. Mean Dice per damaged photo was 72.79% and 72.84%. The biggest physical weakness remains breakfast boxes. When any single photograph was removed, 13 of 15 targets held in the first run and 14 in the second. Screw bags remained sensitive to this check in both runs and pushpins in the first. The audit checks source annotation areas and archived counts. Earlier experiments informed model choices and a blind test remains necessary.
 
@@ -110,9 +112,9 @@ Dice measures how closely the highlighted area matches the marked problem. The p
 | Juice bottle | 85.60 / 85.52 | 78.17 / 78.66 | 82.64 / 82.79 |
 | Breakfast box | 86.98 / 87.01 | 59.39 / 60.22 | 72.63 / 73.07 |
 | Screw bag | 82.88 / 83.54 | 76.89 / 76.86 | 80.64 / 81.04 |
-| Pushpins | 88.16 / 88.29 | 79.76 / 80.42 | 84.21 / 84.58 |
+| Pushpins | 88.49 / 89.23 | 79.76 / 80.42 | 84.38 / 85.08 |
 | Splicing connectors | 86.08 / 86.03 | 70.45 / 68.68 | 79.20 / 78.39 |
-| All products | 85.65 / 85.80 | 72.79 / 72.84 | 80.06 / 80.17 |
+| All products | 85.70 / 85.96 | 72.79 / 72.84 | 80.09 / 80.25 |
 
 Breakfast boxes show why both views matter. The first run scored 88.55% on pooled damage pixels but missed the marked area entirely on 14 of 90 damaged boxes.
 
