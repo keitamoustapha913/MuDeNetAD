@@ -42,6 +42,8 @@ A [network trained on the two ends of healthy parts](SITE_BARE_ENDS.md) narrowed
 
 The [angular gap experiment](SITE_ARC_GAP.md) corrected a whole-bag warning on a washer with a 102-pixel defect. Structural Dice reached 11.72% and 11.66% on the paired replay. One large warning and many missed defects remain.
 
+[Searching beyond the original candidates](SITE_ARC_GAP.md#looking-beyond-the-original-candidates) located the last overlooked fragment behind a whole-bag warning. The separate inventory detector reached 17.56% and 18.39% structural Dice on bags. It still missed 47 and 46 of 82 damaged photos.
+
 ## What did the inspector learn?
 
 | Product | What a good example teaches | Example of a logical problem |

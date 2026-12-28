@@ -41,3 +41,25 @@ python -m normal_parts.site_inventory_check "$BAGS" --partial --local --unseen -
 ```
 
 For paired controls call `ArcGap.predict` on the same incoming masks with method 0, 1 or 2 in the order above. The default is 2.
+
+## Looking beyond the original candidates
+
+The nearest proposed center on damaged bag 017 was about 41 pixels from the annotated region's centroid. The original search completely overlooked a broken part. In this case even a perfect classifier on the proposed parts would be inspecting the wrong locations.
+
+The optional `--arc-search` includes the preceding angular gap experiment. When a broad warning remains and too few compact parts were recognized, let strong image edges vote for a possible center along their brightness gradient. Use the learned inner and outer radii with opposite signs. Remove locations close to known parts and those outside the learned support. At the strongest remaining peak multiply vote strength by the neural probability of a gap in the most suspicious direction. Require more joint evidence than on any healthy validation photo, then project the existing angular outline around this new center.
+
+The largest raw vote on a logical case in the first run was 7.32 on 073, above the 4.49 observed on the broken part. On 073 the network saw little evidence of a gap. Joint scores were 0.09 and 0.31 for that logical case and 4.20 and 4.24 on 017, against validation maxima of 2.07 and 2.08. The gradient voting, peak exclusion and combination rule are engineered. We explored other combinations on the same test examples.
+
+| Seed | Structural Dice | Mean per damaged photo | Logical Dice | Combined Dice | Misses / 82 |
+|---|---:|---:|---:|---:|---:|
+| 42 | 17.561% | 22.632% | 88.882% | 87.784% | 47 |
+| 7 | 18.387% | 21.292% | 90.220% | 89.136% | 46 |
+
+In the paired replay only 017 changed. Its previous warnings of 124,722 and 144,324 pixels became 257 and 230 pixels, covering 203 and 182 of 697 annotated pixels. The search found the part in both runs but covered less than a third of the actual damage. The result rests on a single photo.
+
+This removed the final structural warning larger than 100,000 pixels. Of the remaining complete misses, 42 and 40 had empty predictions. All complete misses together account for 108,818 and 106,830 annotated pixels. Both runs missed the same four largest defects without overlap, on 061, 075, 078 and 063. This shifts the priority to finding overlooked damage.
+
+```bash
+python -m unittest tests.test_site_arc_search tests.test_site_arc_gap
+python -m normal_parts.site_inventory_check "$BAGS" --partial --local --unseen --interior --bare-ends --arc-search
+```

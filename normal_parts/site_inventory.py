@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from .site_arc_gap import ArcGap
+from .site_arc_search import ArcSearch
 from .site_axis_damage import AxisDamage
 from .site_axis_fragment import Fragment
 from .site_bare_ends import BareEnds
@@ -39,6 +40,7 @@ class Inventory:
     interior: Interior | None = None
     bare_ends: BareEnds | None = None
     arc_gap: ArcGap | None = None
+    arc_search: ArcSearch | None = None
 
     @classmethod
     def learn(
@@ -61,6 +63,7 @@ class Inventory:
         interior=False,
         bare_ends=False,
         arc_gap=False,
+        arc_search=False,
     ):
         model = cls._discover(
             train,
@@ -75,8 +78,16 @@ class Inventory:
             local=local,
             partial=partial,
         )
-        if arc_gap and model is not None and isinstance(model.model, MobileInventory):
+        if (
+            (arc_gap or arc_search)
+            and model is not None
+            and isinstance(model.model, MobileInventory)
+        ):
             model.arc_gap = ArcGap.learn(model.model.compact, train, validation, seed)
+            if arc_search and model.arc_gap is not None:
+                model.arc_search = ArcSearch.learn(
+                    model.model.compact, model.arc_gap, validation
+                )
         if bare_ends and model is not None and isinstance(model.model, MobileInventory):
             model.bare_ends = BareEnds.learn(model.model.span, train, validation, seed)
         if interior and model is not None and isinstance(model.model, MobileInventory):
@@ -175,6 +186,10 @@ class Inventory:
             prior = self.bare_ends.predict(self.model, image, prior)
         if self.arc_gap is not None:
             prior = self.arc_gap.predict(self.model.compact, image, prior)
+        if self.arc_search is not None:
+            prior = self.arc_search.predict(
+                self.model.compact, self.arc_gap, image, prior
+            )
         if self.unseen is not None:
             prior = self.unseen.predict(image, prior)
         if self.fragment is not None and prior.any():

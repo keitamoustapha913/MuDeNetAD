@@ -43,3 +43,7 @@ python -m unittest tests.test_site_bare_ends tests.test_site_compact_core
 python -m normal_parts.site_inventory_check "$BAGS" --partial --local --unseen --interior
 python -m normal_parts.site_inventory_check "$BAGS" --partial --local --unseen --interior --bare-ends
 ```
+
+## Fresh verification
+
+The second reproduction command refitted the inventory and reviews from disk for both starts. All reported Dice scores, complete misses and healthy alarm counts matched the paired replay at the displayed precision. The [angular gap experiment](SITE_ARC_GAP.md) starts from these predictions.

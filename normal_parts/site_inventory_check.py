@@ -54,6 +54,7 @@ def check(
     interior=False,
     bare_ends=False,
     arc_gap=False,
+    arc_search=False,
 ):
     train = load_normals(root / "train/good")
     validation = load_normals(root / "validation/good")
@@ -73,6 +74,7 @@ def check(
         interior=interior,
         bare_ends=bare_ends,
         arc_gap=arc_gap,
+        arc_search=arc_search,
     )
     if model is None:
         print(root.name, seed, "abstain", flush=True)
@@ -114,6 +116,7 @@ if __name__ == "__main__":
     parser.add_argument("--interior", action="store_true")
     parser.add_argument("--bare-ends", action="store_true")
     parser.add_argument("--arc-gap", action="store_true")
+    parser.add_argument("--arc-search", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -131,6 +134,7 @@ if __name__ == "__main__":
                 interior=args.interior,
                 bare_ends=args.bare_ends,
                 arc_gap=args.arc_gap,
+                arc_search=args.arc_search,
             )
             for root in args.roots
         ]
