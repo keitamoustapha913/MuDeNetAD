@@ -31,7 +31,7 @@ The local option includes the exchange check. Both are optional and only affect 
 
 ## Results on 275 breakfast boxes
 
-The two optional stages were independently refitted from healthy images with seeds 42 and 7. The seed 42 baseline comes from the full five-product run. The seed 7 baseline below is from the earlier in-memory mask audit.
+The two optional stages were independently refitted from healthy images with seeds 42 and 7. Both baseline rows were reproduced by the shared predictor in the five-product evaluation.
 
 | Seed | Method | Structural Dice | Mean per damaged photo | Structural misses | Combined Dice |
 |---|---|---:|---:|---:|---:|

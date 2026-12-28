@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from .site_border_link import BorderLink
+from .site_color_density import UnseenColor
 from .site_mass_geometry import weights
 from .site_material_codes import MaterialCodes
 from .site_mobile_material import MobileInventory
@@ -27,6 +28,7 @@ class Inventory:
     )
 
     partial: PartialComponent | None = None
+    unseen: UnseenColor | None = None
 
     @classmethod
     def learn(
@@ -43,6 +45,40 @@ class Inventory:
         exchange=False,
         local=False,
         partial=False,
+        unseen=False,
+    ):
+        model = cls._discover(
+            train,
+            validation,
+            seed,
+            nested=nested,
+            patterns=patterns,
+            presence=presence,
+            link=link,
+            motion=motion,
+            exchange=exchange,
+            local=local,
+            partial=partial,
+        )
+        if unseen and model is not None:
+            model.unseen = UnseenColor.learn(train, validation)
+        return model
+
+    @classmethod
+    def _discover(
+        cls,
+        train,
+        validation,
+        seed,
+        *,
+        nested,
+        patterns,
+        presence,
+        link,
+        motion,
+        exchange,
+        local,
+        partial,
     ):
         """Try stable sites, moving parts, materials, paired supports and motion groups."""
         exchange = exchange or local
@@ -101,6 +137,10 @@ class Inventory:
         return {"layout": self.model.predict(image)}
 
     def predict(self, image):
+        prior = self._inventory(image)
+        return prior if self.unseen is None else self.unseen.predict(image, prior)
+
+    def _inventory(self, image):
         if isinstance(self.model, MobileInventory):
             prior = self.model.predict(image, turns=True)
             if self.partial is not None:

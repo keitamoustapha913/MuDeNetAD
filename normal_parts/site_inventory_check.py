@@ -41,7 +41,7 @@ def metrics(rows):
     return totals
 
 
-def check(root, seed, *, exchange=False, local=False, partial=False):
+def check(root, seed, *, exchange=False, local=False, partial=False, unseen=False):
     train = load_normals(root / "train/good")
     validation = load_normals(root / "validation/good")
     model = Inventory.learn(
@@ -54,6 +54,7 @@ def check(root, seed, *, exchange=False, local=False, partial=False):
         exchange=exchange,
         local=local,
         partial=partial,
+        unseen=unseen,
     )
     if model is None:
         print(root.name, seed, "abstain", flush=True)
@@ -89,6 +90,7 @@ if __name__ == "__main__":
     parser.add_argument("--exchange", action="store_true")
     parser.add_argument("--local", action="store_true")
     parser.add_argument("--partial", action="store_true")
+    parser.add_argument("--unseen", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -100,6 +102,7 @@ if __name__ == "__main__":
                 exchange=args.exchange,
                 local=args.local,
                 partial=args.partial,
+                unseen=args.unseen,
             )
             for root in args.roots
         ]
