@@ -33,6 +33,7 @@ from .site_segment import calibrate, evidence, fit, masks, samples, scores
 from .site_span_partner import Span
 from .site_stationary_review import alternatives, stationary
 from .site_tile_texture import Texture
+from .site_visible_link import VisibleLink
 from .stationary import Stationary
 
 
@@ -60,9 +61,11 @@ def run(
     centers=False,
     material_range=False,
     fine_support=False,
+    visible_link=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    fine_support = fine_support or visible_link
     material_range = material_range or fine_support
     centers = centers or material_range
     radial = radial or centers
@@ -143,6 +146,9 @@ def run(
                 if material_range
                 else None
             )
+            visible = (
+                VisibleLink.learn(link, train, val, seed) if visible_link else None
+            )
             inventories.append(
                 (
                     inventory,
@@ -165,6 +171,7 @@ def run(
                     center_check,
                     material_check,
                     support,
+                    visible,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -221,6 +228,8 @@ def run(
         names += MaterialRange.names
     if fine_support:
         names += FineSupport.names
+    if visible_link:
+        names += VisibleLink.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -259,6 +268,7 @@ def run(
                 center_check,
                 material_check,
                 support,
+                visible,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -369,6 +379,12 @@ def run(
                     options += support.options(
                         im, options[-1], mask, options[names.index("patch_global") - 1]
                     )
+                if visible_link:
+                    options += (
+                        visible.options(im, options[-1])
+                        if visible
+                        else [options[-1]] * len(VisibleLink.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -416,6 +432,7 @@ if __name__ == "__main__":
     parser.add_argument("--centers", action="store_true")
     parser.add_argument("--material-range", action="store_true")
     parser.add_argument("--fine-support", action="store_true")
+    parser.add_argument("--visible-link", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -439,4 +456,5 @@ if __name__ == "__main__":
         centers=args.centers,
         material_range=args.material_range,
         fine_support=args.fine_support,
+        visible_link=args.visible_link,
     )
