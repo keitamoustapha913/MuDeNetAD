@@ -18,6 +18,7 @@ from .site_center_review import CenterReview
 from .site_chromatic_review import ColorReview, coherent
 from .site_correspond_gate import Inventory
 from .site_cross_patch import Cross
+from .site_debris import Debris
 from .site_directed import Directed
 from .site_enclosure import Enclosure
 from .site_exterior import Exterior
@@ -82,9 +83,11 @@ def run(
     wave_review=False,
     strips=False,
     indent=False,
+    debris=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    indent = indent or debris
     strips = strips or indent
     wave_review = wave_review or strips
     surplus = surplus or wave_review
@@ -203,6 +206,9 @@ def run(
             )
             strip_check = Strip.learn(area_check, train, val, seed) if strips else None
             indent_check = Indent.learn(outside, train, val, seed) if indent else None
+            debris_check = (
+                Debris.learn(area_check, train, val, seed) if debris else None
+            )
             inventories.append(
                 (
                     inventory,
@@ -236,6 +242,7 @@ def run(
                     waves,
                     strip_check,
                     indent_check,
+                    debris_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -314,6 +321,8 @@ def run(
         names += Strip.names
     if indent:
         names += Indent.names
+    if debris:
+        names += Debris.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -363,6 +372,7 @@ def run(
                 waves,
                 strip_check,
                 indent_check,
+                debris_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -551,6 +561,12 @@ def run(
                         if indent_check
                         else [options[-1]] * len(Indent.names)
                     )
+                if debris:
+                    options += (
+                        debris_check.options(im, options[-1])
+                        if debris_check
+                        else [options[-1]] * len(Debris.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -609,6 +625,7 @@ if __name__ == "__main__":
     parser.add_argument("--wave-review", action="store_true")
     parser.add_argument("--strips", action="store_true")
     parser.add_argument("--indent", action="store_true")
+    parser.add_argument("--debris", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -643,4 +660,5 @@ if __name__ == "__main__":
         wave_review=args.wave_review,
         strips=args.strips,
         indent=args.indent,
+        debris=args.debris,
     )

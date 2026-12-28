@@ -162,7 +162,9 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning smooth strips](SITE_STRIP.md) raised standalone screw-bag structural Dice to 63.15% and 62.63%. The five-product replay reached 80.58% and 80.10% structural Dice, with 12 of 15 targets met. An end-to-end run confirmed all per-photo counts through the earlier [rim checkpoint](SITE_RIM_GAP.md).
 
-[Reconstructing torn edges](SITE_INDENT.md) recovered three and two missed screw-bag defects. Standalone screw-bag structural Dice reached 66.81% and 65.39%. The five-product replay reached 80.77% and 80.25% structural Dice, with 12 of 15 targets met. The separate hybrid results follow.
+[Reconstructing torn edges](SITE_INDENT.md) recovered three and two missed screw-bag defects. Standalone screw-bag structural Dice reached 66.81% and 65.39%. The five-product replay reached 80.77% and 80.25% structural Dice, with 12 of 15 targets met.
+
+[Learning foreground texture from healthy inventory masks](SITE_DEBRIS.md) recovered two logical misses in each run and four and two structural misses on screw bags. Standalone screw-bag structural Dice reached 69.56% and 67.22%. The five-product replay reached 80.90% and 80.34% structural Dice, with 12 of 15 targets met. The separate hybrid results follow.
 
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
@@ -424,6 +426,8 @@ The newer detector still uses hand-designed checks. In each run its predictions 
 [Checking repeated lengths across brightness levels](SITE_CONTOUR.md) reduced false alarms on healthy bags to one and zero. Structural Dice reached 83.49% and 83.72%.
 
 [Reconstructing torn edges](SITE_SEAM.md) and [checking dim surfaces](SITE_WEAR.md) brought bag structural Dice to 85.64% and 85.37%.
+
+[Learning foreground texture from healthy inventory masks](SITE_DEBRIS.md) recovered two logical misses in each run and four and two structural misses on screw bags. Standalone screw-bag structural Dice reached 69.56% and 67.22%. The five-product replay reached 80.90% and 80.34% structural Dice, with 12 of 15 targets met. The separate hybrid results follow.
 
 [Measuring how much a replacement repairs the inventory](BAG_REPAIR.md) improved mean logical Dice in all five categories at both seeds. The experimental matcher reached 14.57% and 17.44%, with the same 25 false alarms. The main inspector remains unchanged.
 
