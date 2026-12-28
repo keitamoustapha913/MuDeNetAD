@@ -788,7 +788,7 @@ def run(
     if cross_section:
         names += Section.names
     if color_transfer:
-        names += tuple("transfer_" + mode for mode in site_color_transfer.MODES)
+        names += tuple("transfer_" + mode for mode in site_color_transfer.OUTPUTS)
         for seed in seeds:
             transfer_models.update(
                 site_color_transfer.learn(transfer_views, roots, seed)
@@ -1458,7 +1458,7 @@ def run(
                     options.extend(
                         site_color_transfer.transferred(models, before_transfer, im)
                         if models
-                        else [before_transfer] * len(site_color_transfer.MODES)
+                        else [before_transfer] * len(site_color_transfer.OUTPUTS)
                     )
                 if observe:
                     observe(

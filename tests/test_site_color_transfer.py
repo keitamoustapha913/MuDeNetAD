@@ -11,14 +11,14 @@ from normal_parts.site_pallor import Profile
 
 class TransferTest(unittest.TestCase):
     def test_center_encoding_preserves_context_and_source(self):
-        x = np.float32([[0.3, 0.6, 0.9], [0.2, 0.8, 1]])
+        x = np.float32([[0.3, 0.75, 0.5], [0.2, 0.75, 1]])
         for mode, expected in zip(
-            transfer.MODES, ([0.9, 1], [0, 0], [0, 1], [0, 1]), strict=True
+            transfer.MODES, ([0.5, 1], [0, 0], [0, 1], [0, 1], [0, 0.25]), strict=True
         ):
             encoded = transfer.encode(x, mode)
             np.testing.assert_array_equal(encoded[:, :2], x[:, :2])
             np.testing.assert_allclose(encoded[:, 2], expected)
-        np.testing.assert_allclose(x[:, 2], [0.9, 1])
+        np.testing.assert_allclose(x[:, 2], [0.5, 1])
 
     def test_shared_residual_weights_are_frozen_across_views(self):
         rng = np.random.default_rng(16)
@@ -57,7 +57,7 @@ class TransferTest(unittest.TestCase):
         detected = ~empty
         first = Mock()
         first.options.return_value = [empty, detected]
-        models = {mode: (None, None) for mode in transfer.MODES}
+        models = {mode: (None, None) for mode in transfer.OUTPUTS}
         models["full"] = (first, None)
         results = transfer.transferred(models, empty, None)
         self.assertIs(results[0], detected)
@@ -76,6 +76,7 @@ class TransferTest(unittest.TestCase):
         views[roots[-1], 7] = (None, object())
         with (
             patch("normal_parts.data.load_normals", side_effect=lambda p: p),
+            patch.object(transfer, "select", return_value=((None, None), [])),
             patch.object(transfer, "samples", return_value=np.ones((5, 4))) as sample,
             patch.object(transfer, "fit", side_effect=lambda *args: object()) as fit,
             patch("normal_parts.site_pallor.Pallor.learn") as frame,

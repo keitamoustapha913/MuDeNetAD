@@ -86,3 +86,5 @@ In the tracked healthy training frames, 20.42% of upper-label samples reached th
 We also reran the common fitting and scoring functions on the cached healthy images with the previously learned trackers. All four variants matched the per-photo counts of the separate replays at both seeds. The five-product audit confirmed 15 passes per seed for Residual. This check covers the new stage and leaves fresh end-to-end verification open.
 
 As a sensitivity check, we halved the predicted residual before adding it back to the local average and recalibrated on healthy frames. Upper disk hits rose to 49 / 45 with mean Dice 51.40 / 47.17%. Lower disk hits stayed at 88 / 88. Healthy bottle 033 triggered again with 33 / 31 predicted pixels. We did not adopt this change. A fixed reduction traded false alarms for sensitivity.
+
+The [validation selection experiment](SITE_COLOR_SELECTION.md) compares clipping with positive brightness contrast and measures the effect of choosing per view.

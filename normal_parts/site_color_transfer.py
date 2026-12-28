@@ -3,6 +3,7 @@
 import numpy as np
 import torch
 
+from .site_color_selection import select
 from .site_pallor import features, learners
 
 
@@ -22,7 +23,10 @@ def encode(x, mode):
     if mode == "full":
         return x
     values = x.copy()
-    values[..., 2] = 0 if mode == "hidden" else x[..., 2] >= 1
+    if mode == "positive":
+        values[..., 2] = np.maximum(x[..., 2] - x[..., 1], 0)
+    else:
+        values[..., 2] = 0 if mode == "hidden" else x[..., 2] >= 1
     return values
 
 
@@ -34,20 +38,22 @@ class Predictor(torch.nn.Module):
 
     def forward(self, encoded):
         out = self.net(encoded)
-        return out + encoded[..., :1] if self.mode == "residual" else out
+        return out + encoded[..., :1] if self.mode in RESIDUALS else out
 
     def inputs(self, x):
         return encode(x, self.mode)
 
 
-MODES = ("full", "hidden", "clip", "residual")
+RESIDUALS = ("residual", "positive")
+MODES = ("full", "hidden", "clip", *RESIDUALS)
+OUTPUTS = (*MODES, "selected")
 
 
 def fit(rows, seed, mode):
     if mode not in MODES:
         raise ValueError(mode)
     x = encode(rows[:, :3], mode)
-    residual = mode == "residual"
+    residual = mode in RESIDUALS
     y = rows[:, 3] - x[:, 0] if residual else rows[:, 3]
     linear, net = learners(x, y, seed)
     if residual:
@@ -57,9 +63,9 @@ def fit(rows, seed, mode):
 
 def transferred(models, prior, image):
     if prior.any():
-        return [prior] * len(MODES)
+        return [prior] * len(OUTPUTS)
     results = []
-    for mode in MODES:
+    for mode in OUTPUTS:
         mask = prior
         for model in models[mode]:
             if model is not None:
@@ -91,5 +97,8 @@ def learn(views, roots, seed):
             )
             for mode, weights in shared.items()
         }
+        variants = models[root, seed]
+        variants["selected"], hits = select([variants[m] for m in RESIDUALS], val)
+        print(root.name, seed, "validation color hits", RESIDUALS, hits, flush=True)
         del train, val
     return models

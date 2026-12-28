@@ -44,7 +44,7 @@ def check(roots, seed):
     views = {(root, seed): discover(root, seed) for root in roots}
     for (root, _), models in learn(views, roots, seed).items():
         images = load_normals(root / "test/good")
-        for mode in ("full", "residual"):
+        for mode in ("full", "residual", "positive", "selected"):
             for kind, setting, scores in challenges(*models[mode], images):
                 print(
                     seed,
