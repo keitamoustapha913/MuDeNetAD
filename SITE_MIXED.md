@@ -61,3 +61,13 @@ python -m unittest tests.test_site_mixed tests.test_site_curved tests.test_site_
 The fresh run through this stage stopped on the second seed of the first bottle. A local variable named `mixture` replaced the earlier five-output mixture switch with an absent mixed texture model. The next seed skipped five predictions and strict pairing raised an exception. The earlier replay used the saved per-photo counts and did not exercise this loop.
 
 The evaluator now keeps the switch and model separate. The regression test in `tests.test_site_correspond_flags` checks that the fitting and scoring loops preserve all boolean parameters. The interrupted run's partial records are invalid. Verification requires scoring from the first photo and comparing every count digest.
+
+## Verification after the correction
+
+We retained the models freshly fitted on all five collections by the interrupted run at `ecdd6c1`. We discarded its partial predictions, restored the enabled mixture switch and reran the scoring loop from the first bottle with the local model renamed. Across 1,568 photos per seed, the sorted per-photo count digests for seeds 42 and 7 matched all seven expected comparisons.
+
+- [Exposure](SITE_EXPOSURE.md) and both [pair review](SITE_PAIR_REVIEW.md) predictors matched their recorded values.
+- [Dark agreement](SITE_DARK_DETAIL.md) and the [interior network](SITE_INTERIOR.md) matched their respective records.
+- Both the curved network and mixed fallback matched the [curved network digests](SITE_CURVED.md). The fallback produced no change in these counts.
+
+This verifies the recovered scoring run through mixed texture. The counts measure truth area, intersection and predicted area. Equal counts can still correspond to different pixel locations. Later stages require separate verification.
