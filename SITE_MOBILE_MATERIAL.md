@@ -119,3 +119,20 @@ The two `--recount` runs reproduced all previous rows through image voting. The 
 | Also verify additional candidates | 10 / 5 | 28 / 28 | 132 / 133 | 70.61 / 72.67% | 85.18 / 86.83% |
 
 The learned candidate check recovered six and five logical hits and improved mean logical Dice by 4.06 and 3.29 percentage points. It also added one alarm on a healthy bag in the first run. The two-seed result concerns this diagnostic detector only. The full five-product system has not changed.
+
+## Missing or the wrong length?
+
+A compact-set mismatch can highlight most of a bag even when the visible violation concerns only a short segment of one part. In a retrospective check, bags 089 and 100 each had about 2,200 annotated pixels, while the initial envelope covered 138,600. Conversely, when a part is absent, a weak second candidate can produce a spurious length measurement.
+
+The `--presence` experiment learns a calibration function from healthy validation photos. For each rank we combine the median localization score over four views with the median aligned appearance score at that rank. The two rankings can refer to different parts. A small network learns that second place normally indicates presence and third place normally indicates background. We permit an absence warning only below both the minimum second-place output and the median third-place output on the calibration set.
+
+* When a second part is unusually unlikely and no broad warning already exists, predict the available space.
+* When a second part is likely and an inventory-wide warning already exists, require **all four views** to show a measurement outside both learned length ranges before replacing the broad warning with the union of length corrections.
+* In other cases keep the previous prediction.
+
+These rules use the learned evidence in a manually designed order. Concurrent count and length defects could be conflated. The validation photographs used to fit this function are not an independent evaluation set.
+
+```bash
+python -m normal_parts.site_mobile_material_check "$BAGS" --presence
+python -m unittest tests.test_site_span_presence tests.test_site_free_space
+```

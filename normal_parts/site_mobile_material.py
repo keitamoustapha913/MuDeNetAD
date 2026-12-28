@@ -220,6 +220,7 @@ class MobileInventory:
     span: object
     counter: object = None
     space: object = None
+    presence: object = None
 
     @classmethod
     def learn(cls, train, validation, seed, *, control=False, table=None):
@@ -264,6 +265,8 @@ class MobileInventory:
             masks["area"], masks["free"] = (
                 self.space.predict(image) if broad else (base, base)
             )
+        if self.presence is not None:
+            masks["presence"] = self.presence.review(image, self, broad, masks["free"])
         return masks
 
     def length_mask(self, image):
@@ -276,6 +279,8 @@ class MobileInventory:
 
     def predict(self, image, *, turns=False):
         masks = self.options(image, turns=turns)
+        if "presence" in masks:
+            return masks["presence"]
         if "free" in masks:
             return masks["free"]
         if "recount" in masks:

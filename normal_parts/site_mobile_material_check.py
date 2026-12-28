@@ -15,7 +15,16 @@ from .site_mass_geometry_check import summarize
 from .site_mobile_material import MobileInventory, MobileMaterial
 
 
-def check(root, spans=False, turns=False, shared=False, recount=False, space=False):
+def check(
+    root,
+    spans=False,
+    turns=False,
+    shared=False,
+    recount=False,
+    space=False,
+    presence=False,
+):
+    space = space or presence
     recount = recount or space
     turns = turns or recount
     spans = spans or turns
@@ -43,6 +52,13 @@ def check(root, spans=False, turns=False, shared=False, recount=False, space=Fal
 
                 mobile.space = FreeSpace.learn(train, mobile.compact, mobile.span, seed)
                 print("learned free space", flush=True)
+                if presence:
+                    from .site_span_presence import Presence
+
+                    mobile.presence = Presence.learn(
+                        validation, mobile.span, mobile.counter, seed
+                    )
+                    print("absence limit", mobile.presence.absent, flush=True)
         records = {}
         for path in sorted(root.glob("test/*/*.png")):
             image = read(path)
@@ -97,6 +113,19 @@ if __name__ == "__main__":
         action="store_true",
         help="predict available area for missing parts (implies --recount)",
     )
+    parser.add_argument(
+        "--presence",
+        action="store_true",
+        help="compare missing and wrong-length explanations (implies --space)",
+    )
     args = parser.parse_args()
     for root in args.roots:
-        check(root, args.spans, args.turns, args.shared, args.recount, args.space)
+        check(
+            root,
+            args.spans,
+            args.turns,
+            args.shared,
+            args.recount,
+            args.space,
+            args.presence,
+        )
