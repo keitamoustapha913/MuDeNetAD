@@ -45,3 +45,7 @@ Only four damaged photos changed per run. The learned check reduced the warning 
 No healthy or logical mask changed. Logical Dice remained 88.882% and 90.220%, with 10 and 5 healthy alarms respectively. Complete structural misses stayed at 47 and 46. The experiment improved outlines without recovering a missed defect.
 
 After both checks, five large warnings accounted for 634,567 of 699,217 false-positive pixels in the structural evaluation for seed 42. Four accounted for 591,787 of 654,557 for seed 7. Both runs still highlighted most of bags 017, 024, 037 and 038. On 037 both runs found the expected count and then rejected the combination. On 024 the initial compact inventory was correct and the later elongated part check raised the alarm. This distinction matters when choosing which predictor to improve next.
+
+## Fresh verification
+
+A separate run of the comparison command refitted the inventory and the review networks from disk. It reproduced every aggregate in the paired replay table at both seeds, including the four changed photos per seed. The next [endpoint experiment](SITE_BARE_ENDS.md) starts from the combined review.

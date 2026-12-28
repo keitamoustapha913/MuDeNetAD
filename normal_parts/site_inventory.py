@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from .site_axis_damage import AxisDamage
 from .site_axis_fragment import Fragment
+from .site_bare_ends import BareEnds
 from .site_border_link import BorderLink
 from .site_color_density import UnseenColor
 from .site_compact_core import Interior
@@ -35,6 +36,7 @@ class Inventory:
     axis: AxisDamage | None = None
     fragment: Fragment | None = None
     interior: Interior | None = None
+    bare_ends: BareEnds | None = None
 
     @classmethod
     def learn(
@@ -55,6 +57,7 @@ class Inventory:
         axis=False,
         fragment=False,
         interior=False,
+        bare_ends=False,
     ):
         model = cls._discover(
             train,
@@ -69,8 +72,12 @@ class Inventory:
             local=local,
             partial=partial,
         )
+        if bare_ends and model is not None and isinstance(model.model, MobileInventory):
+            model.bare_ends = BareEnds.learn(model.model.span, train, validation, seed)
         if interior and model is not None and isinstance(model.model, MobileInventory):
-            model.interior = Interior.learn(model.model.compact, train, validation, seed)
+            model.interior = Interior.learn(
+                model.model.compact, train, validation, seed
+            )
         if unseen and model is not None:
             model.unseen = UnseenColor.learn(train, validation)
         if (
@@ -159,6 +166,8 @@ class Inventory:
         prior = self._inventory(image)
         if self.interior is not None:
             prior = self.interior.predict(self.model.compact, image, prior, self.unseen)
+        if self.bare_ends is not None:
+            prior = self.bare_ends.predict(self.model, image, prior)
         if self.unseen is not None:
             prior = self.unseen.predict(image, prior)
         if self.fragment is not None and prior.any():

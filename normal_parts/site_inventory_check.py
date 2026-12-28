@@ -52,6 +52,7 @@ def check(
     axis=False,
     fragment=False,
     interior=False,
+    bare_ends=False,
 ):
     train = load_normals(root / "train/good")
     validation = load_normals(root / "validation/good")
@@ -69,6 +70,7 @@ def check(
         axis=axis,
         fragment=fragment,
         interior=interior,
+        bare_ends=bare_ends,
     )
     if model is None:
         print(root.name, seed, "abstain", flush=True)
@@ -108,6 +110,7 @@ if __name__ == "__main__":
     parser.add_argument("--axis", action="store_true")
     parser.add_argument("--fragment", action="store_true")
     parser.add_argument("--interior", action="store_true")
+    parser.add_argument("--bare-ends", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -123,6 +126,7 @@ if __name__ == "__main__":
                 axis=args.axis,
                 fragment=args.fragment,
                 interior=args.interior,
+                bare_ends=args.bare_ends,
             )
             for root in args.roots
         ]

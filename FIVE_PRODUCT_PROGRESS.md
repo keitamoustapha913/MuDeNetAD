@@ -38,6 +38,8 @@ In the separate [shared inventory experiment on pushpins](SITE_AXIS_DAMAGE.md#mu
 
 A [separate check for blocked openings and stains](SITE_COMPACT_CORE.md#paired-replay-on-all-341-bags) narrowed four oversized screw-bag warnings per run in the shared inventory experiment. Its structural Dice reached only 4.98% and 5.54%. Most false-positive pixels still came from four or five broad warnings.
 
+A [network trained on the two ends of healthy parts](SITE_BARE_ENDS.md) narrowed two more whole-bag warnings per run. Structural Dice reached 6.89% and 8.36% in this separate experiment. It still cannot tell which end lost its attachment.
+
 ## What did the inspector learn?
 
 | Product | What a good example teaches | Example of a logical problem |
