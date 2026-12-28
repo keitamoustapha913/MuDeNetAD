@@ -16,7 +16,17 @@ class MotionInventory:
     detector: Detector
 
     @classmethod
-    def learn(cls, train, validation, seed, *, foreground=False, motion_interior=False):
+    def learn(
+        cls,
+        train,
+        validation,
+        seed,
+        *,
+        foreground=False,
+        motion_interior=False,
+        motion_context=False,
+        motion_frame=False,
+    ):
         if len(train) < 8 or not len(validation):
             return None
         with torch.random.fork_rng(devices=[]):
@@ -30,7 +40,10 @@ class MotionInventory:
                 for index in detector.relative:
                     atlas = detector.atlases[index - 1]
                     atlas.interior = interior(atlas.support)
-            detector.calibrate(validation)
+            if motion_frame:
+                for index, motion in detector.relative.items():
+                    detector.atlases[index - 1].footprint = motion.footprint
+            detector.calibrate(validation, variant_limits=motion_context)
             detector.resolve_variant = True
         return cls(detector)
 

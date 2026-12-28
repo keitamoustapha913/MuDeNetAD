@@ -30,6 +30,21 @@ class UnstableForeground(ValueError):
     """No consistent reference pixels remained after component discovery."""
 
 
+def vote_share(distances):
+    """Fraction of stable pixels backing the most popular variant."""
+    return np.bincount(distances.argmin(0)).max() / distances.shape[1]
+
+
+def variant_bounds(observations):
+    """Weakest consensus and strongest competing relative score on healthy views."""
+    shares, ratios = [], []
+    for distances, evidence in observations:
+        shares.append(vote_share(distances))
+        second, first = np.sort(evidence)[-2:]
+        ratios.append(second / first if first > 0 else 1.0)
+    return min(shares), max(ratios)
+
+
 def foreground_regions(boxes, template):
     """Keep motion groups supported by the mean registered product silhouette."""
     return [
@@ -41,6 +56,7 @@ def foreground_regions(boxes, template):
 
 class Detector:
     resolve_variant = False
+    variant_limits = None
 
     @classmethod
     def fit(cls, normal, seed=42, *, foreground=False):
@@ -130,7 +146,7 @@ class Detector:
                     model.relative[i] = motion
         return model
 
-    def calibrate(self, validation):
+    def calibrate(self, validation, *, variant_limits=False):
         """Estimate location-dependent uncertainty using independent clean views."""
         maps = []
         registered = []
@@ -139,12 +155,21 @@ class Detector:
             registered.append(im)
             mode = self.global_code(im).argmax()
             maps.append(self.pixel.score(im, self.avg[mode], self.scale[mode]))
+        self.variant_limits = None
+        if variant_limits and len(self.avg) > 1:
+            self.variant_limits = variant_bounds(
+                self.variant_evidence(im) for im in registered
+            )
         for i, motion in self.relative.items():
             motion.calibrate(registered, self.atlases[i - 1])
         maps = np.stack(maps)
         self.calibration = np.maximum(
             maps.mean(0) + 3 * maps.std(0), cv.blur(maps.max(0), (15, 15))
         )
+
+    def variant_evidence(self, image):
+        distances = np.abs(self.avg - image).mean(-1)[:, self.stable]
+        return distances, np.exp(-distances / 15).mean(1)
 
     def global_code(self, image):
         color = np.median(image[self.stable], axis=0)
@@ -183,20 +208,29 @@ class Detector:
                     ]
         # Reconstruct the global code from distributed evidence so an
         # anomalous subregion cannot erase the state of the entire object.
-        distances = np.abs(self.avg - im).mean(-1)[:, self.stable]
-        evidence = np.exp(-distances / 15).mean(1)
+        distances, evidence = self.variant_evidence(im)
         mode = evidence.argmax()
         if (
             relations
             and self.resolve_variant
             and self.context is not None
             and self.context.selected[0].any()
-            and divided_evidence(distances)
         ):
             # When a partial color change splits the pixel votes, use the
             # prediction from the other components to break a close tie.
             expected = self.context.expected_variant(codes)
-            if evidence[expected] >= 0.9 * evidence.max():
+            if self.variant_limits is None:
+                ambiguous = (
+                    divided_evidence(distances)
+                    and evidence[expected] >= 0.9 * evidence.max()
+                )
+            else:
+                share, ratio = self.variant_limits
+                ambiguous = (
+                    vote_share(distances) < share
+                    and evidence[expected] > ratio * evidence.max()
+                )
+            if ambiguous:
                 mode = expected
         codes[0] = np.exp(
             -np.linalg.norm(self.palette - self.palette[mode], axis=1) / self.bandwidth

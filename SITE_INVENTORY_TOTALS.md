@@ -1,4 +1,4 @@
-# Shared inventory results through the depth check
+# Shared inventory results through the motion checks
 
 Each product uses the same discovery procedure with the same options, refitted on its own healthy photos. The procedure selects among specialized models. The networks learn some component properties and relationships, while the selection logic, some shape assumptions and many decisions remain engineered. The same benchmark photos guided development. Independent generalization is unproven.
 
@@ -6,14 +6,14 @@ We pooled pixel counts from separate product evaluations and paired replays. The
 
 | Product | Logical Dice | Structural Dice | Combined Dice | Structural misses |
 |---|---:|---:|---:|---:|
-| Juice bottle | 85.285 / 86.894% | 74.405 / 85.089% | 83.917 / 86.679% | 10 / 0 |
+| [Juice bottle](SITE_MOTION_FOREGROUND.md) | 86.758 / 86.894% | 85.838 / 86.092% | 86.653 / 86.816% | 2 / 0 |
 | [Breakfast box](SITE_REGION_DEPTH.md) | 87.018 / 84.110% | 87.499 / 86.533% | 87.127 / 84.668% | 49 / 52 |
 | [Screw bag](SITE_INVENTORY_EDGES.md) | 88.882 / 90.220% | 58.332 / 60.032% | 88.293 / 89.618% | 17 / 17 |
 | [Pushpins](SITE_AXIS_DAMAGE.md) | 91.390 / 91.620% | 54.536 / 55.300% | 90.744 / 90.986% | 16 / 18 |
 | [Splicing connectors](SITE_EXPANSION.md) | 94.022 / 93.994% | 85.816 / 85.576% | 93.611 / 93.571% | 31 / 32 |
-| **All five** | **89.292 / 89.400%** | **81.820 / 83.749%** | **88.620 / 88.879%** | **123 / 119** |
+| **All five** | **89.510 / 89.400%** | **84.374 / 83.971%** | **89.051 / 88.899%** | **115 / 119** |
 
-Twelve of the fifteen product targets passed in both runs. The bottle passed structural Dice only at seed 7. Both screw bags and pushpins were below 85% structural Dice in both runs. Logical misses affected 24 and 21 of 561 photos, structural misses 123 and 119 of 432, and false alarms 17 and 14 of 575 healthy photos.
+Thirteen of the fifteen product targets passed in both runs. The new options affect only motion discovery, which only bottles used here. The other four rows retain the preceding evaluation counts. Both screw bags and pushpins were below 85% structural Dice in both runs. Logical misses affected 19 and 21 of 561 photos, structural misses 115 and 119 of 432, and false alarms 15 and 14 of 575 healthy photos.
 
 ## Pixel accounting
 
@@ -21,8 +21,8 @@ For each score divide twice the overlap by predicted area plus annotated area. A
 
 | Product | Seed | Healthy predicted | Logical predicted | Logical annotated | Logical overlap | Structural predicted | Structural annotated | Structural overlap |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Juice bottle | 42 | 15133 | 3002513 | 3291084 | 2690204 | 532693 | 493257 | 387311 |
-| Juice bottle | 7 | 2817 | 2839781 | 3291084 | 2664908 | 488089 | 493257 | 418709 |
+| Juice bottle | 42 | 1550 | 3057271 | 3291084 | 2754515 | 481596 | 493257 | 419062 |
+| Juice bottle | 7 | 2817 | 2839781 | 3291084 | 2664893 | 498583 | 493257 | 428162 |
 | Breakfast box | 42 | 0 | 4608324 | 4566898 | 3992034 | 1255158 | 1447627 | 1182454 |
 | Breakfast box | 7 | 0 | 4415973 | 4566898 | 3777743 | 1239090 | 1447627 | 1162444 |
 | Screw bag | 42 | 20471 | 6431278 | 6974841 | 5966892 | 155576 | 148078 | 94535 |
@@ -42,5 +42,6 @@ python -m normal_parts.site_inventory_check juice_bottle breakfast_box screw_bag
   --partial --local --unseen --fragment --interior --bare-ends --arc-search \
   --radial-scale direct --outline stat --edges --faint-opening learned \
   --span-texture --partner direct --link-cells learned --span-residual --expansion \
-  --occupancy learned-depth --contrast --spread
+  --occupancy learned-depth --contrast --spread \
+  --foreground --motion-interior --motion-context --motion-frame
 ```

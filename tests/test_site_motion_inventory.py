@@ -4,7 +4,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 
 from normal_parts import site_inventory as inventory
-from normal_parts.detector import foreground_regions
+from normal_parts.detector import foreground_regions, variant_bounds
 from normal_parts.site_inventory_check import metrics
 from normal_parts.site_motion_inventory import (
     Detector,
@@ -38,6 +38,25 @@ class MotionInventoryTests(unittest.TestCase):
         expected[:, :3] = False
         np.testing.assert_array_equal(second.interior, expected)
 
+    def test_calibrate_consensus_and_competing_evidence_independently(self):
+        observations = [
+            (np.array([[1, 0, 0, 0], [0, 1, 1, 1]]), np.array([0.8, 0.1])),
+            (np.array([[1, 1, 1, 1], [0, 0, 0, 0]]), np.array([0.2, 0.5])),
+        ]
+        self.assertEqual(variant_bounds(iter(observations)), (0.75, 0.4))
+
+    def test_frame_uses_the_corresponding_tracked_region(self):
+        first, second = Mock(), Mock()
+        motion = Mock()
+        detector = Mock(atlases=[first, second], relative={2: motion})
+        with patch.object(Detector, "fit", return_value=detector):
+            MotionInventory.learn(
+                range(8), [1], 42, motion_frame=True, motion_context=True
+            )
+        self.assertNotIn("footprint", vars(first))
+        self.assertIs(second.footprint, motion.footprint)
+        detector.calibrate.assert_called_once_with([1], variant_limits=True)
+
     def test_only_decline_known_discovery_failures(self):
         with patch.object(
             Detector,
@@ -55,7 +74,7 @@ class MotionInventoryTests(unittest.TestCase):
             detector.calibrate.assert_not_called()
             detector.atlases = [Mock()]
             model = MotionInventory.learn(range(8), [1], 42)
-            detector.calibrate.assert_called_once_with([1])
+            detector.calibrate.assert_called_once_with([1], variant_limits=False)
             detector.predict.return_value = (np.float32([[159, 160]]) / 255, [])
             np.testing.assert_array_equal(model.predict(None), [[False, True]])
 
@@ -74,7 +93,13 @@ class MotionInventoryTests(unittest.TestCase):
             fit.assert_not_called()
             result = inventory.Inventory.learn("a", "b", 7, motion=True)
             fit.assert_called_once_with(
-                "a", "b", 7, foreground=False, motion_interior=False
+                "a",
+                "b",
+                7,
+                foreground=False,
+                motion_interior=False,
+                motion_context=False,
+                motion_frame=False,
             )
             self.assertIs(result.model, fit.return_value)
 

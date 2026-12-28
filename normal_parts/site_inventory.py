@@ -97,6 +97,8 @@ class Inventory:
         spread=False,
         foreground=False,
         motion_interior=False,
+        motion_context=False,
+        motion_frame=False,
         partner=None,
         occupancy=None,
         link_cells=None,
@@ -113,6 +115,8 @@ class Inventory:
             motion=motion,
             foreground=foreground,
             motion_interior=motion_interior,
+            motion_context=motion_context,
+            motion_frame=motion_frame,
             exchange=exchange or spread,
             local=local,
             partial=partial,
@@ -215,6 +219,8 @@ class Inventory:
         motion,
         foreground,
         motion_interior,
+        motion_context,
+        motion_frame,
         exchange,
         local,
         partial,
@@ -250,6 +256,8 @@ class Inventory:
                     seed,
                     foreground=foreground,
                     motion_interior=motion_interior,
+                    motion_context=motion_context,
+                    motion_frame=motion_frame,
                 )
                 if moving is not None:
                     return cls(moving)

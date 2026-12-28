@@ -65,6 +65,8 @@ def check(
     spread=False,
     foreground=False,
     motion_interior=False,
+    motion_context=False,
+    motion_frame=False,
     partner=None,
     occupancy=None,
     link_cells=None,
@@ -99,6 +101,8 @@ def check(
         spread=spread,
         foreground=foreground,
         motion_interior=motion_interior,
+        motion_context=motion_context,
+        motion_frame=motion_frame,
         partner=partner,
         occupancy=occupancy,
         link_cells=link_cells,
@@ -155,6 +159,8 @@ if __name__ == "__main__":
     parser.add_argument("--spread", action="store_true")
     parser.add_argument("--foreground", action="store_true")
     parser.add_argument("--motion-interior", action="store_true")
+    parser.add_argument("--motion-context", action="store_true")
+    parser.add_argument("--motion-frame", action="store_true")
     parser.add_argument("--contrast", action="store_true")
     parser.add_argument("--expansion", action="store_true")
     parser.add_argument("--span-residual", action="store_true")
@@ -189,6 +195,8 @@ if __name__ == "__main__":
                 spread=args.spread,
                 foreground=args.foreground,
                 motion_interior=args.motion_interior,
+                motion_context=args.motion_context,
+                motion_frame=args.motion_frame,
                 partner=args.partner,
                 occupancy=args.occupancy,
                 link_cells=args.link_cells,
