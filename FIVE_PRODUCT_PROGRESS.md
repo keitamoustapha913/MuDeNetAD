@@ -86,6 +86,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning where the bend begins](SITE_RIBBON.md) replaced the rule that drew an outline along the whole tip. Dice on tray 067 rose from 77.48% to 82.29% and 78.84%. The learned outlines included fewer healthy pixels but missed more damaged pixels. No other final masks changed.
 
+[Tracking component centers with a shared network](SITE_BEACON.md) reduced average position errors after simulated camera motion on healthy bags and trays. Tray counting Dice improved in one training run and declined in the other. The first run also added healthy alarms. This experiment is excluded from the localization scores below.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |

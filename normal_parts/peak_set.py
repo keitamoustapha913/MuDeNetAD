@@ -23,14 +23,18 @@ def gradient(image):
     return gray.shape, x, y, dx[y, x] / mag[y, x], dy[y, x] / mag[y, x]
 
 
-def scan(edges, radius, count=21):
+def vote_field(edges, radius):
     shape, x, y, u, v = edges
     acc = np.zeros(shape, "f")
     for s in (-radius, radius):
         a, b = np.rint(x + s * u).astype(int), np.rint(y + s * v).astype(int)
         ok = (a >= 0) & (a < shape[1]) & (b >= 0) & (b < shape[0])
         np.add.at(acc, (b[ok], a[ok]), 1)
-    field = cv.GaussianBlur(acc, (0, 0), max(1, radius * 0.14))
+    return cv.GaussianBlur(acc, (0, 0), max(1, radius * 0.14))
+
+
+def scan(edges, radius, count=21):
+    field = vote_field(edges, radius)
     rows = []
     for _ in range(count):
         _, val, _, (a, b) = cv.minMaxLoc(field)
