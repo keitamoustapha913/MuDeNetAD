@@ -23,6 +23,6 @@ Seeds 42 and 7 changed the same 16 masks, structural cases 029 through 044. The 
 
 A direct control limited warnings to twice the component area and required at least 10% rare pixels and 20% material coverage. It selected the same cases. The neural experiment therefore demonstrates a learned decision with equivalent results here. It does not show superiority over that control. We explored the minimum simulated patch radius, loss balancing and mask smoothing with benchmark feedback. These results remain retrospective.
 
-Run the [shared inventory command](SITE_INVENTORY_TOTALS.md#reproduction) with and without `--surface-patch` on the pushpins directory. The other four products use different routes and retain their previous counts.
+Run the [shared inventory command](SITE_INVENTORY_TOTALS.md#reproduction) without `--recolored`, comparing runs with and without `--surface-patch` on the pushpins directory. The other four products use different routes and retain their previous counts.
 
 Two fresh fits reproduced the counts and scores reported above. The fallback that preserves the prior mask if smoothing removes all evidence was then checked on all 310 replay masks per seed and changed none. The 1,160 tests matching `test_site*.py` passed. The largest remaining errors include two partially outlined metal objects and several whole discolored components.

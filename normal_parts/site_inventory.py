@@ -25,6 +25,7 @@ from .site_motion_inventory import MotionInventory
 from .site_partial_component import PartialComponent
 from .site_partner import Partner
 from .site_radial_scale import RadialScale
+from .site_recolored import Recolored
 from .site_region_contrast import RegionContrast
 from .site_region_exchange import Exchange, spread_warning
 from .site_region_inventory import RegionInventory
@@ -55,6 +56,7 @@ class Inventory:
     extra_shape: ExtraShape | None = None
     break_check: BreakCheck | None = None
     surface_patch: SurfacePatch | None = None
+    recolored: Recolored | None = None
     interior: Interior | None = None
     bare_ends: BareEnds | None = None
     arc_gap: ArcGap | None = None
@@ -92,6 +94,7 @@ class Inventory:
         extra_shape=False,
         break_check=False,
         surface_patch=False,
+        recolored=False,
         interior=False,
         bare_ends=False,
         arc_gap=False,
@@ -113,8 +116,8 @@ class Inventory:
         link_cells=None,
         faint_opening=None,
     ):
-        fragment = fragment or extra_shape or break_check or surface_patch
-        unseen = unseen or surface_patch
+        fragment = fragment or extra_shape or break_check or surface_patch or recolored
+        unseen = unseen or surface_patch or recolored
         model = cls._discover(
             train,
             validation,
@@ -214,6 +217,10 @@ class Inventory:
             model.axis = AxisDamage.learn(model.model.mass, train, validation, seed)
         if fragment and model is not None and model.axis is not None:
             model.fragment = Fragment.learn(train, model.model.mass, model.axis.scale)
+            if recolored and model.fragment is not None:
+                model.recolored = Recolored.learn(
+                    model.model.mass, model.fragment, train, seed
+                )
             if surface_patch and model.fragment is not None:
                 model.surface_patch = SurfacePatch.learn(
                     model.model.mass, model.fragment, train, seed
@@ -315,9 +322,11 @@ class Inventory:
     def predict(self, image):
         prior = self._predict(image)
         if self.surface_patch is not None:
-            return self.surface_patch.predict(
+            prior = self.surface_patch.predict(
                 self.model.mass, self.unseen, image, prior
             )
+        if self.recolored is not None:
+            return self.recolored.predict(self.unseen, image, prior)
         return prior
 
     def _predict(self, image):

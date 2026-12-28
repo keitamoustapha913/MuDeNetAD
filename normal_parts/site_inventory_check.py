@@ -54,6 +54,7 @@ def check(
     extra_shape=False,
     break_check=False,
     surface_patch=False,
+    recolored=False,
     interior=False,
     bare_ends=False,
     arc_gap=False,
@@ -93,6 +94,7 @@ def check(
         extra_shape=extra_shape,
         break_check=break_check,
         surface_patch=surface_patch,
+        recolored=recolored,
         interior=interior,
         bare_ends=bare_ends,
         arc_gap=arc_gap,
@@ -154,6 +156,7 @@ if __name__ == "__main__":
     parser.add_argument("--extra-shape", action="store_true")
     parser.add_argument("--break-check", action="store_true")
     parser.add_argument("--surface-patch", action="store_true")
+    parser.add_argument("--recolored", action="store_true")
     parser.add_argument("--interior", action="store_true")
     parser.add_argument("--bare-ends", action="store_true")
     parser.add_argument("--arc-gap", action="store_true")
@@ -193,6 +196,7 @@ if __name__ == "__main__":
                 extra_shape=args.extra_shape,
                 break_check=args.break_check,
                 surface_patch=args.surface_patch,
+                recolored=args.recolored,
                 interior=args.interior,
                 bare_ends=args.bare_ends,
                 arc_gap=args.arc_gap,
