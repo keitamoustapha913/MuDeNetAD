@@ -34,7 +34,7 @@ We train on good examples. People still design some checks, such as how to follo
 | Splicing connectors | 94.09 / 94.05 | 86.82 / 86.16 | 93.77 / 93.69 |
 | All photos | 90.57 / 90.29 | 85.93 / 85.71 | 90.16 / 89.87 |
 
-Only screw bags remain below the pooled structural Dice target. Giving every damaged photo equal weight reduces overall structural Dice to 66.73% and 66.51%. The replay uses cached earlier predictions. A [fresh run of the earlier wire checkpoint](SITE_WIRE_REVIEW.md) matched every photo's pixel counts for both seeds. That check predates the latest stages. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
+Only screw bags remain below the pooled structural Dice target. Giving every damaged photo equal weight reduces overall structural Dice to 66.73% and 66.51%. The replay uses cached earlier predictions. A [fresh fit through the widened end check](SITE_TERMINAL.md#five-product-verification) reproduced the pixel counts on all 1,568 photos in both seeds. That check predates the latest stages. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
 
 ## Experimental history
 

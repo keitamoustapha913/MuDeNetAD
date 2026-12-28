@@ -32,3 +32,14 @@ python -m normal_parts.site_correspond_gate_check "$JUICE" "$BREAKFAST" "$BAGS" 
 ```
 
 Compare `blend_neural`, `terminal_raw` and `terminal_wide`.
+
+## Five-product verification
+
+A fresh fit through `terminal_wide` at commit `70785ba` reproduced the archived counts on all 1,568 photos per seed. The interactive process initially had an older copy of the surface module loaded. After reloading it, the run reused the four newly fitted product groups, fitted the connector group and scored all five. It used no archived predictions for scoring.
+
+For each seed the SHA-256 digest of `json.dumps(records[seed, "terminal_wide"], sort_keys=True).encode()` matched the replay. Each record includes the photo key, actual pixel count, overlap and predicted pixel count. These checks do not compare the positions of every pixel or cover subsequent changes.
+
+| Seed | SHA-256 |
+|---|---|
+| 42 | `0abb956b7b804561da622839e0bc5e13878bb898b3a94db35bf8bc9ca7c5bb32` |
+| 7 | `b0e4808d7e96e2af1e67fc8e594bb6f447b12ceb7f91f18379aed2c0fd291247` |
