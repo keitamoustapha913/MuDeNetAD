@@ -24,6 +24,7 @@ from .site_exterior import Exterior
 from .site_field import Field
 from .site_fine_support import FineSupport
 from .site_grid_evidence import GridEvidence
+from .site_indent import Indent
 from .site_inset import Inset
 from .site_interleaving import Interleaving
 from .site_material_range import MaterialRange
@@ -80,9 +81,11 @@ def run(
     surplus=False,
     wave_review=False,
     strips=False,
+    indent=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    strips = strips or indent
     wave_review = wave_review or strips
     surplus = surplus or wave_review
     remainder = remainder or surplus
@@ -199,6 +202,7 @@ def run(
                 WaveReview.learn(area_check, train, val, seed) if wave_review else None
             )
             strip_check = Strip.learn(area_check, train, val, seed) if strips else None
+            indent_check = Indent.learn(outside, train, val, seed) if indent else None
             inventories.append(
                 (
                     inventory,
@@ -231,6 +235,7 @@ def run(
                     surplus_check,
                     waves,
                     strip_check,
+                    indent_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -307,6 +312,8 @@ def run(
         names += WaveReview.names
     if strips:
         names += Strip.names
+    if indent:
+        names += Indent.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -355,6 +362,7 @@ def run(
                 surplus_check,
                 waves,
                 strip_check,
+                indent_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -537,6 +545,12 @@ def run(
                         if strip_check
                         else [options[-1]] * len(Strip.names)
                     )
+                if indent:
+                    options += (
+                        indent_check.options(im, options[-1])
+                        if indent_check
+                        else [options[-1]] * len(Indent.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -594,6 +608,7 @@ if __name__ == "__main__":
     parser.add_argument("--surplus", action="store_true")
     parser.add_argument("--wave-review", action="store_true")
     parser.add_argument("--strips", action="store_true")
+    parser.add_argument("--indent", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -627,4 +642,5 @@ if __name__ == "__main__":
         surplus=args.surplus,
         wave_review=args.wave_review,
         strips=args.strips,
+        indent=args.indent,
     )

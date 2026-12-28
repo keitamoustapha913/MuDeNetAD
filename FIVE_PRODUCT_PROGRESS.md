@@ -160,7 +160,9 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning from faint artificial insertions](SITE_WAVE.md) recovered three and five missed screw-bag defects. Standalone screw-bag structural Dice rose to 58.33% and 58.65%. The five-product replay reached 80.33% and 79.90% structural Dice, with 12 of 15 targets met.
 
-[Learning smooth strips](SITE_STRIP.md) raised standalone screw-bag structural Dice to 63.15% and 62.63%. The five-product replay reached 80.58% and 80.10% structural Dice, with 12 of 15 targets met. An end-to-end run confirmed all per-photo counts through the earlier [rim checkpoint](SITE_RIM_GAP.md). The separate hybrid results follow.
+[Learning smooth strips](SITE_STRIP.md) raised standalone screw-bag structural Dice to 63.15% and 62.63%. The five-product replay reached 80.58% and 80.10% structural Dice, with 12 of 15 targets met. An end-to-end run confirmed all per-photo counts through the earlier [rim checkpoint](SITE_RIM_GAP.md).
+
+[Reconstructing torn edges](SITE_INDENT.md) recovered three and two missed screw-bag defects. Standalone screw-bag structural Dice reached 66.81% and 65.39%. The five-product replay reached 80.77% and 80.25% structural Dice, with 12 of 15 targets met. The separate hybrid results follow.
 
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
