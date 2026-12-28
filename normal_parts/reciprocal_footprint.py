@@ -7,7 +7,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from . import reciprocal_scale
+from . import reciprocal_scale, reciprocal_section
 
 
 def brightness(grid):
@@ -152,7 +152,8 @@ def interruptions(gap, color, cut, n, k):
     return out
 
 
-def refine(train, val, photos, axis, seed, prior, alerts):
+def refine(train, val, photos, axis, seed, prior, alerts, *, native=None):
+    coarse = train, val, photos
     if axis:
         train, val, photos, prior = [
             a.swapaxes(1, 2) for a in (train, val, photos, prior)
@@ -206,5 +207,15 @@ def refine(train, val, photos, axis, seed, prior, alerts):
     ):
         results["scale_" + label] = refined
     if axis:
-        return {key: value.swapaxes(1, 2) for key, value in results.items()}
+        results = {key: value.swapaxes(1, 2) for key, value in results.items()}
+    if native is not None:
+        for resolution, images in (("grid", coarse), ("native", native)):
+            variants = reciprocal_section.compare(
+                *images, gap, axis, both & ~empty, seed
+            )
+            for label, changes in variants.items():
+                maps = list(results["scale_neural"])
+                for i, mask in changes.items():
+                    maps[i] = mask.astype("f")
+                results[resolution + "_" + label] = maps
     return results

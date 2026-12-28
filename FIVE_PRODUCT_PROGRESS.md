@@ -39,6 +39,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Predicting part size from the material between parts](RECIPROCAL.md#predicting-part-size-from-the-material-between-parts) improved 21 logical connector outlines in all three runs. Pooled Dice reached 89.43–91.24% and mean Dice per logical photo reached 61.66–68.14%. A linear predictor matched the neural masks exactly. These results belong to the separate connector experiment.
 
+[Checking thin spans at full resolution](RECIPROCAL.md#small-interruptions-and-doubled-spans) recovered twelve more logical photos in the separate connector experiment. Mean logical Dice per photo rose to 71.57–78.04%. Healthy alarms stayed at one of 119. A range learned from healthy measurements slightly outperformed the neural classifier on this measure.
+
 ## Standalone results after learning where surfaces appear
 
 [Discovering exposed regions from healthy images](SITE_EXPOSURE.md) replaced the earlier landmark dependency for this check. It improved the outline on box 006 in both main runs. Complete misses stayed unchanged. Only breakfast boxes activated the check, and a third fit missed the smaller object on 019.

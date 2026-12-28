@@ -152,3 +152,33 @@ Shifting the healthy training targets by one photograph removed all improvement 
 The experiment still misses 17–25 logical defects. Some small interruptions disappear at the current resolution, and several incorrect attachments remain within the learned tolerance. The representations and outline rules were developed using feedback from this benchmark. Only connectors qualified for this check across the five products. These are separate experimental scores.
 
 Use the same five-root command with `--spatial` above. Compare `partner_span`, `scale_linear`, `scale_shuffled` and `scale_neural`. The targeted tests are in `tests.test_reciprocal_scale`.
+
+## Small interruptions and doubled spans
+
+Two groups of logical misses shared a resolution problem. Eight short breaks or overlaps and four doubled wires had no correctly marked pixels in all three size-prediction runs. At a grid spacing of eight pixels, a line nine pixels thick occupied about one cell. Two ends at different heights sometimes appeared to touch.
+
+We kept the earlier discovery and size checks fixed. In the gap between two visible parts, we estimate a representative color from the most colorful pixel in each column. We project the pixels onto this direction after subtracting their average channel intensity. For each column we then measure thickness and the largest change in the vertical center to either neighbor. We leave a margin at each end of twice the median thickness to avoid measuring the parts themselves.
+
+The range control learns the minimum and maximum of each measurement on healthy training and validation photos. A second detector trains a network on healthy measurements and synthetic changes to thickness or position. We simulate absent, duplicated and displaced sections. We use its highest healthy score as its threshold. If all interior columns trigger, the mask follows the visible material. A local interruption uses the neighboring centers and the typical healthy thickness to interpolate the missing area. Both detectors retain the earlier mask when evidence is insufficient.
+
+### How much did resolution matter?
+
+Each row gives mean logical Dice per photo on the same 108 defective connectors. The low-resolution comparison uses the same procedure on the 40 by 80 grid. The other two comparisons use the 320 by 640 inspection images.
+
+| Seed | Previous | Grid range | Full resolution range | Full resolution neural |
+|---|---:|---:|---:|---:|
+| 42 | 61.66% | 64.70% | 71.57% | 71.55% |
+| 7 | 68.14% | 71.18% | 78.04% | 78.03% |
+| 13 | 66.54% | 69.58% | 76.45% | 76.39% |
+
+Both full-resolution methods recovered the same 12 missed logical photos. The simpler range check had a small advantage in mean Dice in all three runs. With that check, mean Dice on photos 000–011 rose from 24.04% to 79.42%. On photos 047–058 it rose from 50.88% to 84.65%. These are diagnostic subsets chosen after examining the benchmark.
+
+| Seed | Logical photos with overlap | Pooled logical Dice | Excluding 14 whole-image annotations | Healthy alerts |
+|---|---:|---:|---:|---:|
+| 42 | 95/108 | 89.85% | 70.64% | 1/119 |
+| 7 | 103/108 | 91.65% | 76.59% | 1/119 |
+| 13 | 101/108 | 91.23% | 75.28% | 1/119 |
+
+The remaining logical misses include incorrect attachment positions. The range variant also changed 17 structural predictions in each run. Its pooled structural Dice rose from 37.27–37.74% to 39.07–39.98%. The separate connector model is designed for logical localization. It still lacks most of the structural checks in the main detector. Neither full-resolution variant replaces the main results. The advantage over the grid includes the effect of applying the same three-pixel blur at different physical scales.
+
+Run the preceding five-root command with `--spatial`. Compare `scale_neural`, `grid_range`, `grid_neural`, `native_range` and `native_neural`. Structural results use the 85 structural photos and the same 119 healthy photos. The checker reads the masks for evaluation only. The new tests are in `tests.test_reciprocal_section`.

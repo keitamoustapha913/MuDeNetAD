@@ -23,18 +23,18 @@ def regions(model, errors, calibration, photos):
     return (active.astype("f") @ model.weights.numpy().T).reshape(photos.shape[:3])
 
 
-def localization(coarse, groups, truth):
+def localization(coarse, groups, truth, target="logical_anomalies"):
     per_image = []
     hits = predicted = actual = overlap = 0
     for i, group in enumerate(groups):
-        if group == "structural_anomalies":
+        if group not in ("good", target):
             continue
         mask = truth[i]
         pred = (
             cv.resize(coarse[i], mask.shape[::-1], interpolation=cv.INTER_LINEAR) > 0.5
         )
         hit = int((pred & mask).sum())
-        if group == "logical_anomalies":
+        if group == target:
             per_image.append(2 * hit / max(1, int(pred.sum() + mask.sum())))
         hits += hit
         predicted += int(pred.sum())
@@ -117,11 +117,18 @@ def evaluate(train, val, test, groups, truth, *, spatial=False):
 
                 if label == "learned":
                     for mode, maps in footprint.refine(
-                        grid, validation, photos, axis, seed, combined, scores > limit
+                        grid,
+                        validation,
+                        photos,
+                        axis,
+                        seed,
+                        combined,
+                        scores > limit,
+                        native=(train, val, test),
                     ).items():
                         keep = np.array([not mask.all() for mask in truth])
                         reduced = localization(
-                            maps[keep],
+                            [m for m, use in zip(maps, keep, strict=True) if use],
                             groups[keep],
                             [
                                 mask
@@ -131,10 +138,16 @@ def evaluate(train, val, test, groups, truth, *, spatial=False):
                         )
                         print(
                             mode,
-                            int((maps[groups == "good"] > 0.5).any((1, 2)).sum()),
+                            sum(
+                                bool((m > 0.5).any())
+                                for m, g in zip(maps, groups, strict=True)
+                                if g == "good"
+                            ),
                             localization(maps, groups, truth),
                             "excluding whole",
                             reduced,
+                            "structural",
+                            localization(maps, groups, truth, "structural_anomalies"),
                             flush=True,
                         )
 
@@ -147,7 +160,7 @@ def run(root, spatial=False):
     groups = np.array([p.parent.name for p in paths])
     truth = [
         load_mask(root, g, p, im.shape[:2])
-        if g == "logical_anomalies"
+        if g != "good"
         else np.zeros(im.shape[:2], bool)
         for g, p, im in zip(groups, paths, test, strict=True)
     ]
