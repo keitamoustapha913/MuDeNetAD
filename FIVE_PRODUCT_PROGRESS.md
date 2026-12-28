@@ -114,6 +114,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 [Learning occupancy and detecting erased structure](SITE_STATIONARY_REVIEW.md) raised standalone logical Dice to 59.98% and 60.48%, structural Dice to 33.30% and 31.40%, and combined Dice to 57.35% and 57.43%. Both runs flagged 24 healthy products. All 91 logical tray defects had overlap, including after retraining on rotated images. The hybrid results below remain unchanged.
 
+[Checking lengths of mobile parts](SITE_SPAN_PARTNER.md) reduced standalone logical misses on bags from 86 and 84 to eight and six. Matching both parts jointly outperformed neural partner regression. Five-product logical Dice reached 63.78% and 63.96%, with 33 and 34 healthy alarms. The stronger hybrid scores below are unchanged.
+
 Each pair gives seeds 42 and 7. Pooled Dice includes false positives on normal photographs.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical misses | Structural misses |
