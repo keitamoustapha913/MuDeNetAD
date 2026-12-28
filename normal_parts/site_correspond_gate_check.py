@@ -24,6 +24,7 @@ from .site_chroma import Chroma
 from .site_chromatic_review import ColorReview, coherent
 from .site_completion import Completion
 from .site_conflict import Conflict
+from .site_contact import Contact
 from .site_continuity import Continuity
 from .site_correspond_gate import Inventory
 from .site_crease import Crease
@@ -142,9 +143,11 @@ def run(
     affinity=False,
     ownership=False,
     satellite=False,
+    contact=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    satellite = satellite or contact
     ownership = ownership or satellite
     affinity = affinity or ownership
     split = split or affinity
@@ -352,6 +355,9 @@ def run(
                 else None
             )
             satellite_check = Satellite.learn(train, val, seed) if satellite else None
+            contact_check = (
+                Contact.learn(visible, train, val, seed) if contact else None
+            )
             inventories.append(
                 (
                     inventory,
@@ -413,6 +419,7 @@ def run(
                     split_check,
                     affinity_check,
                     satellite_check,
+                    contact_check,
                 )
             )
         model = Agreement(np.stack([describe(im) for im in train]))
@@ -551,6 +558,8 @@ def run(
         names += Affinity.ownership_names if ownership else Affinity.names
     if satellite:
         names += Satellite.names
+    if contact:
+        names += Contact.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -628,6 +637,7 @@ def run(
                 split_check,
                 affinity_check,
                 satellite_check,
+                contact_check,
             ), mask in zip(seeds, inventories, base, strict=True):
                 options = inv.options(im, mask) if inv else [mask] * 4
                 if review:
@@ -1007,6 +1017,12 @@ def run(
                         if satellite_check
                         else [options[-1]] * len(Satellite.names)
                     )
+                if contact:
+                    options.extend(
+                        contact_check.options(im, options[-1])
+                        if contact_check
+                        else [options[-1]] * len(Contact.names)
+                    )
                 if observe:
                     observe(
                         root,
@@ -1092,6 +1108,7 @@ if __name__ == "__main__":
     parser.add_argument("--affinity", action="store_true")
     parser.add_argument("--ownership", action="store_true")
     parser.add_argument("--satellite", action="store_true")
+    parser.add_argument("--contact", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1161,4 +1178,5 @@ if __name__ == "__main__":
         affinity=args.affinity,
         ownership=args.ownership,
         satellite=args.satellite,
+        contact=args.contact,
     )

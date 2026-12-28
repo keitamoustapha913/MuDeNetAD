@@ -16,7 +16,9 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 We train on good examples. People still design some checks, such as how to follow a wire. We also used mistakes on these test photos to guide development. An independent test on new photos is needed to measure how well this transfers.
 
-## Standalone results after learning connected material groups
+## Standalone results after checking wire connections
+
+[Checking whether a wire is connected](SITE_CONTACT.md) recovered four damaged connectors in seed 42 and two in seed 7. Mean structural Dice per damaged connector reached **67.45% and 66.64%**. Both runs still pass all 15 pooled targets. Neither changed any healthy or logical predictions.
 
 [Finding extra pieces of familiar material](SITE_SATELLITE.md) recovered a loose wire in both runs and part of a damaged housing in seed 7. Mean structural Dice per damaged connector rose to **64.35% and 65.06%**. All 15 pooled targets still pass. No healthy or logical predictions changed.
 
@@ -61,10 +63,10 @@ We train on good examples. People still design some checks, such as how to follo
 | Breakfast box | 87.23 / 87.18 | 86.52 / 86.24 | 87.14 / 87.02 |
 | Screw bag | 94.81 / 94.76 | 85.15 / 85.78 | 94.63 / 94.59 |
 | Pushpins | 92.00 / 92.00 | 85.33 / 85.22 | 91.90 / 91.90 |
-| Splicing connectors | 94.10 / 94.05 | 87.54 / 86.86 | 93.80 / 93.73 |
-| All photos | 91.04 / 91.03 | 86.43 / 86.27 | 90.63 / 90.59 |
+| Splicing connectors | 94.10 / 94.05 | 87.69 / 86.95 | 93.81 / 93.73 |
+| All photos | 91.04 / 91.03 | 86.45 / 86.28 | 90.63 / 90.59 |
 
-Giving every damaged photo equal weight reduces overall structural Dice to 69.89% and 69.66%. The detector completely missed 41 and 42 of 432 damaged photos, including 21 and 26 of 90 breakfast boxes. The replay uses cached earlier predictions. A [fresh fit through the direction check](SITE_DIRECTION.md#five-product-verification) reproduced the pixel counts on all 1,568 photos in both seeds. That check predates the latest stages. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
+Giving every damaged photo equal weight reduces overall structural Dice to 70.50% and 69.97%. The detector completely missed 37 and 40 of 432 damaged photos, including 21 and 26 of 90 breakfast boxes. The replay uses cached earlier predictions. A [fresh fit through the direction check](SITE_DIRECTION.md#five-product-verification) reproduced the pixel counts on all 1,568 photos in both seeds. That check predates the latest stages. The standalone detector still includes engineered checks. The stronger hybrid results and earlier experiments below describe different configurations.
 
 ### How much does one photo matter?
 
