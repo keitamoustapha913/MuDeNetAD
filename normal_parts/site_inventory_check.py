@@ -65,6 +65,7 @@ def check(
     outline=None,
     edges=False,
     color_extent=False,
+    pair_review=False,
     span_texture=False,
     span_residual=False,
     expansion=False,
@@ -108,6 +109,7 @@ def check(
         outline=outline,
         edges=edges,
         color_extent=color_extent,
+        pair_review=pair_review,
         span_texture=span_texture,
         span_residual=span_residual,
         expansion=expansion,
@@ -187,6 +189,7 @@ if __name__ == "__main__":
     parser.add_argument("--span-texture", action="store_true")
     parser.add_argument("--edges", action="store_true")
     parser.add_argument("--color-extent", action="store_true")
+    parser.add_argument("--pair-review", action="store_true")
     parser.add_argument("--faint-opening", choices=("direct", "learned"))
     args = parser.parse_args()
     cv.setNumThreads(1)
@@ -216,6 +219,7 @@ if __name__ == "__main__":
                 outline=args.outline,
                 edges=args.edges,
                 color_extent=args.color_extent,
+                pair_review=args.pair_review,
                 span_texture=args.span_texture,
                 span_residual=args.span_residual,
                 expansion=args.expansion,

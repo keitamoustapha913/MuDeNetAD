@@ -33,6 +33,7 @@ from .site_region_inventory import RegionInventory
 from .site_region_local import LocalPatches
 from .site_region_occupancy import Occupancy
 from .site_region_patterns import Patterns
+from .site_span_agreement import SpanAgreement
 from .site_span_residual import SpanResidual
 from .site_span_texture import SpanTexture
 from .site_surface_patch import SurfacePatch
@@ -76,6 +77,7 @@ class Inventory:
     span_residual: SpanResidual | None = None
     faint_opening: FaintOpening | None = None
     color_extent: ColorExtent | None = None
+    pair_review: SpanAgreement | None = None
 
     @classmethod
     def learn(
@@ -122,6 +124,7 @@ class Inventory:
         link_cells=None,
         faint_opening=None,
         color_extent=False,
+        pair_review=False,
     ):
         fragment = (
             fragment
@@ -183,6 +186,12 @@ class Inventory:
             and isinstance(model.model, MobileInventory)
         ):
             model.color_extent = ColorExtent.learn(train, validation, seed)
+        if (
+            pair_review
+            and model is not None
+            and isinstance(model.model, MobileInventory)
+        ):
+            model.pair_review = SpanAgreement.learn(model.model.span, train, validation)
         if bare_ends and model is not None and isinstance(model.model, MobileInventory):
             model.bare_ends = BareEnds.learn(model.model.span, train, validation, seed)
         if interior and model is not None and isinstance(model.model, MobileInventory):
@@ -416,7 +425,13 @@ class Inventory:
 
     def _inventory(self, image):
         if isinstance(self.model, MobileInventory):
-            prior = self.model.predict(image, turns=True)
+            if self.pair_review is None:
+                prior = self.model.predict(image, turns=True)
+            else:
+                masks = self.model.options(image, turns=True)
+                prior = self.pair_review.review(
+                    image, self.model.span, masks, self.model.select(masks, turns=True)
+                )
             if self.partial is not None:
                 return self.partial.predict(self.model.compact, image, prior)
             return prior

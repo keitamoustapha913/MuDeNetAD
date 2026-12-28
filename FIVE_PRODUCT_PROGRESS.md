@@ -15,7 +15,7 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Shared inventory model
 
-The [shared inventory comparison](SITE_INVENTORY_TOTALS.md) through the [connected color experiment](SITE_COLOR_EXTENT.md) passes 13 of 15 product targets at both seeds. Logical and combined Dice clear 80% for every product. Bottles, breakfast boxes and connectors clear 85% structural Dice in both runs. Breakfast boxes and connectors still have many missed individual defects. Pooled structural Dice across all five is 85.188% and 84.774%.
+The [shared inventory comparison](SITE_INVENTORY_TOTALS.md) through the [span agreement check](SITE_SPAN_AGREEMENT.md) passes 13 of 15 product targets at both seeds. Logical and combined Dice clear 80% for every product. Bottles, breakfast boxes and connectors clear 85% structural Dice in both runs. Breakfast boxes and connectors still have many missed individual defects. Pooled structural Dice across all five is 85.604% and 84.962%.
 
 ## Earlier hybrid model
 
@@ -1295,3 +1295,5 @@ The [five-product inventory run through the outline check](SITE_RADIAL_SCALE.md#
 [Separating the expected and bent paths](SITE_AXIS_PATHS.md) raised pushpin structural Dice to 83.83% and 84.49%. Three of 81 damaged photos still had no overlap in each run.
 
 [Growing a color warning from its most unusual pixels](SITE_COLOR_EXTENT.md) raised screw-bag structural Dice to 62.83% and 64.54%. The check recovered two previously missed photos in both runs. Screw bags remain furthest from the 85% structural target.
+
+[Checking whether a pair explains the visible material](SITE_SPAN_AGREEMENT.md) reduced false alarms on healthy bags from 10 to 4 and from 5 to 2. Structural Dice reached 67.81% and 66.66%. Both runs still missed 15 damaged bags.

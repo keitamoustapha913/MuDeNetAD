@@ -319,6 +319,10 @@ class MobileInventory:
 
     def predict(self, image, *, turns=False):
         masks = self.options(image, turns=turns)
+        return self.select(masks, turns=turns)
+
+    @staticmethod
+    def select(masks, *, turns=False):
         if "presence" in masks:
             return masks["presence"]
         if "free" in masks:
