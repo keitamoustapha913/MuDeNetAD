@@ -17,4 +17,4 @@ Each pair uses seeds 42 and 7. The middle comparisons reuse the existing detecto
 
 The final model marked fewer correct pixels, but removed far more false positives. Both runs missed 3 of 81 damaged photos. Healthy alarms remained at 1 and 2 of 138. Logical predictions on defective photos were unchanged. The smaller warnings on healthy photos slightly improved pooled logical Dice.
 
-Two fresh pushpin fits reproduced the final replay counts. Run the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on pushpins with and without `--axis-paths`. The other four products retain their earlier counts. We inspected benchmark errors and explored cutoffs during development, retaining 0.5. This is a retrospective comparison.
+Two fresh pushpin fits reproduced the final replay counts. Run the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on pushpins omitting `--site-completion`, with and without `--axis-paths`. The other four products retain their earlier counts. We inspected benchmark errors and explored cutoffs during development, retaining 0.5. This is a retrospective comparison.

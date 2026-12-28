@@ -7,6 +7,8 @@ import numpy as np
 
 from .site_stable_mass import bins
 
+COVERAGE_FACTOR = 0.8
+
 
 def directions(scale):
     angles = np.deg2rad(np.arange(0, 360, 3))
@@ -70,7 +72,19 @@ def weakest(image, mass, template, rotations):
     return best
 
 
-def complete(mask, image, fragment, tail, rotations):
+def site_support(cell, axis, template):
+    """Allow registration uncertainty along the component's own direction."""
+    widths = template.sum(0)
+    shift = np.rint(axis * np.median(widths[widths > 0]) / 2).astype(int)
+    valid = cell.copy()
+    for dx, dy in (shift, -shift):
+        valid |= cv.warpAffine(
+            cell.astype("B"), np.float32([[1, 0, dx], [0, 1, dy]]), cell.shape[::-1]
+        ).astype(bool)
+    return valid
+
+
+def complete(mask, image, fragment, tail, rotations, *, cell=None):
     template = fragment.template
     center = np.argwhere(mask).mean(0)[::-1]
     area = 0.8 * mask.sum() / fragment.scale**2
@@ -95,10 +109,12 @@ def complete(mask, image, fragment, tail, rotations):
                 sample(gray, matrices, path + [0, 5]),
                 sample(gray, matrices, path - [0, 5]),
             )
-            scores += 0.3 * contrast.clip(0, 80).mean(1) / 80
+            weight = 0.3 if cell is None else 0.4
+            scores += weight * contrast.clip(0, 80).mean(1) / 80
         j = scores.argmax()
         if scores[j] > best:
             best = scores[j]
+            axis = rotations[j, :, 0]
             missing = template & ~visible
             if not keep_tail:
                 missing |= tail
@@ -107,9 +123,12 @@ def complete(mask, image, fragment, tail, rotations):
             )
     if result is None or not result.any():
         return None
-    return cv.dilate(
+    result = cv.dilate(
         result.astype("B"), cv.getStructuringElement(cv.MORPH_ELLIPSE, (3, 3))
     ).astype(bool)
+    if cell is not None:
+        result &= site_support(cell, axis, template)
+    return result
 
 
 @dataclass
@@ -131,10 +150,30 @@ class BreakCheck:
         ]
         if not scores:
             return None
-        return cls(tail, rotations, 0.8 * np.median(scores))
+        return cls(tail, rotations, COVERAGE_FACTOR * np.median(scores))
 
     def predict(self, fragment, mass, image):
         result = weakest(image, mass, fragment.template, self.rotations)
         if result is None or result[0] >= self.limit:
             return None
         return complete(result[1], image, fragment, self.tail, self.rotations)
+
+    def review(self, fragment, mass, image, prior):
+        """Revisit local warnings in the learned site of the weakest component."""
+        if not 0 < prior.sum() < 2 * fragment.template.sum() * fragment.scale**2:
+            return prior
+        result = weakest(image, mass, fragment.template, self.rotations)
+        if result is None or result[0] >= self.limit / COVERAGE_FACTOR:
+            return prior
+        coverage, mask = result
+        if (prior & mask).sum() * 2 >= prior.sum():
+            return prior
+        label = np.bincount(mass.labels[mask]).argmax()
+        candidate = complete(
+            mask, image, fragment, self.tail, self.rotations, cell=mass.labels == label
+        )
+        if candidate is None or not (candidate & prior).any():
+            return prior
+        if coverage >= self.limit and (prior & candidate).sum() <= (prior & mask).sum():
+            return prior
+        return candidate

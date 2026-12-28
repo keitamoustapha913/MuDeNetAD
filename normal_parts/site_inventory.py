@@ -88,6 +88,7 @@ class Inventory:
     smooth_span: SmoothSpan | None = None
     rim_color: RimColor | None = None
     patch_memory: PatchMemory | None = None
+    site_completion: bool = False
 
     @classmethod
     def learn(
@@ -141,7 +142,9 @@ class Inventory:
         smooth_span=None,
         rim_color=None,
         patch_memory=False,
+        site_completion=False,
     ):
+        break_check = break_check or site_completion
         fragment = (
             fragment
             or extra_shape
@@ -321,6 +324,7 @@ class Inventory:
                     model.model.mass, model.fragment, train, seed
                 )
             if break_check and model.fragment is not None:
+                model.site_completion = site_completion
                 model.break_check = BreakCheck.learn(
                     model.fragment, model.model.mass, validation
                 )
@@ -423,7 +427,11 @@ class Inventory:
         if self.recolored is not None:
             prior = self.recolored.predict(self.unseen, image, prior)
         if self.unassigned is not None:
-            return self.unassigned.predict(self.model.mass, image, prior)
+            prior = self.unassigned.predict(self.model.mass, image, prior)
+        if self.site_completion and self.break_check is not None:
+            prior = self.break_check.review(
+                self.fragment, self.model.mass, image, prior
+            )
         return prior
 
     def _predict(self, image):
