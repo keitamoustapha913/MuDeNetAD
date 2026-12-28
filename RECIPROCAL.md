@@ -215,3 +215,35 @@ Only 73 of the 108 logical photos exceeded 80% Dice individually in each run. Af
 Most of the gain comes from measuring near the attachment at inspection resolution. The neural correction adds one overlap over the simpler controls and about 0.6 percentage points in mean Dice. That difference rests on one benchmark and is sensitive to individual photos. The processing still assumes paired ends and uses a designed outline. Structural overlap counts and Dice stayed at the preceding stage's levels, well below the structural target for this separate model.
 
 Use the same five-root command with `--spatial`. Compare `native_range` with `tilt_uncorrected`, `tilt_linear`, `tilt_shuffled` and `tilt_neural`. The targeted tests are in `tests.test_reciprocal_tilt`.
+
+## Locating a missing part from the free end
+
+Photo 037 had the lowest logical Dice in all three tilt runs. In the first run the predicted region was centered about 46 pixels below the annotated region. The previous network saw the shape and position of the surviving part. It had no way to know that the other end of the wire had moved upward.
+
+We now move the two healthy masks to a common local coordinate system before training the partner network. The vertical reference is the observed attachment row. The horizontal reference is the center of the part weighted toward less colorful pixels. All 360 healthy training photos provided both references. The network predicts the opposite mask in these local coordinates from the visible part's area, center and dimensions.
+
+When an existing context alert has exactly one empty footprint, we follow the observed color of the connection from the outside inward. We place the predicted mask at the exposed tip. We retain the earlier prediction if the tip or the surviving attachment is unavailable. A partially visible footprint does not trigger this replacement. The horizontal weighting and the assumption that the tip corresponds to this reference are engineered. We developed them after inspecting benchmark errors.
+
+### Which change mattered?
+
+All 12 missing-part photos (035–046) improved in each run. The control reflects the surviving mask and uses the same local alignment, with no neural prediction of the missing shape.
+
+| Seed | Previous mean Dice on 12 photos | Aligned copy | Aligned neural prediction | Photo 037 before → after |
+|---|---:|---:|---:|---:|
+| 42 | 67.49% | 88.66% | 89.01% | 28.70% → 87.1% |
+| 7 | 67.19% | 88.66% | 88.75% | 29.09% → 86.5% |
+| 13 | 67.27% | 88.66% | 88.96% | 27.64% → 87.0% |
+
+The large gain comes from using the endpoint. The neural predictor added less than 0.4 percentage points over the aligned copy. In seed 7 one of the twelve neural masks scored slightly below 80% while all twelve copies cleared that mark.
+
+### Logical results across the connector collection
+
+| Seed | Pooled Dice | Mean Dice per photo | Pooled without 14 full-image annotations | Mean without full-image annotations | Photos above 80% Dice |
+|---|---:|---:|---:|---:|---:|
+| 42 | 93.57% | 85.05% | 82.44% | 82.82% | 83/108 |
+| 7 | 93.58% | 85.03% | 82.45% | 82.80% | 82/108 |
+| 13 | 93.57% | 85.05% | 82.44% | 82.82% | 83/108 |
+
+All 108 logical photos retained some overlap. The minimum per-photo Dice rose to 53.27%. The 119 healthy and 85 structurally damaged photos retained their earlier masks. This remains an experimental connector model with poor structural localization. It does not replace the main five-product detector.
+
+Compare `tilt_neural`, `origin_copy` and `origin_neural` in the same five-root run with `--spatial`. The targeted tests are in `tests.test_reciprocal_origin`.

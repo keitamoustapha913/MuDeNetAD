@@ -89,27 +89,30 @@ def supported(features, healthy, width):
     return (tilt <= tilt[healthy].max()).all(1) & (reach <= reach[healthy].max()).all(1)
 
 
-def compare(train, val, test, axis, colors, width, eligible, seed):
-    n, k = len(train), len(train) + len(val)
-    sample = train[:: max(1, n // 48)]
+def observations(train, val, test, axis, colors, width):
+    sample = train[:: max(1, len(train) // 48)]
     cut = cv.threshold(
         np.vstack([chroma(im)[::6, ::6] for im in sample]), 0, 1, cv.THRESH_OTSU
     )[0]
-    rows = []
-    indices = []
+    frames = np.full((len(colors), 2, 6), np.nan)
     for i, raw in enumerate(chain(train, val, test)):
-        if i >= k and not eligible[i - k]:
-            continue
         im = raw.swapaxes(0, 1) if axis else raw
-        pair = [measure(view, colors[i], cut, width) for view in (im, im[:, ::-1])]
-        if None not in pair:
-            rows.append(pair)
-            indices.append(i)
-    indices = np.asarray(indices)
+        for j, view in enumerate((im, im[:, ::-1])):
+            row = measure(view, colors[i], cut, width)
+            if row is not None:
+                frames[i, j] = row
+    return frames
+
+
+def compare(train, val, test, axis, frames, width, eligible, seed):
+    n, k = len(train), len(train) + len(val)
+    use = np.isfinite(frames).all((1, 2))
+    use[k:] &= eligible
+    indices = np.flatnonzero(use)
     count = int((indices < n).sum())
     if count < 8 or not (indices >= k).any():
         return {}
-    features = np.asarray(rows)
+    features = frames[indices]
     raw = features[:, :, 1] - features[:, :, 2]
     x = features[:, :, 3:]
     coeff = np.linalg.lstsq(

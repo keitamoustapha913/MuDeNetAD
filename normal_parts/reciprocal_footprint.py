@@ -7,7 +7,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from . import reciprocal_scale, reciprocal_section, reciprocal_tilt
+from . import reciprocal_origin, reciprocal_scale, reciprocal_section, reciprocal_tilt
 
 
 def brightness(grid):
@@ -70,7 +70,7 @@ class Partner:
 
 
 def learn(masks, seed, steps=120):
-    features = describe(masks)
+    features = describe(masks > 0.5)
     y = torch.tensor(masks.reshape(len(masks), 2, -1), dtype=torch.float32)
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(seed)
@@ -224,12 +224,36 @@ def refine(train, val, photos, axis, seed, prior, alerts, *, native=None):
                 ).any((1, 2))
                 remaining[list(variants["range"])] = False
                 colors = reciprocal_scale.appearance(grid, gap, cut)
+                frames = reciprocal_tilt.observations(*native, axis, colors, width)
                 poses = reciprocal_tilt.compare(
-                    *native, axis, colors, width, remaining, seed
+                    *native, axis, frames, width, remaining, seed
                 )
                 for label, changes in poses.items():
                     maps = list(results["native_range"])
                     for i, mask in changes.items():
                         maps[i] = mask.astype("f")
                     results["tilt_" + label] = maps
+                aligned = reciprocal_origin.aligned(
+                    grid, masks, frames, colors, width, native[2], axis, n, k, alerts
+                )
+                if aligned is not None and "tilt_neural" in results:
+                    normal, visible, origins, ids, missing = aligned
+                    net = learn(normal, seed)
+                    for name, estimate in [
+                        ("copy", visible[:, ::-1]),
+                        ("neural", net.predict(describe(visible > 0.5))),
+                    ]:
+                        placed = reciprocal_origin.translate(
+                            estimate, origins, inverse=True
+                        )
+                        maps = list(results["tilt_neural"])
+                        half = masks.shape[3]
+                        for index, i in enumerate(ids):
+                            patch = np.zeros(grid.shape[1:3], "f")
+                            if missing[index, 0]:
+                                patch[:, :half] = placed[index, 0]
+                            else:
+                                patch[:, -half:] = placed[index, 1, :, ::-1]
+                            maps[i] = patch.T if axis else patch
+                        results["origin_" + name] = maps
     return results
