@@ -5,9 +5,11 @@ import torch
 
 from normal_parts.site_recess import (
     Recess,
+    displacement_check,
     outline,
     profile,
     reconstruction_check,
+    reliability,
     scores,
 )
 
@@ -62,3 +64,44 @@ class RecessTests(unittest.TestCase):
         prior[7:19, 36:60] = True
         for mask in self.model.options(self.bad, prior):
             np.testing.assert_array_equal(mask, self.missing)
+
+    def test_confidence_falls_continuously_with_error(self):
+        error = np.array([[0, 0.9, 1.1, 4, 0], [0, -0.9, -1.1, 4, 0]])
+        weights = reliability(error, np.array([True, True, True, True, False]))
+        self.assertEqual(weights[0], 1)
+        self.assertEqual(weights[-1], 0)
+        self.assertTrue((np.diff(weights) < 0).all())
+
+    def test_weighted_output_independent_of_old_eligibility(self):
+        from dataclasses import replace
+
+        m = replace(self.model, valid=np.zeros_like(self.model.valid))
+        median, hard, weighted, _ = m.options(self.bad, np.zeros_like(self.missing))
+        self.assertFalse(median.any() or hard.any())
+        np.testing.assert_array_equal(weighted, self.missing)
+
+    def test_reproducible_displacement_counts(self):
+        images = [self.good] * 4
+        counts = displacement_check(self.model, images)
+        np.testing.assert_array_equal(counts, displacement_check(self.model, images))
+        np.testing.assert_array_equal(counts[:, 2], [16, 16])
+        self.assertTrue((counts[:, 0] > 0).all())
+        self.assertTrue((counts[:, 0] + counts[:, 1] <= counts[:, 2]).all())
+
+    def test_select_validation_winner_and_skip_when_no_stretches(self):
+        from unittest.mock import patch
+
+        from normal_parts.site_recess import image_check
+
+        for report, expected in [
+            (np.array([[10, 80]]), True),
+            (np.array([[80, 10]]), False),
+            (np.empty((0, 2)), False),
+        ]:
+            with patch("normal_parts.site_recess.image_check", return_value=report):
+                model = Recess.learn([self.good] * 3, [self.good], 7)
+            self.assertEqual(model.use_weights, expected)
+        before = self.good.copy()
+        result = image_check(self.model, [self.good] * 3)
+        self.assertEqual(result.shape, (3, 2))
+        np.testing.assert_array_equal(self.good, before)

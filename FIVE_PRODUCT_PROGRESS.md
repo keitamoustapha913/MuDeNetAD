@@ -18,6 +18,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 ## Standalone results after reconstructing packaging edges
 
+[Choosing how much to trust an edge](SITE_RECESS.md#choosing-how-much-to-trust-a-reconstructed-edge) used artificial cuts on healthy validation images to choose between fixed limits and continuous weights. On 138 healthy tray photos with simulated cuts the selected method found part of 88 and 84 cuts, up from 69 and 67. Real benchmark counts stayed unchanged.
+
 [Reconstructing missing edge sections](SITE_RECESS.md) recovered a missed chip and reduced excess markings on another breakfast box. Mean structural Dice per damaged box reached **54.25% and 51.96%**. The procedure ran on all five products and found reliable edges on boxes and pushpin trays. Only two box predictions changed. All 15 pooled targets still pass in the replay.
 
 [Finding a second patch with the same color change](SITE_CAST.md) improved the outline on breakfast box 022 from 74.46% Dice to 90.67% and 89.43%. Healthy validation error selected linear regression in the first run and a neural model in the second. All 15 pooled targets still pass in the replay. The complete miss counts stayed unchanged.

@@ -49,6 +49,11 @@ def predict(model, raw):
     return mid + scale * net(x).numpy()
 
 
+def reliability(error, interior):
+    """Geometric mean of exp(-squared error) across healthy photos."""
+    return interior * np.exp(-np.mean(error**2, axis=0))
+
+
 def scores(error, valid, shape):
     h, w = shape
     width = round(((h + w) / 2) ** 0.5)
@@ -86,7 +91,9 @@ class Recess:
     model: tuple
     valid: np.ndarray
     limits: np.ndarray
-    names = ("recess_median", "recess_learned")
+    weights: np.ndarray
+    use_weights: bool = False
+    names = ("recess_median", "recess_learned", "recess_weighted", "recess_selected")
 
     @classmethod
     def learn(cls, train, val, seed):
@@ -101,26 +108,42 @@ class Recess:
         error = healthy - predict(model, healthy)
         h, w = train[0].shape[:2]
         extent = np.repeat([h, w], [2 * w, 2 * h])
-        valid = (
-            (np.abs(error).max(0) <= 3)
-            & (np.mean(error**2, axis=0) <= 1)
-            & (model[0] > 0)
-            & (model[0] < extent)
-        )
-        if not valid.any():
+        interior = (model[0] > 0) & (model[0] < extent)
+        if not interior.any():
             return None
-        limits = np.array(
-            [scores(x, valid, (h, w)).max() + 1 for x in (healthy - model[0], error)]
+        # The first two outputs reproduce the hard eligibility controls.
+        valid = (
+            interior & (np.abs(error).max(0) <= 3) & (np.mean(error**2, axis=0) <= 1)
         )
-        return cls(cut, background, model, valid, limits)
+        weights = reliability(error, interior)
+        limits = np.array(
+            [
+                scores(x, weight, (h, w)).max() + 1
+                for x, weight in (
+                    (healthy - model[0], valid),
+                    (error, valid),
+                    (error, weights),
+                )
+            ]
+        )
+        result = cls(cut, background, model, valid, limits, weights)
+        validation = image_check(result, val, seed=17)
+        if len(validation):
+            fixed, weighted = validation.mean(0)
+            result.use_weights = bool(weighted > fixed)
+        return result
 
     def options(self, im, prior):
         raw = profile(im, self.cut)
         outputs = []
-        for expected, limit in zip(
-            (self.model[0], predict(self.model, raw[None])[0]), self.limits, strict=True
+        inferred = predict(self.model, raw[None])[0]
+        for expected, weight, limit in zip(
+            (self.model[0], inferred, inferred),
+            (self.valid, self.valid, self.weights),
+            self.limits,
+            strict=True,
         ):
-            score = scores((raw - expected)[None], self.valid, prior.shape)[0]
+            score = scores((raw - expected)[None], weight, prior.shape)[0]
             if score.max() <= limit:
                 outputs.append(prior)
                 continue
@@ -134,14 +157,12 @@ class Recess:
                 outputs.append(prior)
                 continue
             outputs.append(patch)
-        return outputs
+        return [*outputs, outputs[2 if self.use_weights else 1]]
 
 
-def reconstruction_check(model, images, seed=17):
-    """Hide a contiguous section of each healthy profile and measure depth error."""
-    rng = np.random.default_rng(seed)
+def _stretches(model, shape):
     mid, scale, _ = model.model
-    h, w = images[0].shape[:2]
+    h, w = shape
     width = round(((h + w) / 2) ** 0.5)
     valid = (mid > 0) & (mid < np.repeat([h, w], [2 * w, 2 * h])) & (scale <= 4)
     start = 0
@@ -153,6 +174,14 @@ def reconstruction_check(model, images, seed=17):
             )
             candidates.extend(start + np.flatnonzero(count == width))
         start += size
+    return width, candidates
+
+
+def reconstruction_check(model, images, seed=17):
+    """Hide a contiguous section of each healthy profile and measure depth error."""
+    rng = np.random.default_rng(seed)
+    width, candidates = _stretches(model, images[0].shape[:2])
+    mid = model.model[0]
     if not candidates:
         return np.empty((0, 2))
     results = []
@@ -165,3 +194,72 @@ def reconstruction_check(model, images, seed=17):
         inferred = predict(model.model, hidden[None])[0]
         results.append([np.mean(np.abs(raw[span] - x[span])) for x in (mid, inferred)])
     return np.asarray(results)
+
+
+def displacement_check(model, images, seed=17):
+    """Compare peak localization for four artificial recesses per healthy profile.
+
+    Rows give correct peaks, misplaced peaks and trial count for hard and soft
+    weighting respectively. This tests the profile stage before pixel review.
+    """
+    shape = images[0].shape[:2]
+    width, starts = _stretches(model, shape)
+    if not starts:
+        return np.zeros((2, 3), dtype=int)
+    rng = np.random.default_rng(seed)
+    held = np.stack([profile(im, model.cut) for im in images])
+    raw = np.repeat(held, 4, 0)
+    offset = np.arange(raw.shape[1])[None, :] - rng.choice(starts, len(raw))[:, None]
+    target = (offset >= 0) & (offset < width)
+    raw += target * rng.integers(3, 16, (len(raw), 1)).astype("f")
+    error = raw - predict(model.model, raw)
+    counts = []
+    for weight, limit in zip(
+        (model.valid, model.weights), model.limits[1:], strict=True
+    ):
+        field = scores(error, weight, shape)
+        detected = field.max(1) > limit
+        hit = target[np.arange(len(raw)), field.argmax(1)]
+        counts.append(((detected & hit).sum(), (detected & ~hit).sum(), len(raw)))
+    return np.array(counts)
+
+
+def image_check(model, images, seed=23):
+    """Cut an artificial notch from one edge and score the entire mask."""
+    rng = np.random.default_rng(seed)
+    shape = images[0].shape[:2]
+    width, starts = _stretches(model, shape)
+    if not starts:
+        return np.empty((0, 2))
+    empty = np.zeros(shape, bool)
+    result = []
+    for im in images:
+        a = int(rng.choice(starts))
+        damaged = im.copy()
+        target = empty.copy()
+        for side, edge in zip(
+            (target, target[::-1], target.T, target.T[::-1]),
+            depth(im, model.cut),
+            strict=True,
+        ):
+            if a < side.shape[1]:
+                start = edge[a : a + width]
+                break
+            a -= side.shape[1]
+        height = rng.integers(3, 16)
+        length = np.rint(height * np.sin(np.linspace(0, np.pi, width))).astype(int)
+        pos = np.arange(len(side))[:, None]
+        side[:, a : a + width] = (pos >= start) & (pos < start + length)
+        target &= gray(im) > model.cut
+        if not target.any():
+            continue
+        damaged[target] = (
+            np.median(im[gray(im) <= model.cut], axis=0)
+            if (gray(im) <= model.cut).any()
+            else 0
+        )
+        masks = model.options(damaged, empty)[1:3]
+        result.append(
+            [200 * (out & target).sum() / (out.sum() + target.sum()) for out in masks]
+        )
+    return np.asarray(result)

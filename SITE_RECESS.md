@@ -38,3 +38,38 @@ Compare `cast_selected`, `recess_median` and `recess_learned` in the full pipeli
 python -m unittest tests.test_site_recess
 python -m normal_parts.site_correspond_gate_check "$JUICE" "$BREAKFAST" "$BAGS" "$PINS" "$CONNECTORS" --recess
 ```
+
+## Choosing how much to trust a reconstructed edge
+
+The original check discards a position when healthy reconstruction errors cross either fixed limit. This can exclude an otherwise useful edge after one bad measurement. We compared it with a continuous weight computed from each position's healthy errors. The weight is the exponential of the negative mean squared error in pixels. Both methods use the same neural reconstruction, frame exclusions, one-pixel alarm margin and outline rules. The exponential function is an engineering choice.
+
+For each healthy validation photo we simulated a curved notch in a randomly chosen stretch of the exterior and replaced the affected bright pixels with the median background color. The simulated depth ranged from 3 to 15 pixels. We scored the entire resulting mask against the pixels changed. The selector keeps whichever method gives higher mean validation Dice. Ties and collections without eligible stretches keep the earlier rule.
+
+| Validation set | Fixed limits, Dice (%) | Continuous weights, Dice (%) | Selected in both runs |
+|---|---:|---:|---|
+| 62 breakfast boxes | 59.10 / 58.83 | 45.80 / 58.12 | Fixed limits |
+| 69 pushpin trays | 16.92 / 10.14 | 18.09 / 11.34 | Continuous weights |
+
+We repeated the simulation with a different sampling seed on the healthy test photos. Scores below measure the edge check alone, starting with an empty prediction.
+
+| Test set | Fixed limits, Dice (%) | Continuous weights, Dice (%) | Fixed limits, any overlap | Continuous weights, any overlap |
+|---|---:|---:|---:|---:|
+| 102 breakfast boxes | 66.51 / 68.79 | 55.24 / 65.03 | 71 / 73 | 58 / 69 |
+| 138 pushpin trays | 15.54 / 11.45 | 17.77 / 14.68 | 69 / 67 | 88 / 84 |
+
+The weighted check found more simulated tray cuts, but outlines remained poor. The box results explain why we retained the earlier option. We also tried perturbing the numerical profiles directly. That test omitted foreground extraction and the final background check, so it was less informative about localization. The healthy test diagnostics informed the design of the selector and are retrospective.
+
+For each seed we scored all five products with the new stage using the previous replay as input. The selected, weighted and fixed versions produced identical per-photo pixel counts on the real benchmark. Only boxes 001 and 002 triggered replacements or additions, as before. There is no measured improvement on real defects from this change.
+
+Run the same `--recess` command above and compare `recess_learned`, `recess_weighted` and `recess_selected`. To reproduce the synthetic comparison with a fitted `recess_check`, healthy validation images `val` and a collection path `root`, use the following code.
+
+```python
+from normal_parts.data import read
+from normal_parts.site_recess import image_check
+
+healthy = [read(path) for path in sorted(root.glob("test/good/*.png"))]
+for images, seed in [(val, 17), (healthy, 23)]:
+    result = image_check(recess_check, images, seed)
+    if len(result):
+        print(len(result), result.mean(0), (result > 0).sum(0))
+```
