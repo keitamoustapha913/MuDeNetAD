@@ -34,3 +34,18 @@ python -m normal_parts.site_mobile_material_check "$JUICE" "$BREAKFAST" "$BAGS" 
 python -m normal_parts.site_mobile_material_check "$BAGS" --spans
 python -m unittest tests.test_site_mobile_material tests.test_site_center_field tests.test_site_correspond
 ```
+
+## Why counting alone misses so many defects
+
+A correct set of compact parts can accompany the wrong lengths of elongated parts. We fit the [paired length model](normal_parts/site_span_partner.py) after mobile inventory discovery. It finds recurring lengths in healthy images, trains a dense predictor from isolated examples and checks for weak evidence of a second part alongside low material mass. A missing part has no visible pixels. The envelope variant outlines the bounding rectangle of the learned support for inventory-wide violations. This remains an engineered localization assumption.
+
+A fresh fit with `--spans` gave the following results on the same bag test set. The partner row uses a neural prediction of one expected length from the other in place of the dense length outline, with the missing-part check enabled.
+
+| Method | Healthy alarms / 122 | Structural alarms / 82 | Logical hits / 137 | Mean logical Dice | Pooled logical Dice |
+|---|---:|---:|---:|---:|---:|
+| Compact parts and dense lengths | 9 / 10 | 29 / 27 | 128 / 129 | 55.92 / 57.41% | 70.98 / 74.32% |
+| Also check for missing parts | 9 / 10 | 29 / 27 | 129 / 131 | 60.76 / 63.76% | 79.22 / 84.64% |
+| Partner prediction | 13 / 9 | 30 / 27 | 122 / 124 | 58.23 / 60.98% | 79.09 / 84.55% |
+| Missing check with envelope | 9 / 10 | 29 / 27 | 129 / 131 | 62.78 / 64.37% | 84.87 / 86.44% |
+
+The length model explains most of the additional hits. The envelope improves pooled overlap without finding another defective photograph. The partner model loses hits in both runs. The gap between pooled and per-photo Dice remains large.
