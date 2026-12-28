@@ -68,6 +68,7 @@ class Section:
     linear: np.ndarray
     net: torch.nn.Module
     limits: np.ndarray
+    shared: bool = False
 
     def group(self, obs):
         return np.linalg.norm(self.centers - color(obs), axis=1).argmin()
@@ -76,6 +77,14 @@ class Section:
     def maps(self, obs):
         x, y = features(obs)
         direct = x[:, :, :2].mean(2)
+        if self.shared:
+            # Same inputs as the frame predictor, using the local cross-section.
+            w = obs.shape[1]
+            d = max(1, w // 4)
+            bright = cv.blur(obs.max(2).astype("f"), (1, w))
+            local = (bright[:, : -2 * d] + bright[:, 2 * d :]) * 0.5
+            x = np.stack([direct, local, bright[:, d:-d]], axis=-1)
+            x = self.net.inputs(x / 255) * 255
         linear = x @ self.linear[:3] + 255 * self.linear[3]
         neural = self.net(torch.from_numpy(x / 255))[..., 0].numpy() * 255
         scores = np.stack([direct, linear, neural]) - y
@@ -84,14 +93,18 @@ class Section:
         return scores
 
     @classmethod
-    def fit(cls, bridge, train, val, seed):
+    def fit(cls, bridge, train, val, seed, *, shared=None):
         colors = np.stack([color(o) for o in train])
         labels = feature_modes(colors, seed)
         centers = np.stack(
             [np.median(colors[labels == i], axis=0) for i in np.unique(labels)]
         )
         model = cls(
-            bridge, centers, *train_models(train, seed), np.zeros((len(centers), 3))
+            bridge,
+            centers,
+            *(train_models(train, seed) if shared is None else shared),
+            np.zeros((len(centers), 3)),
+            shared is not None,
         )
         for obs in (*train, *val):
             i = model.group(obs)
@@ -107,7 +120,7 @@ class Section:
     )
 
     @classmethod
-    def learn(cls, visible, train, val, seed):
+    def learn(cls, visible, train, val, seed, *, shared=None):
         if visible is None:
             return None
         bridge = visible.bridge
@@ -122,7 +135,7 @@ class Section:
         a, b = observations(train), observations(val)
         if not a or not b:
             return None
-        return cls.fit(bridge, a, b, seed)
+        return cls.fit(bridge, a, b, seed, shared=shared)
 
     def options(self, image, prior):
         keep = [prior] * len(self.names)

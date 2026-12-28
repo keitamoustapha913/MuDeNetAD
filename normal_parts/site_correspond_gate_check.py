@@ -12,6 +12,7 @@ from localization_metrics import load_mask
 from . import (
     site_color_pair,
     site_color_prediction,
+    site_color_transfer,
     site_exposure,
     site_recheck,
     site_shortfall,
@@ -195,9 +196,11 @@ def run(
     grain=False,
     pallor=False,
     cross_section=False,
+    color_transfer=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    cross_section = cross_section or color_transfer
     pallor = pallor or cross_section
     grain = grain or pallor
     roughness = roughness or grain
@@ -301,6 +304,8 @@ def run(
     grain_models = {}
     pallor_models = {}
     section_models = {}
+    transfer_views = {}
+    transfer_models = {}
     line_records = {}
     strip_samples = []
     strip_rng = np.random.default_rng(42)
@@ -515,6 +520,8 @@ def run(
                     section_models[root, seed] = Section.learn(
                         visible, train, val, seed
                     )
+                if color_transfer:
+                    transfer_views[root, seed] = (blend_check, visible)
                 interior_models[root, seed] = Interior.learn(
                     exposure_models[root, seed], train, val, seed
                 )
@@ -780,6 +787,12 @@ def run(
         names += Pallor.names
     if cross_section:
         names += Section.names
+    if color_transfer:
+        names += tuple("transfer_" + mode for mode in site_color_transfer.MODES)
+        for seed in seeds:
+            transfer_models.update(
+                site_color_transfer.learn(transfer_views, roots, seed)
+            )
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         if continuity_score:
@@ -1424,6 +1437,7 @@ def run(
                         else [prior] * len(Grain.names)
                     )
                 if pallor:
+                    before_transfer = options[-1]
                     pallor_check = pallor_models[root, seed]
                     prior = options[-1]
                     options.extend(
@@ -1438,6 +1452,13 @@ def run(
                         section_check.options(im, prior)
                         if section_check
                         else [prior] * len(Section.names)
+                    )
+                if color_transfer:
+                    models = transfer_models.get((root, seed))
+                    options.extend(
+                        site_color_transfer.transferred(models, before_transfer, im)
+                        if models
+                        else [before_transfer] * len(site_color_transfer.MODES)
                     )
                 if observe:
                     observe(
@@ -1549,6 +1570,7 @@ if __name__ == "__main__":
     parser.add_argument("--grain", action="store_true")
     parser.add_argument("--pallor", action="store_true")
     parser.add_argument("--cross-section", action="store_true")
+    parser.add_argument("--color-transfer", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1643,4 +1665,5 @@ if __name__ == "__main__":
         grain=args.grain,
         pallor=args.pallor,
         cross_section=args.cross_section,
+        color_transfer=args.color_transfer,
     )

@@ -68,26 +68,29 @@ class Profile:
     @torch.no_grad()
     def maps(self, patch):
         x, y = features(patch)
+        brightness = x[..., 2]
+        if hasattr(self.net, "inputs"):
+            x = self.net.inputs(x)
         linear = x @ self.linear[:3].astype("f") + self.linear[3].astype("f")
         predicted = self.net(torch.from_numpy(x))[..., 0].numpy()
-        return (np.stack([x[..., 0], linear, predicted]) - y) * x[..., 2] * self.mask
+        return (np.stack([x[..., 0], linear, predicted]) - y) * brightness * self.mask
 
     @classmethod
-    def learn(cls, mask, train, val, seed):
-        if not mask.any():
+    def learn(cls, mask, train, val, seed, *, shared=None):
+        if not mask.any() or not len(train) or not len(val):
             return None
-        rng = np.random.default_rng(seed)
-        rows = []
-        for patch in train:
-            x, y = features(patch)
-            ids = rng.integers(mask.sum(), size=256)
-            rows.append(np.column_stack([x[mask][ids], y[mask][ids]]))
-        if not rows or not len(val):
-            return None
-        data = np.vstack(rows)
+        if shared is None:
+            rng = np.random.default_rng(seed)
+            rows = []
+            for patch in train:
+                x, y = features(patch)
+                ids = rng.integers(mask.sum(), size=256)
+                rows.append(np.column_stack([x[mask][ids], y[mask][ids]]))
+            data = np.vstack(rows)
+            shared = learners(data[:, :3], data[:, 3], seed)
         model = cls(
             mask,
-            *learners(data[:, :3], data[:, 3], seed),
+            *shared,
             np.zeros(3),
             np.zeros(3),
             np.stack(train),
@@ -134,7 +137,7 @@ class Pallor:
     )
 
     @classmethod
-    def learn(cls, blend, train, val, seed):
+    def learn(cls, blend, train, val, seed, *, shared=None):
         if blend is None or not len(train) or not len(val):
             return None
         rows = [list(registered(blend, im)) for im in (*train, *val)]
@@ -142,7 +145,7 @@ class Pallor:
         for (_, (mask, _)), samples in zip(blend.frames, zip(*rows), strict=True):
             tr = [item[0] for item in samples[: len(train)] if item is not None]
             vl = [item[0] for item in samples[len(train) :] if item is not None]
-            profiles.append(Profile.learn(mask, tr, vl, seed))
+            profiles.append(Profile.learn(mask, tr, vl, seed, shared=shared))
         return cls(blend, profiles)
 
     def options(self, image, prior):
