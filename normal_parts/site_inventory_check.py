@@ -75,6 +75,7 @@ def check(
     pair_review=False,
     arc_texture=False,
     dim_span=False,
+    dim_mask=False,
     smooth_span=None,
     rim_color=None,
     span_texture=False,
@@ -129,6 +130,7 @@ def check(
         pair_review=pair_review,
         arc_texture=arc_texture,
         dim_span=dim_span,
+        dim_mask=dim_mask,
         smooth_span=smooth_span,
         rim_color=rim_color,
         span_texture=span_texture,
@@ -219,6 +221,7 @@ if __name__ == "__main__":
     parser.add_argument("--pair-review", action="store_true")
     parser.add_argument("--arc-texture", action="store_true")
     parser.add_argument("--dim-span", action="store_true")
+    parser.add_argument("--dim-mask", action="store_true")
     parser.add_argument("--smooth-span", choices=("direct", "learned"))
     parser.add_argument("--rim-color", choices=("direct", "learned"))
     parser.add_argument("--faint-opening", choices=("direct", "learned", "anchored"))
@@ -259,6 +262,7 @@ if __name__ == "__main__":
                 pair_review=args.pair_review,
                 arc_texture=args.arc_texture,
                 dim_span=args.dim_span,
+                dim_mask=args.dim_mask,
                 smooth_span=args.smooth_span,
                 rim_color=args.rim_color,
                 span_texture=args.span_texture,

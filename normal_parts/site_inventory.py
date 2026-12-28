@@ -146,6 +146,7 @@ class Inventory:
         pair_review=False,
         arc_texture=False,
         dim_span=False,
+        dim_mask=False,
         smooth_span=None,
         rim_color=None,
         patch_memory=False,
@@ -241,8 +242,14 @@ class Inventory:
             and isinstance(model.model, MobileInventory)
         ):
             model.pair_review = SpanAgreement.learn(model.model.span, train, validation)
-        if dim_span and model is not None and isinstance(model.model, MobileInventory):
-            model.dim_span = DimSpan.learn(model.model, train, validation, seed)
+        if (
+            (dim_span or dim_mask)
+            and model is not None
+            and isinstance(model.model, MobileInventory)
+        ):
+            model.dim_span = DimSpan.learn(
+                model.model, train, validation, seed, dim_mask=dim_mask
+            )
         if (
             smooth_span
             and model is not None
@@ -491,8 +498,11 @@ class Inventory:
             prior = self.arc_texture.predict(
                 self.model.compact, self.arc_gap, image, prior
             )
-        if self.dim_span is not None:
+        dim_warning = None
+        if self.dim_span is not None and not prior.any():
             prior = self.dim_span.predict(image, prior)
+            if prior.any() and self.dim_span.segmenter is not None:
+                dim_warning = prior.copy()
         if self.smooth_span is not None:
             prior = self.smooth_span.predict(image, prior)
         if self.rim_color is not None:
@@ -505,6 +515,8 @@ class Inventory:
             prior = self.patch_memory.predict(image, prior)
         if self.wave_review is not None:
             prior = self.wave_review.predict(image, prior, self.wave_mode)
+        if dim_warning is not None and np.array_equal(prior, dim_warning):
+            prior = self.dim_span.complete(image, prior)
         if outline_mask is not None and np.array_equal(prior, outline_mask):
             prior = near_core(
                 prior,

@@ -15,7 +15,7 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Shared inventory model
 
-The [shared inventory comparison](SITE_INVENTORY_TOTALS.md) through the [outline refinement](SITE_OUTLINE_CORE.md) passes 14 of 15 product targets at both seeds. Logical and combined Dice clear 80% for every product. Bottles, breakfast boxes, pushpins and connectors clear 85% structural Dice in both runs. Breakfast boxes and connectors still have many missed individual defects. Pooled structural Dice across all five is 86.313% and 85.819%.
+The [shared inventory comparison](SITE_INVENTORY_TOTALS.md) through the [faint part segmentation experiment](SITE_DIM_MASK.md) passes 14 of 15 product targets at both seeds. Logical and combined Dice clear 80% for every product. Bottles, breakfast boxes, pushpins and connectors clear 85% structural Dice in both runs. Breakfast boxes and connectors still have many missed individual defects. Pooled structural Dice across all five is 86.330% and 85.836%.
 
 ## Earlier hybrid model
 
@@ -1319,3 +1319,5 @@ The [five-product inventory run through the outline check](SITE_RADIAL_SCALE.md#
 [Calibrating texture scores for dark patches](SITE_CONDITIONAL_WAVE.md) recovered two previously missed screw-bag defects per run with unchanged healthy and logical predictions. Structural Dice reached 77.285% and 78.139%. Six of 82 damaged bags still had no overlap in each run.
 
 [Trimming shallow extensions of tear warnings](SITE_OUTLINE_CORE.md) raised screw-bag structural Dice to 77.904% and 78.769%. Seven outlines improved and three worsened. The increase persisted when excluding the largest correction.
+
+[Learning the outline of a faint object](SITE_DIM_MASK.md) raised screw-bag structural Dice to 78.192% and 79.053%. All of the gain came from one object. Uniformly widening the same warning reduced Dice.

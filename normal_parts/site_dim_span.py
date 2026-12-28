@@ -8,6 +8,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+from . import site_dim_mask
 from .extent_dense import teachers
 from .extent_sets import modes, proposals
 from .paired_direction import sample
@@ -99,9 +100,10 @@ class DimSpan:
     ceiling: float
     classifier: tuple
     limit: float = 0.0
+    segmenter: tuple | None = None
 
     @classmethod
-    def learn(cls, model, train, validation, seed):
+    def learn(cls, model, train, validation, seed, dim_mask=False):
         if model.span is None or not len(train) or not len(validation):
             return None
         region = interior(model.compact, 4)
@@ -141,6 +143,10 @@ class DimSpan:
             return None
         review = cls(box, ceiling, fit(rows, targets, seed))
         review.limit = max(review.measure(im)[0] for im in validation)
+        if dim_mask and review.limit > 0:
+            review.segmenter = site_dim_mask.learn(
+                train, validation, parts, model.span.dense[-1], seed
+            )
         return review if review.limit > 0 else None
 
     @torch.no_grad()
@@ -158,3 +164,9 @@ class DimSpan:
             return prior
         score, mask = self.measure(image)
         return mask if score > self.limit else prior
+
+    def complete(self, image, mask):
+        if self.segmenter is None or mask.sum() < 2:
+            return mask
+        net, threshold = self.segmenter
+        return mask | (site_dim_mask.probability(net, image, mask) > threshold)
