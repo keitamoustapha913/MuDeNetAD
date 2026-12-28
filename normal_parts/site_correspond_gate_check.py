@@ -139,9 +139,11 @@ def run(
     shuffle=False,
     split=False,
     affinity=False,
+    ownership=False,
 ):
     if len(roots) != 5 or {r.name for r in roots} != COUNTS.keys():
         raise ValueError("Supply the five collections")
+    affinity = affinity or ownership
     split = split or affinity
     shuffle = shuffle or split
     step = step or shuffle
@@ -342,7 +344,7 @@ def run(
             shuffle_check = Shuffle.learn(train, val, seed) if shuffle else None
             split_check = Split.learn(scar_check, train, val, seed) if split else None
             affinity_check = (
-                Affinity.learn(mix_check, split_check, train, val, seed)
+                Affinity.learn(mix_check, split_check, train, val, seed, soft=ownership)
                 if affinity
                 else None
             )
@@ -541,7 +543,7 @@ def run(
     if split:
         names += Split.names
     if affinity:
-        names += Affinity.names
+        names += Affinity.ownership_names if ownership else Affinity.names
     records = {(seed, n): {} for seed in seeds for n in names}
     for root, (model, (clean, _, _), inventories) in groups.items():
         training = [v for r, (_, v, _) in groups.items() if r != root]
@@ -1074,6 +1076,7 @@ if __name__ == "__main__":
     parser.add_argument("--shuffle", action="store_true")
     parser.add_argument("--split", action="store_true")
     parser.add_argument("--affinity", action="store_true")
+    parser.add_argument("--ownership", action="store_true")
     parser.add_argument("--shortfall", action="store_true")
     parser.add_argument("--recheck", action="store_true")
     parser.add_argument("--completion", action="store_true")
@@ -1141,4 +1144,5 @@ if __name__ == "__main__":
         shuffle=args.shuffle,
         split=args.split,
         affinity=args.affinity,
+        ownership=args.ownership,
     )

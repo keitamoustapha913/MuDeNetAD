@@ -18,6 +18,8 @@ We train on good examples. People still design some checks, such as how to follo
 
 ## Standalone results after checking for separated signs of damage
 
+[Estimating shared component membership](SITE_OWNERSHIP.md) removed the fixed training radius for sampling pairs. The new method excluded 165 false positive pixels on box 056 in the first run. Mean structural Dice per damaged box reached **52.01% and 49.66%**. No other per-photo counts changed.
+
 [Learning which marks belong together](SITE_AFFINITY.md) replaced the explicit spacing and surface checks for split warnings at inspection time. The learned alternative matched all earlier masks in both runs. Its training examples still encode a preference for separated marks on the same surface.
 
 [Learning from simulated splits](SITE_SPLIT.md) recovered two damaged breakfast boxes per run. Mean structural Dice per damaged box rose to **51.98% and 49.66%**. The first run lost 0.0004 percentage point of pooled structural Dice on boxes. All 15 pooled targets still pass.
@@ -54,7 +56,7 @@ We train on good examples. People still design some checks, such as how to follo
 |---|---:|---:|---:|
 | Target | >80 | >85 | >80 |
 | Juice bottle | 83.34 / 83.46 | 86.03 / 86.28 | 83.77 / 83.84 |
-| Breakfast box | 87.23 / 87.18 | 86.51 / 86.24 | 87.14 / 87.02 |
+| Breakfast box | 87.23 / 87.18 | 86.52 / 86.24 | 87.14 / 87.02 |
 | Screw bag | 94.81 / 94.76 | 85.15 / 85.78 | 94.63 / 94.59 |
 | Pushpins | 92.00 / 92.00 | 85.33 / 85.22 | 91.90 / 91.90 |
 | Splicing connectors | 94.10 / 94.05 | 87.39 / 86.69 | 93.80 / 93.72 |

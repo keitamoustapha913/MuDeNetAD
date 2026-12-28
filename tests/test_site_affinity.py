@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 import torch
 
-from normal_parts.site_affinity import Affinity, fit, pairs, rank
+from normal_parts.site_affinity import Affinity, fit, ownership, pairs, rank
 
 
 class AffinityTests(unittest.TestCase):
@@ -46,3 +46,33 @@ class AffinityTests(unittest.TestCase):
         self.assertEqual(neural[0], 30)
         np.testing.assert_array_equal(raw[1], neural[1])
         self.assertIsNone(fit([row[1]], 42, 5))
+
+    def test_shared_membership_follows_centers(self):
+        a = np.array([[[1, 4], [1, 4]], [[1, 4], [4, 1]], [[2, 2], [2, 2]]], "f")
+        soft = ownership([a])
+        self.assertGreater(soft[0], soft[2])
+        self.assertGreater(soft[2], soft[1])
+        self.assertAlmostEqual(float(soft[2]), 0.5)
+        torch.testing.assert_close(
+            ownership([a], hard=True), torch.tensor([1.0, 0.0, 1.0])
+        )
+
+    def test_ownership_invariant_to_scale_and_order(self):
+        a = np.array([[[2, 3], [3, 4]], [[7, 4], [3, 6]]], "f")
+        torch.testing.assert_close(ownership([a]), ownership([a[:, ::-1, ::-1] * 4]))
+
+    def test_variable_center_count_and_zero_spread(self):
+        a = np.zeros((1, 2, 1), "f")
+        b = np.zeros((1, 2, 2), "f")
+        torch.testing.assert_close(ownership([a, b]), torch.tensor([1.0, 0.5]))
+        self.assertEqual(len(ownership([])), 0)
+
+    def test_soft_fit_independent_of_radius(self):
+        bank = [np.random.default_rng(42).uniform(1, 10, (100, 5)).astype("f")]
+        weights = torch.ones(100)
+        self.assertIsNone(fit(bank, 7, 0))
+        self.assertIsNone(fit(bank, 7, 100, torch.zeros(100)))
+        a = fit(bank, 7, 0, weights)
+        b = fit(bank, 7, 100, weights)
+        for u, v in zip(a[0].parameters(), b[0].parameters(), strict=True):
+            torch.testing.assert_close(u, v, rtol=0, atol=0)

@@ -40,20 +40,49 @@ def pairs(c, p, centers):
     )
 
 
-def sample(im, crowd, split):
+def sample(im, crowd, split, distances=None):
     pts, scores = crowd.detector.locate(im)
     c, p = fields(im, split.region, split.net)
-    return p, pairs(c, p, pts[scores > crowd.limit, ::-1])
+    centers = pts[scores > crowd.limit, ::-1]
+    row = pairs(c, p, centers)
+    if distances is not None and len(row[0]):
+        distances.append(
+            np.linalg.norm(row[0][:, :, None] - centers, axis=-1).astype("f")
+        )
+    return p, row
 
 
-def fit(bank, seed, r):
+def ownership(distances, *, hard=False):
+    """Estimate shared membership from distances to the learned centers."""
+    if not distances:
+        return torch.empty(0)
+    width = max(d.shape[-1] for d in distances)
+    # Different images may have different numbers of visible centers.
+    padded = [
+        np.pad(d, ((0, 0), (0, 0), (0, width - d.shape[-1])), constant_values=np.inf)
+        for d in distances
+    ]
+    d = torch.from_numpy(np.vstack(padded))
+    if hard:
+        nearest = d.argmin(-1)
+        return (nearest[:, 0] == nearest[:, 1]).float()
+    # Estimate twice the coordinate variance from radial squared distances.
+    spread = d.min(-1).values.square().mean().clamp_min(1e-6)
+    membership = (-d.square() / spread).softmax(-1)
+    return (membership[:, 0] * membership[:, 1]).sum(-1)
+
+
+def fit(bank, seed, r, membership=None):
     x = torch.from_numpy(np.vstack(bank))
     if len(x) < 2:
         return None
     mean = x[:, :4].mean(0)
     std = x[:, :4].std(0).clamp_min(0.01)
-    pool = x[x[:, 3] <= r * 1.25]
-    weights = pool[:, 0] ** 2 * pool[:, 1] ** 2
+    pool = x[x[:, 3] <= r * 1.25] if membership is None else x
+    weights = pool[:, 0] ** 2
+    if membership is not None:
+        weights = membership * weights
+    weights = weights * pool[:, 1] ** 2
     if not weights.sum():
         return None
     hard = x[torch.topk(x[:, 4], max(1, len(x) // 50)).indices]
@@ -92,13 +121,16 @@ class Affinity:
     limits: np.ndarray
     names = ("affinity_plain", "affinity_validation", "affinity_reserved")
 
+    ownership_names = ("ownership_plain", "ownership_validation", "ownership_reserved")
+
     @classmethod
-    def learn(cls, assort, split, train, val, seed):
+    def learn(cls, assort, split, train, val, seed, *, soft=False):
         if assort is None or split is None or len(train) < 2 or not len(val):
             return None
         crowd = assort.crowd
-        bank = [sample(im, crowd, split)[1][1] for im in train[::3]]
-        params = fit(bank, seed, crowd.radius)
+        distances = [] if soft else None
+        bank = [sample(im, crowd, split, distances)[1][1] for im in train[::3]]
+        params = fit(bank, seed, crowd.radius, ownership(distances) if soft else None)
         if params is None:
             return None
 
