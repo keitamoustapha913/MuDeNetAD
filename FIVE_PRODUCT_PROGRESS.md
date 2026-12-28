@@ -48,6 +48,8 @@ The [angular gap experiment](SITE_ARC_GAP.md) corrected a whole-bag warning on a
 
 [Checking the expected package outline](SITE_RADIAL_SCALE.md#can-a-learned-outline-find-tears-missed-by-the-inventory) recovered another 15 damaged bags in each paired replay. Structural Dice reached 50.14% and 50.92% with statistical fitting and 49.80% and 49.69% with neural fitting. Neither reached the structural target.
 
+[Learning to recognize and exclude familiar parts](SITE_INVENTORY_EDGES.md) exposed additional objects in nine and eight previously missed photos. The paired inventory replay reached 55.35% and 56.88% structural Dice on bags, with 18 complete misses in each run.
+
 ## What did the inspector learn?
 
 | Product | What a good example teaches | Example of a logical problem |

@@ -63,3 +63,7 @@ python -m normal_parts.site_inventory_check "$BAGS" --partial --local --unseen -
 ```
 
 Use `--outline learned` to repeat the neural comparison. The shared five-product check adds `--fragment` and passes all five roots to the same command.
+
+## Fresh scale verification
+
+The comparison command completed both seeds from disk. It reproduced the five accepted photos, calibration limit and all displayed pooled scores, per-photo means, misses and healthy alarm counts for the incoming search and both scale variants. This verification ends before the outline fallback. The [next experiment](SITE_INVENTORY_EDGES.md) examines previously unreported objects after the outline fallback.

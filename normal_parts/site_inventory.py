@@ -12,6 +12,7 @@ from .site_bare_ends import BareEnds
 from .site_border_link import BorderLink
 from .site_color_density import UnseenColor
 from .site_compact_core import Interior
+from .site_inventory_edges import InventoryEdges
 from .site_mass_geometry import weights
 from .site_material_codes import MaterialCodes
 from .site_mobile_material import MobileInventory
@@ -46,6 +47,7 @@ class Inventory:
     arc_search: ArcSearch | None = None
     radial_scale: RadialScale | None = None
     outline: LocalDepth | None = None
+    edges: InventoryEdges | None = None
 
     @classmethod
     def learn(
@@ -71,6 +73,7 @@ class Inventory:
         arc_search=False,
         radial_scale=None,
         outline=None,
+        edges=False,
     ):
         model = cls._discover(
             train,
@@ -109,6 +112,10 @@ class Inventory:
         if interior and model is not None and isinstance(model.model, MobileInventory):
             model.interior = Interior.learn(
                 model.model.compact, train, validation, seed
+            )
+        if edges and model is not None and isinstance(model.model, MobileInventory):
+            model.edges = InventoryEdges.learn(
+                model.model, train, validation, seed, model.arc_gap, model.arc_search
             )
         if outline is not None and model is not None:
             if outline not in ("stat", "learned"):
@@ -218,6 +225,8 @@ class Inventory:
             prior = self.unseen.predict(image, prior)
         if self.outline is not None and not prior.any():
             prior = self.outline.masks(image)["grow9"]
+        if self.edges is not None:
+            prior = self.edges.predict(self.model, image, prior)
         if self.fragment is not None and prior.any():
             return self.fragment.predict(self.model.mass, image, prior)
         if self.axis is not None:
