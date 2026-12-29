@@ -220,7 +220,9 @@ def check(
     joint_completion=False,
     exchange_extent=False,
     divider_context=False,
+    cell_outline=False,
 ):
+    divider_context = divider_context or cell_outline
     exchange_extent = exchange_extent or divider_context
     joint_completion = joint_completion or exchange_extent
     surface_mark = surface_mark or joint_completion
@@ -688,6 +690,14 @@ def check(
             root: dividers.extend(root, rows, layouts[root])
             for root, rows in mobile.items()
         }
+    if cell_outline:
+        from . import site_cell_outline as outlines
+
+        methods = outlines.METHODS
+        mobile = {
+            root: outlines.extend(root, rows, layouts[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -938,6 +948,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Reconstruct hidden divider profiles from visible boundaries",
     )
+    parser.add_argument(
+        "--cell-outline",
+        action="store_true",
+        help="Refine excess material using learned full-resolution outlines",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -987,4 +1002,5 @@ if __name__ == "__main__":
         joint_completion=args.joint_completion,
         exchange_extent=args.exchange_extent,
         divider_context=args.divider_context,
+        cell_outline=args.cell_outline,
     )
