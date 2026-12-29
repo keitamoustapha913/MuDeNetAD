@@ -17,7 +17,7 @@ from .site_motion_inventory import MotionInventory
 METHODS = ("disabled", "shuffled", "reconstruction", "swap", "predictable")
 
 
-def compare(detector, image, heads):
+def compare(detector, image, heads, *, review=None):
     """Reuse the original mask when the set of flagged components agrees."""
     flags = {}
 
@@ -36,6 +36,8 @@ def compare(detector, image, heads):
     initial = predict(observe)
     if not flags:
         # A relative displacement alarm bypasses the relationship check.
+        if review is not None:
+            review(initial)
         return dict.fromkeys(METHODS, initial)
 
     def key(bits):
@@ -72,7 +74,7 @@ def exchanges(head, val):
     return stats
 
 
-def evaluate(detector, groups, root, seed):
+def evaluate(detector, groups, root, seed, *, frame_models=None, changes=None):
     heads = {
         key: swap.fit(*groups, seed, shuffled=key == "shuffled")
         for key in ("swap", "shuffled")
@@ -80,9 +82,16 @@ def evaluate(detector, groups, root, seed):
     for key, head in heads.items():
         print(root.name, seed, key, "exchanges", exchanges(head, groups[1]), flush=True)
     rows = {key: [] for key in METHODS}
-    for path in sorted(root.glob("test/*/*.png")):
+    for i, path in enumerate(sorted(root.glob("test/*/*.png"))):
         image = read(path)
-        masks = compare(detector, image, heads)
+        options = {}
+
+        def review(initial, image=image, options=options):
+            from .site_frame_choice import alternatives
+
+            options.update(alternatives(frame_models, image, initial))
+
+        masks = compare(detector, image, heads, review=review if frame_models else None)
         group = path.parent.name
         good = group == "good"
         truth = (
@@ -90,6 +99,14 @@ def evaluate(detector, groups, root, seed):
             if good
             else load_mask(root, group, path, image.shape[:2])
         )
+        if options:
+            changes[i] = (
+                masks["predictable"].sum(),
+                {
+                    key: (mask.sum(), (mask & truth).sum())
+                    for key, mask in options.items()
+                },
+            )
         for name, mask in masks.items():
             rows[name].append(
                 (
@@ -105,7 +122,7 @@ def evaluate(detector, groups, root, seed):
     return rows
 
 
-def extend(root, previous):
+def extend(root, previous, *, reviews=None):
     results = {
         s: dict.fromkeys(METHODS, rows["combined"]) for s, rows in previous.items()
     }
@@ -127,7 +144,16 @@ def extend(root, previous):
         if model is not None:
             d = model.detector
             groups = swap.training_codes(d, train), swap.validation_codes(d, val)
-            results[seed] = evaluate(d, groups, root, seed)
+            if reviews is not None and d.relative:
+                from .site_frame_choice import fit
+
+                models = fit(d, train, seed)
+                reviews[seed] = {}
+                results[seed] = evaluate(
+                    d, groups, root, seed, frame_models=models, changes=reviews[seed]
+                )
+            else:
+                results[seed] = evaluate(d, groups, root, seed)
     return results
 
 

@@ -222,7 +222,9 @@ def check(
     divider_context=False,
     cell_outline=False,
     exposed_region=False,
+    frame_choice=False,
 ):
+    exposed_region = exposed_region or frame_choice
     cell_outline = cell_outline or exposed_region
     divider_context = divider_context or cell_outline
     exchange_extent = exchange_extent or divider_context
@@ -346,7 +348,13 @@ def check(
         from . import site_motion_swap_check as moving
 
         methods = moving.METHODS
-        mobile = {root: moving.extend(root, rows) for root, rows in mobile.items()}
+        reviews = {root: {} for root in roots}
+        mobile = {
+            root: moving.extend(root, rows, reviews=reviews[root])
+            if frame_choice
+            else moving.extend(root, rows)
+            for root, rows in mobile.items()
+        }
     if damage:
         from . import site_candidate_damage as local
 
@@ -708,6 +716,13 @@ def check(
             root: exposure.extend(root, rows, targets[root], mixtures[root])
             for root, rows in mobile.items()
         }
+    if frame_choice:
+        from . import site_frame_choice as frames
+
+        methods = frames.METHODS
+        mobile = {
+            root: frames.extend(rows, reviews[root]) for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -968,6 +983,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Estimate exposed background inside adjacent material regions",
     )
+    parser.add_argument(
+        "--frame-choice",
+        action="store_true",
+        help="Resolve whole-part versus internal motion with learned frame scores",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -1019,4 +1039,5 @@ if __name__ == "__main__":
         divider_context=args.divider_context,
         cell_outline=args.cell_outline,
         exposed_region=args.exposed_region,
+        frame_choice=args.frame_choice,
     )
