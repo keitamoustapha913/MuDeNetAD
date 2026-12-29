@@ -30,6 +30,8 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Testing a common neural rule on a held-out product
 
+The [paired damage review](SITE_PAIR_DAMAGE.md) reduced structural misses on connectors from 65 and 68 to 13 of 85. Connector structural Dice reached 85.133% and 85.352%, but falls below 85% under some single-photo omissions. Across five products pooled logical Dice reached 87.045% and 87.657%, structural Dice 75.150% and 68.687%, and combined Dice 85.811% and 85.964%. Mean logical Dice per defective photo reached 80.472% and 80.505%.
+
 The [shared color outline experiment](SITE_PALETTE_TRANSFER.md) recovered 38 and 36 previously missed damaged photos across five products without adding healthy alarms. Local palettes and a direct outline found the same cases. With one shared outline network, pooled logical Dice reached 87.019% and 87.633%, structural Dice 67.994% and 62.052%, and combined Dice 85.013% and 85.198%. Structural misses fell to 198 and 191 out of 432.
 
 The [reciprocal mixing classifier](SITE_PAIR_TRANSFER.md) trained on four other products and matched a classifier trained on healthy breakfast boxes. Better outlines on seven and six damaged boxes raised five-product structural Dice to 67.236% and 61.326%. Combined Dice reached 84.928% and 85.117%. No additional defective photos were found.
