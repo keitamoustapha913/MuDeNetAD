@@ -206,7 +206,9 @@ def check(
     color_support=False,
     radial_review=False,
     sector_completion=False,
+    insert_boundary=False,
 ):
+    sector_completion = sector_completion or insert_boundary
     radial_review = radial_review or sector_completion
     color_support = color_support or radial_review
     contour_inventory = contour_inventory or color_support
@@ -547,6 +549,14 @@ def check(
             root: sectors.extend(root, rows, inventories[root], captures[root])
             for root, rows in mobile.items()
         }
+    if insert_boundary:
+        from . import site_insert_boundary as boundary
+
+        methods = boundary.METHODS
+        mobile = {
+            root: boundary.extend(root, rows, inventories[root], captures[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -727,6 +737,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Estimate broken sections with a network trained on synthetic erasures",
     )
+    parser.add_argument(
+        "--insert-boundary",
+        action="store_true",
+        help="Refine extra objects with a network trained on synthetic insertions",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -762,4 +777,5 @@ if __name__ == "__main__":
         color_support=args.color_support,
         radial_review=args.radial_review,
         sector_completion=args.sector_completion,
+        insert_boundary=args.insert_boundary,
     )
