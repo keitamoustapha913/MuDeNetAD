@@ -92,7 +92,7 @@ def evaluate(model, train, groups, paths, truth, seed):
     return result, label
 
 
-def check(root, *, spans=False, trim=False, sources=None):
+def check(root, *, spans=False, trim=False, sources=None, damage=None):
     accepted = {}
     train = load_normals(root / "train/good")
     val = load_normals(root / "validation/good")
@@ -126,6 +126,16 @@ def check(root, *, spans=False, trim=False, sources=None):
             )
             if extra is not None:
                 accepted[seed].update(extra)
+        if damage is not None:
+            from . import site_candidate_damage as local
+            from .site_set_route import breakdown
+
+            prior = accepted[seed].get(("context", 0.25), accepted[seed]["shape"])
+            damage[seed] = local.evaluate(
+                model, (train, val, test), groups, prior, truth, seed
+            )
+            for name, rows in damage[seed].items():
+                print(root.name, seed, name, breakdown(rows), flush=True)
     return accepted
 
 
@@ -134,5 +144,11 @@ if __name__ == "__main__":
     parser.add_argument("roots", nargs="+", type=Path)
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    for root in parser.parse_args().roots:
-        check(root)
+    parser.add_argument(
+        "--damage",
+        action="store_true",
+        help="Include length edits and local damage comparisons",
+    )
+    args = parser.parse_args()
+    for root in args.roots:
+        check(root, spans=args.damage, damage={} if args.damage else None)

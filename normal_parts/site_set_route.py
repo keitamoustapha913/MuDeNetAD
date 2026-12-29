@@ -172,8 +172,16 @@ def link_routes(mobile, links):
 
 
 def check(
-    roots, *, spans=False, links=False, transfer=False, cells=False, motion=False
+    roots,
+    *,
+    spans=False,
+    links=False,
+    transfer=False,
+    cells=False,
+    motion=False,
+    damage=False,
 ):
+    motion = motion or damage
     cells = cells or motion
     transfer = transfer or cells
     links = links or transfer
@@ -183,8 +191,15 @@ def check(
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Supply five distinct collections")
     products, truth, proposals, mobile = {}, {}, {}, {}
+    alternatives_by_root = {}
     for root in roots:
-        mobile[root] = compact(root, spans=spans, sources=sources)
+        alternatives_by_root[root] = {}
+        mobile[root] = compact(
+            root,
+            spans=spans,
+            sources=sources,
+            damage=alternatives_by_root[root] if damage else None,
+        )
         if spans:
             for rows in mobile[root].values():
                 if "rule" not in rows:
@@ -210,6 +225,14 @@ def check(
 
         methods = moving.METHODS
         mobile = {root: moving.extend(root, rows) for root, rows in mobile.items()}
+    if damage:
+        from . import site_candidate_damage as local
+
+        methods = local.METHODS
+        mobile = {
+            root: local.extend(rows, alternatives_by_root[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -255,6 +278,11 @@ if __name__ == "__main__":
         action="store_true",
         help="After stable cells, learn compatibility of moving components and scene",
     )
+    parser.add_argument(
+        "--damage",
+        action="store_true",
+        help="Check detected mobile parts for synthetic damage after inventory and length decisions",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -263,4 +291,5 @@ if __name__ == "__main__":
         transfer=args.transfer,
         cells=args.cells,
         motion=args.motion,
+        damage=args.damage,
     )
