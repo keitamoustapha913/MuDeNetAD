@@ -204,7 +204,7 @@ def outline(
     return outputs
 
 
-def evaluate(images, group, *, surfaces=False):
+def evaluate(images, group, *, surfaces=False, paired_offsets=False):
     if group.count != 2:
         return None
     train, _, test = images
@@ -265,6 +265,12 @@ def evaluate(images, group, *, surfaces=False):
 
         changes = review(images, axis)
 
+    attachments = {}
+    if paired_offsets:
+        from . import site_pair_offsets
+
+        attachments = site_pair_offsets.review(colors, rows, p, keep, typical)
+
     def masks():
         for i, (im, r, x, d, pred) in enumerate(
             zip(colors[2], rows[2], hist[2], delta[2], predicted, strict=True)
@@ -287,6 +293,9 @@ def evaluate(images, group, *, surfaces=False):
             if i in changes:
                 yield [changes[i]] * len(result)
                 continue
+            for column in (2, 3):
+                if (i, column) in attachments and not result[column].any():
+                    result[column] = attachments[i, column]
             yield [
                 cv.resize(
                     np.uint8(m.T if axis else m),

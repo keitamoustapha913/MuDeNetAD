@@ -117,6 +117,8 @@ The [edge completion network](SITE_EDGE_COMPLETION.md) learned to reconstruct an
 
 The [faint part network](SITE_FAINT_PARTS.md) learned from whole components extracted from healthy photos and blended into new locations at lower contrast. It improved three damaged bags at both seeds. Screw bag structural Dice reached 81.890% and 79.579%. Both runs now overlap 75 of 82 damaged bags. Fourteen of 15 pooled targets pass.
 
+The [paired attachment predictor](SITE_PAIR_OFFSETS.md) learned to predict the opposite end of a link from healthy pairs. It recovered ten connector position errors at both seeds, raising mean logical Dice per defective connector photo from 55.052 / 55.090% to 63.076 / 63.113%. Twelve interrupted wires still had no overlap.
+
 The [multi-scale template review](SITE_TEMPLATE_SCALE.md) recovered a small extra part at both seeds. This brings screw bag structural Dice to 85.870 / 85.224%. All 15 pooled targets pass at both seeds in the replay. Mean combined Dice per defective photo across all five products is 68.860 / 68.658%, and removing one influential bag brings structural Dice below 85% again.
 
 The [contour pair check](SITE_PAIR_SUPPORT.md) cleared the remaining healthy warnings without changing final overlap on defective photos. Screw bag structural Dice reached 85.640 / 84.991%, leaving seed 7 just below the strict target.

@@ -38,7 +38,7 @@ The table combines the updated bag counts with the other four collections from t
 | Splicing connectors | 87.389 / 87.395 | 86.574 / 86.430 | 87.345 / 87.343 | 50.790 / 50.381 |
 | All five | 88.770 / 88.700 | 86.851 / 86.067 | 88.580 / 88.437 | 68.860 / 68.658 |
 
-Both seeds pass all 15 pooled targets on this development benchmark. No alarms occurred on 575 healthy images. The detector missed 40 / 41 of 561 logical cases and 112 / 113 of 432 damaged products. The largest structural miss count was 50 of 90 breakfast boxes at both seeds. Connector logical localization missed 22 / 23 of 108 cases.
+Both seeds pass all 15 pooled targets on this development benchmark. No alarms occurred on 575 healthy images. The detector missed 40 / 41 of 561 logical cases and 112 / 113 of 432 damaged products. The largest structural miss count was 50 of 90 breakfast boxes at both seeds. Connector logical localization missed 22 of 108 cases at both seeds.
 
 The structural result is sensitive to individual bags. Removing damaged bag 061 from the calculation lowers pooled structural Dice to 84.768 / 84.058%. The two seeds use the same test images. Benchmark feedback informed the design, including the response to the reflection. The system still uses engineered routing, shape assumptions and thresholds. These results do not establish blind generalization or fully neural discovery.
 

@@ -323,6 +323,7 @@ def conservation_scores(
     cell_identity=False,
     cell_direction=False,
     cell_centerline=False,
+    paired_offsets=False,
 ):
     from . import site_cell_conservation, site_pair_attention, site_patch_location
 
@@ -351,6 +352,9 @@ def conservation_scores(
     if surfaces and method is site_pair_attention:
         name = "paired surfaces"
         options["surfaces"] = True
+    if paired_offsets and method is site_pair_attention:
+        name = "paired offsets"
+        options["paired_offsets"] = True
     if cell_surfaces and method is site_cell_conservation:
         name = "cell surfaces"
         options["surfaces"] = True
@@ -517,9 +521,11 @@ def run(
     conditional_tint=False,
     pair_support=False,
     template_scale=False,
+    paired_offsets=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    template_scale = template_scale or paired_offsets
     pair_support = pair_support or template_scale
     conditional_tint = conditional_tint or pair_support
     template_gaps = template_gaps or conditional_tint
@@ -608,7 +614,12 @@ def run(
             )
         if paired and alternative is None:
             alternative = conservation_scores(
-                root, group, paths, paired=True, surfaces=surfaces
+                root,
+                group,
+                paths,
+                paired=True,
+                surfaces=surfaces,
+                paired_offsets=paired_offsets,
             )
         use_templates = alternative is None
         if use_templates:
@@ -872,6 +883,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Search for extra copies at unfamiliar scales after confirming the inventory",
     )
+    mode.add_argument(
+        "--paired-offsets",
+        action="store_true",
+        help="Predict each attachment position from the opposite end of a discovered pair",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -912,4 +928,5 @@ if __name__ == "__main__":
         args.conditional_tint,
         args.pair_support,
         args.template_scale,
+        args.paired_offsets,
     )
