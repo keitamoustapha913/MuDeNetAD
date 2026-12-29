@@ -195,7 +195,9 @@ def check(
     local_vote=False,
     stable_texture=False,
     layout_vote=False,
+    repeated_surface=False,
 ):
+    layout_vote = layout_vote or repeated_surface
     stable_texture = stable_texture or layout_vote
     local_vote = local_vote or stable_texture
     opening = opening or local_vote
@@ -419,6 +421,14 @@ def check(
             root: layout.extend(root, rows, mixtures[root])
             for root, rows in mobile.items()
         }
+    if repeated_surface:
+        from . import site_repeated_surface as surface_review
+
+        methods = surface_review.METHODS
+        mobile = {
+            root: surface_review.extend(root, rows, inventories[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -544,6 +554,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Check spatial consistency before marking a whole assortment",
     )
+    parser.add_argument(
+        "--repeated-surface",
+        action="store_true",
+        help="Inspect repeating surface details and dim extra objects",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -568,4 +583,5 @@ if __name__ == "__main__":
         local_vote=args.local_vote,
         stable_texture=args.stable_texture,
         layout_vote=args.layout_vote,
+        repeated_surface=args.repeated_surface,
     )
