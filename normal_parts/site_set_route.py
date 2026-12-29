@@ -182,7 +182,9 @@ def check(
     damage=False,
     repair=False,
     pairs=False,
+    palette=False,
 ):
+    pairs = pairs or palette
     repair = repair or pairs
     damage = damage or repair
     motion = motion or damage
@@ -265,6 +267,11 @@ def check(
             root: exchange.extend(root, roots, rows, targets[root])
             for root, rows in mobile.items()
         }
+    if palette:
+        from . import site_palette_transfer as color
+
+        methods = color.METHODS
+        mobile = color.extend(mobile)
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -325,6 +332,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn reciprocal material mixing from other collections after local repair",
     )
+    parser.add_argument(
+        "--palette",
+        action="store_true",
+        help="Review empty masks with spatial palettes and transferred outlines",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -336,4 +348,5 @@ if __name__ == "__main__":
         damage=args.damage,
         repair=args.repair,
         pairs=args.pairs,
+        palette=args.palette,
     )
