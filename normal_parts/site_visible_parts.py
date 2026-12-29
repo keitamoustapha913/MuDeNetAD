@@ -268,7 +268,7 @@ def review(
     width = max(1, round(radius * region.shape[1] / 256))
     inner = cv.erode(region.astype("B"), np.ones((2 * width - 1,) * 2, "B")) > 0
     if not inner.any():
-        return lambda i, mask: mask
+        return lambda i, mask, complete=False: mask
     x = torch.tensor(np.stack([channels(train[i]) for i in indices]))
     y = torch.tensor(
         np.stack(
@@ -298,7 +298,7 @@ def review(
 
     typical = np.median(maps(val, model)[:, 2].sum((1, 2)))
     if typical <= 0:
-        return lambda i, mask: mask
+        return lambda i, mask, complete=False: mask
     limits = (
         np.percentile([record(im)[2][-1].mean() for im in val], 90),
         np.percentile([(foreground(im)[0] & inner).sum() for im in val], 5),
@@ -311,7 +311,7 @@ def review(
 
         inspect = site_package_surfaces.calibrate(train, val, width, region, model)
 
-    def update(i, mask):
+    def update(i, mask, complete=False):
         whole = np.array_equal(mask, region)
         if not whole and inspect is None:
             return mask
@@ -339,14 +339,14 @@ def review(
             return updated
         visible, gray = foreground(im)
         bulk = np.array_equal(updated, visible & region & (inner | (gray < 100)))
-        return inspect(im, updated, bulk, prob, recorded[0][:-1])
+        return inspect(im, updated, bulk, prob, recorded[0][:-1], complete=complete)
 
     if component_edits and inspect is not None:
         from . import site_component_edits
 
         edits = site_component_edits.train_review(images, points, radius, seed)
         if edits is not None:
-            return lambda i, mask: edits(i, update(i, mask))
+            return lambda i, mask, complete=False: edits(i, update(i, mask, complete))
     return update
 
 

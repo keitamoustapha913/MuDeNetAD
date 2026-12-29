@@ -79,6 +79,7 @@ def profile_scores(
     blended_parts=False,
     attachment_identity=False,
     profile_inventory=False,
+    pair_support=False,
 ):
     from . import site_profile_completion as profiles
 
@@ -129,6 +130,7 @@ def profile_scores(
                 with_fallback=surplus is not None,
                 span_review=span_review,
                 profile_inventory=profile_inventory,
+                pair_support=pair_support,
                 attachment_identity=attachment_identity and review is not None,
                 blend_indices=trained[3]
                 if blended_parts and visible_group is not None
@@ -148,7 +150,10 @@ def profile_scores(
                     *group, attachment = group
                 if span_review:
                     *group, confirmed = group
-                mask = review(i, group[4])
+                complete = False
+                if pair_support:
+                    *group, complete = group
+                mask = review(i, group[4], True) if complete else review(i, group[4])
                 if surplus is not None:
                     *group, fallback = group
                     # Keep more specific outlines from the damage review.
@@ -156,6 +161,8 @@ def profile_scores(
                         mask = surplus(i, mask, fallback)
                 if span_review and mask is group[4]:
                     mask = confirmed
+                    if complete and result[0][2][i, -2, 2] > result[1]:
+                        mask = np.zeros_like(mask)
                 if (
                     attachment_identity
                     and attachment is not None
@@ -198,6 +205,7 @@ def template_scores(
     blended_parts=False,
     attachment_identity=False,
     profile_inventory=False,
+    pair_support=False,
 ):
     from . import site_template_completion as template
 
@@ -228,6 +236,7 @@ def template_scores(
             span_review=span_review,
             blended_parts=blended_parts,
             profile_inventory=profile_inventory,
+            pair_support=pair_support,
             attachment_identity=attachment_identity,
         )
         if measured is not None:
@@ -506,9 +515,11 @@ def run(
     insert_shapes=False,
     template_gaps=False,
     conditional_tint=False,
+    pair_support=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    conditional_tint = conditional_tint or pair_support
     template_gaps = template_gaps or conditional_tint
     insert_shapes = insert_shapes or template_gaps
     faint_parts = faint_parts or insert_shapes
@@ -614,6 +625,7 @@ def run(
                 span_review=span_review,
                 blended_parts=blended_parts,
                 profile_inventory=profile_inventory,
+                pair_support=pair_support,
                 attachment_identity=attachment_identity,
             )
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
@@ -842,6 +854,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Compare color with healthy pixels of the same brightness across all collections",
     )
+    mode.add_argument(
+        "--pair-support",
+        action="store_true",
+        help="Check disputed lengths against healthy contour pairs and residual texture",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -880,4 +897,5 @@ if __name__ == "__main__":
         args.insert_shapes,
         args.template_gaps,
         args.conditional_tint,
+        args.pair_support,
     )

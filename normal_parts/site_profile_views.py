@@ -216,6 +216,7 @@ def evaluate(
     blend_indices=None,
     attachment_identity=False,
     profile_inventory=False,
+    pair_support=False,
 ):
     ranker = fit(
         (
@@ -258,11 +259,29 @@ def evaluate(
             selected, pairs, detector, seed
         )
 
+    verify = None
+    if pair_support:
+        from . import site_pair_support
+
+        verify = site_pair_support.fit(
+            selected, pairs, detector, val, aligned[0][1], result
+        )
+
     def verified():
         for i, group in enumerate(groups):
             mask = group[4]
             if review is not None and not result[-1][i, index]:
                 mask = review(i, test[i], aligned[1][1][i], mask)
+            if pair_support:
+                # Only reconsider unresolved warnings. Keep specialized replacements.
+                confirmed = (
+                    verify is not None
+                    and mask is group[4]
+                    and mask.any()
+                    and not result[-1][i, index]
+                    and verify(i, test[i], aligned[1][1][i])
+                )
+                group = [*group, confirmed]
             if attachment_identity:
                 extra = (
                     attachment(test[i], aligned[1][1][i])

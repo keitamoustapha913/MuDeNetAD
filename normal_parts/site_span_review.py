@@ -104,6 +104,10 @@ def part_support(im, rec, pts, estimate, pred, scale, radius):
 
 def residual(im, rec, pts, estimate, pred, region, scale, radius):
     expected = part_support(im, rec, pts, estimate, pred, scale, radius)
+    return texture_residual(im, expected, region)
+
+
+def texture_residual(im, expected, region):
     gray = cv.cvtColor(im, cv.COLOR_BGR2GRAY).astype("f")
     texture = cv.blur(abs(gray - cv.blur(gray, (5, 5))), (7, 7))
     raw = np.uint8((texture > 8) & (expected == 0) & region)

@@ -117,6 +117,8 @@ The [edge completion network](SITE_EDGE_COMPLETION.md) learned to reconstruct an
 
 The [faint part network](SITE_FAINT_PARTS.md) learned from whole components extracted from healthy photos and blended into new locations at lower contrast. It improved three damaged bags at both seeds. Screw bag structural Dice reached 81.890% and 79.579%. Both runs now overlap 75 of 82 damaged bags. Fourteen of 15 pooled targets pass.
 
+The [contour pair check](SITE_PAIR_SUPPORT.md) cleared the remaining healthy warnings without changing final overlap on defective photos. Screw bag structural Dice reached 85.640 / 84.991%, leaving seed 7 just below the strict target.
+
 The [brightness-conditioned color review](SITE_CONDITIONAL_TINT.md) improved 15 of 16 changed outlines in both runs. Screw bag structural Dice reached 85.524 / 83.397%. The experimental pipeline passes all 15 pooled targets at seed 42 and 14 at seed 7. Mean combined Dice per defective photo is 68.767 / 68.565% across the five products.
 
 The [template gap experiment](SITE_TEMPLATE_GAPS.md) recovered two broken parts in each run. Screw bag structural Dice reached 84.318 / 82.273%, with four complete misses among 82 damaged bags. Both runs still pass 14 of 15 pooled targets.

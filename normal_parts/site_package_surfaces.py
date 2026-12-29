@@ -215,7 +215,7 @@ def calibrate(train, val, radius, region, model):
 
     reflection = np.median(reflections) * 0.5 if reflections else 0
 
-    def inspect(im, mask, bulk, prob, centers):
+    def inspect(im, mask, bulk, prob, centers, *, complete=False):
         gray = cv.cvtColor(im, cv.COLOR_BGR2GRAY)
         ring = max(holes(gray, grid), key=lambda r: r[0], default=None)
         if ring is not None and ring[0] > 1.15 * max(diameters):
@@ -227,6 +227,10 @@ def calibrate(train, val, radius, region, model):
             size, extra = unexplained(gray, prob, inner)
             if size > 1.3 * max(textures):
                 return extra
+        if bulk and complete:
+            # Independent contours account for the parts. Opening and extra
+            # material checks above still take precedence over this decision.
+            return np.zeros_like(mask)
         if bulk:
             narrow = localize(gray, prob, inner, centers, grid, reflection)
             if narrow is not None:

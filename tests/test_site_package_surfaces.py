@@ -83,6 +83,15 @@ class PackageSurfaceTest(unittest.TestCase):
             specific = empty.copy()
             specific[100, 100] = True
             self.assertIs(review(torn, specific, False, prob, None), specific)
+            self.assertFalse(
+                review(image, region, True, prob, None, complete=True).any()
+            )
+            self.assertTrue(
+                review(torn, region, True, prob, None, complete=True)[50, 130]
+            )
+            self.assertIs(
+                review(image, specific, False, prob, None, complete=True), specific
+            )
 
     def test_strong_residual_precedes_uncertain_endpoints(self):
         image = np.full((180, 240), 80, "B")
