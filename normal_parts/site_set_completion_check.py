@@ -352,6 +352,29 @@ def report(name, rows, categories):
         print(name, category, [a.round(3).tolist() for a in values], flush=True)
 
 
+def chromatic_scores(root, paths, prior):
+    """Fit on healthy images only. Read annotations after choosing an outline."""
+    from . import site_chromatic_shift as shift
+
+    train = load_normals(root / "train/good")
+    val = load_normals(root / "validation/good")
+    models = [shift.fit(train, val, seed) for seed in (42, 7)]
+    rows = prior.copy()
+    for i, path in enumerate(paths):
+        image = read(path)
+        for j, model in enumerate(models):
+            mask = shift.propose(model, image, prior[i, j, 0])
+            if mask is None:
+                continue
+            overlap = 0
+            if path.parent.name != "good":
+                truth = load_mask(root, path.parent.name, path, mask.shape)
+                overlap = (mask & truth).sum()
+            rows[i, j, 0] = mask.sum()
+            rows[i, j, 2] = overlap
+    return rows
+
+
 def run(
     roots,
     families=False,
@@ -370,9 +393,11 @@ def run(
     cell_surfaces=False,
     extensions=False,
     package_surfaces=False,
+    chromatic=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    package_surfaces = package_surfaces or chromatic
     extensions = extensions or package_surfaces
     cell_surfaces = cell_surfaces or extensions
     surfaces = surfaces or cell_surfaces
@@ -437,6 +462,8 @@ def run(
                 package_surfaces=package_surfaces,
             )
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
+        if chromatic:
+            routed[-1] = chromatic_scores(root, paths, routed[-1])
         if all_defects:
             labels = [p.parent.name for p in paths]
             report(root.name, routed[-1], labels)
@@ -530,6 +557,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Review enclosure openings, component ends and unexplained texture",
     )
+    mode.add_argument(
+        "--chromatic-shift",
+        action="store_true",
+        help="Review all collections for learned local color changes",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -549,4 +581,5 @@ if __name__ == "__main__":
         args.cell_surfaces,
         args.cell_extensions,
         args.package_surfaces,
+        args.chromatic_shift,
     )
