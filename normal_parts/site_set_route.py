@@ -211,7 +211,9 @@ def check(
     boundary_support=False,
     item_surface=False,
     item_injury=False,
+    peak_context=False,
 ):
+    item_injury = item_injury or peak_context
     item_surface = item_surface or item_injury
     boundary_support = boundary_support or item_surface
     tip_context = tip_context or boundary_support
@@ -601,8 +603,21 @@ def check(
         from . import site_item_injury as injuries
 
         methods = injuries.METHODS
+        injury_models = {root: {} for root in mobile}
         mobile = {
-            root: injuries.extend(root, rows, mixtures[root])
+            root: injuries.extend(
+                root, rows, mixtures[root], capture=injury_models[root]
+            )
+            if peak_context
+            else injuries.extend(root, rows, mixtures[root])
+            for root, rows in mobile.items()
+        }
+    if peak_context:
+        from . import site_peak_context as context
+
+        methods = context.METHODS
+        mobile = {
+            root: context.extend(root, rows, mixtures[root], injury_models[root])
             for root, rows in mobile.items()
         }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
@@ -810,6 +825,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Find local damage using synthetic tears in centered item crops",
     )
+    parser.add_argument(
+        "--peak-context",
+        action="store_true",
+        help="Compare item damage predictions with a second network trained on shadows",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -850,4 +870,5 @@ if __name__ == "__main__":
         boundary_support=args.boundary_support,
         item_surface=args.item_surface,
         item_injury=args.item_injury,
+        peak_context=args.peak_context,
     )

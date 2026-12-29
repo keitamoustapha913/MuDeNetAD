@@ -52,7 +52,7 @@ def injury(crop, rng):
     return np.clip(out, 0, 255).astype("B"), alpha
 
 
-def fit(bank, seed, steps=600):
+def fit(bank, seed, steps=600, *, corrupt=injury):
     rng = np.random.default_rng(seed)
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(seed)
@@ -67,7 +67,7 @@ def fit(bank, seed, steps=600):
                 crop = np.rot90(bank[i], rng.integers(4)).copy()
                 target = np.zeros(crop.shape[:2], "f")
                 if j % 3:
-                    crop, target = injury(crop, rng)
+                    crop, target = corrupt(crop, rng)
                 batch.append(features(crop))
                 targets.append(target)
             z = net(torch.from_numpy(np.stack(batch)))
@@ -145,7 +145,7 @@ def review(val, test, rows, radius, truth):
     return result
 
 
-def extend(root, previous, mixtures):
+def extend(root, previous, mixtures, *, capture=None):
     from localization_metrics import load_mask
 
     from .data import load_normals, read
@@ -175,6 +175,8 @@ def extend(root, previous, mixtures):
             ]
         )
         net = fit(bank, seed)
+        if capture is not None:
+            capture[seed] = net
 
         def samples(images, crowd=crowd, net=net):
             for im in images:
