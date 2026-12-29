@@ -69,6 +69,8 @@ The [patch location experiment](SITE_PATCH_LOCATION.md) discovered a third break
 
 The [shared variant templates experiment](SITE_VARIANT_TEMPLATES.md) recovered 124 of 142 logical bottle defects with zero healthy bottle alarms. Five-product standalone pooled logical Dice reached 81.74% and 81.64%, with four of five products above 80%. Breakfast boxes remain below target and mean logical Dice per defective photo is 66.78% and 66.90%. This experiment has not evaluated structural damage.
 
+The [part inventory experiment](SITE_PART_INVENTORY.md) learned a two-to-one mix in a breakfast-box compartment and recovered eight defects without new healthy alarms. All five standalone pooled logical Dice scores now exceed 80% at both seeds. Overall logical Dice reached 83.50% and 83.42%, with mean per defective photo of 68.17% and 68.29%. Standalone structural and combined results remain open.
+
 The [distant context experiment](SITE_CONTEXT_WEIGHTS.md) trained a shared neural weighting rule on four products at a time. It reduced hidden-region prediction error on healthy examples of every held-out product at both seeds. Better prediction gave only a small increase in correctly located peaks at seed 42, from 314 to 317 of 561 logical cases. This standalone method still struggles with freely moving components.
 
 The [shared patch palette experiment](SITE_PATCH_PALETTE.md) recovered eight and six missed defects across screw bags and connectors. It added no healthy alarms. Pooled structural Dice reached 79.145% and 75.879%, with 86 and 80 complete structural misses. Direct thresholds found the same cases. Neural outlines modestly improved mean coverage.

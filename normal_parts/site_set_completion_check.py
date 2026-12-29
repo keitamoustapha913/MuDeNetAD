@@ -201,7 +201,7 @@ def template_scores(
 
 
 def conservation_scores(
-    root, group, paths, *, paired=False, location=False, variants=False
+    root, group, paths, *, paired=False, location=False, variants=False, inventory=False
 ):
     from . import site_cell_conservation, site_pair_attention, site_patch_location
 
@@ -217,7 +217,10 @@ def conservation_scores(
         from . import site_variant_templates
 
         method, name = site_variant_templates, "variant templates"
-    result = method.evaluate((train, val, test), group)
+    options = {"inventory": True} if inventory and method is site_patch_location else {}
+    if options:
+        name = "part inventory"
+    result = method.evaluate((train, val, test), group, **options)
     if result is None:
         print(root.name, name, "declined", flush=True)
         return None
@@ -264,9 +267,11 @@ def run(
     paired=False,
     location=False,
     variants=False,
+    inventory=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    variants = variants or inventory
     location = location or variants
     paired = paired or location
     groups = {}
@@ -295,7 +300,9 @@ def run(
             conservation_scores(root, group, paths, variants=True) if variants else None
         )
         if alternative is None and location:
-            alternative = conservation_scores(root, group, paths, location=True)
+            alternative = conservation_scores(
+                root, group, paths, location=True, inventory=inventory
+            )
         if alternative is None and (conservation or paired):
             alternative = conservation_scores(root, group, paths)
         if paired and alternative is None:
@@ -333,6 +340,7 @@ if __name__ == "__main__":
     mode.add_argument("--conservation", action="store_true")
     mode.add_argument("--pair-attention", action="store_true")
     mode.add_argument("--patch-location", action="store_true")
+    mode.add_argument("--part-inventory", action="store_true")
     mode.add_argument("--variant-templates", action="store_true")
     args = parser.parse_args()
     run(
@@ -344,4 +352,5 @@ if __name__ == "__main__":
         args.pair_attention,
         args.patch_location,
         args.variant_templates,
+        args.part_inventory,
     )
