@@ -92,7 +92,7 @@ def evaluate(model, train, groups, paths, truth, seed):
     return result, label
 
 
-def check(root, *, spans=False, trim=False, sources=None, damage=None):
+def check(root, *, spans=False, trim=False, sources=None, damage=None, inventory=None):
     accepted = {}
     train = load_normals(root / "train/good")
     val = load_normals(root / "validation/good")
@@ -124,6 +124,8 @@ def check(root, *, spans=False, trim=False, sources=None, damage=None):
             from .site_span_partner import Span
 
             span = Span.learn(train, val, seed)
+            if inventory is not None and span is not None:
+                inventory[seed] = (model, span)
 
             extra = with_span(
                 model, span, val, test, truth, accepted[seed]["shape"], seed, trim=trim

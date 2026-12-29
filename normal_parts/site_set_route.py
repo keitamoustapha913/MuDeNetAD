@@ -188,7 +188,9 @@ def check(
     relative_patch=False,
     material_spread=False,
     patch_palette=False,
+    joint_residue=False,
 ):
+    patch_palette = patch_palette or joint_residue
     material_spread = material_spread or patch_palette
     relative_patch = relative_patch or material_spread
     cell_damage = cell_damage or relative_patch
@@ -209,6 +211,7 @@ def check(
     products, truth, proposals, mobile = {}, {}, {}, {}
     alternatives_by_root = {}
     bridges = {root: {} for root in roots}
+    inventories = {root: {} for root in roots}
     for root in roots:
         alternatives_by_root[root] = {}
         mobile[root] = compact(
@@ -216,6 +219,7 @@ def check(
             spans=spans,
             sources=sources,
             damage=alternatives_by_root[root] if damage else None,
+            **({"inventory": inventories[root]} if joint_residue else {}),
         )
         if spans:
             for rows in mobile[root].values():
@@ -336,6 +340,14 @@ def check(
 
         methods = patch_colors.METHODS
         mobile = patch_colors.extend(mobile)
+    if joint_residue:
+        from . import site_joint_residue as residue
+
+        methods = residue.METHODS
+        mobile = {
+            root: residue.extend(root, rows, inventories[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -426,6 +438,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn a shared outline for unusual local color averages",
     )
+    parser.add_argument(
+        "--joint-residue",
+        action="store_true",
+        help="Assign distinct mobile parts before looking for unexplained texture",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -443,4 +460,5 @@ if __name__ == "__main__":
         relative_patch=args.relative_patch,
         material_spread=args.material_spread,
         patch_palette=args.patch_palette,
+        joint_residue=args.joint_residue,
     )

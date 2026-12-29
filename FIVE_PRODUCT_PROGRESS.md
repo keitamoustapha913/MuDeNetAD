@@ -28,6 +28,21 @@ The [learned connector margins](SITE_LINK_EDIT.md#fresh-verification-in-the-shar
 
 All 15 pooled targets passed at both seeds. The detector overlapped all 561 logical cases and missed 16 of 432 damaged products in each run. It flagged 8 and 9 of 575 healthy products. Mean structural Dice remains 74.03% and 73.69%. The second mean combined score is barely above 80%. These are retrospective hybrid results on a familiar benchmark. The following experiments separately test what can be learned with fewer hand-designed rules.
 
+## Latest experimental results with fewer manual rules
+
+The [joint assignment experiment](SITE_JOINT_RESIDUE.md) recovered nine and five missed screw-bag defects. The experimental pipeline now passes 13 of 15 pooled targets at both seeds. Pairs show seeds 42 and 7. The first screw-bag combined pass falls below 80% in 46 of 341 single-photo omissions.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Juice bottle | 86.872 / 87.011 | 85.876 / 86.092 | 86.758 / 86.917 |
+| Breakfast box | 86.134 / 82.536 | 78.034 / 72.886 | 84.075 / 81.188 |
+| Screw bag | 80.440 / 85.157 | 58.853 / 54.726 | 80.042 / 84.658 |
+| Pushpins | 91.818 / 91.814 | 85.540 / 86.111 | 91.726 / 91.733 |
+| Splicing connectors | 95.492 / 95.432 | 85.443 / 85.660 | 94.954 / 94.909 |
+| **All five** | **87.091 / 87.710** | **79.406 / 75.981** | **86.294 / 86.809** |
+
+Mean combined Dice per defective photo reached 71.010% and 70.971%. There were 8 and 9 complete logical misses, 80 and 77 structural misses, and 15 and 21 healthy alarms. The detector still uses engineered rules and has benefited from benchmark feedback.
+
 ## Testing a common neural rule on a held-out product
 
 The [shared patch palette experiment](SITE_PATCH_PALETTE.md) recovered eight and six missed defects across screw bags and connectors. It added no healthy alarms. Pooled structural Dice reached 79.145% and 75.879%, with 86 and 80 complete structural misses. Direct thresholds found the same cases. Neural outlines modestly improved mean coverage.
