@@ -91,6 +91,8 @@ The [regional review](SITE_REGION_DEPARTURES.md) narrowed broad compartment warn
 
 The [frame and scene review](SITE_SCENE_REVIEW.md) raised standalone juice bottle structural Dice to 86.18% and 86.07%. Both runs overlapped all logical bottle defects and 80 of 94 damaged bottles. Thirteen of 15 pooled targets pass. Screw bags and pushpins still fall short on structural Dice.
 
+The [missing end reconstruction](SITE_CELL_RECONSTRUCTION.md) raised standalone pushpin structural Dice to 80.96% and 80.16%. It recovered five and eight previously missed photos. Pushpins and screw bags remain below 85% structural Dice.
+
 The [distant context experiment](SITE_CONTEXT_WEIGHTS.md) trained a shared neural weighting rule on four products at a time. It reduced hidden-region prediction error on healthy examples of every held-out product at both seeds. Better prediction gave only a small increase in correctly located peaks at seed 42, from 314 to 317 of 561 logical cases. This standalone method still struggles with freely moving components.
 
 The [shared patch palette experiment](SITE_PATCH_PALETTE.md) recovered eight and six missed defects across screw bags and connectors. It added no healthy alarms. Pooled structural Dice reached 79.145% and 75.879%, with 86 and 80 complete structural misses. Direct thresholds found the same cases. Neural outlines modestly improved mean coverage.

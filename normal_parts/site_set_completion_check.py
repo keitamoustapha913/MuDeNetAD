@@ -261,6 +261,7 @@ def conservation_scores(
     extensions=False,
     departures_review=False,
     scene_review=False,
+    reconstruction=False,
 ):
     from . import site_cell_conservation, site_pair_attention, site_patch_location
 
@@ -295,6 +296,9 @@ def conservation_scores(
     if extensions and method is site_cell_conservation:
         name = "cell extensions"
         options["extensions"] = True
+    if reconstruction and method is site_cell_conservation:
+        name = "cell reconstruction"
+        options["reconstruction"] = True
     result = method.evaluate((train, val, test), group, **options)
     if result is None:
         print(root.name, name, "declined", flush=True)
@@ -404,9 +408,11 @@ def run(
     chromatic=False,
     departures_review=False,
     scene_review=False,
+    reconstruction=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    scene_review = scene_review or reconstruction
     departures_review = departures_review or scene_review
     chromatic = chromatic or departures_review
     package_surfaces = package_surfaces or chromatic
@@ -465,7 +471,12 @@ def run(
             )
         if alternative is None and (conservation or paired):
             alternative = conservation_scores(
-                root, group, paths, cell_surfaces=cell_surfaces, extensions=extensions
+                root,
+                group,
+                paths,
+                cell_surfaces=cell_surfaces,
+                extensions=extensions,
+                reconstruction=reconstruction,
             )
         if paired and alternative is None:
             alternative = conservation_scores(
@@ -594,6 +605,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Inspect component borders and learn extended changes between appearance groups",
     )
+    mode.add_argument(
+        "--cell-reconstruction",
+        action="store_true",
+        help="Reconstruct missing ends from normal aligned component silhouettes",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -616,4 +632,5 @@ if __name__ == "__main__":
         args.chromatic_shift,
         args.regional_departures,
         args.scene_review,
+        args.cell_reconstruction,
     )

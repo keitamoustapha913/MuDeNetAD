@@ -103,7 +103,8 @@ def masks(colors, cells, table, expected, shape):
         )
 
 
-def evaluate(images, group, *, surfaces=False, extensions=False):
+def evaluate(images, group, *, surfaces=False, extensions=False, reconstruction=False):
+    extensions = extensions or reconstruction
     train = images[0]
     cells = layout(group, train)
     if cells is None:
@@ -136,6 +137,7 @@ def evaluate(images, group, *, surfaces=False, extensions=False):
             p,
             float(np.median(m) * scale),
             extension_seed=seed if extensions else None,
+            reconstruction=reconstruction,
         )
         for p, m, seed in zip(tables[1:], expected[1:], (42, 7), strict=True)
     ]

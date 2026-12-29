@@ -190,7 +190,7 @@ def refine(train, inside, table):
     return ((table > 0.5) & (fraction > 0.3)) | ((fraction > 0.95) & similar)
 
 
-def review(images, cells, table, typical, *, extension_seed=None):
+def review(images, cells, table, typical, *, extension_seed=None, reconstruction=False):
     train, val, test = images
     height, width = train.shape[1:3]
     full = np.stack(
@@ -222,6 +222,7 @@ def review(images, cells, table, typical, *, extension_seed=None):
         [[size for size, _ in evidence(im, foreground(im), *args)] for im in val], 0
     )
     changes = {}
+    color_alarms = set()
     for i, im in enumerate(test):
         mask = foreground(im)
         (spots, stain), (area, foreign) = evidence(im, mask, *args)
@@ -230,8 +231,10 @@ def review(images, cells, table, typical, *, extension_seed=None):
             and np.median(np.max(im[foreign], 1) - np.min(im[foreign], 1)) > 10
         ):
             out = cv.dilate(foreign.astype("B"), np.ones((3, 3), "B")) > 0
+            color_alarms.add(i)
         elif spots > limits[0]:
             out = cv.dilate(np.uint8(stain), np.ones((3, 3), "B")) > 0
+            color_alarms.add(i)
         else:
             out = shape_change(im, mask, boxes, typical, model)
         if out is not None and out.any():
@@ -241,5 +244,13 @@ def review(images, cells, table, typical, *, extension_seed=None):
 
         changes.update(
             site_cell_extensions.review(images, table, typical, extension_seed, changes)
+        )
+    if reconstruction:
+        from . import site_cell_reconstruction
+
+        changes.update(
+            site_cell_reconstruction.review(
+                images, table, typical, model, full, color_alarms
+            )
         )
     return changes
