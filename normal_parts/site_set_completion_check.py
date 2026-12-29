@@ -75,6 +75,7 @@ def profile_scores(
     package_surfaces=False,
     component_edits=False,
     surplus_parts=False,
+    span_review=False,
 ):
     from . import site_profile_completion as profiles
 
@@ -123,6 +124,7 @@ def profile_scores(
                 result,
                 4 + index,
                 with_fallback=surplus is not None,
+                span_review=span_review,
             )
         else:
             validation = [profiles.dense.observe(im, model) for im in val]
@@ -134,12 +136,16 @@ def profile_scores(
         scores = []
         for i, (path, group) in enumerate(zip(paths, masks, strict=True)):
             if review is not None:
+                if span_review:
+                    *group, confirmed = group
                 mask = review(i, group[4])
                 if surplus is not None:
                     *group, fallback = group
                     # Keep more specific outlines from the damage review.
                     if mask is group[4]:
                         mask = surplus(i, mask, fallback)
+                if span_review and mask is group[4]:
+                    mask = confirmed
                 group = [*group, mask]
             target = (
                 np.zeros(shape, bool)
@@ -172,6 +178,7 @@ def template_scores(
     package_surfaces=False,
     component_edits=False,
     surplus_parts=False,
+    span_review=False,
 ):
     from . import site_template_completion as template
 
@@ -199,6 +206,7 @@ def template_scores(
             package_surfaces=package_surfaces,
             component_edits=component_edits,
             surplus_parts=surplus_parts,
+            span_review=span_review,
         )
         if measured is not None:
             return measured
@@ -430,9 +438,11 @@ def run(
     reconstruction=False,
     component_edits=False,
     surplus_parts=False,
+    span_review=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    surplus_parts = surplus_parts or span_review
     component_edits = component_edits or surplus_parts
     reconstruction = reconstruction or component_edits
     scene_review = scene_review or reconstruction
@@ -518,6 +528,7 @@ def run(
                 package_surfaces=package_surfaces,
                 component_edits=component_edits,
                 surplus_parts=surplus_parts,
+                span_review=span_review,
             )
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
         if chromatic:
@@ -645,6 +656,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Verify extra candidates and outline the overrepresented component type",
     )
+    mode.add_argument(
+        "--span-review",
+        action="store_true",
+        help="Recheck lengths along full objects and inspect the remaining texture",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -670,4 +686,5 @@ if __name__ == "__main__":
         args.cell_reconstruction,
         args.component_edits,
         args.surplus_parts,
+        args.span_review,
     )

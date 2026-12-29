@@ -151,7 +151,7 @@ def collect(samples, model):
     return groups
 
 
-def compare(detector, pairs, ranker, validation, test, net, shape):
+def compare(detector, pairs, ranker, validation, test, net, shape, *, aligned=None):
     """Report unfiltered, majority and unanimous decisions for each selector."""
     from . import site_profile_completion as profiles
 
@@ -162,9 +162,9 @@ def compare(detector, pairs, ranker, validation, test, net, shape):
         flags = profiles.masks(detector, pairs, reference, records, net, shape)
         counts += np.array([m is None or m[1].any() for m in flags])
     selections = []
-    for reference, records in zip(
-        collect(validation, ranker), collect(test, ranker), strict=True
-    ):
+    if aligned is None:
+        aligned = collect(validation, ranker), collect(test, ranker)
+    for reference, records in zip(*aligned, strict=True):
         selections.append(
             profiles.masks(detector, pairs, reference, records, net, shape)
         )
@@ -212,6 +212,7 @@ def evaluate(
     index,
     *,
     with_fallback=False,
+    span_review=False,
 ):
     ranker = fit(
         (
@@ -224,5 +225,25 @@ def evaluate(
     def scans(images):
         return [(im, observe(im, detector)) for im in images]
 
-    comparisons = compare(detector, pairs, ranker, scans(val), scans(test), net, shape)
-    return combined(result, index, comparisons, shape, with_fallback=with_fallback)
+    validation, records = scans(val), scans(test)
+    aligned = collect(validation, ranker), collect(records, ranker)
+    comparisons = compare(
+        detector, pairs, ranker, validation, records, net, shape, aligned=aligned
+    )
+    groups = combined(result, index, comparisons, shape, with_fallback=with_fallback)
+    if not span_review:
+        return groups
+    from . import site_span_review
+
+    review = site_span_review.train_review(
+        selected, pairs, detector, val, aligned[0][1], result, seed
+    )
+
+    def verified():
+        for i, group in enumerate(groups):
+            mask = group[4]
+            if review is not None and not result[-1][i, index]:
+                mask = review(i, test[i], aligned[1][1][i], mask)
+            yield [*group, mask]
+
+    return verified()
