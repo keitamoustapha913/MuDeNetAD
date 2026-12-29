@@ -57,6 +57,8 @@ The [unordered set experiment](SITE_SET_COMPLETION.md) learned to predict a hidd
 
 The [multiple-family experiment](SITE_FAMILY_COMPLETION.md) added two recurring lengths to the compact inventory. Logical overlap rose from 50 to 80 of 137 screw bags, but broad warnings lowered pooled Dice from 67.84% to 57.26%. Direct inventory checks matched neural prediction.
 
+The [endpoint profile experiment](SITE_PROFILE_COMPLETION.md) compared occupied positions along each object with predictions from its partner. Screw-bag logical overlap rose to 132 of 137 in both runs. Five-product standalone logical Dice reached 39.35% and 39.80%. Healthy alarms increased, and direct subtraction remained competitive.
+
 The [distant context experiment](SITE_CONTEXT_WEIGHTS.md) trained a shared neural weighting rule on four products at a time. It reduced hidden-region prediction error on healthy examples of every held-out product at both seeds. Better prediction gave only a small increase in correctly located peaks at seed 42, from 314 to 317 of 561 logical cases. This standalone method still struggles with freely moving components.
 
 The [shared patch palette experiment](SITE_PATCH_PALETTE.md) recovered eight and six missed defects across screw bags and connectors. It added no healthy alarms. Pooled structural Dice reached 79.145% and 75.879%, with 86 and 80 complete structural misses. Direct thresholds found the same cases. Neural outlines modestly improved mean coverage.

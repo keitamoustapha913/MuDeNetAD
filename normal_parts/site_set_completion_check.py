@@ -63,7 +63,43 @@ def score(group, data, models, root, images, paths, support, validation_count):
     return np.asarray(rows)
 
 
-def template_scores(root, group, models, paths, families=False):
+def profile_scores(root, images, paths, result, sizes, nets):
+    from . import site_profile_completion as profiles
+
+    train, val, test = images
+    shape = train.shape[1:3]
+    rows = []
+    for index, seed in enumerate((42, 7)):
+        trained = profiles.fit(train, sizes, seed)
+        if trained is None:
+            return None
+        model, pairs = trained
+        validation = [profiles.dense.observe(im, model) for im in val]
+        records = [profiles.dense.observe(im, model) for im in test]
+        options = profiles.masks(model, pairs, validation, records, nets[index], shape)
+        masks = profiles.merge(result, 4 + index, options, shape)
+        scores = []
+        for path, group in zip(paths, masks, strict=True):
+            target = (
+                np.zeros(shape, bool)
+                if path.parent.name == "good"
+                else load_mask(root, path.parent.name, path, shape)
+            )
+            scores.append([[m.sum(), target.sum(), (m & target).sum()] for m in group])
+        scores = np.asarray(scores)
+        print(
+            root.name,
+            "profiles",
+            seed,
+            len(pairs),
+            [a.round(3).tolist() for a in summarize(scores)],
+            flush=True,
+        )
+        rows.append(scores[:, 1])
+    return np.stack(rows, axis=1)
+
+
+def template_scores(root, group, models, paths, families=False, profiles=False):
     from . import site_template_completion as template
 
     nets = [sets.transfer(models, root, s) for s in (42, 7)]
@@ -72,6 +108,13 @@ def template_scores(root, group, models, paths, families=False):
     test = np.stack([read(p) for p in paths])
     result = template.evaluate(group, (train, val, test), nets)
     extra = None
+    if profiles and result is not None:
+        from . import extent_sets
+
+        sizes = extent_sets.modes([extent_sets.proposals(im) for im in train[::3]])
+        measured = profile_scores(root, (train, val, test), paths, result, sizes, nets)
+        if measured is not None:
+            return measured
     if families:
         from . import site_family_completion
 
@@ -132,10 +175,10 @@ def template_scores(root, group, models, paths, families=False):
         [a.round(3).tolist() for a in summarize(rows)],
         flush=True,
     )
-    return rows
+    return rows[:, -3:-1]
 
 
-def run(roots, families=False):
+def run(roots, families=False, profiles=False):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
     groups = {}
@@ -160,8 +203,8 @@ def run(roots, families=False):
         rows = score(group, data, models, root, map(read, paths), paths, support, n)
         print(root.name, [x.round(3).tolist() for x in summarize(rows)], flush=True)
         all_rows.append(rows)
-        alternative = template_scores(root, group, models, paths, families)
-        routed.append(rows[:, [3, 4]] if alternative is None else alternative[:, -3:-1])
+        alternative = template_scores(root, group, models, paths, families, profiles)
+        routed.append(rows[:, [3, 4]] if alternative is None else alternative)
     print(
         "routed",
         [x.round(3).tolist() for x in summarize(np.concatenate(routed))],
@@ -177,6 +220,8 @@ def run(roots, families=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs=5, type=Path)
-    parser.add_argument("--families", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--families", action="store_true")
+    mode.add_argument("--profiles", action="store_true")
     args = parser.parse_args()
-    run(args.roots, args.families)
+    run(args.roots, args.families, args.profiles)
