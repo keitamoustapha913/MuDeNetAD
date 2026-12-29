@@ -16,23 +16,30 @@ from .site_relief import Relief
 
 
 def compare(roots):
+    return replay(
+        roots, Relief, "site_chroma_field_counts.csv", ("uniform", "weighted")
+    )
+
+
+def replay(roots, detector, box_counts, modes):
+    """Fit a moving component review on each product and audit both score variants."""
     if len(roots) != len(SOURCES) or {r.name for r in roots} != set(SOURCES):
         raise ValueError("Provide all five collections")
-    output = {(s, m): {} for s in (42, 7) for m in ("uniform", "weighted")}
-    sources = dict(SOURCES, breakfast_box="site_chroma_field_counts.csv")
+    output = {(s, m): {} for s in (42, 7) for m in modes}
+    sources = dict(SOURCES, breakfast_box=box_counts)
     for root in roots:
         train = load_normals(root / "train/good")
         validation = load_normals(root / "validation/good")
         runs = load(Path(__file__).resolve().parents[1] / sources[root.name])
         for seed, rows in runs.items():
-            field = Relief.learn(train, validation, seed)
+            field = detector.learn(train, validation, seed)
             print(
                 root.name,
                 seed,
-                field.limits if field else "abstain",
+                (field.limits, getattr(field, "offset", None)) if field else "abstain",
                 flush=True,
             )
-            for mode in ("uniform", "weighted"):
+            for mode in modes:
                 output[seed, mode][root.name] = rows.copy()
             if field is None:
                 continue
@@ -42,9 +49,7 @@ def compare(roots):
                 path = root / "test" / (key + ".png")
                 image = read(path)
                 blank = np.zeros(image.shape[:2], bool)
-                for mode, mask in zip(
-                    ("uniform", "weighted"), field.options(image, blank), strict=True
-                ):
+                for mode, mask in zip(modes, field.options(image, blank), strict=True):
                     if not mask.any():
                         continue
                     truth = (

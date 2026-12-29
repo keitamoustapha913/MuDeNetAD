@@ -51,6 +51,7 @@ from .site_part_detail import PartDetail
 from .site_partial_component import PartialComponent
 from .site_partner import Partner
 from .site_patch_memory import PatchMemory
+from .site_radial_cut import RadialCut
 from .site_radial_scale import RadialScale
 from .site_ragged_edge import RaggedEdge
 from .site_recolored import Recolored
@@ -176,6 +177,7 @@ class Inventory:
     ragged_edge: RaggedEdge | None = None
     chroma_field: ChromaField | None = None
     relief: Relief | None = None
+    radial_cut: RadialCut | None = None
 
     @classmethod
     def learn(
@@ -274,6 +276,7 @@ class Inventory:
         color_fringe=False,
         chroma_field=None,
         relief=False,
+        radial_cut=False,
     ):
         break_check = break_check or site_completion
         extra_shape = extra_shape or color_fringe
@@ -702,6 +705,8 @@ class Inventory:
                 model.chroma_field.calibrate_neural(train, validation)
         if model is not None and relief:
             model.relief = Relief.learn(train, validation, seed)
+        if model is not None and radial_cut:
+            model.radial_cut = RadialCut.learn(train, validation, seed)
         return model
 
     @classmethod
@@ -862,6 +867,8 @@ class Inventory:
             prior = self.chroma_field.predict(image, prior)
         if self.relief is not None:
             prior = self.relief.predict(image, prior)
+        if self.radial_cut is not None:
+            prior = self.radial_cut.predict(image, prior)
         return prior
 
     def _predict(self, image, initial=None, *, sources=None):

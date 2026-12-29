@@ -109,6 +109,7 @@ def check(
     dark_fraction=None,
     chroma_field=None,
     relief=False,
+    radial_cut=False,
     wire_profile=None,
     expansion=False,
     contrast=False,
@@ -204,6 +205,7 @@ def check(
         dark_fraction=dark_fraction,
         chroma_field=chroma_field,
         relief=relief,
+        radial_cut=radial_cut,
         wire_profile=wire_profile,
         expansion=expansion,
         contrast=contrast,
@@ -341,6 +343,7 @@ if __name__ == "__main__":
     parser.add_argument("--oriented-mark", action="store_true")
     parser.add_argument("--chroma-field", choices=("direct", "learned", "neural"))
     parser.add_argument("--relief", action="store_true")
+    parser.add_argument("--radial-cut", action="store_true")
     parser.add_argument("--dark-fraction", choices=("direct", "learned"))
     parser.add_argument("--wire-profile", choices=("direct", "neural", "fused"))
     parser.add_argument("--part-detail", choices=("aligned", "coarse", "joint"))
@@ -447,6 +450,7 @@ if __name__ == "__main__":
                 dark_fraction=args.dark_fraction,
                 chroma_field=args.chroma_field,
                 relief=args.relief,
+                radial_cut=args.radial_cut,
                 wire_profile=args.wire_profile,
                 expansion=args.expansion,
                 contrast=args.contrast,

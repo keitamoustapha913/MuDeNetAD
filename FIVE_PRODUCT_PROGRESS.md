@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Cuts near moving component edges
+
+The [radial cut experiment](SITE_RADIAL_CUT.md) recovered part of one more damaged fruit in each replay without adding healthy alarms. Complete misses fell to 9 and 10 of 90 damaged boxes and 16 of 432 across all five products at both seeds. The second cut on the same fruit remained undetected.
+
 ## Moving surface experiment
 
 The [relief network](SITE_RELIEF.md) recovered part of one additional cut on breakfast box 074 at both seeds, with no new healthy alarms. Complete structural misses on breakfast boxes fell to 10 and 11 of 90. This replay starts from the learned color outline alone. It excludes the separate bottle confirmation in the table below.
