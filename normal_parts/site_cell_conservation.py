@@ -111,7 +111,9 @@ def evaluate(
     extensions=False,
     reconstruction=False,
     identity=False,
+    direction=False,
 ):
+    identity = identity or direction
     reconstruction = reconstruction or identity
     extensions = extensions or reconstruction
     train = images[0]
@@ -148,6 +150,7 @@ def evaluate(
             extension_seed=seed if extensions else None,
             reconstruction=reconstruction,
             identity=identity,
+            direction=direction,
         )
         for p, m, seed in zip(tables[1:], expected[1:], (42, 7), strict=True)
     ]

@@ -123,7 +123,7 @@ def fill(mask):
     return stats[idx, 4] / np.prod(np.array(cv.minAreaRect(points)[1]) + 1)
 
 
-def shape_change(im, mask, boxes, typical, model):
+def shape_change(im, mask, boxes, typical, model, direction_net=None):
     labels, stats, centers = components(mask)
     closed = cv.morphologyEx(mask, cv.MORPH_CLOSE, np.ones((5, 5), "B"))
     _, sizes, points = components(closed)
@@ -138,6 +138,14 @@ def shape_change(im, mask, boxes, typical, model):
     ):
         center = points[missing[0]]
         idx = 1 + np.linalg.norm(centers[1:] - center, axis=1).argmin()
+        if direction_net is not None:
+            from . import site_cell_direction
+
+            oriented = site_cell_direction.complete(
+                direction_net, im, mask, labels, idx, center, model
+            )
+            if oriented is not None:
+                return oriented
         return match(im, mask, labels, [idx], center, model, False)
     if (amounts > 1.5 * typical).sum() == 1 and amounts.min() > 0.6 * typical:
         x, y, w, h = boxes[amounts.argmax()]
@@ -199,6 +207,7 @@ def review(
     extension_seed=None,
     reconstruction=False,
     identity=False,
+    direction=False,
 ):
     train, val, test = images
     height, width = train.shape[1:3]
@@ -232,6 +241,13 @@ def review(
     )
     changes = {}
     color_alarms = set()
+    direction_net = None
+    if direction and extension_seed is not None:
+        from . import site_cell_direction
+
+        direction_net = site_cell_direction.train_review(
+            train, table, typical, model, extension_seed
+        )
     recognizer = None
     if identity and extension_seed is not None:
         from . import site_cell_identity
@@ -257,7 +273,7 @@ def review(
             out = cv.dilate(np.uint8(stain), np.ones((3, 3), "B")) > 0
             color_alarms.add(i)
         else:
-            out = shape_change(im, mask, boxes, typical, model)
+            out = shape_change(im, mask, boxes, typical, model, direction_net)
         if out is not None and out.any():
             changes[i] = out
     if extension_seed is not None:
