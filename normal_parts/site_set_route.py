@@ -218,7 +218,9 @@ def check(
     missing_surface=False,
     surface_mark=False,
     joint_completion=False,
+    exchange_extent=False,
 ):
+    joint_completion = joint_completion or exchange_extent
     surface_mark = surface_mark or joint_completion
     missing_surface = missing_surface or surface_mark
     direction_review = direction_review or missing_surface
@@ -668,6 +670,14 @@ def check(
             root: completion.extend(root, rows, inventories[root])
             for root, rows in mobile.items()
         }
+    if exchange_extent:
+        from . import site_exchange_extent as exchange
+
+        methods = exchange.METHODS
+        mobile = {
+            root: exchange.extend(root, rows, inventories[root], origins[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -908,6 +918,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Estimate missing intervals when both detected parts are truncated",
     )
+    parser.add_argument(
+        "--exchange-extent",
+        action="store_true",
+        help="Learn both possible locations for a repeated length",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -955,4 +970,5 @@ if __name__ == "__main__":
         missing_surface=args.missing_surface,
         surface_mark=args.surface_mark,
         joint_completion=args.joint_completion,
+        exchange_extent=args.exchange_extent,
     )
