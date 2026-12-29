@@ -87,7 +87,7 @@ def review(record, twin, net, shape):
     }
 
 
-def extend(root, previous, inventory, origins):
+def extend(root, previous, inventory, origins, *, prepared=None):
     from localization_metrics import load_mask
 
     from .data import load_normals, read
@@ -108,6 +108,8 @@ def extend(root, previous, inventory, origins):
         if len(lengths) < 2:
             continue
         net = fit(lengths, twin.templates.shape[-1], seed)
+        if prepared is not None:
+            prepared[seed] = inventory[seed][0], twin, net
         paths = sorted(root.glob("test/*/*.png"))
         for i, (path, row, initial, edit) in enumerate(
             zip(paths, result[seed][METHODS[0]], *origins[seed], strict=True)

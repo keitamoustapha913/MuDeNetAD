@@ -223,7 +223,9 @@ def check(
     cell_outline=False,
     exposed_region=False,
     frame_choice=False,
+    surplus_vote=False,
 ):
+    frame_choice = frame_choice or surplus_vote
     exposed_region = exposed_region or frame_choice
     cell_outline = cell_outline or exposed_region
     divider_context = divider_context or cell_outline
@@ -687,9 +689,17 @@ def check(
     if exchange_extent:
         from . import site_exchange_extent as exchange
 
+        prepared = {root: {} for root in roots}
+
         methods = exchange.METHODS
         mobile = {
-            root: exchange.extend(root, rows, inventories[root], origins[root])
+            root: exchange.extend(
+                root,
+                rows,
+                inventories[root],
+                origins[root],
+                **({"prepared": prepared[root]} if surplus_vote else {}),
+            )
             for root, rows in mobile.items()
         }
     if divider_context:
@@ -722,6 +732,14 @@ def check(
         methods = frames.METHODS
         mobile = {
             root: frames.extend(rows, reviews[root]) for root, rows in mobile.items()
+        }
+    if surplus_vote:
+        from . import site_surplus_vote as vote
+
+        methods = vote.METHODS
+        mobile = {
+            root: vote.extend(root, rows, prepared[root], origins[root])
+            for root, rows in mobile.items()
         }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
@@ -988,6 +1006,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Resolve whole-part versus internal motion with learned frame scores",
     )
+    parser.add_argument(
+        "--surplus-vote",
+        action="store_true",
+        help="Recheck surplus candidates across quarter turns before rejecting length exchanges",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -1040,4 +1063,5 @@ if __name__ == "__main__":
         cell_outline=args.cell_outline,
         exposed_region=args.exposed_region,
         frame_choice=args.frame_choice,
+        surplus_vote=args.surplus_vote,
     )
