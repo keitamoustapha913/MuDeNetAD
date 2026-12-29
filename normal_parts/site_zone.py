@@ -121,8 +121,15 @@ class Zone:
         best, _ = choose(candidates, val)
         if best is None:
             return None
+        return cls.from_crowd(candidates[best], train, val, controls=controls)
+
+    @classmethod
+    def from_crowd(cls, model, train, val, *, controls=False):
+        """Reuse the inventory's landmarks without selecting another detector."""
+        if model is None or not len(train) or not len(val):
+            return None
         groups = [
-            Surround.fit(candidates[best], train, val, starts=starts)
+            Surround.fit(model, train, val, starts=starts)
             for starts in [((42, 7), (13, 31)), ((17, 23), (37, 53))]
         ]
         return cls.fit(groups, train, val, controls=controls)

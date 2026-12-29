@@ -68,3 +68,28 @@ class ZoneTests(unittest.TestCase):
         self.assertTrue(np.isfinite(x).all())
         self.assertEqual(x.shape, (32, 32, 7))
         self.assertIsNone(zone_train(self.fs[:, None], np.zeros((1, 32, 32)), 42))
+
+    def test_inventory_requires_landmarks_and_calibration(self):
+        for model, train, val in [
+            (None, [1], [1]),
+            (object(), [], [1]),
+            (object(), [1], []),
+        ]:
+            self.assertIsNone(Zone.from_crowd(model, train, val))
+
+    def test_inventory_reuses_selected_detector(self):
+        from unittest.mock import patch
+
+        model = object()
+        train, val = [1], [2]
+        with (
+            patch("normal_parts.site_zone.Surround.fit") as surround,
+            patch.object(Zone, "fit") as fit,
+        ):
+            self.assertIs(Zone.from_crowd(model, train, val), fit.return_value)
+            self.assertEqual(surround.call_count, 2)
+            for call in surround.call_args_list:
+                self.assertEqual(call.args, (model, train, val))
+            fit.assert_called_once_with(
+                [surround.return_value] * 2, train, val, controls=False
+            )

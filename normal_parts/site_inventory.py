@@ -68,6 +68,7 @@ from .site_turn_review import TurnReview
 from .site_unassigned import Unassigned
 from .site_visible_inventory import VisibleInventory
 from .site_wave import WaveReview
+from .site_zone import Zone
 
 
 @dataclass
@@ -111,6 +112,7 @@ class Inventory:
     stable_range: StableRange | None = None
     fine_change: FineChange | None = None
     overlay: Overlay | None = None
+    zone: Zone | None = None
     span_residual: SpanResidual | None = None
     span_path: SpanPath | None = None
     aligned_support: AlignedSupport | None = None
@@ -189,6 +191,7 @@ class Inventory:
         stable_range=None,
         fine_change=False,
         overlay=False,
+        zone=False,
         foreground=False,
         motion_interior=False,
         motion_context=False,
@@ -411,6 +414,8 @@ class Inventory:
             model.overlay = Overlay.learn(
                 model.model.mix.crowd, train, validation, seed
             )
+        if zone and model is not None and isinstance(model.model, RegionInventory):
+            model.zone = Zone.from_crowd(model.model.mix.crowd, train, validation)
         if depletion and model is not None and isinstance(model.model, RegionInventory):
             model.depletion = Depletion.learn(
                 model.model.materials.parts, train, validation, seed, depletion
@@ -787,6 +792,8 @@ class Inventory:
             prior = self.fine_change.predict(image, prior)
         if self.overlay is not None:
             prior = self.overlay.predict(self.model.mix.crowd, image, prior)
+        if self.zone is not None:
+            prior = self.zone.refine(image, prior)
         if self.expansion is not None:
             prior = self.expansion.predict(self.model.bridge, image, prior)
         if self.link_cells is not None:
