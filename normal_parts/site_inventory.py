@@ -30,6 +30,7 @@ from .site_material_codes import MaterialCodes
 from .site_mobile_material import MobileInventory
 from .site_motion_inventory import MotionInventory
 from .site_opening_review import OpeningReview
+from .site_paired_boundary import PairedBoundary
 from .site_partial_component import PartialComponent
 from .site_partner import Partner
 from .site_patch_memory import PatchMemory
@@ -107,6 +108,7 @@ class Inventory:
     turn_review: TurnReview | None = None
     color_choice: ColorChoice | None = None
     aperture: Aperture | None = None
+    paired_boundary: PairedBoundary | None = None
 
     @classmethod
     def learn(
@@ -162,6 +164,7 @@ class Inventory:
         turn_review=False,
         color_choice=False,
         aperture=False,
+        paired_boundary=False,
         arc_texture=False,
         dim_span=False,
         dim_mask=False,
@@ -367,13 +370,17 @@ class Inventory:
                     model.model.texture, model.model.bridge, validation
                 )
         if (
-            (edges or aperture)
+            (edges or aperture or paired_boundary)
             and model is not None
             and isinstance(model.model, MobileInventory)
         ):
             model.edges = InventoryEdges.learn(
                 model.model, train, validation, seed, model.arc_gap, model.arc_search
             )
+            if paired_boundary and model.edges is not None:
+                model.paired_boundary = PairedBoundary.learn(
+                    model.model.compact, train, seed
+                )
             if aperture and model.edges is not None:
                 model.aperture = Aperture.learn(
                     model.model.compact, train, validation, seed
@@ -510,12 +517,15 @@ class Inventory:
         return {"layout": self.model.predict(image)}
 
     def predict(self, image):
+        edge_masks = [] if self.paired_boundary is not None else None
         if self.turn_review is None:
-            prior = self._predict(image)
+            prior = self._predict(image, edge_masks=edge_masks)
         else:
             records = []
             masks = self.model.options(image, turns=True, records=records)
-            prior = self._predict(image, self._mobile_prior(image, masks))
+            prior = self._predict(
+                image, self._mobile_prior(image, masks), edge_masks=edge_masks
+            )
         if self.short_extra is not None:
             prior = self.short_extra.predict(self.model.span, image, prior)
         if self.opening_review is not None:
@@ -526,6 +536,8 @@ class Inventory:
             prior = self.turn_review.predict(image, prior, masks, records)
         if self.color_choice is not None:
             prior = self.color_choice.predict(image, prior)
+        if edge_masks and np.array_equal(prior, edge_masks[0]):
+            prior = self.paired_boundary.predict(image, prior)
         if self.surface_patch is not None:
             prior = self.surface_patch.predict(
                 self.model.mass, self.unseen, image, prior
@@ -540,7 +552,7 @@ class Inventory:
             )
         return prior
 
-    def _predict(self, image, initial=None):
+    def _predict(self, image, initial=None, *, edge_masks=None):
         prior = self._inventory(image) if initial is None else initial
         if self.partner is not None:
             prior = self.partner.predict(self.model.bridge, image, prior)
@@ -568,6 +580,8 @@ class Inventory:
         edge_warning = None
         if self.edges is not None and not prior.any():
             prior = self.edges.predict(self.model, image, prior)
+            if edge_masks is not None and prior.any():
+                edge_masks.append(prior.copy())
             if self.aperture is not None and prior.any():
                 edge_warning = prior.copy()
         if self.faint_opening is not None:

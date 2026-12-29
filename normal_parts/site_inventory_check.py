@@ -79,6 +79,7 @@ def check(
     turn_review=False,
     color_choice=False,
     aperture=False,
+    paired_boundary=False,
     arc_texture=False,
     dim_span=False,
     dim_mask=False,
@@ -140,6 +141,7 @@ def check(
         turn_review=turn_review,
         color_choice=color_choice,
         aperture=aperture,
+        paired_boundary=paired_boundary,
         arc_texture=arc_texture,
         dim_span=dim_span,
         dim_mask=dim_mask,
@@ -237,6 +239,7 @@ if __name__ == "__main__":
     parser.add_argument("--turn-review", action="store_true")
     parser.add_argument("--color-choice", action="store_true")
     parser.add_argument("--aperture", action="store_true")
+    parser.add_argument("--paired-boundary", action="store_true")
     parser.add_argument("--arc-texture", action="store_true")
     parser.add_argument("--dim-span", action="store_true")
     parser.add_argument("--dim-mask", action="store_true")
@@ -284,6 +287,7 @@ if __name__ == "__main__":
                 turn_review=args.turn_review,
                 color_choice=args.color_choice,
                 aperture=args.aperture,
+                paired_boundary=args.paired_boundary,
                 arc_texture=args.arc_texture,
                 dim_span=args.dim_span,
                 dim_mask=args.dim_mask,
