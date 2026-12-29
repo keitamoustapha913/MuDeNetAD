@@ -213,6 +213,7 @@ def evaluate(
     *,
     with_fallback=False,
     span_review=False,
+    blend_indices=None,
 ):
     ranker = fit(
         (
@@ -236,7 +237,14 @@ def evaluate(
     from . import site_span_review
 
     review = site_span_review.train_review(
-        selected, pairs, detector, val, aligned[0][1], result, seed
+        selected,
+        pairs,
+        detector,
+        val,
+        aligned[0][1],
+        result,
+        seed,
+        blend_indices=blend_indices,
     )
 
     def verified():

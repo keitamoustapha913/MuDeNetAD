@@ -84,7 +84,7 @@ def predict(net, images):
     return p.numpy().reshape(-1, 2, 106)
 
 
-def residual(im, rec, pts, estimate, pred, region, scale, radius):
+def part_support(im, rec, pts, estimate, pred, scale, radius):
     expected = np.zeros(im.shape[:2], "B")
     for x, y in np.rint(
         (pts[:-1, :2] + 0.5) * im.shape[1::-1] / [256, 192] - 0.5
@@ -99,6 +99,11 @@ def residual(im, rec, pts, estimate, pred, region, scale, radius):
         tip = tuple(np.rint(c + (length - 5) * scale / 10 * d).astype(int))
         cv.circle(expected, head, radius, 1, -1)
         cv.line(expected, head, tip, 1, round(1.8 * scale))
+    return expected
+
+
+def residual(im, rec, pts, estimate, pred, region, scale, radius):
+    expected = part_support(im, rec, pts, estimate, pred, scale, radius)
     gray = cv.cvtColor(im, cv.COLOR_BGR2GRAY).astype("f")
     texture = cv.blur(abs(gray - cv.blur(gray, (5, 5))), (7, 7))
     raw = np.uint8((texture > 8) & (expected == 0) & region)
@@ -110,7 +115,9 @@ def residual(im, rec, pts, estimate, pred, region, scale, radius):
     return int(stats[k, 4]), labels == k
 
 
-def train_review(selected, pairs, detector, val, validation, result, seed):
+def train_review(
+    selected, pairs, detector, val, validation, result, seed, *, blend_indices=None
+):
     """Learn transverse occupancy from the same normal contours as the detector."""
     points, limit, radius, _, _ = result
     scale = detector[3]
@@ -133,12 +140,41 @@ def train_review(selected, pairs, detector, val, validation, result, seed):
         probs = predict(network, estimate[2])[0]
         ends = np.cumsum(2 * probs - 1, 1).argmax(1) + 1
         if np.max(abs(np.sort(ends) - expected)) > tolerance:
-            return None
-        return residual(im, record, pts, estimate, ends, inner, scale, width)
+            return None, estimate
+        return residual(im, record, pts, estimate, ends, inner, scale, width), estimate
 
+    blend_net = None
+    if blend_indices is not None and 5 < expected[1] < samples.shape[-1]:
+        from . import site_blended_parts as blend
+
+        data = blend.synthesize(
+            selected,
+            pairs,
+            points[0][list(blend_indices)],
+            samples,
+            patterns,
+            inner,
+            seed,
+        )
+        if data is not None:
+            blend_net = blend.fit(data, seed)
+            bright = np.percentile(samples, 75)
+
+    def remaining(im, record, pts, estimate):
+        # Exclude both proposed directions through the longest normal span.
+        longest = expected[1]
+        excluded = part_support(im, record, pts, estimate, [longest] * 2, scale, width)
+        for grid in record[2][:2]:
+            head, tip = np.rint(grid[24, [5, longest]]).astype(int)
+            cv.line(excluded, head, tip, 1, round(1.7 * scale))
+        return blend.candidate(blend_net, im, excluded, inner)
+
+    weights = []
     areas = []
     for im, record, pts in zip(val, validation, points[1], strict=True):
-        check = inspect(im, record, pts)
+        check, estimate = inspect(im, record, pts)
+        if blend_net is not None:
+            weights.append(remaining(im, record, pts, estimate)[0])
         if check is not None:
             areas.append(check[0])
     if len(areas) < len(val) / 2:
@@ -152,8 +188,24 @@ def train_review(selected, pairs, detector, val, validation, result, seed):
         pts = points[2][i]
         if pts[-1, 2] > limit or pts[-2, 2] <= limit:
             return mask
-        check = inspect(im, record, pts)
+        check, estimate = inspect(im, record, pts)
         if check is None:
+            if (
+                blend_net is not None
+                and record[0][2] <= third
+                and (
+                    mask.any()
+                    or np.max(abs(np.sort(record[1][:2]) - expected))
+                    <= np.ptp(expected) / 4
+                )
+            ):
+                return blend.resolve(
+                    mask,
+                    im,
+                    remaining(im, record, pts, estimate),
+                    1.5 * max(weights),
+                    bright,
+                )
             return mask
         area, extra = check
         # The two verified lengths cannot rule out a genuine third object.

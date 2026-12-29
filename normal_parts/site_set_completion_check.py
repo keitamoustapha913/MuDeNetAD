@@ -76,6 +76,7 @@ def profile_scores(
     component_edits=False,
     surplus_parts=False,
     span_review=False,
+    blended_parts=False,
 ):
     from . import site_profile_completion as profiles
 
@@ -125,6 +126,9 @@ def profile_scores(
                 4 + index,
                 with_fallback=surplus is not None,
                 span_review=span_review,
+                blend_indices=trained[3]
+                if blended_parts and visible_group is not None
+                else None,
             )
         else:
             validation = [profiles.dense.observe(im, model) for im in val]
@@ -179,6 +183,7 @@ def template_scores(
     component_edits=False,
     surplus_parts=False,
     span_review=False,
+    blended_parts=False,
 ):
     from . import site_template_completion as template
 
@@ -207,6 +212,7 @@ def template_scores(
             component_edits=component_edits,
             surplus_parts=surplus_parts,
             span_review=span_review,
+            blended_parts=blended_parts,
         )
         if measured is not None:
             return measured
@@ -439,9 +445,11 @@ def run(
     component_edits=False,
     surplus_parts=False,
     span_review=False,
+    blended_parts=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    span_review = span_review or blended_parts
     surplus_parts = surplus_parts or span_review
     component_edits = component_edits or surplus_parts
     reconstruction = reconstruction or component_edits
@@ -529,6 +537,7 @@ def run(
                 component_edits=component_edits,
                 surplus_parts=surplus_parts,
                 span_review=span_review,
+                blended_parts=blended_parts,
             )
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
         if chromatic:
@@ -661,6 +670,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Recheck lengths along full objects and inspect the remaining texture",
     )
+    mode.add_argument(
+        "--blended-parts",
+        action="store_true",
+        help="Learn residual foreground from blended normal parts",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -687,4 +701,5 @@ if __name__ == "__main__":
         args.component_edits,
         args.surplus_parts,
         args.span_review,
+        args.blended_parts,
     )
