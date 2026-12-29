@@ -19,6 +19,7 @@ from .site_axis_fragment import Fragment
 from .site_bare_ends import BareEnds
 from .site_border_link import BorderLink
 from .site_break import BreakCheck
+from .site_chroma_field import ChromaField
 from .site_color_choice import ColorChoice
 from .site_color_density import UnseenColor
 from .site_color_extent import ColorExtent
@@ -172,6 +173,7 @@ class Inventory:
     paired_boundary: PairedBoundary | None = None
     tip_rank: TipRank | None = None
     ragged_edge: RaggedEdge | None = None
+    chroma_field: ChromaField | None = None
 
     @classmethod
     def learn(
@@ -268,6 +270,7 @@ class Inventory:
         wave_mode=None,
         site_completion=False,
         color_fringe=False,
+        chroma_field=None,
     ):
         break_check = break_check or site_completion
         extra_shape = extra_shape or color_fringe
@@ -686,6 +689,12 @@ class Inventory:
                 )
                 if model.extra_shape is not None:
                     model.extra_shape.fringe = color_fringe
+        if model is not None and chroma_field is not None:
+            if chroma_field not in ("learned", "direct"):
+                raise ValueError(f"Unknown chroma field method {chroma_field}")
+            model.chroma_field = ChromaField.learn(
+                train, validation, seed, learned=chroma_field == "learned"
+            )
         return model
 
     @classmethod
@@ -842,6 +851,8 @@ class Inventory:
             prior = review_arc(
                 self.model.compact, self.arc_gap, image, prior, self.arc_review
             )
+        if self.chroma_field is not None:
+            prior = self.chroma_field.predict(image, prior)
         return prior
 
     def _predict(self, image, initial=None, *, sources=None):

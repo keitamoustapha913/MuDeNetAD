@@ -107,6 +107,7 @@ def check(
     moving_surface=False,
     oriented_mark=False,
     dark_fraction=None,
+    chroma_field=None,
     wire_profile=None,
     expansion=False,
     contrast=False,
@@ -200,6 +201,7 @@ def check(
         moving_surface=moving_surface,
         oriented_mark=oriented_mark,
         dark_fraction=dark_fraction,
+        chroma_field=chroma_field,
         wire_profile=wire_profile,
         expansion=expansion,
         contrast=contrast,
@@ -335,6 +337,7 @@ if __name__ == "__main__":
     parser.add_argument("--contact", action="store_true")
     parser.add_argument("--moving-surface", action="store_true")
     parser.add_argument("--oriented-mark", action="store_true")
+    parser.add_argument("--chroma-field", choices=("direct", "learned"))
     parser.add_argument("--dark-fraction", choices=("direct", "learned"))
     parser.add_argument("--wire-profile", choices=("direct", "neural", "fused"))
     parser.add_argument("--part-detail", choices=("aligned", "coarse", "joint"))
@@ -439,6 +442,7 @@ if __name__ == "__main__":
                 moving_surface=args.moving_surface,
                 oriented_mark=args.oriented_mark,
                 dark_fraction=args.dark_fraction,
+                chroma_field=args.chroma_field,
                 wire_profile=args.wire_profile,
                 expansion=args.expansion,
                 contrast=args.contrast,
