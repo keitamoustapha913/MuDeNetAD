@@ -214,6 +214,7 @@ def evaluate(
     with_fallback=False,
     span_review=False,
     blend_indices=None,
+    attachment_identity=False,
 ):
     ranker = fit(
         (
@@ -247,11 +248,27 @@ def evaluate(
         blend_indices=blend_indices,
     )
 
+    attachment = None
+    if attachment_identity:
+        from . import site_attachment_identity
+
+        attachment = site_attachment_identity.train_review(
+            selected, pairs, detector, seed
+        )
+
     def verified():
         for i, group in enumerate(groups):
             mask = group[4]
             if review is not None and not result[-1][i, index]:
                 mask = review(i, test[i], aligned[1][1][i], mask)
-            yield [*group, mask]
+            if attachment_identity:
+                extra = (
+                    attachment(test[i], aligned[1][1][i])
+                    if attachment is not None
+                    else None
+                )
+                yield [*group, mask, extra]
+            else:
+                yield [*group, mask]
 
     return verified()

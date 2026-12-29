@@ -77,6 +77,7 @@ def profile_scores(
     surplus_parts=False,
     span_review=False,
     blended_parts=False,
+    attachment_identity=False,
 ):
     from . import site_profile_completion as profiles
 
@@ -126,6 +127,7 @@ def profile_scores(
                 4 + index,
                 with_fallback=surplus is not None,
                 span_review=span_review,
+                attachment_identity=attachment_identity and review is not None,
                 blend_indices=trained[3]
                 if blended_parts and visible_group is not None
                 else None,
@@ -140,6 +142,8 @@ def profile_scores(
         scores = []
         for i, (path, group) in enumerate(zip(paths, masks, strict=True)):
             if review is not None:
+                if attachment_identity:
+                    *group, attachment = group
                 if span_review:
                     *group, confirmed = group
                 mask = review(i, group[4])
@@ -150,6 +154,12 @@ def profile_scores(
                         mask = surplus(i, mask, fallback)
                 if span_review and mask is group[4]:
                     mask = confirmed
+                if (
+                    attachment_identity
+                    and attachment is not None
+                    and 0 < mask.sum() < 0.03 * mask.size
+                ):
+                    mask = attachment
                 group = [*group, mask]
             target = (
                 np.zeros(shape, bool)
@@ -184,6 +194,7 @@ def template_scores(
     surplus_parts=False,
     span_review=False,
     blended_parts=False,
+    attachment_identity=False,
 ):
     from . import site_template_completion as template
 
@@ -213,6 +224,7 @@ def template_scores(
             surplus_parts=surplus_parts,
             span_review=span_review,
             blended_parts=blended_parts,
+            attachment_identity=attachment_identity,
         )
         if measured is not None:
             return measured
@@ -446,9 +458,11 @@ def run(
     surplus_parts=False,
     span_review=False,
     blended_parts=False,
+    attachment_identity=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    blended_parts = blended_parts or attachment_identity
     span_review = span_review or blended_parts
     surplus_parts = surplus_parts or span_review
     component_edits = component_edits or surplus_parts
@@ -538,6 +552,7 @@ def run(
                 surplus_parts=surplus_parts,
                 span_review=span_review,
                 blended_parts=blended_parts,
+                attachment_identity=attachment_identity,
             )
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
         if chromatic:
@@ -675,6 +690,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn residual foreground from blended normal parts",
     )
+    mode.add_argument(
+        "--attachment-identity",
+        action="store_true",
+        help="Learn which end of a shortened part should carry an attachment",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -702,4 +722,5 @@ if __name__ == "__main__":
         args.surplus_parts,
         args.span_review,
         args.blended_parts,
+        args.attachment_identity,
     )
