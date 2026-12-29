@@ -13,6 +13,21 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Latest audited shared inventory results
+
+The [learned connector margins](SITE_LINK_EDIT.md#fresh-verification-in-the-shared-inventory-pipeline) and [selected breakfast box outlines](SITE_CUT_EXTENT.md) are optional. The table uses both. Pairs show seeds 42 and 7.
+
+| Product | Pooled logical Dice | Pooled structural Dice | Pooled combined Dice | Mean combined Dice per defective photo |
+|---|---:|---:|---:|---:|
+| Juice bottle | 86.91 / 87.06% | 85.84 / 86.09% | 86.79 / 86.96% | 81.28 / 80.99% |
+| Breakfast box | 87.47 / 86.47% | 89.68 / 88.84% | 87.98 / 87.02% | 74.31 / 72.97% |
+| Screw bag | 94.13 / 94.24% | 86.02 / 86.37% | 93.98 / 94.09% | 80.96 / 80.84% |
+| Pushpins | 91.40 / 91.62% | 85.75 / 86.10% | 91.31 / 91.54% | 82.27 / 83.03% |
+| Splicing connectors | 95.44 / 95.38% | 88.38 / 87.95% | 95.07 / 94.99% | 82.10 / 81.50% |
+| **All five** | **91.66 / 91.54%** | **88.44 / 87.96%** | **91.35 / 91.20%** | **80.3255 / 80.0125%** |
+
+All 15 pooled targets passed at both seeds. The detector overlapped all 561 logical cases and missed 16 of 432 damaged products in each run. It flagged 8 and 9 of 575 healthy products. Mean structural Dice remains 74.03% and 73.69%. The second mean combined score is barely above 80%. These are retrospective hybrid results on a familiar benchmark. The following experiments separately test what can be learned with fewer hand-designed rules.
+
 ## Testing a common neural rule on a held-out product
 
 The [connector margin experiment](SITE_LINK_EDIT.md) improved mean Dice on 21 size conflicts from about 73% to 85–86%. Adding paired discovery to the five-product replay reached 71.44% and 73.24% pooled logical Dice. Most of the gain came from the existing paired detector.
@@ -47,7 +62,7 @@ The [radial cut experiment](SITE_RADIAL_CUT.md) recovered part of one more damag
 
 The [relief network](SITE_RELIEF.md) recovered part of one additional cut on breakfast box 074 at both seeds, with no new healthy alarms. Complete structural misses on breakfast boxes fell to 10 and 11 of 90. This replay starts from the learned color outline alone. It excludes the separate bottle confirmation in the table below.
 
-## Latest comparison with both optional color checks
+## Earlier comparison with both optional color checks
 
 The [combined replay](SITE_CHROMA_FIELD.md) asks whether a color is unusual for its location and checks nearby areas for supporting evidence. The table shows seeds 42 and 7. A complete miss means the prediction did not touch the annotated damage.
 

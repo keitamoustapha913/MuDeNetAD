@@ -72,3 +72,30 @@ class LinkEditTest(unittest.TestCase):
         replacement = ~prior
         bridge.options.side_effect = [{"type": prior.copy()}, {"type": replacement}]
         self.assertIs(model.refine(bridge, None, prior), replacement)
+
+    def test_archived_refinement_preserves_damage_and_healthy_counts(self):
+        from pathlib import Path
+
+        from normal_parts.site_inventory_audit import load
+
+        root = Path(__file__).resolve().parents[1]
+        previous = load(root / "site_wire_profile_counts.csv")
+        current = load(root / "site_link_edit_counts.csv")
+        for seed in (42, 7):
+            a, b = previous[seed], current[seed]
+            self.assertEqual(a.keys(), b.keys())
+            self.assertEqual(len(b), 312)
+            for name, (area, overlap, predicted) in b.items():
+                self.assertEqual(area, a[name][0])
+                self.assertLessEqual(overlap, min(area, predicted))
+                if not name.startswith("logical_anomalies/"):
+                    self.assertEqual(a[name], b[name])
+
+            def scores(records):
+                rows = [
+                    v for k, v in records.items() if k.startswith("logical_anomalies/")
+                ]
+                t, h, p = np.array(rows).T
+                return np.array([2 * h.sum() / (t + p).sum(), np.mean(2 * h / (t + p))])
+
+            self.assertTrue((scores(b) > scores(a)).all())

@@ -50,3 +50,17 @@ python -m unittest tests.test_site_link_edit tests.test_bridge tests.test_site_b
 ```
 
 The stronger shared inventory pipeline has a separate optional refinement. Add `--link-edit` to the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction). It updates an outline only if the final incoming prediction exactly matches the original size warning and the learned model also finds a size mismatch. This preserves corrections already made by other checks. Omitting the option retains the prior behavior.
+
+## Fresh verification in the shared inventory pipeline
+
+Training with the original inventory flags plus `--link-edit` yielded [624 connector records](site_link_edit_counts.csv). Compared with [the previous records](site_wire_profile_counts.csv), 20 and 21 logical photos changed. Dice improved on 14 and 18 photos and decreased on 6 and 3. The largest declines were 0.73 and 0.17 percentage points. All 119 healthy and 85 physical damage records at each seed retained identical predicted area, annotated area and intersection. This checks counts rather than pixel identity.
+
+| Connector metric | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Logical Dice | 95.4391% | 95.3802% |
+| Mean logical Dice | 87.0010% | 86.8296% |
+| Structural Dice | 88.3794% | 87.9454% |
+| Combined Dice | 95.0653% | 94.9857% |
+| Mean combined Dice | 82.1022% | 81.4975% |
+
+Run `python -m normal_parts.site_inventory_audit --link-edit --cut-extent "${roots[@]}"` to combine these records with the selected breakfast box outlines and the three unchanged collections. The audit verifies the annotation areas against the original photos and checks consistency of predicted and intersecting pixel counts. Both seeds passed all 15 pooled targets, including every single-photo omission. The omission result applies only to pooled targets. The mean combined score at seed 7 cleared 80% by just 0.0125 percentage points.

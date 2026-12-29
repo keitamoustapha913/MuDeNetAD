@@ -41,6 +41,11 @@ def load(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs=5, type=Path)
+    parser.add_argument(
+        "--link-edit",
+        action="store_true",
+        help="Include the learned connector support refinement",
+    )
     options = parser.add_mutually_exclusive_group()
     options.add_argument(
         "--cut-extent", action="store_true", help="Audit learned cut outline selection"
@@ -62,6 +67,10 @@ def main():
         help="Use fresh product CSVs instead of the archived experiments",
     )
     args = parser.parse_args()
+    if args.link_edit and args.counts_dir:
+        parser.error(
+            "--link-edit selects archived counts and cannot be combined with --counts-dir"
+        )
     cv.setNumThreads(1)
     data = {42: ({}, None), 7: ({}, None)}
     sources = SOURCES.copy()
@@ -73,6 +82,8 @@ def main():
         sources["breakfast_box"] = "site_radial_cut_counts.csv"
     if args.cut_extent:
         sources["breakfast_box"] = "site_cut_extent_counts.csv"
+    if args.link_edit:
+        sources["splicing_connectors"] = "site_link_edit_counts.csv"
     for product, source in sources.items():
         path = (
             args.counts_dir / f"{product}.csv"
