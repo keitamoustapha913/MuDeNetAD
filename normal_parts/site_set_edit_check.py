@@ -92,7 +92,7 @@ def evaluate(model, train, groups, paths, truth, seed):
     return result, label
 
 
-def check(root, *, spans=False, trim=False):
+def check(root, *, spans=False, trim=False, sources=None):
     accepted = {}
     train = load_normals(root / "train/good")
     val = load_normals(root / "validation/good")
@@ -111,6 +111,12 @@ def check(root, *, spans=False, trim=False):
             for p in paths
         ]
         groups = [edit.observations(model, x) for x in (train, val, test)]
+        if sources is not None:
+            from .site_edit_transfer import encode
+
+            k = model.population.count
+            codes = encode(groups[:1], k, seed)[0][1][:, :k]
+            sources.setdefault(seed, []).append(codes)
         accepted[seed], _ = evaluate(model, train, groups, paths, truth, seed)
         if spans:
             from .site_span_edit_check import extend

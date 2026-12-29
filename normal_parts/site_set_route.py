@@ -86,14 +86,16 @@ def link_routes(mobile, links):
     return result
 
 
-def check(roots, *, spans=False, links=False):
+def check(roots, *, spans=False, links=False, transfer=False):
+    links = links or transfer
+    sources = {} if transfer else None
     spans = spans or links
     methods = LINK_METHODS if links else SPAN_METHODS if spans else METHODS
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Supply five distinct collections")
     products, truth, proposals, mobile = {}, {}, {}, {}
     for root in roots:
-        mobile[root] = compact(root, spans=spans)
+        mobile[root] = compact(root, spans=spans, sources=sources)
         if spans:
             for rows in mobile[root].values():
                 if "rule" not in rows:
@@ -110,6 +112,12 @@ def check(roots, *, spans=False, links=False):
             for i, seed in enumerate((42, 7)):
                 if seed not in mobile[root]:
                     proposals[root][i] = mass.proposals(group, seed)
+    if transfer:
+        from .site_edit_transfer_check import METHODS as transfer_methods
+        from .site_edit_transfer_check import extend
+
+        methods = transfer_methods
+        mobile = {root: extend(root, rows, sources) for root, rows in mobile.items()}
     report(
         dict(folds(products, per_cell=True)),
         proposals,
@@ -130,5 +138,10 @@ if __name__ == "__main__":
         action="store_true",
         help="Include length edits and try paired supports when mobile discovery declines",
     )
+    parser.add_argument(
+        "--transfer",
+        action="store_true",
+        help="Try transferring mobile edit reasoning to regional inventories after paired discovery",
+    )
     args = parser.parse_args()
-    check(args.roots, spans=args.spans, links=args.links)
+    check(args.roots, spans=args.spans, links=args.links, transfer=args.transfer)
