@@ -205,7 +205,9 @@ def check(
     contour_inventory=False,
     color_support=False,
     radial_review=False,
+    sector_completion=False,
 ):
+    radial_review = radial_review or sector_completion
     color_support = color_support or radial_review
     contour_inventory = contour_inventory or color_support
     single_surface = single_surface or contour_inventory
@@ -537,6 +539,14 @@ def check(
             )
             for root, rows in mobile.items()
         }
+    if sector_completion:
+        from . import site_sector_completion as sectors
+
+        methods = sectors.METHODS
+        mobile = {
+            root: sectors.extend(root, rows, inventories[root], captures[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -712,6 +722,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Inspect additional scales and angular textures of learned compact parts",
     )
+    parser.add_argument(
+        "--sector-completion",
+        action="store_true",
+        help="Estimate broken sections with a network trained on synthetic erasures",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -746,4 +761,5 @@ if __name__ == "__main__":
         contour_inventory=args.contour_inventory,
         color_support=args.color_support,
         radial_review=args.radial_review,
+        sector_completion=args.sector_completion,
     )
