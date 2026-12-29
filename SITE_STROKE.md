@@ -26,3 +26,14 @@ Across all 90 damaged photos the isolated check overlapped five defects at seed 
 A fresh fit on the same discovered regions reproduced every network weight and all 275 standalone masks at both seeds. The earlier five-product evaluation also reproduced the screw-bag row at seed 42. The latter run predates this option.
 
 For the integrated comparison, add `--stroke` to the [shared inventory command](SITE_INVENTORY_TOTALS.md#reproduction). The option only runs when discovery selects the material region inventory.
+
+## Effect on the complete detector
+
+| Breakfast box measure | Seed 42 before → after | Seed 7 before → after |
+|---|---:|---:|
+| Pooled structural Dice | 87.531 → 87.650% | 86.708 → 86.791% |
+| Mean structural Dice per damaged photo | 40.832 → 43.823% | 37.478 → 39.958% |
+| Complete structural misses out of 90 | 40 → 36 | 44 → 41 |
+| Healthy alarms out of 102 | 0 → 0 | 0 → 0 |
+
+In the paired replay, both runs recovered 020, 023 and 033. Seed 42 also recovered 043. On 033 the first run replaced a 1,104-pixel prediction with zero overlap. All other predictions retained the baseline counts, including every logical case. The baseline was reproduced from scratch at both seeds. The integrated seed 42 run matched all four changed counts. See the [subsequent material origin experiment](SITE_ORIGIN.md) for a separate logical improvement.

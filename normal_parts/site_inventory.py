@@ -31,6 +31,7 @@ from .site_material_codes import MaterialCodes
 from .site_mobile_material import MobileInventory
 from .site_motion_inventory import MotionInventory
 from .site_opening_review import OpeningReview
+from .site_origin import Origin
 from .site_paired_boundary import PairedBoundary
 from .site_partial_component import PartialComponent
 from .site_partner import Partner
@@ -97,6 +98,7 @@ class Inventory:
     spread: bool = False
     scuff: Scuff | None = None
     stroke: Stroke | None = None
+    origin: Origin | None = None
     span_residual: SpanResidual | None = None
     faint_opening: FaintOpening | None = None
     color_extent: ColorExtent | None = None
@@ -162,6 +164,7 @@ class Inventory:
         spread=False,
         scuff=False,
         stroke=False,
+        origin=None,
         foreground=False,
         motion_interior=False,
         motion_context=False,
@@ -362,6 +365,10 @@ class Inventory:
             )
         if spread and model is not None and isinstance(model.model, RegionInventory):
             model.spread = True
+        if origin and model is not None and isinstance(model.model, RegionInventory):
+            model.origin = Origin.learn(
+                model.model.materials.parts, train, validation, seed, origin
+            )
         if stroke and model is not None and isinstance(model.model, RegionInventory):
             model.stroke = Stroke.learn(
                 model.model.materials.parts, train, validation, seed
@@ -701,6 +708,8 @@ class Inventory:
             prior = self.stroke.predict(image, prior)
         if self.scuff is not None:
             prior = self.scuff.predict(self.model.mix, image, prior)
+        if self.origin is not None:
+            prior = self.origin.predict(image, prior)
         if self.expansion is not None:
             prior = self.expansion.predict(self.model.bridge, image, prior)
         if self.link_cells is not None:

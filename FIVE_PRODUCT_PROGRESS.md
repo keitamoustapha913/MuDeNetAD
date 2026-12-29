@@ -15,7 +15,7 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Shared inventory model
 
-The [shared inventory comparison](SITE_INVENTORY_TOTALS.md) through the [component surface experiment](SITE_SCUFF.md) passes all 15 pooled product targets in both replays. Across all five products, structural Dice is 86.800% and 86.367%. Screw bags clear 85% by just 0.073 percentage points at seed 42. A fresh five-product evaluation of the preceding checkpoint is pending. The many missed individual defects in breakfast boxes and connectors remain the clearest weakness.
+The [shared inventory comparison](SITE_INVENTORY_TOTALS.md) through the [material origin experiment](SITE_ORIGIN.md) passes all 15 pooled product targets in both replays. Across all five products, structural Dice is 86.872% and 86.416%. Screw bags clear 85% by just 0.073 percentage points at seed 42. A fresh five-product evaluation began before the surface, thin object and material origin checks. In paired replays, the [thin object check](SITE_STROKE.md) recovered four and three damaged boxes and the texture network found one additional logical defect in both runs. The simpler texture control outlined that defect more accurately. The many missed individual defects in breakfast boxes and connectors remain the clearest weakness.
 
 ## Earlier hybrid model
 
