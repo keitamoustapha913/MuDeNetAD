@@ -100,6 +100,7 @@ def check(
     part_detail=None,
     span_detail=False,
     contact=False,
+    wire_profile=None,
     expansion=False,
     contrast=False,
     spread=False,
@@ -188,6 +189,7 @@ def check(
         part_detail=part_detail,
         span_detail=span_detail,
         contact=contact,
+        wire_profile=wire_profile,
         expansion=expansion,
         contrast=contrast,
         spread=spread,
@@ -301,6 +303,7 @@ if __name__ == "__main__":
     parser.add_argument("--span-path", choices=("direct", "learned", "both"))
     parser.add_argument("--span-detail", action="store_true")
     parser.add_argument("--contact", action="store_true")
+    parser.add_argument("--wire-profile", choices=("direct", "neural", "fused"))
     parser.add_argument("--part-detail", choices=("aligned", "coarse", "joint"))
     parser.add_argument("--aligned-support", action="store_true")
     parser.add_argument("--expansion", action="store_true")
@@ -390,6 +393,7 @@ if __name__ == "__main__":
                 part_detail=args.part_detail,
                 span_detail=args.span_detail,
                 contact=args.contact,
+                wire_profile=args.wire_profile,
                 expansion=args.expansion,
                 contrast=args.contrast,
                 spread=args.spread,
