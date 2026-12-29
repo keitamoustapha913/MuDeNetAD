@@ -20,6 +20,7 @@ from .site_color_density import UnseenColor
 from .site_color_extent import ColorExtent
 from .site_color_reach import ColorReach
 from .site_compact_core import Interior
+from .site_depletion import Depletion
 from .site_dim_span import DimSpan
 from .site_expansion import Expansion
 from .site_extra_shape import ExtraShape
@@ -99,6 +100,7 @@ class Inventory:
     scuff: Scuff | None = None
     stroke: Stroke | None = None
     origin: Origin | None = None
+    depletion: Depletion | None = None
     span_residual: SpanResidual | None = None
     faint_opening: FaintOpening | None = None
     color_extent: ColorExtent | None = None
@@ -165,6 +167,7 @@ class Inventory:
         scuff=False,
         stroke=False,
         origin=None,
+        depletion=None,
         foreground=False,
         motion_interior=False,
         motion_context=False,
@@ -368,6 +371,10 @@ class Inventory:
         if origin and model is not None and isinstance(model.model, RegionInventory):
             model.origin = Origin.learn(
                 model.model.materials.parts, train, validation, seed, origin
+            )
+        if depletion and model is not None and isinstance(model.model, RegionInventory):
+            model.depletion = Depletion.learn(
+                model.model.materials.parts, train, validation, seed, depletion
             )
         if stroke and model is not None and isinstance(model.model, RegionInventory):
             model.stroke = Stroke.learn(
@@ -710,6 +717,8 @@ class Inventory:
             prior = self.scuff.predict(self.model.mix, image, prior)
         if self.origin is not None:
             prior = self.origin.predict(image, prior)
+        if self.depletion is not None:
+            prior = self.depletion.predict(image, prior)
         if self.expansion is not None:
             prior = self.expansion.predict(self.model.bridge, image, prior)
         if self.link_cells is not None:

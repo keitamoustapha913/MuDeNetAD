@@ -27,4 +27,4 @@ The network found the misplaced material, but the simpler measurement outlined m
 | Learned | 87.034 / 82.457% | 84.121 / 77.869% |
 | Direct | 87.043 / 82.667% | 84.137 / 78.292% |
 
-The [shared comparison](SITE_INVENTORY_TOTALS.md) tracks the learned option because the research question concerns learned component relationships. Change `--origin learned` to `--origin direct` for the control or omit the option to disable the check. The shared figures use paired replays with the original per-photo counts for unchanged predictions. Fresh integrated verification is in progress.
+The [shared comparison](SITE_INVENTORY_TOTALS.md) tracks the learned option because the research question concerns learned component relationships. Change `--origin learned` to `--origin direct` for the control or omit the option to disable the check. The shared figures use paired replays with the original per-photo counts for unchanged predictions. Fresh integrated verification before the [missing ingredient experiment](SITE_DEPLETION.md) matched the predicted, annotated and overlapping pixel counts on all 275 photos at both seeds. Omit `--depletion learned` to reproduce this stage.
