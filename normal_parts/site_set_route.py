@@ -183,7 +183,9 @@ def check(
     repair=False,
     pairs=False,
     palette=False,
+    paired_damage=False,
 ):
+    palette = palette or paired_damage
     pairs = pairs or palette
     repair = repair or pairs
     damage = damage or repair
@@ -198,6 +200,7 @@ def check(
         raise ValueError("Supply five distinct collections")
     products, truth, proposals, mobile = {}, {}, {}, {}
     alternatives_by_root = {}
+    bridges = {root: {} for root in roots}
     for root in roots:
         alternatives_by_root[root] = {}
         mobile[root] = compact(
@@ -213,7 +216,15 @@ def check(
         if links:
             from .site_link_edit_check import check as paired
 
-            alternatives = paired(root) if len(mobile[root]) < 2 else {}
+            alternatives = {}
+            if len(mobile[root]) < 2:
+                alternatives = (
+                    paired(root, bridges=bridges[root])
+                    if paired_damage
+                    else paired(root)
+                )
+                for seed in mobile[root]:
+                    bridges[root].pop(seed, None)
             mobile[root] = link_routes(mobile[root], alternatives)
     if transfer:
         from .site_edit_transfer_check import METHODS as transfer_methods
@@ -272,6 +283,14 @@ def check(
 
         methods = color.METHODS
         mobile = color.extend(mobile)
+    if paired_damage:
+        from . import site_pair_damage as surface
+
+        methods = surface.METHODS
+        mobile = {
+            root: surface.extend(root, rows, bridges[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -337,6 +356,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Review empty masks with spatial palettes and transferred outlines",
     )
+    parser.add_argument(
+        "--paired-damage",
+        action="store_true",
+        help="Review appearance and continuity of paired components after spatial palettes",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -349,4 +373,5 @@ if __name__ == "__main__":
         repair=args.repair,
         pairs=args.pairs,
         palette=args.palette,
+        paired_damage=args.paired_damage,
     )

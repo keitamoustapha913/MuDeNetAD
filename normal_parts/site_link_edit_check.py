@@ -72,7 +72,7 @@ def evaluate(model, pred, images, paths, truth, seed):
     return rows
 
 
-def check(root):
+def check(root, *, bridges=None):
     train = load_normals(root / "train/good")
     val = load_normals(root / "validation/good")
     paths = sorted(root.glob("test/*/*.png"))
@@ -85,6 +85,8 @@ def check(root):
         pred = SupportPrediction.learn(model.bridge, train, val, seed)
         if pred is None:
             continue
+        if bridges is not None:
+            bridges[seed] = model.bridge
         images = [read(p) for p in paths]
         truth = [
             load_mask(root, p.parent.name, p, im.shape[:2])
