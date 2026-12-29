@@ -181,7 +181,9 @@ def check(
     motion=False,
     damage=False,
     repair=False,
+    pairs=False,
 ):
+    repair = repair or pairs
     damage = damage or repair
     motion = motion or damage
     cells = cells or motion
@@ -216,9 +218,16 @@ def check(
         from .site_edit_transfer_check import extend
 
         methods = transfer_methods
+        targets = {root: {} for root in roots}
         regional = {root: {} for root in roots}
         mobile = {
-            root: extend(root, rows, sources, repairs=regional[root])
+            root: extend(
+                root,
+                rows,
+                sources,
+                repairs=regional[root],
+                targets=targets[root] if pairs else None,
+            )
             if repair
             else extend(root, rows, sources)
             for root, rows in mobile.items()
@@ -247,6 +256,14 @@ def check(
         methods = material.METHODS
         mobile = {
             root: material.extend(rows, regional[root]) for root, rows in mobile.items()
+        }
+    if pairs:
+        from . import site_pair_transfer as exchange
+
+        methods = exchange.METHODS
+        mobile = {
+            root: exchange.extend(root, roots, rows, targets[root])
+            for root, rows in mobile.items()
         }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
@@ -303,6 +320,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Refine regional warnings with healthy patch reconstruction after mobile damage checks",
     )
+    parser.add_argument(
+        "--pairs",
+        action="store_true",
+        help="Learn reciprocal material mixing from other collections after local repair",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -313,4 +335,5 @@ if __name__ == "__main__":
         motion=args.motion,
         damage=args.damage,
         repair=args.repair,
+        pairs=args.pairs,
     )

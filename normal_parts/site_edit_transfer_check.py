@@ -129,7 +129,7 @@ def score(root, seed, source, target, k, context, *, repairs=None):
     return records
 
 
-def extend(root, previous, sources, *, repairs=None):
+def extend(root, previous, sources, *, repairs=None, targets=None):
     result = {
         seed: dict.fromkeys(METHODS, rows["bounded"]) for seed, rows in previous.items()
     }
@@ -138,6 +138,8 @@ def extend(root, previous, sources, *, repairs=None):
             continue
         data = prepare(root, seed, regional_only=True)
         if data is not None:
+            if targets is not None:
+                targets[seed] = data[2][0].materials
             kwargs = {} if repairs is None else {"repairs": repairs}
             result[seed] = score(root, seed, choices[0], *data, **kwargs)
             print(
