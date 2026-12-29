@@ -15,6 +15,8 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Testing a common neural rule on a held-out product
 
+The [length edit network](SITE_SPAN_EDIT.md) used the partner’s length to localize 40 and 32 more logical bag defects than its local control at the 0.25 cutoff. Five-product pooled logical Dice reached 58.94% and 61.76% in the replay. Only bags qualified for this check.
+
 The [set edit experiment](SITE_SET_EDIT.md) learned to identify inserted parts and retrieve their outlines from healthy crops. Only bags qualified. Five-product logical Dice reached 55.24% and 57.34% with the existing pattern model on the other collections. Earlier matching produced similar pooled Dice but lower mean Dice.
 
 The [pattern count experiment](SITE_PATTERN_MASS.md) added a network trained on each product’s healthy images. It recovered overlap on 48 and 41 more logical cases. Marking the whole photo on those new alarms scored higher pooled Dice than the proposed outlines, leaving precise localization unresolved.

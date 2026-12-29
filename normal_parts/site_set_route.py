@@ -26,14 +26,24 @@ METHODS = (
 )
 
 
-def route(base, proposals, mobile, area, hit):
+SPAN_METHODS = (
+    "shape",
+    "rule",
+    ("local", 0.25),
+    ("context", 0.25),
+    ("context", 0.35),
+    ("context", 0.5),
+)
+
+
+def route(base, proposals, mobile, area, hit, *, methods=METHODS):
     if mobile is None:
         movement, extra = proposals
         _, mask = mass.combine(base, extra[-1], movement)
         values = np.stack([(mask * area).sum(1), hit.sum(1), (mask * hit).sum(1)], 1)
-        return np.repeat(values[:, None], len(METHODS), axis=1)
+        return np.repeat(values[:, None], len(methods), axis=1)
     groups = []
-    for key in METHODS:
+    for key in methods:
         rows = np.asarray(mobile[key])
         counts = rows[(rows[:, 0] + rows[:, 1]) > 0, 2:]
         if not np.array_equal(counts[:, 1], hit.sum(1)):
@@ -42,14 +52,20 @@ def route(base, proposals, mobile, area, hit):
     return np.stack(groups, 1)
 
 
-def report(repairs, proposals, truth, mobile):
-    print(METHODS)
+def report(repairs, proposals, truth, mobile, *, methods=METHODS):
+    print(methods)
     for i, seed in enumerate((42, 7)):
         rows = []
         for name, (v, t) in repairs.items():
             base = t[-2 + i] > v[-2 + i].max()
             rows.append(
-                route(base, proposals[name][i], mobile[name].get(seed), *truth[name])
+                route(
+                    base,
+                    proposals[name][i],
+                    mobile[name].get(seed),
+                    *truth[name],
+                    methods=methods,
+                )
             )
         print(
             seed,
@@ -58,12 +74,16 @@ def report(repairs, proposals, truth, mobile):
         )
 
 
-def check(roots):
+def check(roots, *, spans=False):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Supply five distinct collections")
     products, truth, proposals, mobile = {}, {}, {}, {}
     for root in roots:
-        mobile[root] = compact(root)
+        mobile[root] = compact(root, spans=spans)
+        if spans:
+            for rows in mobile[root].values():
+                if "rule" not in rows:
+                    rows.update(dict.fromkeys(SPAN_METHODS, rows["shape"]))
         products[root], truth[root] = load(root)
         proposals[root] = [None, None]
         if len(mobile[root]) < 2:
@@ -71,7 +91,13 @@ def check(roots):
             for i, seed in enumerate((42, 7)):
                 if seed not in mobile[root]:
                     proposals[root][i] = mass.proposals(group, seed)
-    report(dict(folds(products, per_cell=True)), proposals, truth, mobile)
+    report(
+        dict(folds(products, per_cell=True)),
+        proposals,
+        truth,
+        mobile,
+        methods=SPAN_METHODS if spans else METHODS,
+    )
 
 
 if __name__ == "__main__":
@@ -79,4 +105,6 @@ if __name__ == "__main__":
     parser.add_argument("roots", nargs=5, type=Path)
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    check(parser.parse_args().roots)
+    parser.add_argument("--spans", action="store_true")
+    args = parser.parse_args()
+    check(args.roots, spans=args.spans)

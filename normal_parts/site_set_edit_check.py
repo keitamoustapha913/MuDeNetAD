@@ -92,7 +92,7 @@ def evaluate(model, train, groups, paths, truth, seed):
     return result, label
 
 
-def check(root):
+def check(root, *, spans=False, trim=False):
     accepted = {}
     train = load_normals(root / "train/good")
     val = load_normals(root / "validation/good")
@@ -112,6 +112,14 @@ def check(root):
         ]
         groups = [edit.observations(model, x) for x in (train, val, test)]
         accepted[seed], _ = evaluate(model, train, groups, paths, truth, seed)
+        if spans:
+            from .site_span_edit_check import extend
+
+            extra = extend(
+                model, train, val, test, truth, accepted[seed]["shape"], seed, trim=trim
+            )
+            if extra is not None:
+                accepted[seed].update(extra)
     return accepted
 
 
