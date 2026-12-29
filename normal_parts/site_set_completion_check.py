@@ -598,9 +598,11 @@ def run(
     surface_disruption=False,
     cell_boundaries=False,
     item_vacancy=False,
+    depression=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    item_vacancy = item_vacancy or depression
     cell_boundaries = cell_boundaries or item_vacancy
     surface_disruption = surface_disruption or cell_boundaries
     material_inserts = material_inserts or surface_disruption
@@ -785,6 +787,17 @@ def run(
                 routed[-1],
                 boundary_group=group if cell_boundaries else None,
             )
+        if depression and regional:
+            from . import site_depression
+
+            images = [
+                load_normals(root / "train/good"),
+                load_normals(root / "validation/good"),
+                np.stack([read(p) for p in paths]),
+            ]
+            proposals = site_depression.review(images, group)
+            routed[-1] = supplement_empty(root, paths, routed[-1], proposals)
+            del images, proposals
         if all_defects:
             labels = [p.parent.name for p in paths]
             report(root.name, routed[-1], labels)
@@ -1018,6 +1031,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Narrow whole compartment warnings to learned vacant positions",
     )
+    mode.add_argument(
+        "--depression",
+        action="store_true",
+        help="Learn local surface depressions within repeated items",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -1065,4 +1083,5 @@ if __name__ == "__main__":
         args.surface_disruption,
         args.cell_boundaries,
         args.item_vacancy,
+        args.depression,
     )
