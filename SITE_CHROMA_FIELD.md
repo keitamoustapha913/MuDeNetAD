@@ -60,3 +60,34 @@ For a fresh fit add `--chroma-field learned` to the [inventory command](SITE_INV
 The `--chroma-field neural` option no longer uses the smoothed deviation peak to accept a mask. Within the learned stable area, group adjacent positive network outputs and sum their raw values per connected component. Keep the highest scoring component only if it exceeds every healthy training and validation component score. The spatial statistics, positive score cutoff and grouping rule remain engineered.
 
 In preliminary box checks, the strongest single neural pixel missed 038 at seed 42. A connected area count alone missed it at both seeds. Summing the positive scores gave 274.43 and 280.31 on that photo against healthy limits of 201.54 and 133.54. We chose the sum after these comparisons. In a separate five-product replay, this network score and outline reproduced all three changed pixel counts from the learned-outline experiment. Neither variant produced any additional healthy alarms. This does not imply the complete detector is neural.
+
+## Can the warning distinguish a moved patch from an edit boundary?
+
+The [patch-copy check](normal_parts/site_chroma_field_probe.py) uses healthy test photos. It picks a destination in the stable area, then pastes a square up to 48 pixels wide from a second healthy photo. Both versions use the same donor and destination. One copies the corresponding position and the other takes a random source position. The experiment restarts its random generator at seed 123 for each collection. It runs the color check by itself, bypassing earlier inventory predictions.
+
+Across all 437 same-location copies, none of the five methods raised an alarm. The table shows how many random-location copies the prediction overlapped. Mean Dice includes zeros.
+
+| Product | Copies | Direct overlap / mean Dice | Learned outline overlap / mean Dice, 42 and 7 | Neural alarm overlap / mean Dice, 42 and 7 |
+|---|---:|---:|---:|---:|
+| Bottle | 94 | 58 / 41.28% | 58 / 51.84%, 58 / 50.45% | 29 / 25.21%, 31 / 26.50% |
+| Box | 102 | 68 / 46.40% | 67 / 50.46%, 67 / 48.65% | 39 / 30.55%, 58 / 40.20% |
+| Bag | 122 | 1 / 0.69% | 1 / 0.69%, 1 / 0.65% | 0 / 0%, 0 / 0% |
+| Connector | 119 | 21 / 11.13% | 21 / 10.02%, 21 / 10.83% | 12 / 5.98%, 9 / 5.00% |
+
+Pushpins had no eligible area. The fully scored neural variant was less sensitive to these transfers than the statistical warning with learned boundaries. The test only measures whether a copied patch is found. Random moves can preserve the material, especially in a freely moving inventory, so a missed copy need not represent a missed industrial defect.
+
+## Combining the two reviews
+
+We applied the [independent neighborhood confirmation](SITE_PALETTE_AGREEMENT.md) after the learned outline replay with `python -m normal_parts.site_palette_agreement_check --chroma-field --spatial-only "${roots[@]}"`. Only bottle 009 at seed 42 changed in that step.
+
+| Five products | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Pooled logical Dice | 91.375% | 91.266% |
+| Pooled structural Dice | 88.436% | 87.944% |
+| Pooled combined Dice | 91.096% | 90.949% |
+| Mean structural Dice | 73.96% | 73.44% |
+| Mean combined Dice | 80.033% | 79.652% |
+| Complete structural misses out of 432 | 17 | 18 |
+| Additional healthy alarms | 0 | 0 |
+
+One seed narrowly exceeded 80% mean combined Dice. The other remained below it. The result is a paired replay using the same development benchmark and does not establish a reliable pass of the stricter target.

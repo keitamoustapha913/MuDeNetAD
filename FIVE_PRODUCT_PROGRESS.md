@@ -1343,3 +1343,5 @@ The [color and location review](SITE_PALETTE_AGREEMENT.md) recovered a small red
 ## Learning stable color patterns
 
 The [spatial color check](SITE_CHROMA_FIELD.md) found the unusual material in breakfast box 038 in both runs and the foreign object in 012 in the run that missed it. On 038 the neural outline reached 83.57% and 80.91% Dice. The paired replay reduced complete structural misses across all five products from 19 and 20 to 18 in each run, with no additional healthy alarms. The test did not alter the other four products. The check abstained on pushpins. These figures use the inventory baseline without the separate bottle review.
+
+Applying the [two reviews together](SITE_CHROMA_FIELD.md#combining-the-two-reviews) gave 80.033% and 79.652% mean combined Dice across individual defective photos. Only one training start passed 80%. Structural misses fell to 17 and 18 of 432, with no additional healthy alarms. This is a separate paired replay.
