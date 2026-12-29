@@ -505,7 +505,7 @@ def supplement_empty(root, paths, prior, proposals):
     return rows
 
 
-def item_depth_scores(root, group, paths, prior):
+def item_depth_scores(root, group, paths, prior, *, material_inserts=False):
     from . import site_item_depth
 
     images = [
@@ -514,12 +514,20 @@ def item_depth_scores(root, group, paths, prior):
         np.stack([read(p) for p in paths]),
     ]
     proposals = site_item_depth.review(images, group)
-    return supplement_empty(
+    rows = supplement_empty(
         root,
         paths,
         prior,
         {(i, j): mask for i, mask in proposals.items() for j in range(prior.shape[1])},
     )
+
+    if material_inserts:
+        from . import site_material_inserts
+
+        rows = supplement_empty(
+            root, paths, rows, site_material_inserts.review(images, group)
+        )
+    return rows
 
 
 def run(
@@ -564,9 +572,11 @@ def run(
     paired_offsets=False,
     link_continuity=False,
     item_depth=False,
+    material_inserts=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    item_depth = item_depth or material_inserts
     link_continuity = link_continuity or item_depth
     paired_offsets = paired_offsets or link_continuity
     template_scale = template_scale or paired_offsets
@@ -734,7 +744,9 @@ def run(
                 root, paths, routed[-1], site_template_scale, group=group
             )
         if item_depth and regional:
-            routed[-1] = item_depth_scores(root, group, paths, routed[-1])
+            routed[-1] = item_depth_scores(
+                root, group, paths, routed[-1], material_inserts=material_inserts
+            )
         if link_proposals:
             routed[-1] = supplement_links(root, paths, routed[-1], link_proposals)
         if all_defects:
@@ -950,6 +962,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Compare texture within repeated items at similar distances from their centers",
     )
+    mode.add_argument(
+        "--material-inserts",
+        action="store_true",
+        help="Learn to locate synthetic foreign material in discovered compartments",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -993,4 +1010,5 @@ if __name__ == "__main__":
         args.paired_offsets,
         args.link_continuity,
         args.item_depth,
+        args.material_inserts,
     )
