@@ -15,6 +15,7 @@ from .site_axis_fragment import Fragment
 from .site_bare_ends import BareEnds
 from .site_border_link import BorderLink
 from .site_break import BreakCheck
+from .site_color_choice import ColorChoice
 from .site_color_density import UnseenColor
 from .site_color_extent import ColorExtent
 from .site_compact_core import Interior
@@ -104,6 +105,7 @@ class Inventory:
     opening_review: OpeningReview | None = None
     surface_loss: SurfaceLoss | None = None
     turn_review: TurnReview | None = None
+    color_choice: ColorChoice | None = None
     aperture: Aperture | None = None
 
     @classmethod
@@ -158,6 +160,7 @@ class Inventory:
         opening_review=False,
         surface_loss=False,
         turn_review=False,
+        color_choice=False,
         aperture=False,
         arc_texture=False,
         dim_span=False,
@@ -269,6 +272,12 @@ class Inventory:
             and isinstance(model.model, MobileInventory)
         ):
             model.turn_review = TurnReview.learn(model.model.span, train, seed)
+        if (
+            color_choice
+            and model is not None
+            and isinstance(model.model, MobileInventory)
+        ):
+            model.color_choice = ColorChoice.learn(train, validation, seed)
         if (
             surface_loss
             and model is not None
@@ -515,6 +524,8 @@ class Inventory:
             prior = self.surface_loss.predict(self.model.span, image, prior)
         if self.turn_review is not None:
             prior = self.turn_review.predict(image, prior, masks, records)
+        if self.color_choice is not None:
+            prior = self.color_choice.predict(image, prior)
         if self.surface_patch is not None:
             prior = self.surface_patch.predict(
                 self.model.mass, self.unseen, image, prior
