@@ -189,7 +189,9 @@ def check(
     material_spread=False,
     patch_palette=False,
     joint_residue=False,
+    available_space=False,
 ):
+    joint_residue = joint_residue or available_space
     patch_palette = patch_palette or joint_residue
     material_spread = material_spread or patch_palette
     relative_patch = relative_patch or material_spread
@@ -344,9 +346,19 @@ def check(
         from . import site_joint_residue as residue
 
         methods = residue.METHODS
+        spaces = {root: {} for root in roots}
         mobile = {
-            root: residue.extend(root, rows, inventories[root])
+            root: residue.extend(root, rows, inventories[root], available=spaces[root])
+            if available_space
+            else residue.extend(root, rows, inventories[root])
             for root, rows in mobile.items()
+        }
+    if available_space:
+        from . import site_available_space as available
+
+        methods = available.METHODS
+        mobile = {
+            root: available.extend(rows, spaces[root]) for root, rows in mobile.items()
         }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
@@ -443,6 +455,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Assign distinct mobile parts before looking for unexplained texture",
     )
+    parser.add_argument(
+        "--available-space",
+        action="store_true",
+        help="Estimate free space and reconcile missing mobile components",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -461,4 +478,5 @@ if __name__ == "__main__":
         material_spread=args.material_spread,
         patch_palette=args.patch_palette,
         joint_residue=args.joint_residue,
+        available_space=args.available_space,
     )

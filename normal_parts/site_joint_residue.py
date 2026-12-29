@@ -145,7 +145,7 @@ def measure(model, span, net, roi, im, points):
     return direct, joint, other
 
 
-def evaluate(model, span, images, groups, prior, truth, seed):
+def evaluate(model, span, images, groups, prior, truth, seed, *, available=None):
     train, val, test = images
     t, v, p = groups
     result = {name: list(prior) for name in METHODS}
@@ -170,6 +170,12 @@ def evaluate(model, span, images, groups, prior, truth, seed):
 
         for key, pred in outlines(im.shape[:2], limits, direct, joint, other).items():
             result[key][i] = (*row[:2], pred.sum(), row[3], (pred & target).sum())
+    if available is not None:
+        from .site_available_space import compare
+
+        available[seed] = compare(
+            model, span, net, images, groups, result["duplicate"], truth
+        )
     return result
 
 
@@ -195,7 +201,7 @@ def outlines(shape, limits, direct, joint, other):
     return result
 
 
-def extend(root, previous, models):
+def extend(root, previous, models, *, available=None):
     from localization_metrics import load_mask
 
     from .data import load_normals, read
@@ -223,6 +229,13 @@ def extend(root, previous, models):
     for seed, (model, span) in models.items():
         groups = [candidates(model, ims)[0] for ims in images]
         result[seed] = evaluate(
-            model, span, images, groups, previous[seed]["expanded"], truth, seed
+            model,
+            span,
+            images,
+            groups,
+            previous[seed]["expanded"],
+            truth,
+            seed,
+            available=available,
         )
     return result

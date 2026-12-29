@@ -30,18 +30,18 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with fewer manual rules
 
-The [joint assignment experiment](SITE_JOINT_RESIDUE.md) recovered nine and five missed screw-bag defects. The experimental pipeline now passes 13 of 15 pooled targets at both seeds. Pairs show seeds 42 and 7. The first screw-bag combined pass falls below 80% in 46 of 341 single-photo omissions.
+The [available space experiment](SITE_AVAILABLE_SPACE.md) improved all 49 changed screw-bag photos in each run. Combined screw-bag Dice stayed above 94.3% when omitting any one photo. The experimental pipeline passes 13 of 15 pooled targets at both seeds. Breakfast boxes and screw bags still fall short on structural localization. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Juice bottle | 86.872 / 87.011 | 85.876 / 86.092 | 86.758 / 86.917 |
 | Breakfast box | 86.134 / 82.536 | 78.034 / 72.886 | 84.075 / 81.188 |
-| Screw bag | 80.440 / 85.157 | 58.853 / 54.726 | 80.042 / 84.658 |
+| Screw bag | 95.274 / 95.063 | 58.853 / 54.726 | 94.634 / 94.398 |
 | Pushpins | 91.818 / 91.814 | 85.540 / 86.111 | 91.726 / 91.733 |
 | Splicing connectors | 95.492 / 95.432 | 85.443 / 85.660 | 94.954 / 94.909 |
-| **All five** | **87.091 / 87.710** | **79.406 / 75.981** | **86.294 / 86.809** |
+| **All five** | **91.783 / 90.966** | **79.406 / 75.981** | **90.521 / 89.733** |
 
-Mean combined Dice per defective photo reached 71.010% and 70.971%. There were 8 and 9 complete logical misses, 80 and 77 structural misses, and 15 and 21 healthy alarms. The detector still uses engineered rules and has benefited from benchmark feedback.
+Mean combined Dice per defective photo reached 71.841% and 71.528%. There were 8 and 9 complete logical misses, 80 and 77 structural misses, and 15 and 21 healthy alarms. The detector still uses engineered rules and has benefited from benchmark feedback.
 
 ## Testing a common neural rule on a held-out product
 
