@@ -182,7 +182,7 @@ class Detector:
             p for s, p in matches
         ]
 
-    def predict(self, image, relations=True):
+    def predict(self, image, relations=True, *, link_check=None):
         if image.shape[:2] != self.template.shape:
             raise ValueError("Image shape differs from the training views")
         if not hasattr(self, "calibration"):
@@ -240,6 +240,7 @@ class Detector:
             if self.context is not None
             else np.zeros(len(codes))
         )
+        conflicts = errors > 1 if link_check is None else link_check(codes, errors > 1)
         response, context = self._surface(im, mode)
         events = []
         linked = []
@@ -263,7 +264,7 @@ class Detector:
             k = codes[i].argmax() if self.context.selected[i].any() else mode
             local_score = self._local_score(a, local, k)
             patch(response, p, a.extent)[:] = local_score
-            if relations and errors[i] > 1 and confidence >= a.floor * 0.9:
+            if relations and conflicts[i] and confidence >= a.floor * 0.9:
                 linked.append((i, p, a))
         # Is the entire layer novel, or is a coherent subset consistent?
         normal_fraction = (distances.min(0) < 15).mean()

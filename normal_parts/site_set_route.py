@@ -52,6 +52,91 @@ def route(base, proposals, mobile, area, hit, *, methods=METHODS):
     return np.stack(groups, 1)
 
 
+def reference_counts(root):
+    """Independently recount masks without training an unused fallback."""
+    from localization_metrics import load_mask
+
+    from .data import read
+
+    paths = sorted(root.glob("test/*/*.png"))
+    shape = read(paths[0]).shape[:2]
+    rows = []
+    for path in paths:
+        group = path.parent.name
+        good = group == "good"
+        area = 0 if good else int(load_mask(root, group, path, shape).sum())
+        rows.append((good, group == "logical_anomalies", area))
+    return np.asarray(rows, dtype=np.int64)
+
+
+def verified(rows, reference):
+    counts = np.asarray(rows, dtype=np.int64)
+    if not np.array_equal(counts[:, [0, 1, 3]], reference):
+        raise ValueError("Inconsistent class, test order or reference pixel counts")
+    p, a, t = counts[:, 2:].T
+    if np.any((t < 0) | (t > p) | (t > a)):
+        raise ValueError("Impossible pixel overlap")
+    return counts[:, 2:]
+
+
+def breakdown(rows):
+    """Report each defect family with the same healthy photos in its denominator."""
+    good, logical, p, a, t = np.asarray(rows, dtype=np.int64).T
+    values = {}
+    for group, select in (
+        ("logical", good + logical > 0),
+        ("structural", logical == 0),
+        ("combined", np.ones(len(good), bool)),
+    ):
+        bad = select & (good == 0)
+        if not bad.any():
+            continue
+        values[group] = {
+            "pooled": round(float(200 * t[select].sum() / (p + a)[select].sum()), 3),
+            "mean": round(float(np.mean(200 * t[bad] / (p + a)[bad])), 3),
+            "misses": int((t[bad] == 0).sum()),
+            "extra_pixels": int((p - t)[select].sum()),
+            "missing_pixels": int((a - t)[select].sum()),
+        }
+    return values
+
+
+def report_covered(mobile, methods):
+    reference = {root: reference_counts(root) for root in mobile}
+    print(methods)
+    for seed in (42, 7):
+        counts = []
+        for root, results in mobile.items():
+            counts.append(
+                np.stack(
+                    [verified(results[seed][key], reference[root]) for key in methods],
+                    1,
+                )
+            )
+            print(
+                seed,
+                root,
+                methods[-1],
+                breakdown(results[seed][methods[-1]]),
+                flush=True,
+            )
+        good, logical, _ = np.concatenate(list(reference.values())).T
+        for group, select in (
+            ("logical", good + logical > 0),
+            ("structural", logical == 0),
+            ("combined", np.ones(len(good), bool)),
+        ):
+            print(
+                seed,
+                group,
+                *[
+                    x.round(3).tolist()
+                    for x in summarize(np.concatenate(counts)[select])
+                ],
+                flush=True,
+            )
+
+
 def report(repairs, proposals, truth, mobile, *, methods=METHODS):
     print(methods)
     for i, seed in enumerate((42, 7)):
@@ -86,7 +171,10 @@ def link_routes(mobile, links):
     return result
 
 
-def check(roots, *, spans=False, links=False, transfer=False, cells=False):
+def check(
+    roots, *, spans=False, links=False, transfer=False, cells=False, motion=False
+):
+    cells = cells or motion
     transfer = transfer or cells
     links = links or transfer
     sources = {} if transfer else None
@@ -106,13 +194,6 @@ def check(roots, *, spans=False, links=False, transfer=False, cells=False):
 
             alternatives = paired(root) if len(mobile[root]) < 2 else {}
             mobile[root] = link_routes(mobile[root], alternatives)
-        products[root], truth[root] = load(root)
-        proposals[root] = [None, None]
-        if len(mobile[root]) < 2:
-            group = mass.photos(root)
-            for i, seed in enumerate((42, 7)):
-                if seed not in mobile[root]:
-                    proposals[root][i] = mass.proposals(group, seed)
     if transfer:
         from .site_edit_transfer_check import METHODS as transfer_methods
         from .site_edit_transfer_check import extend
@@ -124,6 +205,21 @@ def check(roots, *, spans=False, links=False, transfer=False, cells=False):
 
         methods = stable.METHODS
         mobile = {root: stable.extend(root, rows) for root, rows in mobile.items()}
+    if motion:
+        from . import site_motion_swap_check as moving
+
+        methods = moving.METHODS
+        mobile = {root: moving.extend(root, rows) for root, rows in mobile.items()}
+    if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
+        return report_covered(mobile, methods)
+    for root in roots:
+        products[root], truth[root] = load(root)
+        proposals[root] = [None, None]
+        if len(mobile[root]) < 2:
+            group = mass.photos(root)
+            for i, seed in enumerate((42, 7)):
+                if seed not in mobile[root]:
+                    proposals[root][i] = mass.proposals(group, seed)
     report(
         dict(folds(products, per_cell=True)),
         proposals,
@@ -154,6 +250,11 @@ if __name__ == "__main__":
         action="store_true",
         help="After transfer, learn stable spatial cells before falling back to pattern repair",
     )
+    parser.add_argument(
+        "--motion",
+        action="store_true",
+        help="After stable cells, learn compatibility of moving components and scene",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -161,4 +262,5 @@ if __name__ == "__main__":
         links=args.links,
         transfer=args.transfer,
         cells=args.cells,
+        motion=args.motion,
     )

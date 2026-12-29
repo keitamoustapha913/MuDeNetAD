@@ -37,14 +37,23 @@ def predictions(model, train, val, test, seed):
     }
 
 
-def records(masks, truth, healthy):
+def records(masks, truth, paths):
     rows = []
-    for mask, gt, good in zip(masks, truth, healthy, strict=True):
+    for mask, gt, path in zip(masks, truth, paths, strict=True):
+        group = path.parent.name
         pred = (
             cv.resize(mask.astype("B"), gt.shape[::-1], interpolation=cv.INTER_NEAREST)
             > 0
         )
-        rows.append((good, not good, pred.sum(), gt.sum(), (pred & gt).sum()))
+        rows.append(
+            (
+                group == "good",
+                group == "logical_anomalies",
+                pred.sum(),
+                gt.sum(),
+                (pred & gt).sum(),
+            )
+        )
     return rows
 
 
@@ -65,20 +74,17 @@ def extend(root, previous):
             print(root.name, seed, "no stable cells", flush=True)
             continue
         if test is None:
-            paths = sorted(root.glob("test/good/*.png")) + sorted(
-                root.glob("test/logical_anomalies/*.png")
-            )
+            paths = sorted(root.glob("test/*/*.png"))
             test = photos(paths)
             shape = read(paths[0]).shape[:2]
-            healthy = [p.parent.name == "good" for p in paths]
             truth = [
                 np.zeros(shape, bool)
-                if good
+                if p.parent.name == "good"
                 else load_mask(root, p.parent.name, p, shape)
-                for p, good in zip(paths, healthy, strict=True)
+                for p in paths
             ]
         result[seed] = {
-            name: records(mask, truth, healthy)
+            name: records(mask, truth, paths)
             for name, mask in predictions(model, train, val, test, seed).items()
         }
         for name, rows in result[seed].items():
