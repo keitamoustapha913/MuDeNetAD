@@ -68,6 +68,7 @@ from .site_stable_range import StableRange
 from .site_stroke import Stroke
 from .site_surface_loss import SurfaceLoss
 from .site_surface_patch import SurfacePatch
+from .site_surplus_type import SurplusType
 from .site_texture_alarm import TextureAlarm
 from .site_texture_loss import TextureLoss
 from .site_tip_rank import TipRank
@@ -149,6 +150,7 @@ class Inventory:
     turn_review: TurnReview | None = None
     redirect: bool = False
     occlusion: int | None = None
+    surplus_type: SurplusType | None = None
     color_choice: ColorChoice | None = None
     aperture: Aperture | None = None
     paired_boundary: PairedBoundary | None = None
@@ -229,6 +231,7 @@ class Inventory:
         turn_review=False,
         redirect=False,
         occlusion=False,
+        surplus_type=False,
         color_choice=False,
         aperture=False,
         paired_boundary=False,
@@ -347,6 +350,14 @@ class Inventory:
             and model.model.span is not None
         ):
             model.occlusion = site_occlusion.margin(model.model.span, train)
+        if (
+            surplus_type
+            and model is not None
+            and isinstance(model.model, MobileInventory)
+        ):
+            model.surplus_type = SurplusType.learn(
+                model.model.compact, train, validation
+            )
         if (
             turn_review
             and model is not None
@@ -744,6 +755,8 @@ class Inventory:
             prior = site_occlusion.review(
                 image, self.model, prior, records, self.occlusion
             )
+        if self.surplus_type is not None:
+            prior = self.surplus_type.predict(self.model.compact, image, prior)
         return prior
 
     def _predict(self, image, initial=None, *, sources=None):
