@@ -14,7 +14,6 @@ from .site_fine_change import FineChange
 
 
 def evaluate(root, model):
-    blank = np.zeros(model.mean.shape, bool)
     for group in ("good", "structural_anomalies", "logical_anomalies"):
         paths = sorted((root / "test" / group).glob("*.png"))
         if not paths:
@@ -22,7 +21,9 @@ def evaluate(root, model):
         alarms = hits = 0
         total = 0.0
         for path in paths:
-            mask = model.predict(read(path), blank)
+            image = read(path)
+            blank = np.zeros(image.shape[:2], bool)
+            mask = model.predict(image, blank)
             if mask.shape != blank.shape or mask.dtype != bool:
                 raise ValueError(f"Expected a boolean pixel mask for {path}")
             if group != "good":

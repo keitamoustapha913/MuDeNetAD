@@ -64,7 +64,6 @@ class FineTransferTests(unittest.TestCase):
     def test_evaluation_distinguishes_false_location_and_no_alarm(self):
         model = Mock()
         mask = np.eye(2, dtype=bool)
-        model.mean = mask
         model.predict.side_effect = [
             mask,
             ~mask,
@@ -78,7 +77,10 @@ class FineTransferTests(unittest.TestCase):
         ]
         with (
             patch.object(Path, "glob", return_value=[Path(n) for n in "abc"]),
-            patch("normal_parts.site_fine_transfer.read"),
+            patch(
+                "normal_parts.site_fine_transfer.read",
+                return_value=np.zeros((2, 2, 3), np.uint8),
+            ),
             patch("normal_parts.site_fine_transfer.load_mask", return_value=mask),
         ):
             rows = list(evaluate(Path("example"), model))

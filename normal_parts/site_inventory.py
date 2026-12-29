@@ -36,6 +36,7 @@ from .site_motion_inventory import MotionInventory
 from .site_opening_review import OpeningReview
 from .site_origin import Origin
 from .site_paired_boundary import PairedBoundary
+from .site_part_detail import PartDetail
 from .site_partial_component import PartialComponent
 from .site_partner import Partner
 from .site_patch_memory import PatchMemory
@@ -110,6 +111,7 @@ class Inventory:
     span_residual: SpanResidual | None = None
     span_path: SpanPath | None = None
     aligned_support: AlignedSupport | None = None
+    part_detail: PartDetail | None = None
     faint_opening: FaintOpening | None = None
     color_extent: ColorExtent | None = None
     color_reach: ColorReach | None = None
@@ -171,6 +173,7 @@ class Inventory:
         span_residual=False,
         span_path=None,
         aligned_support=False,
+        part_detail=None,
         expansion=False,
         contrast=False,
         spread=False,
@@ -417,6 +420,13 @@ class Inventory:
         ):
             model.aligned_support = AlignedSupport.learn(
                 model.model.bridge, train, validation, seed
+            )
+        if part_detail and model is not None and isinstance(model.model, BorderLink):
+            registration = (
+                model.aligned_support.registration if model.aligned_support else None
+            )
+            model.part_detail = PartDetail.learn(
+                model.model.bridge, train, validation, seed, part_detail, registration
             )
         if span_path and model is not None and isinstance(model.model, BorderLink):
             model.span_path = SpanPath.learn(
@@ -771,6 +781,8 @@ class Inventory:
             prior = self.span_path.predict(self.model.bridge, image, prior)
         if self.aligned_support is not None:
             prior = self.aligned_support.predict(self.model.bridge, image, prior)
+        if self.part_detail is not None:
+            prior = self.part_detail.predict(self.model.bridge, image, prior)
         if self.axis is not None:
             return self.axis.options(self.model.mass, image, prior)["axis"]
         return prior
