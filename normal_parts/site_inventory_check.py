@@ -298,7 +298,7 @@ if __name__ == "__main__":
     parser.add_argument("--contrast", action="store_true")
     parser.add_argument("--span-path", choices=("direct", "learned", "both"))
     parser.add_argument("--span-detail", action="store_true")
-    parser.add_argument("--part-detail", choices=("aligned", "coarse"))
+    parser.add_argument("--part-detail", choices=("aligned", "coarse", "joint"))
     parser.add_argument("--aligned-support", action="store_true")
     parser.add_argument("--expansion", action="store_true")
     parser.add_argument("--span-residual", action="store_true")

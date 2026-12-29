@@ -1,6 +1,6 @@
 """Measure fine detail in the coordinate system of each discovered support."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import chain
 
 import cv2 as cv
@@ -8,6 +8,7 @@ import numpy as np
 
 from .site_aligned_support import Registration, components, crops
 from .site_fine_change import FineChange
+from .site_joint_detail import JointDetail
 
 
 def evidence(score):
@@ -38,6 +39,7 @@ class PartDetail:
     models: dict
     mode: str
     limit: float = np.inf
+    joint: dict = field(default_factory=dict)
 
     def tiles(self, oriented, bridge):
         if self.mode == "coarse":
@@ -52,8 +54,8 @@ class PartDetail:
 
     @classmethod
     def learn(cls, bridge, train, validation, seed, mode="aligned", registration=None):
-        if mode not in ("aligned", "coarse"):
-            raise ValueError("Expected aligned or coarse support crops")
+        if mode not in ("aligned", "coarse", "joint"):
+            raise ValueError("Expected aligned, joint or coarse support crops")
         reg = registration or Registration.learn(train, bridge)
         if reg is None:
             return None
@@ -67,6 +69,8 @@ class PartDetail:
         for label, tiles in training.items():
             if len(valid.get(label, ())) >= 2:
                 self.models[label] = FineChange.learn(tiles, valid[label], seed)
+                if mode == "joint":
+                    self.joint[label] = JointDetail.learn(tiles, valid[label])
         if not self.models:
             return None
         peaks = [
@@ -83,16 +87,26 @@ class PartDetail:
             return prior
         oriented = bridge.orient(image)
         out = np.zeros(oriented.shape[:2], bool)
-        for score, matrix in self.fields(self.tiles(oriented, bridge)):
-            mask = outline(score, self.limit)
-            if mask.any():
-                out |= (
-                    cv.warpAffine(
-                        mask.astype(np.uint8),
-                        matrix,
-                        out.shape[::-1],
-                        flags=cv.INTER_NEAREST,
+        joint = np.zeros_like(out)
+        for label, tile, matrix in self.tiles(oriented, bridge):
+            if label not in self.models:
+                continue
+            model = self.models[label]
+            score = model.score(model.strength(tile), model.reference)
+            masks = [(out, outline(score, self.limit))]
+            if label in self.joint:
+                masks.append((joint, self.joint[label].predict(tile, score)))
+            for destination, mask in masks:
+                if mask.any():
+                    destination |= (
+                        cv.warpAffine(
+                            mask.astype(np.uint8),
+                            matrix,
+                            out.shape[::-1],
+                            flags=cv.INTER_NEAREST,
+                        )
+                        > 0
                     )
-                    > 0
-                )
+        if joint.any():
+            out = joint
         return out.T if bridge.axis else out
