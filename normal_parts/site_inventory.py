@@ -70,6 +70,7 @@ from .site_surface_patch import SurfacePatch
 from .site_tip_rank import TipRank
 from .site_turn_review import TurnReview
 from .site_unassigned import Unassigned
+from .site_variant_spread import VariantSpread
 from .site_visible_inventory import VisibleInventory
 from .site_wave import WaveReview
 from .site_zone import Zone
@@ -119,6 +120,7 @@ class Inventory:
     zone: Zone | None = None
     shine: Shine | None = None
     mix_range: MixRange | None = None
+    variant_spread: VariantSpread | None = None
     span_residual: SpanResidual | None = None
     span_path: SpanPath | None = None
     aligned_support: AlignedSupport | None = None
@@ -202,6 +204,7 @@ class Inventory:
         zone=False,
         shine=False,
         mix_range=False,
+        variant_spread=False,
         foreground=False,
         motion_interior=False,
         motion_context=False,
@@ -443,6 +446,14 @@ class Inventory:
             )
         if mix_range and model is not None and isinstance(model.model, RegionInventory):
             model.mix_range = MixRange.learn(model.model.mix, train, validation)
+        if (
+            variant_spread
+            and model is not None
+            and isinstance(model.model, MotionInventory)
+        ):
+            model.variant_spread = VariantSpread.learn(
+                model.model.detector, train, validation, seed
+            )
         if depletion and model is not None and isinstance(model.model, RegionInventory):
             model.depletion = Depletion.learn(
                 model.model.materials.parts, train, validation, seed, depletion
@@ -831,6 +842,8 @@ class Inventory:
             prior = self.shine.predict(image, prior)
         if self.mix_range is not None:
             prior = self.mix_range.predict(self.model.mix, image, prior)
+        if self.variant_spread is not None:
+            prior = self.variant_spread.predict(image, prior)
         if self.expansion is not None:
             prior = self.expansion.predict(self.model.bridge, image, prior)
         if self.link_cells is not None:

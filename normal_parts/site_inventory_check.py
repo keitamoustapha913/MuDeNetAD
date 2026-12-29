@@ -108,6 +108,7 @@ def check(
     overlay=False,
     zone=False,
     mix_range=False,
+    variant_spread=False,
     shine=False,
     foreground=False,
     motion_interior=False,
@@ -189,6 +190,7 @@ def check(
         overlay=overlay,
         zone=zone,
         mix_range=mix_range,
+        variant_spread=variant_spread,
         shine=shine,
         foreground=foreground,
         motion_interior=motion_interior,
@@ -269,6 +271,7 @@ if __name__ == "__main__":
     parser.add_argument("--overlay", action="store_true")
     parser.add_argument("--zone", action="store_true")
     parser.add_argument("--mix-range", action="store_true")
+    parser.add_argument("--variant-spread", action="store_true")
     parser.add_argument(
         "--shine", nargs="?", const="direct", choices=("direct", "learned")
     )
@@ -375,6 +378,7 @@ if __name__ == "__main__":
                 overlay=args.overlay,
                 zone=args.zone,
                 mix_range=args.mix_range,
+                variant_spread=args.variant_spread,
                 shine=args.shine,
                 foreground=args.foreground,
                 motion_interior=args.motion_interior,
