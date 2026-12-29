@@ -7,6 +7,8 @@ import numpy as np
 import torch
 from torch import nn
 
+from .site_surround_palette import MaterialCodes as SurroundCodes
+
 
 def channels(image):
     """Measure brightness, chroma and detail at two spatial scales."""
@@ -39,14 +41,31 @@ class Envelope:
     high: np.ndarray
     scale: np.ndarray
     distances: np.ndarray | None = None
+    codes: SurroundCodes | None = None
 
     @classmethod
-    def learn(cls, images, *, palette=False):
-        missing = np.ones((511, 511), np.uint8) if palette else None
+    def learn(cls, images, *, palette=False, surround=False, relative=False):
+        if relative and not surround:
+            raise ValueError("Relative distance needs neighborhood codes")
+        if surround and palette:
+            raise ValueError("Choose one color reference")
+        codes = None
+        missing = None
+        if surround:
+            images = list(images)
+            if len(images) < 2:
+                raise ValueError("Need at least two reference images")
+            codes = SurroundCodes.learn(images)
+            missing = np.ones((int(codes.lookup.max()) + 1, 511, 511), np.uint8)
+        elif palette:
+            missing = np.ones((511, 511), np.uint8)
         n = 0
         for image in images:
             if missing is not None:
-                missing[chroma_indices(image)] = 0
+                indices = chroma_indices(image)
+                if codes is not None:
+                    indices = (codes.indices(image), *indices)
+                missing[indices] = 0
             x = channels(image)
             n += 1
             if n == 1:
@@ -59,12 +78,22 @@ class Envelope:
                 m2 += delta * (x - mean)
         if n < 2:
             raise ValueError("Need at least two reference images")
-        distances = (
-            None
-            if missing is None
-            else cv.distanceTransform(missing, cv.DIST_L2, cv.DIST_MASK_PRECISE)
-        )
-        return cls(low, high, np.sqrt(m2 / n) + 2, distances)
+        distances = None
+        if missing is not None:
+
+            def distance(table):
+                return cv.distanceTransform(table, cv.DIST_L2, cv.DIST_MASK_PRECISE)
+
+            distances = (
+                distance(missing)
+                if codes is None
+                else np.stack([distance(table) for table in missing])
+            )
+        if relative:
+            # log(1 + relative) is the gap between conditional and global log distances.
+            global_distance = distances.min(axis=0)
+            distances = (distances - global_distance) / (1 + global_distance)
+        return cls(low, high, np.sqrt(m2 / n) + 2, distances, codes)
 
     def inputs(self, image):
         x = channels(image)
@@ -72,9 +101,10 @@ class Envelope:
         strength = excess.max(-1)
         global_features = []
         if self.distances is not None:
-            global_features.append(
-                np.log1p(self.distances[chroma_indices(image)])[..., None]
-            )
+            indices = chroma_indices(image)
+            if self.codes is not None:
+                indices = (self.codes.indices(image), *indices)
+            global_features.append(np.log1p(self.distances[indices])[..., None])
         return np.concatenate(
             [
                 np.log1p(excess),

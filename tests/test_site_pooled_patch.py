@@ -58,6 +58,31 @@ class PatchTransferTests(unittest.TestCase):
             np.expm1(ref.inputs(green)[0, 0, 16]), 510 * np.sqrt(2), places=3
         )
 
+    def test_surround_assigns_same_center_color_different_scores(self):
+        red = self.dark.copy()
+        red[:, :, 2] = 200
+        change = self.dark.copy()
+        change[14:17, 14:17] = red[14:17, 14:17]
+        global_ref = Envelope.learn([self.dark, red], palette=True)
+        reference = Envelope.learn([self.dark, red], surround=True)
+        self.assertEqual(global_ref.inputs(change)[15, 15, 16], 0)
+        self.assertEqual(reference.inputs(red)[15, 15, 16], 0)
+        self.assertGreater(reference.inputs(change)[15, 15, 16], 1)
+        self.assertEqual(
+            reference.codes.indices(change)[15, 15],
+            reference.codes.indices(self.dark)[15, 15],
+        )
+        repeat = Envelope.learn(iter([self.dark, red]), surround=True)
+        np.testing.assert_array_equal(reference.inputs(change), repeat.inputs(change))
+
+    def test_reject_ambiguous_or_empty_color_references(self):
+        with self.assertRaises(ValueError):
+            Envelope.learn([self.dark, self.light], palette=True, surround=True)
+        with self.assertRaises(ValueError):
+            Envelope.learn([], surround=True)
+        with self.assertRaisesRegex(ValueError, "Masking"):
+            benchmark([], mask_palette=True)
+
     def test_synthetic_peak_is_separate_from_thresholded_hit(self):
         mask = np.zeros(self.dark.shape[:2], bool)
         mask[5:9, 10:14] = True

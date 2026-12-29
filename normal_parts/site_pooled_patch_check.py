@@ -50,8 +50,10 @@ def benchmark(
     hard_pairs=False,
     palette=False,
     mask_palette=False,
+    surround=False,
+    relative=False,
 ):
-    if mask_palette and not palette:
+    if mask_palette and not (palette or surround):
         raise ValueError("Masking requires the palette feature")
     if support < 1 or support % 2 == 0:
         raise ValueError("Support width must be positive and odd")
@@ -64,7 +66,9 @@ def benchmark(
         train = sorted((root / "train/good").glob("*.png"))
         if len(train) < 50:
             raise ValueError(root)
-        reference = Envelope.learn(images(train[:-48]), palette=palette)
+        reference = Envelope.learn(
+            images(train[:-48]), palette=palette, surround=surround, relative=relative
+        )
         references[root] = reference
         for seed, source in sources.items():
             source[root] = examples(
@@ -167,6 +171,8 @@ if __name__ == "__main__":
     parser.add_argument("--hard-pairs", action="store_true")
     parser.add_argument("--palette", action="store_true")
     parser.add_argument("--mask-palette", action="store_true")
+    parser.add_argument("--surround", action="store_true")
+    parser.add_argument("--relative", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -178,5 +184,7 @@ if __name__ == "__main__":
         paired=args.paired,
         hard_pairs=args.hard_pairs,
         palette=args.palette,
+        surround=args.surround,
+        relative=args.relative,
         mask_palette=args.mask_palette,
     )

@@ -120,3 +120,25 @@ We compared two changes. Use these flags with the reproduction command above.
 Hard pairs reduced bag alarms to two and three but lost many correct warnings on other products. Against its matched control, the palette improved both Dice measures and reduced or preserved total false alarms. Bag alarms fell from eight to five and eleven to ten. However, the network missed all 81 damaged pin trays even though direct color distance overlapped 24. Neither palette network overlapped bottle 009 at seed 42, which its masked control found.
 
 Across the union of the two inventory runs there were 25 distinct completely missed structural photos. The direct palette score was zero throughout the annotation in 22. In the other three the strongest annotated response was still below the healthy alarm level. The same color may be normal in a different material or region of a product. These results motivated testing the relationship between the center and its surroundings.
+
+## Is that color normal in these surroundings?
+
+A dark mark can be normal on a label and unusual on the bottle beside it. We changed one input to the network. The reference now groups neighborhoods by their average color before estimating which center colors are familiar.
+
+The [neighborhood code](normal_parts/site_surround_palette.py) averages an eleven by eleven square excluding the center three by three. We reduce each channel to 32 levels and cluster samples taken every twelve pixels on the reference images. K-means uses up to 32 centers and a fixed initialization seed of 42 for both network seeds. At every location the nearest code selects one table of observed center color differences. No component coordinates, product identity or defect examples enter this grouping. The number of groups and window sizes are design choices. A color group need not correspond to a physical component.
+
+Use `--paired --surround` in the reproduction command. Adding `--relative` subtracts the log distance to the product-wide palette from the neighborhood log distance. This discounts colors that would look unfamiliar anywhere. Network width, paired edits and initialization match the earlier 20-input palette controls.
+
+| Reference | Healthy alarms | Structural overlap | Pooled Dice | Mean Dice |
+|---|---:|---:|---:|---:|
+| Product-wide direct | 15 | 79 | 3.573% | 8.670% |
+| Neighborhood direct | 31 | 131 | 7.060% | 11.452% |
+| Relative direct | 20 | 94 | 4.510% | 4.794% |
+| Product-wide neural 42 | 11 | 59 | 4.070% | 4.852% |
+| Neighborhood neural 42 | 10 | 101 | 6.414% | 7.634% |
+| Relative neural 42 | 9 | 103 | 6.259% | 7.176% |
+| Product-wide neural 7 | 13 | 41 | 2.928% | 3.598% |
+| Neighborhood neural 7 | 11 | 48 | 3.307% | 4.133% |
+| Relative neural 7 | 10 | 50 | 3.133% | 4.011% |
+
+Conditioning on surroundings improved both neural Dice measures and reduced healthy alarms at both seeds. The direct neighborhood score still produced better mean Dice but raised 26 warnings on healthy trays. Neither neighborhood network overlapped any damaged pushpin tray. The large difference between training starts also limits confidence. These low standalone scores are separate from the inventory benchmark.
