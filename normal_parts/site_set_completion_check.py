@@ -324,6 +324,7 @@ def conservation_scores(
     cell_direction=False,
     cell_centerline=False,
     paired_offsets=False,
+    link_proposals=None,
 ):
     from . import site_cell_conservation, site_pair_attention, site_patch_location
 
@@ -355,6 +356,8 @@ def conservation_scores(
     if paired_offsets and method is site_pair_attention:
         name = "paired offsets"
         options["paired_offsets"] = True
+    if link_proposals is not None and method is site_pair_attention:
+        options["link_proposals"] = link_proposals
     if cell_surfaces and method is site_cell_conservation:
         name = "cell surfaces"
         options["surfaces"] = True
@@ -482,6 +485,21 @@ def review_scores(root, paths, prior, models, propose):
     return rows
 
 
+def supplement_links(root, paths, prior, proposals):
+    """Apply continuity proposals only after every earlier review has finished."""
+    rows = prior.copy()
+    for (i, column), mask in proposals.items():
+        j = column - 2
+        if rows[i, j, 0]:
+            continue
+        path = paths[i]
+        rows[i, j, 0] = mask.sum()
+        if path.parent.name != "good":
+            truth = load_mask(root, path.parent.name, path, mask.shape)
+            rows[i, j, 2] = (mask & truth).sum()
+    return rows
+
+
 def run(
     roots,
     families=False,
@@ -522,9 +540,11 @@ def run(
     pair_support=False,
     template_scale=False,
     paired_offsets=False,
+    link_continuity=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    paired_offsets = paired_offsets or link_continuity
     template_scale = template_scale or paired_offsets
     pair_support = pair_support or template_scale
     conditional_tint = conditional_tint or pair_support
@@ -612,6 +632,7 @@ def run(
                 cell_direction=cell_direction,
                 cell_centerline=cell_centerline,
             )
+        link_proposals = {} if link_continuity else None
         if paired and alternative is None:
             alternative = conservation_scores(
                 root,
@@ -620,6 +641,7 @@ def run(
                 paired=True,
                 surfaces=surfaces,
                 paired_offsets=paired_offsets,
+                link_proposals=link_proposals,
             )
         use_templates = alternative is None
         if use_templates:
@@ -685,6 +707,8 @@ def run(
             routed[-1] = template_review(
                 root, paths, routed[-1], site_template_scale, group=group
             )
+        if link_proposals:
+            routed[-1] = supplement_links(root, paths, routed[-1], link_proposals)
         if all_defects:
             labels = [p.parent.name for p in paths]
             report(root.name, routed[-1], labels)
@@ -888,6 +912,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Predict each attachment position from the opposite end of a discovered pair",
     )
+    mode.add_argument(
+        "--link-continuity",
+        action="store_true",
+        help="Learn to locate interruptions using synthetic link edits on healthy pairs",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -929,4 +958,5 @@ if __name__ == "__main__":
         args.pair_support,
         args.template_scale,
         args.paired_offsets,
+        args.link_continuity,
     )

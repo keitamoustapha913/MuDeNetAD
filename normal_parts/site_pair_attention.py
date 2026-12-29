@@ -204,7 +204,9 @@ def outline(
     return outputs
 
 
-def evaluate(images, group, *, surfaces=False, paired_offsets=False):
+def evaluate(
+    images, group, *, surfaces=False, paired_offsets=False, link_proposals=None
+):
     if group.count != 2:
         return None
     train, _, test = images
@@ -270,6 +272,13 @@ def evaluate(images, group, *, surfaces=False, paired_offsets=False):
         from . import site_pair_offsets
 
         attachments = site_pair_offsets.review(colors, rows, p, keep, typical)
+
+    if link_proposals is not None:
+        from . import site_link_continuity
+
+        link_proposals.update(
+            site_link_continuity.review(images, rows, axis, keep, colors[0].shape[2])
+        )
 
     def masks():
         for i, (im, r, x, d, pred) in enumerate(
