@@ -105,6 +105,7 @@ def check(
     fine_change=False,
     overlay=False,
     zone=False,
+    shine=False,
     foreground=False,
     motion_interior=False,
     motion_context=False,
@@ -182,6 +183,7 @@ def check(
         fine_change=fine_change,
         overlay=overlay,
         zone=zone,
+        shine=shine,
         foreground=foreground,
         motion_interior=motion_interior,
         motion_context=motion_context,
@@ -260,6 +262,7 @@ if __name__ == "__main__":
     parser.add_argument("--depletion", choices=("learned", "direct"))
     parser.add_argument("--overlay", action="store_true")
     parser.add_argument("--zone", action="store_true")
+    parser.add_argument("--shine", action="store_true")
     parser.add_argument("--fine-change", action="store_true")
     parser.add_argument("--stable-range", choices=("direct", "learned"))
     parser.add_argument("--foreground", action="store_true")
@@ -358,6 +361,7 @@ if __name__ == "__main__":
                 fine_change=args.fine_change,
                 overlay=args.overlay,
                 zone=args.zone,
+                shine=args.shine,
                 foreground=args.foreground,
                 motion_interior=args.motion_interior,
                 motion_context=args.motion_context,

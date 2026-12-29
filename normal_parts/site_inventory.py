@@ -52,6 +52,7 @@ from .site_region_occupancy import Occupancy
 from .site_region_patterns import Patterns
 from .site_rim_color import RimColor
 from .site_scuff import Scuff
+from .site_shine import Shine
 from .site_short_extra import ShortExtra
 from .site_smooth_span import SmoothSpan
 from .site_span_agreement import SpanAgreement
@@ -113,6 +114,7 @@ class Inventory:
     fine_change: FineChange | None = None
     overlay: Overlay | None = None
     zone: Zone | None = None
+    shine: Shine | None = None
     span_residual: SpanResidual | None = None
     span_path: SpanPath | None = None
     aligned_support: AlignedSupport | None = None
@@ -192,6 +194,7 @@ class Inventory:
         fine_change=False,
         overlay=False,
         zone=False,
+        shine=False,
         foreground=False,
         motion_interior=False,
         motion_context=False,
@@ -416,6 +419,8 @@ class Inventory:
             )
         if zone and model is not None and isinstance(model.model, RegionInventory):
             model.zone = Zone.from_crowd(model.model.mix.crowd, train, validation)
+        if shine and model is not None and isinstance(model.model, RegionInventory):
+            model.shine = Shine.learn(train, validation, seed)
         if depletion and model is not None and isinstance(model.model, RegionInventory):
             model.depletion = Depletion.learn(
                 model.model.materials.parts, train, validation, seed, depletion
@@ -794,6 +799,8 @@ class Inventory:
             prior = self.overlay.predict(self.model.mix.crowd, image, prior)
         if self.zone is not None:
             prior = self.zone.refine(image, prior)
+        if self.shine is not None:
+            prior = self.shine.predict(image, prior)
         if self.expansion is not None:
             prior = self.expansion.predict(self.model.bridge, image, prior)
         if self.link_cells is not None:
