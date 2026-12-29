@@ -74,6 +74,7 @@ def profile_scores(
     visible_group=None,
     package_surfaces=False,
     component_edits=False,
+    surplus_parts=False,
 ):
     from . import site_profile_completion as profiles
 
@@ -102,6 +103,11 @@ def profile_scores(
                 package_surfaces=package_surfaces,
                 component_edits=component_edits,
             )
+        surplus = None
+        if surplus_parts and review is not None:
+            from . import site_surplus_parts
+
+            surplus = site_surplus_parts.train_review(images, result, seed)
         if views:
             from . import site_profile_views
 
@@ -116,6 +122,7 @@ def profile_scores(
                 shape,
                 result,
                 4 + index,
+                with_fallback=surplus is not None,
             )
         else:
             validation = [profiles.dense.observe(im, model) for im in val]
@@ -127,7 +134,13 @@ def profile_scores(
         scores = []
         for i, (path, group) in enumerate(zip(paths, masks, strict=True)):
             if review is not None:
-                group = [*group, review(i, group[4])]
+                mask = review(i, group[4])
+                if surplus is not None:
+                    *group, fallback = group
+                    # Keep more specific outlines from the damage review.
+                    if mask is group[4]:
+                        mask = surplus(i, mask, fallback)
+                group = [*group, mask]
             target = (
                 np.zeros(shape, bool)
                 if path.parent.name == "good"
@@ -158,6 +171,7 @@ def template_scores(
     visible=False,
     package_surfaces=False,
     component_edits=False,
+    surplus_parts=False,
 ):
     from . import site_template_completion as template
 
@@ -184,6 +198,7 @@ def template_scores(
             group if visible else None,
             package_surfaces=package_surfaces,
             component_edits=component_edits,
+            surplus_parts=surplus_parts,
         )
         if measured is not None:
             return measured
@@ -414,9 +429,11 @@ def run(
     scene_review=False,
     reconstruction=False,
     component_edits=False,
+    surplus_parts=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    component_edits = component_edits or surplus_parts
     reconstruction = reconstruction or component_edits
     scene_review = scene_review or reconstruction
     departures_review = departures_review or scene_review
@@ -500,6 +517,7 @@ def run(
                 visible,
                 package_surfaces=package_surfaces,
                 component_edits=component_edits,
+                surplus_parts=surplus_parts,
             )
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
         if chromatic:
@@ -622,6 +640,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn masks for synthetic changes to repeated compact components",
     )
+    mode.add_argument(
+        "--surplus-parts",
+        action="store_true",
+        help="Verify extra candidates and outline the overrepresented component type",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -646,4 +669,5 @@ if __name__ == "__main__":
         args.scene_review,
         args.cell_reconstruction,
         args.component_edits,
+        args.surplus_parts,
     )

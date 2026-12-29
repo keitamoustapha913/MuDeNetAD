@@ -172,15 +172,19 @@ def compare(detector, pairs, ranker, validation, test, net, shape):
         yield [None if item is None else item[1] for item in items], votes
 
 
-def combined(result, index, comparisons, shape):
+def combined(result, index, comparisons, shape, *, with_fallback=False):
     from . import site_template_completion as compact
 
     baseline = result[-1][:, index]
     choices = np.column_stack([baseline, np.ones_like(baseline)])
     existing = compact.masks((*result[:-1], choices), shape)
     for (prior, region), (options, votes) in zip(existing, comparisons, strict=True):
+        fallback = []
+        if with_fallback:
+            # Keep the independent elongated-part decision if a compact peak is rejected.
+            fallback = [options[1] if votes > len(FLIPS) // 2 else np.zeros_like(prior)]
         if prior.any():
-            yield [prior] * 6
+            yield [prior] * 6 + fallback
             continue
         masks = []
         for item in options:
@@ -192,10 +196,23 @@ def combined(result, index, comparisons, shape):
                     warning if votes == len(FLIPS) else prior,
                 ]
             )
-        yield masks
+        yield masks + fallback
 
 
-def evaluate(detector, pairs, selected, val, test, net, seed, shape, result, index):
+def evaluate(
+    detector,
+    pairs,
+    selected,
+    val,
+    test,
+    net,
+    seed,
+    shape,
+    result,
+    index,
+    *,
+    with_fallback=False,
+):
     ranker = fit(
         (
             (im, observe(im, detector), pair)
@@ -208,4 +225,4 @@ def evaluate(detector, pairs, selected, val, test, net, seed, shape, result, ind
         return [(im, observe(im, detector)) for im in images]
 
     comparisons = compare(detector, pairs, ranker, scans(val), scans(test), net, shape)
-    return combined(result, index, comparisons, shape)
+    return combined(result, index, comparisons, shape, with_fallback=with_fallback)
