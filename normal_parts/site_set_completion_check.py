@@ -200,7 +200,38 @@ def template_scores(
     return rows[:, -3:-1]
 
 
-def run(roots, families=False, profiles=False, views=False):
+def conservation_scores(root, group, paths):
+    from . import site_cell_conservation
+
+    train = load_normals(root / "train/good")
+    val = load_normals(root / "validation/good")
+    test = np.stack([read(p) for p in paths])
+    result = site_cell_conservation.evaluate((train, val, test), group)
+    if result is None:
+        print(root.name, "conservation declined", flush=True)
+        return None
+    costs, options = result
+    shape = train.shape[1:3]
+    rows = []
+    for p, masks in zip(paths, options, strict=True):
+        target = (
+            np.zeros(shape, bool)
+            if p.parent.name == "good"
+            else load_mask(root, p.parent.name, p, shape)
+        )
+        rows.append([[m.sum(), target.sum(), (m & target).sum()] for m in masks])
+    rows = np.asarray(rows)
+    print(
+        root.name,
+        "conservation",
+        costs,
+        [a.round(3).tolist() for a in summarize(rows)],
+        flush=True,
+    )
+    return rows[:, 1:]
+
+
+def run(roots, families=False, profiles=False, views=False, conservation=False):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
     groups = {}
@@ -225,9 +256,11 @@ def run(roots, families=False, profiles=False, views=False):
         rows = score(group, data, models, root, map(read, paths), paths, support, n)
         print(root.name, [x.round(3).tolist() for x in summarize(rows)], flush=True)
         all_rows.append(rows)
-        alternative = template_scores(
-            root, group, models, paths, families, profiles, views
-        )
+        alternative = conservation_scores(root, group, paths) if conservation else None
+        if alternative is None:
+            alternative = template_scores(
+                root, group, models, paths, families, profiles, views or conservation
+            )
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
     print(
         "routed",
@@ -248,5 +281,6 @@ if __name__ == "__main__":
     mode.add_argument("--families", action="store_true")
     mode.add_argument("--profiles", action="store_true")
     mode.add_argument("--profile-views", action="store_true")
+    mode.add_argument("--conservation", action="store_true")
     args = parser.parse_args()
-    run(args.roots, args.families, args.profiles, args.profile_views)
+    run(args.roots, args.families, args.profiles, args.profile_views, args.conservation)

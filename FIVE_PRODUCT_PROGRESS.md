@@ -61,6 +61,8 @@ The [endpoint profile experiment](SITE_PROFILE_COMPLETION.md) compared occupied 
 
 The [reflected view experiment](SITE_PROFILE_VIEWS.md) learned to choose endpoints from four views of each bag. With majority confirmation, healthy alarms fell from 14 and 18 to 10 and 14. Screw-bag logical Dice reached 81.12% and 80.40%, with overlap in 132 and 130 of 137 cases.
 
+The [conserved foreground experiment](SITE_CELL_CONSERVATION.md) learned which pixels move while the total amount inside a region stays consistent. Standalone pushpin logical Dice rose from 3.38% to 91.55% and 91.17%. Across all five products logical Dice reached 58.06% and 57.41%. The standalone connector method still missed every logical case.
+
 The [distant context experiment](SITE_CONTEXT_WEIGHTS.md) trained a shared neural weighting rule on four products at a time. It reduced hidden-region prediction error on healthy examples of every held-out product at both seeds. Better prediction gave only a small increase in correctly located peaks at seed 42, from 314 to 317 of 561 logical cases. This standalone method still struggles with freely moving components.
 
 The [shared patch palette experiment](SITE_PATCH_PALETTE.md) recovered eight and six missed defects across screw bags and connectors. It added no healthy alarms. Pooled structural Dice reached 79.145% and 75.879%, with 86 and 80 complete structural misses. Direct thresholds found the same cases. Neural outlines modestly improved mean coverage.
