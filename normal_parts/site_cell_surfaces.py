@@ -190,7 +190,16 @@ def refine(train, inside, table):
     return ((table > 0.5) & (fraction > 0.3)) | ((fraction > 0.95) & similar)
 
 
-def review(images, cells, table, typical, *, extension_seed=None, reconstruction=False):
+def review(
+    images,
+    cells,
+    table,
+    typical,
+    *,
+    extension_seed=None,
+    reconstruction=False,
+    identity=False,
+):
     train, val, test = images
     height, width = train.shape[1:3]
     full = np.stack(
@@ -223,6 +232,14 @@ def review(images, cells, table, typical, *, extension_seed=None, reconstruction
     )
     changes = {}
     color_alarms = set()
+    recognizer = None
+    if identity and extension_seed is not None:
+        from . import site_cell_identity
+
+        recognizer = site_cell_identity.train_review(
+            train, val, table, typical, model, extension_seed
+        )
+
     for i, im in enumerate(test):
         mask = foreground(im)
         (spots, stain), (area, foreign) = evidence(im, mask, *args)
@@ -231,6 +248,10 @@ def review(images, cells, table, typical, *, extension_seed=None, reconstruction
             and np.median(np.max(im[foreign], 1) - np.min(im[foreign], 1)) > 10
         ):
             out = cv.dilate(foreign.astype("B"), np.ones((3, 3), "B")) > 0
+            if recognizer is not None:
+                out = site_cell_identity.complete(
+                    im, out, mask, background, model, recognizer
+                )
             color_alarms.add(i)
         elif spots > limits[0]:
             out = cv.dilate(np.uint8(stain), np.ones((3, 3), "B")) > 0

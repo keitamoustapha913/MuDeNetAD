@@ -307,6 +307,7 @@ def conservation_scores(
     departures_review=False,
     scene_review=False,
     reconstruction=False,
+    cell_identity=False,
 ):
     from . import site_cell_conservation, site_pair_attention, site_patch_location
 
@@ -344,6 +345,9 @@ def conservation_scores(
     if reconstruction and method is site_cell_conservation:
         name = "cell reconstruction"
         options["reconstruction"] = True
+    if cell_identity and method is site_cell_conservation:
+        name = "cell identity"
+        options["identity"] = True
     result = method.evaluate((train, val, test), group, **options)
     if result is None:
         print(root.name, name, "declined", flush=True)
@@ -459,9 +463,11 @@ def run(
     span_review=False,
     blended_parts=False,
     attachment_identity=False,
+    cell_identity=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    attachment_identity = attachment_identity or cell_identity
     blended_parts = blended_parts or attachment_identity
     span_review = span_review or blended_parts
     surplus_parts = surplus_parts or span_review
@@ -532,6 +538,7 @@ def run(
                 cell_surfaces=cell_surfaces,
                 extensions=extensions,
                 reconstruction=reconstruction,
+                cell_identity=cell_identity,
             )
         if paired and alternative is None:
             alternative = conservation_scores(
@@ -695,6 +702,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn which end of a shortened part should carry an attachment",
     )
+    mode.add_argument(
+        "--cell-identity",
+        action="store_true",
+        help="Recognize complete components under unfamiliar colors",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -723,4 +735,5 @@ if __name__ == "__main__":
         args.span_review,
         args.blended_parts,
         args.attachment_identity,
+        args.cell_identity,
     )
