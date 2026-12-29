@@ -194,7 +194,9 @@ def check(
     opening=False,
     local_vote=False,
     stable_texture=False,
+    layout_vote=False,
 ):
+    stable_texture = stable_texture or layout_vote
     local_vote = local_vote or stable_texture
     opening = opening or local_vote
     span_confirmation = span_confirmation or opening
@@ -409,6 +411,14 @@ def check(
             root: texture.extend(root, rows, targets[root], mixtures[root])
             for root, rows in mobile.items()
         }
+    if layout_vote:
+        from . import site_layout_vote as layout
+
+        methods = layout.METHODS
+        mobile = {
+            root: layout.extend(root, rows, mixtures[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -529,6 +539,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Locate unusual patches in stable material regions",
     )
+    parser.add_argument(
+        "--layout-vote",
+        action="store_true",
+        help="Check spatial consistency before marking a whole assortment",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -552,4 +567,5 @@ if __name__ == "__main__":
         opening=args.opening,
         local_vote=args.local_vote,
         stable_texture=args.stable_texture,
+        layout_vote=args.layout_vote,
     )

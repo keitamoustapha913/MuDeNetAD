@@ -30,18 +30,18 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with fewer manual rules
 
-The [stable texture experiment](SITE_STABLE_TEXTURE.md) recovered six damaged breakfast boxes per run after [patch voting](SITE_LOCAL_VOTE.md). Complete misses fell to 33 and 32 of 90. The [opening experiment](SITE_OPENING.md) reduced complete structural misses on screw bags from 25 to 21 of 82. The experimental pipeline passes 13 of 15 pooled targets at both seeds. Breakfast boxes and screw bags still fall short on structural localization. Pairs show seeds 42 and 7.
+The experimental pipeline passes **14 of 15 pooled targets** at both seeds. Only screw-bag structural Dice remains below target. The [layout check](SITE_LAYOUT_VOTE.md) narrowed a single oversized breakfast-box warning and brought both runs above 85%. Removing that photo leaves the second run at 84.946%. The [texture check](SITE_STABLE_TEXTURE.md) recovered six damaged boxes per run, but 33 and 32 of 90 still had no overlap. The [opening experiment](SITE_OPENING.md) reduced complete structural misses on screw bags from 25 to 21 of 82. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Juice bottle | 86.872 / 87.011 | 85.876 / 86.092 | 86.758 / 86.917 |
-| Breakfast box | 86.134 / 84.202 | 84.076 / 83.140 | 85.639 / 83.946 |
+| Breakfast box | 86.134 / 84.202 | 86.155 / 85.206 | 86.139 / 84.440 |
 | Screw bag | 95.313 / 95.097 | 67.379 / 63.702 | 94.773 / 94.539 |
 | Pushpins | 91.818 / 91.814 | 85.540 / 86.111 | 91.726 / 91.733 |
 | Splicing connectors | 95.492 / 95.432 | 85.443 / 85.660 | 94.954 / 94.909 |
-| **All five** | **91.795 / 91.366** | **83.621 / 82.953** | **90.989 / 90.544** |
+| **All five** | **91.795 / 91.366** | **84.874 / 84.195** | **91.122 / 90.676** |
 
-Mean combined Dice per defective photo reached 72.907% and 72.657%. There were 8 and 9 complete logical misses, 69 and 66 structural misses, and 8 and 13 healthy alarms. The detector still uses engineered rules and has benefited from benchmark feedback.
+Mean combined Dice per defective photo reached 72.963% and 72.714%. There were 8 and 9 complete logical misses, 69 and 66 structural misses, and 8 and 13 healthy alarms. The detector still uses engineered rules and has benefited from benchmark feedback.
 
 ## Testing a common neural rule on a held-out product
 
