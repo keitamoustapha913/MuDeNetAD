@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Testing a common neural rule on a held-out product
+
+In the [distant swap experiment](SITE_DISTANT_SWAP.md), four collections trained a network that inspected the fifth using its healthy reference statistics. Mixing same-position and relocated patches improved standalone logical Dice over the local control from 13.77% to 14.74% and 14.97%. This remains far below the shared inventory model. It has not replaced any inventory predictions.
+
 ## Selecting the size of the outline
 
 The [cut outline comparison](SITE_CUT_EXTENT.md) improved Dice on box 056 from 40.93% to 50.68% and from 34.67% to 44.90%. The simpler threshold control matched or exceeded these results. The optional selector reduced accuracy on sharp simulated marks and improved it on faint ones. It left complete misses and healthy alarms unchanged.
