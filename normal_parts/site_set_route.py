@@ -190,7 +190,10 @@ def check(
     patch_palette=False,
     joint_residue=False,
     available_space=False,
+    span_confirmation=False,
 ):
+    available_space = available_space or span_confirmation
+    origins, palettes = {}, {}
     joint_residue = joint_residue or available_space
     patch_palette = patch_palette or joint_residue
     material_spread = material_spread or patch_palette
@@ -223,6 +226,11 @@ def check(
             damage=alternatives_by_root[root] if damage else None,
             **({"inventory": inventories[root]} if joint_residue else {}),
         )
+        if span_confirmation:
+            origins[root] = {
+                seed: (mobile[root][seed]["shape"], mobile[root][seed]["context", 0.25])
+                for seed in inventories[root]
+            }
         if spans:
             for rows in mobile[root].values():
                 if "rule" not in rows:
@@ -341,7 +349,11 @@ def check(
         from . import site_patch_palette as patch_colors
 
         methods = patch_colors.METHODS
-        mobile = patch_colors.extend(mobile)
+        mobile = (
+            patch_colors.extend(mobile, capture=palettes)
+            if span_confirmation
+            else patch_colors.extend(mobile)
+        )
     if joint_residue:
         from . import site_joint_residue as residue
 
@@ -359,6 +371,16 @@ def check(
         methods = available.METHODS
         mobile = {
             root: available.extend(rows, spaces[root]) for root, rows in mobile.items()
+        }
+    if span_confirmation:
+        from . import site_span_confirmation as confirm
+
+        methods = confirm.METHODS
+        mobile = {
+            root: confirm.extend(
+                root, rows, inventories[root], origins[root], palettes[root]
+            )
+            for root, rows in mobile.items()
         }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
@@ -460,6 +482,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Estimate free space and reconcile missing mobile components",
     )
+    parser.add_argument(
+        "--span-confirmation",
+        action="store_true",
+        help="Check uncertain length warnings against recurring contour profiles",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -479,4 +506,5 @@ if __name__ == "__main__":
         patch_palette=args.patch_palette,
         joint_residue=args.joint_residue,
         available_space=args.available_space,
+        span_confirmation=args.span_confirmation,
     )

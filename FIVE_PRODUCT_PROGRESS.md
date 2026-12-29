@@ -30,18 +30,18 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with fewer manual rules
 
-The [available space experiment](SITE_AVAILABLE_SPACE.md) improved all 49 changed screw-bag photos in each run. Combined screw-bag Dice stayed above 94.3% when omitting any one photo. The experimental pipeline passes 13 of 15 pooled targets at both seeds. Breakfast boxes and screw bags still fall short on structural localization. Pairs show seeds 42 and 7.
+The [length confirmation experiment](SITE_SPAN_CONFIRMATION.md) reduced false alarms on healthy screw bags from 10 to 3 and 4. Rechecking color recovered one missed damaged bag in each run. The experimental pipeline passes 13 of 15 pooled targets at both seeds. Breakfast boxes and screw bags still fall short on structural localization. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Juice bottle | 86.872 / 87.011 | 85.876 / 86.092 | 86.758 / 86.917 |
 | Breakfast box | 86.134 / 82.536 | 78.034 / 72.886 | 84.075 / 81.188 |
-| Screw bag | 95.274 / 95.063 | 58.853 / 54.726 | 94.634 / 94.398 |
+| Screw bag | 95.313 / 95.097 | 61.004 / 56.935 | 94.692 / 94.459 |
 | Pushpins | 91.818 / 91.814 | 85.540 / 86.111 | 91.726 / 91.733 |
 | Splicing connectors | 95.492 / 95.432 | 85.443 / 85.660 | 94.954 / 94.909 |
-| **All five** | **91.783 / 90.966** | **79.406 / 75.981** | **90.521 / 89.733** |
+| **All five** | **91.795 / 90.977** | **79.552 / 76.125** | **90.538 / 89.751** |
 
-Mean combined Dice per defective photo reached 71.841% and 71.528%. There were 8 and 9 complete logical misses, 80 and 77 structural misses, and 15 and 21 healthy alarms. The detector still uses engineered rules and has benefited from benchmark feedback.
+Mean combined Dice per defective photo reached 71.898% and 71.613%. There were 8 and 9 complete logical misses, 79 and 76 structural misses, and 8 and 15 healthy alarms. The detector still uses engineered rules and has benefited from benchmark feedback.
 
 ## Testing a common neural rule on a held-out product
 

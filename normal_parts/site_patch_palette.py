@@ -150,7 +150,7 @@ def evaluate(root, previous, banks, limits, nets):
     return result
 
 
-def extend(previous):
+def extend(previous, *, capture=None):
     from .data import load_normals
 
     models = {}
@@ -178,5 +178,7 @@ def extend(previous):
     result = {}
     for root, results in previous.items():
         nets = {s: {**shared[s], **networks(data[s], root, s)} for s in results}
+        if capture is not None:
+            capture[root] = (*models[root], nets)
         result[root] = evaluate(root, results, *models[root], nets)
     return result
