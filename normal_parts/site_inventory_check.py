@@ -80,6 +80,7 @@ def check(
     opening_review=False,
     surface_loss=False,
     turn_review=False,
+    redirect=False,
     color_choice=False,
     aperture=False,
     paired_boundary=False,
@@ -158,6 +159,7 @@ def check(
         opening_review=opening_review,
         surface_loss=surface_loss,
         turn_review=turn_review,
+        redirect=redirect,
         color_choice=color_choice,
         aperture=aperture,
         paired_boundary=paired_boundary,
@@ -287,6 +289,7 @@ if __name__ == "__main__":
     parser.add_argument("--opening-review", action="store_true")
     parser.add_argument("--surface-loss", action="store_true")
     parser.add_argument("--turn-review", action="store_true")
+    parser.add_argument("--redirect", action="store_true")
     parser.add_argument("--color-choice", action="store_true")
     parser.add_argument("--aperture", action="store_true")
     parser.add_argument("--paired-boundary", action="store_true")
@@ -338,6 +341,7 @@ if __name__ == "__main__":
                 opening_review=args.opening_review,
                 surface_loss=args.surface_loss,
                 turn_review=args.turn_review,
+                redirect=args.redirect,
                 color_choice=args.color_choice,
                 aperture=args.aperture,
                 paired_boundary=args.paired_boundary,

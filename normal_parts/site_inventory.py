@@ -44,6 +44,7 @@ from .site_patch_memory import PatchMemory
 from .site_radial_scale import RadialScale
 from .site_ragged_edge import RaggedEdge
 from .site_recolored import Recolored
+from .site_redirect import review as redirect_review
 from .site_region_contrast import RegionContrast
 from .site_region_exchange import Exchange, spread_warning
 from .site_region_inventory import RegionInventory
@@ -136,6 +137,7 @@ class Inventory:
     opening_review: OpeningReview | None = None
     surface_loss: SurfaceLoss | None = None
     turn_review: TurnReview | None = None
+    redirect: bool = False
     color_choice: ColorChoice | None = None
     aperture: Aperture | None = None
     paired_boundary: PairedBoundary | None = None
@@ -210,6 +212,7 @@ class Inventory:
         opening_review=False,
         surface_loss=False,
         turn_review=False,
+        redirect=False,
         color_choice=False,
         aperture=False,
         paired_boundary=False,
@@ -319,6 +322,8 @@ class Inventory:
             and isinstance(model.model, MobileInventory)
         ):
             model.short_extra = ShortExtra.learn(model.model.span, validation)
+        if redirect and model is not None and isinstance(model.model, MobileInventory):
+            model.redirect = model.model.span is not None
         if (
             turn_review
             and model is not None
@@ -635,7 +640,7 @@ class Inventory:
 
     def predict(self, image):
         sources = {}
-        if self.turn_review is None:
+        if self.turn_review is None and not self.redirect:
             prior = self._predict(image, sources=sources)
         else:
             records = []
@@ -680,6 +685,8 @@ class Inventory:
             prior = self.break_check.review(
                 self.fragment, self.model.mass, image, prior
             )
+        if self.redirect:
+            prior = redirect_review(image, self.model.span, prior, records)
         return prior
 
     def _predict(self, image, initial=None, *, sources=None):
