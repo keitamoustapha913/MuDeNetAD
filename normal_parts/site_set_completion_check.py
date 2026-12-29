@@ -1,0 +1,142 @@
+"""Audit unordered region prediction and logical localization across five collections."""
+
+import argparse
+from pathlib import Path
+
+import numpy as np
+from scipy.stats import rankdata
+
+from localization_metrics import load_mask
+
+from . import site_set_completion as sets
+from .data import load_normals, read
+from .site_distant_swap_dice import summarize
+
+
+def auc(scores, logical):
+    positive = logical.sum()
+    if not 0 < positive < len(scores):
+        return np.full(scores.shape[1], np.nan)
+    ranks = rankdata(scores, axis=0)
+    return (ranks[logical].sum(0) - positive * (positive + 1) / 2) / (
+        positive * (len(scores) - positive)
+    )
+
+
+def score(group, data, models, root, images, paths, support, validation_count):
+    memory, (evidence, _, _) = models[root]
+    nets = [sets.transfer(models, root, s) for s in (42, 7)]
+    (_, train), (_, val), (indices, test) = data
+    healthy = sets.errors(memory, evidence, val, nets)
+    costs = sets.errors(memory, evidence, test, nets)[:, :, :7]
+    logical = np.array([paths[i].parent.name != "good" for i in indices])
+    print(
+        root.name,
+        group,
+        len(train),
+        len(val),
+        len(indices) - logical.sum(),
+        logical.sum(),
+        flush=True,
+    )
+    print(
+        "error",
+        healthy.mean((0, 1)).round(4).tolist(),
+        "auc",
+        auc(costs.mean(1), logical).round(4).tolist(),
+        flush=True,
+    )
+    stable = len(val) == validation_count
+    flags = costs > healthy[:, :, :7].max((0, 1))
+    choices = dict(zip(indices, flags[:, :, [0, 5, 6]], strict=True))
+    rows = []
+    for i, (path, image) in enumerate(zip(paths, images, strict=True)):
+        options = sets.masks(group, image, choices.get(i), support, stable)
+        target = (
+            np.zeros(image.shape[:2], bool)
+            if path.parent.name == "good"
+            else load_mask(root, path.parent.name, path, image.shape[:2])
+        )
+        rows.append(
+            [[mask.sum(), target.sum(), (mask & target).sum()] for mask in options]
+        )
+    return np.asarray(rows)
+
+
+def template_scores(root, group, models, paths):
+    from . import site_template_completion as template
+
+    nets = [sets.transfer(models, root, s) for s in (42, 7)]
+    train = load_normals(root / "train/good")
+    val = load_normals(root / "validation/good")
+    test = np.stack([read(p) for p in paths])
+    result = template.evaluate(group, (train, val, test), nets)
+    if result is None:
+        print(root.name, "template declined", flush=True)
+        return None
+    shape = train.shape[1:3]
+    rows = []
+    for p, masks in zip(paths, template.masks(result, shape), strict=True):
+        target = (
+            np.zeros(shape, bool)
+            if p.parent.name == "good"
+            else load_mask(root, p.parent.name, p, shape)
+        )
+        rows.append([[m.sum(), target.sum(), (m & target).sum()] for m in masks])
+    rows = np.asarray(rows)
+    print(
+        root.name,
+        "template",
+        result[1:3],
+        result[3].tolist(),
+        [a.round(3).tolist() for a in summarize(rows)],
+        flush=True,
+    )
+    return rows
+
+
+def run(roots):
+    if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
+        raise ValueError("Expected five different collections")
+    groups = {}
+    models = {}
+    for root in roots:
+        train = load_normals(root / "train/good")
+        val = load_normals(root / "validation/good")
+        paths = sorted((root / "test/good").glob("*.png")) + sorted(
+            (root / "test/logical_anomalies").glob("*.png")
+        )
+        group = sets.discover(train)
+        if group is None:
+            raise ValueError(f"No repeated sets for {root}")
+        data = [
+            sets.collect(group, images) for images in (train, val, map(read, paths))
+        ]
+        models[root] = sets.prepare(data[0][1])
+        groups[root] = group, data, paths, sets.envelope(group, train), len(val)
+    all_rows = []
+    routed = []
+    for root, (group, data, paths, support, n) in groups.items():
+        rows = score(group, data, models, root, map(read, paths), paths, support, n)
+        print(root.name, [x.round(3).tolist() for x in summarize(rows)], flush=True)
+        all_rows.append(rows)
+        alternative = template_scores(root, group, models, paths)
+        routed.append(
+            rows[:, [3, 4]] if alternative is None else alternative[:, [4, 5]]
+        )
+    print(
+        "routed",
+        [x.round(3).tolist() for x in summarize(np.concatenate(routed))],
+        flush=True,
+    )
+    print(
+        "all",
+        [x.round(3).tolist() for x in summarize(np.concatenate(all_rows))],
+        flush=True,
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("roots", nargs=5, type=Path)
+    run(parser.parse_args().roots)
