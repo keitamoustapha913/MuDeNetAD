@@ -145,7 +145,9 @@ def measure(model, span, net, roi, im, points):
     return direct, joint, other
 
 
-def evaluate(model, span, images, groups, prior, truth, seed, *, available=None):
+def evaluate(
+    model, span, images, groups, prior, truth, seed, *, available=None, capture=None
+):
     train, val, test = images
     t, v, p = groups
     result = {name: list(prior) for name in METHODS}
@@ -161,6 +163,8 @@ def evaluate(model, span, images, groups, prior, truth, seed, *, available=None)
         ],
         axis=0,
     )
+    if capture is not None:
+        capture[seed] = net, roi, limits[0], p
     for i, (im, points, row, target) in enumerate(
         zip(test, p, prior, truth, strict=True)
     ):
@@ -201,7 +205,7 @@ def outlines(shape, limits, direct, joint, other):
     return result
 
 
-def extend(root, previous, models, *, available=None):
+def extend(root, previous, models, *, available=None, capture=None):
     from localization_metrics import load_mask
 
     from .data import load_normals, read
@@ -237,5 +241,6 @@ def extend(root, previous, models, *, available=None):
             truth,
             seed,
             available=available,
+            capture=capture,
         )
     return result

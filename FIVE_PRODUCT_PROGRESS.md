@@ -30,18 +30,18 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with fewer manual rules
 
-The experimental pipeline passes **14 of 15 pooled targets** at both seeds. Only screw-bag structural Dice remains below target. The [layout check](SITE_LAYOUT_VOTE.md) narrowed a single oversized breakfast-box warning and brought both runs above 85%. Removing that photo leaves the second run at 84.946%. The [texture check](SITE_STABLE_TEXTURE.md) recovered six damaged boxes per run, but 33 and 32 of 90 still had no overlap. The [repeating texture experiment](SITE_REPEATED_SURFACE.md) recovered six damaged screw bags per run, reducing complete structural misses from 21 to 15 of 82. The [color review](SITE_COLOR_REVIEW.md) corrected earlier warnings and reduced these misses to 13 and 14. A direct color threshold gave higher mean structural Dice than the learned outlines in both runs. Pairs show seeds 42 and 7.
+The experimental pipeline passes **14 of 15 pooled targets** at both seeds. Only screw-bag structural Dice remains below target. The [layout check](SITE_LAYOUT_VOTE.md) narrowed a single oversized breakfast-box warning and brought both runs above 85%. Removing that photo leaves the second run at 84.946%. The [texture check](SITE_STABLE_TEXTURE.md) recovered six damaged boxes per run, but 33 and 32 of 90 still had no overlap. The [repeating texture experiment](SITE_REPEATED_SURFACE.md) recovered six damaged screw bags per run, reducing complete structural misses from 21 to 15 of 82. The [color review](SITE_COLOR_REVIEW.md) corrected earlier warnings and reduced these misses to 13 and 14. A direct color threshold gave higher mean structural Dice than the learned outlines in both runs. The [unexplained material check](SITE_RESIDUE_REVIEW.md) cut complete structural misses on bags to 12 and 11. Only three distinct photos changed. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Juice bottle | 86.872 / 87.011 | 85.876 / 86.092 | 86.758 / 86.917 |
 | Breakfast box | 86.134 / 84.202 | 86.155 / 85.206 | 86.139 / 84.440 |
-| Screw bag | 95.318 / 95.097 | 73.128 / 69.654 | 94.877 / 94.634 |
+| Screw bag | 95.318 / 95.097 | 74.275 / 73.067 | 94.901 / 94.693 |
 | Pushpins | 91.818 / 91.814 | 85.540 / 86.111 | 91.726 / 91.733 |
 | Splicing connectors | 95.492 / 95.432 | 85.443 / 85.660 | 94.954 / 94.909 |
-| **All five** | **91.797 / 91.366** | **85.031 / 84.353** | **91.138 / 90.691** |
+| **All five** | **91.797 / 91.366** | **85.268 / 84.706** | **91.161 / 90.725** |
 
-Mean combined Dice per defective photo reached 73.834% and 73.466%. There were 7 and 9 complete logical misses, 61 and 59 structural misses, and 8 and 13 healthy alarms. The detector still uses engineered rules and has benefited from benchmark feedback.
+Mean combined Dice per defective photo reached 73.922% and 73.709%. There were 7 and 9 complete logical misses, 60 and 56 structural misses, and 8 and 13 healthy alarms. The detector still uses engineered rules and has benefited from benchmark feedback.
 
 ## Testing a common neural rule on a held-out product
 

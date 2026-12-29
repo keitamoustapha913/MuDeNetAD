@@ -197,7 +197,9 @@ def check(
     layout_vote=False,
     repeated_surface=False,
     color_review=False,
+    residue_review=False,
 ):
+    color_review = color_review or residue_review
     repeated_surface = repeated_surface or color_review
     layout_vote = layout_vote or repeated_surface
     stable_texture = stable_texture or layout_vote
@@ -371,8 +373,15 @@ def check(
 
         methods = residue.METHODS
         spaces = {root: {} for root in roots}
+        captures = {root: {} for root in roots}
         mobile = {
-            root: residue.extend(root, rows, inventories[root], available=spaces[root])
+            root: residue.extend(
+                root,
+                rows,
+                inventories[root],
+                available=spaces[root],
+                **({"capture": captures[root]} if residue_review else {}),
+            )
             if available_space
             else residue.extend(root, rows, inventories[root])
             for root, rows in mobile.items()
@@ -437,6 +446,14 @@ def check(
         methods = colors.METHODS
         mobile = {
             root: colors.extend(root, rows, inventories[root], palettes[root])
+            for root, rows in mobile.items()
+        }
+    if residue_review:
+        from . import site_residue_review as review
+
+        methods = review.METHODS
+        mobile = {
+            root: review.extend(root, rows, inventories[root], captures[root])
             for root, rows in mobile.items()
         }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
@@ -574,6 +591,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Recheck local mobile-part alerts against two healthy color palettes",
     )
+    parser.add_argument(
+        "--residue-review",
+        action="store_true",
+        help="Review unassigned material when paired length matching fails",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -600,4 +622,5 @@ if __name__ == "__main__":
         layout_vote=args.layout_vote,
         repeated_surface=args.repeated_surface,
         color_review=args.color_review,
+        residue_review=args.residue_review,
     )
