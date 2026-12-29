@@ -69,3 +69,5 @@ The seed 7 inventory already had a prediction for 009, so the ordinary replay ca
 The location was more stable than the peak height on this example. The outline counts are for the spatial-only control. The default magnitude check would suppress three of these five warnings. The conditional color model supplies the outline, so equal counts do not imply identical neural outputs.
 
 Only 24 of the 600 photos exceeded the color limit. In every neural run, 009 was the only one with spatial agreement. No healthy photo in the stability probe triggered a joint warning and none of the other 24 previously missed defects was recovered. These repeated checks use the same test photos and do not provide five independent estimates of generalization.
+
+The full spatial-only inventory replay produced the same changed counts, additional healthy alarm counts and aggregate metrics as the default replay at both inventory seeds. The difference on 009 at seed 7 is visible only in the independent probe because the existing seed 7 mask bypasses both review modes.

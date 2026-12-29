@@ -23,6 +23,6 @@ The [neural replay](site_arc_review_counts.csv) changed seven and six damaged ma
 
 We refitted the angular network on the existing compact part detector and repeated the review of all 341 bags per seed. The resulting masks matched pixel for pixel. The upstream predictions came from the [verified accessible area runs](SITE_ACCESSIBLE_AREA.md). Use the [shared command](SITE_INVENTORY_TOTALS.md#reproduction) with `--arc-review neural`, `--arc-review direct` or `--arc-review joint`. This remains a paired replay on the development benchmark.
 
-## Fresh run
+## Fresh runs
 
-A fresh seed 42 fit of the full inventory pipeline through the neural angular review reproduced all 341 archived rows. Each photo identifier occurred once and the predicted, annotated and overlapping pixel counts agreed exactly. This checks counts, which do not by themselves prove pixelwise mask identity.
+Fresh fits at seeds 42 and 7 of the full inventory pipeline through the neural angular review reproduced all 682 archived rows (341 per seed). Each photo identifier occurred once per seed and the predicted, annotated and overlapping pixel counts agreed exactly. This checks counts, which do not by themselves prove pixelwise mask identity.

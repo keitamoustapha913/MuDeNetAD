@@ -23,6 +23,6 @@ The neural model missed a few more defective pixels but substantially reduced ex
 
 Use `--dark-fraction learned` or `--dark-fraction direct` in the [shared command](SITE_INVENTORY_TOTALS.md#reproduction). This is one recovered example. The replay does not establish how the detector performs on new products.
 
-## Fresh run
+## Fresh runs
 
-A fresh seed 42 fit of the full inventory pipeline through the learned dark fraction check reproduced all 275 archived rows. Each photo identifier occurred once and the predicted, annotated and overlapping pixel counts agreed exactly. This checks counts, which do not by themselves prove pixelwise mask identity.
+Fresh fits at seeds 42 and 7 of the full inventory pipeline through the learned dark fraction check reproduced all 550 archived rows (275 per seed). Each photo identifier occurred once per seed and the predicted, annotated and overlapping pixel counts agreed exactly. This checks counts, which do not by themselves prove pixelwise mask identity.

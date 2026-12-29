@@ -2,7 +2,7 @@
 
 Each product uses the same discovery procedure with the same options, refitted on its own healthy photos. The procedure selects among specialized models. The networks learn some component properties and relationships, while the selection logic, some shape assumptions and many decisions remain engineered. The same benchmark photos guided development. Independent generalization is unproven.
 
-We pooled pixel counts from separate product evaluations and paired replays. The results below are distinct from the earlier hybrid system. Each pair shows seeds 42 and 7.
+We pooled pixel counts from separate product evaluations and paired replays. Fresh end-to-end fits at both seeds matched all 682 [bag](SITE_ARC_REVIEW.md#fresh-runs) and 550 [breakfast box](SITE_DARK_FRACTION.md#fresh-runs) records through the latest inventory stages. The [additional location review](SITE_PALETTE_AGREEMENT.md) is a separate experiment excluded from these totals. The results below are distinct from the earlier hybrid system. Each pair shows seeds 42 and 7.
 
 | Product | Logical Dice | Structural Dice | Combined Dice | Structural misses |
 |---|---:|---:|---:|---:|
