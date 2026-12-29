@@ -200,15 +200,18 @@ def template_scores(
     return rows[:, -3:-1]
 
 
-def conservation_scores(root, group, paths):
-    from . import site_cell_conservation
+def conservation_scores(root, group, paths, *, paired=False):
+    from . import site_cell_conservation, site_pair_attention
 
     train = load_normals(root / "train/good")
     val = load_normals(root / "validation/good")
     test = np.stack([read(p) for p in paths])
-    result = site_cell_conservation.evaluate((train, val, test), group)
+
+    method = site_pair_attention if paired else site_cell_conservation
+    name = "pair attention" if paired else "conservation"
+    result = method.evaluate((train, val, test), group)
     if result is None:
-        print(root.name, "conservation declined", flush=True)
+        print(root.name, name, "declined", flush=True)
         return None
     costs, options = result
     shape = train.shape[1:3]
@@ -223,15 +226,26 @@ def conservation_scores(root, group, paths):
     rows = np.asarray(rows)
     print(
         root.name,
-        "conservation",
+        name,
         costs,
         [a.round(3).tolist() for a in summarize(rows)],
         flush=True,
     )
+    if paired:
+        partial = rows[rows[:, 0, 1] < np.prod(shape)]
+        print(
+            root.name,
+            "partial",
+            [a.round(3).tolist() for a in summarize(partial)],
+            flush=True,
+        )
+        return rows[:, 2:4]
     return rows[:, 1:]
 
 
-def run(roots, families=False, profiles=False, views=False, conservation=False):
+def run(
+    roots, families=False, profiles=False, views=False, conservation=False, paired=False
+):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
     groups = {}
@@ -256,10 +270,20 @@ def run(roots, families=False, profiles=False, views=False, conservation=False):
         rows = score(group, data, models, root, map(read, paths), paths, support, n)
         print(root.name, [x.round(3).tolist() for x in summarize(rows)], flush=True)
         all_rows.append(rows)
-        alternative = conservation_scores(root, group, paths) if conservation else None
+        alternative = (
+            conservation_scores(root, group, paths) if conservation or paired else None
+        )
+        if paired and alternative is None:
+            alternative = conservation_scores(root, group, paths, paired=True)
         if alternative is None:
             alternative = template_scores(
-                root, group, models, paths, families, profiles, views or conservation
+                root,
+                group,
+                models,
+                paths,
+                families,
+                profiles,
+                views or conservation or paired,
             )
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
     print(
@@ -282,5 +306,13 @@ if __name__ == "__main__":
     mode.add_argument("--profiles", action="store_true")
     mode.add_argument("--profile-views", action="store_true")
     mode.add_argument("--conservation", action="store_true")
+    mode.add_argument("--pair-attention", action="store_true")
     args = parser.parse_args()
-    run(args.roots, args.families, args.profiles, args.profile_views, args.conservation)
+    run(
+        args.roots,
+        args.families,
+        args.profiles,
+        args.profile_views,
+        args.conservation,
+        args.pair_attention,
+    )
