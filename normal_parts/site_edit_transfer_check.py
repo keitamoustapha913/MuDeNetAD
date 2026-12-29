@@ -65,11 +65,12 @@ def prepare(root, seed, *, regional_only=False):
     return encoded, k, (model, base, groups[-1], paths)
 
 
-def evaluate(model, base, test, paths, truth, decisions, points):
+def evaluate(model, base, test, paths, truth, decisions, points, *, priors=None):
     records = {name: [] for name in decisions}
     for i, (path, target) in enumerate(zip(paths, truth, strict=True)):
         row, codes, active = (v[i] for v in test)
         cache = {}
+        selected = {}
         for name, labels in decisions.items():
             label = labels[i]
             if label not in cache:
@@ -82,6 +83,7 @@ def evaluate(model, base, test, paths, truth, decisions, points):
                             mask = mask | region
                 else:
                     mask = masks(model, base, row, codes, active, label, points[i])[-1]
+                selected[label] = mask
                 kind = path.parent.name
                 cache[label] = (
                     kind == "good",
@@ -91,13 +93,15 @@ def evaluate(model, base, test, paths, truth, decisions, points):
                     (mask & target).sum(),
                 )
             records[name].append(cache[label])
+            if priors is not None and name == "symmetric":
+                priors.append(selected[label])
     return records
 
 
 METHODS = ("count", "soft_count", "absolute", "shuffled", "relative", "symmetric")
 
 
-def score(root, seed, source, target, k, context):
+def score(root, seed, source, target, k, context, *, repairs=None):
     decisions, points = transfer.compare(source, target, k, seed)
     shape = read(context[-1][0]).shape[:2]
     truth = [
@@ -106,10 +110,26 @@ def score(root, seed, source, target, k, context):
         else np.zeros(shape, bool)
         for p in context[-1]
     ]
-    return evaluate(*context, truth, decisions, points)
+    if repairs is None:
+        return evaluate(*context, truth, decisions, points)
+    from . import site_material_repair as repair
+
+    priors = []
+    records = evaluate(*context, truth, decisions, points, priors=priors)
+    repairs[seed] = repair.evaluate(
+        context[0],
+        load_normals(root / "train/good"),
+        load_normals(root / "validation/good"),
+        [read(p) for p in context[-1]],
+        priors,
+        seed,
+        records["symmetric"],
+        truth,
+    )
+    return records
 
 
-def extend(root, previous, sources):
+def extend(root, previous, sources, *, repairs=None):
     result = {
         seed: dict.fromkeys(METHODS, rows["bounded"]) for seed, rows in previous.items()
     }
@@ -118,7 +138,8 @@ def extend(root, previous, sources):
             continue
         data = prepare(root, seed, regional_only=True)
         if data is not None:
-            result[seed] = score(root, seed, choices[0], *data)
+            kwargs = {} if repairs is None else {"repairs": repairs}
+            result[seed] = score(root, seed, choices[0], *data, **kwargs)
             print(
                 root.name,
                 seed,

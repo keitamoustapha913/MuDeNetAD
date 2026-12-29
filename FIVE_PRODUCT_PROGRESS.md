@@ -30,6 +30,8 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Testing a common neural rule on a held-out product
 
+The [material reconstruction experiment](SITE_MATERIAL_REPAIR.md) recovered six more damaged breakfast boxes in both runs. Across five products, pooled structural Dice reached 56.996% and 50.801%, combined Dice reached 84.055% and 84.061%, and logical Dice stayed at 87.001% and 87.616%. The experimental pipeline still missed over half the damaged photos.
+
 The [wider search for damaged parts](SITE_FRAGMENT_VOTE.md#five-product-experimental-replay) raised five-product structural Dice to 49.280% and 45.241%. Both runs found five additional damaged bags. Six large cases contributed most of the correctly identified damage pixels on bags. Only bottles passed the structural target in this experimental pipeline.
 
 The [local damage experiment](SITE_CANDIDATE_DAMAGE.md) reduced large inventory warnings on damaged bags from nine and eleven to two and six. Five-product structural Dice rose to 46.143% and 38.820%. Combined Dice reached 82.292% and 81.494%, with no change in logical localization. Physical damage remains the main weakness of the experimental route.
