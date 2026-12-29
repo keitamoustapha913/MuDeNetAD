@@ -193,7 +193,9 @@ def check(
     span_confirmation=False,
     opening=False,
     local_vote=False,
+    stable_texture=False,
 ):
+    local_vote = local_vote or stable_texture
     opening = opening or local_vote
     span_confirmation = span_confirmation or opening
     available_space = available_space or span_confirmation
@@ -399,6 +401,14 @@ def check(
             root: vote.extend(root, rows, mixtures[root])
             for root, rows in mobile.items()
         }
+    if stable_texture:
+        from . import site_stable_texture as texture
+
+        methods = texture.METHODS
+        mobile = {
+            root: texture.extend(root, rows, targets[root], mixtures[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -514,6 +524,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Distinguish local appearance changes from assortment errors",
     )
+    parser.add_argument(
+        "--stable-texture",
+        action="store_true",
+        help="Locate unusual patches in stable material regions",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -536,4 +551,5 @@ if __name__ == "__main__":
         span_confirmation=args.span_confirmation,
         opening=args.opening,
         local_vote=args.local_vote,
+        stable_texture=args.stable_texture,
     )
