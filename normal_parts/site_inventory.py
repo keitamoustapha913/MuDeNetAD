@@ -51,6 +51,7 @@ from .site_smooth_span import SmoothSpan
 from .site_span_agreement import SpanAgreement
 from .site_span_residual import SpanResidual
 from .site_span_texture import SpanTexture
+from .site_stroke import Stroke
 from .site_surface_loss import SurfaceLoss
 from .site_surface_patch import SurfacePatch
 from .site_tip_rank import TipRank
@@ -95,6 +96,7 @@ class Inventory:
     contrast: RegionContrast | None = None
     spread: bool = False
     scuff: Scuff | None = None
+    stroke: Stroke | None = None
     span_residual: SpanResidual | None = None
     faint_opening: FaintOpening | None = None
     color_extent: ColorExtent | None = None
@@ -159,6 +161,7 @@ class Inventory:
         contrast=False,
         spread=False,
         scuff=False,
+        stroke=False,
         foreground=False,
         motion_interior=False,
         motion_context=False,
@@ -359,6 +362,10 @@ class Inventory:
             )
         if spread and model is not None and isinstance(model.model, RegionInventory):
             model.spread = True
+        if stroke and model is not None and isinstance(model.model, RegionInventory):
+            model.stroke = Stroke.learn(
+                model.model.materials.parts, train, validation, seed
+            )
         if scuff and model is not None and isinstance(model.model, RegionInventory):
             model.scuff = Scuff.learn(model.model.mix, train, validation, seed)
         if contrast and model is not None and isinstance(model.model, RegionInventory):
@@ -690,6 +697,8 @@ class Inventory:
             prior = self.contrast.predict(self.model.materials, image, prior)
         if self.spread:
             prior = spread_warning(self.model, image, prior)
+        if self.stroke is not None:
+            prior = self.stroke.predict(image, prior)
         if self.scuff is not None:
             prior = self.scuff.predict(self.model.mix, image, prior)
         if self.expansion is not None:
