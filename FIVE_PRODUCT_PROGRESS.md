@@ -115,6 +115,8 @@ The [surface coating network](SITE_SURFACE_COATING.md) learned from synthetic ma
 
 The [edge completion network](SITE_EDGE_COMPLETION.md) learned to reconstruct an intact boundary using the opposite side of the package. The review recovered one missed tear and improved three other outlines. Screw bag structural Dice rose to 80.766% and 77.762%. The five-product runs still miss 118 of 432 damaged products each.
 
+The [faint part network](SITE_FAINT_PARTS.md) learned from whole components extracted from healthy photos and blended into new locations at lower contrast. It improved three damaged bags at both seeds. Screw bag structural Dice reached 81.890% and 79.579%. Both runs now overlap 75 of 82 damaged bags. Fourteen of 15 pooled targets pass.
+
 The [distant context experiment](SITE_CONTEXT_WEIGHTS.md) trained a shared neural weighting rule on four products at a time. It reduced hidden-region prediction error on healthy examples of every held-out product at both seeds. Better prediction gave only a small increase in correctly located peaks at seed 42, from 314 to 317 of 561 logical cases. This standalone method still struggles with freely moving components.
 
 The [shared patch palette experiment](SITE_PATCH_PALETTE.md) recovered eight and six missed defects across screw bags and connectors. It added no healthy alarms. Pooled structural Dice reached 79.145% and 75.879%, with 86 and 80 complete structural misses. Direct thresholds found the same cases. Neural outlines modestly improved mean coverage.

@@ -500,9 +500,11 @@ def run(
     profile_inventory=False,
     surface_coating=False,
     edge_completion=False,
+    faint_parts=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    edge_completion = edge_completion or faint_parts
     surface_coating = surface_coating or edge_completion
     profile_inventory = profile_inventory or surface_coating
     cell_centerline = cell_centerline or profile_inventory
@@ -617,6 +619,10 @@ def run(
                 routed[-1] = template_review(
                     root, paths, routed[-1], site_edge_completion
                 )
+            if faint_parts:
+                from . import site_faint_parts
+
+                routed[-1] = template_review(root, paths, routed[-1], site_faint_parts)
         if all_defects:
             labels = [p.parent.name for p in paths]
             report(root.name, routed[-1], labels)
@@ -785,6 +791,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Reconstruct normal opposing sides to localize missing packaging",
     )
+    mode.add_argument(
+        "--faint-parts",
+        action="store_true",
+        help="Recognize faint insertions using components discovered in normal photos",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -819,4 +830,5 @@ if __name__ == "__main__":
         args.profile_inventory,
         args.surface_coating,
         args.edge_completion,
+        args.faint_parts,
     )
