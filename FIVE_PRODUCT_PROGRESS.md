@@ -15,6 +15,8 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Testing a common neural rule on a held-out product
 
+The [set edit experiment](SITE_SET_EDIT.md) learned to identify inserted parts and retrieve their outlines from healthy crops. Only bags qualified. Five-product logical Dice reached 55.24% and 57.34% with the existing pattern model on the other collections. Earlier matching produced similar pooled Dice but lower mean Dice.
+
 The [pattern count experiment](SITE_PATTERN_MASS.md) added a network trained on each product’s healthy images. It recovered overlap on 48 and 41 more logical cases. Marking the whole photo on those new alarms scored higher pooled Dice than the proposed outlines, leaving precise localization unresolved.
 
 The [photo-specific location check](SITE_PATTERN_MASS.md#verification-and-a-photo-specific-localization-test) scored 29.25% and 29.17% pooled logical Dice in isolation. Exchanging the same masks between alarmed photos reduced this to 16.00% and 17.91%. The signal remained weak on bags.
