@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Moving surface experiment
+
+The [relief network](SITE_RELIEF.md) recovered part of one additional cut on breakfast box 074 at both seeds, with no new healthy alarms. Complete structural misses on breakfast boxes fell to 10 and 11 of 90. This replay starts from the learned color outline alone. It excludes the separate bottle confirmation in the table below.
+
 ## Latest comparison with both optional color checks
 
 The [combined replay](SITE_CHROMA_FIELD.md) asks whether a color is unusual for its location and checks nearby areas for supporting evidence. The table shows seeds 42 and 7. A complete miss means the prediction did not touch the annotated damage.

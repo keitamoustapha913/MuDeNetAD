@@ -61,6 +61,7 @@ from .site_region_inventory import RegionInventory
 from .site_region_local import LocalPatches
 from .site_region_occupancy import Occupancy
 from .site_region_patterns import Patterns
+from .site_relief import Relief
 from .site_rim_color import RimColor
 from .site_scuff import Scuff
 from .site_shine import Shine
@@ -174,6 +175,7 @@ class Inventory:
     tip_rank: TipRank | None = None
     ragged_edge: RaggedEdge | None = None
     chroma_field: ChromaField | None = None
+    relief: Relief | None = None
 
     @classmethod
     def learn(
@@ -271,6 +273,7 @@ class Inventory:
         site_completion=False,
         color_fringe=False,
         chroma_field=None,
+        relief=False,
     ):
         break_check = break_check or site_completion
         extra_shape = extra_shape or color_fringe
@@ -697,6 +700,8 @@ class Inventory:
             )
             if chroma_field == "neural" and model.chroma_field is not None:
                 model.chroma_field.calibrate_neural(train, validation)
+        if model is not None and relief:
+            model.relief = Relief.learn(train, validation, seed)
         return model
 
     @classmethod
@@ -855,6 +860,8 @@ class Inventory:
             )
         if self.chroma_field is not None:
             prior = self.chroma_field.predict(image, prior)
+        if self.relief is not None:
+            prior = self.relief.predict(image, prior)
         return prior
 
     def _predict(self, image, initial=None, *, sources=None):

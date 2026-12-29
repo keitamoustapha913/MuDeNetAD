@@ -43,6 +43,9 @@ def main():
     parser.add_argument("roots", nargs=5, type=Path)
     options = parser.add_mutually_exclusive_group()
     options.add_argument(
+        "--relief", action="store_true", help="Audit the moving surface relief replay"
+    )
+    options.add_argument(
         "--chroma-field",
         action="store_true",
         help="Audit the learned spatial color replay",
@@ -58,6 +61,8 @@ def main():
     sources = SOURCES.copy()
     if args.chroma_field:
         sources["breakfast_box"] = "site_chroma_field_counts.csv"
+    if args.relief:
+        sources["breakfast_box"] = "site_relief_counts.csv"
     for product, source in sources.items():
         path = (
             args.counts_dir / f"{product}.csv"
