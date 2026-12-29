@@ -11,6 +11,7 @@ from .site_accessible_area import AccessibleArea
 from .site_aligned_support import AlignedSupport
 from .site_aperture import Aperture
 from .site_arc_gap import ArcGap
+from .site_arc_review import review as review_arc
 from .site_arc_search import ArcSearch
 from .site_arc_texture import ArcTexture
 from .site_axis_damage import AxisDamage
@@ -111,6 +112,7 @@ class Inventory:
     bare_ends: BareEnds | None = None
     arc_gap: ArcGap | None = None
     arc_search: ArcSearch | None = None
+    arc_review: str | None = None
     radial_scale: RadialScale | None = None
     outline: LocalDepth | None = None
     core_limit: float | None = None
@@ -201,6 +203,7 @@ class Inventory:
         tip_rank=False,
         arc_gap=False,
         arc_search=False,
+        arc_review=None,
         radial_scale=None,
         outline=None,
         outline_core=False,
@@ -298,6 +301,7 @@ class Inventory:
             (
                 arc_gap
                 or arc_search
+                or arc_review
                 or radial_scale
                 or faint_opening
                 or arc_texture
@@ -307,6 +311,8 @@ class Inventory:
             and isinstance(model.model, MobileInventory)
         ):
             model.arc_gap = ArcGap.learn(model.model.compact, train, validation, seed)
+            if arc_review and model.arc_gap is not None:
+                model.arc_review = arc_review
             if rim_color and model.arc_gap is not None:
                 model.rim_color = RimColor.learn(
                     model.model.compact,
@@ -832,6 +838,10 @@ class Inventory:
             )
         if self.accessible_area is not None:
             prior = self.accessible_area.predict(self.model, image, prior)
+        if self.arc_review is not None:
+            prior = review_arc(
+                self.model.compact, self.arc_gap, image, prior, self.arc_review
+            )
         return prior
 
     def _predict(self, image, initial=None, *, sources=None):

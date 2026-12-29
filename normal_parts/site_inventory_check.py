@@ -73,6 +73,7 @@ def check(
     wave_mode=None,
     arc_gap=False,
     arc_search=False,
+    arc_review=None,
     radial_scale=None,
     outline=None,
     edges=False,
@@ -165,6 +166,7 @@ def check(
         wave_mode=wave_mode,
         arc_gap=arc_gap,
         arc_search=arc_search,
+        arc_review=arc_review,
         radial_scale=radial_scale,
         outline=outline,
         edges=edges,
@@ -297,6 +299,7 @@ if __name__ == "__main__":
     parser.add_argument("--wave-mode", choices=WaveReview.modes)
     parser.add_argument("--arc-gap", action="store_true")
     parser.add_argument("--arc-search", action="store_true")
+    parser.add_argument("--arc-review", choices=("direct", "neural", "joint"))
     parser.add_argument("--radial-scale", choices=("direct", "learned"))
     parser.add_argument("--outline", choices=("stat", "learned"))
     parser.add_argument("--link-cells", choices=("direct", "learned"))
@@ -402,6 +405,7 @@ if __name__ == "__main__":
                 wave_mode=args.wave_mode,
                 arc_gap=args.arc_gap,
                 arc_search=args.arc_search,
+                arc_review=args.arc_review,
                 radial_scale=args.radial_scale,
                 outline=args.outline,
                 edges=args.edges,

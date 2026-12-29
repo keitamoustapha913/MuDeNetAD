@@ -12,7 +12,7 @@ from .site_audit import check
 SOURCES = {
     "juice_bottle": "site_variant_spread_counts.csv",
     "breakfast_box": "site_dark_fraction_counts.csv",
-    "screw_bag": "site_accessible_area_counts.csv",
+    "screw_bag": "site_arc_review_counts.csv",
     "pushpins": "site_color_fringe_counts.csv",
     "splicing_connectors": "site_wire_profile_counts.csv",
 }
