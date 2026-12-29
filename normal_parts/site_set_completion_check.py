@@ -501,9 +501,11 @@ def run(
     surface_coating=False,
     edge_completion=False,
     faint_parts=False,
+    insert_shapes=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    faint_parts = faint_parts or insert_shapes
     edge_completion = edge_completion or faint_parts
     surface_coating = surface_coating or edge_completion
     profile_inventory = profile_inventory or surface_coating
@@ -623,6 +625,12 @@ def run(
                 from . import site_faint_parts
 
                 routed[-1] = template_review(root, paths, routed[-1], site_faint_parts)
+            if insert_shapes:
+                from . import site_insert_shapes
+
+                routed[-1] = template_review(
+                    root, paths, routed[-1], site_insert_shapes
+                )
         if all_defects:
             labels = [p.parent.name for p in paths]
             report(root.name, routed[-1], labels)
@@ -796,6 +804,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Recognize faint insertions using components discovered in normal photos",
     )
+    mode.add_argument(
+        "--insert-shapes",
+        action="store_true",
+        help="Learn reflective insertion outlines from synthetic shapes",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -831,4 +844,5 @@ if __name__ == "__main__":
         args.surface_coating,
         args.edge_completion,
         args.faint_parts,
+        args.insert_shapes,
     )

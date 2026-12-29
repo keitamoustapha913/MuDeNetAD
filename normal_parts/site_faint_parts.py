@@ -33,7 +33,7 @@ def donors(images):
     return np.stack(pieces) if len(pieces) >= 12 else None
 
 
-def support(images):
+def locations(images):
     """Estimate where reflective components recur in the training photos."""
     freq = cv.blur(
         (np.stack([gray(im)[::4, ::4] for im in images]) > 145).mean(0), (9, 9)
@@ -42,12 +42,19 @@ def support(images):
     if n < 2:
         return None
     region = labels == 1 + stats[1:, 4].argmax()
-    core = region & (freq >= np.percentile(freq[region], 75))
     centers = np.column_stack(np.where(region)) * 4
     inside = ((centers >= 48) & (centers <= np.array(images[0].shape[:2]) - 48)).all(1)
     if not inside.any():
         return None
-    return centers[inside], core
+    return centers[inside], region, freq
+
+
+def support(images):
+    location = locations(images)
+    if location is None:
+        return None
+    centers, region, freq = location
+    return centers, region & (freq >= np.percentile(freq[region], 75))
 
 
 def features(g):
@@ -97,7 +104,7 @@ def train(data, seed, steps=950):
     torch.manual_seed(seed)
     x, y = data
     net = nn.Sequential(
-        nn.Conv2d(3, 12, 5, 2, 2),
+        nn.Conv2d(x.shape[1], 12, 5, 2, 2),
         nn.SiLU(),
         nn.Conv2d(12, 16, 3, 2, 1),
         nn.SiLU(),
@@ -124,7 +131,12 @@ def train(data, seed, steps=950):
 
 @torch.no_grad()
 def score(net, image):
-    a = torch.from_numpy(features(gray(image)))
+    return reflect(net, features(gray(image)))
+
+
+@torch.no_grad()
+def reflect(net, channels):
+    a = torch.from_numpy(channels)
     views = [(), (-2,), (-1,), (-2, -1)]
     b = net(
         torch.stack([a.flip(d) for d in views]).contiguous(
