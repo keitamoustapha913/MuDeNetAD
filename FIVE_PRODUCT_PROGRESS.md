@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Selecting the size of the outline
+
+The [cut outline comparison](SITE_CUT_EXTENT.md) improved Dice on box 056 from 40.93% to 50.68% and from 34.67% to 44.90%. The simpler threshold control matched or exceeded these results. The optional selector reduced accuracy on sharp simulated marks and improved it on faint ones. It left complete misses and healthy alarms unchanged.
+
 ## Cuts near moving component edges
 
 The [radial cut experiment](SITE_RADIAL_CUT.md) recovered part of one more damaged fruit in each replay without adding healthy alarms. Complete misses fell to 9 and 10 of 90 damaged boxes and 16 of 432 across all five products at both seeds. The second cut on the same fruit remained undetected.

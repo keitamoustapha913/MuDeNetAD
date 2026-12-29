@@ -86,3 +86,20 @@ class CutExtentTests(unittest.TestCase):
         features = describe(raw, raw, masks)
         self.assertTrue(np.isfinite(features).all())
         self.assertEqual(features.shape, (15,))
+
+    def test_inventory_preserves_default_and_selects_requested_model(self):
+        from normal_parts.site_inventory import Inventory
+
+        for mode, expected in [(True, radial.RadialCut), ("selected", CutExtent)]:
+            with (
+                patch.object(Inventory, "_discover", return_value=Inventory(object())),
+                patch.object(expected, "learn") as fit,
+            ):
+                inventory = Inventory.learn([], [], 7, radial_cut=mode)
+                self.assertIs(inventory.radial_cut, fit.return_value)
+                fit.assert_called_once_with([], [], 7)
+        with (
+            patch.object(Inventory, "_discover", return_value=Inventory(object())),
+            self.assertRaisesRegex(ValueError, "Unknown radial cut mode"),
+        ):
+            Inventory.learn([], [], 7, radial_cut="unknown")

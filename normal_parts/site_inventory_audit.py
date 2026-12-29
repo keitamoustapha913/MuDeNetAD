@@ -43,6 +43,9 @@ def main():
     parser.add_argument("roots", nargs=5, type=Path)
     options = parser.add_mutually_exclusive_group()
     options.add_argument(
+        "--cut-extent", action="store_true", help="Audit learned cut outline selection"
+    )
+    options.add_argument(
         "--radial-cut", action="store_true", help="Audit the selected radial cut replay"
     )
     options.add_argument(
@@ -68,6 +71,8 @@ def main():
         sources["breakfast_box"] = "site_relief_counts.csv"
     if args.radial_cut:
         sources["breakfast_box"] = "site_radial_cut_counts.csv"
+    if args.cut_extent:
+        sources["breakfast_box"] = "site_cut_extent_counts.csv"
     for product, source in sources.items():
         path = (
             args.counts_dir / f"{product}.csv"

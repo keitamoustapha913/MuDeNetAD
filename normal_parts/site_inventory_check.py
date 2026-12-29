@@ -343,7 +343,15 @@ if __name__ == "__main__":
     parser.add_argument("--oriented-mark", action="store_true")
     parser.add_argument("--chroma-field", choices=("direct", "learned", "neural"))
     parser.add_argument("--relief", action="store_true")
-    parser.add_argument("--radial-cut", action="store_true")
+    cuts = parser.add_mutually_exclusive_group()
+    cuts.add_argument("--radial-cut", action="store_true")
+    cuts.add_argument(
+        "--cut-extent",
+        action="store_const",
+        const="selected",
+        dest="radial_cut",
+        help="Select the radial cut outline using simulated validation edits",
+    )
     parser.add_argument("--dark-fraction", choices=("direct", "learned"))
     parser.add_argument("--wire-profile", choices=("direct", "neural", "fused"))
     parser.add_argument("--part-detail", choices=("aligned", "coarse", "joint"))

@@ -25,6 +25,7 @@ from .site_color_density import UnseenColor
 from .site_color_extent import ColorExtent
 from .site_color_reach import ColorReach
 from .site_compact_core import Interior
+from .site_cut_extent import CutExtent
 from .site_dark_fraction import DarkFraction
 from .site_deficit_review import review as review_deficit
 from .site_depletion import Depletion
@@ -177,7 +178,7 @@ class Inventory:
     ragged_edge: RaggedEdge | None = None
     chroma_field: ChromaField | None = None
     relief: Relief | None = None
-    radial_cut: RadialCut | None = None
+    radial_cut: RadialCut | CutExtent | None = None
 
     @classmethod
     def learn(
@@ -706,7 +707,10 @@ class Inventory:
         if model is not None and relief:
             model.relief = Relief.learn(train, validation, seed)
         if model is not None and radial_cut:
-            model.radial_cut = RadialCut.learn(train, validation, seed)
+            if radial_cut not in (True, "selected"):
+                raise ValueError(f"Unknown radial cut mode {radial_cut}")
+            detector = CutExtent if radial_cut == "selected" else RadialCut
+            model.radial_cut = detector.learn(train, validation, seed)
         return model
 
     @classmethod
