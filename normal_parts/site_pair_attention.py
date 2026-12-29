@@ -204,7 +204,7 @@ def outline(
     return outputs
 
 
-def evaluate(images, group):
+def evaluate(images, group, *, surfaces=False):
     if group.count != 2:
         return None
     train, _, test = images
@@ -259,9 +259,15 @@ def evaluate(images, group):
     sites = np.median(rows[0][:, :2, 5:], 0)
     span = sites[1, 0] - sites[0, 0]
 
+    changes = {}
+    if surfaces:
+        from .site_paired_surfaces import review
+
+        changes = review(images, axis)
+
     def masks():
-        for im, r, x, d, pred in zip(
-            colors[2], rows[2], hist[2], delta[2], predicted, strict=True
+        for i, (im, r, x, d, pred) in enumerate(
+            zip(colors[2], rows[2], hist[2], delta[2], predicted, strict=True)
         ):
             result = outline(
                 im.shape,
@@ -278,6 +284,9 @@ def evaluate(images, group):
                 keep,
                 im,
             )
+            if i in changes:
+                yield [changes[i]] * len(result)
+                continue
             yield [
                 cv.resize(
                     np.uint8(m.T if axis else m),

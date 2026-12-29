@@ -77,6 +77,8 @@ The [visible parts experiment](SITE_VISIBLE_PARTS.md) reduced oversized warnings
 
 The [material mixing and local patch checks](SITE_MATERIAL_INTERLEAVING.md) brought breakfast-box combined Dice to 81.66% and 82.13%. All five standalone products now pass pooled logical and combined Dice at both seeds. Structural Dice reached 59.95% and 60.24% across the five products. Five more damaged boxes were detected in each run, with no new healthy alarms. All five structural targets remain open.
 
+The [paired surface review](SITE_PAIRED_SURFACES.md) raised standalone connector structural Dice from 25.63% to 86.48% at both seeds. Eleven of 15 pooled targets now pass. Structural Dice across all five reached 67.58% and 67.92%. Seven more damaged connectors gained overlap, but 43 of 85 remain complete misses. The surface review uses learned appearance templates and hand-designed rules.
+
 The [distant context experiment](SITE_CONTEXT_WEIGHTS.md) trained a shared neural weighting rule on four products at a time. It reduced hidden-region prediction error on healthy examples of every held-out product at both seeds. Better prediction gave only a small increase in correctly located peaks at seed 42, from 314 to 317 of 561 logical cases. This standalone method still struggles with freely moving components.
 
 The [shared patch palette experiment](SITE_PATCH_PALETTE.md) recovered eight and six missed defects across screw bags and connectors. It added no healthy alarms. Pooled structural Dice reached 79.145% and 75.879%, with 86 and 80 complete structural misses. Direct thresholds found the same cases. Neural outlines modestly improved mean coverage.
