@@ -36,6 +36,7 @@ from .site_faint_opening import FaintOpening
 from .site_fine_change import FineChange
 from .site_inventory_edges import InventoryEdges
 from .site_link_cells import LinkCells
+from .site_link_edit import SupportPrediction
 from .site_mass_geometry import weights
 from .site_material_codes import MaterialCodes
 from .site_material_reconstruction import MaterialReconstruction
@@ -150,6 +151,7 @@ class Inventory:
     oriented_mark: OrientedMark | None = None
     dark_fraction: DarkFraction | None = None
     wire_profile: WireProfile | None = None
+    link_edit: SupportPrediction | None = None
     faint_opening: FaintOpening | None = None
     color_extent: ColorExtent | None = None
     color_reach: ColorReach | None = None
@@ -227,6 +229,7 @@ class Inventory:
         oriented_mark=False,
         dark_fraction=None,
         wire_profile=None,
+        link_edit=False,
         expansion=False,
         contrast=False,
         spread=False,
@@ -595,6 +598,10 @@ class Inventory:
         if contact and model is not None and isinstance(model.model, BorderLink):
             reg = model.part_detail.registration if model.part_detail else None
             model.contact = Contact.learn(model.model.bridge, train, seed, reg)
+        if link_edit and model is not None and isinstance(model.model, BorderLink):
+            model.link_edit = SupportPrediction.learn(
+                model.model.bridge, train, validation, seed
+            )
         if wire_profile and model is not None and isinstance(model.model, BorderLink):
             detail = model.span_detail or SpanDetail.learn(
                 model.model.bridge, train, validation, seed
@@ -1030,6 +1037,8 @@ class Inventory:
             prior = self.contact.predict(self.model.bridge, image, prior)
         if self.wire_profile is not None:
             prior = self.wire_profile.predict(image, prior)
+        if self.link_edit is not None:
+            prior = self.link_edit.refine(self.model.bridge, image, prior)
         if self.axis is not None:
             return self.axis.options(self.model.mass, image, prior)["axis"]
         return prior

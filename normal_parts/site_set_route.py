@@ -74,7 +74,21 @@ def report(repairs, proposals, truth, mobile, *, methods=METHODS):
         )
 
 
-def check(roots, *, spans=False):
+LINK_METHODS = ("base", "color", "both", "bounded")
+
+
+def link_routes(mobile, links):
+    # A reliable mobile inventory keeps priority over paired discovery.
+    result = links.copy()
+    for seed, rows in mobile.items():
+        chosen = rows.get(("context", 0.25), rows["shape"])
+        result[seed] = dict.fromkeys(LINK_METHODS, chosen)
+    return result
+
+
+def check(roots, *, spans=False, links=False):
+    spans = spans or links
+    methods = LINK_METHODS if links else SPAN_METHODS if spans else METHODS
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Supply five distinct collections")
     products, truth, proposals, mobile = {}, {}, {}, {}
@@ -84,6 +98,11 @@ def check(roots, *, spans=False):
             for rows in mobile[root].values():
                 if "rule" not in rows:
                     rows.update(dict.fromkeys(SPAN_METHODS, rows["shape"]))
+        if links:
+            from .site_link_edit_check import check as paired
+
+            alternatives = paired(root) if len(mobile[root]) < 2 else {}
+            mobile[root] = link_routes(mobile[root], alternatives)
         products[root], truth[root] = load(root)
         proposals[root] = [None, None]
         if len(mobile[root]) < 2:
@@ -96,7 +115,7 @@ def check(roots, *, spans=False):
         proposals,
         truth,
         mobile,
-        methods=SPAN_METHODS if spans else METHODS,
+        methods=methods,
     )
 
 
@@ -106,5 +125,10 @@ if __name__ == "__main__":
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     parser.add_argument("--spans", action="store_true")
+    parser.add_argument(
+        "--links",
+        action="store_true",
+        help="Include length edits and try paired supports when mobile discovery declines",
+    )
     args = parser.parse_args()
-    check(args.roots, spans=args.spans)
+    check(args.roots, spans=args.spans, links=args.links)

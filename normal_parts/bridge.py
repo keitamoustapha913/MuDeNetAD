@@ -185,7 +185,7 @@ class Bridge:
         return im.swapaxes(0, 1).copy() if self.axis else im
 
     @torch.no_grad()
-    def options(self, image, *, span_cut=None):
+    def options(self, image, *, span_cut=None, support_model=None):
         im = self.orient(image)
         boxes = ends(im, self.cut, self.response)
         out = np.zeros(im.shape[:2], "uint8")
@@ -250,7 +250,18 @@ class Bridge:
                 if mask.sum() / (right - left) > self.thick * 1.5:
                     out[:, left:right] = mask
                     kind = "multiple"
-                elif (sizes != label).any():
+                elif (
+                    support_model is not None
+                    and (
+                        learned := support_model.options(
+                            self, out.shape, boxes, (mask, points, color)
+                        )
+                    )
+                    is not None
+                ):
+                    out = learned
+                    kind = "type"
+                elif support_model is None and (sizes != label).any():
                     out[:, left:right] = mask
                     expected = self.heights[label]
                     for i, (edge, y, h) in enumerate(

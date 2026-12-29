@@ -15,6 +15,8 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Testing a common neural rule on a held-out product
 
+The [connector margin experiment](SITE_LINK_EDIT.md) improved mean Dice on 21 size conflicts from about 73% to 85–86%. Adding paired discovery to the five-product replay reached 71.44% and 73.24% pooled logical Dice. Most of the gain came from the existing paired detector.
+
 The [length edit network](SITE_SPAN_EDIT.md) used the partner’s length to localize 40 and 32 more logical bag defects than its local control at the 0.25 cutoff. Five-product pooled logical Dice reached 58.94% and 61.76% in the replay. Only bags qualified for this check.
 
 The [set edit experiment](SITE_SET_EDIT.md) learned to identify inserted parts and retrieve their outlines from healthy crops. Only bags qualified. Five-product logical Dice reached 55.24% and 57.34% with the existing pattern model on the other collections. Earlier matching produced similar pooled Dice but lower mean Dice.

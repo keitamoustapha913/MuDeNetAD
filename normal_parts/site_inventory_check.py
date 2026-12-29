@@ -111,6 +111,7 @@ def check(
     relief=False,
     radial_cut=False,
     wire_profile=None,
+    link_edit=False,
     expansion=False,
     contrast=False,
     spread=False,
@@ -207,6 +208,7 @@ def check(
         relief=relief,
         radial_cut=radial_cut,
         wire_profile=wire_profile,
+        link_edit=link_edit,
         expansion=expansion,
         contrast=contrast,
         spread=spread,
@@ -354,6 +356,11 @@ if __name__ == "__main__":
     )
     parser.add_argument("--dark-fraction", choices=("direct", "learned"))
     parser.add_argument("--wire-profile", choices=("direct", "neural", "fused"))
+    parser.add_argument(
+        "--link-edit",
+        action="store_true",
+        help="Refine support size warnings using learned attachment margins",
+    )
     parser.add_argument("--part-detail", choices=("aligned", "coarse", "joint"))
     parser.add_argument("--aligned-support", action="store_true")
     parser.add_argument("--expansion", action="store_true")
@@ -460,6 +467,7 @@ if __name__ == "__main__":
                 relief=args.relief,
                 radial_cut=args.radial_cut,
                 wire_profile=args.wire_profile,
+                link_edit=args.link_edit,
                 expansion=args.expansion,
                 contrast=args.contrast,
                 spread=args.spread,

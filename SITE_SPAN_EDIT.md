@@ -56,3 +56,5 @@ python -m unittest discover -s tests -p 'test_site_*edit.py'
 ```
 
 The [comparison](normal_parts/site_span_edit_check.py) reproduced the six neural variants' per-photo pixel counts at both seeds when retrained on cached measurements. The five-product table combines those records with previously computed predictions from the other collections.
+
+A subsequent full run of `site_set_route --spans` from all five photo collections reproduced the printed aggregate results at both seeds. All six methods matched on pooled logical Dice, mean logical Dice, hit counts and healthy alarms to the reported precision. This verifies aggregate reproducibility on these collections. It does not check pixel identity.
