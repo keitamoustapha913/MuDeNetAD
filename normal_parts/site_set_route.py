@@ -191,7 +191,9 @@ def check(
     joint_residue=False,
     available_space=False,
     span_confirmation=False,
+    opening=False,
 ):
+    span_confirmation = span_confirmation or opening
     available_space = available_space or span_confirmation
     origins, palettes = {}, {}
     joint_residue = joint_residue or available_space
@@ -382,6 +384,11 @@ def check(
             )
             for root, rows in mobile.items()
         }
+    if opening:
+        from . import site_opening as surface
+
+        methods = surface.METHODS
+        mobile = {root: surface.extend(root, rows) for root, rows in mobile.items()}
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -487,6 +494,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Check uncertain length warnings against recurring contour profiles",
     )
+    parser.add_argument(
+        "--opening",
+        action="store_true",
+        help="Learn to locate exposed background inside a healthy outline",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -507,4 +519,5 @@ if __name__ == "__main__":
         joint_residue=args.joint_residue,
         available_space=args.available_space,
         span_confirmation=args.span_confirmation,
+        opening=args.opening,
     )

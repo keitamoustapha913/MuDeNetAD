@@ -30,18 +30,18 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with fewer manual rules
 
-The [length confirmation experiment](SITE_SPAN_CONFIRMATION.md) reduced false alarms on healthy screw bags from 10 to 3 and 4. Rechecking color recovered one missed damaged bag in each run. The experimental pipeline passes 13 of 15 pooled targets at both seeds. Breakfast boxes and screw bags still fall short on structural localization. Pairs show seeds 42 and 7.
+The [opening experiment](SITE_OPENING.md) improved all 15 changed screw-bag predictions in each run. Complete structural misses fell from 25 to 21 of 82 damaged bags. The [earlier length check](SITE_SPAN_CONFIRMATION.md) reduced healthy bag alarms from 10 to 3 and 4. The experimental pipeline passes 13 of 15 pooled targets at both seeds. Breakfast boxes and screw bags still fall short on structural localization. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Juice bottle | 86.872 / 87.011 | 85.876 / 86.092 | 86.758 / 86.917 |
 | Breakfast box | 86.134 / 82.536 | 78.034 / 72.886 | 84.075 / 81.188 |
-| Screw bag | 95.313 / 95.097 | 61.004 / 56.935 | 94.692 / 94.459 |
+| Screw bag | 95.313 / 95.097 | 67.379 / 63.702 | 94.773 / 94.539 |
 | Pushpins | 91.818 / 91.814 | 85.540 / 86.111 | 91.726 / 91.733 |
 | Splicing connectors | 95.492 / 95.432 | 85.443 / 85.660 | 94.954 / 94.909 |
-| **All five** | **91.795 / 90.977** | **79.552 / 76.125** | **90.538 / 89.751** |
+| **All five** | **91.795 / 90.977** | **79.845 / 76.415** | **90.564 / 89.776** |
 
-Mean combined Dice per defective photo reached 71.898% and 71.613%. There were 8 and 9 complete logical misses, 79 and 76 structural misses, and 8 and 15 healthy alarms. The detector still uses engineered rules and has benefited from benchmark feedback.
+Mean combined Dice per defective photo reached 72.465% and 72.175%. There were 8 and 9 complete logical misses, 75 and 72 structural misses, and 8 and 15 healthy alarms. The detector still uses engineered rules and has benefited from benchmark feedback.
 
 ## Testing a common neural rule on a held-out product
 
