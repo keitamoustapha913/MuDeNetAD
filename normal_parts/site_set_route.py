@@ -86,7 +86,8 @@ def link_routes(mobile, links):
     return result
 
 
-def check(roots, *, spans=False, links=False, transfer=False):
+def check(roots, *, spans=False, links=False, transfer=False, cells=False):
+    transfer = transfer or cells
     links = links or transfer
     sources = {} if transfer else None
     spans = spans or links
@@ -118,6 +119,11 @@ def check(roots, *, spans=False, links=False, transfer=False):
 
         methods = transfer_methods
         mobile = {root: extend(root, rows, sources) for root, rows in mobile.items()}
+    if cells:
+        from . import site_stable_cells_check as stable
+
+        methods = stable.METHODS
+        mobile = {root: stable.extend(root, rows) for root, rows in mobile.items()}
     report(
         dict(folds(products, per_cell=True)),
         proposals,
@@ -143,5 +149,16 @@ if __name__ == "__main__":
         action="store_true",
         help="Try transferring mobile edit reasoning to regional inventories after paired discovery",
     )
+    parser.add_argument(
+        "--cells",
+        action="store_true",
+        help="After transfer, learn stable spatial cells before falling back to pattern repair",
+    )
     args = parser.parse_args()
-    check(args.roots, spans=args.spans, links=args.links, transfer=args.transfer)
+    check(
+        args.roots,
+        spans=args.spans,
+        links=args.links,
+        transfer=args.transfer,
+        cells=args.cells,
+    )
