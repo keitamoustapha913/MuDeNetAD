@@ -690,11 +690,13 @@ class Inventory:
                 if model.extra_shape is not None:
                     model.extra_shape.fringe = color_fringe
         if model is not None and chroma_field is not None:
-            if chroma_field not in ("learned", "direct"):
+            if chroma_field not in ("learned", "direct", "neural"):
                 raise ValueError(f"Unknown chroma field method {chroma_field}")
             model.chroma_field = ChromaField.learn(
-                train, validation, seed, learned=chroma_field == "learned"
+                train, validation, seed, learned=chroma_field != "direct"
             )
+            if chroma_field == "neural" and model.chroma_field is not None:
+                model.chroma_field.calibrate_neural(train, validation)
         return model
 
     @classmethod

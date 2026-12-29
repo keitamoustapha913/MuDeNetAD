@@ -1339,3 +1339,7 @@ In the [four-product training experiment](SITE_POOLED_PATCH.md), we trained the 
 ## Can an independent neural check help when the inventory leaves a photo blank?
 
 The [color and location review](SITE_PALETTE_AGREEMENT.md) recovered a small red mark on bottle 009 at seed 42. The number of completely missed physical defects fell from 19 to 18 out of 432 without a new healthy alarm. Mean combined Dice rose from 79.87% to 79.95%. Seed 7 already found that mark and kept its previous results. In a separate probe, five network starts pointed to the same defect, but only two produced a score above the healthy peak threshold. These are paired experiments and the main inventory table remains unchanged.
+
+## Learning stable color patterns
+
+The [spatial color check](SITE_CHROMA_FIELD.md) found the unusual material in breakfast box 038 in both runs and the foreign object in 012 in the run that missed it. On 038 the neural outline reached 83.57% and 80.91% Dice. The paired replay reduced complete structural misses across all five products from 19 and 20 to 18 in each run, with no additional healthy alarms. The test did not alter the other four products. The check abstained on pushpins. These figures use the inventory baseline without the separate bottle review.

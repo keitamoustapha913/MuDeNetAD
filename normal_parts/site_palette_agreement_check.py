@@ -29,13 +29,16 @@ def review_controls(model, image, *, spatial_only=False):
     return joint, np.array([context, learned, context and learned, joint.any()])
 
 
-def check(roots, *, spatial_only=False):
+def check(roots, *, spatial_only=False, chroma_field=False):
     if (
         len(roots) != len(SOURCES)
         or {r.name for r in roots} != set(SOURCES)
         or len({r.resolve() for r in roots}) != len(roots)
     ):
         raise ValueError("Provide each distinct collection exactly once")
+    archives = SOURCES.copy()
+    if chroma_field:
+        archives["breakfast_box"] = "site_chroma_field_counts.csv"
     sources = {42: {}, 7: {}}
     results = {42: {}, 7: {}}
 
@@ -48,7 +51,7 @@ def check(roots, *, spatial_only=False):
             source[root] = Agreement.source(train, seed)
         print("prepared", root.name, flush=True)
     for root in roots:
-        runs = load(Path(__file__).resolve().parents[1] / SOURCES[root.name])
+        runs = load(Path(__file__).resolve().parents[1] / archives[root.name])
         train = healthy(root, "train")
         validation = healthy(root, "validation")
         for seed, source in sources.items():
@@ -119,8 +122,13 @@ def check(roots, *, spatial_only=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs=5, type=Path)
+    parser.add_argument(
+        "--chroma-field",
+        action="store_true",
+        help="Review the spatial color inventory replay",
+    )
     parser.add_argument("--spatial-only", action="store_true")
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     args = parser.parse_args()
-    check(args.roots, spatial_only=args.spatial_only)
+    check(args.roots, spatial_only=args.spatial_only, chroma_field=args.chroma_field)

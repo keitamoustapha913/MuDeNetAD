@@ -41,7 +41,13 @@ def load(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs=5, type=Path)
-    parser.add_argument(
+    options = parser.add_mutually_exclusive_group()
+    options.add_argument(
+        "--chroma-field",
+        action="store_true",
+        help="Audit the learned spatial color replay",
+    )
+    options.add_argument(
         "--counts-dir",
         type=Path,
         help="Use fresh product CSVs instead of the archived experiments",
@@ -49,7 +55,10 @@ def main():
     args = parser.parse_args()
     cv.setNumThreads(1)
     data = {42: ({}, None), 7: ({}, None)}
-    for product, source in SOURCES.items():
+    sources = SOURCES.copy()
+    if args.chroma_field:
+        sources["breakfast_box"] = "site_chroma_field_counts.csv"
+    for product, source in sources.items():
         path = (
             args.counts_dir / f"{product}.csv"
             if args.counts_dir

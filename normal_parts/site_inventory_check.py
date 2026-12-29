@@ -337,7 +337,7 @@ if __name__ == "__main__":
     parser.add_argument("--contact", action="store_true")
     parser.add_argument("--moving-surface", action="store_true")
     parser.add_argument("--oriented-mark", action="store_true")
-    parser.add_argument("--chroma-field", choices=("direct", "learned"))
+    parser.add_argument("--chroma-field", choices=("direct", "learned", "neural"))
     parser.add_argument("--dark-fraction", choices=("direct", "learned"))
     parser.add_argument("--wire-profile", choices=("direct", "neural", "fused"))
     parser.add_argument("--part-detail", choices=("aligned", "coarse", "joint"))

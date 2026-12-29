@@ -97,6 +97,20 @@ def fit_boundary(train, mean, scale, core, seed):
     return net.eval()
 
 
+def strongest_component(logits, core):
+    """Sum positive neural evidence within each connected part of the stable area."""
+    _, labels = cv.connectedComponents(((logits > 0) & core).astype("B"))
+    totals = np.bincount(labels.ravel(), weights=logits.ravel())
+    totals[0] = 0
+    chosen = totals.argmax()
+    return float(totals[chosen]), (labels == chosen) & (chosen != 0)
+
+
+@torch.no_grad()
+def neural_field(x, net):
+    return net(torch.from_numpy(x).permute(2, 0, 1)[None])[0, 0].numpy()
+
+
 @dataclass
 class ChromaField:
     mean: np.ndarray
@@ -104,6 +118,7 @@ class ChromaField:
     core: np.ndarray
     limit: float
     net: nn.Module | None = None
+    neural_limit: float | None = None
 
     @classmethod
     def learn(cls, train, validation, seed, learned=True):
@@ -124,17 +139,35 @@ class ChromaField:
         net = fit_boundary(train, mean, scale, core, seed) if learned else None
         return cls(mean, scale, core, limit, net)
 
+    def calibrate_neural(self, train, validation):
+        if self.net is None or not len(train) or not len(validation):
+            raise ValueError(
+                "Neural calibration needs a network and both normal splits"
+            )
+        limit = 0.0
+        for split in (train, validation):
+            for image in split:
+                x, _ = features(image, self.mean, self.scale)
+                strength, _ = strongest_component(neural_field(x, self.net), self.core)
+                limit = max(limit, strength)
+        self.neural_limit = limit
+
     @torch.no_grad()
     def predict(self, image, prior):
         if prior.any():
             return prior
         x, response = features(image, self.mean, self.scale)
-        if response[self.core].max() <= self.limit:
-            return prior
-        learned = None
-        if self.net is not None:
-            learned = self.net(torch.from_numpy(x).permute(2, 0, 1)[None])[0, 0].numpy()
-        selected = segment(response, self.core, self.limit, learned)
+        if self.neural_limit is not None:
+            strength, selected = strongest_component(
+                neural_field(x, self.net), self.core
+            )
+            if strength <= self.neural_limit:
+                return prior
+        else:
+            if response[self.core].max() <= self.limit:
+                return prior
+            learned = None if self.net is None else neural_field(x, self.net)
+            selected = segment(response, self.core, self.limit, learned)
         return (
             cv.resize(
                 selected.astype("B"), prior.shape[::-1], interpolation=cv.INTER_NEAREST

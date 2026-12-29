@@ -19,7 +19,7 @@ from .site_inventory_audit import SOURCES, load
 def compare(roots):
     if len(roots) != len(SOURCES) or {r.name for r in roots} != set(SOURCES):
         raise ValueError("Provide all five collections")
-    output = {(s, m): {} for s in (42, 7) for m in ("direct", "learned")}
+    output = {(s, m): {} for s in (42, 7) for m in ("direct", "learned", "neural")}
     for root in roots:
         train = load_normals(root / "train/good")
         validation = load_normals(root / "validation/good")
@@ -32,18 +32,25 @@ def compare(roots):
                 (field.limit, int(field.core.sum())) if field else "abstain",
                 flush=True,
             )
-            for mode in ("direct", "learned"):
+            for mode in ("direct", "learned", "neural"):
                 output[seed, mode][root.name] = rows.copy()
             if field is None:
                 continue
             direct = replace(field, net=None)
+            neural = replace(field)
+            neural.calibrate_neural(train, validation)
+            print(root.name, seed, "neural limit", neural.neural_limit, flush=True)
             for key, (a, _, p) in rows.items():
                 if p:
                     continue
                 path = root / "test" / (key + ".png")
                 image = read(path)
                 blank = np.zeros(image.shape[:2], bool)
-                for mode, model in (("direct", direct), ("learned", field)):
+                for mode, model in (
+                    ("direct", direct),
+                    ("learned", field),
+                    ("neural", neural),
+                ):
                     mask = model.predict(image, blank)
                     if not mask.any():
                         continue

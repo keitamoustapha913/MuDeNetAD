@@ -4,7 +4,14 @@ from unittest.mock import patch
 import numpy as np
 import torch
 
-from normal_parts.site_chroma_field import ChromaField, fields, segment, stable
+from normal_parts.site_chroma_field import (
+    ChromaField,
+    fields,
+    segment,
+    stable,
+    strongest_component,
+)
+from normal_parts.site_chroma_field_probe import transfers, trial
 from normal_parts.site_inventory import Inventory
 
 
@@ -29,6 +36,54 @@ class ChromaFieldTests(unittest.TestCase):
             self.assertIsNone(
                 Inventory.learn(self.train, self.val, 42, chroma_field="direct")
             )
+
+    def test_neural_alarm_uses_connected_evidence_inside_stable_area(self):
+        logits = np.full((10, 12), -1.0, dtype="f")
+        logits[1:4, 1:4] = 1
+        logits[8, 8] = 8
+        logits[0, 11] = 20
+        core = np.ones_like(logits, bool)
+        core[0, 11] = False
+        score, region = strongest_component(logits, core)
+        self.assertEqual(score, 9)
+        self.assertEqual(region.sum(), 9)
+        score, region = strongest_component(logits, core & False)
+        self.assertEqual(score, 0)
+        self.assertFalse(region.any())
+
+    def test_neural_calibration_keeps_ties_and_checks_both_splits(self):
+        model = ChromaField.learn(self.train, self.val, 42, learned=False)
+        with self.assertRaises(ValueError):
+            model.calibrate_neural(self.train, self.val)
+        model.net = torch.nn.Identity()
+        logits = np.ones(model.core.shape, "f")
+        with patch(
+            "normal_parts.site_chroma_field.neural_field",
+            side_effect=[logits] * 3 + [logits * 2, logits * 2, logits * 3],
+        ):
+            model.calibrate_neural(self.train, self.val)
+            blank = np.zeros(self.image.shape[:2], bool)
+            self.assertFalse(model.predict(self.image, blank).any())
+            self.assertTrue(model.predict(self.image, blank).any())
+
+    def test_copy_controls_share_the_target_and_preserve_the_source(self):
+        core = np.zeros((32, 40), bool)
+        core[15, 20] = True
+        donor = np.broadcast_to(
+            np.arange(160, dtype=np.uint8)[None, :, None], self.image.shape
+        ).copy()
+        original = self.image.copy()
+        same, other, mask = transfers(
+            self.image, donor, core, np.random.default_rng(42)
+        )
+        self.assertEqual(mask.sum(), 48 * 48)
+        np.testing.assert_array_equal(same[mask], donor[mask])
+        np.testing.assert_array_equal(same[~mask], original[~mask])
+        np.testing.assert_array_equal(other[~mask], original[~mask])
+        np.testing.assert_array_equal(self.image, original)
+        self.assertFalse(np.array_equal(same, other))
+        with self.assertRaises(ValueError):
+            trial([], [self.image])
 
     def test_equal_channel_offsets_cancel_at_every_scale(self):
         np.testing.assert_array_equal(fields(self.image), fields(self.image + 40))
