@@ -29,10 +29,10 @@ def views(image, points, scale, angles):
     return cv.remap(gray, grid, None, cv.INTER_LINEAR).reshape(coords.shape[:-1])
 
 
-def realign(image, span, record, *, exclude=True):
-    scores, _, grid = record
+def aligned_pair(image, span, record, *, exclude=True):
+    _, _, grid = record
     points = grid[:2, 24, 5]
-    _, _, endpoint, scale, patterns = span.dense
+    _, _, _, scale, patterns = span.dense
     angles = np.broadcast_to(np.arange(0, 360, 3), (2, 120))
     crops = views(image, points, scale, angles).astype("f")
     profile = patterns[0][::2, 18:46:2].mean(1)
@@ -44,10 +44,23 @@ def realign(image, span, record, *, exclude=True):
         votes[~valid] = -np.inf
     chosen = votes.argmax(1) * 3
     aligned, axes = sample(image, points, scale, chosen[:, None], compact=False)
-    ends = extent_dense.measure(endpoint, aligned[:, 0])
+
     change = abs((chosen - degree(grid[:2]) + 180) % 360 - 180).max()
+    return aligned[:, 0], axes[:, 0], change
+
+
+def realign(image, span, record, *, exclude=True):
+    pair = aligned_pair(image, span, record, exclude=exclude)
+    if pair is None:
+        return None
+    aligned, axes, change = pair
+    ends = extent_dense.measure(span.dense[2], aligned)
     mask = extent_dense.outline(
-        image.shape[:2], (scores, ends, axes[:, 0]), span.limits, patterns, extra=False
+        image.shape[:2],
+        (record[0], ends, axes),
+        span.limits,
+        span.dense[-1],
+        extra=False,
     )
     return change, mask
 

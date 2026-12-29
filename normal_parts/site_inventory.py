@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from . import site_occlusion
 from .local_depth import LocalDepth, depth, near_core, typical_peak
 from .masked_outline import OutlineInspector
 from .site_aligned_support import AlignedSupport
@@ -138,6 +139,7 @@ class Inventory:
     surface_loss: SurfaceLoss | None = None
     turn_review: TurnReview | None = None
     redirect: bool = False
+    occlusion: int | None = None
     color_choice: ColorChoice | None = None
     aperture: Aperture | None = None
     paired_boundary: PairedBoundary | None = None
@@ -213,6 +215,7 @@ class Inventory:
         surface_loss=False,
         turn_review=False,
         redirect=False,
+        occlusion=False,
         color_choice=False,
         aperture=False,
         paired_boundary=False,
@@ -324,6 +327,13 @@ class Inventory:
             model.short_extra = ShortExtra.learn(model.model.span, validation)
         if redirect and model is not None and isinstance(model.model, MobileInventory):
             model.redirect = model.model.span is not None
+        if (
+            occlusion
+            and model is not None
+            and isinstance(model.model, MobileInventory)
+            and model.model.span is not None
+        ):
+            model.occlusion = site_occlusion.margin(model.model.span, train)
         if (
             turn_review
             and model is not None
@@ -640,7 +650,7 @@ class Inventory:
 
     def predict(self, image):
         sources = {}
-        if self.turn_review is None and not self.redirect:
+        if self.turn_review is None and not self.redirect and self.occlusion is None:
             prior = self._predict(image, sources=sources)
         else:
             records = []
@@ -687,6 +697,10 @@ class Inventory:
             )
         if self.redirect:
             prior = redirect_review(image, self.model.span, prior, records)
+        if self.occlusion is not None:
+            prior = site_occlusion.review(
+                image, self.model, prior, records, self.occlusion
+            )
         return prior
 
     def _predict(self, image, initial=None, *, sources=None):
