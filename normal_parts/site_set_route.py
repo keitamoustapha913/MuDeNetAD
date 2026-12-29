@@ -199,7 +199,9 @@ def check(
     color_review=False,
     residue_review=False,
     end_surface=False,
+    free_ends=False,
 ):
+    end_surface = end_surface or free_ends
     residue_review = residue_review or end_surface
     color_review = color_review or residue_review
     repeated_surface = repeated_surface or color_review
@@ -361,6 +363,8 @@ def check(
             root: spread.extend(root, rows, targets[root], mixtures[root])
             for root, rows in mobile.items()
         }
+    if free_ends:
+        initial = mobile
     if patch_palette:
         from . import site_patch_palette as patch_colors
 
@@ -464,6 +468,14 @@ def check(
         methods = ends.METHODS
         mobile = {
             root: ends.extend(root, rows, inventories[root], palettes[root])
+            for root, rows in mobile.items()
+        }
+    if free_ends:
+        from . import site_free_ends as exposed
+
+        methods = exposed.METHODS
+        mobile = {
+            root: exposed.extend(root, rows, inventories[root], initial[root])
             for root, rows in mobile.items()
         }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
@@ -611,6 +623,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Inspect learned part ends for changes in surface appearance",
     )
+    parser.add_argument(
+        "--free-ends",
+        action="store_true",
+        help="Recognize exposed ends and infer missing attachment positions",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -639,4 +656,5 @@ if __name__ == "__main__":
         color_review=args.color_review,
         residue_review=args.residue_review,
         end_surface=args.end_surface,
+        free_ends=args.free_ends,
     )
