@@ -200,7 +200,9 @@ def check(
     residue_review=False,
     end_surface=False,
     free_ends=False,
+    smooth_insert=False,
 ):
+    free_ends = free_ends or smooth_insert
     end_surface = end_surface or free_ends
     residue_review = residue_review or end_surface
     color_review = color_review or residue_review
@@ -478,6 +480,11 @@ def check(
             root: exposed.extend(root, rows, inventories[root], initial[root])
             for root, rows in mobile.items()
         }
+    if smooth_insert:
+        from . import site_smooth_insert as smooth
+
+        methods = smooth.METHODS
+        mobile = {root: smooth.extend(root, rows) for root, rows in mobile.items()}
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -628,6 +635,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Recognize exposed ends and infer missing attachment positions",
     )
+    parser.add_argument(
+        "--smooth-insert",
+        action="store_true",
+        help="Inspect smooth extra objects using learned motion bounds and paired edges",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -657,4 +669,5 @@ if __name__ == "__main__":
         residue_review=args.residue_review,
         end_surface=args.end_surface,
         free_ends=args.free_ends,
+        smooth_insert=args.smooth_insert,
     )
