@@ -74,6 +74,7 @@ def check(
     outline=None,
     edges=False,
     color_extent=False,
+    color_reach=False,
     pair_review=False,
     short_extra=False,
     opening_review=False,
@@ -138,6 +139,7 @@ def check(
         outline=outline,
         edges=edges,
         color_extent=color_extent,
+        color_reach=color_reach,
         pair_review=pair_review,
         short_extra=short_extra,
         opening_review=opening_review,
@@ -238,6 +240,7 @@ if __name__ == "__main__":
     parser.add_argument("--span-texture", action="store_true")
     parser.add_argument("--edges", action="store_true")
     parser.add_argument("--color-extent", action="store_true")
+    parser.add_argument("--color-reach", action="store_true")
     parser.add_argument("--pair-review", action="store_true")
     parser.add_argument("--short-extra", action="store_true")
     parser.add_argument("--opening-review", action="store_true")
@@ -288,6 +291,7 @@ if __name__ == "__main__":
                 outline=args.outline,
                 edges=args.edges,
                 color_extent=args.color_extent,
+                color_reach=args.color_reach,
                 pair_review=args.pair_review,
                 short_extra=args.short_extra,
                 opening_review=args.opening_review,

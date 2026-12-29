@@ -15,7 +15,7 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Shared inventory model
 
-The [shared inventory comparison](SITE_INVENTORY_TOTALS.md) through the [ragged edge experiment](SITE_RAGGED_EDGE.md) passes 14 of 15 product targets at seed 42 and all 15 at seed 7. Logical and combined Dice clear 80% for every product. Bottles, breakfast boxes, pushpins and connectors clear 85% structural Dice in both runs. Breakfast boxes and connectors still have many missed individual defects. Pooled structural Dice across all five is 86.740% and 86.230%.
+The [shared inventory comparison](SITE_INVENTORY_TOTALS.md) through the [color extension experiment](SITE_COLOR_REACH.md) passes all 15 pooled product targets in both replays. Across all five products, structural Dice is 86.778% and 86.262%. Screw bags clear 85% by just 0.073 percentage points at seed 42. A fresh five-product evaluation is pending. The many missed individual defects in breakfast boxes and connectors remain the clearest weakness.
 
 ## Earlier hybrid model
 

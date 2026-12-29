@@ -18,6 +18,7 @@ from .site_break import BreakCheck
 from .site_color_choice import ColorChoice
 from .site_color_density import UnseenColor
 from .site_color_extent import ColorExtent
+from .site_color_reach import ColorReach
 from .site_compact_core import Interior
 from .site_dim_span import DimSpan
 from .site_expansion import Expansion
@@ -95,6 +96,7 @@ class Inventory:
     span_residual: SpanResidual | None = None
     faint_opening: FaintOpening | None = None
     color_extent: ColorExtent | None = None
+    color_reach: ColorReach | None = None
     pair_review: SpanAgreement | None = None
     arc_texture: ArcTexture | None = None
     dim_span: DimSpan | None = None
@@ -163,6 +165,7 @@ class Inventory:
         link_cells=None,
         faint_opening=None,
         color_extent=False,
+        color_reach=False,
         pair_review=False,
         short_extra=False,
         opening_review=False,
@@ -258,11 +261,13 @@ class Inventory:
                     model.model.compact, model.arc_gap, validation
                 )
         if (
-            color_extent
+            (color_extent or color_reach)
             and model is not None
             and isinstance(model.model, MobileInventory)
         ):
             model.color_extent = ColorExtent.learn(train, validation, seed)
+            if color_reach:
+                model.color_reach = ColorReach.learn(model.model.span, validation)
         if (
             pair_review
             and model is not None
@@ -548,12 +553,21 @@ class Inventory:
             prior = self.turn_review.predict(image, prior, masks, records)
         if self.color_choice is not None:
             prior = self.color_choice.predict(image, prior)
-        if "edge" in sources and np.array_equal(prior, sources["edge"]):
+        if (
+            self.paired_boundary is not None
+            and "edge" in sources
+            and np.array_equal(prior, sources["edge"])
+        ):
             prior = self.paired_boundary.predict(image, prior)
         if "outline" in sources and np.array_equal(prior, sources["outline"]):
             prior = self.ragged_edge.predict(image, prior, self.outline.width)
         if self.tip_rank is not None:
             prior = self.tip_rank.predict(self.bare_ends, self.model.span, image, prior)
+        if self.color_reach is not None and any(
+            key in sources and np.array_equal(prior, sources[key])
+            for key in ("edge", "color")
+        ):
+            prior = self.color_reach.predict(image, prior)
         if self.surface_patch is not None:
             prior = self.surface_patch.predict(
                 self.model.mass, self.unseen, image, prior
@@ -583,7 +597,14 @@ class Inventory:
                 self.model.compact, self.arc_gap, image, prior
             )
         if self.color_extent is not None:
-            prior = self.color_extent.predict(image, prior)
+            colored = self.color_extent.predict(image, prior)
+            if (
+                self.color_reach is not None
+                and sources is not None
+                and colored is not prior
+            ):
+                sources["color"] = colored.copy()
+            prior = colored
         if self.radial_scale is not None:
             prior = self.radial_scale.predict(self.model.compact, image, prior)
         if self.unseen is not None:
@@ -598,7 +619,11 @@ class Inventory:
         edge_warning = None
         if self.edges is not None and not prior.any():
             prior = self.edges.predict(self.model, image, prior)
-            if sources is not None and self.paired_boundary is not None and prior.any():
+            if (
+                sources is not None
+                and (self.paired_boundary is not None or self.color_reach is not None)
+                and prior.any()
+            ):
                 sources["edge"] = prior.copy()
             if self.aperture is not None and prior.any():
                 edge_warning = prior.copy()
