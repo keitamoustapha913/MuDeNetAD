@@ -7,6 +7,7 @@ import numpy as np
 from . import site_occlusion
 from .local_depth import LocalDepth, depth, near_core, typical_peak
 from .masked_outline import OutlineInspector
+from .site_accessible_area import AccessibleArea
 from .site_aligned_support import AlignedSupport
 from .site_aperture import Aperture
 from .site_arc_gap import ArcGap
@@ -153,6 +154,7 @@ class Inventory:
     occlusion: int | None = None
     surplus_type: SurplusType | None = None
     deficit_review: SurplusType | None = None
+    accessible_area: AccessibleArea | None = None
     color_choice: ColorChoice | None = None
     aperture: Aperture | None = None
     paired_boundary: PairedBoundary | None = None
@@ -235,6 +237,7 @@ class Inventory:
         occlusion=False,
         surplus_type=False,
         deficit_review=False,
+        accessible_area=False,
         color_choice=False,
         aperture=False,
         paired_boundary=False,
@@ -363,6 +366,14 @@ class Inventory:
                 model.surplus_type = types
             if deficit_review and model.model.presence is not None:
                 model.deficit_review = types
+        if (
+            accessible_area
+            and model is not None
+            and isinstance(model.model, MobileInventory)
+        ):
+            model.accessible_area = AccessibleArea.learn(
+                model.model, train, seed, learned=accessible_area == "learned"
+            )
         if (
             turn_review
             and model is not None
@@ -771,6 +782,8 @@ class Inventory:
             prior = review_deficit(
                 self.model.compact, self.deficit_review, image, masks, prior
             )
+        if self.accessible_area is not None:
+            prior = self.accessible_area.predict(self.model, image, prior)
         return prior
 
     def _predict(self, image, initial=None, *, sources=None):

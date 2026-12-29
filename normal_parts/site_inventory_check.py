@@ -84,6 +84,7 @@ def check(
     occlusion=False,
     surplus_type=False,
     deficit_review=False,
+    accessible_area=False,
     color_choice=False,
     aperture=False,
     paired_boundary=False,
@@ -170,6 +171,7 @@ def check(
         occlusion=occlusion,
         surplus_type=surplus_type,
         deficit_review=deficit_review,
+        accessible_area=accessible_area,
         color_choice=color_choice,
         aperture=aperture,
         paired_boundary=paired_boundary,
@@ -313,6 +315,7 @@ if __name__ == "__main__":
     parser.add_argument("--occlusion", action="store_true")
     parser.add_argument("--surplus-type", action="store_true")
     parser.add_argument("--deficit-review", action="store_true")
+    parser.add_argument("--accessible-area", choices=("direct", "learned"))
     parser.add_argument("--color-choice", action="store_true")
     parser.add_argument("--aperture", action="store_true")
     parser.add_argument("--paired-boundary", action="store_true")
@@ -368,6 +371,7 @@ if __name__ == "__main__":
                 occlusion=args.occlusion,
                 surplus_type=args.surplus_type,
                 deficit_review=args.deficit_review,
+                accessible_area=args.accessible_area,
                 color_choice=args.color_choice,
                 aperture=args.aperture,
                 paired_boundary=args.paired_boundary,
