@@ -35,6 +35,7 @@ from .site_mobile_material import MobileInventory
 from .site_motion_inventory import MotionInventory
 from .site_opening_review import OpeningReview
 from .site_origin import Origin
+from .site_overlay import Overlay
 from .site_paired_boundary import PairedBoundary
 from .site_part_detail import PartDetail
 from .site_partial_component import PartialComponent
@@ -109,6 +110,7 @@ class Inventory:
     depletion: Depletion | None = None
     stable_range: StableRange | None = None
     fine_change: FineChange | None = None
+    overlay: Overlay | None = None
     span_residual: SpanResidual | None = None
     span_path: SpanPath | None = None
     aligned_support: AlignedSupport | None = None
@@ -186,6 +188,7 @@ class Inventory:
         depletion=None,
         stable_range=None,
         fine_change=False,
+        overlay=False,
         foreground=False,
         motion_interior=False,
         motion_context=False,
@@ -404,6 +407,10 @@ class Inventory:
             and isinstance(model.model, RegionInventory)
         ):
             model.fine_change = FineChange.learn(train, validation, seed)
+        if overlay and model is not None and isinstance(model.model, RegionInventory):
+            model.overlay = Overlay.learn(
+                model.model.mix.crowd, train, validation, seed
+            )
         if depletion and model is not None and isinstance(model.model, RegionInventory):
             model.depletion = Depletion.learn(
                 model.model.materials.parts, train, validation, seed, depletion
@@ -778,6 +785,8 @@ class Inventory:
             prior = self.stable_range.predict(image, prior)
         if self.fine_change is not None:
             prior = self.fine_change.predict(image, prior)
+        if self.overlay is not None:
+            prior = self.overlay.predict(self.model.mix.crowd, image, prior)
         if self.expansion is not None:
             prior = self.expansion.predict(self.model.bridge, image, prior)
         if self.link_cells is not None:

@@ -103,6 +103,7 @@ def check(
     depletion=None,
     stable_range=None,
     fine_change=False,
+    overlay=False,
     foreground=False,
     motion_interior=False,
     motion_context=False,
@@ -178,6 +179,7 @@ def check(
         depletion=depletion,
         stable_range=stable_range,
         fine_change=fine_change,
+        overlay=overlay,
         foreground=foreground,
         motion_interior=motion_interior,
         motion_context=motion_context,
@@ -254,6 +256,7 @@ if __name__ == "__main__":
     parser.add_argument("--stroke", action="store_true")
     parser.add_argument("--origin", choices=("learned", "direct"))
     parser.add_argument("--depletion", choices=("learned", "direct"))
+    parser.add_argument("--overlay", action="store_true")
     parser.add_argument("--fine-change", action="store_true")
     parser.add_argument("--stable-range", choices=("direct", "learned"))
     parser.add_argument("--foreground", action="store_true")
@@ -350,6 +353,7 @@ if __name__ == "__main__":
                 depletion=args.depletion,
                 stable_range=args.stable_range,
                 fine_change=args.fine_change,
+                overlay=args.overlay,
                 foreground=args.foreground,
                 motion_interior=args.motion_interior,
                 motion_context=args.motion_context,
