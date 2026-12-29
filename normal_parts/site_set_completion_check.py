@@ -505,9 +505,11 @@ def run(
     faint_parts=False,
     insert_shapes=False,
     template_gaps=False,
+    conditional_tint=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    template_gaps = template_gaps or conditional_tint
     insert_shapes = insert_shapes or template_gaps
     faint_parts = faint_parts or insert_shapes
     edge_completion = edge_completion or faint_parts
@@ -640,6 +642,17 @@ def run(
 
                 routed[-1] = template_review(
                     root, paths, routed[-1], site_template_gaps, group=group
+                )
+        if conditional_tint:
+            from . import site_conditional_tint as tint
+
+            model = tint.fit(
+                load_normals(root / "train/good"),
+                load_normals(root / "validation/good"),
+            )
+            if model is not None:
+                routed[-1] = review_scores(
+                    root, paths, routed[-1], [model] * routed[-1].shape[1], tint.propose
                 )
         if all_defects:
             labels = [p.parent.name for p in paths]
@@ -824,6 +837,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn missing sections of recurring compact components",
     )
+    mode.add_argument(
+        "--conditional-tint",
+        action="store_true",
+        help="Compare color with healthy pixels of the same brightness across all collections",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -861,4 +879,5 @@ if __name__ == "__main__":
         args.faint_parts,
         args.insert_shapes,
         args.template_gaps,
+        args.conditional_tint,
     )

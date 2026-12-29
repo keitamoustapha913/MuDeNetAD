@@ -67,10 +67,14 @@ def candidate(z, contrast):
 def fit(train, val, seed):
     net = train_model(train, seed)
     limit = max(candidate(*evidence(net, im))[0] for im in val)
+    return net, max(3, 2 * limit), quiet_colors(train)
+
+
+def quiet_colors(train):
     # Replacing an existing outline is risky if ordinary product colors
     # already span more than the strongest simulated change (46 levels).
     spread = np.concatenate([np.ptp(im[::12, ::12], axis=2).ravel() for im in train])
-    return net, max(3, 2 * limit), np.percentile(spread, 99) <= 46
+    return np.percentile(spread, 99) <= 46
 
 
 def propose(model, im, previous_area):
