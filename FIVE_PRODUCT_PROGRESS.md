@@ -111,6 +111,8 @@ The [learned centerline](SITE_CELL_CENTERLINE.md) predicts the path of a thin po
 
 The [profile inventory review](SITE_PROFILE_INVENTORY.md) distinguishes repeated views of one part from evidence for another part. Screw bag logical Dice reached 92.103% and 91.240%. Structural Dice reached 76.523% and 73.613%. The gain at seed 7 came from clearing three healthy alarms. Neither run improved the outlines on damaged bags.
 
+The [surface coating network](SITE_SURFACE_COATING.md) learned from synthetic materials blended into healthy patches. It recovered four damaged bags per run and improved a fifth. Screw bag structural Dice reached 79.122% and 76.134%. Both runs still pass 14 of 15 pooled targets. Across the five products, 119 of 432 damaged photos had zero overlap in each run, including 50 of 90 damaged breakfast boxes.
+
 The [distant context experiment](SITE_CONTEXT_WEIGHTS.md) trained a shared neural weighting rule on four products at a time. It reduced hidden-region prediction error on healthy examples of every held-out product at both seeds. Better prediction gave only a small increase in correctly located peaks at seed 42, from 314 to 317 of 561 logical cases. This standalone method still struggles with freely moving components.
 
 The [shared patch palette experiment](SITE_PATCH_PALETTE.md) recovered eight and six missed defects across screw bags and connectors. It added no healthy alarms. Pooled structural Dice reached 79.145% and 75.879%, with 86 and 80 complete structural misses. Direct thresholds found the same cases. Neural outlines modestly improved mean coverage.

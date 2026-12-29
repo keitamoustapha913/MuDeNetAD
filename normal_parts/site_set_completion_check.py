@@ -432,11 +432,26 @@ def chromatic_scores(root, paths, prior):
     train = load_normals(root / "train/good")
     val = load_normals(root / "validation/good")
     models = [shift.fit(train, val, seed) for seed in (42, 7)]
+    return review_scores(root, paths, prior, models, shift.propose)
+
+
+def coating_scores(root, paths, prior):
+    from . import site_surface_coating as coating
+
+    models = coating.fit(
+        load_normals(root / "train/good"), load_normals(root / "validation/good")
+    )
+    if models is None:
+        return prior
+    return review_scores(root, paths, prior, models, coating.propose)
+
+
+def review_scores(root, paths, prior, models, propose):
     rows = prior.copy()
     for i, path in enumerate(paths):
         image = read(path)
         for j, model in enumerate(models):
-            mask = shift.propose(model, image, prior[i, j, 0])
+            mask = propose(model, image, prior[i, j, 0])
             if mask is None:
                 continue
             overlap = 0
@@ -479,9 +494,11 @@ def run(
     cell_direction=False,
     cell_centerline=False,
     profile_inventory=False,
+    surface_coating=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    profile_inventory = profile_inventory or surface_coating
     cell_centerline = cell_centerline or profile_inventory
     cell_direction = cell_direction or cell_centerline
     cell_identity = cell_identity or cell_direction
@@ -564,7 +581,8 @@ def run(
             alternative = conservation_scores(
                 root, group, paths, paired=True, surfaces=surfaces
             )
-        if alternative is None:
+        use_templates = alternative is None
+        if use_templates:
             alternative = template_scores(
                 root,
                 group,
@@ -585,6 +603,8 @@ def run(
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
         if chromatic:
             routed[-1] = chromatic_scores(root, paths, routed[-1])
+        if surface_coating and use_templates and alternative is not None:
+            routed[-1] = coating_scores(root, paths, routed[-1])
         if all_defects:
             labels = [p.parent.name for p in paths]
             report(root.name, routed[-1], labels)
@@ -743,6 +763,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Check repeated profiles against independent evidence for another part",
     )
+    mode.add_argument(
+        "--surface-coating",
+        action="store_true",
+        help="Learn synthetic surface coatings on the template route",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -775,4 +800,5 @@ if __name__ == "__main__":
         args.cell_direction,
         args.cell_centerline,
         args.profile_inventory,
+        args.surface_coating,
     )
