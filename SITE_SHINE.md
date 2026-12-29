@@ -8,7 +8,7 @@ The optional `--shine` stage runs after `--zone` on empty predictions from the r
 
 ## Detecting and outlining the change
 
-Compare each lightly blurred pixel to the brighter of two pixels on opposite sides, trying four directions. A one-sided step in brightness cannot produce a positive response along that direction. Average the strongest positive difference over a square window. The comparison distance is the learned scale divided by 20 and rounded, here three pixels. The window extends four such distances on each side. Its center must be more than 16 pixels inside the visible surface. Padding the distance map with zeros excludes crop boundaries. The maximum over healthy training and validation photos was 0.991 in both fits.
+Compare each lightly blurred pixel to the brighter of two pixels on opposite sides, trying four directions. A one-sided step in brightness cannot produce a positive response along that direction. Average the strongest positive difference over a square window. The comparison distance is the learned scale divided by 20 and rounded, here three pixels. The window extends four such distances on each side. Its center must be more than 16 pixels inside the visible surface. Padding the distance map with zeros excludes crop boundaries. The maximum over healthy training and validation photos was 1.039 in both fits.
 
 On a warning, a long straight reflection takes priority. We extend its outline using [color prediction](SITE_CAST.md), choosing the predictor by healthy validation error. Otherwise we use the [adjacent patch check](SITE_EXPOSURE.md) for a broad reflection or compact object. If neither fires, we select the exposed area near the peak where darker components usually appear. We bridge small gaps only to find the connected component, then remove the added pixels.
 
@@ -20,10 +20,10 @@ On a warning, a long straight reflection takes priority. We extend its outline u
 | Long line, learned score | 1 / 1 | 1 / 0 |
 | Adjacent patch check alone | 3 / 3 | 0 / 0 |
 | Two-sided comparison, width 5 | 4 / 4 | 2 / 2 |
-| Two-sided comparison, width 13 | 4 / 4 | 4 / 4 |
+| Two-sided comparison, width 13 | 4 / 4 | 3 / 3 |
 | Two-sided comparison, width 25 | 4 / 4 | 0 / 0 |
 
-All widths used the same three-pixel comparison distance and excluded the half-width plus four pixels at the boundary. The same four cases passed with four additional pixels of clearance at width 25. We also explored larger comparison distances. The window and outline rules were chosen after looking at development cases. The new warning is an engineered measurement on a learned region. These results do not isolate a neural advantage.
+All widths used the same three-pixel comparison distance and excluded the integer half-width plus four pixels at the boundary. The same four cases passed with four additional pixels of clearance at width 25. We also explored larger comparison distances. The window and outline rules were chosen after looking at development cases. The new warning is an engineered measurement on a learned region. These results do not isolate a neural advantage.
 
 | Structural photo | Peak | Outline used | Dice, seeds 42 / 7 |
 |---|---:|---|---:|
