@@ -207,7 +207,9 @@ def check(
     radial_review=False,
     sector_completion=False,
     insert_boundary=False,
+    tip_context=False,
 ):
+    insert_boundary = insert_boundary or tip_context
     sector_completion = sector_completion or insert_boundary
     radial_review = radial_review or sector_completion
     color_support = color_support or radial_review
@@ -557,6 +559,16 @@ def check(
             root: boundary.extend(root, rows, inventories[root], captures[root])
             for root, rows in mobile.items()
         }
+    if tip_context:
+        from . import site_tip_context as tips
+
+        methods = tips.METHODS
+        mobile = {
+            root: tips.extend(
+                root, rows, inventories[root], captures[root], pitch_models[root]
+            )
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -742,6 +754,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Refine extra objects with a network trained on synthetic insertions",
     )
+    parser.add_argument(
+        "--tip-context",
+        action="store_true",
+        help="Inspect conflicting lengths with periodic texture and nearby rough edges",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -778,4 +795,5 @@ if __name__ == "__main__":
         radial_review=args.radial_review,
         sector_completion=args.sector_completion,
         insert_boundary=args.insert_boundary,
+        tip_context=args.tip_context,
     )
