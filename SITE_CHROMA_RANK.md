@@ -70,3 +70,23 @@ python -m normal_parts.site_chroma_rank_check --contrast "${roots[@]}"
 ```
 
 The two configurations differ in the source of the second normal example. The extreme samples come from unedited photos, so this comparison changes both selection and the presence of a copy boundary.
+
+## Which missing defects can these scores reach?
+
+We [checked the search areas](normal_parts/site_chroma_coverage.py) against the original masks after fitting on healthy boxes. Run the following from the repository root.
+
+```bash
+python -m normal_parts.site_chroma_coverage .artifacts/cross/breakfast_box site_chroma_field_counts.csv
+```
+
+Each row reports seed, photo, predicted area, annotated area and how many annotated pixels fall in each of two regions. The first is the stable color region where an alarm can start. The second is the union of the square crops around detected [moving components](SITE_MOVING_SURFACE.md). A final outline can extend outside the alarm region.
+
+| Breakfast box audit | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Complete misses after the learned outline | 11 | 12 |
+| Misses with an empty prediction | 10 | 11 |
+| Empty misses touching the stable region | 0 | 1 |
+| Empty misses touching moving crops | 9 | 9 |
+| Empty misses entirely inside moving crops | 7 | 6 |
+
+The stable region covers 19.8% of the photo. At seed 7 only photo 043 among the empty misses has any annotated pixels there. In contrast, the movable crops contain every affected pixel in 049, 054, 061, 063, 066 and 074 at both seeds. In 045 and 056 the crops contain only 250 of 584 and 367 of 1,259 affected pixels. Enlarging the inspection area may help those two cases. For the six fully covered cases, the next experiment should test how a network distinguishes damaged surfaces from normal stems inside a detected component. This coverage audit uses test annotations to guide development.
