@@ -198,7 +198,9 @@ def check(
     repeated_surface=False,
     color_review=False,
     residue_review=False,
+    end_surface=False,
 ):
+    residue_review = residue_review or end_surface
     color_review = color_review or residue_review
     repeated_surface = repeated_surface or color_review
     layout_vote = layout_vote or repeated_surface
@@ -456,6 +458,14 @@ def check(
             root: review.extend(root, rows, inventories[root], captures[root])
             for root, rows in mobile.items()
         }
+    if end_surface:
+        from . import site_end_surface as ends
+
+        methods = ends.METHODS
+        mobile = {
+            root: ends.extend(root, rows, inventories[root], palettes[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -596,6 +606,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Review unassigned material when paired length matching fails",
     )
+    parser.add_argument(
+        "--end-surface",
+        action="store_true",
+        help="Inspect learned part ends for changes in surface appearance",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -623,4 +638,5 @@ if __name__ == "__main__":
         repeated_surface=args.repeated_surface,
         color_review=args.color_review,
         residue_review=args.residue_review,
+        end_surface=args.end_surface,
     )
