@@ -39,3 +39,5 @@ Use the [shared evaluation command](SITE_INVENTORY_TOTALS.md#reproduction) with 
 ## Transfer check
 
 At seed 42 we also fit the same fine detail detector separately on each of the other products and applied it alone to healthy test photos. It flagged 7 of 94 bottles, 4 of 122 bags, 5 of 138 pushpin photos and 0 of 119 connectors. These are standalone warnings before the shared procedure selects a model. They explain why the current experiment does not enable this check across all model types. This check alone is not evidence that the learned decision generalizes.
+
+The [five-product sampling comparison](SITE_FINE_TRANSFER.md) measures the network on all test photos without restricting it to one model type. Holding back healthy examples from the training maximum reduced false alarms but lost useful detections.
