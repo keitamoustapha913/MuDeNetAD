@@ -28,6 +28,36 @@ class PatchTransferTests(unittest.TestCase):
         self.assertGreater(x[15, 20, 1], 1)
         self.assertEqual(x[0, 0, 1], 0)
 
+    def test_seen_colors_can_move_but_new_chroma_is_unfamiliar(self):
+        image = self.dark.copy()
+        image[:, :20, 2] = 180
+        ref = Envelope.learn([image, image], palette=True)
+        moved = np.ascontiguousarray(image[:, ::-1])
+        x = ref.inputs(moved)
+        self.assertEqual(x.shape, (32, 40, 20))
+        self.assertGreater(x[16, 30, 1], 1)
+        self.assertEqual(x[16, 30, 16], 0)
+        changed = moved.copy()
+        changed[10:20, 25:35, 0] = 190
+        self.assertGreater(ref.inputs(changed)[16, 30, 16], 1)
+        ordinary = Envelope.learn([image, image]).inputs(changed)
+        np.testing.assert_array_equal(
+            np.delete(ref.inputs(changed), 16, axis=-1), ordinary
+        )
+        self.assertEqual(
+            examples(ref, [image], 42, paired=True, hard_pairs=True).shape, (1, 512, 20)
+        )
+
+    def test_extreme_channel_differences_are_signed(self):
+        red = self.dark.copy()
+        red[:] = [255, 0, 255]
+        green = self.light.copy()
+        green[:] = [0, 255, 0]
+        ref = Envelope.learn([red, red], palette=True)
+        self.assertAlmostEqual(
+            np.expm1(ref.inputs(green)[0, 0, 16]), 510 * np.sqrt(2), places=3
+        )
+
     def test_synthetic_peak_is_separate_from_thresholded_hit(self):
         mask = np.zeros(self.dark.shape[:2], bool)
         mask[5:9, 10:14] = True
@@ -57,6 +87,27 @@ class PatchTransferTests(unittest.TestCase):
         self.assertFalse(torch.equal(control[:, :256, 8:16], control[:, 256:, 8:16]))
         self.assertTrue(torch.equal(paired[:, :256, 8:16], paired[:, 256:, 8:16]))
         self.assertTrue(torch.all(paired[:, :256, :8] == 0))
+
+    def test_hard_examples_keep_the_same_locations_and_ordinary_draws(self):
+        gradient = self.dark + np.arange(40, dtype=np.uint8)[None, :, None]
+        reference = Envelope.learn([self.dark, gradient])
+        image = gradient.copy()
+        image[10:20, 10:25] = 200
+        a = examples(reference, [image] * 3, 42, paired=True)
+        b = examples(reference, [image] * 3, 42, paired=True, hard_pairs=True)
+        self.assertTrue(torch.equal(a[:, :128], b[:, :128]))
+        self.assertTrue(torch.equal(a[:, 256:384], b[:, 256:384]))
+        self.assertTrue(torch.equal(b[:, :256, 8:16], b[:, 256:, 8:16]))
+        self.assertGreater(b[:, 128:256, -3].mean(), a[:, 128:256, -3].mean())
+        self.assertTrue(
+            torch.equal(
+                b, examples(reference, [image] * 3, 42, paired=True, hard_pairs=True)
+            )
+        )
+
+    def test_hard_pairs_require_matched_negatives(self):
+        with self.assertRaisesRegex(ValueError, "paired"):
+            examples(self.reference, [self.dark], 42, hard_pairs=True)
 
     def test_target_examples_have_no_effect_on_learned_maps(self):
         source = examples(self.reference, [self.dark, self.light], 42)

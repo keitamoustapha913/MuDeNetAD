@@ -97,3 +97,26 @@ The original sampler draws half the healthy negatives from the largest excesses.
 Matching the negative pixels improved both Dice measures and the number of damaged photos with overlap at both seeds. It also raised false alarms. Eight and ten healthy bags triggered, up from two and three. The new network overlapped bottle 009 at seed 42, where the inventory detector returned an empty mask. At seed 7 the inventory detector already found this mark. There were no other overlaps with prior complete misses. Applying the new network whenever the inventory detector stays silent would risk additional false alarms. We have kept it separate.
 
 The direct neighborhood control still achieved higher mean Dice than either paired network. An improvement over the original sampler does not establish that the learned method is preferable to the simpler rule.
+
+## Why did healthy bags trigger?
+
+The paired detector raised eight and ten healthy bag alarms. The highest scoring location in six and eight of those photos respectively had a combination of red minus green and blue minus green already seen somewhere in the normal training reference. Only one and two of the eleven correctly signaled bag peaks had this property. On bottles the same cue would reject 22 of 23 and 20 of 20 correct peaks. It cannot safely veto warnings across products.
+
+We compared two changes. Use these flags with the reproduction command above.
+
+- `--hard-pairs` keeps half the ordinary matched pairs. For the other half it places another artificial ellipse at one of the 128 strongest healthy responses, chosen uniformly. Within the ellipse it draws 128 matched pixels with replacement from up to 32 high-response locations. A separate random stream preserves the retained examples.
+- `--paired --palette` supplies the log of one plus the Euclidean distance to the nearest observed color difference pair in the collection. We average the image over three by three pixels before computing the two signed differences and learn the table on the same reference split as the local ranges. The direct control averages this log distance over three by three pixels. Adding `--mask-palette` zeros the extra network input throughout training and evaluation. Both fits use identical initial weights and training draws. The direct control keeps access to the distance.
+
+| Input or sampling change | Healthy alarms | Structural overlap | Pooled Dice | Mean Dice |
+|---|---:|---:|---:|---:|
+| Hard pairs 42 | 4 | 28 | 2.059% | 2.003% |
+| Hard pairs 7 | 7 | 27 | 2.080% | 1.941% |
+| Masked palette 42 | 14 | 43 | 2.993% | 3.587% |
+| Palette 42 | 11 | 59 | 4.070% | 4.852% |
+| Masked palette 7 | 13 | 37 | 2.641% | 3.292% |
+| Palette 7 | 13 | 41 | 2.928% | 3.598% |
+| Direct palette | 15 | 79 | 3.573% | 8.670% |
+
+Hard pairs reduced bag alarms to two and three but lost many correct warnings on other products. Against its matched control, the palette improved both Dice measures and reduced or preserved total false alarms. Bag alarms fell from eight to five and eleven to ten. However, the network missed all 81 damaged pin trays even though direct color distance overlapped 24. Neither palette network overlapped bottle 009 at seed 42, which its masked control found.
+
+Across the union of the two inventory runs there were 25 distinct completely missed structural photos. The direct palette score was zero throughout the annotation in 22. In the other three the strongest annotated response was still below the healthy alarm level. The same color may be normal in a different material or region of a product. These results motivated testing the relationship between the center and its surroundings.

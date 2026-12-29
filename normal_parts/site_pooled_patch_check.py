@@ -40,7 +40,19 @@ def synthetic_control(paths, maps, limits, seed=123):
     return np.mean(trials, axis=0)
 
 
-def benchmark(roots, *, local=False, support=1, synthetic=False, paired=False):
+def benchmark(
+    roots,
+    *,
+    local=False,
+    support=1,
+    synthetic=False,
+    paired=False,
+    hard_pairs=False,
+    palette=False,
+    mask_palette=False,
+):
+    if mask_palette and not palette:
+        raise ValueError("Masking requires the palette feature")
     if support < 1 or support % 2 == 0:
         raise ValueError("Support width must be positive and odd")
     roots = [root.resolve() for root in roots]
@@ -52,10 +64,18 @@ def benchmark(roots, *, local=False, support=1, synthetic=False, paired=False):
         train = sorted((root / "train/good").glob("*.png"))
         if len(train) < 50:
             raise ValueError(root)
-        reference = Envelope.learn(images(train[:-48]))
+        reference = Envelope.learn(images(train[:-48]), palette=palette)
         references[root] = reference
         for seed, source in sources.items():
-            source[root] = examples(reference, images(train[-48:]), seed, paired=paired)
+            source[root] = examples(
+                reference,
+                images(train[-48:]),
+                seed,
+                paired=paired or hard_pairs,
+                hard_pairs=hard_pairs,
+            )
+            if mask_palette:
+                source[root][:, :, 16] = 0
         print("prepared", root.name, flush=True)
     for root in roots:
         ref = references[root]
@@ -63,7 +83,12 @@ def benchmark(roots, *, local=False, support=1, synthetic=False, paired=False):
 
         def maps(im, ref=ref, nets=nets):
             x = ref.inputs(im)
+            color = cv.blur(x[:, :, 16], (3, 3)) if ref.distances is not None else None
+            if mask_palette:
+                x[:, :, 16] = 0
             direct, first = scores(x, nets[0])
+            if color is not None:
+                direct = color
             return direct, first, scores(x, nets[1])[1]
 
         if local:
@@ -139,6 +164,9 @@ if __name__ == "__main__":
     parser.add_argument("--support", type=int, default=1)
     parser.add_argument("--synthetic", action="store_true")
     parser.add_argument("--paired", action="store_true")
+    parser.add_argument("--hard-pairs", action="store_true")
+    parser.add_argument("--palette", action="store_true")
+    parser.add_argument("--mask-palette", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -148,4 +176,7 @@ if __name__ == "__main__":
         support=args.support,
         synthetic=args.synthetic,
         paired=args.paired,
+        hard_pairs=args.hard_pairs,
+        palette=args.palette,
+        mask_palette=args.mask_palette,
     )

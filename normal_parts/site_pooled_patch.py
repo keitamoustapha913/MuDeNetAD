@@ -27,16 +27,26 @@ def channels(image):
     return np.stack(fields, axis=-1)
 
 
+def chroma_indices(image):
+    """Index all possible signed red-green and blue-green differences."""
+    b, g, r = cv.split(cv.blur(image, (3, 3)).astype(np.int16))
+    return r - g + 255, b - g + 255
+
+
 @dataclass
 class Envelope:
     low: np.ndarray
     high: np.ndarray
     scale: np.ndarray
+    distances: np.ndarray | None = None
 
     @classmethod
-    def learn(cls, images):
+    def learn(cls, images, *, palette=False):
+        missing = np.ones((511, 511), np.uint8) if palette else None
         n = 0
         for image in images:
+            if missing is not None:
+                missing[chroma_indices(image)] = 0
             x = channels(image)
             n += 1
             if n == 1:
@@ -49,26 +59,38 @@ class Envelope:
                 m2 += delta * (x - mean)
         if n < 2:
             raise ValueError("Need at least two reference images")
-        return cls(low, high, np.sqrt(m2 / n) + 2)
+        distances = (
+            None
+            if missing is None
+            else cv.distanceTransform(missing, cv.DIST_L2, cv.DIST_MASK_PRECISE)
+        )
+        return cls(low, high, np.sqrt(m2 / n) + 2, distances)
 
     def inputs(self, image):
         x = channels(image)
         excess = np.maximum(np.maximum(x - self.high, self.low - x), 0) / self.scale
         strength = excess.max(-1)
+        global_features = []
+        if self.distances is not None:
+            global_features.append(
+                np.log1p(self.distances[chroma_indices(image)])[..., None]
+            )
         return np.concatenate(
             [
                 np.log1p(excess),
                 np.log1p(self.scale),
+                *global_features,
                 *[np.log1p(cv.blur(strength, (k, k)))[..., None] for k in (3, 9, 21)],
             ],
             axis=-1,
         )
 
 
-def altered(image, rng):
+def altered(image, rng, *, center=None):
     mask = np.zeros(image.shape[:2], np.uint8)
     h, w = mask.shape
-    center = (int(rng.integers(w)), int(rng.integers(h)))
+    if center is None:
+        center = (int(rng.integers(w)), int(rng.integers(h)))
     axes = (int(rng.integers(4, 28)), int(rng.integers(1, 10)))
     cv.ellipse(mask, center, axes, float(rng.uniform(0, 180)), 0, 360, 255, -1)
     color = rng.uniform(0, 255, 3)
@@ -76,11 +98,16 @@ def altered(image, rng):
     return (image * (1 - alpha) + color * alpha).astype(np.uint8), mask > 0
 
 
-def examples(reference, images, seed, *, paired=False):
+def examples(reference, images, seed, *, paired=False, hard_pairs=False):
+    """Optionally place a second edit at an unusually strong healthy response."""
+    if hard_pairs and not paired:
+        raise ValueError("Hard pairs require paired training")
+    hard_rng = np.random.default_rng([seed, 1])
     rng = np.random.default_rng(seed)
     rows = []
     for image in images:
-        normal = reference.inputs(image).reshape(-1, 19)
+        inputs = reference.inputs(image)
+        normal = inputs.reshape(-1, inputs.shape[-1])
         hard = np.argpartition(normal[:, -3], -128)[-128:]
         edited, mask = altered(image, rng)
         positives = reference.inputs(edited)[mask]
@@ -91,7 +118,19 @@ def examples(reference, images, seed, *, paired=False):
             healthy = normal[mask.ravel()][selected]
         else:
             healthy = np.vstack([normal[hard], ordinary])
-        rows.append(np.vstack([healthy, positives[selected]]))
+        changed = positives[selected]
+        if hard_pairs:
+            y, x = divmod(int(hard_rng.choice(hard)), image.shape[1])
+            second, region = altered(image, hard_rng, center=(x, y))
+            pixels = np.flatnonzero(region)
+            # Sample matched pairs preferentially from the largest healthy responses.
+            strength = normal[pixels, -3]
+            count = min(32, len(pixels))
+            strongest = pixels[np.argpartition(strength, -count)[-count:]]
+            indices = hard_rng.choice(strongest, size=128)
+            healthy[128:] = normal[indices]
+            changed[128:] = reference.inputs(second).reshape(normal.shape)[indices]
+        rows.append(np.vstack([healthy, changed]))
     return torch.from_numpy(np.stack(rows))
 
 
