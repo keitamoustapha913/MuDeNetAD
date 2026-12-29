@@ -80,10 +80,18 @@ class RankReview:
     limit: float
 
     @classmethod
-    def learn(cls, model, train, validation, seed, *, wide=False, small=False):
-        if wide and small:
-            raise ValueError("A fixed filter cannot use small-copy training")
-        if wide:
+    def learn(
+        cls, model, train, validation, seed, *, wide=False, small=False, contrast=None
+    ):
+        if sum((wide, small, contrast is not None)) > 1:
+            raise ValueError(
+                "Choose one fixed filter, small-copy training or contrast training"
+            )
+        if contrast is not None:
+            from .site_chroma_contrast import fit_contrast
+
+            net = fit_contrast(model, train, seed, hard=contrast)
+        elif wide:
             net = RankNet().eval()
             with torch.no_grad():
                 net.scales[:2].fill_(-torch.inf)

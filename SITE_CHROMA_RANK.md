@@ -53,3 +53,20 @@ We repeated the bottle size test with training squares between 8 and 20 pixels u
 | 72 | 66 / 66 | 81 / 81 | 83 / 82 | 61 / 60 |
 
 Training on small edits found more small patches but lost many larger ones. It also raised two alarms per size and seed on same-position controls where the other methods raised none. These results do not justify replacing the current warning.
+
+## Small-copy training on real photos
+
+Running `python -m normal_parts.site_chroma_rank_check --small "${roots[@]}"` added four alarms on healthy photos in each replay relative to the inventory. They were bottles 061 and 074 and bags 013 and 114. This version lost the recovery of damaged box 038 in both runs. It retained box 012 at seed 7. Random 48-pixel placements had 77 and 83 overlaps out of 437. This is a regression relative to both equal and standard learned weights.
+
+## Learning from the strongest healthy deviations
+
+A random normal patch often has very little variation. At deployment the largest response anywhere in the stable region determines the alarm. This makes the most unusual healthy patches important during training.
+
+The [contrast network](normal_parts/site_chroma_contrast.py) sees equal numbers of small and standard training pairs. Three convolution layers learn to score the center of a seven by seven patch using all three scales. Each moved patch should outscore both its corresponding-position copy and a second normal example. The second example is drawn either from random corresponding-position copies or from the peak healthy locations at each scale on each training image. Both configurations use the same calibration and outline procedure.
+
+```bash
+python -m normal_parts.site_chroma_rank_check --random "${roots[@]}"
+python -m normal_parts.site_chroma_rank_check --contrast "${roots[@]}"
+```
+
+The two configurations differ in the source of the second normal example. The extreme samples come from unedited photos, so this comparison changes both selection and the presence of a copy boundary.

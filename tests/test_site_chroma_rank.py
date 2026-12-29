@@ -65,3 +65,35 @@ class ChromaRankTests(unittest.TestCase):
             RankReview.learn(
                 self.model, self.train, self.train[:1], 42, wide=True, small=True
             )
+
+    def test_extreme_patches_contain_each_scale_peak_inside_core(self):
+        from normal_parts.site_chroma_contrast import extremes
+
+        patches = extremes(self.model, self.train).numpy()
+        self.assertEqual(patches.shape, (12, 3, 7, 7, 3))
+        for j, image in enumerate(self.train):
+            z = inputs(image, self.model.mean, self.model.scale)
+            for k in range(3):
+                actual = patches[j * 3 + k, :, 3, 3, k].max()
+                self.assertEqual(actual, z[:, self.model.core, k].max())
+
+    def test_contrast_patch_center_equals_dense_evaluation(self):
+        from normal_parts.site_chroma_contrast import ContrastNet
+
+        with torch.random.fork_rng(devices=[]):
+            net = ContrastNet()
+            data = torch.rand(2, 3, 15, 16, 3)
+            torch.testing.assert_close(
+                net(data)[:, :, 7, 8], net(data[:, :, 4:11, 5:12])[:, :, 3, 3]
+            )
+
+    def test_contrast_fit_calibrates_all_normal_images(self):
+        state = torch.get_rng_state()
+        review = RankReview.learn(
+            self.model, self.train, self.train[:1], 42, contrast=True
+        )
+        self.assertTrue(torch.equal(state, torch.get_rng_state()))
+        self.assertTrue(np.isfinite(review.limit))
+        for image in self.train:
+            mask = np.zeros(image.shape[:2], bool)
+            self.assertFalse(review.predict(image, mask).any())
