@@ -530,7 +530,7 @@ def item_depth_scores(root, group, paths, prior, *, material_inserts=False):
     return rows
 
 
-def disruption_scores(root, paths, prior):
+def disruption_scores(root, paths, prior, *, boundary_group=None):
     from . import site_surface_disruption
 
     images = [
@@ -539,7 +539,13 @@ def disruption_scores(root, paths, prior):
         np.stack([read(p) for p in paths]),
     ]
     proposals = site_surface_disruption.review(images, prior[:, :, 0] > 0)
-    return supplement_empty(root, paths, prior, proposals)
+    rows = supplement_empty(root, paths, prior, proposals)
+    if boundary_group is not None:
+        from . import site_cell_boundaries
+
+        proposals = site_cell_boundaries.review(images, boundary_group)
+        rows = supplement_empty(root, paths, rows, proposals)
+    return rows
 
 
 def run(
@@ -586,9 +592,11 @@ def run(
     item_depth=False,
     material_inserts=False,
     surface_disruption=False,
+    cell_boundaries=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    surface_disruption = surface_disruption or cell_boundaries
     material_inserts = material_inserts or surface_disruption
     item_depth = item_depth or material_inserts
     link_continuity = link_continuity or item_depth
@@ -764,7 +772,12 @@ def run(
         if link_proposals:
             routed[-1] = supplement_links(root, paths, routed[-1], link_proposals)
         if surface_disruption:
-            routed[-1] = disruption_scores(root, paths, routed[-1])
+            routed[-1] = disruption_scores(
+                root,
+                paths,
+                routed[-1],
+                boundary_group=group if cell_boundaries else None,
+            )
         if all_defects:
             labels = [p.parent.name for p in paths]
             report(root.name, routed[-1], labels)
@@ -988,6 +1001,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn synthetic surface damage and calibrate unusual edges across all products",
     )
+    mode.add_argument(
+        "--cell-boundaries",
+        action="store_true",
+        help="Predict missing boundaries from the other boundaries between discovered cells",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -1033,4 +1051,5 @@ if __name__ == "__main__":
         args.item_depth,
         args.material_inserts,
         args.surface_disruption,
+        args.cell_boundaries,
     )

@@ -6,17 +6,26 @@ import torch
 from torch import nn
 
 
-def layout(group, images):
+def layout(group, images, *, recover=False):
     masks = []
     for im in images:
         _, labels, ids = group.regions(im)
         masks.append(np.isin(labels, ids))
-    frequency = np.mean(masks, 0)
-    _, labels, stats, _ = cv.connectedComponentsWithStats(np.uint8(frequency > 0.5))
-    ids = np.flatnonzero(stats[1:, -1] >= group.low) + 1
-    if len(ids) != group.count:
-        return None
-    return np.stack([labels == i for i in ids])
+    return split_layout(np.mean(masks, 0), group.low, group.count, recover=recover)
+
+
+def split_layout(frequency, minimum, count, *, recover=False):
+    """Raise the occupancy threshold when thin gaps disappear in the mean."""
+    for threshold in (0.5, 0.55, 0.6, 0.65, 0.7, 0.75) if recover else (0.5,):
+        _, labels, stats, _ = cv.connectedComponentsWithStats(
+            np.uint8(frequency > threshold)
+        )
+        ids = np.flatnonzero(stats[1:, -1] >= minimum) + 1
+        if len(ids) == count:
+            return np.stack([labels == i for i in ids])
+        if len(ids) > count:
+            break
+    return None
 
 
 def codes(images):

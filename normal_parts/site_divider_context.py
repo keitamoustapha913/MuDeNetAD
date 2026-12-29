@@ -20,16 +20,23 @@ def regions(cells, shape, side):
         yield axis, slice(start, stop), slice(mid - RADIUS, mid + RADIUS + 1)
 
 
-def profiles(image, regions):
+def raw_profiles(image, regions):
     gray = image.min(2)
     result = []
     for axis, y, x in regions:
         strip = (gray.T if axis else gray)[y, x]
         result.append([np.median(part, 0) for part in np.array_split(strip, 4)])
-    data = np.asarray(result, "f")
+    return np.asarray(result, "f")
+
+
+def normalize(data):
     return (data - data.min(-1, keepdims=True)) / np.maximum(
         np.ptp(data, axis=-1, keepdims=True), 1
     )
+
+
+def profiles(image, regions):
+    return normalize(raw_profiles(image, regions))
 
 
 def fit(training, seed):

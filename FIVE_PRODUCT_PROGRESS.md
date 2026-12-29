@@ -117,6 +117,8 @@ The [edge completion network](SITE_EDGE_COMPLETION.md) learned to reconstruct an
 
 The [faint part network](SITE_FAINT_PARTS.md) learned from whole components extracted from healthy photos and blended into new locations at lower contrast. It improved three damaged bags at both seeds. Screw bag structural Dice reached 81.890% and 79.579%. Both runs now overlap 75 of 82 damaged bags. Fourteen of 15 pooled targets pass.
 
+The [compartment boundary predictor](SITE_CELL_BOUNDARIES.md) recovered all 13 missing-divider cases at both seeds. Mean logical Dice per defective pushpin tray rose to 85.518 / 84.141%. Across all five products the mean for individual logical cases reached 80.587 / 80.534%, while structural cases remained at 65.641 / 64.858%.
+
 The [stable surface review](SITE_SURFACE_DISRUPTION.md) checked all five collections with the same rule and recovered three previously missed structural defects in breakfast boxes. Across those photos, mean Dice rose from 72.48% with raw deviations to 78.40 / 78.57% with learned outlines. Mean combined Dice per defective photo across all products reached 72.978 / 72.609% in the replay.
 
 The [synthetic material inserts](SITE_MATERIAL_INSERTS.md) trained a convolutional network to find unfamiliar material inside discovered compartments. This recovered 10 / 8 missed structural cases on breakfast boxes. Mean structural Dice per damaged box reached 44.984 / 42.399%, with 33 / 35 misses remaining. Mean combined Dice per defective photo across all five products reached 72.741 / 72.372% in the replay.
