@@ -225,7 +225,9 @@ def check(
     frame_choice=False,
     surplus_vote=False,
     gap_reflection=False,
+    item_density=False,
 ):
+    gap_reflection = gap_reflection or item_density
     surplus_vote = surplus_vote or gap_reflection
     frame_choice = frame_choice or surplus_vote
     exposed_region = exposed_region or frame_choice
@@ -751,6 +753,14 @@ def check(
             root: reflection.extend(root, rows, mixtures[root])
             for root, rows in mobile.items()
         }
+    if item_density:
+        from . import site_item_density as density
+
+        methods = density.METHODS
+        mobile = {
+            root: density.extend(root, rows, mixtures[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -1026,6 +1036,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn unusual reflections between recurring items from synthetic highlights",
     )
+    parser.add_argument(
+        "--item-density",
+        action="store_true",
+        help="Compare learned texture likelihood and healthy neighbors inside recurring items",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -1080,4 +1095,5 @@ if __name__ == "__main__":
         frame_choice=args.frame_choice,
         surplus_vote=args.surplus_vote,
         gap_reflection=args.gap_reflection,
+        item_density=args.item_density,
     )

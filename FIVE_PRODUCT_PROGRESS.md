@@ -37,13 +37,13 @@ The [regional material check](SITE_MATERIAL_PRESENCE.md) recovered all remaining
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Juice bottle | 86.872 / 87.293 | 85.876 / 86.092 | 86.758 / 87.160 |
-| Breakfast box | 88.060 / 88.167 | 86.520 / 85.493 | 87.698 / 87.536 |
+| Breakfast box | 88.060 / 88.167 | 86.575 / 85.546 | 87.710 / 87.548 |
 | Screw bag | 95.743 / 95.503 | 85.227 / 85.256 | 95.531 / 95.299 |
 | Pushpins | 93.345 / 93.224 | 85.540 / 86.111 | 93.228 / 93.121 |
 | Splicing connectors | 95.492 / 95.432 | 85.472 / 85.685 | 94.955 / 94.910 |
-| **All five** | **92.490 / 92.511** | **86.177 / 85.636** | **91.872 / 91.837** |
+| **All five** | **92.490 / 92.511** | **86.211 / 85.667** | **91.875 / 91.840** |
 
-The [reflection network](SITE_GAP_REFLECTION.md) recovered four and three previously missed breakfast boxes. Mean combined Dice per defective photo reached 78.464% and 78.262%. Both runs missed 32 of 432 damaged products. Healthy alarms remained at 6 and 9 of 575. The detector still uses engineered rules and has benefited from benchmark feedback.
+The [reflection network](SITE_GAP_REFLECTION.md) recovered four and three previously missed breakfast boxes. The [item texture model](SITE_ITEM_DENSITY.md) recovered two more in each run. Mean combined Dice per defective photo reached 78.597% and 78.395%. Both runs missed 30 of 432 damaged products. Healthy alarms remained at 6 and 9 of 575. The detector still uses engineered rules and has benefited from benchmark feedback.
 
 ### Earlier improvements
 
