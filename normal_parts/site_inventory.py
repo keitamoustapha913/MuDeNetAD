@@ -32,6 +32,7 @@ from .site_inventory_edges import InventoryEdges
 from .site_link_cells import LinkCells
 from .site_mass_geometry import weights
 from .site_material_codes import MaterialCodes
+from .site_mix_range import MixRange
 from .site_mobile_material import MobileInventory
 from .site_motion_inventory import MotionInventory
 from .site_opening_review import OpeningReview
@@ -117,6 +118,7 @@ class Inventory:
     overlay: Overlay | None = None
     zone: Zone | None = None
     shine: Shine | None = None
+    mix_range: MixRange | None = None
     span_residual: SpanResidual | None = None
     span_path: SpanPath | None = None
     aligned_support: AlignedSupport | None = None
@@ -199,6 +201,7 @@ class Inventory:
         overlay=False,
         zone=False,
         shine=False,
+        mix_range=False,
         foreground=False,
         motion_interior=False,
         motion_context=False,
@@ -438,6 +441,8 @@ class Inventory:
             model.shine = Shine.learn(
                 train, validation, seed, learned=shine == "learned"
             )
+        if mix_range and model is not None and isinstance(model.model, RegionInventory):
+            model.mix_range = MixRange.learn(model.model.mix, train, validation)
         if depletion and model is not None and isinstance(model.model, RegionInventory):
             model.depletion = Depletion.learn(
                 model.model.materials.parts, train, validation, seed, depletion
@@ -824,6 +829,8 @@ class Inventory:
             prior = self.zone.refine(image, prior)
         if self.shine is not None:
             prior = self.shine.predict(image, prior)
+        if self.mix_range is not None:
+            prior = self.mix_range.predict(self.model.mix, image, prior)
         if self.expansion is not None:
             prior = self.expansion.predict(self.model.bridge, image, prior)
         if self.link_cells is not None:
