@@ -30,7 +30,9 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Testing a common neural rule on a held-out product
 
-The [stable compartment experiment](SITE_STABLE_CELLS.md) discovered 15 pushpin compartments and overlapped all 91 logical pushpin defects with zero healthy alarms. Five-product pooled logical Dice reached 82.015% and 82.729%. Mean logical Dice was 65.818% and 66.159%. The neural checks matched simple statistical controls. Bottles still account for 62 of 87 complete misses.
+The [motion and component exchange experiment](SITE_MOTION_SWAP.md) reached 87.001% and 87.616% pooled logical Dice across five products. Each product passed 80% logical Dice at both seeds. The exchange classifier matched masked reconstruction after filtering out unpredictable parts. The full audit found only 39.755% and 35.030% structural Dice, despite combined Dice of 80.824% and 80.360%. These figures describe the experimental route, separate from the hybrid benchmark above.
+
+The [stable compartment experiment](SITE_STABLE_CELLS.md) discovered 15 pushpin compartments and overlapped all 91 logical pushpin defects with zero healthy alarms. Five-product pooled logical Dice reached 82.015% and 82.729%. Mean logical Dice was 65.818% and 66.159%. The neural checks matched simple statistical controls. At that stage bottles accounted for 62 of 87 complete misses.
 
 The [inventory transfer experiment](SITE_EDIT_TRANSFER.md) raised five-product pooled logical Dice to 77.94% and 78.79%. Most of the gain came from adding regional discovery on boxes. Counting learned part types matched the transferred neural classifier on boxes in both runs. The new route still missed 128 of 561 logical cases.
 
