@@ -438,12 +438,16 @@ def chromatic_scores(root, paths, prior):
 def coating_scores(root, paths, prior):
     from . import site_surface_coating as coating
 
-    models = coating.fit(
+    return template_review(root, paths, prior, coating)
+
+
+def template_review(root, paths, prior, method):
+    models = method.fit(
         load_normals(root / "train/good"), load_normals(root / "validation/good")
     )
     if models is None:
         return prior
-    return review_scores(root, paths, prior, models, coating.propose)
+    return review_scores(root, paths, prior, models, method.propose)
 
 
 def review_scores(root, paths, prior, models, propose):
@@ -495,9 +499,11 @@ def run(
     cell_centerline=False,
     profile_inventory=False,
     surface_coating=False,
+    edge_completion=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    surface_coating = surface_coating or edge_completion
     profile_inventory = profile_inventory or surface_coating
     cell_centerline = cell_centerline or profile_inventory
     cell_direction = cell_direction or cell_centerline
@@ -605,6 +611,12 @@ def run(
             routed[-1] = chromatic_scores(root, paths, routed[-1])
         if surface_coating and use_templates and alternative is not None:
             routed[-1] = coating_scores(root, paths, routed[-1])
+            if edge_completion:
+                from . import site_edge_completion
+
+                routed[-1] = template_review(
+                    root, paths, routed[-1], site_edge_completion
+                )
         if all_defects:
             labels = [p.parent.name for p in paths]
             report(root.name, routed[-1], labels)
@@ -768,6 +780,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn synthetic surface coatings on the template route",
     )
+    mode.add_argument(
+        "--edge-completion",
+        action="store_true",
+        help="Reconstruct normal opposing sides to localize missing packaging",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -801,4 +818,5 @@ if __name__ == "__main__":
         args.cell_centerline,
         args.profile_inventory,
         args.surface_coating,
+        args.edge_completion,
     )
