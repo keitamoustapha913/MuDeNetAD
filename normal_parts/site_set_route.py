@@ -224,7 +224,9 @@ def check(
     exposed_region=False,
     frame_choice=False,
     surplus_vote=False,
+    gap_reflection=False,
 ):
+    surplus_vote = surplus_vote or gap_reflection
     frame_choice = frame_choice or surplus_vote
     exposed_region = exposed_region or frame_choice
     cell_outline = cell_outline or exposed_region
@@ -741,6 +743,14 @@ def check(
             root: vote.extend(root, rows, prepared[root], origins[root])
             for root, rows in mobile.items()
         }
+    if gap_reflection:
+        from . import site_gap_reflection as reflection
+
+        methods = reflection.METHODS
+        mobile = {
+            root: reflection.extend(root, rows, mixtures[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -1011,6 +1021,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Recheck surplus candidates across quarter turns before rejecting length exchanges",
     )
+    parser.add_argument(
+        "--gap-reflection",
+        action="store_true",
+        help="Learn unusual reflections between recurring items from synthetic highlights",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -1064,4 +1079,5 @@ if __name__ == "__main__":
         exposed_region=args.exposed_region,
         frame_choice=args.frame_choice,
         surplus_vote=args.surplus_vote,
+        gap_reflection=args.gap_reflection,
     )
