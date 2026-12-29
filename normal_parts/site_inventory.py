@@ -6,6 +6,7 @@ import numpy as np
 
 from .local_depth import LocalDepth, depth, near_core, typical_peak
 from .masked_outline import OutlineInspector
+from .site_aligned_support import AlignedSupport
 from .site_aperture import Aperture
 from .site_arc_gap import ArcGap
 from .site_arc_search import ArcSearch
@@ -104,6 +105,7 @@ class Inventory:
     depletion: Depletion | None = None
     span_residual: SpanResidual | None = None
     span_path: SpanPath | None = None
+    aligned_support: AlignedSupport | None = None
     faint_opening: FaintOpening | None = None
     color_extent: ColorExtent | None = None
     color_reach: ColorReach | None = None
@@ -164,6 +166,7 @@ class Inventory:
         span_texture=False,
         span_residual=False,
         span_path=None,
+        aligned_support=False,
         expansion=False,
         contrast=False,
         spread=False,
@@ -387,6 +390,14 @@ class Inventory:
             model.scuff = Scuff.learn(model.model.mix, train, validation, seed)
         if contrast and model is not None and isinstance(model.model, RegionInventory):
             model.contrast = RegionContrast.learn(model.model, train, validation)
+        if (
+            aligned_support
+            and model is not None
+            and isinstance(model.model, BorderLink)
+        ):
+            model.aligned_support = AlignedSupport.learn(
+                model.model.bridge, train, validation, seed
+            )
         if span_path and model is not None and isinstance(model.model, BorderLink):
             model.span_path = SpanPath.learn(
                 model.model.bridge, train, validation, seed, span_path
@@ -734,6 +745,8 @@ class Inventory:
             prior = self.span_residual.predict(self.model.bridge, image, prior)
         if self.span_path is not None:
             prior = self.span_path.predict(self.model.bridge, image, prior)
+        if self.aligned_support is not None:
+            prior = self.aligned_support.predict(self.model.bridge, image, prior)
         if self.axis is not None:
             return self.axis.options(self.model.mass, image, prior)["axis"]
         return prior

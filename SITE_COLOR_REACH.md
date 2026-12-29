@@ -12,7 +12,7 @@ The normal color reference and scale come from healthy photos. The source select
 
 ## Verification
 
-We replayed all 341 photos per seed. OpenCV pixel counts independently reproduced the mask totals, including 1,603 healthy false pixels at seed 42 and zero at seed 7. Other products retain their preceding masks. A fresh five-product evaluation is pending.
+We replayed all 341 photos per seed. OpenCV pixel counts independently reproduced the mask totals, including 1,603 healthy false pixels at seed 42 and zero at seed 7. Other products retain their preceding masks. Fresh end-to-end runs of this checkpoint (13f3cea) completed on all 1,568 photos per seed. They reported 89.551% and 89.417% pooled logical Dice, 86.778% and 86.262% structural Dice, and 89.288% and 89.122% combined Dice. These figures predate the later component surface and connector experiments.
 
 | Measure | Seed 42 | Seed 7 |
 |---|---:|---:|

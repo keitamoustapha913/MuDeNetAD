@@ -30,4 +30,4 @@ Zero complete logical misses still leaves localization errors. Three logical pho
 
 Fresh fits of the new classifier on the previously discovered supports reproduced all weights. The integrated methods matched the exploratory masks on all 312 photos at both seeds. Fresh end-to-end runs with both checks then reproduced all [624 per-photo pixel counts](site_span_path_counts.csv). These are retrospective results on the same benchmark.
 
-Run the [shared inventory command](SITE_INVENTORY_TOTALS.md#reproduction) with the connector root. Use `--span-path both`, `--span-path learned` or `--span-path direct`. Omit that option for the previous model.
+Run the [shared inventory command](SITE_INVENTORY_TOTALS.md#reproduction) with the connector root. Omit the later `--aligned-support` option. Use `--span-path both`, `--span-path learned` or `--span-path direct`. Omit that option for the previous model.
