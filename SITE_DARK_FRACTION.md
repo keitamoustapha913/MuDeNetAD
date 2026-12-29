@@ -22,3 +22,7 @@ For the neural option, sample 512 healthy crops from the discovered regions. Add
 The neural model missed a few more defective pixels but substantially reduced excess area. Only 028 changed in the [paired replay](site_dark_fraction_counts.csv). Repeating the final implementation with the same discovered regions reproduced the weights and reviewed masks exactly at each seed. The exploratory version used a different channel layout in its averaging operation and gave slightly different floating point limits and weights, with identical pixel counts on 028.
 
 Use `--dark-fraction learned` or `--dark-fraction direct` in the [shared command](SITE_INVENTORY_TOTALS.md#reproduction). This is one recovered example. The replay does not establish how the detector performs on new products.
+
+## Fresh run
+
+A fresh seed 42 fit of the full inventory pipeline through the learned dark fraction check reproduced all 275 archived rows. Each photo identifier occurred once and the predicted, annotated and overlapping pixel counts agreed exactly. This checks counts, which do not by themselves prove pixelwise mask identity.

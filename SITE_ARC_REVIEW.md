@@ -22,3 +22,7 @@ All three options use the same neural outline. They differ in what triggers repl
 The [neural replay](site_arc_review_counts.csv) changed seven and six damaged masks at seeds 42 and 7. On photo 047 Dice rose from 40.12 / 33.98% to 76.53 / 76.86%. On 039 at seed 7 it fell from 42.07% to 35.94%. That annotation covers nearly the entire ring. Restricting the prediction to the broken sector lost correct pixels. At seed 7 total overlap across damaged bags decreased by 547 pixels while predicted area fell by 4,132 pixels. This tradeoff increased Dice. All logical and healthy predictions were unchanged.
 
 We refitted the angular network on the existing compact part detector and repeated the review of all 341 bags per seed. The resulting masks matched pixel for pixel. The upstream predictions came from the [verified accessible area runs](SITE_ACCESSIBLE_AREA.md). Use the [shared command](SITE_INVENTORY_TOTALS.md#reproduction) with `--arc-review neural`, `--arc-review direct` or `--arc-review joint`. This remains a paired replay on the development benchmark.
+
+## Fresh run
+
+A fresh seed 42 fit of the full inventory pipeline through the neural angular review reproduced all 341 archived rows. Each photo identifier occurred once and the predicted, annotated and overlapping pixel counts agreed exactly. This checks counts, which do not by themselves prove pixelwise mask identity.
