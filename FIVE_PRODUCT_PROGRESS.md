@@ -30,6 +30,8 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Testing a common neural rule on a held-out product
 
+The [shared color outline experiment](SITE_PALETTE_TRANSFER.md) recovered 38 and 36 previously missed damaged photos across five products without adding healthy alarms. Local palettes and a direct outline found the same cases. With one shared outline network, pooled logical Dice reached 87.019% and 87.633%, structural Dice 67.994% and 62.052%, and combined Dice 85.013% and 85.198%. Structural misses fell to 198 and 191 out of 432.
+
 The [reciprocal mixing classifier](SITE_PAIR_TRANSFER.md) trained on four other products and matched a classifier trained on healthy breakfast boxes. Better outlines on seven and six damaged boxes raised five-product structural Dice to 67.236% and 61.326%. Combined Dice reached 84.928% and 85.117%. No additional defective photos were found.
 
 The [material reconstruction experiment](SITE_MATERIAL_REPAIR.md) recovered six more damaged breakfast boxes in both runs. Across five products, pooled structural Dice reached 56.996% and 50.801%, combined Dice reached 84.055% and 84.061%, and logical Dice stayed at 87.001% and 87.616%. The experimental pipeline still missed over half the damaged photos.
