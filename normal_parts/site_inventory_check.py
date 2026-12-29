@@ -66,6 +66,7 @@ def check(
     tip_rank=False,
     patch_memory=False,
     outline_core=False,
+    ragged_edge=False,
     wave_mode=None,
     arc_gap=False,
     arc_search=False,
@@ -129,6 +130,7 @@ def check(
         tip_rank=tip_rank,
         patch_memory=patch_memory,
         outline_core=outline_core,
+        ragged_edge=ragged_edge,
         wave_mode=wave_mode,
         arc_gap=arc_gap,
         arc_search=arc_search,
@@ -214,6 +216,7 @@ if __name__ == "__main__":
     parser.add_argument("--tip-rank", action="store_true")
     parser.add_argument("--patch-memory", action="store_true")
     parser.add_argument("--outline-core", action="store_true")
+    parser.add_argument("--ragged-edge", action="store_true")
     parser.add_argument("--wave-mode", choices=WaveReview.modes)
     parser.add_argument("--arc-gap", action="store_true")
     parser.add_argument("--arc-search", action="store_true")
@@ -277,6 +280,7 @@ if __name__ == "__main__":
                 tip_rank=args.tip_rank,
                 patch_memory=args.patch_memory,
                 outline_core=args.outline_core,
+                ragged_edge=args.ragged_edge,
                 wave_mode=args.wave_mode,
                 arc_gap=args.arc_gap,
                 arc_search=args.arc_search,

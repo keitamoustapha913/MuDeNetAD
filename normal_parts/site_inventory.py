@@ -35,6 +35,7 @@ from .site_partial_component import PartialComponent
 from .site_partner import Partner
 from .site_patch_memory import PatchMemory
 from .site_radial_scale import RadialScale
+from .site_ragged_edge import RaggedEdge
 from .site_recolored import Recolored
 from .site_region_contrast import RegionContrast
 from .site_region_exchange import Exchange, spread_warning
@@ -111,6 +112,7 @@ class Inventory:
     aperture: Aperture | None = None
     paired_boundary: PairedBoundary | None = None
     tip_rank: TipRank | None = None
+    ragged_edge: RaggedEdge | None = None
 
     @classmethod
     def learn(
@@ -145,6 +147,7 @@ class Inventory:
         radial_scale=None,
         outline=None,
         outline_core=False,
+        ragged_edge=False,
         edges=False,
         span_texture=False,
         span_residual=False,
@@ -390,6 +393,8 @@ class Inventory:
                 model.aperture = Aperture.learn(
                     model.model.compact, train, validation, seed
                 )
+        if ragged_edge and outline is None:
+            raise ValueError("Ragged edge refinement requires an outline model")
         if outline_core and outline is None:
             raise ValueError("Outline core requires an outline model")
         if outline is not None and model is not None:
@@ -398,6 +403,8 @@ class Inventory:
             inspector = OutlineInspector.learn(train, validation, seed)
             if inspector is not None:
                 model.outline = inspector.models[outline]
+                if ragged_edge:
+                    model.ragged_edge = RaggedEdge.learn(train, seed)
                 if outline_core:
                     model.core_limit = typical_peak(model.outline.outline, validation)
         if unseen and model is not None:
@@ -522,14 +529,14 @@ class Inventory:
         return {"layout": self.model.predict(image)}
 
     def predict(self, image):
-        edge_masks = [] if self.paired_boundary is not None else None
+        sources = {}
         if self.turn_review is None:
-            prior = self._predict(image, edge_masks=edge_masks)
+            prior = self._predict(image, sources=sources)
         else:
             records = []
             masks = self.model.options(image, turns=True, records=records)
             prior = self._predict(
-                image, self._mobile_prior(image, masks), edge_masks=edge_masks
+                image, self._mobile_prior(image, masks), sources=sources
             )
         if self.short_extra is not None:
             prior = self.short_extra.predict(self.model.span, image, prior)
@@ -541,8 +548,10 @@ class Inventory:
             prior = self.turn_review.predict(image, prior, masks, records)
         if self.color_choice is not None:
             prior = self.color_choice.predict(image, prior)
-        if edge_masks and np.array_equal(prior, edge_masks[0]):
+        if "edge" in sources and np.array_equal(prior, sources["edge"]):
             prior = self.paired_boundary.predict(image, prior)
+        if "outline" in sources and np.array_equal(prior, sources["outline"]):
+            prior = self.ragged_edge.predict(image, prior, self.outline.width)
         if self.tip_rank is not None:
             prior = self.tip_rank.predict(self.bare_ends, self.model.span, image, prior)
         if self.surface_patch is not None:
@@ -559,7 +568,7 @@ class Inventory:
             )
         return prior
 
-    def _predict(self, image, initial=None, *, edge_masks=None):
+    def _predict(self, image, initial=None, *, sources=None):
         prior = self._inventory(image) if initial is None else initial
         if self.partner is not None:
             prior = self.partner.predict(self.model.bridge, image, prior)
@@ -582,13 +591,15 @@ class Inventory:
         outline_mask = None
         if self.outline is not None and not prior.any():
             prior = self.outline.masks(image)["grow9"]
-            if self.core_limit is not None and prior.any():
+            if (
+                self.core_limit is not None or self.ragged_edge is not None
+            ) and prior.any():
                 outline_mask = prior.copy()
         edge_warning = None
         if self.edges is not None and not prior.any():
             prior = self.edges.predict(self.model, image, prior)
-            if edge_masks is not None and prior.any():
-                edge_masks.append(prior.copy())
+            if sources is not None and self.paired_boundary is not None and prior.any():
+                sources["edge"] = prior.copy()
             if self.aperture is not None and prior.any():
                 edge_warning = prior.copy()
         if self.faint_opening is not None:
@@ -619,12 +630,15 @@ class Inventory:
         if dim_warning is not None and np.array_equal(prior, dim_warning):
             prior = self.dim_span.complete(image, prior)
         if outline_mask is not None and np.array_equal(prior, outline_mask):
-            prior = near_core(
-                prior,
-                depth(self.outline.outline, image),
-                self.core_limit,
-                self.outline.width,
-            )
+            if self.core_limit is not None:
+                prior = near_core(
+                    prior,
+                    depth(self.outline.outline, image),
+                    self.core_limit,
+                    self.outline.width,
+                )
+            if sources is not None and self.ragged_edge is not None:
+                sources["outline"] = prior.copy()
         if self.fragment is not None and prior.any():
             if self.extra_shape is not None:
                 refined = self.extra_shape.predict(self.model.mass, image, prior)
