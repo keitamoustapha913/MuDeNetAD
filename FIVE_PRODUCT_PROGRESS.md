@@ -30,6 +30,8 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Testing a common neural rule on a held-out product
 
+The [shared patch palette experiment](SITE_PATCH_PALETTE.md) recovered eight and six missed defects across screw bags and connectors. It added no healthy alarms. Pooled structural Dice reached 79.145% and 75.879%, with 86 and 80 complete structural misses. Direct thresholds found the same cases. Neural outlines modestly improved mean coverage.
+
 The [material spread experiment](SITE_MATERIAL_SPREAD.md) raised breakfast-box combined Dice to 84.075% and 81.188%. Its spatial classifier distinguished material scattered across compartments from a shifted boundary. Across five products, pooled logical Dice reached 87.050% and 87.684%, structural Dice 79.041% and 75.790%, and combined Dice 86.223% and 86.768%. Complete misses were unchanged.
 
 The [component-relative patch experiment](SITE_RELATIVE_PATCH.md) recovered six and seven previously missed damaged breakfast boxes and one logical case in each run, with no additional healthy alarms. Across five products, pooled logical Dice reached 87.049% and 87.661%, structural Dice 77.126% and 72.162%, and combined Dice 86.036% and 86.403%. Structural misses fell to 94 and 86 of 432.
