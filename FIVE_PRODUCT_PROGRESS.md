@@ -30,6 +30,8 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Testing a common neural rule on a held-out product
 
+The [inventory transfer experiment](SITE_EDIT_TRANSFER.md) raised five-product pooled logical Dice to 77.94% and 78.79%. Most of the gain came from adding regional discovery on boxes. Counting learned part types matched the transferred neural classifier on boxes in both runs. The new route still missed 128 of 561 logical cases.
+
 The [connector margin experiment](SITE_LINK_EDIT.md) improved mean Dice on 21 size conflicts from about 73% to 85–86%. Adding paired discovery to the five-product replay reached 71.44% and 73.24% pooled logical Dice. Most of the gain came from the existing paired detector.
 
 The [length edit network](SITE_SPAN_EDIT.md) used the partner’s length to localize 40 and 32 more logical bag defects than its local control at the 0.25 cutoff. Five-product pooled logical Dice reached 58.94% and 61.76% in the replay. Only bags qualified for this check.
