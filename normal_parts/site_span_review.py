@@ -116,7 +116,16 @@ def residual(im, rec, pts, estimate, pred, region, scale, radius):
 
 
 def train_review(
-    selected, pairs, detector, val, validation, result, seed, *, blend_indices=None
+    selected,
+    pairs,
+    detector,
+    val,
+    validation,
+    result,
+    seed,
+    *,
+    blend_indices=None,
+    profile_inventory=False,
 ):
     """Learn transverse occupancy from the same normal contours as the detector."""
     points, limit, radius, _, _ = result
@@ -124,7 +133,8 @@ def train_review(
     patterns = detector[4]
     # dense.sample places the center at column 5, 0.65 scale units from the start.
     spans = np.linalg.norm(pairs[:, :, 1] - pairs[:, :, 0], axis=2)
-    expected = np.rint(np.median(spans, axis=0) / scale * 10 - 1.5).astype(int)
+    lengths = np.median(spans, axis=0)
+    expected = np.rint(lengths / scale * 10 - 1.5).astype(int)
     if len(expected) != 2 or expected[0] >= expected[1] or not len(val):
         return None
     samples = aligned(selected, pairs, scale)
@@ -189,6 +199,24 @@ def train_review(
         if pts[-1, 2] > limit or pts[-2, 2] <= limit:
             return mask
         check, estimate = inspect(im, record, pts)
+        proposal = None
+        if profile_inventory and blend_net is not None and mask.any():
+            from . import site_profile_inventory
+
+            proposal = remaining(im, record, pts, estimate)
+            decision = site_profile_inventory.review(
+                record,
+                expected,
+                lengths,
+                patterns,
+                scale,
+                1.5 * max(weights),
+                third,
+                mask,
+                proposal,
+            )
+            if decision is not None:
+                return decision
         if check is None:
             if (
                 blend_net is not None
@@ -202,7 +230,7 @@ def train_review(
                 return blend.resolve(
                     mask,
                     im,
-                    remaining(im, record, pts, estimate),
+                    proposal or remaining(im, record, pts, estimate),
                     1.5 * max(weights),
                     bright,
                 )

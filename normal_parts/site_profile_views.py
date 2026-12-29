@@ -215,6 +215,7 @@ def evaluate(
     span_review=False,
     blend_indices=None,
     attachment_identity=False,
+    profile_inventory=False,
 ):
     ranker = fit(
         (
@@ -246,6 +247,7 @@ def evaluate(
         result,
         seed,
         blend_indices=blend_indices,
+        profile_inventory=profile_inventory,
     )
 
     attachment = None

@@ -78,6 +78,7 @@ def profile_scores(
     span_review=False,
     blended_parts=False,
     attachment_identity=False,
+    profile_inventory=False,
 ):
     from . import site_profile_completion as profiles
 
@@ -127,6 +128,7 @@ def profile_scores(
                 4 + index,
                 with_fallback=surplus is not None,
                 span_review=span_review,
+                profile_inventory=profile_inventory,
                 attachment_identity=attachment_identity and review is not None,
                 blend_indices=trained[3]
                 if blended_parts and visible_group is not None
@@ -195,6 +197,7 @@ def template_scores(
     span_review=False,
     blended_parts=False,
     attachment_identity=False,
+    profile_inventory=False,
 ):
     from . import site_template_completion as template
 
@@ -224,6 +227,7 @@ def template_scores(
             surplus_parts=surplus_parts,
             span_review=span_review,
             blended_parts=blended_parts,
+            profile_inventory=profile_inventory,
             attachment_identity=attachment_identity,
         )
         if measured is not None:
@@ -474,9 +478,11 @@ def run(
     cell_identity=False,
     cell_direction=False,
     cell_centerline=False,
+    profile_inventory=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    cell_centerline = cell_centerline or profile_inventory
     cell_direction = cell_direction or cell_centerline
     cell_identity = cell_identity or cell_direction
     attachment_identity = attachment_identity or cell_identity
@@ -573,6 +579,7 @@ def run(
                 surplus_parts=surplus_parts,
                 span_review=span_review,
                 blended_parts=blended_parts,
+                profile_inventory=profile_inventory,
                 attachment_identity=attachment_identity,
             )
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
@@ -731,6 +738,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Predict the expected path of thin extensions from their bases",
     )
+    mode.add_argument(
+        "--profile-inventory",
+        action="store_true",
+        help="Check repeated profiles against independent evidence for another part",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -762,4 +774,5 @@ if __name__ == "__main__":
         args.cell_identity,
         args.cell_direction,
         args.cell_centerline,
+        args.profile_inventory,
     )
