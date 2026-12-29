@@ -25,3 +25,5 @@ As a simple control, project the same resized patches onto the difference betwee
 | 032 | 46.67 / 46.57% | 71.90 / 70.25% |
 
 The [paired replay](site_socket_fill_counts.csv) changed only those seven masks in each run. Mean structural Dice on the 85 damaged connectors rose from 67.85 / 67.91% to 71.24 / 71.15%. Small cuts and incomplete surface outlines remain important errors. Use the [shared command](SITE_INVENTORY_TOTALS.md#reproduction) with and without `--contact`. This is a retrospective benchmark comparison.
+
+Fresh end-to-end connector runs reproduced all 624 records, including predicted area, annotated area and overlap for each photo at both seeds.
