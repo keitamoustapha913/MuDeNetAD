@@ -200,8 +200,8 @@ def template_scores(
     return rows[:, -3:-1]
 
 
-def conservation_scores(root, group, paths, *, paired=False):
-    from . import site_cell_conservation, site_pair_attention
+def conservation_scores(root, group, paths, *, paired=False, location=False):
+    from . import site_cell_conservation, site_pair_attention, site_patch_location
 
     train = load_normals(root / "train/good")
     val = load_normals(root / "validation/good")
@@ -209,6 +209,8 @@ def conservation_scores(root, group, paths, *, paired=False):
 
     method = site_pair_attention if paired else site_cell_conservation
     name = "pair attention" if paired else "conservation"
+    if location:
+        method, name = site_patch_location, "patch location"
     result = method.evaluate((train, val, test), group)
     if result is None:
         print(root.name, name, "declined", flush=True)
@@ -231,6 +233,8 @@ def conservation_scores(root, group, paths, *, paired=False):
         [a.round(3).tolist() for a in summarize(rows)],
         flush=True,
     )
+    if location:
+        return rows[:, [2, 5]]
     if paired:
         partial = rows[rows[:, 0, 1] < np.prod(shape)]
         print(
@@ -244,10 +248,17 @@ def conservation_scores(root, group, paths, *, paired=False):
 
 
 def run(
-    roots, families=False, profiles=False, views=False, conservation=False, paired=False
+    roots,
+    families=False,
+    profiles=False,
+    views=False,
+    conservation=False,
+    paired=False,
+    location=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    paired = paired or location
     groups = {}
     models = {}
     for root in roots:
@@ -271,8 +282,10 @@ def run(
         print(root.name, [x.round(3).tolist() for x in summarize(rows)], flush=True)
         all_rows.append(rows)
         alternative = (
-            conservation_scores(root, group, paths) if conservation or paired else None
+            conservation_scores(root, group, paths, location=True) if location else None
         )
+        if alternative is None and (conservation or paired):
+            alternative = conservation_scores(root, group, paths)
         if paired and alternative is None:
             alternative = conservation_scores(root, group, paths, paired=True)
         if alternative is None:
@@ -307,6 +320,7 @@ if __name__ == "__main__":
     mode.add_argument("--profile-views", action="store_true")
     mode.add_argument("--conservation", action="store_true")
     mode.add_argument("--pair-attention", action="store_true")
+    mode.add_argument("--patch-location", action="store_true")
     args = parser.parse_args()
     run(
         args.roots,
@@ -315,4 +329,5 @@ if __name__ == "__main__":
         args.profile_views,
         args.conservation,
         args.pair_attention,
+        args.patch_location,
     )
