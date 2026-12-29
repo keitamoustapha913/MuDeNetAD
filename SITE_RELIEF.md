@@ -49,4 +49,4 @@ The first command refits both variants and reviews empty masks. The second audit
 
 ## Fresh training verification
 
-A fresh seed 42 run through `--chroma-field learned --relief` reproduced all 275 breakfast box photo identifiers and the predicted, annotated and overlapping pixel counts. This check compares counts and excludes the subsequent radial cut experiment.
+Fresh runs at seeds 42 and 7 through `--chroma-field learned --relief` reproduced all 550 breakfast box records, including the photo identifiers and predicted, annotated and overlapping pixel counts. There were 10 and 11 complete structural misses and one and zero healthy alarms, respectively. This check compares counts and excludes the subsequent radial cut experiment.
