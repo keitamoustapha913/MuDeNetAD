@@ -221,7 +221,9 @@ def check(
     exchange_extent=False,
     divider_context=False,
     cell_outline=False,
+    exposed_region=False,
 ):
+    cell_outline = cell_outline or exposed_region
     divider_context = divider_context or cell_outline
     exchange_extent = exchange_extent or divider_context
     joint_completion = joint_completion or exchange_extent
@@ -698,6 +700,14 @@ def check(
             root: outlines.extend(root, rows, layouts[root])
             for root, rows in mobile.items()
         }
+    if exposed_region:
+        from . import site_exposed_region as exposure
+
+        methods = exposure.METHODS
+        mobile = {
+            root: exposure.extend(root, rows, targets[root], mixtures[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -953,6 +963,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Refine excess material using learned full-resolution outlines",
     )
+    parser.add_argument(
+        "--exposed-region",
+        action="store_true",
+        help="Estimate exposed background inside adjacent material regions",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -1003,4 +1018,5 @@ if __name__ == "__main__":
         exchange_extent=args.exchange_extent,
         divider_context=args.divider_context,
         cell_outline=args.cell_outline,
+        exposed_region=args.exposed_region,
     )
