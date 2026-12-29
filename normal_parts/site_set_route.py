@@ -186,7 +186,9 @@ def check(
     paired_damage=False,
     cell_damage=False,
     relative_patch=False,
+    material_spread=False,
 ):
+    relative_patch = relative_patch or material_spread
     cell_damage = cell_damage or relative_patch
     paired_damage = paired_damage or cell_damage
     palette = palette or paired_damage
@@ -319,6 +321,14 @@ def check(
             root: patches.extend(root, rows, mixtures[root])
             for root, rows in mobile.items()
         }
+    if material_spread:
+        from . import site_material_spread as spread
+
+        methods = spread.METHODS
+        mobile = {
+            root: spread.extend(root, rows, targets[root], mixtures[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -399,6 +409,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Review local appearance relative to learned mobile components",
     )
+    parser.add_argument(
+        "--material-spread",
+        action="store_true",
+        help="Recognize dispersed substitutions between discovered material regions",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -414,4 +429,5 @@ if __name__ == "__main__":
         paired_damage=args.paired_damage,
         cell_damage=args.cell_damage,
         relative_patch=args.relative_patch,
+        material_spread=args.material_spread,
     )
