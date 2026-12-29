@@ -1,11 +1,13 @@
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import torch
 
 from normal_parts.site_pooled_patch import Envelope, examples, scores, transfer
-from normal_parts.site_pooled_patch_check import benchmark
+from normal_parts.site_pooled_patch_check import benchmark, synthetic_control
+from normal_parts.site_pooled_patch_local import LocalPeaks
 from normal_parts.site_pooled_patch_report import collect, report, summarize
 
 
@@ -25,6 +27,25 @@ class PatchTransferTests(unittest.TestCase):
         x = self.reference.inputs(edited)
         self.assertGreater(x[15, 20, 1], 1)
         self.assertEqual(x[0, 0, 1], 0)
+
+    def test_synthetic_peak_is_separate_from_thresholded_hit(self):
+        mask = np.zeros(self.dark.shape[:2], bool)
+        mask[5:9, 10:14] = True
+
+        def maps(_):
+            return [mask.astype(float)] * 2
+
+        with (
+            patch(
+                "normal_parts.site_pooled_patch_check.images", return_value=[self.dark]
+            ),
+            patch(
+                "normal_parts.site_pooled_patch_check.altered",
+                return_value=(self.dark, mask),
+            ),
+        ):
+            results = synthetic_control([], maps, [0.5, 1.0])
+        np.testing.assert_array_equal(results, [[1, 1, 100], [1, 0, 0]])
 
     def test_target_examples_have_no_effect_on_learned_maps(self):
         source = examples(self.reference, [self.dark, self.light], 42)
@@ -66,3 +87,27 @@ class TransferReportTests(unittest.TestCase):
             collect(["counts test good 000 " + str([[0, 0, 0, 0, 0, 1]] * 3)])
         with self.assertRaises(ValueError):
             report(collect([]))
+
+
+class LocalPeaksTests(unittest.TestCase):
+    def test_equal_response_counts_more_in_stable_area(self):
+        low = np.zeros((32, 40, 3), np.float32)
+        high = low.copy()
+        high[:, :20, 0] = 4
+        low[:, :20, 0] = -4
+        reference = LocalPeaks([low, high])
+        test = np.ones((32, 40), np.float32)
+        result = reference.score([test, test, test])
+        self.assertTrue(np.isfinite(result).all())
+        self.assertLess(result[10, 5, 0], result[10, 35, 0])
+        np.testing.assert_array_equal(result[:, :, 1], result[:, :, 2])
+        self.assertEqual(result[10, 5, 1], result[10, 35, 1])
+
+    def test_invalid_support_widths(self):
+        for width in (-1, 0, 2):
+            with self.assertRaisesRegex(ValueError, "Support width"):
+                benchmark([], support=width)
+
+    def test_requires_multiple_maps(self):
+        with self.assertRaises(ValueError):
+            LocalPeaks([np.zeros((20, 30, 3))])

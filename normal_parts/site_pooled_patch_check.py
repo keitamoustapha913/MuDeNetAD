@@ -10,7 +10,8 @@ import torch
 from localization_metrics import load_mask
 
 from .data import read
-from .site_pooled_patch import Envelope, examples, scores, transfer
+from .site_pooled_patch import Envelope, altered, examples, scores, transfer
+from .site_pooled_patch_local import LocalPeaks
 
 
 def images(paths):
@@ -18,7 +19,30 @@ def images(paths):
         yield read(path, 320)
 
 
-def benchmark(roots):
+def synthetic_control(paths, maps, limits, seed=123):
+    """Use a fresh synthetic positive on each untouched healthy test photo."""
+    rng = np.random.default_rng(seed)
+    trials = []
+    for image in images(paths):
+        edited, mask = altered(image, rng)
+        row = []
+        for m, limit in zip(maps(edited), limits, strict=True):
+            hit = mask.flat[m.argmax()]
+            predicted = m > limit
+            row.append(
+                [
+                    hit,
+                    hit and predicted.any(),
+                    200 * (predicted & mask).sum() / (predicted.sum() + mask.sum()),
+                ]
+            )
+        trials.append(row)
+    return np.mean(trials, axis=0)
+
+
+def benchmark(roots, *, local=False, support=1, synthetic=False):
+    if support < 1 or support % 2 == 0:
+        raise ValueError("Support width must be positive and odd")
     roots = [root.resolve() for root in roots]
     if len(set(roots)) != len(roots) or len(roots) < 2:
         raise ValueError("Provide distinct source and target collections")
@@ -42,11 +66,39 @@ def benchmark(roots):
             direct, first = scores(x, nets[0])
             return direct, first, scores(x, nets[1])[1]
 
+        if local:
+            held = sorted((root / "train/good").glob("*.png"))[-48:]
+            reference_scores = LocalPeaks(
+                [np.stack(maps(im), axis=-1) for im in images(held)]
+            )
+            raw = maps
+
+            def adjusted(im, raw=raw, ref_scores=reference_scores):
+                return np.moveaxis(ref_scores.score(raw(im)), -1, 0)
+
+            maps = adjusted
+        if support > 1:
+
+            def pooled(im, scorer=maps):
+                return [cv.blur(m, (support, support)) for m in scorer(im)]
+
+            maps = pooled
+
         validation = sorted((root / "validation/good").glob("*.png"))
         limits = np.max(
             [[m.max() for m in maps(im)] for im in images(validation)], axis=0
         )
         print(root.name, "limits", limits, flush=True)
+        if synthetic:
+            paths = sorted((root / "test/good").glob("*.png"))
+            print(
+                "synthetic",
+                root.name,
+                len(paths),
+                synthetic_control(paths, maps, limits).tolist(),
+                flush=True,
+            )
+            continue
         for group in ("good", "structural_anomalies"):
             rows = []
             for path in sorted((root / "test" / group).glob("*.png")):
@@ -83,7 +135,12 @@ def benchmark(roots):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument("--local", action="store_true")
+    parser.add_argument("--support", type=int, default=1)
+    parser.add_argument("--synthetic", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    benchmark(args.roots)
+    benchmark(
+        args.roots, local=args.local, support=args.support, synthetic=args.synthetic
+    )
