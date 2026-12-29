@@ -24,7 +24,7 @@ def unwrap(im, p, r):
     )
 
 
-def simulate(im, rng, *, full=False):
+def simulate(im, rng, *, full=False, fade=0):
     x0 = rng.integers(360)
     c = np.roll(im, 36 - x0, axis=1)[:, :72].copy()
     y, x = np.indices((72, 72))
@@ -40,6 +40,11 @@ def simulate(im, rng, *, full=False):
         a *= 0
     dark = c * rng.uniform(0.15, 0.80)
     out = np.clip(c + (dark - c) * a[..., None], 0, 255).astype("B")
+    if fade > 0:
+        # Keep the target and random draws identical to the constant-shadow edit.
+        depth = cv.distanceTransform((a > 0).astype("B"), cv.DIST_L2, 5)
+        strength = np.minimum(depth / fade, 1)
+        out = (c + (out.astype("f") - c) * strength[..., None]).astype("B")
     if full:
         strip = np.roll(im, 36 - x0, axis=1)
         target = np.zeros(im.shape[:2], "f")
@@ -50,11 +55,11 @@ def simulate(im, rng, *, full=False):
 
 
 @torch.random.fork_rng(devices=[])
-def fit(strips, seed):
+def fit(strips, seed, *, edit=simulate):
     rng = np.random.default_rng(seed)
     rows = []
     for im in strips:
-        c, mask = simulate(im, rng)
+        c, mask = edit(im, rng)
         rows.append(
             np.vstack(
                 [
@@ -132,20 +137,30 @@ def calibration_hits(net, strips, limits, seed=83):
     return hits, sum(mask.any() for _, mask in edits)
 
 
-def project(shape, p, r, m, score):
+def _centered_region(m, score, threshold):
     y, x = np.unravel_index(score.argmax(), score.shape)
     # Center the winning angle so a cut crossing zero stays connected.
     shift = 90 - int(x)
-    _, labels = cv.connectedComponents((np.roll(m, shift, 1) > 0.5).astype("B"))
+    _, labels = cv.connectedComponents((np.roll(m, shift, 1) > threshold).astype("B"))
     label = labels[y, 90]
-    if not label:
+    return (labels == label) & (label != 0), shift
+
+
+def connected(m, score, threshold=0.5):
+    mask, shift = _centered_region(m, score, threshold)
+    return np.roll(mask, -shift, 1)
+
+
+def project(shape, p, r, m, score, threshold=0.5):
+    mask, shift = _centered_region(m, score, threshold)
+    if not mask.any():
         return np.zeros(shape, bool)
     yy, xx = np.indices(shape, dtype="f")
     yy -= p[1]
     xx -= p[0]
     angle = (np.arctan2(yy, xx) * (90 / np.pi) + shift - 0.25) % 180
     radius = (np.hypot(xx, yy) * (64 / r) - 40.5) / 2
-    return cv.remap((labels == label).astype("f"), angle, radius, cv.INTER_LINEAR) > 0.5
+    return cv.remap(mask.astype("f"), angle, radius, cv.INTER_LINEAR) > 0.5
 
 
 def strips(images, support):
