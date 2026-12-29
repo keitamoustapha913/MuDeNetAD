@@ -125,7 +125,7 @@ def compare(images, previous, truth, pitch, wave, segmenter, area_limit, cutoff)
     return result
 
 
-def extend(root, previous, inventory):
+def extend(root, previous, inventory, *, capture=None):
     from localization_metrics import load_mask
 
     from .data import load_normals, read
@@ -150,6 +150,8 @@ def extend(root, previous, inventory):
     ]
     for s, (model, span) in inventory.items():
         pitch = Pitch.learn(span, train, val, s)
+        if pitch is not None and capture is not None:
+            capture[s] = pitch
         wave = WaveReview.from_region(
             model.boundary, model.population.radius, train, val, s
         )

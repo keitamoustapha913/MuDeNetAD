@@ -9,13 +9,17 @@ import torch
 from .extent_dense import observe
 
 
-def patches(im, record, span):
+def patches(im, record, span, *, independent=False):
     _, ends, axes = record
     expected, tol, _ = span.limits
-    if len(ends) < 2 or np.max(abs(np.sort(ends[:2]) - expected)) > tol:
+    if not independent and (
+        len(ends) < 2 or np.max(abs(np.sort(ends[:2]) - expected)) > tol
+    ):
         return []
     result = []
     for g, n in zip(axes[:2], ends[:2]):
+        if independent and np.min(abs(n - expected)) > tol:
+            continue
         start = g[24, 5]
         u = (g[24, 6] - start) * 0.5
         side = g[25, 5] - start

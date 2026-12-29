@@ -201,7 +201,9 @@ def check(
     end_surface=False,
     free_ends=False,
     smooth_insert=False,
+    single_surface=False,
 ):
+    smooth_insert = smooth_insert or single_surface
     free_ends = free_ends or smooth_insert
     end_surface = end_surface or free_ends
     residue_review = residue_review or end_surface
@@ -444,8 +446,14 @@ def check(
         from . import site_repeated_surface as surface_review
 
         methods = surface_review.METHODS
+        pitch_models = {root: {} for root in roots}
         mobile = {
-            root: surface_review.extend(root, rows, inventories[root])
+            root: surface_review.extend(
+                root,
+                rows,
+                inventories[root],
+                **({"capture": pitch_models[root]} if single_surface else {}),
+            )
             for root, rows in mobile.items()
         }
     if color_review:
@@ -485,6 +493,14 @@ def check(
 
         methods = smooth.METHODS
         mobile = {root: smooth.extend(root, rows) for root, rows in mobile.items()}
+    if single_surface:
+        from . import site_single_surface as single
+
+        methods = single.METHODS
+        mobile = {
+            root: single.extend(root, rows, pitch_models[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -640,6 +656,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Inspect smooth extra objects using learned motion bounds and paired edges",
     )
+    parser.add_argument(
+        "--single-surface",
+        action="store_true",
+        help="Refine broad alerts using individually matched component surfaces",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -670,4 +691,5 @@ if __name__ == "__main__":
         end_surface=args.end_surface,
         free_ends=args.free_ends,
         smooth_insert=args.smooth_insert,
+        single_surface=args.single_surface,
     )

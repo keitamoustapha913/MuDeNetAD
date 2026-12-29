@@ -30,18 +30,18 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with fewer manual rules
 
-The experimental pipeline passes **14 of 15 pooled targets** at both seeds. Only screw-bag structural Dice remains below target. The [smooth object check](SITE_SMOOTH_INSERT.md) recovered two missed bags and improved a third outline in each run, leaving 6 of 82 damaged bags with no overlap. Pairs show seeds 42 and 7.
+The experimental pipeline passes **14 of 15 pooled targets** at both seeds. Only screw-bag structural Dice remains below target. The [smooth object check](SITE_SMOOTH_INSERT.md) recovered two missed bags and improved a third outline in each run, leaving 6 of 82 damaged bags with no overlap. The [independent surface check](SITE_SINGLE_SURFACE.md) narrowed one oversized warning. Both runs now exceed 85% structural Dice across products, but the second run depends on this single correction. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Juice bottle | 86.872 / 87.011 | 85.876 / 86.092 | 86.758 / 86.917 |
 | Breakfast box | 86.134 / 84.202 | 86.155 / 85.206 | 86.139 / 84.440 |
-| Screw bag | 95.318 / 95.097 | 78.774 / 77.279 | 94.985 / 94.769 |
+| Screw bag | 95.318 / 95.097 | 79.747 / 78.244 | 95.009 / 94.793 |
 | Pushpins | 91.818 / 91.814 | 85.540 / 86.111 | 91.726 / 91.733 |
 | Splicing connectors | 95.492 / 95.432 | 85.443 / 85.660 | 94.954 / 94.909 |
-| **All five** | **91.797 / 91.366** | **85.540 / 84.955** | **91.187 / 90.748** |
+| **All five** | **91.797 / 91.366** | **85.606 / 85.021** | **91.194 / 90.755** |
 
-Mean combined Dice per defective photo reached 74.457% and 74.210%. There were 7 and 9 complete logical misses, 54 and 51 structural misses, and 8 and 13 healthy alarms. The detector still uses engineered rules and has benefited from benchmark feedback.
+Mean combined Dice per defective photo reached 74.508% and 74.262%. There were 7 and 9 complete logical misses, 54 and 51 structural misses, and 8 and 13 healthy alarms. The detector still uses engineered rules and has benefited from benchmark feedback.
 
 ### Earlier improvements
 
