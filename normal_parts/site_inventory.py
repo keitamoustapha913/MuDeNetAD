@@ -54,6 +54,7 @@ from .site_scuff import Scuff
 from .site_short_extra import ShortExtra
 from .site_smooth_span import SmoothSpan
 from .site_span_agreement import SpanAgreement
+from .site_span_detail import SpanDetail
 from .site_span_path import SpanPath
 from .site_span_residual import SpanResidual
 from .site_span_texture import SpanTexture
@@ -112,6 +113,7 @@ class Inventory:
     span_path: SpanPath | None = None
     aligned_support: AlignedSupport | None = None
     part_detail: PartDetail | None = None
+    span_detail: SpanDetail | None = None
     faint_opening: FaintOpening | None = None
     color_extent: ColorExtent | None = None
     color_reach: ColorReach | None = None
@@ -174,6 +176,7 @@ class Inventory:
         span_path=None,
         aligned_support=False,
         part_detail=None,
+        span_detail=False,
         expansion=False,
         contrast=False,
         spread=False,
@@ -427,6 +430,10 @@ class Inventory:
             )
             model.part_detail = PartDetail.learn(
                 model.model.bridge, train, validation, seed, part_detail, registration
+            )
+        if span_detail and model is not None and isinstance(model.model, BorderLink):
+            model.span_detail = SpanDetail.learn(
+                model.model.bridge, train, validation, seed
             )
         if span_path and model is not None and isinstance(model.model, BorderLink):
             model.span_path = SpanPath.learn(
@@ -783,6 +790,8 @@ class Inventory:
             prior = self.aligned_support.predict(self.model.bridge, image, prior)
         if self.part_detail is not None:
             prior = self.part_detail.predict(self.model.bridge, image, prior)
+        if self.span_detail is not None:
+            prior = self.span_detail.predict(image, prior)
         if self.axis is not None:
             return self.axis.options(self.model.mass, image, prior)["axis"]
         return prior

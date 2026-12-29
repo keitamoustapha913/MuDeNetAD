@@ -1,4 +1,4 @@
-# Shared inventory results through the aligned part detail experiment
+# Shared inventory results through the wire attachment and surface experiment
 
 Each product uses the same discovery procedure with the same options, refitted on its own healthy photos. The procedure selects among specialized models. The networks learn some component properties and relationships, while the selection logic, some shape assumptions and many decisions remain engineered. The same benchmark photos guided development. Independent generalization is unproven.
 
@@ -10,10 +10,10 @@ We pooled pixel counts from separate product evaluations and paired replays. The
 | [Breakfast box](SITE_FINE_CHANGE.md) | 87.472 / 85.475% | 87.708 / 86.850% | 87.525 / 85.790% | 32 / 37 |
 | [Screw bag](SITE_COLOR_REACH.md) | 89.007 / 90.271% | 85.073 / 85.520% | 88.933 / 90.178% | 2 / 3 |
 | [Pushpins](SITE_COLOR_FRINGE.md) | 91.396 / 91.623% | 85.754 / 86.098% | 91.308 / 91.541% | 3 / 3 |
-| [Splicing connectors](SITE_PART_DETAIL.md) | 94.060 / 94.031% | 86.641 / 86.330% | 93.680 / 93.635% | 7 / 6 |
-| **All five** | **89.657 / 89.700%** | **86.994 / 86.532%** | **89.403 / 89.403%** | **46 / 49** |
+| [Splicing connectors](SITE_SPAN_DETAIL.md) | 94.060 / 94.031% | 87.538 / 87.194% | 93.722 / 93.676% | 1 / 0 |
+| **All five** | **89.657 / 89.700%** | **87.092 / 86.627%** | **89.412 / 89.411%** | **40 / 43** |
 
-All fifteen pooled targets passed in both replays. The [thin object](SITE_STROKE.md), [material origin](SITE_ORIGIN.md) and [missing ingredient](SITE_DEPLETION.md) experiments affect only breakfast boxes here. The learned origin check is shown. The [stable range check](SITE_STABLE_RANGE.md) with neural boundary refinement recovered two more damaged boxes in each run. The [fine detail network](SITE_FINE_CHANGE.md) found two cracks in the remaining empty predictions. A direct texture measurement localized the one additional logical defect more accurately. The [span path check](SITE_SPAN_PATH.md), [aligned support check](SITE_ALIGNED_SUPPORT.md) and [part detail network](SITE_PART_DETAIL.md) changed only connectors. The other three rows retain the preceding evaluation counts. Screw bags cleared 85% structural Dice by only 0.073 percentage points at seed 42. Logical misses affected 6 of 561 photos in each run, structural misses 46 and 49 of 432, and false alarms 7 and 9 of 575 healthy photos.
+All fifteen pooled targets passed in both replays. The [thin object](SITE_STROKE.md), [material origin](SITE_ORIGIN.md) and [missing ingredient](SITE_DEPLETION.md) experiments affect only breakfast boxes here. The learned origin check is shown. The [stable range check](SITE_STABLE_RANGE.md) with neural boundary refinement recovered two more damaged boxes in each run. The [fine detail network](SITE_FINE_CHANGE.md) found two cracks in the remaining empty predictions. A direct texture measurement localized the one additional logical defect more accurately. The [span path check](SITE_SPAN_PATH.md), [aligned support check](SITE_ALIGNED_SUPPORT.md) and [part detail network](SITE_PART_DETAIL.md) changed only connectors. The [wire attachment and surface check](SITE_SPAN_DETAIL.md) recovered six more damaged connectors per seed. The other three rows retain the preceding evaluation counts. Screw bags cleared 85% structural Dice by only 0.073 percentage points at seed 42. Logical misses affected 6 of 561 photos in each run, structural misses 40 and 43 of 432, and false alarms 7 and 9 of 575 healthy photos.
 
 ## Giving each defective photo equal weight
 
@@ -25,7 +25,7 @@ The following means use the same predicted masks. A complete miss contributes ze
 | Breakfast box | 83.59 / 81.24% | 47.29 / 43.38% | 64.70 / 61.54% | 0 / 1 |
 | Screw bag | 72.52 / 74.39% | 76.76 / 76.52% | 74.11 / 75.19% | 5 / 4 |
 | Pushpins | 85.48 / 86.29% | 78.66 / 79.38% | 82.27 / 83.03% | 0 / 0 |
-| Splicing connectors | 84.47 / 84.36% | 61.52 / 62.08% | 74.36 / 74.55% | 0 / 0 |
+| Splicing connectors | 84.47 / 84.36% | 67.08 / 67.57% | 76.81 / 76.97% | 0 / 0 |
 
 ## Pixel accounting
 
@@ -41,8 +41,8 @@ For each score divide twice the overlap by predicted area plus annotated area. A
 | Screw bag | 7 | 0 | 7641870 | 6974841 | 6597320 | 144723 | 148078 | 125202 |
 | Pushpins | 42 | 97 | 1877908 | 2078659 | 1808110 | 31208 | 32867 | 27515 |
 | Pushpins | 7 | 286 | 1886842 | 2078659 | 1816783 | 31448 | 32867 | 27810 |
-| Splicing connectors | 42 | 0 | 4621215 | 4550955 | 4313678 | 236028 | 259765 | 214780 |
-| Splicing connectors | 7 | 0 | 4616396 | 4550955 | 4310095 | 238216 | 259765 | 214954 |
+| Splicing connectors | 42 | 0 | 4621215 | 4550955 | 4313678 | 241262 | 259765 | 219295 |
+| Splicing connectors | 7 | 0 | 4616396 | 4550955 | 4310095 | 243380 | 259765 | 219357 |
 
 ## Reproduction
 
@@ -53,7 +53,7 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python -m normal_parts.site_inventory_check juice_bottle breakfast_box screw_bag pushpins splicing_connectors \
   --partial --local --unseen --fragment --extra-shape --color-fringe --break-check --site-completion --surface-patch --recolored --unassigned --axis-paths --interior --bare-ends --end-profile --tip-rank --patch-memory --wave-mode wave_conditional --arc-search \
   --radial-scale direct --outline stat --outline-core --ragged-edge --edges --aperture --paired-boundary --color-extent --color-reach --pair-review --short-extra --opening-review --surface-loss --turn-review --color-choice --arc-texture --dim-span --dim-mask --smooth-span learned --rim-color learned --faint-opening anchored \
-  --span-texture --partner direct --link-cells learned --span-residual --span-path both --aligned-support --part-detail aligned --expansion \
+  --span-texture --partner direct --link-cells learned --span-residual --span-path both --aligned-support --part-detail aligned --span-detail --expansion \
   --occupancy learned-depth --contrast --spread --scuff --stroke --origin learned --depletion learned --stable-range learned --fine-change \
   --foreground --motion-interior --motion-context --motion-frame
 ```
