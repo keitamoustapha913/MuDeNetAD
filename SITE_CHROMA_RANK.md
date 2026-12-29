@@ -90,3 +90,19 @@ Each row reports seed, photo, predicted area, annotated area and how many annota
 | Empty misses entirely inside moving crops | 7 | 6 |
 
 The stable region covers 19.8% of the photo. At seed 7 only photo 043 among the empty misses has any annotated pixels there. In contrast, the movable crops contain every affected pixel in 049, 054, 061, 063, 066 and 074 at both seeds. In 045 and 056 the crops contain only 250 of 584 and 367 of 1,259 affected pixels. Enlarging the inspection area may help those two cases. For the six fully covered cases, the next experiment should test how a network distinguishes damaged surfaces from normal stems inside a detected component. This coverage audit uses test annotations to guide development.
+
+## Results of training on extreme healthy examples
+
+| Random 48-pixel placements with overlap | Random controls 42 / 7 | Extreme controls 42 / 7 |
+|---|---:|---:|
+| Bottles | 35 / 49 | 82 / 80 |
+| Breakfast boxes | 55 / 61 | 49 / 59 |
+| Bags | 1 / 0 | 0 / 0 |
+| Connectors | 20 / 17 | 6 / 7 |
+| **Total out of 437** | **111 / 127** | **137 / 146** |
+
+The extreme controls helped on bottles but both totals remained below the equal-weight baseline of 147. Pushpins had no stable region.
+
+Using `--contrast --sizes` on bottles, 12-pixel placements improved from zero with equal weights to 28 and 23 out of 94. At 24 pixels the gain was from 9 at both seeds to 52 and 46. Mean Dice including misses reached 20.39% and 18.17% for 12 pixels and 42.73% and 37.42% for 24 pixels. For each of these sizes, the extreme model raised one corresponding-position alarm at seed 42 and none at seed 7. The seed 42 size process ended before reporting the 72-pixel condition. The seed 7 rerun completed all four sizes.
+
+On real photos, the random control retained the equal-weight recoveries but added three healthy alarms at seed 42 and none at seed 7. The extreme model lost box 038 at seed 42 and retained boxes 012 and 038 at seed 7. It flagged healthy box 084 in both runs and healthy bottle 031 at seed 42. Neither change improves the real-photo baseline. Both remain experiments.

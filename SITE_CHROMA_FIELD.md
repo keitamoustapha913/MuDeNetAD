@@ -93,3 +93,7 @@ We applied the [independent neighborhood confirmation](SITE_PALETTE_AGREEMENT.md
 One seed narrowly exceeded 80% mean combined Dice. The other remained below it. The result is a paired replay using the same development benchmark and does not establish a reliable pass of the stricter target.
 
 The [scale comparison](SITE_CHROMA_RANK.md) tests whether the network can learn which neighborhood size matters for a misplaced patch.
+
+## Fresh training verification
+
+A fresh seed 42 breakfast box fit with `--chroma-field learned` reproduced all 275 archived photo identifiers and their predicted, annotated and overlapping pixel counts. This check compares counts. Different masks can have the same counts.
