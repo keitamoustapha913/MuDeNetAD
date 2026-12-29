@@ -325,6 +325,7 @@ def conservation_scores(
     cell_centerline=False,
     paired_offsets=False,
     link_proposals=None,
+    item_vacancy=False,
 ):
     from . import site_cell_conservation, site_pair_attention, site_patch_location
 
@@ -347,6 +348,9 @@ def conservation_scores(
         if departures_review:
             options["departures_review"] = True
             name = "regional departures"
+            if item_vacancy:
+                options["item_vacancy"] = True
+                name = "item vacancy"
     if scene_review and method is site_variant_templates:
         options["scene_review"] = True
         name = "frame and scene review"
@@ -593,9 +597,11 @@ def run(
     material_inserts=False,
     surface_disruption=False,
     cell_boundaries=False,
+    item_vacancy=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    cell_boundaries = cell_boundaries or item_vacancy
     surface_disruption = surface_disruption or cell_boundaries
     material_inserts = material_inserts or surface_disruption
     item_depth = item_depth or material_inserts
@@ -676,6 +682,7 @@ def run(
                 inventory=inventory,
                 mixed=mixed,
                 departures_review=departures_review,
+                item_vacancy=item_vacancy,
             )
             regional = alternative is not None
         if alternative is None and (conservation or paired):
@@ -1006,6 +1013,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Predict missing boundaries from the other boundaries between discovered cells",
     )
+    mode.add_argument(
+        "--item-vacancy",
+        action="store_true",
+        help="Narrow whole compartment warnings to learned vacant positions",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -1052,4 +1064,5 @@ if __name__ == "__main__":
         args.material_inserts,
         args.surface_disruption,
         args.cell_boundaries,
+        args.item_vacancy,
     )

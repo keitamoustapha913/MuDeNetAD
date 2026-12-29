@@ -144,7 +144,15 @@ def subdivide(model, train, val, cells):
     return gains, np.stack(regions)
 
 
-def evaluate(images, group, *, inventory=False, mixed=False, departures_review=False):
+def evaluate(
+    images,
+    group,
+    *,
+    inventory=False,
+    mixed=False,
+    departures_review=False,
+    item_vacancy=False,
+):
     from .site_cell_conservation import layout
 
     train, val, test = images
@@ -202,6 +210,16 @@ def evaluate(images, group, *, inventory=False, mixed=False, departures_review=F
                         images, group, cells, regions, seed, prior
                     )
                 )
+
+                if item_vacancy:
+                    from . import site_item_vacancy
+
+                    prior = [active.get(i, mask) for i, mask in enumerate(outputs[-1])]
+                    active.update(
+                        site_item_vacancy.review(
+                            images, group, base, cells, prior, seed
+                        )
+                    )
 
     def predictions():
         for i, row in enumerate(zip(*outputs, strict=True)):

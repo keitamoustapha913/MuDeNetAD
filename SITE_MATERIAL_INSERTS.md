@@ -50,6 +50,8 @@ Only breakfast boxes used the regional branch. We reused the preceding counts fo
 
 The model learned localized responses from synthetic edits, but routing, edit generation and calibration remain engineered. The two seeds share the same test images. Generalization to unseen products remains unverified.
 
+A subsequent fresh five-product run of `--material-inserts` reproduced every aggregate in this table at both seeds. This verifies the material-insertion configuration only. Later reviews are evaluated separately.
+
 ## Reproduction
 
 Set the [five dataset roots](SITE_SWAP_INVENTORY.md#reproduction) and run
