@@ -83,6 +83,7 @@ def check(
     redirect=False,
     occlusion=False,
     surplus_type=False,
+    deficit_review=False,
     color_choice=False,
     aperture=False,
     paired_boundary=False,
@@ -168,6 +169,7 @@ def check(
         redirect=redirect,
         occlusion=occlusion,
         surplus_type=surplus_type,
+        deficit_review=deficit_review,
         color_choice=color_choice,
         aperture=aperture,
         paired_boundary=paired_boundary,
@@ -310,6 +312,7 @@ if __name__ == "__main__":
     parser.add_argument("--redirect", action="store_true")
     parser.add_argument("--occlusion", action="store_true")
     parser.add_argument("--surplus-type", action="store_true")
+    parser.add_argument("--deficit-review", action="store_true")
     parser.add_argument("--color-choice", action="store_true")
     parser.add_argument("--aperture", action="store_true")
     parser.add_argument("--paired-boundary", action="store_true")
@@ -364,6 +367,7 @@ if __name__ == "__main__":
                 redirect=args.redirect,
                 occlusion=args.occlusion,
                 surplus_type=args.surplus_type,
+                deficit_review=args.deficit_review,
                 color_choice=args.color_choice,
                 aperture=args.aperture,
                 paired_boundary=args.paired_boundary,

@@ -22,6 +22,7 @@ from .site_color_density import UnseenColor
 from .site_color_extent import ColorExtent
 from .site_color_reach import ColorReach
 from .site_compact_core import Interior
+from .site_deficit_review import review as review_deficit
 from .site_depletion import Depletion
 from .site_dim_span import DimSpan
 from .site_expansion import Expansion
@@ -151,6 +152,7 @@ class Inventory:
     redirect: bool = False
     occlusion: int | None = None
     surplus_type: SurplusType | None = None
+    deficit_review: SurplusType | None = None
     color_choice: ColorChoice | None = None
     aperture: Aperture | None = None
     paired_boundary: PairedBoundary | None = None
@@ -232,6 +234,7 @@ class Inventory:
         redirect=False,
         occlusion=False,
         surplus_type=False,
+        deficit_review=False,
         color_choice=False,
         aperture=False,
         paired_boundary=False,
@@ -351,13 +354,15 @@ class Inventory:
         ):
             model.occlusion = site_occlusion.margin(model.model.span, train)
         if (
-            surplus_type
+            (surplus_type or deficit_review)
             and model is not None
             and isinstance(model.model, MobileInventory)
         ):
-            model.surplus_type = SurplusType.learn(
-                model.model.compact, train, validation
-            )
+            types = SurplusType.learn(model.model.compact, train, validation)
+            if surplus_type:
+                model.surplus_type = types
+            if deficit_review and model.model.presence is not None:
+                model.deficit_review = types
         if (
             turn_review
             and model is not None
@@ -704,7 +709,12 @@ class Inventory:
 
     def predict(self, image):
         sources = {}
-        if self.turn_review is None and not self.redirect and self.occlusion is None:
+        if (
+            self.turn_review is None
+            and not self.redirect
+            and self.occlusion is None
+            and self.deficit_review is None
+        ):
             prior = self._predict(image, sources=sources)
         else:
             records = []
@@ -757,6 +767,10 @@ class Inventory:
             )
         if self.surplus_type is not None:
             prior = self.surplus_type.predict(self.model.compact, image, prior)
+        if self.deficit_review is not None:
+            prior = review_deficit(
+                self.model.compact, self.deficit_review, image, masks, prior
+            )
         return prior
 
     def _predict(self, image, initial=None, *, sources=None):
