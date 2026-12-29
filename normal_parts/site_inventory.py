@@ -50,6 +50,7 @@ from .site_span_residual import SpanResidual
 from .site_span_texture import SpanTexture
 from .site_surface_loss import SurfaceLoss
 from .site_surface_patch import SurfacePatch
+from .site_tip_rank import TipRank
 from .site_turn_review import TurnReview
 from .site_unassigned import Unassigned
 from .site_visible_inventory import VisibleInventory
@@ -109,6 +110,7 @@ class Inventory:
     color_choice: ColorChoice | None = None
     aperture: Aperture | None = None
     paired_boundary: PairedBoundary | None = None
+    tip_rank: TipRank | None = None
 
     @classmethod
     def learn(
@@ -137,6 +139,7 @@ class Inventory:
         interior=False,
         bare_ends=False,
         end_profile=False,
+        tip_rank=False,
         arc_gap=False,
         arc_search=False,
         radial_scale=None,
@@ -314,13 +317,15 @@ class Inventory:
                 model.model.span, train, validation, seed, smooth_span
             )
         if (
-            (bare_ends or end_profile)
+            (bare_ends or end_profile or tip_rank)
             and model is not None
             and isinstance(model.model, MobileInventory)
         ):
             model.bare_ends = BareEnds.learn(
                 model.model.span, train, validation, seed, end_profile
             )
+            if tip_rank and model.bare_ends is not None:
+                model.tip_rank = TipRank.learn(model.model.span, train, seed)
         if (
             patch_memory
             and model is not None
@@ -538,6 +543,8 @@ class Inventory:
             prior = self.color_choice.predict(image, prior)
         if edge_masks and np.array_equal(prior, edge_masks[0]):
             prior = self.paired_boundary.predict(image, prior)
+        if self.tip_rank is not None:
+            prior = self.tip_rank.predict(self.bare_ends, self.model.span, image, prior)
         if self.surface_patch is not None:
             prior = self.surface_patch.predict(
                 self.model.mass, self.unseen, image, prior

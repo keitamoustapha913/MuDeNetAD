@@ -63,6 +63,7 @@ def check(
     interior=False,
     bare_ends=False,
     end_profile=False,
+    tip_rank=False,
     patch_memory=False,
     outline_core=False,
     wave_mode=None,
@@ -125,6 +126,7 @@ def check(
         interior=interior,
         bare_ends=bare_ends,
         end_profile=end_profile,
+        tip_rank=tip_rank,
         patch_memory=patch_memory,
         outline_core=outline_core,
         wave_mode=wave_mode,
@@ -209,6 +211,7 @@ if __name__ == "__main__":
     parser.add_argument("--interior", action="store_true")
     parser.add_argument("--bare-ends", action="store_true")
     parser.add_argument("--end-profile", action="store_true")
+    parser.add_argument("--tip-rank", action="store_true")
     parser.add_argument("--patch-memory", action="store_true")
     parser.add_argument("--outline-core", action="store_true")
     parser.add_argument("--wave-mode", choices=WaveReview.modes)
@@ -271,6 +274,7 @@ if __name__ == "__main__":
                 interior=args.interior,
                 bare_ends=args.bare_ends,
                 end_profile=args.end_profile,
+                tip_rank=args.tip_rank,
                 patch_memory=args.patch_memory,
                 outline_core=args.outline_core,
                 wave_mode=args.wave_mode,
