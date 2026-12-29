@@ -192,7 +192,9 @@ def check(
     available_space=False,
     span_confirmation=False,
     opening=False,
+    local_vote=False,
 ):
+    opening = opening or local_vote
     span_confirmation = span_confirmation or opening
     available_space = available_space or span_confirmation
     origins, palettes = {}, {}
@@ -389,6 +391,14 @@ def check(
 
         methods = surface.METHODS
         mobile = {root: surface.extend(root, rows) for root, rows in mobile.items()}
+    if local_vote:
+        from . import site_local_vote as vote
+
+        methods = vote.METHODS
+        mobile = {
+            root: vote.extend(root, rows, mixtures[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -499,6 +509,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn to locate exposed background inside a healthy outline",
     )
+    parser.add_argument(
+        "--local-vote",
+        action="store_true",
+        help="Distinguish local appearance changes from assortment errors",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -520,4 +535,5 @@ if __name__ == "__main__":
         available_space=args.available_space,
         span_confirmation=args.span_confirmation,
         opening=args.opening,
+        local_vote=args.local_vote,
     )
