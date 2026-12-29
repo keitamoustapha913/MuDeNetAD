@@ -203,7 +203,9 @@ def check(
     smooth_insert=False,
     single_surface=False,
     contour_inventory=False,
+    color_support=False,
 ):
+    contour_inventory = contour_inventory or color_support
     single_surface = single_surface or contour_inventory
     smooth_insert = smooth_insert or single_surface
     free_ends = free_ends or smooth_insert
@@ -513,6 +515,16 @@ def check(
             )
             for root, rows in mobile.items()
         }
+    if color_support:
+        from . import site_color_support as support
+
+        methods = support.METHODS
+        mobile = {
+            root: support.extend(
+                root, rows, inventories[root], captures[root], palettes[root]
+            )
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -678,6 +690,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Verify length alarms with independent contours and unexplained material",
     )
+    parser.add_argument(
+        "--color-support",
+        action="store_true",
+        help="Separate surface marks from isolated objects using learned texture",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -710,4 +727,5 @@ if __name__ == "__main__":
         smooth_insert=args.smooth_insert,
         single_surface=args.single_surface,
         contour_inventory=args.contour_inventory,
+        color_support=args.color_support,
     )
