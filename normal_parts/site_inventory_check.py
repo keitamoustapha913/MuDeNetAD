@@ -276,7 +276,9 @@ if __name__ == "__main__":
     parser.add_argument("--zone", action="store_true")
     parser.add_argument("--mix-range", action="store_true")
     parser.add_argument("--material-reconstruction", action="store_true")
-    parser.add_argument("--texture-loss", choices=("direct", "learned"))
+    parser.add_argument(
+        "--texture-loss", choices=("direct", "learned", "neural", "paired", "fused")
+    )
     parser.add_argument("--variant-spread", action="store_true")
     parser.add_argument(
         "--shine", nargs="?", const="direct", choices=("direct", "learned")

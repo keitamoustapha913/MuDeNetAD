@@ -68,6 +68,7 @@ from .site_stable_range import StableRange
 from .site_stroke import Stroke
 from .site_surface_loss import SurfaceLoss
 from .site_surface_patch import SurfacePatch
+from .site_texture_alarm import TextureAlarm
 from .site_texture_loss import TextureLoss
 from .site_tip_rank import TipRank
 from .site_turn_review import TurnReview
@@ -123,7 +124,7 @@ class Inventory:
     shine: Shine | None = None
     mix_range: MixRange | None = None
     material_reconstruction: list[MaterialReconstruction] | None = None
-    texture_loss: TextureLoss | None = None
+    texture_loss: TextureLoss | TextureAlarm | None = None
     variant_spread: VariantSpread | None = None
     span_residual: SpanResidual | None = None
     span_path: SpanPath | None = None
@@ -457,13 +458,13 @@ class Inventory:
             and model is not None
             and isinstance(model.model, RegionInventory)
         ):
-            model.texture_loss = TextureLoss.learn(
-                model.model.materials.parts,
-                train,
-                validation,
-                seed,
-                learned=texture_loss == "learned",
-            )
+            args = (model.model.materials.parts, train, validation, seed)
+            if texture_loss in ("neural", "paired", "fused"):
+                model.texture_loss = TextureAlarm.learn(*args, mode=texture_loss)
+            else:
+                model.texture_loss = TextureLoss.learn(
+                    *args, learned=texture_loss == "learned"
+                )
         if (
             material_reconstruction
             and model is not None
