@@ -184,7 +184,9 @@ def check(
     pairs=False,
     palette=False,
     paired_damage=False,
+    cell_damage=False,
 ):
+    paired_damage = paired_damage or cell_damage
     palette = palette or paired_damage
     pairs = pairs or palette
     repair = repair or pairs
@@ -249,7 +251,13 @@ def check(
         from . import site_stable_cells_check as stable
 
         methods = stable.METHODS
-        mobile = {root: stable.extend(root, rows) for root, rows in mobile.items()}
+        layouts = {root: {} for root in roots}
+        mobile = {
+            root: stable.extend(root, rows, layouts=layouts[root])
+            if cell_damage
+            else stable.extend(root, rows)
+            for root, rows in mobile.items()
+        }
     if motion:
         from . import site_motion_swap_check as moving
 
@@ -289,6 +297,14 @@ def check(
         methods = surface.METHODS
         mobile = {
             root: surface.extend(root, rows, bridges[root])
+            for root, rows in mobile.items()
+        }
+    if cell_damage:
+        from . import site_cell_damage as local_cells
+
+        methods = local_cells.METHODS
+        mobile = {
+            root: local_cells.extend(root, rows, layouts[root])
             for root, rows in mobile.items()
         }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
@@ -361,6 +377,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Review appearance and continuity of paired components after spatial palettes",
     )
+    parser.add_argument(
+        "--cell-damage",
+        action="store_true",
+        help="Review stable cells for damaged and foreign components after paired damage",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -374,4 +395,5 @@ if __name__ == "__main__":
         pairs=args.pairs,
         palette=args.palette,
         paired_damage=args.paired_damage,
+        cell_damage=args.cell_damage,
     )

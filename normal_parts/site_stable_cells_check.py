@@ -57,7 +57,7 @@ def records(masks, truth, paths):
     return rows
 
 
-def extend(root, previous):
+def extend(root, previous, *, layouts=None):
     result = {
         seed: dict.fromkeys(METHODS, rows["symmetric"])
         for seed, rows in previous.items()
@@ -83,9 +83,11 @@ def extend(root, previous):
                 else load_mask(root, p.parent.name, p, shape)
                 for p in paths
             ]
+        masks = predictions(model, train, val, test, seed)
+        if layouts is not None:
+            layouts[seed] = model.cells, masks["combined"]
         result[seed] = {
-            name: records(mask, truth, paths)
-            for name, mask in predictions(model, train, val, test, seed).items()
+            name: records(mask, truth, paths) for name, mask in masks.items()
         }
         for name, rows in result[seed].items():
             print(root.name, seed, len(model.cells), name, summarize(rows), flush=True)
