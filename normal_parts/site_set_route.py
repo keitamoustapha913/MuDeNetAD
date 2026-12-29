@@ -202,7 +202,9 @@ def check(
     free_ends=False,
     smooth_insert=False,
     single_surface=False,
+    contour_inventory=False,
 ):
+    single_surface = single_surface or contour_inventory
     smooth_insert = smooth_insert or single_surface
     free_ends = free_ends or smooth_insert
     end_surface = end_surface or free_ends
@@ -501,6 +503,16 @@ def check(
             root: single.extend(root, rows, pitch_models[root])
             for root, rows in mobile.items()
         }
+    if contour_inventory:
+        from . import site_contour_inventory as contour
+
+        methods = contour.METHODS
+        mobile = {
+            root: contour.extend(
+                root, rows, inventories[root], origins[root], captures[root]
+            )
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -661,6 +673,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Refine broad alerts using individually matched component surfaces",
     )
+    parser.add_argument(
+        "--contour-inventory",
+        action="store_true",
+        help="Verify length alarms with independent contours and unexplained material",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -692,4 +709,5 @@ if __name__ == "__main__":
         free_ends=args.free_ends,
         smooth_insert=args.smooth_insert,
         single_surface=args.single_surface,
+        contour_inventory=args.contour_inventory,
     )
