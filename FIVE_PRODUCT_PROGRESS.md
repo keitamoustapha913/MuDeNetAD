@@ -30,6 +30,8 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Testing a common neural rule on a held-out product
 
+The [wider search for damaged parts](SITE_FRAGMENT_VOTE.md#five-product-experimental-replay) raised five-product structural Dice to 49.280% and 45.241%. Both runs found five additional damaged bags. Six large cases contributed most of the correctly identified damage pixels on bags. Only bottles passed the structural target in this experimental pipeline.
+
 The [local damage experiment](SITE_CANDIDATE_DAMAGE.md) reduced large inventory warnings on damaged bags from nine and eleven to two and six. Five-product structural Dice rose to 46.143% and 38.820%. Combined Dice reached 82.292% and 81.494%, with no change in logical localization. Physical damage remains the main weakness of the experimental route.
 
 The [motion and component exchange experiment](SITE_MOTION_SWAP.md) reached 87.001% and 87.616% pooled logical Dice across five products. Each product passed 80% logical Dice at both seeds. The exchange classifier matched masked reconstruction after filtering out unpredictable parts. The full audit found only 39.755% and 35.030% structural Dice, despite combined Dice of 80.824% and 80.360%. These figures describe the experimental route, separate from the hybrid benchmark above.
