@@ -90,6 +90,7 @@ def check(
     rim_color=None,
     span_texture=False,
     span_residual=False,
+    span_path=None,
     expansion=False,
     contrast=False,
     spread=False,
@@ -159,6 +160,7 @@ def check(
         rim_color=rim_color,
         span_texture=span_texture,
         span_residual=span_residual,
+        span_path=span_path,
         expansion=expansion,
         contrast=contrast,
         spread=spread,
@@ -247,6 +249,7 @@ if __name__ == "__main__":
     parser.add_argument("--motion-context", action="store_true")
     parser.add_argument("--motion-frame", action="store_true")
     parser.add_argument("--contrast", action="store_true")
+    parser.add_argument("--span-path", choices=("direct", "learned", "both"))
     parser.add_argument("--expansion", action="store_true")
     parser.add_argument("--span-residual", action="store_true")
     parser.add_argument("--span-texture", action="store_true")
@@ -319,6 +322,7 @@ if __name__ == "__main__":
                 rim_color=args.rim_color,
                 span_texture=args.span_texture,
                 span_residual=args.span_residual,
+                span_path=args.span_path,
                 expansion=args.expansion,
                 contrast=args.contrast,
                 spread=args.spread,

@@ -51,6 +51,7 @@ from .site_scuff import Scuff
 from .site_short_extra import ShortExtra
 from .site_smooth_span import SmoothSpan
 from .site_span_agreement import SpanAgreement
+from .site_span_path import SpanPath
 from .site_span_residual import SpanResidual
 from .site_span_texture import SpanTexture
 from .site_stroke import Stroke
@@ -102,6 +103,7 @@ class Inventory:
     origin: Origin | None = None
     depletion: Depletion | None = None
     span_residual: SpanResidual | None = None
+    span_path: SpanPath | None = None
     faint_opening: FaintOpening | None = None
     color_extent: ColorExtent | None = None
     color_reach: ColorReach | None = None
@@ -161,6 +163,7 @@ class Inventory:
         edges=False,
         span_texture=False,
         span_residual=False,
+        span_path=None,
         expansion=False,
         contrast=False,
         spread=False,
@@ -384,6 +387,10 @@ class Inventory:
             model.scuff = Scuff.learn(model.model.mix, train, validation, seed)
         if contrast and model is not None and isinstance(model.model, RegionInventory):
             model.contrast = RegionContrast.learn(model.model, train, validation)
+        if span_path and model is not None and isinstance(model.model, BorderLink):
+            model.span_path = SpanPath.learn(
+                model.model.bridge, train, validation, seed, span_path
+            )
         if expansion and model is not None and isinstance(model.model, BorderLink):
             model.expansion = Expansion.learn(model.model.bridge, train)
         if link_cells and model is not None and isinstance(model.model, BorderLink):
@@ -725,6 +732,8 @@ class Inventory:
             prior = self.link_cells.predict(self.model.bridge, image, prior)
         if self.span_residual is not None:
             prior = self.span_residual.predict(self.model.bridge, image, prior)
+        if self.span_path is not None:
+            prior = self.span_path.predict(self.model.bridge, image, prior)
         if self.axis is not None:
             return self.axis.options(self.model.mass, image, prior)["axis"]
         return prior
