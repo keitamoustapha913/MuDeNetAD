@@ -93,6 +93,7 @@ def check(
     expansion=False,
     contrast=False,
     spread=False,
+    scuff=False,
     foreground=False,
     motion_interior=False,
     motion_context=False,
@@ -158,6 +159,7 @@ def check(
         expansion=expansion,
         contrast=contrast,
         spread=spread,
+        scuff=scuff,
         foreground=foreground,
         motion_interior=motion_interior,
         motion_context=motion_context,
@@ -230,6 +232,7 @@ if __name__ == "__main__":
     )
     parser.add_argument("--partner", choices=("direct", "learned"))
     parser.add_argument("--spread", action="store_true")
+    parser.add_argument("--scuff", action="store_true")
     parser.add_argument("--foreground", action="store_true")
     parser.add_argument("--motion-interior", action="store_true")
     parser.add_argument("--motion-context", action="store_true")
@@ -310,6 +313,7 @@ if __name__ == "__main__":
                 expansion=args.expansion,
                 contrast=args.contrast,
                 spread=args.spread,
+                scuff=args.scuff,
                 foreground=args.foreground,
                 motion_interior=args.motion_interior,
                 motion_context=args.motion_context,

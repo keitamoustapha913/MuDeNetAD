@@ -45,6 +45,7 @@ from .site_region_local import LocalPatches
 from .site_region_occupancy import Occupancy
 from .site_region_patterns import Patterns
 from .site_rim_color import RimColor
+from .site_scuff import Scuff
 from .site_short_extra import ShortExtra
 from .site_smooth_span import SmoothSpan
 from .site_span_agreement import SpanAgreement
@@ -93,6 +94,7 @@ class Inventory:
     expansion: Expansion | None = None
     contrast: RegionContrast | None = None
     spread: bool = False
+    scuff: Scuff | None = None
     span_residual: SpanResidual | None = None
     faint_opening: FaintOpening | None = None
     color_extent: ColorExtent | None = None
@@ -156,6 +158,7 @@ class Inventory:
         expansion=False,
         contrast=False,
         spread=False,
+        scuff=False,
         foreground=False,
         motion_interior=False,
         motion_context=False,
@@ -356,6 +359,8 @@ class Inventory:
             )
         if spread and model is not None and isinstance(model.model, RegionInventory):
             model.spread = True
+        if scuff and model is not None and isinstance(model.model, RegionInventory):
+            model.scuff = Scuff.learn(model.model.mix, train, validation, seed)
         if contrast and model is not None and isinstance(model.model, RegionInventory):
             model.contrast = RegionContrast.learn(model.model, train, validation)
         if expansion and model is not None and isinstance(model.model, BorderLink):
@@ -685,6 +690,8 @@ class Inventory:
             prior = self.contrast.predict(self.model.materials, image, prior)
         if self.spread:
             prior = spread_warning(self.model, image, prior)
+        if self.scuff is not None:
+            prior = self.scuff.predict(self.model.mix, image, prior)
         if self.expansion is not None:
             prior = self.expansion.predict(self.model.bridge, image, prior)
         if self.link_cells is not None:
