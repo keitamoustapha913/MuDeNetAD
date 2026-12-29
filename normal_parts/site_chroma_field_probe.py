@@ -12,10 +12,12 @@ from .data import load_normals, read
 from .site_chroma_field import ChromaField, fit_boundary
 
 
-def transfers(image, donor, core, rng):
-    # Both trials replace the same square, with identical seams and donor photo.
+def transfers(image, donor, core, rng, *, radius=24):
+    # Both trials replace the same square, with the same boundary geometry and donor photo.
     y, x = 4 * rng.choice(np.argwhere(core)) + 2
-    radius = min(24, int(y), int(x), image.shape[0] - int(y), image.shape[1] - int(x))
+    radius = min(
+        radius, int(y), int(x), image.shape[0] - int(y), image.shape[1] - int(x)
+    )
     if radius < 1:
         raise ValueError("Invalid copy location")
     target = np.s_[y - radius : y + radius, x - radius : x + radius]
@@ -30,13 +32,15 @@ def transfers(image, donor, core, rng):
     return same, other, mask
 
 
-def trial(models, photos, seed=123):
+def trial(models, photos, seed=123, *, radius=24):
     if len(photos) < 2:
         raise ValueError("Need distinct donor photos")
     rng = np.random.default_rng(seed)
     totals = np.zeros((len(models), 2, 3))
     for j, image in enumerate(photos):
-        same, other, mask = transfers(image, photos[j - 1], models[0].core, rng)
+        same, other, mask = transfers(
+            image, photos[j - 1], models[0].core, rng, radius=radius
+        )
         for i, model in enumerate(models):
             for k, edited in enumerate((same, other)):
                 predicted = model.predict(edited, np.zeros_like(mask))

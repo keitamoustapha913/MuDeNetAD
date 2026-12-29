@@ -13,6 +13,21 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Latest comparison with both optional color checks
+
+The [combined replay](SITE_CHROMA_FIELD.md) asks whether a color is unusual for its location and checks nearby areas for supporting evidence. The table shows seeds 42 and 7. A complete miss means the prediction did not touch the annotated damage.
+
+| Product | Pooled logical Dice | Pooled structural Dice | Pooled combined Dice | Complete structural misses |
+|---|---:|---:|---:|---:|
+| Juice bottle | 86.91 / 87.06% | 85.86 / 86.09% | 86.79 / 86.96% | 1 / 0 |
+| Breakfast box | 87.47 / 86.47% | 89.66 / 88.82% | 87.98 / 87.01% | 11 / 12 |
+| Screw bag | 94.13 / 94.24% | 86.02 / 86.37% | 93.98 / 94.09% | 2 / 3 |
+| Pushpins | 91.40 / 91.62% | 85.75 / 86.10% | 91.31 / 91.54% | 3 / 3 |
+| Splicing connectors | 94.06 / 94.03% | 88.38 / 87.95% | 93.76 / 93.71% | 0 / 0 |
+| **All five** | **91.37 / 91.27%** | **88.44 / 87.94%** | **91.10 / 90.95%** | **17 / 18** |
+
+All 15 pooled targets passed twice. Both runs touched the correct area on all 561 logical cases. They flagged 8 and 9 of 575 healthy products. Large defects have more influence on pooled Dice. Giving every defective photo equal weight yields 80.03% and 79.65% combined Dice. Breakfast boxes account for nearly two thirds of the completely missed physical defects. These optional checks were evaluated by revisiting saved predictions on the development benchmark.
+
 ## Shared inventory model
 
 The [shared inventory comparison](SITE_INVENTORY_TOTALS.md) through the [angular review experiment](SITE_ARC_REVIEW.md) passes all 15 pooled product targets in both replays. Across all five products, structural Dice is 88.373% and 87.865%. A fresh five-product evaluation of the earlier checkpoint completed at both seeds. Later results combine separate product evaluations and paired replays. Fresh runs reproduced all 624 connector records and all 620 pushpin records. Fresh training through the latest angular review and dark fraction checks reproduced all 682 bag and 550 breakfast box records across both seeds. The checks compare photo identifiers, predicted areas, annotated areas and overlaps. In paired replays, the [thin object check](SITE_STROKE.md) recovered four and three damaged boxes and the texture network found one additional logical defect in both runs. The simpler texture control outlined that defect more accurately. [Comparing the mix of patches within each region](SITE_DEPLETION.md) recovered another one and three logical defects. Restricting [component counts](SITE_MIX_RANGE.md) to confident groups inside the learned region recovered the final logical breakfast box at seed 7. The [wire continuity check](SITE_SPAN_PATH.md) recovered all 11 previously missed logical defects in each run. When two screw heads were close, the detector sometimes followed the neighboring screw. Rechecking the direction recovered four and three logical defects. Separating screw tips from adjacent compact objects recovered one further logical defect per run. A network learned which colors belong to each bottle variant and found liquid outside its usual area on one overfilled bottle. Both runs now have at least one correct pixel on all 561 logical photos. This includes partial outlines. Learning which type was overrepresented improved twelve bag outlines. Mean logical Dice on bags rose from 75.39% and 76.49% to 80.17% and 81.27%. A [missing part check](SITE_DEFICIT_REVIEW.md) then raised the first result to 80.84%. All five products now exceed 80% mean logical Dice at both seeds. Learning where parts can move inside the current package improved all 48 missing-part outlines in both runs. Mean logical Dice on bags reached 82.17% and 82.55%, and mean combined Dice reached 80.14% and 80.29%. Following broken rings more closely then raised those combined means to 80.96% and 80.84%.
