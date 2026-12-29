@@ -17,7 +17,7 @@ SUPPORT = DISTANCE < 12
 INTERIOR = DISTANCE < 8
 
 
-def features(patch):
+def descriptors(patch):
     b, g, r = cv.split(patch.astype("f"))
     color = np.dstack([(b + g + r) / 3, r - g, g - b])
     mean = cv.blur(color, (11, 11))
@@ -25,7 +25,11 @@ def features(patch):
     for k in (3, 11):
         deviation = abs(color - cv.blur(color, (k, k)))
         fields.extend(cv.blur(deviation, (w, w)) for w in (13, 35))
-    return np.dstack(fields)[12:139:5, 12:139:5]
+    return np.dstack(fields)
+
+
+def features(patch):
+    return descriptors(patch)[12:139:5, 12:139:5]
 
 
 def samples(image, points, radius):
