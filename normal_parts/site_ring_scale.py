@@ -134,7 +134,10 @@ class RingScale:
     def learn(cls, area, train, val, seed):
         if area is None or not len(val) or not len(train):
             return None
-        pop = area.inv.pop
+        return cls.from_population(area.inv.pop, train, val, seed)
+
+    @classmethod
+    def from_population(cls, pop, train, val, seed):
         bank = np.stack([sample(im, pop, False)[1] for im in train[::4]])
         net = holefit(bank, pop.count, seed)
         valid = np.stack([sample(im, pop, True)[1] for im in val])

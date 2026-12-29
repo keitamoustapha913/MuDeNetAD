@@ -69,6 +69,10 @@ def compare(
 
 def extend(model, train, val, test, truth, prior, seed, *, trim=False):
     span = Span.learn(train, val, seed)
+    return with_span(model, span, val, test, truth, prior, seed, trim=trim)
+
+
+def with_span(model, span, val, test, truth, prior, seed, *, trim=False):
     if span is None:
         return None
     validation = [extent_dense.observe(im, span.dense) for im in val]

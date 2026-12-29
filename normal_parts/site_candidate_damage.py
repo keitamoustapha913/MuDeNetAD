@@ -6,6 +6,8 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+from . import site_fragment_vote as fragments
+
 
 def patches(images, rows, side):
     return np.stack(
@@ -197,7 +199,7 @@ def color_review(model, images, truth, prior):
 EDGE_METHODS = ("gap_network", "gap_contrast", "gap_joint")
 
 
-def gaps(model, images, groups, prior, truth, seed):
+def fit_gaps(model, images, groups, prior, truth, seed):
     """Also check confident candidates for a break in a learned bright band."""
     from .site_arc_gap import ArcGap, measures, outline, polar
 
@@ -206,7 +208,7 @@ def gaps(model, images, groups, prior, truth, seed):
     cutoff = model.population.cutoff
     result = {name: list(prior) for name in EDGE_METHODS}
     if side < 16:
-        return result
+        return result, None
 
     def samples(ims, group):
         return np.stack(
@@ -225,7 +227,7 @@ def gaps(model, images, groups, prior, truth, seed):
         seed,
     )
     if arc is None:
-        return result
+        return result, None
     logits, values = measures(arc.net, samples(test, groups[2]))
     for i, (entry, target, candidates) in enumerate(
         zip(prior, truth, groups[2][0], strict=True)
@@ -247,7 +249,11 @@ def gaps(model, images, groups, prior, truth, seed):
                         annotated,
                         (mask & target).sum(),
                     )
-    return result
+    return result, arc
+
+
+def gaps(model, images, groups, prior, truth, seed):
+    return fit_gaps(model, images, groups, prior, truth, seed)[0]
 
 
 METHODS = (
@@ -259,10 +265,11 @@ METHODS = (
     "joint",
     "aligned",
     *EDGE_METHODS,
+    *fragments.METHODS,
 )
 
 
-def evaluate(model, images, groups, prior, truth, seed):
+def evaluate(model, images, groups, prior, truth, seed, *, span=None):
     from .site_color_density import ColorDensity
 
     train, val, test = images
@@ -280,6 +287,7 @@ def evaluate(model, images, groups, prior, truth, seed):
     rows = groups[2][0]
     joint = review(color, truth, rows, side, *average, k)
     localized = review(joint, truth, rows, side, *extra, k, blank=False)
+    edges, arc = fit_gaps(model, images, groups, localized, truth, seed)
     return {
         "prior": prior,
         "single": review(prior, truth, rows, side, *raw, k),
@@ -288,7 +296,10 @@ def evaluate(model, images, groups, prior, truth, seed):
         "color": color,
         "joint": joint,
         "aligned": localized,
-        **gaps(model, images, groups, localized, truth, seed),
+        **edges,
+        **fragments.evaluate(
+            model, images, groups, edges["gap_joint"], truth, arc, span, seed
+        ),
     }
 
 

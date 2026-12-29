@@ -118,11 +118,15 @@ def check(root, *, spans=False, trim=False, sources=None, damage=None):
             codes = encode(groups[:1], k, seed)[0][1][:, :k]
             sources.setdefault(seed, []).append(codes)
         accepted[seed], _ = evaluate(model, train, groups, paths, truth, seed)
+        span = None
         if spans:
-            from .site_span_edit_check import extend
+            from .site_span_edit_check import with_span
+            from .site_span_partner import Span
 
-            extra = extend(
-                model, train, val, test, truth, accepted[seed]["shape"], seed, trim=trim
+            span = Span.learn(train, val, seed)
+
+            extra = with_span(
+                model, span, val, test, truth, accepted[seed]["shape"], seed, trim=trim
             )
             if extra is not None:
                 accepted[seed].update(extra)
@@ -132,7 +136,7 @@ def check(root, *, spans=False, trim=False, sources=None, damage=None):
 
             prior = accepted[seed].get(("context", 0.25), accepted[seed]["shape"])
             damage[seed] = local.evaluate(
-                model, (train, val, test), groups, prior, truth, seed
+                model, (train, val, test), groups, prior, truth, seed, span=span
             )
             for name, rows in damage[seed].items():
                 print(root.name, seed, name, breakdown(rows), flush=True)

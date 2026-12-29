@@ -106,7 +106,9 @@ class CandidateDamageTests(unittest.TestCase):
             patch.object(arc.ArcGap, "fit", return_value=fake),
             patch.object(arc, "measures", return_value=output),
         ):
-            result = damage.gaps(model, [images] * 3, [(points,)] * 3, prior, masks, 42)
+            result, _ = damage.fit_gaps(
+                model, [images] * 3, [(points,)] * 3, prior, masks, 42
+            )
         self.assertEqual(result["gap_joint"], prior)
         self.assertEqual(result["gap_network"][:2], prior[:2])
         self.assertTrue(0 < result["gap_contrast"][2][2] < 4096)
