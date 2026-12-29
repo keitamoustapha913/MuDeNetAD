@@ -35,4 +35,4 @@ All 137 logical bags have some overlap at both seeds. This does not imply perfec
 
 ## Verification scope
 
-The [per-photo counts](site_occlusion_counts.csv) apply the two observed changes from the paired replay to the preceding direction-check counts. The new check alone raised no alarms on 360 healthy training photos and 60 healthy validation photos at either seed. The other four products were not rerun for this comparison. A fresh seed 42 rerun stopped after 68 healthy photos, so this comparison does not establish a fresh end-to-end reproduction at both seeds.
+The [per-photo counts](site_occlusion_counts.csv) apply the two observed changes from the paired replay to the preceding direction-check counts. The new check alone raised no alarms on 360 healthy training photos and 60 healthy validation photos at either seed. The other four products were not rerun for this comparison. The first fresh seed 42 run stopped after 68 healthy photos. A complete replacement run and the completed seed 7 run reproduced all 682 per-photo rows, including predicted pixels, annotated pixels and overlap.

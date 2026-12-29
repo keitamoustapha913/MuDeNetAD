@@ -32,6 +32,7 @@ from .site_inventory_edges import InventoryEdges
 from .site_link_cells import LinkCells
 from .site_mass_geometry import weights
 from .site_material_codes import MaterialCodes
+from .site_material_reconstruction import MaterialReconstruction
 from .site_mix_range import MixRange
 from .site_mobile_material import MobileInventory
 from .site_motion_inventory import MotionInventory
@@ -120,6 +121,7 @@ class Inventory:
     zone: Zone | None = None
     shine: Shine | None = None
     mix_range: MixRange | None = None
+    material_reconstruction: list[MaterialReconstruction] | None = None
     variant_spread: VariantSpread | None = None
     span_residual: SpanResidual | None = None
     span_path: SpanPath | None = None
@@ -204,6 +206,7 @@ class Inventory:
         zone=False,
         shine=False,
         mix_range=False,
+        material_reconstruction=False,
         variant_spread=False,
         foreground=False,
         motion_interior=False,
@@ -446,6 +449,14 @@ class Inventory:
             )
         if mix_range and model is not None and isinstance(model.model, RegionInventory):
             model.mix_range = MixRange.learn(model.model.mix, train, validation)
+        if (
+            material_reconstruction
+            and model is not None
+            and isinstance(model.model, RegionInventory)
+        ):
+            model.material_reconstruction = MaterialReconstruction.learn(
+                model.model.materials.parts, train, validation, seed
+            )
         if (
             variant_spread
             and model is not None
@@ -842,6 +853,10 @@ class Inventory:
             prior = self.shine.predict(image, prior)
         if self.mix_range is not None:
             prior = self.mix_range.predict(self.model.mix, image, prior)
+        if self.material_reconstruction:
+            prior = MaterialReconstruction.predict(
+                self.material_reconstruction, image, prior
+            )
         if self.variant_spread is not None:
             prior = self.variant_spread.predict(image, prior)
         if self.expansion is not None:
