@@ -57,3 +57,17 @@ python -m normal_parts.site_inventory_check juice_bottle breakfast_box screw_bag
   --occupancy learned-depth --contrast --spread --scuff --stroke --origin learned --depletion learned --stable-range learned --fine-change --overlay --zone --shine learned --mix-range --variant-spread --material-reconstruction --texture-loss learned --moving-surface --oriented-mark --dark-fraction learned \
   --foreground --motion-interior --motion-context --motion-frame
 ```
+
+## Checking the counts and sensitivity
+
+To check the archived results, run the following command with paths to the five original collections.
+
+```sh
+python -m normal_parts.site_inventory_audit juice_bottle breakfast_box screw_bag pushpins splicing_connectors
+```
+
+For a fresh comparison add `--counts-dir output` to the inventory command and then to the audit command. Choose a directory without existing product CSVs. The evaluator writes each product's per-photo counts after both seeds finish.
+
+The audit matched the photo IDs and annotated pixel areas against all 1,568 original photos for each seed. It checked the intersection and union bounds and recomputed Dice, complete misses and healthy alarms from the 3,136 records. Counts alone cannot reconstruct the predicted masks or independently verify the locations of the intersections.
+
+At the dark fraction checkpoint, removing one photo at a time kept 14 of the 15 pooled product scores above target in every comparison at each seed. Screw bag structural Dice fell to 84.046% and 84.532% without photo 061. Fourteen single omissions at seed 42 and two at seed 7 reduced that score to 85% or below. This sensitivity check uses the same predictions without retraining.

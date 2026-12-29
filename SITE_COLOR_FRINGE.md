@@ -26,3 +26,5 @@ Run the [inventory command](SITE_INVENTORY_TOTALS.md#reproduction) on pushpins w
 ## Fresh verification
 
 Starting from the original photos reproduced all aggregate pixel counts at both seeds. The first job printed seed 42 results and was terminated before reporting seed 7. A separate seed 7 job printed both the metrics and the final counts before exiting with status 143. The printed results agree with the paired replay. Neither job recorded a clean process exit.
+
+A subsequent two-seed run completed with exit status zero and reproduced both sets of aggregate results. Its [620 per-photo records](site_color_fringe_counts.csv) now supply the pushpin portion of the shared inventory audit.

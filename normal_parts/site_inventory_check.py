@@ -1,6 +1,7 @@
 """Measure the shared predictor on all defect types, including healthy false positives."""
 
 import argparse
+import csv
 from pathlib import Path
 
 import cv2 as cv
@@ -11,6 +12,7 @@ from localization_metrics import load_mask
 
 from .data import load_normals, read
 from .site_inventory import Inventory
+from .site_inventory_audit import HEADER
 from .site_wave import WaveReview
 
 
@@ -46,6 +48,7 @@ def check(
     root,
     seed,
     *,
+    records=None,
     exchange=False,
     local=False,
     partial=False,
@@ -245,13 +248,31 @@ def check(
             rows.append(
                 (group, int(mask.sum()), int(truth.sum()), int((mask & truth).sum()))
             )
+            if records is not None:
+                records.append((seed, group, path.stem, *rows[-1][1:]))
     print(root.name, seed, metrics(rows), flush=True)
     return rows
+
+
+def save_counts(directory, records):
+    if any({row[0] for row in rows} != {42, 7} for rows in records.values()):
+        raise ValueError("Incomplete evaluation, no counts saved")
+    directory.mkdir(parents=True, exist_ok=True)
+    for product, rows in records.items():
+        with (directory / f"{product}.csv").open("x", newline="") as stream:
+            writer = csv.writer(stream, lineterminator="\n")
+            writer.writerow(HEADER)
+            writer.writerows(rows)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument(
+        "--counts-dir",
+        type=Path,
+        help="Write one CSV per product after both seeds complete",
+    )
     parser.add_argument("--exchange", action="store_true")
     parser.add_argument("--local", action="store_true")
     parser.add_argument("--partial", action="store_true")
@@ -343,11 +364,20 @@ if __name__ == "__main__":
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
+    records = {root.name: [] for root in args.roots}
+    if args.counts_dir and len(records) != len(args.roots):
+        parser.error("Product directory names must be distinct when saving counts")
+    if args.counts_dir:
+        for product in records:
+            output = args.counts_dir / f"{product}.csv"
+            if output.exists():
+                parser.error(f"Counts already exist at {output}")
     for seed in (42, 7):
         groups = [
             check(
                 root,
                 seed,
+                records=records[root.name] if args.counts_dir else None,
                 exchange=args.exchange,
                 local=args.local,
                 partial=args.partial,
@@ -440,3 +470,5 @@ if __name__ == "__main__":
                 metrics([row for rows in groups for row in rows]),
                 flush=True,
             )
+    if args.counts_dir:
+        save_counts(args.counts_dir, records)

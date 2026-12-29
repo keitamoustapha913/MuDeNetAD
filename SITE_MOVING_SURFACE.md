@@ -25,3 +25,5 @@ In the first replay the curved mark model highlighted a normal stem in damaged p
 | 071 | Both | Two spots | 855 | 550 | 461 |
 
 The [per-photo results](site_moving_surface_counts.csv) retain earlier nonempty masks, including 062 and 065 at seed 7. No logical or healthy counts changed. Complete structural misses fell from 18 per seed to 14 and 16 of 90. Mean structural Dice increased from 58.73 / 57.98% to 62.02 / 59.63%. The underlying models still use designed shape assumptions and thresholds. Add `--moving-surface` to the [shared command](SITE_INVENTORY_TOTALS.md#reproduction) to enable the check.
+
+A fresh end-to-end run through this stage, before the oriented mark and dark fraction extensions, reproduced all 550 per-photo records across both seeds.
