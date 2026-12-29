@@ -242,7 +242,17 @@ def replacement(
     return visible & region & (inner | (gray < 100))
 
 
-def review(images, group, result, pairs, indices, seed, *, package_surfaces=False):
+def review(
+    images,
+    group,
+    result,
+    pairs,
+    indices,
+    seed,
+    *,
+    package_surfaces=False,
+    component_edits=False,
+):
     """Review inventory alarms and optionally inspect package surfaces."""
     from . import site_template_completion as template
 
@@ -331,6 +341,12 @@ def review(images, group, result, pairs, indices, seed, *, package_surfaces=Fals
         bulk = np.array_equal(updated, visible & region & (inner | (gray < 100)))
         return inspect(im, updated, bulk, prob, recorded[0][:-1])
 
+    if component_edits and inspect is not None:
+        from . import site_component_edits
+
+        edits = site_component_edits.train_review(images, points, radius, seed)
+        if edits is not None:
+            return lambda i, mask: edits(i, update(i, mask))
     return update
 
 

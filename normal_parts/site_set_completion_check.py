@@ -73,6 +73,7 @@ def profile_scores(
     views=False,
     visible_group=None,
     package_surfaces=False,
+    component_edits=False,
 ):
     from . import site_profile_completion as profiles
 
@@ -99,6 +100,7 @@ def profile_scores(
                 trained[3],
                 seed,
                 package_surfaces=package_surfaces,
+                component_edits=component_edits,
             )
         if views:
             from . import site_profile_views
@@ -155,6 +157,7 @@ def template_scores(
     views=False,
     visible=False,
     package_surfaces=False,
+    component_edits=False,
 ):
     from . import site_template_completion as template
 
@@ -180,6 +183,7 @@ def template_scores(
             views,
             group if visible else None,
             package_surfaces=package_surfaces,
+            component_edits=component_edits,
         )
         if measured is not None:
             return measured
@@ -409,9 +413,11 @@ def run(
     departures_review=False,
     scene_review=False,
     reconstruction=False,
+    component_edits=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    reconstruction = reconstruction or component_edits
     scene_review = scene_review or reconstruction
     departures_review = departures_review or scene_review
     chromatic = chromatic or departures_review
@@ -493,6 +499,7 @@ def run(
                 views or conservation or paired,
                 visible,
                 package_surfaces=package_surfaces,
+                component_edits=component_edits,
             )
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
         if chromatic:
@@ -610,6 +617,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Reconstruct missing ends from normal aligned component silhouettes",
     )
+    mode.add_argument(
+        "--component-edits",
+        action="store_true",
+        help="Learn masks for synthetic changes to repeated compact components",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -633,4 +645,5 @@ if __name__ == "__main__":
         args.regional_departures,
         args.scene_review,
         args.cell_reconstruction,
+        args.component_edits,
     )
