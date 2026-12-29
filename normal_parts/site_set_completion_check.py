@@ -230,7 +230,15 @@ def template_scores(
 
 
 def conservation_scores(
-    root, group, paths, *, paired=False, location=False, variants=False, inventory=False
+    root,
+    group,
+    paths,
+    *,
+    paired=False,
+    location=False,
+    variants=False,
+    inventory=False,
+    mixed=False,
 ):
     from . import site_cell_conservation, site_pair_attention, site_patch_location
 
@@ -248,7 +256,8 @@ def conservation_scores(
         method, name = site_variant_templates, "variant templates"
     options = {"inventory": True} if inventory and method is site_patch_location else {}
     if options:
-        name = "part inventory"
+        name = "material interleaving" if mixed else "part inventory"
+        options["mixed"] = mixed
     result = method.evaluate((train, val, test), group, **options)
     if result is None:
         print(root.name, name, "declined", flush=True)
@@ -327,9 +336,11 @@ def run(
     all_defects=False,
     local_appearance=False,
     visible=False,
+    mixed=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    visible = visible or mixed
     all_defects = all_defects or local_appearance or visible
     inventory = inventory or all_defects
     variants = variants or inventory
@@ -366,7 +377,7 @@ def run(
         )
         if alternative is None and location:
             alternative = conservation_scores(
-                root, group, paths, location=True, inventory=inventory
+                root, group, paths, location=True, inventory=inventory, mixed=mixed
             )
         if alternative is None and (conservation or paired):
             alternative = conservation_scores(root, group, paths)
@@ -452,6 +463,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Review whole-enclosure warnings with learned part visibility",
     )
+    mode.add_argument(
+        "--mixed-materials",
+        action="store_true",
+        help="Review the extent of disturbances inside discovered regions",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -466,4 +482,5 @@ if __name__ == "__main__":
         args.all_defects,
         args.local_appearance,
         args.visible_parts,
+        args.mixed_materials,
     )

@@ -87,7 +87,7 @@ def counts(train, rows, seed):
         )
 
 
-def review(images, group, regions, alerts, seed):
+def review(images, group, regions, alerts, seed, *, memory=None):
     train, val, _ = images
     shape = group.regions(train[0])[1].shape
     result = {}
@@ -116,4 +116,13 @@ def review(images, group, regions, alerts, seed):
         envelope = np.mean([s[1] for s in samples[:n]], axis=0) > 0.05
         for i in np.flatnonzero(mismatch & isolated):
             result[i] = result.get(i, False) | envelope
+        if memory is not None:
+            from . import site_interior_memory
+
+            key = (cell.tobytes(), params)
+            if key not in memory:
+                memory[key] = site_interior_memory.review(images, cell, *params)
+            for i, mask in memory[key].items():
+                if isolated[i]:
+                    result[i] = mask
     return result

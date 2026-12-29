@@ -144,7 +144,7 @@ def subdivide(model, train, val, cells):
     return gains, np.stack(regions)
 
 
-def evaluate(images, group, *, inventory=False):
+def evaluate(images, group, *, inventory=False, mixed=False):
     from .site_cell_conservation import layout
 
     train, val, test = images
@@ -165,6 +165,7 @@ def evaluate(images, group, *, inventory=False):
         fitted.append((seed, model, gains, regions))
     data = (inputs(train), held, inputs(test))
     overrides = {}
+    memory = {} if mixed else None
     outputs = []
     for seed, model, _, regions in fitted:
         flags = departures(model, data, np.concatenate([cells, regions]))
@@ -176,12 +177,18 @@ def evaluate(images, group, *, inventory=False):
             (regions, split | missing),
         ]:
             outputs.append(np.stack([areas[row].any(0) for row in alerts]))
-        if inventory:
+        if inventory or mixed:
             from .site_part_inventory import review
 
             overrides[len(outputs) - 1] = review(
-                images, group, regions, split | missing, seed
+                images, group, regions, split | missing, seed, memory=memory
             )
+
+        if mixed:
+            from . import site_material_interleaving as mix
+
+            changes = mix.review(data, cells, regions, split | missing, seed)
+            overrides[len(outputs) - 1].update(changes)
 
     def predictions():
         for i, row in enumerate(zip(*outputs, strict=True)):
