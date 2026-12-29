@@ -42,7 +42,7 @@ class FineChange:
         z = abs(detail(image) - self.mean) / self.scale
         return cv.blur(z, (3, 3))
 
-    def examples(self, images, seed):
+    def examples(self, images, seed, *, sampling="shared"):
         rng = np.random.default_rng(seed)
         groups = []
         for image in images:
@@ -50,11 +50,23 @@ class FineChange:
             changed, mask = marked(image, rng)
             normal = inputs(z, self.reference)
             synthetic = inputs(self.strength(changed), self.reference)
+            ordinary = sample(normal, z > 0, rng)
+            rare = z > self.reference
+            if sampling == "hard" and rare.any():
+                sharp = sample(normal, rare, rng)
+            else:
+                sharp = sample(normal, z > 2, rng)
+            if sampling == "mixed" and rare.any():
+                # Keep the original draw and replace at most one slot per
+                # unusual pixel. Preserve the random stream for later marks.
+                values = normal[rare]
+                n = min(len(values), len(sharp))
+                sharp[:n] = values[np.linspace(0, len(values) - 1, n, dtype=int)]
             groups.append(
                 np.stack(
                     [
-                        sample(normal, z > 0, rng),
-                        sample(normal, z > 2, rng),
+                        ordinary,
+                        sharp,
                         sample(synthetic, mask, rng),
                     ]
                 )
@@ -70,7 +82,10 @@ class FineChange:
         return cv.blur(logits, (3, 3))
 
     @classmethod
-    def learn(cls, train, validation, seed):
+    def learn(cls, train, validation, seed, *, sampling="shared"):
+        if sampling not in ("shared", "held", "hard", "mixed"):
+            raise ValueError("Expected shared, held, hard or mixed sampling")
+        holdout = sampling != "shared"
         if not len(train) or len(validation) < 2:
             raise ValueError("Need training photos and at least two calibration photos")
         total = squares = 0
@@ -81,10 +96,23 @@ class FineChange:
         mean = total / len(train)
         scale = np.sqrt(np.maximum(squares / len(train) - mean * mean, 0)) + 1
         model = cls(mean, scale, np.zeros_like(mean))
-        for image in train:
+        # For the transfer experiment withhold the classifier examples
+        # from the maximum. All training images still set the common scale.
+        n = min(60, len(train) // 2) if holdout else min(60, len(train))
+        if not n:
+            raise ValueError("Held-out examples require two training photos")
+        reference_images = train[:-n] if holdout else train
+        for image in reference_images:
             np.maximum(model.reference, model.strength(image), out=model.reference)
         model.reference = nearby(model.reference)
-        model.net = fit_samples(model.examples(train[-60:], seed), seed)
+        model.net = fit_samples(
+            model.examples(train[-n:], seed, sampling=sampling), seed
+        )
+        if holdout:
+            for image in train[-n:]:
+                np.maximum(
+                    model.reference, nearby(model.strength(image)), out=model.reference
+                )
         model.calibrate(validation)
         return model
 
