@@ -30,18 +30,18 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with fewer manual rules
 
-The experimental pipeline passes **14 of 15 pooled targets** at both seeds. Only screw-bag structural Dice remains below target. The [smooth object check](SITE_SMOOTH_INSERT.md) recovered two missed bags and improved a third outline in each run, leaving 6 of 82 damaged bags with no overlap. The [independent surface check](SITE_SINGLE_SURFACE.md) narrowed one oversized warning. The [contour inventory check](SITE_CONTOUR_INVENTORY.md) improved duplicate localization and removed two and four healthy alarms. The [color and texture review](SITE_COLOR_SUPPORT.md) then improved the outlines of two damaged bags in each run without changing the misses. Pairs show seeds 42 and 7.
+The experimental pipeline passes **14 of 15 pooled targets** at both seeds. Only screw-bag structural Dice remains below target. The [smooth object check](SITE_SMOOTH_INSERT.md) recovered two missed bags and improved a third outline in each run, leaving 6 of 82 damaged bags with no overlap at that stage. The [independent surface check](SITE_SINGLE_SURFACE.md) narrowed one oversized warning. The [contour inventory check](SITE_CONTOUR_INVENTORY.md) improved duplicate localization and removed two and four healthy alarms. The [color and texture review](SITE_COLOR_SUPPORT.md) then improved the outlines of two damaged bags in each run without changing the misses. The [scale and angular texture review](SITE_RADIAL_REVIEW.md) reduced complete misses to 5 and 4 of 82 damaged bags. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Juice bottle | 86.872 / 87.011 | 85.876 / 86.092 | 86.758 / 86.917 |
 | Breakfast box | 86.134 / 84.202 | 86.155 / 85.206 | 86.139 / 84.440 |
-| Screw bag | 95.468 / 95.276 | 81.063 / 80.590 | 95.174 / 94.983 |
+| Screw bag | 95.468 / 95.276 | 82.142 / 81.926 | 95.198 / 95.010 |
 | Pushpins | 91.818 / 91.814 | 85.540 / 86.111 | 91.726 / 91.733 |
 | Splicing connectors | 95.492 / 95.432 | 85.443 / 85.660 | 94.954 / 94.909 |
-| **All five** | **91.848 / 91.427** | **85.690 / 85.173** | **91.246 / 90.815** |
+| **All five** | **91.848 / 91.427** | **85.760 / 85.256** | **91.253 / 90.823** |
 
-Mean combined Dice per defective photo reached 74.764% and 74.521%. There were 7 and 9 complete logical misses, 54 and 51 structural misses, and 6 and 9 healthy alarms. The detector still uses engineered rules and has benefited from benchmark feedback.
+Mean combined Dice per defective photo reached 74.923% and 74.750%. There were 7 and 9 complete logical misses, 53 and 49 structural misses, and 6 and 9 healthy alarms. The detector still uses engineered rules and has benefited from benchmark feedback.
 
 ### Earlier improvements
 

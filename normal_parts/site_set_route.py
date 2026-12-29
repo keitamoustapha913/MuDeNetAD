@@ -204,7 +204,9 @@ def check(
     single_surface=False,
     contour_inventory=False,
     color_support=False,
+    radial_review=False,
 ):
+    color_support = color_support or radial_review
     contour_inventory = contour_inventory or color_support
     single_surface = single_surface or contour_inventory
     smooth_insert = smooth_insert or single_surface
@@ -525,6 +527,16 @@ def check(
             )
             for root, rows in mobile.items()
         }
+    if radial_review:
+        from . import site_radial_review as radial
+
+        methods = radial.METHODS
+        mobile = {
+            root: radial.extend(
+                root, rows, inventories[root], origins[root], captures[root]
+            )
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -695,6 +707,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Separate surface marks from isolated objects using learned texture",
     )
+    parser.add_argument(
+        "--radial-review",
+        action="store_true",
+        help="Inspect additional scales and angular textures of learned compact parts",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -728,4 +745,5 @@ if __name__ == "__main__":
         single_surface=args.single_surface,
         contour_inventory=args.contour_inventory,
         color_support=args.color_support,
+        radial_review=args.radial_review,
     )
