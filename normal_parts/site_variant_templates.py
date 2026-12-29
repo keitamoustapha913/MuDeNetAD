@@ -93,19 +93,42 @@ def residual_mask(im, avg, mode, threshold):
 
 
 def options(
-    im, shift, matches, components, context, mode, region, avg, threshold, area
+    im,
+    shift,
+    matches,
+    components,
+    context,
+    mode,
+    region,
+    avg,
+    threshold,
+    area,
+    *,
+    frames=None,
+    blend=None,
+    deviation=None,
 ):
     base = np.zeros(region.shape, bool)
     visible = region.copy()
     conflicts = []
-    for a, (score, pt), expected in zip(components, matches, context, strict=True):
+    for index, (a, (score, pt), expected) in enumerate(
+        zip(components, matches, context, strict=True)
+    ):
         half = np.array(a.box[2:]) // 2
         span = np.ceil(a.displacement).astype(int)
         normal = box_mask(base.shape, a.anchor, half + span)
         actual = box_mask(base.shape, pt, half)
         visible &= ~actual
         if score.max() < 0.7 * a.floor:
-            base |= normal
+            refine = None if frames is None else frames[index]
+            patch = None if refine is None else refine(im)
+            base |= normal if patch is None else patch
+        elif (
+            frames is not None
+            and frames[index] is not None
+            and (offset := frames[index](im, pt)) is not None
+        ):
+            base |= offset
         elif (abs(pt - a.anchor) > 1.5 * span + 3).any():
             base |= normal | actual
         elif expected is not None:
@@ -116,9 +139,17 @@ def options(
     residual = residual_mask(im, avg, mode, threshold)
     if residual.sum() <= area:
         residual[:] = False
+    extended = (
+        blend(im, mode, matches, residual) if blend is not None else [residual] * 2
+    )
+    if deviation is not None and not residual.any():
+        local_mask = deviation(im, mode, matches)
+        if local_mask is not None:
+            extended = [local_mask] * 2
     outputs = [residual]
     for k in range(3):
-        mask = residual.copy()
+        compatible = all(variants[k] == mode for variants, _, _, _ in conflicts)
+        mask = extended[k - 1].copy() if k and compatible else residual.copy()
         for variants, pt, half, local in conflicts:
             if variants[k] != mode:
                 mask |= visible
@@ -127,7 +158,17 @@ def options(
     return [data.translate(m.astype("B"), -np.array(shift)) > 0 for m in outputs]
 
 
-def compare(train, labels, components, val, test, val_matches, test_matches):
+def compare(
+    train,
+    labels,
+    components,
+    val,
+    test,
+    val_matches,
+    test_matches,
+    *,
+    scene_review=False,
+):
     avg, region, stable = scene(train, labels, components)
     if not stable.any():
         return None
@@ -156,19 +197,47 @@ def compare(train, labels, components, val, test, val_matches, test_matches):
     if not any(item is not None for item in context):
         return None
 
+    frames = blend = deviation = None
+    if scene_review:
+        from . import site_frame_pose, site_part_deviation, site_scene_blend
+
+        deviation = site_part_deviation.fit(
+            train, labels, components, val, modes[0], val_matches
+        )
+
+        frames = [
+            site_frame_pose.fit(train, a, item[1]) if item is not None else None
+            for a, item in zip(components, context, strict=True)
+        ]
+        blend = site_scene_blend.fit(
+            train, labels, components, region, val, val_matches, modes[0]
+        )
+
     def masks():
         for i, ((im, shift), row, k) in enumerate(
             zip(test, test_matches, modes[1], strict=True)
         ):
             expected = [None if z is None else (z[0][i], z[1]) for z in context]
             yield options(
-                im, shift, row, components, expected, k, region, avg, threshold, area
+                im,
+                shift,
+                row,
+                components,
+                expected,
+                k,
+                region,
+                avg,
+                threshold,
+                area,
+                frames=frames,
+                blend=blend,
+                deviation=deviation,
             )
 
     return [z is not None for z in context], masks()
 
 
-def evaluate(images, group):
+def evaluate(images, group, *, scene_review=False):
     train, val, test = images
     labels = discovery.appearance_modes(train)
     if not labels.max():
@@ -196,4 +265,6 @@ def evaluate(images, group):
 
     held, vm = scan(val)
     observed, tm = scan(test)
-    return compare(aligned, labels, components, held, observed, vm, tm)
+    return compare(
+        aligned, labels, components, held, observed, vm, tm, scene_review=scene_review
+    )

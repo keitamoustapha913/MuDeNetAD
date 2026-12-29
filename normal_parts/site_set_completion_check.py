@@ -260,6 +260,7 @@ def conservation_scores(
     cell_surfaces=False,
     extensions=False,
     departures_review=False,
+    scene_review=False,
 ):
     from . import site_cell_conservation, site_pair_attention, site_patch_location
 
@@ -282,6 +283,9 @@ def conservation_scores(
         if departures_review:
             options["departures_review"] = True
             name = "regional departures"
+    if scene_review and method is site_variant_templates:
+        options["scene_review"] = True
+        name = "frame and scene review"
     if surfaces and method is site_pair_attention:
         name = "paired surfaces"
         options["surfaces"] = True
@@ -399,9 +403,11 @@ def run(
     package_surfaces=False,
     chromatic=False,
     departures_review=False,
+    scene_review=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    departures_review = departures_review or scene_review
     chromatic = chromatic or departures_review
     package_surfaces = package_surfaces or chromatic
     extensions = extensions or package_surfaces
@@ -441,7 +447,11 @@ def run(
         print(root.name, [x.round(3).tolist() for x in summarize(rows)], flush=True)
         all_rows.append(rows)
         alternative = (
-            conservation_scores(root, group, paths, variants=True) if variants else None
+            conservation_scores(
+                root, group, paths, variants=True, scene_review=scene_review
+            )
+            if variants
+            else None
         )
         if alternative is None and location:
             alternative = conservation_scores(
@@ -579,6 +589,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn patch changes within discovered item and material regions",
     )
+    mode.add_argument(
+        "--scene-review",
+        action="store_true",
+        help="Inspect component borders and learn extended changes between appearance groups",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -600,4 +615,5 @@ if __name__ == "__main__":
         args.package_surfaces,
         args.chromatic_shift,
         args.regional_departures,
+        args.scene_review,
     )
