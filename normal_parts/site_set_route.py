@@ -217,7 +217,9 @@ def check(
     direction_review=False,
     missing_surface=False,
     surface_mark=False,
+    joint_completion=False,
 ):
+    surface_mark = surface_mark or joint_completion
     missing_surface = missing_surface or surface_mark
     direction_review = direction_review or missing_surface
     material_presence = material_presence or direction_review
@@ -658,6 +660,14 @@ def check(
 
         methods = marks.METHODS
         mobile = marks.extend(mobile)
+    if joint_completion:
+        from . import site_joint_completion as completion
+
+        methods = completion.METHODS
+        mobile = {
+            root: completion.extend(root, rows, inventories[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -893,6 +903,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Inspect narrow marks using a shared synthetic scratch network",
     )
+    parser.add_argument(
+        "--joint-completion",
+        action="store_true",
+        help="Estimate missing intervals when both detected parts are truncated",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -939,4 +954,5 @@ if __name__ == "__main__":
         direction_review=args.direction_review,
         missing_surface=args.missing_surface,
         surface_mark=args.surface_mark,
+        joint_completion=args.joint_completion,
     )
