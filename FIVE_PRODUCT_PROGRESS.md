@@ -99,6 +99,8 @@ The [surplus part classifier](SITE_SURPLUS_PARTS.md) raised mean Dice on 12 bags
 
 The [second length measurement](SITE_SPAN_REVIEW.md) raised standalone screw bag structural Dice to 71.05% and 63.30%. Both runs recovered two logical and three physical defects. Healthy alarms fell from nine to one and from thirteen to eight.
 
+The [blended part experiment](SITE_BLENDED_PARTS.md) taught a network to find faint extra objects using pieces of healthy parts. Standalone screw bag structural Dice rose to 74.09% and 68.96%. The runs recovered four and five missed bags without changing healthy or logical predictions. Texture alone found one more damaged bag per run but produced lower pooled Dice. The standalone system still meets 13 of 15 product targets.
+
 The [distant context experiment](SITE_CONTEXT_WEIGHTS.md) trained a shared neural weighting rule on four products at a time. It reduced hidden-region prediction error on healthy examples of every held-out product at both seeds. Better prediction gave only a small increase in correctly located peaks at seed 42, from 314 to 317 of 561 logical cases. This standalone method still struggles with freely moving components.
 
 The [shared patch palette experiment](SITE_PATCH_PALETTE.md) recovered eight and six missed defects across screw bags and connectors. It added no healthy alarms. Pooled structural Dice reached 79.145% and 75.879%, with 86 and 80 complete structural misses. Direct thresholds found the same cases. Neural outlines modestly improved mean coverage.
