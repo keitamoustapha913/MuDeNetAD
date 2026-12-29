@@ -262,7 +262,9 @@ if __name__ == "__main__":
     parser.add_argument("--depletion", choices=("learned", "direct"))
     parser.add_argument("--overlay", action="store_true")
     parser.add_argument("--zone", action="store_true")
-    parser.add_argument("--shine", action="store_true")
+    parser.add_argument(
+        "--shine", nargs="?", const="direct", choices=("direct", "learned")
+    )
     parser.add_argument("--fine-change", action="store_true")
     parser.add_argument("--stable-range", choices=("direct", "learned"))
     parser.add_argument("--foreground", action="store_true")

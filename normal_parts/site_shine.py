@@ -8,6 +8,7 @@ import numpy as np
 from . import site_exposure as exposure
 from .site_cast import Cast
 from .site_glint import Glint
+from .site_highlight import Highlight
 
 
 def peak(image, support):
@@ -55,25 +56,34 @@ class Shine:
     limit: float
     glint: Glint | None
     cast: Cast | None
+    highlight: Highlight | None = None
 
     @classmethod
-    def learn(cls, train, validation, seed):
+    def learn(cls, train, validation, seed, *, learned=False):
         if len(train) < 2 or not len(validation) or min(train.shape[1:3]) < 8:
             return None
         surface = exposure.learn(train, validation, seed)
         if surface is None:
             return None
-        limit = max(
-            peak(im, surface)[0] for group in (train, validation) for im in group
-        )
+        highlight = None
+        if learned:
+            highlight = Highlight.learn(train, validation, surface, seed)
+            if highlight is None:
+                return None
+            limit = highlight.limit
+        else:
+            limit = max(
+                peak(im, surface)[0] for group in (train, validation) for im in group
+            )
         glint = Glint.learn(surface, train, validation, seed)
         cast = Cast.learn(glint, train, validation, seed)
-        return cls(surface, limit, glint, cast)
+        return cls(surface, limit, glint, cast, highlight)
 
     def predict(self, image, prior):
         if prior.any():
             return prior
-        score, point = peak(image, self.surface)
+        measure = self.highlight.peak if self.highlight is not None else peak
+        score, point = measure(image, self.surface)
         if point is None or score <= self.limit:
             return prior
         if self.glint is not None:

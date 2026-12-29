@@ -420,7 +420,9 @@ class Inventory:
         if zone and model is not None and isinstance(model.model, RegionInventory):
             model.zone = Zone.from_crowd(model.model.mix.crowd, train, validation)
         if shine and model is not None and isinstance(model.model, RegionInventory):
-            model.shine = Shine.learn(train, validation, seed)
+            model.shine = Shine.learn(
+                train, validation, seed, learned=shine == "learned"
+            )
         if depletion and model is not None and isinstance(model.model, RegionInventory):
             model.depletion = Depletion.learn(
                 model.model.materials.parts, train, validation, seed, depletion
