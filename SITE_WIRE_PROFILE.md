@@ -24,3 +24,5 @@ Use the [shared command](SITE_INVENTORY_TOTALS.md#reproduction) with the option 
 The combined method had the highest per-photo mean at both seeds. On structural photo 006 Dice rose from 11.36 / 25.70% to 76.39 / 77.73%. On 039 at seed 42 the outline worsened slightly, from 55.026% to 54.992%. The network alone had slightly higher pooled structural Dice at seed 7.
 
 The [paired counts](site_wire_profile_counts.csv) changed on 12 and 11 structural photos and one logical photo per seed. Logical photo 001 rose from 65.17% to 79.61 / 79.46%. No healthy masks changed. Mean combined Dice on defective connectors rose from 78.64 / 78.54% to **80.76 / 80.19%**. Individual structural localization remains below 85% at both seeds.
+
+Fresh end-to-end connector runs reproduced all 624 per-photo records across both seeds for the combined method.

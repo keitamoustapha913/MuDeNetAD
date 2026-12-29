@@ -38,6 +38,7 @@ from .site_material_reconstruction import MaterialReconstruction
 from .site_mix_range import MixRange
 from .site_mobile_material import MobileInventory
 from .site_motion_inventory import MotionInventory
+from .site_moving_surface import MovingSurface
 from .site_opening_review import OpeningReview
 from .site_origin import Origin
 from .site_overlay import Overlay
@@ -137,6 +138,7 @@ class Inventory:
     part_detail: PartDetail | None = None
     span_detail: SpanDetail | None = None
     contact: Contact | None = None
+    moving_surface: MovingSurface | None = None
     wire_profile: WireProfile | None = None
     faint_opening: FaintOpening | None = None
     color_extent: ColorExtent | None = None
@@ -207,6 +209,7 @@ class Inventory:
         part_detail=None,
         span_detail=False,
         contact=False,
+        moving_surface=False,
         wire_profile=None,
         expansion=False,
         contrast=False,
@@ -484,6 +487,12 @@ class Inventory:
             model.shine = Shine.learn(
                 train, validation, seed, learned=shine == "learned"
             )
+        if (
+            moving_surface
+            and model is not None
+            and isinstance(model.model, RegionInventory)
+        ):
+            model.moving_surface = MovingSurface.learn(train, validation, seed)
         if mix_range and model is not None and isinstance(model.model, RegionInventory):
             model.mix_range = MixRange.learn(model.model.mix, train, validation)
         if (
@@ -932,6 +941,8 @@ class Inventory:
             )
         if self.texture_loss is not None:
             prior = self.texture_loss.predict(image, prior)
+        if self.moving_surface is not None:
+            prior = self.moving_surface.predict(image, prior)
         if self.variant_spread is not None:
             prior = self.variant_spread.predict(image, prior)
         if self.expansion is not None:
