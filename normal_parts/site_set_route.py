@@ -196,7 +196,9 @@ def check(
     stable_texture=False,
     layout_vote=False,
     repeated_surface=False,
+    color_review=False,
 ):
+    repeated_surface = repeated_surface or color_review
     layout_vote = layout_vote or repeated_surface
     stable_texture = stable_texture or layout_vote
     local_vote = local_vote or stable_texture
@@ -429,6 +431,14 @@ def check(
             root: surface_review.extend(root, rows, inventories[root])
             for root, rows in mobile.items()
         }
+    if color_review:
+        from . import site_color_review as colors
+
+        methods = colors.METHODS
+        mobile = {
+            root: colors.extend(root, rows, inventories[root], palettes[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -559,6 +569,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Inspect repeating surface details and dim extra objects",
     )
+    parser.add_argument(
+        "--color-review",
+        action="store_true",
+        help="Recheck local mobile-part alerts against two healthy color palettes",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -584,4 +599,5 @@ if __name__ == "__main__":
         stable_texture=args.stable_texture,
         layout_vote=args.layout_vote,
         repeated_surface=args.repeated_surface,
+        color_review=args.color_review,
     )
