@@ -63,7 +63,7 @@ def score(group, data, models, root, images, paths, support, validation_count):
     return np.asarray(rows)
 
 
-def profile_scores(root, images, paths, result, sizes, nets):
+def profile_scores(root, images, paths, result, sizes, nets, views=False):
     from . import site_profile_completion as profiles
 
     train, val, test = images
@@ -73,11 +73,29 @@ def profile_scores(root, images, paths, result, sizes, nets):
         trained = profiles.fit(train, sizes, seed)
         if trained is None:
             return None
-        model, pairs = trained
-        validation = [profiles.dense.observe(im, model) for im in val]
-        records = [profiles.dense.observe(im, model) for im in test]
-        options = profiles.masks(model, pairs, validation, records, nets[index], shape)
-        masks = profiles.merge(result, 4 + index, options, shape)
+        model, pairs, selected = trained
+        if views:
+            from . import site_profile_views
+
+            masks = site_profile_views.evaluate(
+                model,
+                pairs,
+                selected,
+                val,
+                test,
+                nets[index],
+                seed,
+                shape,
+                result,
+                4 + index,
+            )
+        else:
+            validation = [profiles.dense.observe(im, model) for im in val]
+            records = [profiles.dense.observe(im, model) for im in test]
+            options = profiles.masks(
+                model, pairs, validation, records, nets[index], shape
+            )
+            masks = profiles.merge(result, 4 + index, options, shape)
         scores = []
         for path, group in zip(paths, masks, strict=True):
             target = (
@@ -89,17 +107,19 @@ def profile_scores(root, images, paths, result, sizes, nets):
         scores = np.asarray(scores)
         print(
             root.name,
-            "profiles",
+            "profile views" if views else "profiles",
             seed,
             len(pairs),
             [a.round(3).tolist() for a in summarize(scores)],
             flush=True,
         )
-        rows.append(scores[:, 1])
+        rows.append(scores[:, 4 if views else 1])
     return np.stack(rows, axis=1)
 
 
-def template_scores(root, group, models, paths, families=False, profiles=False):
+def template_scores(
+    root, group, models, paths, families=False, profiles=False, views=False
+):
     from . import site_template_completion as template
 
     nets = [sets.transfer(models, root, s) for s in (42, 7)]
@@ -108,11 +128,13 @@ def template_scores(root, group, models, paths, families=False, profiles=False):
     test = np.stack([read(p) for p in paths])
     result = template.evaluate(group, (train, val, test), nets)
     extra = None
-    if profiles and result is not None:
+    if (profiles or views) and result is not None:
         from . import extent_sets
 
         sizes = extent_sets.modes([extent_sets.proposals(im) for im in train[::3]])
-        measured = profile_scores(root, (train, val, test), paths, result, sizes, nets)
+        measured = profile_scores(
+            root, (train, val, test), paths, result, sizes, nets, views
+        )
         if measured is not None:
             return measured
     if families:
@@ -178,7 +200,7 @@ def template_scores(root, group, models, paths, families=False, profiles=False):
     return rows[:, -3:-1]
 
 
-def run(roots, families=False, profiles=False):
+def run(roots, families=False, profiles=False, views=False):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
     groups = {}
@@ -203,7 +225,9 @@ def run(roots, families=False, profiles=False):
         rows = score(group, data, models, root, map(read, paths), paths, support, n)
         print(root.name, [x.round(3).tolist() for x in summarize(rows)], flush=True)
         all_rows.append(rows)
-        alternative = template_scores(root, group, models, paths, families, profiles)
+        alternative = template_scores(
+            root, group, models, paths, families, profiles, views
+        )
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
     print(
         "routed",
@@ -223,5 +247,6 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--families", action="store_true")
     mode.add_argument("--profiles", action="store_true")
+    mode.add_argument("--profile-views", action="store_true")
     args = parser.parse_args()
-    run(args.roots, args.families, args.profiles)
+    run(args.roots, args.families, args.profiles, args.profile_views)

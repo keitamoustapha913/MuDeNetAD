@@ -59,6 +59,8 @@ The [multiple-family experiment](SITE_FAMILY_COMPLETION.md) added two recurring 
 
 The [endpoint profile experiment](SITE_PROFILE_COMPLETION.md) compared occupied positions along each object with predictions from its partner. Screw-bag logical overlap rose to 132 of 137 in both runs. Five-product standalone logical Dice reached 39.35% and 39.80%. Healthy alarms increased, and direct subtraction remained competitive.
 
+The [reflected view experiment](SITE_PROFILE_VIEWS.md) learned to choose endpoints from four views of each bag. With majority confirmation, healthy alarms fell from 14 and 18 to 10 and 14. Screw-bag logical Dice reached 81.12% and 80.40%, with overlap in 132 and 130 of 137 cases.
+
 The [distant context experiment](SITE_CONTEXT_WEIGHTS.md) trained a shared neural weighting rule on four products at a time. It reduced hidden-region prediction error on healthy examples of every held-out product at both seeds. Better prediction gave only a small increase in correctly located peaks at seed 42, from 314 to 317 of 561 logical cases. This standalone method still struggles with freely moving components.
 
 The [shared patch palette experiment](SITE_PATCH_PALETTE.md) recovered eight and six missed defects across screw bags and connectors. It added no healthy alarms. Pooled structural Dice reached 79.145% and 75.879%, with 86 and 80 complete structural misses. Direct thresholds found the same cases. Neural outlines modestly improved mean coverage.

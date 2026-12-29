@@ -107,7 +107,7 @@ def fit(images, sizes, seed):
         return None
     selected, pairs = zip(*samples, strict=True)
     pairs = np.stack(pairs)
-    return dense.train(selected, pairs, seed), pairs
+    return dense.train(selected, pairs, seed), pairs, selected
 
 
 def merge(result, index, proposals, shape):

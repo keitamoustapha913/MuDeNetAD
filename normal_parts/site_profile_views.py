@@ -1,0 +1,211 @@
+"""Rank reflected observations of mobile objects using normal endpoint agreement."""
+
+import cv2 as cv
+import numpy as np
+import torch
+from torch import nn
+
+from . import extent_dense as dense
+
+FLIPS = (None, 1, 0, -1)
+
+
+def restore(grid, shape, code):
+    result = grid.copy()
+    if code in (1, -1):
+        result[..., 0] = shape[1] - 1 - result[..., 0]
+    if code in (0, -1):
+        result[..., 1] = shape[0] - 1 - result[..., 1]
+    return result
+
+
+def describe(image, records):
+    """Match the two strongest centers across views before comparing their axes."""
+    gray = cv.cvtColor(image, cv.COLOR_BGR2GRAY)
+    grids = np.stack(
+        [
+            restore(r[2][:2], gray.shape, code)
+            for r, code in zip(records, FLIPS, strict=True)
+        ]
+    )
+    scores = np.stack([r[0][:2] for r in records])
+    lengths = np.stack([r[1][:2] for r in records])
+    centers = grids[:, :, 24, 5]
+    reverse = np.linalg.norm(centers - centers[0], axis=2).sum(1) > np.linalg.norm(
+        centers[:, ::-1] - centers[0], axis=2
+    ).sum(1)
+    for a in (grids, scores, lengths):
+        a[reverse] = a[reverse, ::-1]
+    width = grids.shape[3]
+    scale = np.linalg.norm(grids[:, :, 24, -1] - grids[:, :, 24, 0], axis=2)
+    tips = grids[
+        np.arange(len(records))[:, None], np.arange(2), 24, lengths.clip(0, width - 1)
+    ]
+    patches = (
+        cv.remap(gray, grids.reshape(-1, width, 2).astype("f"), None, cv.INTER_LINEAR)
+        .reshape(grids.shape[:-1])
+        .astype("f")
+        / 255
+    )
+    cols = np.arange(width)
+    inside = (cols >= 12) & (cols < lengths[..., None])
+    axis = patches[:, :, 20:29].mean(2)
+    sides = (patches[:, :, :9] + patches[:, :, -9:]).mean(2) * 0.5
+
+    def average(values, mask):
+        return (values * mask).sum(2) / mask.sum(2).clip(1)
+
+    def distances(points):
+        d = np.linalg.norm(points[:, None] - points[None], axis=-1) / scale[:, None]
+        return np.sort(d, axis=1)[:, 1:].transpose(0, 2, 1)
+
+    features = np.stack(
+        [
+            scores,
+            average(axis, inside),
+            average(axis - sides, inside),
+            average(
+                axis, (cols >= lengths[..., None]) & (cols < lengths[..., None] + 10)
+            ),
+            axis[:, :, :12].mean(2),
+        ],
+        axis=2,
+    )
+    x = np.concatenate([features, distances(centers), distances(tips)], axis=2)
+    return x, tips, grids, lengths, gray.shape
+
+
+def targets(grids, tips, pairs):
+    starts = grids[:, :, 24, 0]
+    # Either end can be the starting point of a contour. Match the closest
+    # one and use its opposite endpoint as the prediction target.
+    endpoints = pairs.reshape(-1, 2)
+    d = np.linalg.norm(starts[:, :, None] - endpoints, axis=3)
+    end = endpoints[d.argmin(2) ^ 1]
+    return np.linalg.norm(tips - end, axis=2)
+
+
+def learn(x, errors, seed, steps=250):
+    x = torch.tensor(np.stack(x), dtype=torch.float32)
+    y = torch.tensor(np.stack(errors), dtype=torch.float32)
+    mean = x.mean((0, 1, 2))
+    std = x.std((0, 1, 2)).clamp_min(0.01)
+    x = ((x - mean) / std).clamp(-5, 5)
+    y = (y / y.median().clamp_min(1)).log1p()
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(seed)
+        net = nn.Sequential(nn.Linear(x.shape[-1], 16), nn.SiLU(), nn.Linear(16, 1))
+        optimizer = torch.optim.AdamW(net.parameters(), lr=0.01)
+        for _ in range(steps):
+            z = net(x).squeeze(-1)
+            loss = (z - y).square().mean()
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+    return net.eval(), mean, std
+
+
+@torch.no_grad()
+def select(data, records, model):
+    x, tips, grids, lengths, shape = data
+    net, mean, std = model
+    cost = net(((torch.Tensor(x) - mean) / std).clamp(-5, 5)).squeeze(-1).numpy()
+    typical = np.linalg.norm(tips[:, None] - tips[None], axis=3).sum(1)
+    scores = np.median([r[0] for r in records], axis=0)
+    # The third detection has no guaranteed counterpart across views.
+    extra = np.argmin(abs(np.array([r[0][2] for r in records]) - scores[2]))
+    out = []
+    for index in (typical.argmin(0), cost.argmin(0)):
+        _, ends, grid = records[extra]
+        ends = ends.copy()
+        grid = restore(grid, shape, FLIPS[extra])
+        ends[:2] = lengths[index, np.arange(2)]
+        grid[:2] = grids[index, np.arange(2)]
+        out.append((scores, ends, grid))
+    return out
+
+
+def observe(image, model):
+    return [
+        dense.observe(image if code is None else cv.flip(image, code), model)
+        for code in FLIPS
+    ]
+
+
+def fit(samples, seed):
+    inputs = []
+    errors = []
+    for im, records, pairs in samples:
+        x, tips, grids, _, _ = describe(im, records)
+        inputs.append(x)
+        errors.append(targets(grids, tips, pairs))
+    return learn(inputs, errors, seed)
+
+
+def collect(samples, model):
+    groups = [[], []]
+    for im, records in samples:
+        options = select(describe(im, records), records, model)
+        for group, (scores, ends, grid) in zip(groups, options, strict=True):
+            group.append((scores, ends, grid[:3].astype("f")))
+    return groups
+
+
+def compare(detector, pairs, ranker, validation, test, net, shape):
+    """Report unfiltered, majority and unanimous decisions for each selector."""
+    from . import site_profile_completion as profiles
+
+    counts = np.zeros(len(test), int)
+    for k in range(len(FLIPS)):
+        records = [row[k] for _, row in test]
+        reference = [row[k] for _, row in validation]
+        flags = profiles.masks(detector, pairs, reference, records, net, shape)
+        counts += np.array([m is None or m[1].any() for m in flags])
+    selections = []
+    for reference, records in zip(
+        collect(validation, ranker), collect(test, ranker), strict=True
+    ):
+        selections.append(
+            profiles.masks(detector, pairs, reference, records, net, shape)
+        )
+    for votes, *items in zip(counts, *selections, strict=True):
+        yield [None if item is None else item[1] for item in items], votes
+
+
+def combined(result, index, comparisons, shape):
+    from . import site_template_completion as compact
+
+    baseline = result[-1][:, index]
+    choices = np.column_stack([baseline, np.ones_like(baseline)])
+    existing = compact.masks((*result[:-1], choices), shape)
+    for (prior, region), (options, votes) in zip(existing, comparisons, strict=True):
+        if prior.any():
+            yield [prior] * 6
+            continue
+        masks = []
+        for item in options:
+            warning = region if item is None else item
+            masks.extend(
+                [
+                    warning,
+                    warning if votes > len(FLIPS) // 2 else prior,
+                    warning if votes == len(FLIPS) else prior,
+                ]
+            )
+        yield masks
+
+
+def evaluate(detector, pairs, selected, val, test, net, seed, shape, result, index):
+    ranker = fit(
+        (
+            (im, observe(im, detector), pair)
+            for im, pair in zip(selected, pairs, strict=True)
+        ),
+        seed,
+    )
+
+    def scans(images):
+        return [(im, observe(im, detector)) for im in images]
+
+    comparisons = compare(detector, pairs, ranker, scans(val), scans(test), net, shape)
+    return combined(result, index, comparisons, shape)
