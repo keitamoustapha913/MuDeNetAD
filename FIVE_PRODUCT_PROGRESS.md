@@ -25,6 +25,8 @@ In the [distant swap experiment](SITE_DISTANT_SWAP.md), four collections trained
 
 The [cut outline comparison](SITE_CUT_EXTENT.md) improved Dice on box 056 from 40.93% to 50.68% and from 34.67% to 44.90%. The simpler threshold control matched or exceeded these results. The optional selector reduced accuracy on sharp simulated marks and improved it on faint ones. It left complete misses and healthy alarms unchanged.
 
+Fresh integrated training reproduced the archived predicted area, annotated area and overlap for every breakfast box at both seeds. The second run missed ten damaged boxes and raised no healthy alarms.
+
 ## Cuts near moving component edges
 
 The [radial cut experiment](SITE_RADIAL_CUT.md) recovered part of one more damaged fruit in each replay without adding healthy alarms. Complete misses fell to 9 and 10 of 90 damaged boxes and 16 of 432 across all five products at both seeds. The second cut on the same fruit remained undetected.

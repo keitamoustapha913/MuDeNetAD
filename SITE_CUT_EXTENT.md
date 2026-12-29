@@ -61,3 +61,5 @@ The five-product count audit passed all 15 pooled targets at both seeds, includi
 ## Fresh integrated verification
 
 At seed 42, training the full breakfast box pipeline with `--chroma-field learned --relief --cut-extent` reproduced every one of the 275 archived records by identifier, predicted area, annotated area and intersection. This includes the larger outline on 056. There were nine complete structural misses and one healthy alarm. Matching counts do not prove pixel-for-pixel identity.
+
+The fresh seed 7 fit also matched all 275 records, including 056. It missed ten of 90 damaged boxes and raised no healthy alarms. Across both fits, all 550 identifiers and their three pixel counts matched the archived replay.
