@@ -96,4 +96,4 @@ The [scale comparison](SITE_CHROMA_RANK.md) tests whether the network can learn 
 
 ## Fresh training verification
 
-A fresh seed 42 breakfast box fit with `--chroma-field learned` reproduced all 275 archived photo identifiers and their predicted, annotated and overlapping pixel counts. This check compares counts. Different masks can have the same counts.
+Fresh breakfast box fits at seeds 42 and 7 with `--chroma-field learned` reproduced all 550 archived records, 275 per seed, including photo identifiers and predicted, annotated and overlapping pixel counts. There were 11 and 12 complete structural misses and one and zero healthy alarms, respectively. This check compares counts. Different masks can have the same counts.
