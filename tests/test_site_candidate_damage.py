@@ -75,3 +75,38 @@ class CandidateDamageTests(unittest.TestCase):
         out = damage.extend(values, {42: {"joint": 3}})
         self.assertEqual(out[42]["joint"], 3)
         self.assertEqual(out[7], dict.fromkeys(damage.METHODS, 15))
+
+    def test_require_density_agreement(self):
+        from types import SimpleNamespace
+
+        image = np.zeros((20, 20, 3), "B")
+        tables = {f"density{i}": np.array([True]) for i in [1, 2, 3]}
+        model = SimpleNamespace(tables=tables, limits=dict.fromkeys(tables, 0.0))
+        self.assertTrue(damage.rare_mask(model, image).all())
+        model.tables["density3"][0] = False
+        self.assertIsNone(damage.rare_mask(model, image))
+
+    def test_gap_check_respects_cutoff_and_preserves_local_masks(self):
+        from types import SimpleNamespace
+
+        from normal_parts import site_arc_gap as arc
+
+        model = SimpleNamespace(
+            pattern=np.zeros((25, 25)), population=SimpleNamespace(count=1, cutoff=1)
+        )
+        images = np.zeros((3, 64, 64, 3), "B")
+        masks = np.ones((3, 64, 64), bool)
+        points = np.array(
+            [[[0.0, 20.0, 20.0]], [[2.0, 20.0, 20.0]], [[2.0, 20.0, 20.0]]]
+        )
+        prior = [(False, False, n, 4096, n) for n in [0, 30, 4096]]
+        fake = SimpleNamespace(net=None, radii=(4, 8), limits=np.array([1.0, 2.0, 3.0]))
+        output = (np.ones((3, 1, 128)), np.full((3, 1, 3), 2.5))
+        with (
+            patch.object(arc.ArcGap, "fit", return_value=fake),
+            patch.object(arc, "measures", return_value=output),
+        ):
+            result = damage.gaps(model, [images] * 3, [(points,)] * 3, prior, masks, 42)
+        self.assertEqual(result["gap_joint"], prior)
+        self.assertEqual(result["gap_network"][:2], prior[:2])
+        self.assertTrue(0 < result["gap_contrast"][2][2] < 4096)

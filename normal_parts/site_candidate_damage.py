@@ -194,7 +194,72 @@ def color_review(model, images, truth, prior):
     return result
 
 
-METHODS = ("prior", "single", "all_candidates", "rotation", "color", "joint", "aligned")
+EDGE_METHODS = ("gap_network", "gap_contrast", "gap_joint")
+
+
+def gaps(model, images, groups, prior, truth, seed):
+    """Also check confident candidates for a break in a learned bright band."""
+    from .site_arc_gap import ArcGap, measures, outline, polar
+
+    side = len(model.pattern)
+    k = model.population.count
+    cutoff = model.population.cutoff
+    result = {name: list(prior) for name in EDGE_METHODS}
+    if side < 16:
+        return result
+
+    def samples(ims, group):
+        return np.stack(
+            [
+                polar(im, row[:k, 1:], side)
+                for im, row in zip(ims, group[0], strict=True)
+            ]
+        )
+
+    train, validation, test = images
+    arc = ArcGap.fit(
+        samples(train, groups[0]),
+        groups[1][0][:, :k],
+        samples(validation, groups[1]),
+        cutoff,
+        seed,
+    )
+    if arc is None:
+        return result
+    logits, values = measures(arc.net, samples(test, groups[2]))
+    for i, (entry, target, candidates) in enumerate(
+        zip(prior, truth, groups[2][0], strict=True)
+    ):
+        good, logical, area, annotated, _ = entry
+        if area and area <= side**2 * len(candidates):
+            continue
+        row = candidates[:k]
+        for j, name in enumerate(EDGE_METHODS):
+            scores = np.where(row[:, 0] > cutoff, values[i, :, j], -np.inf)
+            part = scores.argmax()
+            if scores[part] > arc.limits[j]:
+                mask = outline(target.shape, row[part, 1:], logits[i, part], arc.radii)
+                if mask.any():
+                    result[name][i] = (
+                        good,
+                        logical,
+                        mask.sum(),
+                        annotated,
+                        (mask & target).sum(),
+                    )
+    return result
+
+
+METHODS = (
+    "prior",
+    "single",
+    "all_candidates",
+    "rotation",
+    "color",
+    "joint",
+    "aligned",
+    *EDGE_METHODS,
+)
 
 
 def evaluate(model, images, groups, prior, truth, seed):
@@ -214,6 +279,7 @@ def evaluate(model, images, groups, prior, truth, seed):
     color = color_review(ColorDensity.learn(train, val, seed), test, truth, prior)
     rows = groups[2][0]
     joint = review(color, truth, rows, side, *average, k)
+    localized = review(joint, truth, rows, side, *extra, k, blank=False)
     return {
         "prior": prior,
         "single": review(prior, truth, rows, side, *raw, k),
@@ -221,7 +287,8 @@ def evaluate(model, images, groups, prior, truth, seed):
         "rotation": review(prior, truth, rows, side, *average, k),
         "color": color,
         "joint": joint,
-        "aligned": review(joint, truth, rows, side, *extra, k, blank=False),
+        "aligned": localized,
+        **gaps(model, images, groups, localized, truth, seed),
     }
 
 
