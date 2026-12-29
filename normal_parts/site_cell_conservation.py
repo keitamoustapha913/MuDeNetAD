@@ -112,7 +112,9 @@ def evaluate(
     reconstruction=False,
     identity=False,
     direction=False,
+    centerline=False,
 ):
+    direction = direction or centerline
     identity = identity or direction
     reconstruction = reconstruction or identity
     extensions = extensions or reconstruction
@@ -151,6 +153,7 @@ def evaluate(
             reconstruction=reconstruction,
             identity=identity,
             direction=direction,
+            centerline=centerline,
         )
         for p, m, seed in zip(tables[1:], expected[1:], (42, 7), strict=True)
     ]

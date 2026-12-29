@@ -309,6 +309,7 @@ def conservation_scores(
     reconstruction=False,
     cell_identity=False,
     cell_direction=False,
+    cell_centerline=False,
 ):
     from . import site_cell_conservation, site_pair_attention, site_patch_location
 
@@ -352,6 +353,9 @@ def conservation_scores(
     if cell_direction and method is site_cell_conservation:
         name = "cell direction"
         options["direction"] = True
+    if cell_centerline and method is site_cell_conservation:
+        name = "cell centerline"
+        options["centerline"] = True
     result = method.evaluate((train, val, test), group, **options)
     if result is None:
         print(root.name, name, "declined", flush=True)
@@ -469,9 +473,11 @@ def run(
     attachment_identity=False,
     cell_identity=False,
     cell_direction=False,
+    cell_centerline=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    cell_direction = cell_direction or cell_centerline
     cell_identity = cell_identity or cell_direction
     attachment_identity = attachment_identity or cell_identity
     blended_parts = blended_parts or attachment_identity
@@ -546,6 +552,7 @@ def run(
                 reconstruction=reconstruction,
                 cell_identity=cell_identity,
                 cell_direction=cell_direction,
+                cell_centerline=cell_centerline,
             )
         if paired and alternative is None:
             alternative = conservation_scores(
@@ -719,6 +726,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Infer missing material from the direction of a surviving extension",
     )
+    mode.add_argument(
+        "--cell-centerline",
+        action="store_true",
+        help="Predict the expected path of thin extensions from their bases",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -749,4 +761,5 @@ if __name__ == "__main__":
         args.attachment_identity,
         args.cell_identity,
         args.cell_direction,
+        args.cell_centerline,
     )

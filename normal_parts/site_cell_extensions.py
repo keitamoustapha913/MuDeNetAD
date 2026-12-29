@@ -165,12 +165,16 @@ def trace(a, bank):
     return score[i, end] - straight, straight, params[i], end, grid[i], z[i]
 
 
-def outline(record, shape, scale, bank, extent):
+def outline(record, shape, scale, bank, extent, *, centerline=None):
     """Mark both observed and expected locations after a break or bend."""
     patch, center, axis = record
     gain, straight, (angle, start, bend), end, grid, z = trace(patch, bank)
     normal = np.array([-axis[1], axis[0]])
     expected = center + np.arange(22, extent)[:, None] * axis * scale
+    if centerline is not None:
+        from .site_cell_centerline import offsets
+
+        expected += scale * offsets(centerline, patch, extent)[:, None] * normal
     mask = np.zeros(shape, "B")
 
     def draw(points):
@@ -204,7 +208,14 @@ def outline(record, shape, scale, bank, extent):
     return mask.astype(bool)
 
 
-def review(images, table, typical, seed, skip):
+def score_views(model, patches, reflect):
+    scores = predict(model, patches)
+    if reflect:
+        scores = (scores + predict(model, patches[:, ::-1])) / 2
+    return scores
+
+
+def review(images, table, typical, seed, skip, *, centerline=False):
     train, val, test = images
     scale = max(1, round(np.sqrt(typical) / 4)) / 6
 
@@ -221,7 +232,12 @@ def review(images, table, typical, seed, skip):
     validation = collect(val)
     if not validation:
         return {}
-    limit = max(0, float(predict(model, np.stack(validation)).max()))
+    predictor = None
+    if centerline:
+        from . import site_cell_centerline
+
+        predictor = site_cell_centerline.fit(np.stack(patches), seed)
+    limit = max(0, float(score_views(model, np.stack(validation), centerline).max()))
     bank = paths()
     changes = {}
     for i, im in enumerate(test):
@@ -230,11 +246,13 @@ def review(images, table, typical, seed, skip):
         samples = list(ends(im, table, scale))
         if not samples:
             continue
-        scores = predict(model, np.stack([a[0] for a in samples]))
+        scores = score_views(model, np.stack([a[0] for a in samples]), centerline)
         for j in np.argsort(-scores):
             if scores[j] <= limit:
                 break
-            result = outline(samples[j], im.shape[:2], scale, bank, extent)
+            result = outline(
+                samples[j], im.shape[:2], scale, bank, extent, centerline=predictor
+            )
             if result is not None:
                 changes[i] = result
                 break

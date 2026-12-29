@@ -208,6 +208,7 @@ def review(
     reconstruction=False,
     identity=False,
     direction=False,
+    centerline=False,
 ):
     train, val, test = images
     height, width = train.shape[1:3]
@@ -280,7 +281,9 @@ def review(
         from . import site_cell_extensions
 
         changes.update(
-            site_cell_extensions.review(images, table, typical, extension_seed, changes)
+            site_cell_extensions.review(
+                images, table, typical, extension_seed, changes, centerline=centerline
+            )
         )
     if reconstruction:
         from . import site_cell_reconstruction
