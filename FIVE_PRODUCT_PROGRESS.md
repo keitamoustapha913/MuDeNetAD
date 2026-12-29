@@ -53,6 +53,8 @@ The [reflection network](SITE_GAP_REFLECTION.md) recovered four and three previo
 
 ## Testing a common neural rule on a held-out product
 
+The [distant context experiment](SITE_CONTEXT_WEIGHTS.md) trained a shared neural weighting rule on four products at a time. It reduced hidden-region prediction error on healthy examples of every held-out product at both seeds. Better prediction gave only a small increase in correctly located peaks at seed 42, from 314 to 317 of 561 logical cases. This standalone method still struggles with freely moving components.
+
 The [shared patch palette experiment](SITE_PATCH_PALETTE.md) recovered eight and six missed defects across screw bags and connectors. It added no healthy alarms. Pooled structural Dice reached 79.145% and 75.879%, with 86 and 80 complete structural misses. Direct thresholds found the same cases. Neural outlines modestly improved mean coverage.
 
 The [material spread experiment](SITE_MATERIAL_SPREAD.md) raised breakfast-box combined Dice to 84.075% and 81.188%. Its spatial classifier distinguished material scattered across compartments from a shifted boundary. Across five products, pooled logical Dice reached 87.050% and 87.684%, structural Dice 79.041% and 75.790%, and combined Dice 86.223% and 86.768%. Complete misses were unchanged.
