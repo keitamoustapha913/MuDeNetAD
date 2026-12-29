@@ -46,3 +46,7 @@ python -m normal_parts.site_inventory_audit --relief "${roots[@]}"
 ```
 
 The first command refits both variants and reviews empty masks. The second audits the [archived counts](site_relief_counts.csv) alongside the four unchanged products. For a fresh integrated run add `--chroma-field learned --relief` to the inventory command.
+
+## Fresh training verification
+
+A fresh seed 42 run through `--chroma-field learned --relief` reproduced all 275 breakfast box photo identifiers and the predicted, annotated and overlapping pixel counts. This check compares counts and excludes the subsequent radial cut experiment.
