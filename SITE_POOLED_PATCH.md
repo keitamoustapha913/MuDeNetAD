@@ -59,3 +59,41 @@ Add one flag at a time to the checker before the pipe.
 - `--local` estimates a separate mean and standard deviation of each score at each location using the target's 48 reserved healthy training photos and nine by nine neighborhoods. We divide the centered score by its estimated deviation plus the larger of 0.05 and the spatial median deviation for that method.
 - `--support 9` averages scores over nine by nine pixels before calibration and inspection. This tests whether neighboring evidence provides a more stable signal than a single peak.
 - `--synthetic` replaces real defects with one fresh artificial ellipse per healthy test photo. Run this without piping to the report. It prints the fraction of peaks inside the ellipse, the fraction inside and above threshold, and the mean Dice in percent at 320 pixels. The three rows give the direct control and networks 42 and 7. The mark generator restarts at seed 123 for each product.
+
+## Can spatial calibration or neighboring evidence rescue the network?
+
+| Version | Healthy alarms | Structural photos with overlap | Pooled Dice | Mean Dice |
+|---|---:|---:|---:|---:|
+| Local direct | 6 | 32 | 1.272% | 1.944% |
+| Local neural 42 | 9 | 33 | 2.337% | 1.932% |
+| Local neural 7 | 5 | 30 | 1.205% | 1.498% |
+| Neighborhood direct | 6 | 41 | 3.605% | 4.168% |
+| Neighborhood neural 42 | 7 | 31 | 2.930% | 2.429% |
+| Neighborhood neural 7 | 7 | 29 | 2.019% | 2.085% |
+
+Local standardization reduced mean Dice at both seeds. Averaging over a neighborhood improved both neural means and both pooled scores, but the simpler control gained more. Neither neural variation overlapped a prior complete miss. None of the three methods found any of the 81 damaged pin trays in either spatial experiment.
+
+## Does success on the synthetic task explain real damage?
+
+| Scorer | Synthetic peak inside | Synthetic peak inside and above limit | Synthetic mean Dice | Real mean Dice |
+|---|---:|---:|---:|---:|
+| Direct | 435/575 | 249/575 | 28.25% | 2.86% |
+| Neural 42 | 375/575 | 268/575 | 25.97% | 1.94% |
+| Neural 7 | 384/575 | 270/575 | 28.14% | 1.89% |
+
+On pushpins the two networks signaled correctly on 34 and 42 of 138 artificial marks but neither thresholded map touched real damage. The synthetic and real masks have different locations, sizes, appearances and evaluation resolutions, so the gap cannot be assigned to any one of these causes. Artificial colored marks alone are a poor proxy for real damage in this experiment.
+
+## Matching the unchanged pixels
+
+The original sampler draws half the healthy negatives from the largest excesses. The positives come from randomly placed ellipses. This gives the model an opportunity to use the normal variation at a location to infer whether it was sampled as a positive. The `--paired` control uses the same positive pixels and replaces every negative with the corresponding pixel of the original photo. The eight normal scale features now have exactly the same distribution in both classes. This change also removes hard negative mining, so a change in performance cannot isolate the effect of spatial matching alone.
+
+| Training | Healthy alarms | Structural photos with overlap | Pooled Dice | Mean Dice |
+|---|---:|---:|---:|---:|
+| Original 42 | 7 | 30 | 2.148% | 1.935% |
+| Paired 42 | 11 | 40 | 3.155% | 3.882% |
+| Original 7 | 8 | 28 | 1.655% | 1.892% |
+| Paired 7 | 13 | 36 | 3.091% | 3.622% |
+
+Matching the negative pixels improved both Dice measures and the number of damaged photos with overlap at both seeds. It also raised false alarms. Eight and ten healthy bags triggered, up from two and three. The new network overlapped bottle 009 at seed 42, where the inventory detector returned an empty mask. At seed 7 the inventory detector already found this mark. There were no other overlaps with prior complete misses. Applying the new network whenever the inventory detector stays silent would risk additional false alarms. We have kept it separate.
+
+The direct neighborhood control still achieved higher mean Dice than either paired network. An improvement over the original sampler does not establish that the learned method is preferable to the simpler rule.

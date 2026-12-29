@@ -47,6 +47,17 @@ class PatchTransferTests(unittest.TestCase):
             results = synthetic_control([], maps, [0.5, 1.0])
         np.testing.assert_array_equal(results, [[1, 1, 100], [1, 0, 0]])
 
+    def test_paired_negatives_match_scales_without_changing_positive_samples(self):
+        gradient = self.dark + np.arange(40, dtype=np.uint8)[None, :, None]
+        reference = Envelope.learn([self.dark, gradient])
+        images = [gradient, self.dark]
+        control = examples(reference, images, 42)
+        paired = examples(reference, images, 42, paired=True)
+        self.assertTrue(torch.equal(control[:, 256:], paired[:, 256:]))
+        self.assertFalse(torch.equal(control[:, :256, 8:16], control[:, 256:, 8:16]))
+        self.assertTrue(torch.equal(paired[:, :256, 8:16], paired[:, 256:, 8:16]))
+        self.assertTrue(torch.all(paired[:, :256, :8] == 0))
+
     def test_target_examples_have_no_effect_on_learned_maps(self):
         source = examples(self.reference, [self.dark, self.light], 42)
         self.assertEqual(source.shape, (2, 512, 19))

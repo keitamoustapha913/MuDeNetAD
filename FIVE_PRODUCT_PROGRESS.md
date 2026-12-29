@@ -1331,3 +1331,7 @@ The [five-product inventory run through the outline check](SITE_RADIAL_SCALE.md#
 [Learning where material is missing along a shaft](SITE_SURFACE_LOSS.md) recovered two previously missed screw-bag defects per seed. Structural Dice reached 79.702% and 80.890%. Two and three of the 82 damaged bags still had zero overlap.
 
 [Rechecking disputed lengths after rotation](SITE_TURN_REVIEW.md) removed two healthy alarms per seed without changing any defect masks. Screw-bag structural Dice rose to 80.413% and 81.571%. Mean Dice on damaged bags stayed unchanged.
+
+## Can one damage scoring rule transfer between products?
+
+In the [four-product training experiment](SITE_POOLED_PATCH.md), we trained the scoring network on four collections and estimated normal ranges from healthy photos of the fifth. We rotated the held-out product through all five collections. Matching artificial defects to their original pixels improved mean structural Dice from 1.94% to 3.88% and from 1.89% to 3.62%. These are standalone experimental results. The network still missed most real damage and raised more healthy alarms with the revised training. We kept the inventory results unchanged.

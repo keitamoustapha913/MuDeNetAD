@@ -76,7 +76,7 @@ def altered(image, rng):
     return (image * (1 - alpha) + color * alpha).astype(np.uint8), mask > 0
 
 
-def examples(reference, images, seed):
+def examples(reference, images, seed, *, paired=False):
     rng = np.random.default_rng(seed)
     rows = []
     for image in images:
@@ -84,15 +84,14 @@ def examples(reference, images, seed):
         hard = np.argpartition(normal[:, -3], -128)[-128:]
         edited, mask = altered(image, rng)
         positives = reference.inputs(edited)[mask]
-        rows.append(
-            np.vstack(
-                [
-                    normal[hard],
-                    normal[rng.integers(len(normal), size=128)],
-                    positives[rng.integers(len(positives), size=256)],
-                ]
-            )
-        )
+        ordinary = normal[rng.integers(len(normal), size=128)]
+        selected = rng.integers(len(positives), size=256)
+        if paired:
+            # Match negative locations to prevent the local scale from revealing the class.
+            healthy = normal[mask.ravel()][selected]
+        else:
+            healthy = np.vstack([normal[hard], ordinary])
+        rows.append(np.vstack([healthy, positives[selected]]))
     return torch.from_numpy(np.stack(rows))
 
 

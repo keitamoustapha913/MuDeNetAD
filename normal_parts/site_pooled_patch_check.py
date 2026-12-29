@@ -40,7 +40,7 @@ def synthetic_control(paths, maps, limits, seed=123):
     return np.mean(trials, axis=0)
 
 
-def benchmark(roots, *, local=False, support=1, synthetic=False):
+def benchmark(roots, *, local=False, support=1, synthetic=False, paired=False):
     if support < 1 or support % 2 == 0:
         raise ValueError("Support width must be positive and odd")
     roots = [root.resolve() for root in roots]
@@ -55,7 +55,7 @@ def benchmark(roots, *, local=False, support=1, synthetic=False):
         reference = Envelope.learn(images(train[:-48]))
         references[root] = reference
         for seed, source in sources.items():
-            source[root] = examples(reference, images(train[-48:]), seed)
+            source[root] = examples(reference, images(train[-48:]), seed, paired=paired)
         print("prepared", root.name, flush=True)
     for root in roots:
         ref = references[root]
@@ -138,9 +138,14 @@ if __name__ == "__main__":
     parser.add_argument("--local", action="store_true")
     parser.add_argument("--support", type=int, default=1)
     parser.add_argument("--synthetic", action="store_true")
+    parser.add_argument("--paired", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     benchmark(
-        args.roots, local=args.local, support=args.support, synthetic=args.synthetic
+        args.roots,
+        local=args.local,
+        support=args.support,
+        synthetic=args.synthetic,
+        paired=args.paired,
     )
