@@ -68,3 +68,13 @@ class MaterialInterleavingTests(unittest.TestCase):
         score, mask = memory.strongest(field)
         self.assertAlmostEqual(score, 5, places=5)
         np.testing.assert_array_equal(mask, field == 1)
+
+    def test_dominant_material_preserves_its_own_region(self):
+        test = self.clean.copy()
+        test[self.cell] = [0.92, 0.08, 0]
+        self.assertEqual(self.reviewed(test, [True, True]), {})
+        with patch.object(mix, "classify", return_value=(self.clean[None], test[None])):
+            changes = mix.review(
+                None, [self.cell], self.parts, np.ones((1, 2), bool), 42, dominance=True
+            )
+        np.testing.assert_array_equal(changes[0], self.parts[1])

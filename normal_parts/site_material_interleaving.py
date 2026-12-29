@@ -61,7 +61,7 @@ def spread(probs, cell, indices):
     return uncertainty, smallest
 
 
-def review(data, cells, regions, alerts, seed):
+def review(data, cells, regions, alerts, seed, *, dominance=False):
     predictions = classify(data, regions, seed)
     changes = {}
     if predictions is None:
@@ -81,6 +81,12 @@ def review(data, cells, regions, alerts, seed):
             both = alerts[i, children].all()
             if isolated and both:
                 # Missing material can also create many ambiguous boundary patches.
+                if dominance:
+                    shares = p[cell][:, children].mean(0)
+                    if shares.max() > 0.8:
+                        # One normal material has displaced its neighbor.
+                        changes[i] = regions[children[shares.argmin()]]
+                        continue
                 absent = 1 - p[..., children].sum(2)
                 if absent[cell].mean() > outside and all(
                     p[regions[k], k].mean() > 0.5 for k in children

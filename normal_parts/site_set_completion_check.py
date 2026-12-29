@@ -259,6 +259,7 @@ def conservation_scores(
     surfaces=False,
     cell_surfaces=False,
     extensions=False,
+    departures_review=False,
 ):
     from . import site_cell_conservation, site_pair_attention, site_patch_location
 
@@ -278,6 +279,9 @@ def conservation_scores(
     if options:
         name = "material interleaving" if mixed else "part inventory"
         options["mixed"] = mixed
+        if departures_review:
+            options["departures_review"] = True
+            name = "regional departures"
     if surfaces and method is site_pair_attention:
         name = "paired surfaces"
         options["surfaces"] = True
@@ -394,9 +398,11 @@ def run(
     extensions=False,
     package_surfaces=False,
     chromatic=False,
+    departures_review=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    chromatic = chromatic or departures_review
     package_surfaces = package_surfaces or chromatic
     extensions = extensions or package_surfaces
     cell_surfaces = cell_surfaces or extensions
@@ -439,7 +445,13 @@ def run(
         )
         if alternative is None and location:
             alternative = conservation_scores(
-                root, group, paths, location=True, inventory=inventory, mixed=mixed
+                root,
+                group,
+                paths,
+                location=True,
+                inventory=inventory,
+                mixed=mixed,
+                departures_review=departures_review,
             )
         if alternative is None and (conservation or paired):
             alternative = conservation_scores(
@@ -562,6 +574,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Review all collections for learned local color changes",
     )
+    mode.add_argument(
+        "--regional-departures",
+        action="store_true",
+        help="Learn patch changes within discovered item and material regions",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -582,4 +599,5 @@ if __name__ == "__main__":
         args.cell_extensions,
         args.package_surfaces,
         args.chromatic_shift,
+        args.regional_departures,
     )

@@ -87,6 +87,8 @@ The [package review](SITE_PACKAGE_SURFACES.md) raised standalone screw bag struc
 
 The [shared color network](SITE_CHROMATIC_SHIFT.md) learned from synthetic color changes. It recovered 14 and 18 damaged products across bags, connectors and bottles without changing healthy alarms. Standalone structural Dice reached 71.56% and 71.66%. The detector still missed 187 and 189 damaged products.
 
+The [regional review](SITE_REGION_DEPARTURES.md) narrowed broad compartment warnings. Breakfast box structural Dice rose to 87.26% and 86.10%, bringing the standalone system to 12 of 15 pooled targets. Both runs still missed 50 of 90 damaged boxes. Five-product structural Dice reached 80.13% and 79.11%.
+
 The [distant context experiment](SITE_CONTEXT_WEIGHTS.md) trained a shared neural weighting rule on four products at a time. It reduced hidden-region prediction error on healthy examples of every held-out product at both seeds. Better prediction gave only a small increase in correctly located peaks at seed 42, from 314 to 317 of 561 logical cases. This standalone method still struggles with freely moving components.
 
 The [shared patch palette experiment](SITE_PATCH_PALETTE.md) recovered eight and six missed defects across screw bags and connectors. It added no healthy alarms. Pooled structural Dice reached 79.145% and 75.879%, with 86 and 80 complete structural misses. Direct thresholds found the same cases. Neural outlines modestly improved mean coverage.
