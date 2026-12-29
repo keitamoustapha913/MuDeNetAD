@@ -216,7 +216,9 @@ def check(
     material_presence=False,
     direction_review=False,
     missing_surface=False,
+    surface_mark=False,
 ):
+    missing_surface = missing_surface or surface_mark
     direction_review = direction_review or missing_surface
     material_presence = material_presence or direction_review
     transition = transition or material_presence
@@ -651,6 +653,11 @@ def check(
 
         methods = surface.METHODS
         mobile = {root: surface.extend(root, rows) for root, rows in mobile.items()}
+    if surface_mark:
+        from . import site_surface_mark as marks
+
+        methods = marks.METHODS
+        mobile = marks.extend(mobile)
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -881,6 +888,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn missing surface outlines from simulated occlusions",
     )
+    parser.add_argument(
+        "--surface-mark",
+        action="store_true",
+        help="Inspect narrow marks using a shared synthetic scratch network",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -926,4 +938,5 @@ if __name__ == "__main__":
         material_presence=args.material_presence,
         direction_review=args.direction_review,
         missing_surface=args.missing_surface,
+        surface_mark=args.surface_mark,
     )
