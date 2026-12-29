@@ -40,6 +40,7 @@ from .site_mobile_material import MobileInventory
 from .site_motion_inventory import MotionInventory
 from .site_moving_surface import MovingSurface
 from .site_opening_review import OpeningReview
+from .site_oriented_mark import OrientedMark
 from .site_origin import Origin
 from .site_overlay import Overlay
 from .site_paired_boundary import PairedBoundary
@@ -139,6 +140,7 @@ class Inventory:
     span_detail: SpanDetail | None = None
     contact: Contact | None = None
     moving_surface: MovingSurface | None = None
+    oriented_mark: OrientedMark | None = None
     wire_profile: WireProfile | None = None
     faint_opening: FaintOpening | None = None
     color_extent: ColorExtent | None = None
@@ -210,6 +212,7 @@ class Inventory:
         span_detail=False,
         contact=False,
         moving_surface=False,
+        oriented_mark=False,
         wire_profile=None,
         expansion=False,
         contrast=False,
@@ -493,6 +496,14 @@ class Inventory:
             and isinstance(model.model, RegionInventory)
         ):
             model.moving_surface = MovingSurface.learn(train, validation, seed)
+        if (
+            oriented_mark
+            and model is not None
+            and isinstance(model.model, RegionInventory)
+        ):
+            model.oriented_mark = OrientedMark.learn(
+                model.model.materials.parts, train, validation, seed
+            )
         if mix_range and model is not None and isinstance(model.model, RegionInventory):
             model.mix_range = MixRange.learn(model.model.mix, train, validation)
         if (
@@ -943,6 +954,8 @@ class Inventory:
             prior = self.texture_loss.predict(image, prior)
         if self.moving_surface is not None:
             prior = self.moving_surface.predict(image, prior)
+        if self.oriented_mark is not None:
+            prior = self.oriented_mark.predict(image, prior)
         if self.variant_spread is not None:
             prior = self.variant_spread.predict(image, prior)
         if self.expansion is not None:
