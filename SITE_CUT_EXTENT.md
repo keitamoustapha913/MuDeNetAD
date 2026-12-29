@@ -57,3 +57,7 @@ The selector reduced the loss on sharp marks from expanding every prediction. Bo
 For integrated fitting add `--chroma-field learned --relief --cut-extent` to the inventory command. The existing `--radial-cut` option keeps its previous behavior. To audit the [selected counts](site_cut_extent_counts.csv), run `python -m normal_parts.site_inventory_audit --cut-extent "${roots[@]}"`.
 
 The five-product count audit passed all 15 pooled targets at both seeds, including every single-photo omission. Mean structural Dice reached 74.03% and 73.69%. Mean combined Dice reached 80.06% and 79.76%. The selected replay retains 16 complete structural misses in each run, no complete logical misses, and 8 and 9 healthy alarms.
+
+## Fresh integrated verification
+
+At seed 42, training the full breakfast box pipeline with `--chroma-field learned --relief --cut-extent` reproduced every one of the 275 archived records by identifier, predicted area, annotated area and intersection. This includes the larger outline on 056. There were nine complete structural misses and one healthy alarm. Matching counts do not prove pixel-for-pixel identity.
