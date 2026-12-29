@@ -37,3 +37,5 @@ Shift each of 60 healthy validation images by 12 pixels in each cardinal directi
 | Mean combined Dice per photo | 79.31 / 79.49% | 80.14 / 80.29% |
 
 The [paired counts](site_accessible_area_counts.csv) use the [previous masks](site_deficit_review_counts.csv) with a new area estimate fitted separately for each seed. Neither structural nor healthy predictions changed. The other four products retain their earlier counts. Use the [shared command](SITE_INVENTORY_TOTALS.md#reproduction) with `--accessible-area learned` or `--accessible-area direct`. Omit that option to reproduce the preceding comparison. Results are retrospective.
+
+Fresh end-to-end screw bag runs with the learned area reproduced all 682 per-photo records across seeds 42 and 7. We compared predicted area, annotated area and overlap for every healthy and defective photo. The earlier deficit review without the learned area was also independently reproduced on all 341 photos at seed 7.

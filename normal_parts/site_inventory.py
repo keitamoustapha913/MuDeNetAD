@@ -23,6 +23,7 @@ from .site_color_density import UnseenColor
 from .site_color_extent import ColorExtent
 from .site_color_reach import ColorReach
 from .site_compact_core import Interior
+from .site_dark_fraction import DarkFraction
 from .site_deficit_review import review as review_deficit
 from .site_depletion import Depletion
 from .site_dim_span import DimSpan
@@ -141,6 +142,7 @@ class Inventory:
     contact: Contact | None = None
     moving_surface: MovingSurface | None = None
     oriented_mark: OrientedMark | None = None
+    dark_fraction: DarkFraction | None = None
     wire_profile: WireProfile | None = None
     faint_opening: FaintOpening | None = None
     color_extent: ColorExtent | None = None
@@ -213,6 +215,7 @@ class Inventory:
         contact=False,
         moving_surface=False,
         oriented_mark=False,
+        dark_fraction=None,
         wire_profile=None,
         expansion=False,
         contrast=False,
@@ -503,6 +506,14 @@ class Inventory:
         ):
             model.oriented_mark = OrientedMark.learn(
                 model.model.materials.parts, train, validation, seed
+            )
+        if (
+            dark_fraction
+            and model is not None
+            and isinstance(model.model, RegionInventory)
+        ):
+            model.dark_fraction = DarkFraction.learn(
+                model.model.materials.parts, train, validation, seed, dark_fraction
             )
         if mix_range and model is not None and isinstance(model.model, RegionInventory):
             model.mix_range = MixRange.learn(model.model.mix, train, validation)
@@ -956,6 +967,8 @@ class Inventory:
             prior = self.moving_surface.predict(image, prior)
         if self.oriented_mark is not None:
             prior = self.oriented_mark.predict(image, prior)
+        if self.dark_fraction is not None:
+            prior = self.dark_fraction.predict(image, prior)
         if self.variant_spread is not None:
             prior = self.variant_spread.predict(image, prior)
         if self.expansion is not None:
