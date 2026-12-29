@@ -63,17 +63,29 @@ def score(group, data, models, root, images, paths, support, validation_count):
     return np.asarray(rows)
 
 
-def profile_scores(root, images, paths, result, sizes, nets, views=False):
+def profile_scores(
+    root, images, paths, result, sizes, nets, views=False, visible_group=None
+):
     from . import site_profile_completion as profiles
 
+    views = views or visible_group is not None
     train, val, test = images
     shape = train.shape[1:3]
     rows = []
     for index, seed in enumerate((42, 7)):
-        trained = profiles.fit(train, sizes, seed)
+        trained = profiles.fit(
+            train, sizes, seed, with_indices=visible_group is not None
+        )
         if trained is None:
             return None
-        model, pairs, selected = trained
+        model, pairs, selected = trained[:3]
+        review = None
+        if visible_group is not None:
+            from . import site_visible_parts
+
+            review = site_visible_parts.review(
+                images, visible_group, result, pairs, trained[3], seed
+            )
         if views:
             from . import site_profile_views
 
@@ -97,7 +109,9 @@ def profile_scores(root, images, paths, result, sizes, nets, views=False):
             )
             masks = profiles.merge(result, 4 + index, options, shape)
         scores = []
-        for path, group in zip(paths, masks, strict=True):
+        for i, (path, group) in enumerate(zip(paths, masks, strict=True)):
+            if review is not None:
+                group = [*group, review(i, group[4])]
             target = (
                 np.zeros(shape, bool)
                 if path.parent.name == "good"
@@ -113,15 +127,23 @@ def profile_scores(root, images, paths, result, sizes, nets, views=False):
             [a.round(3).tolist() for a in summarize(scores)],
             flush=True,
         )
-        rows.append(scores[:, 4 if views else 1])
+        rows.append(scores[:, -1 if review is not None else (4 if views else 1)])
     return np.stack(rows, axis=1)
 
 
 def template_scores(
-    root, group, models, paths, families=False, profiles=False, views=False
+    root,
+    group,
+    models,
+    paths,
+    families=False,
+    profiles=False,
+    views=False,
+    visible=False,
 ):
     from . import site_template_completion as template
 
+    views = views or visible
     nets = [sets.transfer(models, root, s) for s in (42, 7)]
     train = load_normals(root / "train/good")
     val = load_normals(root / "validation/good")
@@ -133,7 +155,14 @@ def template_scores(
 
         sizes = extent_sets.modes([extent_sets.proposals(im) for im in train[::3]])
         measured = profile_scores(
-            root, (train, val, test), paths, result, sizes, nets, views
+            root,
+            (train, val, test),
+            paths,
+            result,
+            sizes,
+            nets,
+            views,
+            group if visible else None,
         )
         if measured is not None:
             return measured
@@ -297,10 +326,11 @@ def run(
     inventory=False,
     all_defects=False,
     local_appearance=False,
+    visible=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
-    all_defects = all_defects or local_appearance
+    all_defects = all_defects or local_appearance or visible
     inventory = inventory or all_defects
     variants = variants or inventory
     location = location or variants
@@ -351,6 +381,7 @@ def run(
                 families,
                 profiles,
                 views or conservation or paired,
+                visible,
             )
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
         if all_defects:
@@ -416,6 +447,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Also check blank predictions for unusual color and texture",
     )
+    mode.add_argument(
+        "--visible-parts",
+        action="store_true",
+        help="Review whole-enclosure warnings with learned part visibility",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -429,4 +465,5 @@ if __name__ == "__main__":
         args.part_inventory,
         args.all_defects,
         args.local_appearance,
+        args.visible_parts,
     )

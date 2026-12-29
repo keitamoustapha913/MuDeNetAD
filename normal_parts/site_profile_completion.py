@@ -99,15 +99,20 @@ def masks(model, pairs, validation, records, net, shape):
             ]
 
 
-def fit(images, sizes, seed):
+def fit(images, sizes, seed, *, with_indices=False):
     if len(sizes) != 2:
         return None
-    samples = [(im, p) for im in images if (p := dense.teachers(im, sizes)) is not None]
+    samples = [
+        (i, im, p)
+        for i, im in enumerate(images)
+        if (p := dense.teachers(im, sizes)) is not None
+    ]
     if len(samples) < 12:
         return None
-    selected, pairs = zip(*samples, strict=True)
+    indices, selected, pairs = zip(*samples, strict=True)
     pairs = np.stack(pairs)
-    return dense.train(selected, pairs, seed), pairs, selected
+    result = dense.train(selected, pairs, seed), pairs, selected
+    return (*result, indices) if with_indices else result
 
 
 def merge(result, index, proposals, shape):

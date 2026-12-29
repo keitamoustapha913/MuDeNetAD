@@ -136,22 +136,27 @@ def evaluate(group, images, nets):
     return points, limit, radius, errors, decisions
 
 
-def masks(result, shape):
-    points, limit, radius, _, decisions = result
+def enclosure(points, radius, shape):
     region = np.zeros((192, 256), "B")
-    hull = cv.convexHull(np.int32(points[0][:, :-1, :2].reshape(-1, 2)))
+    hull = cv.convexHull(np.int32(points[:, :-1, :2].reshape(-1, 2)))
     cv.fillConvexPoly(region, hull, 1)
     kernel = cv.getStructuringElement(cv.MORPH_ELLIPSE, (2 * radius + 1,) * 2)
     region = cv.dilate(region, kernel)
 
+    return cv.resize(region, shape[::-1], interpolation=cv.INTER_NEAREST) > 0
+
+
+def masks(result, shape):
+    points, limit, radius, _, decisions = result
+
     def resize(a):
         return cv.resize(a, shape[::-1], interpolation=cv.INTER_NEAREST) > 0
 
-    support = resize(region)
+    support = enclosure(points[0], radius, shape)
     empty = np.zeros_like(support)
     for row, choices in zip(points[2], decisions, strict=True):
         if row[-1, 2] > limit:
-            out = np.zeros_like(region)
+            out = np.zeros((192, 256), "B")
             for x, y, _ in row:
                 cv.circle(out, (int(x), int(y)), radius, 1, -1)
             yield [resize(out)] * len(choices)

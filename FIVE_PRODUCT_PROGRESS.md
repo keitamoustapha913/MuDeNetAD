@@ -73,6 +73,8 @@ The [part inventory experiment](SITE_PART_INVENTORY.md) learned a two-to-one mix
 
 The [full standalone audit](SITE_COMPLETION_AUDIT.md) measured all 1,568 photos. Eight of 15 pooled targets pass at both seeds. Structural Dice reached 33.92% and 35.77%, combined Dice 75.69% and 76.07%. A local appearance check recovered 20 defective photos per run but added nine healthy alarms. Whole-bag warnings on damaged screw bags are the largest source of excess pixels.
 
+The [visible parts experiment](SITE_VISIBLE_PARTS.md) reduced oversized warnings on damaged bags and excluded visible components from missing-item outlines. Pooled combined Dice reached 82.27% and 82.27% across all five products, with nine of 15 product-level targets met. Structural Dice reached 48.08% and 49.29%. The number of misses stayed unchanged and fewer damaged pixels were covered on screw bags.
+
 The [distant context experiment](SITE_CONTEXT_WEIGHTS.md) trained a shared neural weighting rule on four products at a time. It reduced hidden-region prediction error on healthy examples of every held-out product at both seeds. Better prediction gave only a small increase in correctly located peaks at seed 42, from 314 to 317 of 561 logical cases. This standalone method still struggles with freely moving components.
 
 The [shared patch palette experiment](SITE_PATCH_PALETTE.md) recovered eight and six missed defects across screw bags and connectors. It added no healthy alarms. Pooled structural Dice reached 79.145% and 75.879%, with 86 and 80 complete structural misses. Direct thresholds found the same cases. Neural outlines modestly improved mean coverage.
