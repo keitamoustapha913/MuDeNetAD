@@ -53,3 +53,69 @@ class MaterialMixtureTest(unittest.TestCase):
         ):
             self.assertEqual(mixture.review([batch] * 3), {})
             membership.assert_not_called()
+
+
+class MaterialOrientationTest(unittest.TestCase):
+    def test_all_quarter_turns_use_same_input_and_reverse_masks(self):
+        for h, w in ((9, 14), (12, 11), (9, 9)):
+            with self.subTest(shape=(h, w)):
+                images = np.zeros((3, h, w, 3), "B")
+                images[:, :, :2] = 255
+                images[1, 2, 3] = 96
+                # Opposing validation and test brightness should never change the frame.
+                original = [images, 255 - images, 255 - images[:1]]
+                mask = np.zeros((h, w), bool)
+                mask[1:4, 2:4] = True
+
+                def review(batches, *, weighted, confirm, original=original, mask=mask):
+                    self.assertTrue(confirm)
+                    self.assertTrue(weighted)
+                    for a, b in zip(batches, original, strict=True):
+                        np.testing.assert_array_equal(a, b)
+                    return {(0, 1): mask}
+
+                with patch.object(mixture, "review", side_effect=review):
+                    for turns in range(4):
+                        data = [np.rot90(a, turns, axes=(1, 2)) for a in original]
+                        self.assertEqual(mixture.orientation(data[0]), (-turns) % 4)
+                        proposals = mixture.aligned_review(data)
+                        np.testing.assert_array_equal(
+                            proposals[(0, 1)], np.rot90(mask, turns)
+                        )
+
+    def test_no_arbitrary_direction_for_ties(self):
+        train = np.zeros((2, 5, 5, 3), "B")
+        train[:, 0, 0] = 255
+        with patch.object(mixture, "review") as review:
+            self.assertIsNone(mixture.orientation(train))
+            self.assertEqual(mixture.aligned_review([train] * 3), {})
+            review.assert_not_called()
+
+    def test_odd_center_line_does_not_decide_orientation(self):
+        train = np.zeros((3, 7, 9, 3), "B")
+        train[:, :, 4] = 255
+        self.assertIsNone(mixture.orientation(train))
+        train[:, -1, 3:6] = 255
+        self.assertEqual(mixture.orientation(train), 3)
+
+    def test_same_group_must_be_missing_in_both_areas(self):
+        images = [np.zeros((3, 32, 32, 3), "B")] * 3
+        colors = [np.zeros((3, 8, 8, 2), "f")] * 3
+        region = np.zeros((4, 4), bool)
+        region[1:3, 1:3] = True
+        core = np.array([[True, False], [True, False], [False, True]])
+        context = np.array([[False, True], [False, False], [False, True]])
+        probs = np.ones((3, 4, 4, 1), "f")
+        with (
+            patch.object(mixture.codes, "fit", return_value=None),
+            patch.object(mixture.codes, "encode", return_value=probs),
+            patch.object(mixture.codes, "interiors", return_value=[(region, 0)]),
+            patch.object(mixture, "membership", return_value=probs),
+            patch.object(mixture, "fit", return_value=None),
+            patch.object(mixture, "shortages", side_effect=[core, context]) as check,
+        ):
+            result = mixture.inspect(images, colors, 42, confirm=True)
+        self.assertEqual(set(result), {2})
+        self.assertGreater(
+            check.call_args_list[1].args[4].sum(), check.call_args_list[0].args[4].sum()
+        )

@@ -117,6 +117,8 @@ The [edge completion network](SITE_EDGE_COMPLETION.md) learned to reconstruct an
 
 The [faint part network](SITE_FAINT_PARTS.md) learned from whole components extracted from healthy photos and blended into new locations at lower contrast. It improved three damaged bags at both seeds. Screw bag structural Dice reached 81.890% and 79.579%. Both runs now overlap 75 of 82 damaged bags. Fourteen of 15 pooled targets pass.
 
+The [sampling orientation experiment](SITE_MATERIAL_FRAME.md) traced two lost warnings to the sampling grid and patch order. Choosing a common orientation from healthy images made all 79 standalone breakfast-box proposals identical after retraining on a quarter turn. Checking the surrounding material removed a new healthy connector alarm. This test covers one review and a consistent camera turn.
+
 The [learned material mixture](SITE_MATERIAL_MIXTURE.md) recovered two missing-ingredient cases in breakfast boxes at seed 42. Seed 7 had already found them. Five-product pooled logical Dice reached 90.031 / 89.773%. The review ran on all five collections. Its standalone predictions changed after a quarter turn, and it found no reliable material regions on pushpins.
 
 The [surface depression review](SITE_DEPRESSION.md) recovered three damaged breakfast boxes in both runs. Checking a rotated view and similar healthy patches removed the new healthy alarms. Mean structural Dice per damaged box rose to 49.575 / 47.048%. Across five products, 68 / 71 of 432 damaged photos still had no overlap.

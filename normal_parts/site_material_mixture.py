@@ -65,15 +65,32 @@ def membership(model, batch):
     )
 
 
+def neighborhood(region):
+    return cv.dilate(region.astype("B"), np.ones((7, 7), "B"))
+
+
 def outline(prob, parts, shape):
     mask = np.zeros(shape, bool)
     for region, code in parts:
-        support = cv.dilate(region.astype("B"), np.ones((7, 7), "B"))
+        support = neighborhood(region)
         mask |= cv.resize(support * prob[:, :, code], shape[::-1]) > 0.5
     return mask
 
 
-def inspect(images, colors, seed, *, weighted=True):
+def shortages(net, colors, probs, code, mask, weighted):
+    coverage = []
+    for batch, prob in zip(colors, probs, strict=True):
+        weights = np.stack(
+            [cv.resize(p[:, :, code], mask.shape[::-1])[mask] for p in prob]
+        )
+        if not weighted:
+            weights.fill(1)
+        coverage.append(fractions(net, batch[:, mask], weights))
+    train, val, test = coverage
+    return test < limits(train, val)
+
+
+def inspect(images, colors, seed, *, weighted=True, confirm=False):
     features = np.stack([codes.patches(im) for im in images[0][::6]])
     model = codes.fit(features, seed)
     parts = codes.interiors(codes.encode(model, features).mean(0))
@@ -90,16 +107,18 @@ def inspect(images, colors, seed, *, weighted=True):
         if not mask.any():
             continue
         net = fit(colors[0][:, mask], seed)
-        coverage = []
-        for batch, prob in zip(colors, probs, strict=True):
-            weights = np.stack(
-                [cv.resize(p[:, :, code], shape[::-1])[mask] for p in prob]
+        missing = shortages(net, colors, probs, code, mask, weighted)
+        if confirm and missing.any():
+            # A material can move outside its average region. Require the same
+            # color group to be scarce across the support used for the outline.
+            expanded = (
+                cv.resize(
+                    neighborhood(region), shape[::-1], interpolation=cv.INTER_NEAREST
+                )
+                > 0
             )
-            if not weighted:
-                weights.fill(1)
-            coverage.append(fractions(net, batch[:, mask], weights))
-        train, val, test = coverage
-        for i in np.flatnonzero((test < limits(train, val)).any(1)):
+            missing &= shortages(net, colors, probs, code, expanded, weighted)
+        for i in np.flatnonzero(missing.any(1)):
             alerts.setdefault(i, []).append((region, code))
     return {
         i: outline(probs[2][i], parts, images[2].shape[1:3])
@@ -107,15 +126,49 @@ def inspect(images, colors, seed, *, weighted=True):
     }
 
 
-def review(images, *, weighted=True):
+def review(images, *, weighted=True, confirm=False):
     colors = [np.stack([channels(im) for im in batch]) for batch in images]
     result = {}
     for j, seed in enumerate((42, 7)):
         result.update(
             {
                 (i, j): mask
-                for i, mask in inspect(images, colors, seed, weighted=weighted).items()
+                for i, mask in inspect(
+                    images, colors, seed, weighted=weighted, confirm=confirm
+                ).items()
                 if mask.any()
             }
         )
     return result
+
+
+def contrasts(train):
+    total = train.sum(axis=(0, 3), dtype=np.int64)
+    h, w = total.shape
+    horizontal = total[:, : w // 2].sum() - total[:, w - w // 2 :].sum()
+    vertical = total[: h // 2].sum() - total[h - h // 2 :].sum()
+    # Each entry is the left-minus-right contrast after that many CCW turns.
+    return np.array([horizontal, vertical, -horizontal, -vertical])
+
+
+def orientation(train):
+    """Choose the strongest bright-to-dark axis in the healthy mean image."""
+    contrast = contrasts(train)
+    winners = np.flatnonzero(contrast == contrast.max())
+    return int(winners[0]) if len(winners) == 1 else None
+
+
+def aligned_review(images, *, weighted=True, confirm=True):
+    """Fix the sampling frame before either network sees its first patch."""
+    turns = orientation(images[0])
+    if turns is None:
+        return {}
+    if not turns:
+        return review(images, weighted=weighted, confirm=confirm)
+    aligned = [
+        np.ascontiguousarray(np.rot90(batch, turns, axes=(1, 2))) for batch in images
+    ]
+    return {
+        key: np.rot90(mask, -turns)
+        for key, mask in review(aligned, weighted=weighted, confirm=confirm).items()
+    }

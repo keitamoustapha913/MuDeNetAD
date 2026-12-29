@@ -600,9 +600,11 @@ def run(
     item_vacancy=False,
     depression=False,
     material_mixture=False,
+    material_frame=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    material_mixture = material_mixture or material_frame
     depression = depression or material_mixture
     item_vacancy = item_vacancy or depression
     cell_boundaries = cell_boundaries or item_vacancy
@@ -803,7 +805,12 @@ def run(
             if material_mixture:
                 from . import site_material_mixture
 
-                proposals = site_material_mixture.review(images)
+                method = (
+                    site_material_mixture.aligned_review
+                    if material_frame
+                    else site_material_mixture.review
+                )
+                proposals = method(images)
                 routed[-1] = supplement_empty(root, paths, routed[-1], proposals)
             del images, proposals
         if all_defects:
@@ -1049,6 +1056,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn recurring color mixtures within discovered materials",
     )
+    mode.add_argument(
+        "--material-frame",
+        action="store_true",
+        help="Orient the material mixture review using normal training photos",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -1098,4 +1110,5 @@ if __name__ == "__main__":
         args.item_vacancy,
         args.depression,
         args.material_mixture,
+        args.material_frame,
     )
