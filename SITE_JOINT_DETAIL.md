@@ -24,3 +24,5 @@ We refitted the original models and matched every [baseline count](site_span_det
 Removing the neural agreement condition on previously empty predictions gave the same outline on 019 at seed 42 but flagged 439 pixels on healthy photo 099. At seed 7 that healthy photo drew a 437-pixel false alarm. The joint check left both healthy predictions empty.
 
 Mean structural Dice rose from 67.08% and 67.57% to 67.85% and 67.91%. Every damaged connector now has at least some overlap at both seeds. Partial outlines remain a substantial problem. Use the [shared command](SITE_INVENTORY_TOTALS.md#reproduction) with `--part-detail joint` and compare against `--part-detail aligned`.
+
+Fresh end-to-end connector runs with joint detail and without contact completion reproduced all 624 per-photo records across both seeds.

@@ -99,6 +99,7 @@ def check(
     aligned_support=False,
     part_detail=None,
     span_detail=False,
+    contact=False,
     expansion=False,
     contrast=False,
     spread=False,
@@ -186,6 +187,7 @@ def check(
         aligned_support=aligned_support,
         part_detail=part_detail,
         span_detail=span_detail,
+        contact=contact,
         expansion=expansion,
         contrast=contrast,
         spread=spread,
@@ -298,6 +300,7 @@ if __name__ == "__main__":
     parser.add_argument("--contrast", action="store_true")
     parser.add_argument("--span-path", choices=("direct", "learned", "both"))
     parser.add_argument("--span-detail", action="store_true")
+    parser.add_argument("--contact", action="store_true")
     parser.add_argument("--part-detail", choices=("aligned", "coarse", "joint"))
     parser.add_argument("--aligned-support", action="store_true")
     parser.add_argument("--expansion", action="store_true")
@@ -386,6 +389,7 @@ if __name__ == "__main__":
                 aligned_support=args.aligned_support,
                 part_detail=args.part_detail,
                 span_detail=args.span_detail,
+                contact=args.contact,
                 expansion=args.expansion,
                 contrast=args.contrast,
                 spread=args.spread,
