@@ -210,7 +210,9 @@ def check(
     tip_context=False,
     boundary_support=False,
     item_surface=False,
+    item_injury=False,
 ):
+    item_surface = item_surface or item_injury
     boundary_support = boundary_support or item_surface
     tip_context = tip_context or boundary_support
     insert_boundary = insert_boundary or tip_context
@@ -595,6 +597,14 @@ def check(
             root: items.extend(root, rows, mixtures[root])
             for root, rows in mobile.items()
         }
+    if item_injury:
+        from . import site_item_injury as injuries
+
+        methods = injuries.METHODS
+        mobile = {
+            root: injuries.extend(root, rows, mixtures[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -795,6 +805,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Inspect item interiors with a network trained on artificial damage",
     )
+    parser.add_argument(
+        "--item-injury",
+        action="store_true",
+        help="Find local damage using synthetic tears in centered item crops",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -834,4 +849,5 @@ if __name__ == "__main__":
         tip_context=args.tip_context,
         boundary_support=args.boundary_support,
         item_surface=args.item_surface,
+        item_injury=args.item_injury,
     )
