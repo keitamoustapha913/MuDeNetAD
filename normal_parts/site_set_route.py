@@ -226,7 +226,9 @@ def check(
     surplus_vote=False,
     gap_reflection=False,
     item_density=False,
+    density_review=False,
 ):
+    item_density = item_density or density_review
     gap_reflection = gap_reflection or item_density
     surplus_vote = surplus_vote or gap_reflection
     frame_choice = frame_choice or surplus_vote
@@ -761,6 +763,11 @@ def check(
             root: density.extend(root, rows, mixtures[root])
             for root, rows in mobile.items()
         }
+    if density_review:
+        from . import site_density_review as review
+
+        methods = review.METHODS
+        mobile = {root: review.extend(root, rows) for root, rows in mobile.items()}
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -1041,6 +1048,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Compare learned texture likelihood and healthy neighbors inside recurring items",
     )
+    parser.add_argument(
+        "--density-review",
+        action="store_true",
+        help="Review empty predictions with a full-image texture density model",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -1096,4 +1108,5 @@ if __name__ == "__main__":
         surplus_vote=args.surplus_vote,
         gap_reflection=args.gap_reflection,
         item_density=args.item_density,
+        density_review=args.density_review,
     )
