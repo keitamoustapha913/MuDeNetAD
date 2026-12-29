@@ -240,6 +240,7 @@ def conservation_scores(
     inventory=False,
     mixed=False,
     surfaces=False,
+    cell_surfaces=False,
 ):
     from . import site_cell_conservation, site_pair_attention, site_patch_location
 
@@ -261,6 +262,9 @@ def conservation_scores(
         options["mixed"] = mixed
     if surfaces and method is site_pair_attention:
         name = "paired surfaces"
+        options["surfaces"] = True
+    if cell_surfaces and method is site_cell_conservation:
+        name = "cell surfaces"
         options["surfaces"] = True
     result = method.evaluate((train, val, test), group, **options)
     if result is None:
@@ -342,9 +346,11 @@ def run(
     visible=False,
     mixed=False,
     surfaces=False,
+    cell_surfaces=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    surfaces = surfaces or cell_surfaces
     mixed = mixed or surfaces
     visible = visible or mixed
     all_defects = all_defects or local_appearance or visible
@@ -386,7 +392,9 @@ def run(
                 root, group, paths, location=True, inventory=inventory, mixed=mixed
             )
         if alternative is None and (conservation or paired):
-            alternative = conservation_scores(root, group, paths)
+            alternative = conservation_scores(
+                root, group, paths, cell_surfaces=cell_surfaces
+            )
         if paired and alternative is None:
             alternative = conservation_scores(
                 root, group, paths, paired=True, surfaces=surfaces
@@ -481,6 +489,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Review aligned pairs and their connecting regions using normal appearance",
     )
+    mode.add_argument(
+        "--cell-surfaces",
+        action="store_true",
+        help="Review the appearance of moving objects inside recurring regions",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -497,4 +510,5 @@ if __name__ == "__main__":
         args.visible_parts,
         args.mixed_materials,
         args.paired_surfaces,
+        args.cell_surfaces,
     )

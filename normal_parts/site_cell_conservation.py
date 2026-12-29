@@ -103,7 +103,7 @@ def masks(colors, cells, table, expected, shape):
         )
 
 
-def evaluate(images, group):
+def evaluate(images, group, *, surfaces=False):
     train = images[0]
     cells = layout(group, train)
     if cells is None:
@@ -123,4 +123,22 @@ def evaluate(images, group):
         masks(e, cells, p, m, train.shape[1:3])
         for p, m in zip(tables, expected, strict=True)
     ]
-    return costs, zip(*outputs, strict=True)
+    baseline = zip(*outputs, strict=True)
+    if not surfaces:
+        return costs, baseline
+    from .site_cell_surfaces import review
+
+    scale = np.prod(train.shape[1:3]) / np.prod(cells.shape[1:])
+    changes = [
+        review(images, cells, p, float(np.median(m) * scale))
+        for p, m in zip(tables[1:], expected[1:], strict=True)
+    ]
+
+    def reviewed():
+        for i, (control, *predicted) in enumerate(baseline):
+            yield (
+                control,
+                *(c.get(i, m) for c, m in zip(changes, predicted, strict=True)),
+            )
+
+    return costs, reviewed()
