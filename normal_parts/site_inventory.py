@@ -68,6 +68,7 @@ from .site_stable_range import StableRange
 from .site_stroke import Stroke
 from .site_surface_loss import SurfaceLoss
 from .site_surface_patch import SurfacePatch
+from .site_texture_loss import TextureLoss
 from .site_tip_rank import TipRank
 from .site_turn_review import TurnReview
 from .site_unassigned import Unassigned
@@ -122,6 +123,7 @@ class Inventory:
     shine: Shine | None = None
     mix_range: MixRange | None = None
     material_reconstruction: list[MaterialReconstruction] | None = None
+    texture_loss: TextureLoss | None = None
     variant_spread: VariantSpread | None = None
     span_residual: SpanResidual | None = None
     span_path: SpanPath | None = None
@@ -207,6 +209,7 @@ class Inventory:
         shine=False,
         mix_range=False,
         material_reconstruction=False,
+        texture_loss=False,
         variant_spread=False,
         foreground=False,
         motion_interior=False,
@@ -449,6 +452,18 @@ class Inventory:
             )
         if mix_range and model is not None and isinstance(model.model, RegionInventory):
             model.mix_range = MixRange.learn(model.model.mix, train, validation)
+        if (
+            texture_loss
+            and model is not None
+            and isinstance(model.model, RegionInventory)
+        ):
+            model.texture_loss = TextureLoss.learn(
+                model.model.materials.parts,
+                train,
+                validation,
+                seed,
+                learned=texture_loss == "learned",
+            )
         if (
             material_reconstruction
             and model is not None
@@ -857,6 +872,8 @@ class Inventory:
             prior = MaterialReconstruction.predict(
                 self.material_reconstruction, image, prior
             )
+        if self.texture_loss is not None:
+            prior = self.texture_loss.predict(image, prior)
         if self.variant_spread is not None:
             prior = self.variant_spread.predict(image, prior)
         if self.expansion is not None:

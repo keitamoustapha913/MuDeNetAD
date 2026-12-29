@@ -109,6 +109,7 @@ def check(
     zone=False,
     mix_range=False,
     material_reconstruction=False,
+    texture_loss=False,
     variant_spread=False,
     shine=False,
     foreground=False,
@@ -192,6 +193,7 @@ def check(
         zone=zone,
         mix_range=mix_range,
         material_reconstruction=material_reconstruction,
+        texture_loss=texture_loss,
         variant_spread=variant_spread,
         shine=shine,
         foreground=foreground,
@@ -274,6 +276,7 @@ if __name__ == "__main__":
     parser.add_argument("--zone", action="store_true")
     parser.add_argument("--mix-range", action="store_true")
     parser.add_argument("--material-reconstruction", action="store_true")
+    parser.add_argument("--texture-loss", choices=("direct", "learned"))
     parser.add_argument("--variant-spread", action="store_true")
     parser.add_argument(
         "--shine", nargs="?", const="direct", choices=("direct", "learned")
@@ -382,6 +385,7 @@ if __name__ == "__main__":
                 zone=args.zone,
                 mix_range=args.mix_range,
                 material_reconstruction=args.material_reconstruction,
+                texture_loss=args.texture_loss,
                 variant_spread=args.variant_spread,
                 shine=args.shine,
                 foreground=args.foreground,

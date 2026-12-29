@@ -18,6 +18,14 @@ def describe(image):
     return np.dstack([cv.blur(fields, (n, n))[2::4, 2::4] for n in (9, 17, 33)])
 
 
+def interiors(parts, shape):
+    for mask, _ in parts:
+        grid = cv.resize(mask.astype("B"), shape[::-1], interpolation=cv.INTER_NEAREST)
+        region = cv.erode(grid, np.ones((7, 7), "B")) > 0
+        if region.any():
+            yield region
+
+
 def fit(samples, seed, steps=400):
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(seed)
@@ -82,13 +90,7 @@ class MaterialReconstruction:
             return []
         shape = describe(train[0]).shape[:2]
         models = []
-        for mask, _ in parts:
-            grid = cv.resize(
-                mask.astype("B"), shape[::-1], interpolation=cv.INTER_NEAREST
-            )
-            region = cv.erode(grid, np.ones((7, 7), "B")) > 0
-            if not region.any():
-                continue
+        for region in interiors(parts, shape):
             data = np.stack(
                 [
                     describe(im)[region]
