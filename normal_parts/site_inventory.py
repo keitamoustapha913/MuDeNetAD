@@ -6,6 +6,7 @@ import numpy as np
 
 from .local_depth import LocalDepth, depth, near_core, typical_peak
 from .masked_outline import OutlineInspector
+from .site_aperture import Aperture
 from .site_arc_gap import ArcGap
 from .site_arc_search import ArcSearch
 from .site_arc_texture import ArcTexture
@@ -103,6 +104,7 @@ class Inventory:
     opening_review: OpeningReview | None = None
     surface_loss: SurfaceLoss | None = None
     turn_review: TurnReview | None = None
+    aperture: Aperture | None = None
 
     @classmethod
     def learn(
@@ -156,6 +158,7 @@ class Inventory:
         opening_review=False,
         surface_loss=False,
         turn_review=False,
+        aperture=False,
         arc_texture=False,
         dim_span=False,
         dim_mask=False,
@@ -354,10 +357,18 @@ class Inventory:
                 model.span_residual = SpanResidual.learn(
                     model.model.texture, model.model.bridge, validation
                 )
-        if edges and model is not None and isinstance(model.model, MobileInventory):
+        if (
+            (edges or aperture)
+            and model is not None
+            and isinstance(model.model, MobileInventory)
+        ):
             model.edges = InventoryEdges.learn(
                 model.model, train, validation, seed, model.arc_gap, model.arc_search
             )
+            if aperture and model.edges is not None:
+                model.aperture = Aperture.learn(
+                    model.model.compact, train, validation, seed
+                )
         if outline_core and outline is None:
             raise ValueError("Outline core requires an outline model")
         if outline is not None and model is not None:
@@ -543,8 +554,11 @@ class Inventory:
             prior = self.outline.masks(image)["grow9"]
             if self.core_limit is not None and prior.any():
                 outline_mask = prior.copy()
-        if self.edges is not None:
+        edge_warning = None
+        if self.edges is not None and not prior.any():
             prior = self.edges.predict(self.model, image, prior)
+            if self.aperture is not None and prior.any():
+                edge_warning = prior.copy()
         if self.faint_opening is not None:
             prior = self.faint_opening.predict(self.model.compact, image, prior)
         if self.arc_texture is not None:
@@ -568,6 +582,8 @@ class Inventory:
             prior = self.patch_memory.predict(image, prior)
         if self.wave_review is not None:
             prior = self.wave_review.predict(image, prior, self.wave_mode)
+        if edge_warning is not None and np.array_equal(prior, edge_warning):
+            prior = self.aperture.predict(image, prior)
         if dim_warning is not None and np.array_equal(prior, dim_warning):
             prior = self.dim_span.complete(image, prior)
         if outline_mask is not None and np.array_equal(prior, outline_mask):
