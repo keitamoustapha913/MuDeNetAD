@@ -15,6 +15,8 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Testing a common neural rule on a held-out product
 
+The [regional replacement experiment](SITE_SWAP_REPAIR.md) estimated which area would most improve the photo’s pattern counts if restored to its healthy mean. Learning how to combine sizes after adjusting for area reached 35.44% and 35.38% pooled logical Dice. Both runs touched 212 of 561 logical cases and missed every logical bag case.
+
 The [visual pattern count experiment](SITE_SWAP_INVENTORY.md) raised pooled logical Dice with multi-scale agreement from 23.41% and 23.26% for local inputs to 26.12% and 30.91%. Counts helped on bottles and pushpins. Only one of 137 logical bag defects had any overlap per run.
 
 The [calibration study](SITE_SWAP_CALIBRATION.md) found that no single threshold on the original scores could reach 80% pooled logical Dice for any product. Requiring agreement at two window sizes improved standalone pooled logical Dice to 26.04% and 26.01%, with fewer healthy alarms but more completely missed logical cases. Bags, connectors and pushpins remain particularly weak.
