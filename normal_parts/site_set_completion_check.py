@@ -1,4 +1,4 @@
-"""Audit unordered region prediction and logical localization across five collections."""
+"""Audit unordered region prediction and pixel localization across five collections."""
 
 import argparse
 from pathlib import Path
@@ -258,6 +258,33 @@ def conservation_scores(
     return rows[:, 1:]
 
 
+def metrics(rows, categories):
+    """Include healthy false positives once in each relevant pooled score."""
+    labels = np.asarray(categories)
+    names = ("logical_anomalies", "structural_anomalies")
+    if labels.shape != (len(rows),) or set(labels) != {"good", *names}:
+        raise ValueError(
+            "Expected good, logical and structural labels for each collection"
+        )
+    p, a, h = rows.transpose(2, 0, 1)
+    if (
+        np.any(rows < 0)
+        or np.any(h > np.minimum(p, a))
+        or np.any(a != a[:, :1])
+        or np.any((a[:, 0] == 0) != (labels == "good"))
+    ):
+        raise ValueError("Inconsistent localization pixel counts")
+    return {
+        label: summarize(rows[(labels == "good") | (labels == label)])
+        for label in names
+    } | {"combined": summarize(rows)}
+
+
+def report(name, rows, categories):
+    for category, values in metrics(rows, categories).items():
+        print(name, category, [a.round(3).tolist() for a in values], flush=True)
+
+
 def run(
     roots,
     families=False,
@@ -268,9 +295,13 @@ def run(
     location=False,
     variants=False,
     inventory=False,
+    all_defects=False,
+    local_appearance=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    all_defects = all_defects or local_appearance
+    inventory = inventory or all_defects
     variants = variants or inventory
     location = location or variants
     paired = paired or location
@@ -282,6 +313,8 @@ def run(
         paths = sorted((root / "test/good").glob("*.png")) + sorted(
             (root / "test/logical_anomalies").glob("*.png")
         )
+        if all_defects:
+            paths.extend(sorted((root / "test/structural_anomalies").glob("*.png")))
         group = sets.discover(train)
         if group is None:
             raise ValueError(f"No repeated sets for {root}")
@@ -292,6 +325,8 @@ def run(
         groups[root] = group, data, paths, sets.envelope(group, train), len(val)
     all_rows = []
     routed = []
+    categories = []
+    reviewed = []
     for root, (group, data, paths, support, n) in groups.items():
         rows = score(group, data, models, root, map(read, paths), paths, support, n)
         print(root.name, [x.round(3).tolist() for x in summarize(rows)], flush=True)
@@ -318,6 +353,35 @@ def run(
                 views or conservation or paired,
             )
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
+        if all_defects:
+            labels = [p.parent.name for p in paths]
+            report(root.name, routed[-1], labels)
+            categories.extend(labels)
+            if local_appearance:
+                from . import site_local_appearance as local
+
+                model = local.fit(load_normals(root / "train/good"))
+                thresholds = local.calibrate(
+                    [
+                        local.score(im, model)
+                        for im in load_normals(root / "validation/good")
+                    ]
+                )
+
+                def truth(path, shape, root=root):
+                    if path.parent.name == "good":
+                        return np.zeros(shape, bool)
+                    return load_mask(root, path.parent.name, path, shape)
+
+                updated = local.supplement(
+                    routed[-1], paths, map(read, paths), model, thresholds, truth
+                )
+                reviewed.append(updated)
+                report(root.name + " appearance", updated, labels)
+    if reviewed:
+        report("appearance", np.concatenate(reviewed), categories)
+    if all_defects:
+        report("routed", np.concatenate(routed), categories)
     print(
         "routed",
         [x.round(3).tolist() for x in summarize(np.concatenate(routed))],
@@ -342,6 +406,16 @@ if __name__ == "__main__":
     mode.add_argument("--patch-location", action="store_true")
     mode.add_argument("--part-inventory", action="store_true")
     mode.add_argument("--variant-templates", action="store_true")
+    mode.add_argument(
+        "--all-defects",
+        action="store_true",
+        help="Run the part inventory pipeline on every test photo and report each defect class",
+    )
+    mode.add_argument(
+        "--local-appearance",
+        action="store_true",
+        help="Also check blank predictions for unusual color and texture",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -353,4 +427,6 @@ if __name__ == "__main__":
         args.patch_location,
         args.variant_templates,
         args.part_inventory,
+        args.all_defects,
+        args.local_appearance,
     )
