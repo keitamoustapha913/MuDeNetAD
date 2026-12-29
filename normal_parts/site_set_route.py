@@ -212,7 +212,9 @@ def check(
     item_surface=False,
     item_injury=False,
     peak_context=False,
+    transition=False,
 ):
+    peak_context = peak_context or transition
     item_injury = item_injury or peak_context
     item_surface = item_surface or item_injury
     boundary_support = boundary_support or item_surface
@@ -620,6 +622,11 @@ def check(
             root: context.extend(root, rows, mixtures[root], injury_models[root])
             for root, rows in mobile.items()
         }
+    if transition:
+        from . import site_transition as transitions
+
+        methods = transitions.METHODS
+        mobile = transitions.extend(mobile)
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -830,6 +837,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Compare item damage predictions with a second network trained on shadows",
     )
+    parser.add_argument(
+        "--transition",
+        action="store_true",
+        help="Learn a shared damage outline from local color transitions",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -871,4 +883,5 @@ if __name__ == "__main__":
         item_surface=args.item_surface,
         item_injury=args.item_injury,
         peak_context=args.peak_context,
+        transition=args.transition,
     )
