@@ -34,3 +34,7 @@ We tried ten fresh random directions per region on each of 62 healthy validation
 | 33.3% | 1,581 / 1,556 | 1,565 / 1,536 |
 
 The learned weights improved aggregate sensitivity to simulated omissions, though most small omissions went undetected. The comparison can be repeated with `python -m normal_parts.site_depletion_check /path/to/breakfast_box`. For real photos use the [shared command](SITE_INVENTORY_TOTALS.md#reproduction), replace `--depletion learned` with `--depletion direct` for the control or omit the option for the previous model.
+
+## Fresh verification
+
+We refit the complete learned pipeline from the healthy images for each seed. The [per-photo results](site_depletion_counts.csv) matched the paired replay for all 550 rows, including predicted area, annotated area and intersection. Each run covered 102 healthy, 83 logical and 90 structurally defective boxes. These checks verify pixel counts on the development benchmark. They do not prove that equal counts have identical spatial masks or that results transfer to unseen products.
