@@ -530,6 +530,18 @@ def item_depth_scores(root, group, paths, prior, *, material_inserts=False):
     return rows
 
 
+def disruption_scores(root, paths, prior):
+    from . import site_surface_disruption
+
+    images = [
+        load_normals(root / "train/good"),
+        load_normals(root / "validation/good"),
+        np.stack([read(p) for p in paths]),
+    ]
+    proposals = site_surface_disruption.review(images, prior[:, :, 0] > 0)
+    return supplement_empty(root, paths, prior, proposals)
+
+
 def run(
     roots,
     families=False,
@@ -573,9 +585,11 @@ def run(
     link_continuity=False,
     item_depth=False,
     material_inserts=False,
+    surface_disruption=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    material_inserts = material_inserts or surface_disruption
     item_depth = item_depth or material_inserts
     link_continuity = link_continuity or item_depth
     paired_offsets = paired_offsets or link_continuity
@@ -749,6 +763,8 @@ def run(
             )
         if link_proposals:
             routed[-1] = supplement_links(root, paths, routed[-1], link_proposals)
+        if surface_disruption:
+            routed[-1] = disruption_scores(root, paths, routed[-1])
         if all_defects:
             labels = [p.parent.name for p in paths]
             report(root.name, routed[-1], labels)
@@ -967,6 +983,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn to locate synthetic foreign material in discovered compartments",
     )
+    mode.add_argument(
+        "--surface-disruption",
+        action="store_true",
+        help="Learn synthetic surface damage and calibrate unusual edges across all products",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -1011,4 +1032,5 @@ if __name__ == "__main__":
         args.link_continuity,
         args.item_depth,
         args.material_inserts,
+        args.surface_disruption,
     )
