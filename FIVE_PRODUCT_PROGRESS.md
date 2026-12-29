@@ -17,6 +17,8 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 The [pattern count experiment](SITE_PATTERN_MASS.md) added a network trained on each product’s healthy images. It recovered overlap on 48 and 41 more logical cases. Marking the whole photo on those new alarms scored higher pooled Dice than the proposed outlines, leaving precise localization unresolved.
 
+The [photo-specific location check](SITE_PATTERN_MASS.md#verification-and-a-photo-specific-localization-test) scored 29.25% and 29.17% pooled logical Dice in isolation. Exchanging the same masks between alarmed photos reduced this to 16.00% and 17.91%. The signal remained weak on bags.
+
 The [regional replacement experiment](SITE_SWAP_REPAIR.md) estimated which area would most improve the photo’s pattern counts if restored to its healthy mean. Learning how to combine sizes after adjusting for area reached 35.44% and 35.38% pooled logical Dice. Both runs touched 212 of 561 logical cases and missed every logical bag case.
 
 The [visual pattern count experiment](SITE_SWAP_INVENTORY.md) raised pooled logical Dice with multi-scale agreement from 23.41% and 23.26% for local inputs to 26.12% and 30.91%. Counts helped on bottles and pushpins. Only one of 137 logical bag defects had any overlap per run.

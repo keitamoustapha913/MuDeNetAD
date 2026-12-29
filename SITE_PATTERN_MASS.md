@@ -55,3 +55,24 @@ python -m unittest discover -s tests -p test_site_pattern_mass.py
 ```
 
 The [check](normal_parts/site_pattern_mass_check.py) reports the four mobility fractions and arrays of pooled Dice, mean Dice, hits and healthy alarms in table order. Additional mask statistics exclude all photos already marked by repair.
+
+## Verification and a photo-specific localization test
+
+A separate run from the source photos reproduced all twelve printed product and aggregate rows for the first seven methods to the reported precision. The whole-photo control and additional mask statistics were evaluated separately on the cached predictions. This comparison checks aggregate results, not pixel identity.
+
+A stronger test asks whether the network can locate the source of a count error in each individual photo. The [location experiment](normal_parts/site_pattern_location.py) keeps the signed network and removes both the broad support and the regional repair model. We average the four responses within each grid cell, subtract the healthy mean at that location and divide by the standard deviation of each corresponding photo total. A cell's contribution is the dot product of its standardized deviation with the sum of those deviations over the photo. The contributions sum to the squared standardized total error. Negative contributions counteract that error. We use the [two-window agreement rule](SITE_SWAP_CALIBRATION.md) with healthy validation thresholds.
+
+We compared two controls that keep the same set of alarms. One rotates each predicted grid by 180 degrees, recomputing pixel area after rotation. The other exchanges masks only among alarmed photos within the same product. It averages all nonzero cyclic shifts, so each photo gets each other mask exactly once. Identical pixel areas for corresponding cells within a product make the pooled denominator invariant to exchange. Empty predictions stay empty.
+
+| Product | Actual pooled Dice | Rotated | Exchanged |
+|---|---:|---:|---:|
+| Juice bottle | 32.02 / 31.66% | 21.99 / 21.38% | 19.72 / 20.71% |
+| Breakfast box | 42.94 / 42.57% | 11.93 / 18.49% | 20.97 / 23.10% |
+| Screw bag | 0.17 / 1.20% | 0.06 / 0.74% | 0.12 / 0.95% |
+| Splicing connectors | 25.04 / 23.17% | 24.14 / 22.56% | 19.59 / 21.35% |
+| Pushpins | 49.58 / 46.82% | 45.05 / 45.95% | 21.22 / 24.38% |
+| **All five** | **29.25 / 29.17%** | **18.82 / 19.95%** | **16.00 / 17.91%** |
+
+The local method raised alarms on 195 and 185 photos, including 5 and 2 healthy ones. It touched 178 and 170 of 561 logical cases. Its advantage over exchanging masks suggests that some information is specific to the individual photo. Mask size also travels with the exchanged mask, so that comparison alone cannot isolate position. On connectors, rotating the mask loses less than one percentage point. On bags the method rarely raises an alarm at all. Testing separate object identities and quantities remains a priority.
+
+Run `python -m normal_parts.site_pattern_location "${roots[@]}"` for alarm counts and the three Dice columns. The benchmark has been inspected during development and these comparisons do not establish blind transfer.
