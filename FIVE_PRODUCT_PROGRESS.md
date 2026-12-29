@@ -81,6 +81,8 @@ The [paired surface review](SITE_PAIRED_SURFACES.md) raised standalone connector
 
 The [mobile object surface review](SITE_CELL_SURFACES.md) raised standalone pushpin structural Dice from 17.48% and 17.40% to 73.82% and 72.35%. It recovered 36 and 30 damaged trays without new healthy alarms. Five-product structural Dice reached 68.26% and 68.71%. All 16 bent-tip examples remain complete misses.
 
+The [extension classifier](SITE_CELL_EXTENSIONS.md) learned from synthetic bends and cuts. It recovered 15 and 14 of the 16 bent tips. Pushpin structural Dice reached 78.76% and 77.05%. Across the five products, 220 and 224 of 432 damaged photos still had no overlap.
+
 The [distant context experiment](SITE_CONTEXT_WEIGHTS.md) trained a shared neural weighting rule on four products at a time. It reduced hidden-region prediction error on healthy examples of every held-out product at both seeds. Better prediction gave only a small increase in correctly located peaks at seed 42, from 314 to 317 of 561 logical cases. This standalone method still struggles with freely moving components.
 
 The [shared patch palette experiment](SITE_PATCH_PALETTE.md) recovered eight and six missed defects across screw bags and connectors. It added no healthy alarms. Pooled structural Dice reached 79.145% and 75.879%, with 86 and 80 complete structural misses. Direct thresholds found the same cases. Neural outlines modestly improved mean coverage.

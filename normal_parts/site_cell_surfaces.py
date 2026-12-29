@@ -190,7 +190,7 @@ def refine(train, inside, table):
     return ((table > 0.5) & (fraction > 0.3)) | ((fraction > 0.95) & similar)
 
 
-def review(images, cells, table, typical):
+def review(images, cells, table, typical, *, extension_seed=None):
     train, val, test = images
     height, width = train.shape[1:3]
     full = np.stack(
@@ -236,4 +236,10 @@ def review(images, cells, table, typical):
             out = shape_change(im, mask, boxes, typical, model)
         if out is not None and out.any():
             changes[i] = out
+    if extension_seed is not None:
+        from . import site_cell_extensions
+
+        changes.update(
+            site_cell_extensions.review(images, table, typical, extension_seed, changes)
+        )
     return changes

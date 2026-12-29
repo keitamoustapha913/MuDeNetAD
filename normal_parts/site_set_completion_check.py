@@ -241,6 +241,7 @@ def conservation_scores(
     mixed=False,
     surfaces=False,
     cell_surfaces=False,
+    extensions=False,
 ):
     from . import site_cell_conservation, site_pair_attention, site_patch_location
 
@@ -266,6 +267,9 @@ def conservation_scores(
     if cell_surfaces and method is site_cell_conservation:
         name = "cell surfaces"
         options["surfaces"] = True
+    if extensions and method is site_cell_conservation:
+        name = "cell extensions"
+        options["extensions"] = True
     result = method.evaluate((train, val, test), group, **options)
     if result is None:
         print(root.name, name, "declined", flush=True)
@@ -347,9 +351,11 @@ def run(
     mixed=False,
     surfaces=False,
     cell_surfaces=False,
+    extensions=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    cell_surfaces = cell_surfaces or extensions
     surfaces = surfaces or cell_surfaces
     mixed = mixed or surfaces
     visible = visible or mixed
@@ -393,7 +399,7 @@ def run(
             )
         if alternative is None and (conservation or paired):
             alternative = conservation_scores(
-                root, group, paths, cell_surfaces=cell_surfaces
+                root, group, paths, cell_surfaces=cell_surfaces, extensions=extensions
             )
         if paired and alternative is None:
             alternative = conservation_scores(
@@ -494,6 +500,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Review the appearance of moving objects inside recurring regions",
     )
+    mode.add_argument(
+        "--cell-extensions",
+        action="store_true",
+        help="Learn synthetic bends and breaks on moving components",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -511,4 +522,5 @@ if __name__ == "__main__":
         args.mixed_materials,
         args.paired_surfaces,
         args.cell_surfaces,
+        args.cell_extensions,
     )
