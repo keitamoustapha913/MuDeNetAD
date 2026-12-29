@@ -100,7 +100,7 @@ def inward(x):
     return sum(np.roll(delta, k, -1) for k in range(-4, 5)) / 9
 
 
-def learn(train, val, rows, seed):
+def learn(train, val, rows, seed, *, surplus_quantile=0.95):
     profile = np.median(train, (0, 1, 3))
     base = profile[:6].mean()
     bright = np.flatnonzero(profile > base + 0.25 * (profile.max() - base))
@@ -111,7 +111,7 @@ def learn(train, val, rows, seed):
     net = fit(train, seed)
     quiet = np.median(contrast(train)) * 0.1
     minimum = max(8, int(longest(contrast(val) < quiet).max()) + 1)
-    cutoff = np.quantile(rows[:, train.shape[1], 0], 0.95)
+    cutoff = np.quantile(rows[:, train.shape[1], 0], surplus_quantile)
     return (
         net,
         quiet,
@@ -147,7 +147,7 @@ def displaced(x):
     return np.logical_or.reduce([np.roll(moved, k) for k in range(-4, 5)])
 
 
-def predict(shape, points, x, prob, limits, radius):
+def predict(shape, points, x, prob, limits, radius, *, previous_area=0):
     _, quiet, minimum, cutoff, alarm, bounds, profile = limits
     valid = points[: len(x), 0] > cutoff
     smooth = contrast(x) < quiet
@@ -170,12 +170,14 @@ def predict(shape, points, x, prob, limits, radius):
                 shape, points[j, 1:], prob[j] > 0.2, bounds, radius
             )
             tree, limit, extent, _ = profile
-            if tree.query(normalized(x[j]))[0] > limit:
-                result["profile_review"] = sector(
-                    shape, points[j, 1:], np.ones_like(mask), extent, radius
-                )
-            else:
-                result["profile_review"] = result["soft_sector"]
+            gap = result["soft_sector"]
+            result["profile_review"] = gap
+            unusual = tree.query(normalized(x[j]))[0] > limit
+            if unusual or previous_area > gap.sum():
+                whole = sector(shape, points[j, 1:], np.ones_like(mask), extent, radius)
+                # The geometric mean selects the closer area on a log scale.
+                if unusual or previous_area > np.sqrt(float(gap.sum()) * whole.sum()):
+                    result["profile_review"] = whole
             result["deformation"] = result["profile_review"]
     inner = inward(x)
     strong = valid[:, None] & (inner > profile[-1]) & (prob > 0.5)

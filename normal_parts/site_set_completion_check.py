@@ -441,9 +441,11 @@ def coating_scores(root, paths, prior):
     return template_review(root, paths, prior, coating)
 
 
-def template_review(root, paths, prior, method):
+def template_review(root, paths, prior, method, **kwargs):
     models = method.fit(
-        load_normals(root / "train/good"), load_normals(root / "validation/good")
+        load_normals(root / "train/good"),
+        load_normals(root / "validation/good"),
+        **kwargs,
     )
     if models is None:
         return prior
@@ -502,9 +504,11 @@ def run(
     edge_completion=False,
     faint_parts=False,
     insert_shapes=False,
+    template_gaps=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    insert_shapes = insert_shapes or template_gaps
     faint_parts = faint_parts or insert_shapes
     edge_completion = edge_completion or faint_parts
     surface_coating = surface_coating or edge_completion
@@ -630,6 +634,12 @@ def run(
 
                 routed[-1] = template_review(
                     root, paths, routed[-1], site_insert_shapes
+                )
+            if template_gaps:
+                from . import site_template_gaps
+
+                routed[-1] = template_review(
+                    root, paths, routed[-1], site_template_gaps, group=group
                 )
         if all_defects:
             labels = [p.parent.name for p in paths]
@@ -809,6 +819,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn reflective insertion outlines from synthetic shapes",
     )
+    mode.add_argument(
+        "--template-gaps",
+        action="store_true",
+        help="Learn missing sections of recurring compact components",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -845,4 +860,5 @@ if __name__ == "__main__":
         args.edge_completion,
         args.faint_parts,
         args.insert_shapes,
+        args.template_gaps,
     )

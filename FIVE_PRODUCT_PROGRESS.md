@@ -117,6 +117,8 @@ The [edge completion network](SITE_EDGE_COMPLETION.md) learned to reconstruct an
 
 The [faint part network](SITE_FAINT_PARTS.md) learned from whole components extracted from healthy photos and blended into new locations at lower contrast. It improved three damaged bags at both seeds. Screw bag structural Dice reached 81.890% and 79.579%. Both runs now overlap 75 of 82 damaged bags. Fourteen of 15 pooled targets pass.
 
+The [template gap experiment](SITE_TEMPLATE_GAPS.md) recovered two broken parts in each run. Screw bag structural Dice reached 84.318 / 82.273%, with four complete misses among 82 damaged bags. Both runs still pass 14 of 15 pooled targets.
+
 The [reflective insertion experiment](SITE_INSERT_SHAPES.md) raised screw bag structural Dice from 81.890 / 79.579% to 83.568 / 81.482%. Both runs recovered one previously missed object and left six of 82 damaged bags without overlap. This experimental pipeline still passes 14 of 15 pooled targets.
 
 The [distant context experiment](SITE_CONTEXT_WEIGHTS.md) trained a shared neural weighting rule on four products at a time. It reduced hidden-region prediction error on healthy examples of every held-out product at both seeds. Better prediction gave only a small increase in correctly located peaks at seed 42, from 314 to 317 of 561 logical cases. This standalone method still struggles with freely moving components.

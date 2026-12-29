@@ -81,3 +81,23 @@ class SectorTests(unittest.TestCase):
         self.assertNotIn("deformation", self.predict())
         self.p[1, :16] = 1
         self.assertIn("deformation", self.predict())
+
+    def test_prior_area_selects_closest_extent_only_for_confirmed_gap(self):
+        def review(area):
+            return sectors.predict(
+                (96, 96),
+                self.points,
+                self.x,
+                self.p,
+                self.limits,
+                27,
+                previous_area=area,
+            )
+
+        gap = self.predict()["soft_sector"]
+        np.testing.assert_array_equal(review(gap.sum())["deformation"], gap)
+        whole = review(1400)["deformation"]
+        self.assertTrue(whole[32, 15])
+        self.assertFalse(gap[32, 15])
+        self.p[:] = 0
+        self.assertNotIn("deformation", review(1400))
