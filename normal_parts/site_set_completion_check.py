@@ -486,10 +486,15 @@ def review_scores(root, paths, prior, models, propose):
 
 
 def supplement_links(root, paths, prior, proposals):
-    """Apply continuity proposals only after every earlier review has finished."""
+    return supplement_empty(
+        root, paths, prior, {(i, column - 2): m for (i, column), m in proposals.items()}
+    )
+
+
+def supplement_empty(root, paths, prior, proposals):
+    """Preserve every existing warning, independently for each seed."""
     rows = prior.copy()
-    for (i, column), mask in proposals.items():
-        j = column - 2
+    for (i, j), mask in proposals.items():
         if rows[i, j, 0]:
             continue
         path = paths[i]
@@ -498,6 +503,23 @@ def supplement_links(root, paths, prior, proposals):
             truth = load_mask(root, path.parent.name, path, mask.shape)
             rows[i, j, 2] = (mask & truth).sum()
     return rows
+
+
+def item_depth_scores(root, group, paths, prior):
+    from . import site_item_depth
+
+    images = [
+        load_normals(root / "train/good"),
+        load_normals(root / "validation/good"),
+        np.stack([read(p) for p in paths]),
+    ]
+    proposals = site_item_depth.review(images, group)
+    return supplement_empty(
+        root,
+        paths,
+        prior,
+        {(i, j): mask for i, mask in proposals.items() for j in range(prior.shape[1])},
+    )
 
 
 def run(
@@ -541,9 +563,11 @@ def run(
     template_scale=False,
     paired_offsets=False,
     link_continuity=False,
+    item_depth=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    link_continuity = link_continuity or item_depth
     paired_offsets = paired_offsets or link_continuity
     template_scale = template_scale or paired_offsets
     pair_support = pair_support or template_scale
@@ -610,6 +634,7 @@ def run(
             if variants
             else None
         )
+        regional = False
         if alternative is None and location:
             alternative = conservation_scores(
                 root,
@@ -620,6 +645,7 @@ def run(
                 mixed=mixed,
                 departures_review=departures_review,
             )
+            regional = alternative is not None
         if alternative is None and (conservation or paired):
             alternative = conservation_scores(
                 root,
@@ -707,6 +733,8 @@ def run(
             routed[-1] = template_review(
                 root, paths, routed[-1], site_template_scale, group=group
             )
+        if item_depth and regional:
+            routed[-1] = item_depth_scores(root, group, paths, routed[-1])
         if link_proposals:
             routed[-1] = supplement_links(root, paths, routed[-1], link_proposals)
         if all_defects:
@@ -917,6 +945,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn to locate interruptions using synthetic link edits on healthy pairs",
     )
+    mode.add_argument(
+        "--item-depth",
+        action="store_true",
+        help="Compare texture within repeated items at similar distances from their centers",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -959,4 +992,5 @@ if __name__ == "__main__":
         args.template_scale,
         args.paired_offsets,
         args.link_continuity,
+        args.item_depth,
     )
