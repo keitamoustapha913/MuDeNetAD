@@ -242,8 +242,8 @@ def replacement(
     return visible & region & (inner | (gray < 100))
 
 
-def review(images, group, result, pairs, indices, seed):
-    """Return a function that only revisits whole-enclosure predictions."""
+def review(images, group, result, pairs, indices, seed, *, package_surfaces=False):
+    """Review inventory alarms and optionally inspect package surfaces."""
     from . import site_template_completion as template
 
     train, val, test = images
@@ -295,15 +295,25 @@ def review(images, group, result, pairs, indices, seed):
         max(color(im)[inner].max() for im in val),
     )
 
+    inspect = None
+    if package_surfaces:
+        from . import site_package_surfaces
+
+        inspect = site_package_surfaces.calibrate(train, val, width, region, model)
+
     def update(i, mask):
-        if not np.array_equal(mask, region):
+        whole = np.array_equal(mask, region)
+        if not whole and inspect is None:
             return mask
         im = test[i]
         prob = maps([im], model)[0]
+        if not whole:
+            return inspect(im, mask, False, prob, None)
+        recorded = record(im)
         amount = prob[2].sum() / typical
         updated = replacement(
             im,
-            record(im),
+            recorded,
             identity,
             amount,
             expected,
@@ -313,7 +323,13 @@ def review(images, group, result, pairs, indices, seed):
             radius,
             limits,
         )
-        return available(im, region, prob, radius) if updated is None else updated
+        if updated is None:
+            return available(im, region, prob, radius)
+        if inspect is None:
+            return updated
+        visible, gray = foreground(im)
+        bulk = np.array_equal(updated, visible & region & (inner | (gray < 100)))
+        return inspect(im, updated, bulk, prob, recorded[0][:-1])
 
     return update
 

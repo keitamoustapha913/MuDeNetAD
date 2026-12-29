@@ -64,7 +64,15 @@ def score(group, data, models, root, images, paths, support, validation_count):
 
 
 def profile_scores(
-    root, images, paths, result, sizes, nets, views=False, visible_group=None
+    root,
+    images,
+    paths,
+    result,
+    sizes,
+    nets,
+    views=False,
+    visible_group=None,
+    package_surfaces=False,
 ):
     from . import site_profile_completion as profiles
 
@@ -84,7 +92,13 @@ def profile_scores(
             from . import site_visible_parts
 
             review = site_visible_parts.review(
-                images, visible_group, result, pairs, trained[3], seed
+                images,
+                visible_group,
+                result,
+                pairs,
+                trained[3],
+                seed,
+                package_surfaces=package_surfaces,
             )
         if views:
             from . import site_profile_views
@@ -140,9 +154,11 @@ def template_scores(
     profiles=False,
     views=False,
     visible=False,
+    package_surfaces=False,
 ):
     from . import site_template_completion as template
 
+    visible = visible or package_surfaces
     views = views or visible
     nets = [sets.transfer(models, root, s) for s in (42, 7)]
     train = load_normals(root / "train/good")
@@ -163,6 +179,7 @@ def template_scores(
             nets,
             views,
             group if visible else None,
+            package_surfaces=package_surfaces,
         )
         if measured is not None:
             return measured
@@ -352,9 +369,11 @@ def run(
     surfaces=False,
     cell_surfaces=False,
     extensions=False,
+    package_surfaces=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    extensions = extensions or package_surfaces
     cell_surfaces = cell_surfaces or extensions
     surfaces = surfaces or cell_surfaces
     mixed = mixed or surfaces
@@ -415,6 +434,7 @@ def run(
                 profiles,
                 views or conservation or paired,
                 visible,
+                package_surfaces=package_surfaces,
             )
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
         if all_defects:
@@ -505,6 +525,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn synthetic bends and breaks on moving components",
     )
+    mode.add_argument(
+        "--package-surfaces",
+        action="store_true",
+        help="Review enclosure openings, component ends and unexplained texture",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -523,4 +548,5 @@ if __name__ == "__main__":
         args.paired_surfaces,
         args.cell_surfaces,
         args.cell_extensions,
+        args.package_surfaces,
     )
