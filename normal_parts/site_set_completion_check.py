@@ -63,7 +63,7 @@ def score(group, data, models, root, images, paths, support, validation_count):
     return np.asarray(rows)
 
 
-def template_scores(root, group, models, paths):
+def template_scores(root, group, models, paths, families=False):
     from . import site_template_completion as template
 
     nets = [sets.transfer(models, root, s) for s in (42, 7)]
@@ -71,18 +71,58 @@ def template_scores(root, group, models, paths):
     val = load_normals(root / "validation/good")
     test = np.stack([read(p) for p in paths])
     result = template.evaluate(group, (train, val, test), nets)
+    extra = None
+    if families:
+        from . import site_family_completion
+
+        sizes, extra = site_family_completion.evaluate((train, val, test), result, nets)
+        print(
+            root.name,
+            "lengths",
+            sizes,
+            "thresholds",
+            None if extra is None else extra[0],
+            flush=True,
+        )
+        if extra is not None:
+            result = (*result[:-1], extra[1])
     if result is None:
         print(root.name, "template declined", flush=True)
         return None
     shape = train.shape[1:3]
     rows = []
-    for p, masks in zip(paths, template.masks(result, shape), strict=True):
+    outlined = []
+    for image, p, masks in zip(test, paths, template.masks(result, shape), strict=True):
+        if extra is not None:
+            options = masks[3:5]
+            if any(
+                m.any() and not b.any() for m, b in zip(options, masks[:2], strict=True)
+            ):
+                replacement = site_family_completion.repeated_outline(
+                    image, sizes, extra[2], extra[0]
+                )
+                if replacement is not None:
+                    options = [
+                        replacement if m.any() and not b.any() else m
+                        for m, b in zip(options, masks[:2], strict=True)
+                    ]
         target = (
             np.zeros(shape, bool)
             if p.parent.name == "good"
             else load_mask(root, p.parent.name, p, shape)
         )
         rows.append([[m.sum(), target.sum(), (m & target).sum()] for m in masks])
+        if extra is not None:
+            outlined.append(
+                [[m.sum(), target.sum(), (m & target).sum()] for m in options]
+            )
+    if outlined:
+        print(
+            root.name,
+            "outline control",
+            [a.round(3).tolist() for a in summarize(np.asarray(outlined))],
+            flush=True,
+        )
     rows = np.asarray(rows)
     print(
         root.name,
@@ -95,7 +135,7 @@ def template_scores(root, group, models, paths):
     return rows
 
 
-def run(roots):
+def run(roots, families=False):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
     groups = {}
@@ -120,10 +160,8 @@ def run(roots):
         rows = score(group, data, models, root, map(read, paths), paths, support, n)
         print(root.name, [x.round(3).tolist() for x in summarize(rows)], flush=True)
         all_rows.append(rows)
-        alternative = template_scores(root, group, models, paths)
-        routed.append(
-            rows[:, [3, 4]] if alternative is None else alternative[:, [4, 5]]
-        )
+        alternative = template_scores(root, group, models, paths, families)
+        routed.append(rows[:, [3, 4]] if alternative is None else alternative[:, -3:-1])
     print(
         "routed",
         [x.round(3).tolist() for x in summarize(np.concatenate(routed))],
@@ -139,4 +177,6 @@ def run(roots):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs=5, type=Path)
-    run(parser.parse_args().roots)
+    parser.add_argument("--families", action="store_true")
+    args = parser.parse_args()
+    run(args.roots, args.families)
