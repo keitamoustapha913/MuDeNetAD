@@ -208,7 +208,9 @@ def check(
     sector_completion=False,
     insert_boundary=False,
     tip_context=False,
+    boundary_support=False,
 ):
+    tip_context = tip_context or boundary_support
     insert_boundary = insert_boundary or tip_context
     sector_completion = sector_completion or insert_boundary
     radial_review = radial_review or sector_completion
@@ -429,7 +431,13 @@ def check(
         from . import site_opening as surface
 
         methods = surface.METHODS
-        mobile = {root: surface.extend(root, rows) for root, rows in mobile.items()}
+        opening_models = {root: {} for root in mobile}
+        mobile = {
+            root: surface.extend(root, rows, capture=opening_models[root])
+            if boundary_support
+            else surface.extend(root, rows)
+            for root, rows in mobile.items()
+        }
     if local_vote:
         from . import site_local_vote as vote
 
@@ -567,6 +575,14 @@ def check(
             root: tips.extend(
                 root, rows, inventories[root], captures[root], pitch_models[root]
             )
+            for root, rows in mobile.items()
+        }
+    if boundary_support:
+        from . import site_boundary_support as support
+
+        methods = support.METHODS
+        mobile = {
+            root: support.extend(root, rows, opening_models[root])
             for root, rows in mobile.items()
         }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
@@ -759,6 +775,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Inspect conflicting lengths with periodic texture and nearby rough edges",
     )
+    parser.add_argument(
+        "--boundary-support",
+        action="store_true",
+        help="Limit edge spill around openings using nearby interior evidence",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -796,4 +817,5 @@ if __name__ == "__main__":
         sector_completion=args.sector_completion,
         insert_boundary=args.insert_boundary,
         tip_context=args.tip_context,
+        boundary_support=args.boundary_support,
     )

@@ -175,7 +175,7 @@ def predict(image, prior, net, upper, limits, ragged):
     return result
 
 
-def extend(root, previous):
+def extend(root, previous, *, capture=None):
     from localization_metrics import load_mask
 
     from .data import load_normals, read
@@ -198,6 +198,8 @@ def extend(root, previous):
         ragged = RaggedEdge.learn(train, seed)
         if ragged is None:
             continue
+        if capture is not None:
+            capture[seed] = net, upper, limits, ragged
         for i, (path, row) in enumerate(zip(paths, records["reinspect"], strict=True)):
             image = read(path)
             masks = predict(image, row[2], net, upper, limits, ragged)
