@@ -1335,3 +1335,7 @@ The [five-product inventory run through the outline check](SITE_RADIAL_SCALE.md#
 ## Can one damage scoring rule transfer between products?
 
 In the [four-product training experiment](SITE_POOLED_PATCH.md), we trained the scoring network on four collections and estimated normal ranges from healthy photos of the fifth. We rotated the held-out product through all five collections. Matching artificial defects to their original pixels improved mean structural Dice from 1.94% to 3.88% and from 1.89% to 3.62%. These are standalone experimental results. The network still missed most real damage and raised more healthy alarms with the revised training. We kept the inventory results unchanged.
+
+## Can an independent neural check help when the inventory leaves a photo blank?
+
+The [color and location review](SITE_PALETTE_AGREEMENT.md) recovered a small red mark on bottle 009 at seed 42. The number of completely missed physical defects fell from 19 to 18 out of 432 without a new healthy alarm. Mean combined Dice rose from 79.87% to 79.95%. Seed 7 already found that mark and kept its previous results. In a separate probe, five network starts pointed to the same defect, but only two produced a score above the healthy peak threshold. These are paired experiments and the main inventory table remains unchanged.
