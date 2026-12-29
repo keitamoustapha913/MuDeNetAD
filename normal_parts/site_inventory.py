@@ -26,6 +26,7 @@ from .site_dim_span import DimSpan
 from .site_expansion import Expansion
 from .site_extra_shape import ExtraShape
 from .site_faint_opening import FaintOpening
+from .site_fine_change import FineChange
 from .site_inventory_edges import InventoryEdges
 from .site_link_cells import LinkCells
 from .site_mass_geometry import weights
@@ -105,6 +106,7 @@ class Inventory:
     origin: Origin | None = None
     depletion: Depletion | None = None
     stable_range: StableRange | None = None
+    fine_change: FineChange | None = None
     span_residual: SpanResidual | None = None
     span_path: SpanPath | None = None
     aligned_support: AlignedSupport | None = None
@@ -177,6 +179,7 @@ class Inventory:
         origin=None,
         depletion=None,
         stable_range=None,
+        fine_change=False,
         foreground=False,
         motion_interior=False,
         motion_context=False,
@@ -389,6 +392,12 @@ class Inventory:
             model.stable_range = StableRange.learn(
                 train, validation, seed, stable_range
             )
+        if (
+            fine_change
+            and model is not None
+            and isinstance(model.model, RegionInventory)
+        ):
+            model.fine_change = FineChange.learn(train, validation, seed)
         if depletion and model is not None and isinstance(model.model, RegionInventory):
             model.depletion = Depletion.learn(
                 model.model.materials.parts, train, validation, seed, depletion
@@ -750,6 +759,8 @@ class Inventory:
             prior = self.depletion.predict(image, prior)
         if self.stable_range is not None:
             prior = self.stable_range.predict(image, prior)
+        if self.fine_change is not None:
+            prior = self.fine_change.predict(image, prior)
         if self.expansion is not None:
             prior = self.expansion.predict(self.model.bridge, image, prior)
         if self.link_cells is not None:

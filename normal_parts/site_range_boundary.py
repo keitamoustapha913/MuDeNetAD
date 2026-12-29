@@ -54,7 +54,11 @@ def examples(base, images, seed):
 
 
 def fit(base, images, seed):
-    data = examples(base, images, seed)
+    return fit_samples(examples(base, images, seed), seed)
+
+
+def fit_samples(data, seed):
+    """Train on two healthy sample groups and one synthetic group."""
     x = torch.from_numpy(data.reshape(-1, 9))
     n = data.shape[1]
     y = torch.cat([torch.zeros(2 * n), torch.ones(n)])
