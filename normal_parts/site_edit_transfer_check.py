@@ -129,7 +129,7 @@ def score(root, seed, source, target, k, context, *, repairs=None):
     return records
 
 
-def extend(root, previous, sources, *, repairs=None, targets=None):
+def extend(root, previous, sources, *, repairs=None, targets=None, mixtures=None):
     result = {
         seed: dict.fromkeys(METHODS, rows["bounded"]) for seed, rows in previous.items()
     }
@@ -138,6 +138,8 @@ def extend(root, previous, sources, *, repairs=None, targets=None):
             continue
         data = prepare(root, seed, regional_only=True)
         if data is not None:
+            if mixtures is not None:
+                mixtures[seed] = data[2][0].mix
             if targets is not None:
                 targets[seed] = data[2][0].materials
             kwargs = {} if repairs is None else {"repairs": repairs}

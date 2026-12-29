@@ -185,7 +185,9 @@ def check(
     palette=False,
     paired_damage=False,
     cell_damage=False,
+    relative_patch=False,
 ):
+    cell_damage = cell_damage or relative_patch
     paired_damage = paired_damage or cell_damage
     palette = palette or paired_damage
     pairs = pairs or palette
@@ -233,6 +235,7 @@ def check(
         from .site_edit_transfer_check import extend
 
         methods = transfer_methods
+        mixtures = {root: {} for root in roots}
         targets = {root: {} for root in roots}
         regional = {root: {} for root in roots}
         mobile = {
@@ -242,6 +245,7 @@ def check(
                 sources,
                 repairs=regional[root],
                 targets=targets[root] if pairs else None,
+                **({"mixtures": mixtures[root]} if relative_patch else {}),
             )
             if repair
             else extend(root, rows, sources)
@@ -305,6 +309,14 @@ def check(
         methods = local_cells.METHODS
         mobile = {
             root: local_cells.extend(root, rows, layouts[root])
+            for root, rows in mobile.items()
+        }
+    if relative_patch:
+        from . import site_relative_patch as patches
+
+        methods = patches.METHODS
+        mobile = {
+            root: patches.extend(root, rows, mixtures[root])
             for root, rows in mobile.items()
         }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
@@ -382,6 +394,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Review stable cells for damaged and foreign components after paired damage",
     )
+    parser.add_argument(
+        "--relative-patch",
+        action="store_true",
+        help="Review local appearance relative to learned mobile components",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -396,4 +413,5 @@ if __name__ == "__main__":
         palette=args.palette,
         paired_damage=args.paired_damage,
         cell_damage=args.cell_damage,
+        relative_patch=args.relative_patch,
     )
