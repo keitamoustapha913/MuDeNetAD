@@ -214,7 +214,9 @@ def check(
     peak_context=False,
     transition=False,
     material_presence=False,
+    direction_review=False,
 ):
+    material_presence = material_presence or direction_review
     transition = transition or material_presence
     peak_context = peak_context or transition
     item_injury = item_injury or peak_context
@@ -634,6 +636,14 @@ def check(
 
         methods = presence.METHODS
         mobile = {root: presence.extend(root, rows) for root, rows in mobile.items()}
+    if direction_review:
+        from . import site_direction_review as directions
+
+        methods = directions.METHODS
+        mobile = {
+            root: directions.extend(root, rows, inventories[root])
+            for root, rows in mobile.items()
+        }
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -854,6 +864,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Check learned regions for missing color ranges",
     )
+    parser.add_argument(
+        "--direction-review",
+        action="store_true",
+        help="Reconcile ambiguous orientations using predicted partner lengths",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -897,4 +912,5 @@ if __name__ == "__main__":
         peak_context=args.peak_context,
         transition=args.transition,
         material_presence=args.material_presence,
+        direction_review=args.direction_review,
     )

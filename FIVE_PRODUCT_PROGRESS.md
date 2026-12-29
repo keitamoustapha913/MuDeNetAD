@@ -32,18 +32,18 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 The experimental pipeline passes **15 of 15 pooled targets** at both seeds with the [opening boundary check](SITE_BOUNDARY_SUPPORT.md). It trims excess warnings along bag edges. Removing one influential photo can still bring screw-bag structural Dice below 85%. The [smooth object check](SITE_SMOOTH_INSERT.md) recovered two missed bags and improved a third outline in each run, leaving 6 of 82 damaged bags with no overlap at that stage. The [independent surface check](SITE_SINGLE_SURFACE.md) narrowed one oversized warning. The [contour inventory check](SITE_CONTOUR_INVENTORY.md) improved duplicate localization and removed two and four healthy alarms. The [color and texture review](SITE_COLOR_SUPPORT.md) then improved the outlines of two damaged bags in each run without changing the misses. The [scale and angular texture review](SITE_RADIAL_REVIEW.md) reduced complete misses to 5 and 4 of 82 damaged bags. The [sector completion network and profile checks](SITE_SECTOR_COMPLETION.md) improved ten damaged bags and left two complete misses per run. The [insertion network](SITE_INSERT_BOUNDARY.md) refined four more outlines in each run. The [endpoint checks](SITE_TIP_CONTEXT.md) recovered a tear and improved one faint surface. One of 82 damaged bags remains a complete miss in both runs. The [item surface network](SITE_ITEM_SURFACE.md) recovered one damaged breakfast box in each run, leaving 32 and 31 complete misses out of 90. The [centered item network](SITE_ITEM_INJURY.md) reduced these to 28 and 29. The [two-network agreement check](SITE_PEAK_CONTEXT.md) reduced these to 26 and 28 without new healthy alarms. The [shared color transition check](SITE_TRANSITION.md) recovered two damaged connectors in each run and part of one missed breakfast box in the second run.
 
-The [regional material check](SITE_MATERIAL_PRESENCE.md) recovered all remaining logical breakfast box misses. Both runs now overlap 557 of 561 logical cases. The four misses are all screw bags. Pairs show seeds 42 and 7.
+The [regional material check](SITE_MATERIAL_PRESENCE.md) recovered all remaining logical breakfast box misses. The [direction review](SITE_DIRECTION_REVIEW.md) recovered the last four missed screw bags. Both runs now overlap all 561 logical defects. Eleven logical cases per run still scored below 50% Dice. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Juice bottle | 86.872 / 87.011 | 85.876 / 86.092 | 86.758 / 86.917 |
 | Breakfast box | 87.555 / 86.508 | 86.221 / 85.255 | 87.243 / 86.216 |
-| Screw bag | 95.468 / 95.276 | 85.227 / 85.256 | 95.262 / 95.076 |
+| Screw bag | 95.553 / 95.352 | 85.227 / 85.256 | 95.344 / 95.150 |
 | Pushpins | 91.818 / 91.814 | 85.540 / 86.111 | 91.726 / 91.733 |
 | Splicing connectors | 95.492 / 95.432 | 85.472 / 85.685 | 94.955 / 94.910 |
-| **All five** | **92.138 / 91.888** | **85.996 / 85.493** | **91.538 / 91.264** |
+| **All five** | **92.165 / 91.913** | **85.996 / 85.493** | **91.563 / 91.287** |
 
-Mean combined Dice per defective photo reached 76.223% and 76.065%. There were four complete logical misses per run, 40 and 39 structural misses, and 6 and 9 healthy alarms. The detector still uses engineered rules and has benefited from benchmark feedback.
+Mean combined Dice per defective photo reached 76.582% and 76.417%. There were 40 and 39 structural misses and 6 and 9 healthy alarms. The detector still uses engineered rules and has benefited from benchmark feedback.
 
 ### Earlier improvements
 
