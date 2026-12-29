@@ -1,4 +1,4 @@
-# Shared inventory results through the compact component occlusion experiment
+# Shared inventory results through the component mix and material spread experiments
 
 Each product uses the same discovery procedure with the same options, refitted on its own healthy photos. The procedure selects among specialized models. The networks learn some component properties and relationships, while the selection logic, some shape assumptions and many decisions remain engineered. The same benchmark photos guided development. Independent generalization is unproven.
 
@@ -6,14 +6,14 @@ We pooled pixel counts from separate product evaluations and paired replays. The
 
 | Product | Logical Dice | Structural Dice | Combined Dice | Structural misses |
 |---|---:|---:|---:|---:|
-| [Juice bottle](SITE_MOTION_FOREGROUND.md) | 86.758 / 86.894% | 85.838 / 86.092% | 86.653 / 86.816% | 2 / 0 |
-| [Breakfast box](SITE_HIGHLIGHT.md) | 87.470 / 85.475% | 89.193 / 88.437% | 87.870 / 86.164% | 21 / 22 |
+| [Juice bottle](SITE_VARIANT_SPREAD.md) | 86.911 / 87.057% | 85.838 / 86.092% | 86.787 / 86.957% | 2 / 0 |
+| [Breakfast box](SITE_MIX_RANGE.md) | 87.470 / 86.467% | 89.193 / 88.437% | 87.870 / 86.922% | 21 / 22 |
 | [Screw bag](SITE_OCCLUSION.md) | 89.111 / 90.352% | 85.073 / 85.520% | 89.035 / 90.257% | 2 / 3 |
 | [Pushpins](SITE_COLOR_FRINGE.md) | 91.396 / 91.623% | 85.754 / 86.098% | 91.308 / 91.541% | 3 / 3 |
 | [Splicing connectors](SITE_SPAN_DETAIL.md) | 94.060 / 94.031% | 87.538 / 87.194% | 93.722 / 93.676% | 1 / 0 |
-| **All five** | **89.690 / 89.728%** | **87.992 / 87.578%** | **89.529 / 89.525%** | **29 / 28** |
+| **All five** | **89.712 / 89.953%** | **87.992 / 87.578%** | **89.549 / 89.729%** | **29 / 28** |
 
-All fifteen pooled targets passed in both replays. The [thin object](SITE_STROKE.md), [material origin](SITE_ORIGIN.md) and [missing ingredient](SITE_DEPLETION.md) experiments affect only breakfast boxes here. The learned origin check is shown. The [stable range check](SITE_STABLE_RANGE.md) with neural boundary refinement recovered two more damaged boxes in each run. The [fine detail network](SITE_FINE_CHANGE.md) found two cracks in the remaining empty predictions. The [overlay check](SITE_OVERLAY.md) and [neighborhood predictions](SITE_INVENTORY_ZONE.md) recovered seven and eleven further damaged boxes. The [surface reflection check](SITE_SHINE.md) recovered four more per run. The [learned reflection warning](SITE_HIGHLIGHT.md) matched the direct check on all per-photo counts. A direct texture measurement localized the one additional logical defect more accurately. The [span path check](SITE_SPAN_PATH.md), [aligned support check](SITE_ALIGNED_SUPPORT.md) and [part detail network](SITE_PART_DETAIL.md) changed only connectors. The [wire attachment and surface check](SITE_SPAN_DETAIL.md) recovered six more damaged connectors per seed. The [direction check](SITE_REDIRECT.md) recovered four and three logical defects in screw bags. The [occlusion review](SITE_OCCLUSION.md) recovered the last missed logical bag in each run. The bottle and pushpin rows retain their preceding counts. Screw bags cleared 85% structural Dice by only 0.073 percentage points at seed 42. Logical misses affected 1 and 2 of 561 photos, structural misses 29 and 28 of 432, and false alarms 8 and 9 of 575 healthy photos.
+All fifteen pooled targets passed in both replays. The [thin object](SITE_STROKE.md), [material origin](SITE_ORIGIN.md) and [missing ingredient](SITE_DEPLETION.md) experiments affect only breakfast boxes here. The learned origin check is shown. The [stable range check](SITE_STABLE_RANGE.md) with neural boundary refinement recovered two more damaged boxes in each run. The [fine detail network](SITE_FINE_CHANGE.md) found two cracks in the remaining empty predictions. The [overlay check](SITE_OVERLAY.md) and [neighborhood predictions](SITE_INVENTORY_ZONE.md) recovered seven and eleven further damaged boxes. The [surface reflection check](SITE_SHINE.md) recovered four more per run. The [learned reflection warning](SITE_HIGHLIGHT.md) matched the direct check on all per-photo counts. A direct texture measurement localized the one additional logical defect more accurately. The [span path check](SITE_SPAN_PATH.md), [aligned support check](SITE_ALIGNED_SUPPORT.md) and [part detail network](SITE_PART_DETAIL.md) changed only connectors. The [wire attachment and surface check](SITE_SPAN_DETAIL.md) recovered six more damaged connectors per seed. The [direction check](SITE_REDIRECT.md) recovered four and three logical defects in screw bags. The [occlusion review](SITE_OCCLUSION.md) recovered the last missed logical bag in each run. The [component count range](SITE_MIX_RANGE.md) recovered the last logical breakfast box at seed 7. The [material spread check](SITE_VARIANT_SPREAD.md) located one overfilled bottle at both seeds. Pushpins retain their preceding counts. Screw bags cleared 85% structural Dice by only 0.073 percentage points at seed 42. Logical misses affected 0 of 561 photos at both seeds, structural misses 29 and 28 of 432, and false alarms 8 and 9 of 575 healthy photos.
 
 ## Giving each defective photo equal weight
 
@@ -21,8 +21,8 @@ The following means use the same predicted masks. A complete miss contributes ze
 
 | Product | Logical mean | Structural mean | Combined mean | Logical misses |
 |---|---:|---:|---:|---:|
-| Juice bottle | 86.77 / 85.55% | 72.01 / 73.12% | 80.89 / 80.60% | 1 / 1 |
-| Breakfast box | 83.59 / 81.24% | 56.01 / 54.93% | 69.24 / 67.55% | 0 / 1 |
+| Juice bottle | 87.41 / 86.20% | 72.01 / 73.12% | 81.28 / 80.99% | 0 / 0 |
+| Breakfast box | 83.59 / 82.39% | 56.01 / 54.93% | 69.24 / 68.10% | 0 / 0 |
 | Screw bag | 75.39 / 76.49% | 76.76 / 76.52% | 75.90 / 76.50% | 0 / 0 |
 | Pushpins | 85.48 / 86.29% | 78.66 / 79.38% | 82.27 / 83.03% | 0 / 0 |
 | Splicing connectors | 84.47 / 84.36% | 67.08 / 67.57% | 76.81 / 76.97% | 0 / 0 |
@@ -33,10 +33,10 @@ For each score divide twice the overlap by predicted area plus annotated area. A
 
 | Product | Seed | Healthy predicted | Logical predicted | Logical annotated | Logical overlap | Structural predicted | Structural annotated | Structural overlap |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Juice bottle | 42 | 1550 | 3057271 | 3291084 | 2754515 | 481596 | 493257 | 419062 |
-| Juice bottle | 7 | 2817 | 2839781 | 3291084 | 2664893 | 498583 | 493257 | 428162 |
+| Juice bottle | 42 | 1550 | 3065911 | 3291084 | 2763148 | 481596 | 493257 | 419062 |
+| Juice bottle | 7 | 2817 | 2848693 | 3291084 | 2673768 | 498583 | 493257 | 428162 |
 | Breakfast box | 42 | 208 | 4648964 | 4566898 | 4030628 | 1325128 | 1447627 | 1236643 |
-| Breakfast box | 7 | 0 | 4534821 | 4566898 | 3889859 | 1310982 | 1447627 | 1219817 |
+| Breakfast box | 7 | 0 | 4625573 | 4566898 | 3974249 | 1310982 | 1447627 | 1219817 |
 | Screw bag | 42 | 1603 | 6426021 | 6974841 | 5971542 | 142980 | 148078 | 124488 |
 | Screw bag | 7 | 0 | 7637593 | 6974841 | 6601336 | 144723 | 148078 | 125202 |
 | Pushpins | 42 | 97 | 1877908 | 2078659 | 1808110 | 31208 | 32867 | 27515 |
@@ -54,6 +54,6 @@ python -m normal_parts.site_inventory_check juice_bottle breakfast_box screw_bag
   --partial --local --unseen --fragment --extra-shape --color-fringe --break-check --site-completion --surface-patch --recolored --unassigned --axis-paths --interior --bare-ends --end-profile --tip-rank --patch-memory --wave-mode wave_conditional --arc-search \
   --radial-scale direct --outline stat --outline-core --ragged-edge --edges --aperture --paired-boundary --color-extent --color-reach --pair-review --short-extra --opening-review --surface-loss --turn-review --redirect --occlusion --color-choice --arc-texture --dim-span --dim-mask --smooth-span learned --rim-color learned --faint-opening anchored \
   --span-texture --partner direct --link-cells learned --span-residual --span-path both --aligned-support --part-detail aligned --span-detail --expansion \
-  --occupancy learned-depth --contrast --spread --scuff --stroke --origin learned --depletion learned --stable-range learned --fine-change --overlay --zone --shine learned \
+  --occupancy learned-depth --contrast --spread --scuff --stroke --origin learned --depletion learned --stable-range learned --fine-change --overlay --zone --shine learned --mix-range --variant-spread \
   --foreground --motion-interior --motion-context --motion-frame
 ```
