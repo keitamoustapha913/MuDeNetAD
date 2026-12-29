@@ -55,6 +55,7 @@ from .site_span_agreement import SpanAgreement
 from .site_span_path import SpanPath
 from .site_span_residual import SpanResidual
 from .site_span_texture import SpanTexture
+from .site_stable_range import StableRange
 from .site_stroke import Stroke
 from .site_surface_loss import SurfaceLoss
 from .site_surface_patch import SurfacePatch
@@ -103,6 +104,7 @@ class Inventory:
     stroke: Stroke | None = None
     origin: Origin | None = None
     depletion: Depletion | None = None
+    stable_range: StableRange | None = None
     span_residual: SpanResidual | None = None
     span_path: SpanPath | None = None
     aligned_support: AlignedSupport | None = None
@@ -174,6 +176,7 @@ class Inventory:
         stroke=False,
         origin=None,
         depletion=None,
+        stable_range=None,
         foreground=False,
         motion_interior=False,
         motion_context=False,
@@ -377,6 +380,14 @@ class Inventory:
         if origin and model is not None and isinstance(model.model, RegionInventory):
             model.origin = Origin.learn(
                 model.model.materials.parts, train, validation, seed, origin
+            )
+        if (
+            stable_range
+            and model is not None
+            and isinstance(model.model, RegionInventory)
+        ):
+            model.stable_range = StableRange.learn(
+                train, validation, seed, stable_range
             )
         if depletion and model is not None and isinstance(model.model, RegionInventory):
             model.depletion = Depletion.learn(
@@ -737,6 +748,8 @@ class Inventory:
             prior = self.origin.predict(image, prior)
         if self.depletion is not None:
             prior = self.depletion.predict(image, prior)
+        if self.stable_range is not None:
+            prior = self.stable_range.predict(image, prior)
         if self.expansion is not None:
             prior = self.expansion.predict(self.model.bridge, image, prior)
         if self.link_cells is not None:
