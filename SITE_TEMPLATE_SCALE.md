@@ -42,6 +42,10 @@ Both seeds pass all 15 pooled targets on this development benchmark. No alarms o
 
 The structural result is sensitive to individual bags. Removing damaged bag 061 from the calculation lowers pooled structural Dice to 84.768 / 84.058%. The two seeds use the same test images. Benchmark feedback informed the design, including the response to the reflection. The system still uses engineered routing, shape assumptions and thresholds. These results do not establish blind generalization or fully neural discovery.
 
+## Full refit
+
+A fresh end-to-end run of `--template-scale` finished successfully. All five product rows and the combined row matched the replay above to the displayed precision at both seeds. The run reproduced 521 / 520 logical and 320 / 319 structural photos with overlap, for 841 / 839 of 993 defective photos in total. Neither seed raised a healthy alarm. This check covers the template-scale configuration before the later paired attachment and link continuity reviews. It uses the same benchmark images.
+
 ## Reproduction
 
 Set the [five dataset roots](SITE_SWAP_INVENTORY.md#reproduction) and run
