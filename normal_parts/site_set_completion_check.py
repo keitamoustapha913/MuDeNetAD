@@ -516,9 +516,11 @@ def run(
     template_gaps=False,
     conditional_tint=False,
     pair_support=False,
+    template_scale=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    pair_support = pair_support or template_scale
     conditional_tint = conditional_tint or pair_support
     template_gaps = template_gaps or conditional_tint
     insert_shapes = insert_shapes or template_gaps
@@ -666,6 +668,12 @@ def run(
                 routed[-1] = review_scores(
                     root, paths, routed[-1], [model] * routed[-1].shape[1], tint.propose
                 )
+        if template_scale and use_templates and alternative is not None:
+            from . import site_template_scale
+
+            routed[-1] = template_review(
+                root, paths, routed[-1], site_template_scale, group=group
+            )
         if all_defects:
             labels = [p.parent.name for p in paths]
             report(root.name, routed[-1], labels)
@@ -859,6 +867,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Check disputed lengths against healthy contour pairs and residual texture",
     )
+    mode.add_argument(
+        "--template-scale",
+        action="store_true",
+        help="Search for extra copies at unfamiliar scales after confirming the inventory",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -898,4 +911,5 @@ if __name__ == "__main__":
         args.template_gaps,
         args.conditional_tint,
         args.pair_support,
+        args.template_scale,
     )

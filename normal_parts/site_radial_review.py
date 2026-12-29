@@ -38,11 +38,15 @@ def unusual(x, mean):
 
 
 def search(gray, points, model):
-    template = model.pattern
+    return scale_search(
+        gray, points, model.pattern, model.boundary, 3 * model.population.radius
+    )
+
+
+def scale_search(gray, points, template, boundary, unit):
     half = len(template) // 2
-    unit = 3 * model.population.radius
     step = max(1, round(unit / 7))
-    allowed = model.boundary.astype("B").copy()
+    allowed = boundary.astype("B").copy()
     for _, x, y in points:
         cv.circle(allowed, (int(x), int(y)), half, 0, -1)
     profile = radial(template, half, half, half).mean(1)
