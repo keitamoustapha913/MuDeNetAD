@@ -213,7 +213,9 @@ def check(
     item_injury=False,
     peak_context=False,
     transition=False,
+    material_presence=False,
 ):
+    transition = transition or material_presence
     peak_context = peak_context or transition
     item_injury = item_injury or peak_context
     item_surface = item_surface or item_injury
@@ -627,6 +629,11 @@ def check(
 
         methods = transitions.METHODS
         mobile = transitions.extend(mobile)
+    if material_presence:
+        from . import site_material_presence as presence
+
+        methods = presence.METHODS
+        mobile = {root: presence.extend(root, rows) for root, rows in mobile.items()}
     if motion and all({42, 7}.issubset(rows) for rows in mobile.values()):
         return report_covered(mobile, methods)
     for root in roots:
@@ -842,6 +849,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn a shared damage outline from local color transitions",
     )
+    parser.add_argument(
+        "--material-presence",
+        action="store_true",
+        help="Check learned regions for missing color ranges",
+    )
     args = parser.parse_args()
     check(
         args.roots,
@@ -884,4 +896,5 @@ if __name__ == "__main__":
         item_injury=args.item_injury,
         peak_context=args.peak_context,
         transition=args.transition,
+        material_presence=args.material_presence,
     )
