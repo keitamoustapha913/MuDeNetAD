@@ -20,6 +20,7 @@ from . import site_gap_mass as gap_mass
 from . import site_inventory_outlines as outlines
 from . import site_local_mix as mix
 from . import site_local_reference as reference
+from . import site_material_flow as material_flow
 from . import site_moving_members as members
 from . import site_pair_displacement as displacement
 from . import site_part_vote as part_vote
@@ -114,7 +115,9 @@ def run(
     envelope=False,
     surfaces=False,
     pose=False,
+    materials=False,
 ):
+    pose = pose or materials
     surfaces = surfaces or pose
     envelope = envelope or surfaces
     footprint = footprint or envelope
@@ -166,6 +169,8 @@ def run(
         policies = envelope_review.POLICIES
     if surfaces:
         policies = poses.POLICIES if pose else palette.POLICIES
+    if materials:
+        policies = material_flow.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -190,6 +195,7 @@ def run(
         names = [p.parent.name for p in paths]
         categories.extend(names)
         candidate = mix.discover(train, labels) if mixture else None
+        prepared = material_flow.prepare(root, train) if materials else None
         distances = None
         for seed, rows in totals.items():
             if refine and seed in qualified:
@@ -437,8 +443,25 @@ def run(
                     counts[:, envelope_review.POLICIES.index("matched")],
                     changes,
                     truth,
-                    policies=policies,
+                    policies=poses.POLICIES if pose else palette.POLICIES,
                 )
+            if materials:
+                supported = (
+                    texture_masks[:, 1] | mix_masks[:, 1] | color_masks[:, -1]
+                ).any((1, 2))
+                prior = counts[:, -1]
+                updates_flow = (
+                    material_flow.inspect(
+                        prepared,
+                        seed,
+                        supported,
+                        prior[:, 0] > 0,
+                        color_masks[:, 0].any((1, 2)),
+                    )
+                    if prepared is not None
+                    else None
+                )
+                counts = palette.combine(prior, updates_flow, truth, policies=policies)
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -451,6 +474,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--materials",
+        action="store_true",
+        help="Inspect learned material mixtures and local texture likelihoods",
+    )
     modes.add_argument(
         "--pose",
         action="store_true",
@@ -570,4 +598,5 @@ if __name__ == "__main__":
         envelope=args.envelope,
         surfaces=args.surfaces,
         pose=args.pose,
+        materials=args.materials,
     )
