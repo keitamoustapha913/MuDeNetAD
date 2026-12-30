@@ -781,3 +781,42 @@ for seed in 42 7; do
 done
 python -m normal_parts.variant_positions_results "${roots[@]}"
 ```
+
+## Learning how a link relates to its two ends
+
+Connectors accounted for 1,540,651 annotated pixels in 82 completely missed logical cases at seed 42. A detector could find both end pieces and still overlook a missing link, an extra link, a color incompatible with their size or a connection between different rows. We tested [paired links](normal_parts/paired_links.py) on the same five datasets, keeping every earlier nonempty prediction.
+
+We search both axes for two separated regions of strong color after removing narrow features. The more frequent orientation must work in at least 95% of normal training photos. Only connectors qualified. At a working width of 320 pixels we estimate both spans and search the space between them for connected paths. All 360 healthy training photos and 60 validation photos had one path. The current algorithm requires that observation before fitting. It cannot learn a product with a different normal number of paths.
+
+Two small neural regressors train on normal photographs. One predicts mean support height from median path color. The other sees one support's height and where the path meets it relative to its center, then predicts the opposite attachment offset. We train in both directions. Each error limit is the largest healthy training or validation error plus one working pixel.
+
+Three checks supply separate predictions, in order of precedence.
+
+- **Link.** An empty gap highlights the space between the supports. Multiple paths, unusually thick links or unfamiliar colors highlight the visible link pixels. A check for continuous bright runs keeps white wires from looking absent.
+- **Size.** When heights disagree, each end estimates the expected size of the other. Otherwise we use the color prediction. Displacement from the attachment determines which edges to extend or trim. We include the visible link.
+- **Attachment.** If the two offsets disagree with the network's predictions, we highlight a band between the observed offsets relative to the line joining the centers.
+
+These are controls on the selected warnings. They do not measure how a later check would perform if an earlier check were removed. The path detector, two-support assumption, thresholds, mask shapes and precedence are engineered. Test feedback informed the white-wire check and the direction of the size correction. No product name or annotation enters fitting.
+
+### Five-product standalone results
+
+Pairs give seeds 42 / 7. Connector logical Dice rose from 79.05 / 78.99% to 94.28 / 94.26%. The three checks added 24, 21 and 23 logical overlaps respectively, raising coverage from 26 to 94 of 108. Mean logical Dice per connector photo increased from 22.12 / 21.99% to 75.53 / 75.40%. Combined Dice reached 91.51 / 92.10%. No healthy connector triggered an alarm.
+
+| Added warnings | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Mean combined Dice per defective photo (%) |
+|---|---:|---:|---:|---:|
+| Previous | 83.72 / 83.08 | 48.73 / 49.45 | 80.76 / 80.13 | 31.74 / 32.17 |
+| Link | 84.83 / 84.20 | 49.23 / 49.93 | 81.84 / 81.21 | 34.31 / 34.73 |
+| Size | 84.64 / 84.01 | 48.55 / 49.28 | 81.58 / 80.96 | 33.61 / 34.03 |
+| Attachment | 84.85 / 84.22 | 48.73 / 49.45 | 81.84 / 81.21 | 33.72 / 34.14 |
+| All three | 86.83 / 86.20 | 49.05 / 49.75 | 83.68 / 83.05 | 38.14 / 38.57 |
+
+Across all five, predictions overlapped 388 / 391 of 561 logical cases and only 70 / 74 of 432 damaged products. Healthy alarms remained 0 / 1 out of 575. The size check alone reduced pooled structural Dice because missing fragments can trigger broad warnings on both supports. Connector structural Dice remains low and sensitive to the earlier predictions (18.25 / 43.98%). Fourteen logical connectors were still missed at each seed, including small interruptions of the link. Results remain retrospective.
+
+Fresh fits from the original photos reproduced every archived entry at both seeds. The [archive](normal_parts_paired_links_results.json.xz) stores the selected check and pixel counts for each warning. The [recount](normal_parts/paired_links_results.py) validates counts against the annotation totals and combines them with previous decisions. Use the same five roots.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.paired_links "$seed" "${roots[@]}"
+done
+python -m normal_parts.paired_links_results "${roots[@]}"
+```
