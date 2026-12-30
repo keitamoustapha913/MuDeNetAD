@@ -76,7 +76,7 @@ def support(view, scores, tolerance):
     return votes[j], np.flatnonzero(near[j])
 
 
-def propose(view, scores, rows, expected, shape, limit, unit, area):
+def propose(view, scores, rows, expected, shape, limit, unit, area, *, refine=None):
     strength, ids = support(view, scores, round(unit * 0.65))
     if strength <= limit or locate(rows, expected) is not None:
         return None, None
@@ -90,6 +90,8 @@ def propose(view, scores, rows, expected, shape, limit, unit, area):
         axis = np.median(direction[idx], 0)
         axis = axis / np.linalg.norm(axis)
         length = np.median(spans[idx, 0])
+        if refine is not None:
+            axis = refine(origin, axis, length)
         side = axis[::-1] * [1, -1] * expected.min() * 0.1
         corners = [
             origin + axis * t + sg * side
@@ -109,7 +111,7 @@ def propose(view, scores, rows, expected, shape, limit, unit, area):
     return single, single
 
 
-def inspect(root, paths, areas, reviewer, seed):
+def inspect(root, paths, areas, reviewer, seed, *, align=None):
     expected = np.asarray(reviewer.sizes)
     if len(expected) != 2 or min(expected) <= 0 or reviewer.unit < 2:
         return
@@ -146,5 +148,13 @@ def inspect(root, paths, areas, reviewer, seed):
         v = observe(im, scale)
         rows = ext.crops(im, ext.proposals(im), scale)[0][::2]
         yield propose(
-            v, score(v), rows, expected, im.shape[:2], limit, reviewer.unit, area
+            v,
+            score(v),
+            rows,
+            expected,
+            im.shape[:2],
+            limit,
+            reviewer.unit,
+            area,
+            refine=align(im) if align else None,
         )

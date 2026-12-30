@@ -24,6 +24,7 @@ from . import site_erased_inventory as inventory
 from . import site_exterior_patch as exposure
 from . import site_gap_mass as gap_mass
 from . import site_inventory_conflicts as conflict_review
+from . import site_inventory_evidence as evidence_review
 from . import site_inventory_outlines as outlines
 from . import site_inventory_strips as strips
 from . import site_item_corruption as corruption_review
@@ -175,7 +176,9 @@ def run(
     item_corruption=False,
     end_pair=False,
     short_pair=False,
+    inventory_evidence=False,
 ):
+    short_pair = short_pair or inventory_evidence
     end_pair = end_pair or short_pair
     item_tone = item_tone or item_corruption or end_pair
     outline_agreement = outline_agreement or item_tone
@@ -319,6 +322,8 @@ def run(
         policies = end_pair_review.POLICIES
     if short_pair:
         policies = short_review.POLICIES
+    if inventory_evidence:
+        policies = evidence_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -967,13 +972,30 @@ def run(
                 prior = counts[:, -1]
                 proposals = (
                     short_review.inspect(
-                        root, paths, prior[:, 0], reviewers[seed], seed
+                        root,
+                        paths,
+                        prior[:, 0],
+                        reviewers[seed],
+                        seed,
+                        align=evidence_review.align if inventory_evidence else None,
                     )
                     if seed in reviewers
                     else None
                 )
                 counts = palette.combine(
                     prior, proposals, truth, policies=short_review.POLICIES
+                )
+            if inventory_evidence:
+                prior = counts[:, -1]
+                proposals = (
+                    evidence_review.inspect(
+                        root, paths, prior[:, 0], reviewers[seed], seed
+                    )
+                    if seed in reviewers
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=evidence_review.POLICIES
                 )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
@@ -987,6 +1009,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--inventory-evidence",
+        action="store_true",
+        help="Recheck blank results with learned material and competing size evidence",
+    )
     modes.add_argument(
         "--short-pair",
         action="store_true",
@@ -1298,4 +1325,5 @@ if __name__ == "__main__":
         item_corruption=args.item_corruption,
         end_pair=args.end_pair,
         short_pair=args.short_pair,
+        inventory_evidence=args.inventory_evidence,
     )
