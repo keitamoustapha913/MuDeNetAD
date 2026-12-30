@@ -47,19 +47,18 @@ def compare(tone, position, points, radius, shape):
     )
 
 
-def inspect(root, paths, areas, seed):
+def samples(root, paths, areas, describe):
     train = load_normals(root / "train/good")
     group = sets.discover(train)
     if group is None:
         return
-    changes = {}
     for cell, params, _, radius in regions(train, group):
 
         def sample(im, cell=cell, params=params, radius=radius):
             pts = context.centers(im, cell, params)
             if pts is None:
                 return None, None
-            return pts, density.samples(im, pts, radius, spare=False)
+            return pts, describe(im, pts, radius)
 
         bank = [sample(im)[1] for im in train[::3]]
         held = [sample(im)[1] for im in load_normals(root / "validation/good")]
@@ -73,7 +72,15 @@ def inspect(root, paths, areas, seed):
                     selected[i] = (pts, patch)
         if not selected:
             continue
-        bank = np.stack(bank)
+        yield np.stack(bank), held, selected, radius, train.shape[1:3]
+
+
+def inspect(root, paths, areas, seed):
+    def describe(im, pts, radius):
+        return density.samples(im, pts, radius, spare=False)
+
+    changes = {}
+    for bank, held, selected, radius, shape in samples(root, paths, areas, describe):
         query = np.stack(held + [v[1] for v in selected.values()])
         tone = context.consensus(
             (predict(bank, query, seed + k) for k in range(3)), len(held)
@@ -82,9 +89,7 @@ def inspect(root, paths, areas, seed):
             (context.predict(bank, query, seed + k, "xy") for k in range(3)), len(held)
         )
         for i, a, b in zip(selected, tone, position, strict=True):
-            for j, mask in enumerate(
-                compare(a, b, selected[i][0], radius, train.shape[1:3])
-            ):
+            for j, mask in enumerate(compare(a, b, selected[i][0], radius, shape)):
                 if mask is not None:
                     changes[i, j] = changes.get((i, j), False) | mask
     for i in range(len(paths)):

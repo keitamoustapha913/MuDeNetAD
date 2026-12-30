@@ -47,6 +47,23 @@ The [item appearance comparison](#does-the-color-of-the-whole-item-help) recover
 
 **15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 377 / 371 of 432 damaged products and 545 / 538 of 561 logical cases. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 74.508 / 73.612%. These are retrospective results with engineering choices informed by test failures.
 
+## Can synthetic changes teach the network to find small defects?
+
+This optional experiment is excluded from the headline scores because it was sensitive to initialization. The [crop network](normal_parts/site_item_corruption.py) sees whole items, including edges outside the earlier patch search. During training it sees only healthy crops with soft, irregular inserts copied from other items or made by changing brightness and color. The network predicts which pixels changed. At evaluation we average its scores after undoing four rotations with and without reflection. We only check photos that had no prior warning.
+
+| Breakfast box measurement | Item tone | Validation limit | Training and validation limit |
+|---|---:|---:|---:|
+| Pooled structural Dice (%) | 85.942 / 85.923 | 85.973 / 85.881 | 85.973 / 85.925 |
+| Mean structural Dice per damaged photo (%) | 39.248 / 35.660 | 40.829 / 35.926 | 40.829 / 35.926 |
+| Overlap out of 90 damaged boxes | 56 / 50 | 58 / 51 | 58 / 51 |
+| Healthy alarms out of 102 | 3 / 4 | 3 / 9 | 3 / 4 |
+
+For the first comparison we required a stronger signal than any healthy validation crop. The second also required exceeding every unmodified training crop. Fresh fits on 351 crops and replays of 275 prior predictions reproduced the changes. Seed 42 recovered 527 of 772 defective pixels on photo 054 and 392 of 678 on 055. Seed 7 recovered 112 of 746 on 065. Keeping prior results elsewhere gives mean combined Dice across all five products of 74.651 / 73.636%.
+
+We held the incoming predictions fixed and varied only the new network. With the stricter calibration, seeds 43 and 44 added one and zero healthy alarms to the first baseline. Seeds 8 and 9 added three and one to the second. None of these four runs recovered a damaged box. Even the two primary runs found different defects. We need more stable evidence before relying on this method.
+
+Use `python -B -m normal_parts.site_inventory_route --item-corruption .artifacts/cross/breakfast_box` for the whole chain at the two primary seeds. The stage comparison above reused previous counts, with normal item discovery and the crop network fitted afresh.
+
 ## Does the color of the whole item help?
 
 A dark patch can be normal on one piece of fruit and unusual on another. The [new review](normal_parts/site_item_tone.py) learns how normal patches vary with the color of the surrounding item. A second network sees the patch position without the item color. We take the geometric mean of their calibrated scores at each location. A strong response from just one model can still raise a warning. The outline follows the connected area above one quarter of the color model's response at the selected point.
