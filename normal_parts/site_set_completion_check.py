@@ -80,6 +80,7 @@ def profile_scores(
     attachment_identity=False,
     profile_inventory=False,
     pair_support=False,
+    profile_direction=False,
 ):
     from . import site_profile_completion as profiles
 
@@ -131,6 +132,7 @@ def profile_scores(
                 span_review=span_review,
                 profile_inventory=profile_inventory,
                 pair_support=pair_support,
+                profile_direction=profile_direction,
                 attachment_identity=attachment_identity and review is not None,
                 blend_indices=trained[3]
                 if blended_parts and visible_group is not None
@@ -206,6 +208,7 @@ def template_scores(
     attachment_identity=False,
     profile_inventory=False,
     pair_support=False,
+    profile_direction=False,
 ):
     from . import site_template_completion as template
 
@@ -237,6 +240,7 @@ def template_scores(
             blended_parts=blended_parts,
             profile_inventory=profile_inventory,
             pair_support=pair_support,
+            profile_direction=profile_direction,
             attachment_identity=attachment_identity,
         )
         if measured is not None:
@@ -606,9 +610,11 @@ def run(
     material_mixture=False,
     material_frame=False,
     misplaced_texture=False,
+    profile_direction=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    misplaced_texture = misplaced_texture or profile_direction
     material_frame = material_frame or misplaced_texture
     material_mixture = material_mixture or material_frame
     depression = depression or material_mixture
@@ -739,6 +745,7 @@ def run(
                 blended_parts=blended_parts,
                 profile_inventory=profile_inventory,
                 pair_support=pair_support,
+                profile_direction=profile_direction,
                 attachment_identity=attachment_identity,
             )
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
@@ -1073,6 +1080,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Localize material that appears outside its learned compartment",
     )
+    mode.add_argument(
+        "--profile-direction",
+        action="store_true",
+        help="Learn directions for overlapping profiles from normal endpoint pairs",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -1124,4 +1136,5 @@ if __name__ == "__main__":
         args.material_mixture,
         args.material_frame,
         args.misplaced_texture,
+        args.profile_direction,
     )

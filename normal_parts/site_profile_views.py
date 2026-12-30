@@ -217,6 +217,7 @@ def evaluate(
     attachment_identity=False,
     profile_inventory=False,
     pair_support=False,
+    profile_direction=False,
 ):
     ranker = fit(
         (
@@ -267,6 +268,16 @@ def evaluate(
             selected, pairs, detector, val, aligned[0][1], result
         )
 
+    direction = None
+    if profile_direction and review is not None:
+        from . import site_profile_direction
+
+        scale = detector[3]
+        spans = np.linalg.norm(pairs[:, :, 1] - pairs[:, :, 0], axis=2)
+        expected = np.rint(np.median(spans, axis=0) / scale * 10 - 1.5).astype(int)
+        third = max(rec[0][2] for rec in aligned[0][1])
+        direction = site_profile_direction.direction(selected, pairs, scale, seed)
+
     def verified():
         for i, group in enumerate(groups):
             mask = group[4]
@@ -282,6 +293,19 @@ def evaluate(
                     and verify(i, test[i], aligned[1][1][i])
                 )
                 group = [*group, confirmed]
+                if (
+                    direction is not None
+                    and not confirmed
+                    and mask is group[4]
+                    and mask.any()
+                    and not result[-1][i, index]
+                    and aligned[1][1][i][0][2] <= third
+                ):
+                    replacement = site_profile_direction.redirect(
+                        test[i], aligned[1][1][i], detector, direction, expected
+                    )
+                    if replacement is not None:
+                        mask = replacement
             if attachment_identity:
                 extra = (
                     attachment(test[i], aligned[1][1][i])
