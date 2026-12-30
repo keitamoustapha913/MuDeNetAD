@@ -1341,3 +1341,43 @@ for seed in 42 7; do
 done
 python -m normal_parts.grid_rim_results "${roots[@]}"
 ```
+
+## Following a bend and learning the expected direction
+
+The remaining pushpin misses looked almost straight near the base. A thin shaft can also lie several pixels away from the nominal template axis on an intact pin. We need to predict where the shaft belongs before treating an offset as evidence of damage.
+
+The [path experiment](normal_parts/grid_path.py) follows a narrow bright ridge in each aligned crop. Dynamic programming searches for a continuous path, allowing a sideways step of one pixel at a time. We average three adjacent rows and measure the offset from the center row of that window. An initial one-pixel error in this conversion shifted the fitted line. A straight synthetic strip now tests that its measured offset is zero.
+
+We fit a line to each reliable normal training path. Ridge regression then learns to predict its intercept and slope from the aligned color pattern of the body. The observed path supplies training targets automatically. The detector checks the mean distance from the predicted line and the displacement of the middle of the path relative to its ends. Their thresholds are 1.5 and 2 times the respective maxima on eligible healthy training and validation examples. We reject paths starting far from the expected base and cells with enough color for multiple objects.
+
+For the same detected cases we compare two masks. Both include the traced path. One also marks a fixed straight line and the other marks the expected line learned from the body. The comparison isolates the contribution of the learned line to drawing the mask. Both use the same learned detector. The width, path costs, signal gates and calibration margins remain engineered. Benchmark errors informed these choices.
+
+| Pushpin method | Structural Dice (%) | Mean per damaged photo (%) | Overlap out of 81 |
+|---|---:|---:|---:|
+| Previous | 83.87 / 84.08 | 75.57 / 75.13 | 76 / 75 |
+| Traced path and fixed line | 84.71 / 84.92 | 79.91 / 80.15 | 81 / 81 |
+| Traced path and learned line | 85.16 / 85.36 | 80.65 / 80.89 | 81 / 81 |
+
+The [records](normal_parts_grid_path_results.json) cover 13 changes. This deterministic review applies to both earlier runs. At seed 42 the final masks overlap 28,113 of 32,867 defective pixels with 33,155 predicted pixels. At seed 7 they overlap 28,199 with 33,201 predicted pixels. The fixed line fell short of the pooled target in both runs. Learning the expected line added 0.45 / 0.44 percentage points. Every damaged pushpin photo has some overlap, although several boundaries remain inaccurate.
+
+### Five-product benchmark after path tracing
+
+These are pooled Dice percentages for seeds 42 / 7. Combined Dice pools logical and structural localization. The thresholds are strictly above 80% logical, 85% structural and 80% combined, assessed separately per product.
+
+| Product | Logical | Structural | Combined | Structural photos with overlap |
+|---|---:|---:|---:|---:|
+| Juice bottle | 88.50 / 87.83 | 72.20 / 75.75 | 86.32 / 86.30 | 48 / 47 of 94 |
+| Breakfast box | 87.01 / 87.05 | 85.62 / 85.62 | 86.68 / 86.71 | 19 / 19 of 90 |
+| Screw bag | 88.43 / 86.42 | 54.89 / 55.69 | 87.87 / 85.94 | 38 / 33 of 82 |
+| Pushpins | 94.16 / 94.23 | 85.16 / 85.36 | 94.02 / 94.09 | 81 / 81 of 81 |
+| Splicing connectors | 94.28 / 94.26 | 86.23 / 86.07 | 93.87 / 93.85 | 36 / 36 of 85 |
+| All pooled | 89.93 / 89.15 | 81.07 / 81.97 | 89.07 / 88.48 | 222 / 216 of 432 |
+
+Thirteen of fifteen pooled thresholds pass. The remaining two concern structural localization on juice bottles and screw bags. Healthy alarms remain 0 / 1 of 575 and no logical prediction changed. Mean structural Dice per damaged photo across all products is 41.30 / 40.84%. The large difference from pooled Dice matters for small defects. The pushpin margin above target is narrow, the development benchmark is retrospective, and this experiment still depends on engineered grid and appearance checks. Generalization to unseen products remains unproven.
+
+Regenerate the records and [recount](normal_parts/grid_path_results.py) both seeds using the same five roots.
+
+```bash
+python -m normal_parts.grid_path "${roots[@]}"
+python -m normal_parts.grid_path_results "${roots[@]}"
+```
