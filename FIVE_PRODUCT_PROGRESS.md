@@ -1602,3 +1602,5 @@ The [patch matching experiment](SITE_PATCH_MATCH.md) raised standalone held-out 
 The [full-circle hybrid run](SITE_ENDPOINT_CIRCLE.md#complete-five-product-verification) passed all 15 pooled thresholds at both seeds with 91.183 / 91.027% combined Dice and no healthy alarms. This precedes the gap and item reviews.
 
 [Cross-product crop recognition](SITE_CROP_IDENTITY.md) improved retrieval of rotated and shifted regions. Even perfect selection of the available whole regions could touch only 27 of 137 logical screw bags. Combining direct matches with the shared patch classifier on collections with stable counts raised combined Dice to 37.50 / 37.54% but reduced structural Dice and increased healthy alarms. This remains a separate experiment.
+
+[Learning regions from healthy variation](SITE_EXPECTED_REGIONS.md) allowed the standalone network to mark locations even when no object was visible. With wider context and leave-one-out calibration, pooled structural Dice rose from 14.77 / 13.56% to 21.88 / 20.83%. Breakfast boxes drove the gain. Combined Dice declined on the other four products in both runs, so the default remained unchanged.
