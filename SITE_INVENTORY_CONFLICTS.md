@@ -232,3 +232,20 @@ Three small networks each trained on 1,200 normal crops with simulated color shi
 | With nearby context | 82.756 / 82.495 | 72.698 / 73.587 | 76 / 77 |
 
 We refitted the new stage for seeds 42 and 7 and replayed all 341 bags against existing decisions. Four damaged bags improved (048, 049, 052, 053). Three regressed (050, 056, 073). On 049, removing a second incorrect warning raised Dice from 36.0 / 50.2% to 75.7 / 78.1%. On 052 the second run recovered 318 of 321 pixels but included 250 extra pixels. Healthy and logical warnings stayed unchanged. Earlier product counts were retained for the other four categories. These are development results. Use `--tint-context` in place of `--chroma-outline` for the integrated run.
+
+## Checking a repeating surface
+
+A damaged thread can still look metallic. We aligned the two recurring lengths in 306 training and 50 validation photos where both contours could be located. We oriented the strips from the dimmer end. The median difference between healthy strips and shifted copies was smallest at a shift of four samples among shifts from one to ten. We used that spacing to measure how much the pattern changes along each part.
+
+The check only reviews empty decisions. The mean difference must exceed the maximum on healthy examples (15.41). If even the lower quarter of differences exceeds its healthy maximum (9.68), we mark the sampled span. An isolated interruption can instead indicate that two separate objects were grouped into a single long part. If the longer strip contains a window darker than the first percentile of normal examples, we check for distinct anchors and project the length difference from both possible short parts.
+
+| Screw bag metric | Incoming | Sustained error only | Including interrupted span |
+|---|---:|---:|---:|
+| Logical Dice (%) | 94.846 / 91.903 | 94.846 / 91.903 | 94.846 / 91.916 |
+| Structural Dice (%) | 82.756 / 82.495 | 82.952 / 82.692 | 82.952 / 82.692 |
+| Mean structural Dice per damaged photo (%) | 72.698 / 73.587 | 73.570 / 74.459 | 73.570 / 74.459 |
+| Combined Dice (%) | 94.600 / 91.714 | 94.603 / 91.717 | 94.603 / 91.730 |
+
+We fitted the new stage on healthy photos and replayed all 341 bags at seeds 42 and 7. Both recovered 867 of 1,018 annotated pixels on damaged bag 034, with 541 extra pixels. Only seed 7 needed the length correction on logical bag 024, recovering 2,162 of 2,598 annotated pixels. Healthy alarms stayed at one and zero. Five and four damaged bags respectively had no overlap.
+
+Each decision rests on one previously missed example. The comparison uses the familiar development set. The period is learned, while the sampling geometry, decision rules and rectangular projections are engineered. A neural model trained on synthetic partial erasures also fired on healthy examples and was excluded. The four other products retained their previous counts. Use `--repeat-gap` instead of `--tint-context` for the integrated run.

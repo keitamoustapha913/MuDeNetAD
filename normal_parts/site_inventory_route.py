@@ -42,6 +42,7 @@ from . import site_region_contents as contents
 from . import site_region_prediction as regions
 from . import site_registered_identity as registered
 from . import site_registered_parts as tracked_parts
+from . import site_repeat_gap as repeat_review
 from . import site_shaft_context as shaft_review
 from . import site_shaft_direction as direction_review
 from . import site_span_votes as span_votes
@@ -157,7 +158,9 @@ def run(
     shaft_direction=False,
     chroma_outline=False,
     tint_context=False,
+    repeat_gap=False,
 ):
+    tint_context = tint_context or repeat_gap
     chroma_outline = chroma_outline or tint_context
     shaft_direction = shaft_direction or chroma_outline
     shaft_context = shaft_context or shaft_direction
@@ -275,6 +278,8 @@ def run(
         policies = chroma_review.POLICIES
     if tint_context:
         policies = tint_review.POLICIES
+    if repeat_gap:
+        policies = repeat_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -817,6 +822,16 @@ def run(
                 counts = palette.combine(
                     counts[:, -1], proposals, truth, policies=tint_review.POLICIES
                 )
+            if repeat_gap:
+                prior = counts[:, -1]
+                proposals = (
+                    repeat_review.inspect(root, paths, prior[:, 0], reviewers[seed])
+                    if seed in reviewers
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=repeat_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -829,6 +844,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--repeat-gap",
+        action="store_true",
+        help="Review unexpected breaks in recurring surface texture",
+    )
     modes.add_argument(
         "--tint-context",
         action="store_true",
@@ -1086,4 +1106,5 @@ if __name__ == "__main__":
         shaft_direction=args.shaft_direction,
         chroma_outline=args.chroma_outline,
         tint_context=args.tint_context,
+        repeat_gap=args.repeat_gap,
     )
