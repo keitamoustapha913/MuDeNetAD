@@ -13,6 +13,7 @@ from . import site_attachment_offsets as attachment
 from . import site_cell_footprint as footprints
 from . import site_cell_palette as palette
 from . import site_cell_pose as poses
+from . import site_chroma_outline as chroma_review
 from . import site_chroma_profile as color_extent
 from . import site_color_inventory as colors
 from . import site_edge_depth as edge_review
@@ -153,7 +154,9 @@ def run(
     partial_pairs=False,
     shaft_context=False,
     shaft_direction=False,
+    chroma_outline=False,
 ):
+    shaft_direction = shaft_direction or chroma_outline
     shaft_context = shaft_context or shaft_direction
     partial_pairs = partial_pairs or shaft_context
     inventory_strips = inventory_strips or partial_pairs
@@ -265,6 +268,8 @@ def run(
         policies = shaft_review.POLICIES
     if shaft_direction:
         policies = direction_review.POLICIES
+    if chroma_outline:
+        policies = chroma_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -722,6 +727,7 @@ def run(
                     prior, proposals, truth, policies=edge_policies
                 )
             if refine_material:
+                outlines_cache = {} if chroma_outline else None
                 prior = counts[:, -1]
                 proposals = (
                     material_refine.inspect(
@@ -732,6 +738,7 @@ def run(
                         reviewers[seed],
                         seed,
                         colors=stains,
+                        outlines=outlines_cache,
                     )
                     if seed in reviewers
                     else None
@@ -788,6 +795,14 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=direction_review.POLICIES
                 )
+            if chroma_outline:
+                prior = counts[:, -1]
+                proposals = chroma_review.inspect(
+                    root, paths, prior[:, 0], outlines_cache, seed
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=chroma_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -800,6 +815,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--chroma-outline",
+        action="store_true",
+        help="Refine material outlines using simulated color changes",
+    )
     modes.add_argument(
         "--shaft-direction",
         action="store_true",
@@ -1045,4 +1065,5 @@ if __name__ == "__main__":
         partial_pairs=args.partial_pairs,
         shaft_context=args.shaft_context,
         shaft_direction=args.shaft_direction,
+        chroma_outline=args.chroma_outline,
     )

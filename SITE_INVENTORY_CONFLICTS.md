@@ -204,3 +204,17 @@ The learned ranker compares brightness profiles along the shaft. A second check 
 The two-seed replay refitted the new stage on healthy photos and reviewed all 341 bags using saved-in-memory incoming counts. Both runs changed damaged bags 024, 030, 037 and 040. Seed 7 also changed 049. Both recovered 1,291 of 1,459 pixels on previously missed bag 030. On 040 the ranker alone chose the wrong side, while the tip comparison recovered 1,386 of 2,201 pixels. No logical or healthy predictions changed. Six damaged bags still had zero overlap in each run.
 
 The apparent advantage over ranking alone rests on one example. This benchmark informed the engineering choices. The replay reconstructed ambiguous pairs from changed equal-area two-end decisions. The integrated route checks equality of both masks at the end-role stage, then uses unchanged area as a proxy for an unchanged mask. A later mask with identical area could be mistaken for the original. Other products retained their incoming counts. A fresh full run uses `--shaft-direction` in place of `--shaft-context`.
+
+## Learning material outlines from simulated color changes
+
+A rough warning can include the surrounding surface or miss a faint edge. We trained a small network to correct both errors. Every sixth healthy training image supplies a field of color differences from the existing normal appearance model. We added 1,200 simulated inserts with varying shapes, colors, opacity and edge blur. We distorted each known shape again to create an imperfect starting outline. The network learned to recover the original shape from 256 sampled pixels per example using distance to the rough boundary and local color statistics at four scales.
+
+At inspection we keep connected regions that touch the original prediction and close small gaps. The model only reviews existing material predictions with unchanged area. Matching areas cannot guarantee identical masks. The two thresholds below compare a conventional probability cutoff with a lower cutoff that favors recall. We chose the latter after looking at development results, so the difference is retrospective.
+
+| Decision | Structural Dice (%) | Mean per damaged bag (%) | Bags with overlap |
+|---|---:|---:|---:|
+| Incoming | 81.108 / 81.342 | 70.679 / 71.538 | 76/82 |
+| Probability above 0.50 | 81.855 / 82.047 | 71.256 / 72.053 | 76/82 |
+| Probability above 0.35 | 82.062 / 82.131 | 71.351 / 72.126 | 76/82 |
+
+The two-seed replay refitted the outline network on normal data using the existing color models and incoming predictions. Repeating the fit returned identical counts for all 341 bags at each seed. Seven of eight changed masks improved in both runs. On thin object 064, Dice rose from 64.1 / 62.9% to 83.1 / 77.8%. On reflective object 062 it fell from 84.3 / 84.3% to 83.3 / 82.0%. The six completely missed damaged bags remained missed. Healthy and logical predictions stayed unchanged. The other four products retained their previous counts. To run the integrated pipeline from scratch use `--chroma-outline` instead of `--shaft-direction`.

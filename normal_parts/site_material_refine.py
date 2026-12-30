@@ -144,7 +144,9 @@ def follow(field, mask, unit):
     return np.isin(labels, np.unique(labels[active & mask]))
 
 
-def inspect(root, paths, areas, materials, reviewer, seed, *, colors=None):
+def inspect(
+    root, paths, areas, materials, reviewer, seed, *, colors=None, outlines=None
+):
     candidates = {i: m for i, m in materials.items() if m.sum() == areas[i]}
     stains = (
         {}
@@ -178,4 +180,6 @@ def inspect(root, paths, areas, materials, reviewer, seed, *, colors=None):
         pair = tuple(
             trace(z, candidates[i], reviewer.unit) for z in scores(read(path), model)
         )
+        if outlines is not None and pair[1] is not None:
+            outlines[i] = pair[1], model
         yield pair if colors is None else (*pair, pair[1], pair[1], pair[1])

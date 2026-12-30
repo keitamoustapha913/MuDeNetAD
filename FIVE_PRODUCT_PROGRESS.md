@@ -34,6 +34,21 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with learned layouts
 
+The [learned material outline](SITE_INVENTORY_CONFLICTS.md#learning-material-outlines-from-simulated-color-changes) uses synthetic color changes in normal images to correct rough outlines. It improved seven of eight affected screw bags in both runs. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Juice bottle | 88.082 / 88.028 | 87.348 / 86.881 | 87.996 / 87.897 |
+| Breakfast box | 85.854 / 86.263 | 85.880 / 85.866 | 85.871 / 86.208 |
+| Screw bag | 94.846 / 91.903 | 82.062 / 82.131 | 94.584 / 91.706 |
+| Pushpins | 91.962 / 92.180 | 85.654 / 86.073 | 91.866 / 92.087 |
+| Splicing connectors | 95.492 / 95.432 | 85.133 / 85.352 | 94.940 / 94.895 |
+| **All five pooled** | **91.706 / 90.857** | **85.869 / 85.797** | **91.142 / 90.380** |
+
+**14 of 15 product targets passed at both seeds.** Pooling all five products clears all three thresholds, but screw bag structural Dice remains below 85%. Predictions overlapped 368 / 362 of 432 damaged products and 545 / 537 of 561 logical cases. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 73.714 / 72.782%. These are retrospective results with engineering choices informed by test failures.
+
+## Previous free tip comparison
+
 The [free tip comparison](SITE_INVENTORY_CONFLICTS.md#choosing-one-end-of-a-shortened-part) checks which end of a shortened part still looks intact. It recovered one previously missed damaged bag in both runs. Only screw bags qualified. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
