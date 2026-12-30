@@ -1381,3 +1381,30 @@ Regenerate the records and [recount](normal_parts/grid_path_results.py) both see
 python -m normal_parts.grid_path "${roots[@]}"
 python -m normal_parts.grid_path_results "${roots[@]}"
 ```
+
+## Separating damage to a printed detail from rotation of its frame
+
+One missing cherry on bottle 032 triggered a 47,962-pixel warning at seed 42. The annotation covers 267 pixels. At seed 7 the earlier system missed it entirely. Two diagonal labels were also missed, while two upside-down icons triggered warnings over the entire label.
+
+The [print review](normal_parts/variant_detail.py) reuses the groups, orientation and two material bands learned from normal thumbnails. Only bottles qualified. We align the inner print independently for each group and learn a shared frame with the middle suppressed. A diagonal frame match competes with the upright frame. For a diagonal label we mark both the observed rectangle and the expected upright region, allowing for normal position variation. If only the inner print matches a half turn, we mark the symbol. For an upright match we compare the color of each aligned pixel with its group mean, allowing greater variation where the training images disagree.
+
+The smallest healthy matching score and largest smoothed standardized color difference set the reference levels. We require twice the latter for a detail alarm. The rotation hypotheses, margins and thresholds are engineered and were developed after inspecting test errors. The coarse control uses a disk for a print difference, a whole rectangle for an inverted symbol and only the observed region for a diagonal frame.
+
+| Bottle method | Structural Dice (%) | Mean per damaged photo (%) | Overlap out of 94 |
+|---|---:|---:|---:|
+| Previous | 72.20 / 75.75 | 39.01 / 39.00 | 48 / 47 |
+| Coarse control | 77.77 / 77.77 | 45.62 / 45.62 | 64 / 64 |
+| Aligned detail only | 76.44 / 76.44 | 53.92 / 53.92 | 64 / 64 |
+| Rotation only | 77.54 / 81.30 | 42.33 / 42.32 | 50 / 49 |
+| Both | 81.94 / 81.94 | 57.23 / 57.23 | 66 / 66 |
+
+Pairs give seeds 42 / 7. Both runs marked 288 pixels on 032 with 258 correct. They recovered 18 / 19 previously missed cases. Bottle combined Dice reached 87.64 / 87.07%. Across five products, structural Dice reached 83.22 / 83.28% and combined Dice reached 89.28 / 88.60%. Healthy and logical predictions stayed unchanged.
+
+Fresh fits reproduced both [record sets](normal_parts_variant_detail_results.json.xz). Regenerate and [recount](normal_parts/variant_detail_results.py) them using the same five roots.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.variant_detail "$seed" "${roots[@]}"
+done
+python -m normal_parts.variant_detail_results "${roots[@]}"
+```
