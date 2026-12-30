@@ -486,3 +486,33 @@ for seed in 42 7; do
 done
 python -m normal_parts.mobile_counts_results "${roots[@]}"
 ```
+
+## Distinguishing a partial break from a missing part
+
+A damaged compact part can lose its detection peak. The inventory model then marks 110,148 pixels for a shortage, even when the damage covers only a few hundred pixels. We now test for a surviving fragment before accepting that warning. This review only runs with exactly one fewer confident detection than expected. It cannot correct type conflicts with a complete count, including damaged bag 033.
+
+The [break model](normal_parts/mobile_break.py) crops healthy patches around the strongest expected peaks. It removes part of each crop at a random angle, offset and width, filling it with a low-variation patch from another random healthy location. One convolutional network learns to distinguish these examples from intact parts, random patches and its own strongest false detections. A second predicts which pixels lost bright material. It learns from the known edits using binary cross-entropy and soft Dice.
+
+An early detector gave high scores on intact components. We now exclude positions within two interior radii of a confident peak. We average scores over quarter turns and test four shifted grids. The strongest remaining response must exceed the maximum on all healthy validation images. We compare a disk at that location with the decoder at thresholds 0.5 and 0.25. We tried these thresholds after inspecting real errors. The cut shapes, brightness criterion, search and calibration rules are engineered. This is a retrospective experiment.
+
+### Results on all 82 damaged bags
+
+The first run changed eight structural predictions and the second changed seven. Neither changed any healthy or logical prediction. In particular all 12 shortage warnings on logical bags survived each run. Pairs are seeds 42 / 7. Pooled Dice includes healthy alarms.
+
+| Method | Mean structural Dice (%) | Pooled structural Dice (%) | Structural photos with overlap | Pooled combined Dice on bags (%) |
+|---|---:|---:|---:|---:|
+| Count by type | 0.57 / 0.79 | 1.13 / 2.71 | 15 / 13 | 51.74 / 57.29 |
+| Disk | 4.14 / 2.41 | 2.00 / 2.01 | 15 / 12 | 55.65 / 60.78 |
+| Decoder at 0.5 | 6.68 / 5.03 | 1.67 / 1.90 | 15 / 12 | 55.68 / 60.82 |
+| Decoder at 0.25 | 7.22 / 5.34 | 1.80 / 2.00 | 15 / 12 | 55.68 / 60.82 |
+
+The decoder improved individual outlines on average. It did not consistently improve pooled structural Dice on bags. At seed 7 the new location on damaged bag 032 missed the defect completely and the outline on 061 overlapped very little of a large defect. Remaining broad warnings still dominate the error. Across all five products the standalone branch's pooled combined Dice rose from 37.71 / 40.55% to 38.74 / 41.44% at 0.25. Pooled logical Dice remained 42.88 / 45.25%. These are separate from the hybrid benchmark.
+
+We refitted the mobile and break models on cached grayscale photos and checked every prior count against the mobile inventory archive. A separate fit of the break networks reproduced every changed mask count and score. Only screw bags qualified. The [compact records](normal_parts_mobile_break_results.json) retain the normal cutoffs, accepted scores and alternative counts. The [recount](normal_parts/mobile_break_results.py) checks score thresholds, nested masks and the preceding controls before recomputing metrics.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.mobile_counts "$seed" "${roots[@]}" --breaks
+done
+python -m normal_parts.mobile_break_results "${roots[@]}"
+```

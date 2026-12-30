@@ -316,7 +316,7 @@ def gray(path):
     )
 
 
-def collect(root, seed, cache=None):
+def collect(root, seed, cache=None, *, breaks=False):
     def load(g, limit=None):
         if cache is not None:
             return cache[g][:limit]
@@ -342,16 +342,27 @@ def collect(root, seed, cache=None):
     cal = calibrate(resize("train"), resize("val"), spec, seed)
     if cal is None:
         return record
-    net, model, info, *_ = cal
+    net, classifier, info, *_ = cal
     record["fit"] = info
+    if breaks:
+        from .mobile_break import learn, review
+
+        model = learn(resize("train"), resize("val"), spec, cal, seed)
+        record["breaks"] = {"limit": model[2], "changes": {}}
+
     for g in GROUPS:
         batch = resize(g)
         paths = sorted((root / "test" / g).glob("*.png"))
         shape = read(paths[0]).shape[:2]
         points = scan(net, batch, spec[3])
-        probs = model(patches(batch, points))
+        probs = classifier(patches(batch, points))
+        changes = (
+            review(model, batch, points, spec, info["threshold"], shape)
+            if breaks
+            else {}
+        )
         record[g] = np.bincount((points[:, :, 2] > info["threshold"]).sum(1)).tolist()
-        for path, a, p in zip(paths, points, probs, strict=True):
+        for j, (path, a, p) in enumerate(zip(paths, points, probs, strict=True)):
             options = masks(batch.shape[1:], a, p, spec, cal)
             if not any(mask.any() for mask in options):
                 continue
@@ -364,6 +375,12 @@ def collect(root, seed, cache=None):
                 if g == "good"
                 else load_mask(root, g, path, shape)
             )
+            if j in changes:
+                score, alternatives = changes[j]
+                record["breaks"]["changes"][g + "/" + path.stem] = [
+                    score,
+                    [count(mask, truth)[1:] for mask in alternatives],
+                ]
             record["images"][g + "/" + path.stem] = [
                 int(truth.sum()),
                 [count(mask, truth)[1:] for mask in restored],
@@ -375,9 +392,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", type=int)
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument("--breaks", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     print(
-        json.dumps({p.name: collect(p, args.seed) for p in args.roots}, allow_nan=False)
+        json.dumps(
+            {p.name: collect(p, args.seed, breaks=args.breaks) for p in args.roots},
+            allow_nan=False,
+        )
     )
