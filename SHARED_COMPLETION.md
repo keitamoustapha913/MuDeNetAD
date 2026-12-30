@@ -368,3 +368,45 @@ for seed in 42 7; do
     python -m normal_parts.role_texture_results "$seed"
 done
 ```
+
+## Several missing components and full test coverage
+
+The single-vacancy detector requires exactly one fewer confident landmark than expected. It cannot handle an empty product or several missing items. We trained a [joint position predictor](normal_parts/multi_vacancy.py) on healthy layouts with a random proportion of landmarks hidden in each example. It receives standardized positions and visibility flags and predicts all missing positions together. We match survivors to learned roles by minimum total distance. With no survivors both predictors use mean positions.
+
+We combine the outlines for missing roles, retaining the earlier nearest-center ownership and movement recovery. A fixed control always uses average positions. The checked variant of the network skips a role when its foreground score still suggests presence. We compare the 95th percentile inside the estimated footprint against the minimum of that statistic at the corresponding healthy validation landmarks. This is a separate fit for each eligible product with shared code and no product coordinates. The assignment, confidence gate, calibration and mask combination remain engineered.
+
+We refitted from the same five-product landmark arrays at each seed and reproduced every [saved count](normal_parts_multi_vacancy_results.json). Each mask went through a PNG recount. Seeds are 42 / 7. Mean Dice on the additional logical candidates includes rejected predictions as zero.
+
+| Product | Additional logical photos | Fixed (%) | Joint (%) | Joint with presence check (%) |
+|---|---:|---:|---:|---:|
+| Juice bottles | 11 / 12 | 85.49 / 82.17 | 85.49 / 82.17 | 85.49 / 82.17 |
+| Breakfast boxes | 4 / 4 | 78.74 / 79.37 | 79.92 / 80.39 | 79.92 / 80.39 |
+| Pushpins | 21 / 22 | 90.14 / 88.13 | 89.88 / 88.24 | 88.73 / 90.42 |
+| Splicing connectors | 2 / 2 | 26.38 / 23.82 | 26.38 / 23.82 | 26.38 / 23.82 |
+| All eligible | 38 / 40 | 84.24 / 82.25 | 84.22 / 82.41 | 83.58 / 83.61 |
+
+Most of the gain comes from allowing several vacancies. The neural estimate gives little consistent advantage over average positions. Without the presence check, a small damaged region of 466 pixels on one pushpin photo at seed 7 triggered a 27,755-pixel prediction with only 288 correct pixels. The check suppressed that alarm and lost the small overlap too.
+
+### What the vacancy branch alone covers
+
+The [full recount](normal_parts/multi_vacancy_results.py) reopens all annotations, restores the centered texture predictions from the preceding archives, rejects duplicate candidates and scores every abstention as an empty mask. We compared the restored single predictions against the original in-memory results. The table covers 561 logical cases, 432 damaged products and 575 healthy products. Neither variant flagged a healthy product.
+
+| Standalone vacancy metric | Single only | Single plus checked multiple |
+|---|---:|---:|
+| Logical photos with overlap | 57 / 57 | 95 / 97 |
+| Mean logical Dice (%) | 8.61 / 8.48 | 14.27 / 14.45 |
+| Pooled logical Dice (%) | 6.22 / 6.20 | 20.86 / 21.39 |
+| Structural photos with overlap | 1 / 9 | 1 / 9 |
+| Pooled structural Dice (%) | 0.61 / 5.32 | 0.61 / 5.32 |
+| Pooled combined Dice (%) | 5.68 / 6.11 | 19.05 / 19.92 |
+
+The expanded branch overlaps 36 / 36 logical bottles, 8 / 8 boxes, 37 / 39 pushpin photos, 14 / 14 connectors and zero screw bags. Screw bags still fail the original vacancy eligibility check. The two empty connector images have full-frame annotations, while the model marks only expected component regions. Missing landmarks alone leave 466 / 464 logical photos without overlap. This makes learning identity and quantity when landmarks are present a higher priority than further vacancy outline tuning. These retrospective branch measurements leave the hybrid benchmark unchanged.
+
+Run the following with the same five roots. The first command prints fresh candidate counts per seed for comparison with the archive. The second uses the stored counts and reloads the benchmark annotations.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.multi_vacancy "$seed" "${roots[@]}"
+done
+python -m normal_parts.multi_vacancy_results "${roots[@]}"
+```
