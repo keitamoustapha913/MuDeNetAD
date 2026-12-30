@@ -66,3 +66,5 @@ Values outside the range seen in healthy training and validation photos trigger 
 | Stable columns, missing area only | 63.338 / 63.642 | 27.170 / 29.871 | 59.733 / 59.853 | 358 / 349 | 55 / 49 |
 
 We replayed the five collections using cached grids, layouts and baseline counts. Refitting the foreground networks reproduced every fallback pixel count for both seeds. The final row gained 16 / 18 logical and three structural overlaps per run, all on connectors. One new logical warning in each run missed the defect entirely. Mean logical Dice increased from 38.182 / 37.209% to 39.973 / 39.236%. Structural Dice declined because the added outlines covered too much healthy material. These results remain retrospective and below the research targets.
+
+The [local reference experiment](SITE_LOCAL_REFERENCE.md) tests when a similar healthy patch should narrow these warnings.

@@ -12,12 +12,13 @@ from localization_metrics import load_mask
 from . import site_erased_inventory as inventory
 from . import site_gap_mass as gap_mass
 from . import site_inventory_outlines as outlines
+from . import site_local_reference as reference
 from . import site_moving_members as members
 from . import site_region_prediction as regions
 from .site_set_completion_check import report
 
 
-def regional(images, ref, boxes, n, m, seed, labels, *, refine=False):
+def regional(images, ref, boxes, n, m, seed, labels, *, refine=False, context=False):
     cells = regions.cell_features(images)
     z, pred = regions.territory_fit(cells[:n], cells[n:], labels, seed)
     diff = z - pred
@@ -38,7 +39,9 @@ def regional(images, ref, boxes, n, m, seed, labels, *, refine=False):
     )
     mask = first(first(base, tracked), colors)
     if refine:
-        return outlines.compare(mask, diff[m:], cells[:n], labels, seed)
+        mask = outlines.compare(mask, diff[m:], cells[:n], labels, seed)
+    if context:
+        return mask, score.mean((1, 2)), cells
     return mask
 
 
@@ -73,9 +76,12 @@ def score(predictions, truth):
     )
 
 
-def run(roots, *, refine=False, gap=False):
+def run(roots, *, refine=False, gap=False, local=False):
+    gap = gap or local
     refine = refine or gap
     policies = gap_mass.POLICIES if gap else outlines.POLICIES
+    if local:
+        policies = reference.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -90,6 +96,7 @@ def run(roots, *, refine=False, gap=False):
         shape = members.gr.read(paths[0]).shape[:2]
         names = [p.parent.name for p in paths]
         categories.extend(names)
+        distances = None
         for seed, rows in totals.items():
             if refine and seed in qualified:
                 predictions = (qualified[seed],) * len(policies)
@@ -103,7 +110,14 @@ def run(roots, *, refine=False, gap=False):
                     seed,
                     labels,
                     refine=refine,
+                    context=local,
                 )
+                if local:
+                    raw, error, cells = raw
+                    if distances is None:
+                        distances = reference.distances(
+                            cells[: len(train)], cells[len(train) :]
+                        )
                 if gap:
                     raw = gap_mass.compare(
                         raw[:, outlines.POLICIES.index("weighted")],
@@ -112,6 +126,13 @@ def run(roots, *, refine=False, gap=False):
                         val,
                         test,
                         seed,
+                    )
+                if local:
+                    raw = reference.compare(
+                        raw[:, gap_mass.POLICIES.index("missing_only")],
+                        error,
+                        *distances,
+                        len(val),
                     )
                 predictions = (
                     None if refine else routes(restore(raw, shape), qualified.get(seed))
@@ -142,6 +163,11 @@ if __name__ == "__main__":
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument(
+        "--local",
+        action="store_true",
+        help="Compare normal patch references after the gap check",
+    )
+    modes.add_argument(
         "--gap",
         action="store_true",
         help="Compare gap checks on empty weighted outlines",
@@ -154,4 +180,4 @@ if __name__ == "__main__":
     torch.set_num_threads(1)
     cv.setNumThreads(1)
     args = parser.parse_args()
-    run(args.roots, refine=args.outlines, gap=args.gap)
+    run(args.roots, refine=args.outlines, gap=args.gap, local=args.local)
