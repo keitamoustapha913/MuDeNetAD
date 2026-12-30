@@ -223,6 +223,7 @@ def evaluate(
     pair_support=False,
     profile_direction=False,
     profile_interference=False,
+    joint_profiles=False,
 ):
     ranker = fit(
         (
@@ -332,14 +333,29 @@ def evaluate(
                     )
                     if replacement is not None:
                         mask = replacement
+            joint = None
+            if (
+                joint_profiles
+                and direction is not None
+                and not result[-1][i, index]
+                and aligned[1][1][i][0][2] > third
+            ):
+                from . import site_joint_profiles
+
+                joint = site_joint_profiles.propose(
+                    records, i, shape, expected, detector
+                )
             if attachment_identity:
                 extra = (
                     attachment(test[i], aligned[1][1][i])
                     if attachment is not None
                     else None
                 )
-                yield [*group, mask, extra]
+                row = [*group, mask, extra]
             else:
-                yield [*group, mask]
+                row = [*group, mask]
+            if joint_profiles:
+                row.append(joint)
+            yield row
 
     return verified()

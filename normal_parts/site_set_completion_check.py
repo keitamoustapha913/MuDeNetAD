@@ -82,6 +82,7 @@ def profile_scores(
     pair_support=False,
     profile_direction=False,
     profile_interference=False,
+    joint_profiles=False,
 ):
     from . import site_profile_completion as profiles
 
@@ -135,6 +136,7 @@ def profile_scores(
                 pair_support=pair_support,
                 profile_direction=profile_direction,
                 profile_interference=profile_interference,
+                joint_profiles=joint_profiles,
                 attachment_identity=attachment_identity and review is not None,
                 blend_indices=trained[3]
                 if blended_parts and visible_group is not None
@@ -150,6 +152,8 @@ def profile_scores(
         scores = []
         for i, (path, group) in enumerate(zip(paths, masks, strict=True)):
             if review is not None:
+                if joint_profiles:
+                    *group, members = group
                 if attachment_identity:
                     *group, attachment = group
                 if span_review:
@@ -173,6 +177,10 @@ def profile_scores(
                     and 0 < mask.sum() < 0.03 * mask.size
                 ):
                     mask = attachment
+                if joint_profiles:
+                    from . import site_joint_profiles
+
+                    mask = site_joint_profiles.reconcile(mask, members)
                 group = [*group, mask]
             target = (
                 np.zeros(shape, bool)
@@ -212,6 +220,7 @@ def template_scores(
     pair_support=False,
     profile_direction=False,
     profile_interference=False,
+    joint_profiles=False,
 ):
     from . import site_template_completion as template
 
@@ -245,6 +254,7 @@ def template_scores(
             pair_support=pair_support,
             profile_direction=profile_direction,
             profile_interference=profile_interference,
+            joint_profiles=joint_profiles,
             attachment_identity=attachment_identity,
         )
         if measured is not None:
@@ -616,9 +626,11 @@ def run(
     misplaced_texture=False,
     profile_direction=False,
     profile_interference=False,
+    joint_profiles=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    profile_interference = profile_interference or joint_profiles
     profile_direction = profile_direction or profile_interference
     misplaced_texture = misplaced_texture or profile_direction
     material_frame = material_frame or misplaced_texture
@@ -753,6 +765,7 @@ def run(
                 pair_support=pair_support,
                 profile_direction=profile_direction,
                 profile_interference=profile_interference,
+                joint_profiles=joint_profiles,
                 attachment_identity=attachment_identity,
             )
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
@@ -1097,6 +1110,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Remeasure uncertain endpoints after hiding neighboring components",
     )
+    mode.add_argument(
+        "--joint-profiles",
+        action="store_true",
+        help="Match competing component observations jointly across reflections",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -1150,4 +1168,5 @@ if __name__ == "__main__":
         args.misplaced_texture,
         args.profile_direction,
         args.profile_interference,
+        args.joint_profiles,
     )
