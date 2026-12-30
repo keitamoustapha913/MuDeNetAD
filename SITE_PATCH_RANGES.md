@@ -67,4 +67,4 @@ python -m unittest tests.test_site_patch_ranges tests.test_site_grid_resolution 
 
 Omit `--inventory` for the standalone study. The five columns follow the first table. Where available, the inventory report prepends the original inventory column. The four arrays give pooled Dice, mean Dice, overlap count and healthy alarms.
 
-The first four standalone columns were evaluated from disk. A separate classifier fit using cached grids reproduced the three-scale aggregates to displayed precision. The last column and inventory combination used the saved in-memory scores and predictions. The optional combined command has not been rerun end to end.
+The full command with `--inventory` completed from disk for both seeds across all 1,568 photographs. It reproduced the reported standalone scores and screw-bag inventory comparisons to the displayed precision.
