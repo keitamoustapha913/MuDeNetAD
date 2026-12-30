@@ -624,3 +624,40 @@ for seed in 42 7; do
 done
 python -m normal_parts.scene_extent_results "${roots[@]}"
 ```
+
+## Learning to recognize missing elongated parts
+
+At seed 42 the mobile detector still missed 3,810,304 logical pixels on screw bags. Several photos contained all the expected compact parts but only one screw. A rotated template also matched package edges, and independently scoring the two lengths sometimes counted one shaft twice. A small segmentation network trained on half-resolution brightness confused rings with shafts. In original photos the shafts show a distinctive repeated texture.
+
+The [spectrum model](normal_parts/mobile_spectrum.py) uses the same moving-landmark discovery criterion as the compact inventory. Only screw bags qualified among the five products. It searches intensity thresholds for elongated components with two recurring lengths. We require both lengths to occur separately in at least 15% of normal photos, with at least twelve examples. At threshold 110 it found lengths of 57 and 83 pixels at half resolution and 145 normal photos with one match of each length. These supply provisional rectangular training masks.
+
+The model samples 32×32 grayscale patches every ten pixels at original resolution. Each patch supplies brightness, contrast and the mean and maximum Fourier amplitude in six frequency bands. Pooling frequencies by distance from the origin makes the features less sensitive to orientation. A neural classifier learns whether the center lies in an elongated part. No real defect annotation supplies a training label.
+
+We keep scores above two logits with at least four active samples in a 3×3 neighborhood. We count the surviving points, then find how many remain outside the best single rectangle, trying 36 angles at active points. The longer discovered length and the compact radius determine the rectangle size. The healthy validation minima were 69 / 60 total points and 18 / 11 remaining points for seeds 42 / 7. We test a shortage below the total minimum and a residual below half the remaining minimum. Both must hold for the combined decision. These settings and the two-length assumption are engineered.
+
+A missing object has no observed location. For an inventory shortage we mark the accessible enclosure. We estimate the outer frame from background contrast, transform healthy compact centers into frame coordinates and exclude margins they never reach using the [enclosure routines](normal_parts/site_enclosure.py). The boundary control replaces previous masks covering more than half that area. The other checks fill empty predictions. The preserve variant skips boundary replacement.
+
+| Screw bag method | Logical hits / 137 | Mean logical Dice (%) | Pooled logical Dice (%) | Pooled combined Dice (%) |
+|---|---:|---:|---:|---:|
+| Previous | 44 / 49 | 24.19 / 26.60 | 59.91 / 64.60 | 55.68 / 60.82 |
+| Boundary only | 44 / 49 | 27.52 / 30.36 | 73.49 / 78.53 | 67.37 / 73.19 |
+| Boundary and total | 75 / 76 | 36.26 / 38.34 | 72.65 / 77.39 | 66.58 / 72.77 |
+| Both checks, preserve earlier masks | 56 / 60 | 31.72 / 32.78 | 75.53 / 75.48 | 70.94 / 71.62 |
+| Boundary and both checks | 56 / 60 | 35.06 / 36.55 | 85.53 / 86.42 | 79.29 / 81.20 |
+
+Residual alone produced the same decisions as both checks. Total alone raised more alarms on small changes. For example, even with both checks, photo 108 received a 159,645-pixel warning for a 4,501-pixel annotation. Two shortened parts can resemble a missing part. Overlap alone overstates the improvement.
+
+| Five products, standalone | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Mean combined Dice per defective photo (%) |
+|---|---:|---:|---:|---:|
+| Previous | 68.35 / 69.89 | 35.26 / 39.07 | 64.98 / 66.88 | 19.66 / 20.58 |
+| Preserve earlier masks | 73.24 / 73.40 | 35.26 / 39.07 | 69.56 / 70.19 | 20.70 / 21.43 |
+| Boundary and both checks | 77.01 / 77.59 | 32.81 / 36.75 | 72.62 / 73.71 | 21.16 / 21.95 |
+
+The last row prioritizes logical localization. It overlaps 224 / 230 of 561 logical cases and 30 / 34 of 432 damaged products. Healthy alarms remain 0 / 1 out of 575. Enlarging earlier false shortage warnings reduced structural Dice. The preserve control isolates that regression. We still need to distinguish local damage from genuine inventory losses before expanding a warning. The benchmark informed the development choices. These results are retrospective.
+
+Fresh fits from the original photos reproduced the [cached records](normal_parts_mobile_spectrum_results.json.xz) for both seeds. The [recount](normal_parts/mobile_spectrum_results.py) reloads annotation areas, reconstructs the earlier decisions and scores the controls separately. Use the same five roots.
+
+```bash
+python -m normal_parts.mobile_spectrum "${roots[@]}"
+python -m normal_parts.mobile_spectrum_results "${roots[@]}"
+```
