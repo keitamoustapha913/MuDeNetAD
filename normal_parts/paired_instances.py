@@ -16,7 +16,7 @@ from .paired_links import GROUPS, orientation, read, thumbnail
 METHODS = ("rectangle", "appearance", "instances", "agreement")
 
 
-def boxes(im, cut):
+def rectangles(im, cut):
     mask = cv.morphologyEx(
         np.uint8(im.max(2) > cut), cv.MORPH_OPEN, np.ones((11, 11), "B")
     )
@@ -25,13 +25,19 @@ def boxes(im, cut):
     for c in cnts:
         if cv.contourArea(c) < 0.01 * mask.size:
             continue
-        box = cv.minAreaRect(c)
+        out.append(cv.minAreaRect(c))
+    return sorted(out, key=lambda box: box[0][0])
+
+
+def boxes(im, cut):
+    out = []
+    for box in rectangles(im, cut):
         p = cv.boxPoints(box)
-        a = np.zeros_like(mask)
+        a = np.zeros(im.shape[:2], "B")
         cv.fillConvexPoly(a, p.round().astype("i"), 1)
         (x, y), (w, h), ang = box
         poly = cv.boxPoints(((x * 2 + 0.5, y * 2 + 0.5), (w * 2, h * 2), ang))
-        target = np.zeros(tuple(2 * v for v in mask.shape), "B")
+        target = np.zeros(tuple(2 * v for v in im.shape[:2]), "B")
         cv.fillConvexPoly(target, poly.round().astype("i"), 1)
         out.append((x, a > 0, target > 0))
     return sorted(out, key=lambda item: item[0])

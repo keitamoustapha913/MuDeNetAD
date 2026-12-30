@@ -1133,3 +1133,28 @@ for seed in 42 7; do
 done
 python -m normal_parts.paired_instances_results "${roots[@]}"
 ```
+
+## Separating the repeating elements of a support
+
+A whole support warning on structural photo 082 covered 11,280 pixels for a 2,330-pixel defect. Only one lever looked different. The [subpart experiment](normal_parts/repeated_subparts.py) reuses the oriented rectangles from the preceding study. It aligns each support with the wire-facing side on the right and measures the range of the three color channels at each pixel.
+
+We compare vertical changes in color strength with shifted copies of themselves on the taller normal supports. The strongest recurring offsets were 15 and 31 pixels, giving a spacing of 15.5 pixels. The active color band and typical extra height outside that band came from healthy examples. Subtracting nine pixels from the measured height and dividing by the spacing estimated the number of repeated rows. This assumes regularly spaced rows. The crop, search range and allowed counts are engineered.
+
+The classifier receives one averaged color profile per row. It trains on normal profiles and two synthetic changes. One reverses the profile and dims the far end. The other removes only the tip. It must identify one changed row with the other rows retaining normal color. A tip probability above 0.95 narrows the warning. The experiment uses no real defect labels for fitting. We inspected test errors to choose the representation and decision rules.
+
+| Connector method | Structural Dice (%) | Mean per damaged photo (%) | Overlap out of 85 |
+|---|---:|---:|---:|
+| Previous | 73.12 / 72.76 | 24.08 / 24.12 | 27 / 27 |
+| Selected row | 83.24 / 83.00 | 35.08 / 35.08 | 34 / 34 |
+| Selected row with tip review | 83.42 / 83.18 | 35.34 / 35.34 | 34 / 34 |
+
+Pairs give seeds 42 / 7. Both runs revised 13 photos, adding seven overlaps. The smaller tip mask on 016 covered 688 annotated pixels out of 996 predicted. The row mask on 082 covered 2,224 out of 2,464 predicted. The network still missed a separated pair of levers on 023. Both levers had normal color but unusually wide spacing.
+
+Connector combined Dice reached 93.73 / 93.71%. Across all five products, structural Dice reached 80.28 / 80.90% and combined Dice 89.00 / 88.38%. Only 152 / 147 of 432 damaged products had any overlap. No healthy or logical predictions changed. Independent refits reproduced both [archive entries](normal_parts_repeated_subparts_results.json.xz). The [recount](normal_parts/repeated_subparts_results.py) compares both choices against the previous masks. Use the same five roots.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.repeated_subparts "$seed" "${roots[@]}"
+done
+python -m normal_parts.repeated_subparts_results "${roots[@]}"
+```
