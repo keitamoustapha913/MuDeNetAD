@@ -62,7 +62,7 @@ def score(net, arr):
     return cv.blur(logits.clip(0), (3, 3))
 
 
-def collect(root):
+def collect(root, seeds=(42, 7)):
     records = {}
     paths = sorted(root.glob("train/good/*.png"))
     for d in (2, 6):
@@ -71,7 +71,7 @@ def collect(root):
         for i, p in enumerate(paths):
             train[i] = patches(read(p), d)
         models = {
-            str(seed): fit(train, seed, 2200 if d == 2 else 1400) for seed in (42, 7)
+            str(seed): fit(train, seed, 2200 if d == 2 else 1400) for seed in seeds
         }
         del train
         valid = [
@@ -109,8 +109,14 @@ def collect(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument(
+        "--extra",
+        action="store_true",
+        help="Train independent partners with seeds 13 and 91",
+    )
     args = parser.parse_args()
+    seeds = (13, 91) if args.extra else (42, 7)
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     for p in args.roots:
-        print(json.dumps({p.name: collect(p)}, allow_nan=False), flush=True)
+        print(json.dumps({p.name: collect(p, seeds)}, allow_nan=False), flush=True)

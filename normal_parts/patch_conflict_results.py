@@ -17,6 +17,7 @@ METHODS = (
     "strongest",
     "agreement",
     "guarded",
+    "confirmed",
 )
 
 
@@ -35,11 +36,19 @@ def ratio(reference, key):
     return proposal[0] / reference["limit"] if proposal else 0.0
 
 
-def compare(base, record, seed):
-    if set(record) != {"2", "6"} or any(set(r) != {"42", "7"} for r in record.values()):
-        raise ValueError("Expected both distances and seeds")
-    refs = [record[d][str(seed)] for d in ("2", "6")]
-    others = [record[d][{42: "7", 7: "42"}[seed]] for d in ("2", "6")]
+def compare(base, record, seed, partners):
+    refs, others = [], []
+    for data, pair, selected, target in (
+        (record, {"42", "7"}, str(seed), refs),
+        (partners, {"13", "91"}, {42: "13", 7: "91"}[seed], others),
+    ):
+        if set(data) != {"2", "6"} or any(set(r) != pair for r in data.values()):
+            raise ValueError("Expected both distances and seeds")
+        target.extend(data[d][selected] for d in ("2", "6"))
+    return select(base, refs, others)
+
+
+def select(base, refs, others):
     if any(not r or r["limit"] <= 0 for r in refs + others):
         raise ValueError("Missing validation reference")
     candidates = [extend(base, r) for r in refs]
@@ -55,7 +64,14 @@ def compare(base, record, seed):
         agreement = options[joint.index(max(joint))] if max(joint) > 1 else prev
         rows[key] = (
             t,
-            [prev, *options, best, agreement, best if max(ratios) > 1.5 else prev],
+            [
+                prev,
+                *options,
+                best,
+                agreement,
+                best if max(ratios) > 1.5 else prev,
+                agreement if max(joint) > 1.5 else prev,
+            ],
         )
     return rows
 
@@ -63,15 +79,17 @@ def compare(base, record, seed):
 def conflict_rows(truth, seed, records):
     prior = json.loads(Path("normal_parts_detail_scale_results.json").read_text())
     control = load_records(Path("normal_parts_patch_difference_results.jsonl"))
-    if records.keys() != truth.keys() or control.keys() != truth.keys():
+    partners = load_records(Path("normal_parts_patch_conflict_extra.jsonl"))
+    if any(r.keys() != truth.keys() for r in (records, control, partners)):
         raise ValueError("Product set changed")
     for p, base in detail_rows(truth, seed, prior):
-        simple = compare(
-            base, {d: {"42": r, "7": r} for d, r in control[p].items()}, seed
-        )
-        learned = compare(base, records[p], seed)
+        if set(control[p]) != {"2", "6"}:
+            raise ValueError("Missing color difference control")
+        refs = [control[p][d] for d in ("2", "6")]
+        simple = select(base, refs, refs)
+        learned = compare(base, records[p], seed, partners[p])
         for key, (_, masks) in learned.items():
-            masks[1:1] = simple[key][1][3::2]
+            masks[1:1] = simple[key][1][3:6:2]
         yield p, learned
 
 

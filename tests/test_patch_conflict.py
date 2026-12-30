@@ -50,16 +50,19 @@ class TestPatchConflict(unittest.TestCase):
         b = run(2, 4, 5)
         records = {"2": {"42": a, "7": a}, "6": {"42": b, "7": a}}
         base = {"a": (6, [(0, 0)]), "b": (6, [(3, 4)])}
-        rows = compare(base, records, 42)
-        self.assertEqual(rows["a"][1][-1], [2, 5])
-        self.assertEqual(rows["b"][1], [(3, 4)] * 6)
-        self.assertEqual(compare(base, records, 7)["a"][1][-1], (0, 0))
-        self.assertEqual(rows["a"][1][-2], [2, 3])
-        records["2"]["7"] = {"limit": 1, "images": {}}
-        records["6"]["7"] = {"limit": 1, "images": {}}
-        self.assertEqual(compare(base, records, 42)["a"][1][-2], (0, 0))
+        partners = {d: {"13": a, "91": a} for d in records}
+        rows = compare(base, records, 42, partners)
+        self.assertEqual(rows["a"][1][-2], [2, 5])
+        self.assertEqual(rows["a"][1][-3], [2, 3])
+        self.assertEqual(rows["a"][1][-1], (0, 0))
+        self.assertEqual(rows["b"][1], [(3, 4)] * 7)
+        partners["6"]["13"] = b
+        self.assertEqual(compare(base, records, 42, partners)["a"][1][-1], [2, 5])
+        self.assertEqual(compare(base, records, 7, partners)["a"][1][-1], (0, 0))
         with self.assertRaises(ValueError):
-            compare(base, {"2": records["2"]}, 42)
+            compare(base, records, 42, records)
+        with self.assertRaises(ValueError):
+            compare(base, {"2": records["2"]}, 42, partners)
 
     def test_duplicate_product(self):
         with tempfile.TemporaryDirectory() as d:

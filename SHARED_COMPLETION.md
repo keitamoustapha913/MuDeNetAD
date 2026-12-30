@@ -2151,3 +2151,29 @@ The [neural classifier](normal_parts/patch_conflict.py) uses the same sampling g
 python -m normal_parts.patch_difference "${roots[@]}" | cmp - normal_parts_patch_difference_results.jsonl
 python -m unittest tests.test_patch_conflict
 ```
+
+### Checking a second model before accepting a patch
+
+We paired primary seeds 42 and 7 with separate seeds 13 and 91 respectively. Each model sees the same normal training photos. At each distance we take the smaller of the two ratios to the models' own validation maxima. We choose the distance with the largest shared ratio, breaking ties in favor of the nearer model. If the ratio exceeds 1.5, the primary model supplies its wider outline. This checks agreement on the image and distance only. The peaks need not coincide. The preceding detector keeps every nonempty prediction.
+
+| Method | Defective photos with overlap out of 993 | Healthy alarms out of 575 |
+|---|---:|---:|
+| Previous | 828 / 828 | 0 / 0 |
+| Raw color difference above validation maximum | 830 / 830 | 33 / 33 |
+| Raw color difference above 1.5 times maximum | 828 / 828 | 0 / 0 |
+| Neural classifier above validation maximum | 840 / 851 | 25 / 34 |
+| Both classifiers above validation maximum | 838 / 845 | 8 / 9 |
+| Primary above 1.5 times maximum | 834 / 840 | 0 / 2 |
+| Both above 1.5 times maximum | 833 / 835 | 0 / 0 |
+
+Confirmation dropped two false alarms on healthy screw bags in the second run. It also cost one / five true overlaps relative to using the primary alone at the stricter cutoff. Both pairs recovered breakfast box 043 and logical connectors 005, 006, 011 and 084. The second pair also recovered breakfast box 023 and structural connector 005. The other three product categories retained their previous masks.
+
+Coverage varies widely. On logical connector 011 both runs captured 217 of 227 annotated pixels, with 247 extra. On 084 they captured only 1,024 / 832 of 29,543 pixels. Mean logical Dice per defective connector increased from 76.29 / 76.16% to 77.66 / 77.56%. Mean structural Dice per damaged breakfast box rose from 33.00 / 33.07% to 33.65 / 34.36%. Slightly oversized predictions reduced pooled breakfast box structural Dice by less than 0.005 percentage points in each run.
+
+Two collections of the primary models produced byte-identical records. We collected the partner models once. A separate replay of the selection and aggregate counts verified all 15 pooled passes for each pair. The [report](normal_parts/patch_conflict_results.py) reuses the saved earlier stages. The choice of confirmation rule followed inspection of test errors. These measurements do not establish blind performance.
+
+```bash
+python -m normal_parts.patch_conflict "${roots[@]}" | cmp - normal_parts_patch_conflict_results.jsonl
+python -m normal_parts.patch_conflict --extra "${roots[@]}" | cmp - normal_parts_patch_conflict_extra.jsonl
+python -m normal_parts.patch_conflict_results "${roots[@]}"
+```

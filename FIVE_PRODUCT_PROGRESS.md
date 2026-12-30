@@ -15,16 +15,16 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Standalone experiment with learned components and engineered checks
 
-**Both training runs cleared all 15 pooled targets** in the [fine texture experiment](SHARED_COMPLETION.md#measuring-texture-before-resizing). Each product exceeded 80% logical Dice, 85% structural Dice and 80% combined Dice. Pairs show seeds 42 and 7. The evaluation uses saved pixel counts from earlier stages and new measurements for the latest changes.
+**Both training runs cleared all 15 pooled targets** in the [local color experiment](SHARED_COMPLETION.md#checking-a-second-model-before-accepting-a-patch). Each product exceeded 80% logical Dice, 85% structural Dice and 80% combined Dice. Pairs show primary seeds 42 and 7, with partners 13 and 91 for the latest check. The evaluation uses saved pixel counts from earlier stages and new measurements for the latest changes.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Mean structural Dice per damaged photo (%) |
 |---|---:|---:|---:|---:|
 | Juice bottle | 88.50 / 87.83 | 85.78 / 85.78 | 88.15 / 87.57 | 60.68 / 60.68 |
-| Breakfast box | 87.05 / 87.09 | 86.83 / 86.85 | 86.99 / 87.03 | 33.00 / 33.07 |
+| Breakfast box | 87.05 / 87.09 | 86.83 / 86.85 | 86.99 / 87.03 | 33.65 / 34.36 |
 | Screw bag | 90.12 / 88.15 | 85.19 / 85.52 | 90.02 / 88.10 | 75.80 / 76.27 |
 | Pushpins | 94.16 / 94.23 | 85.16 / 85.36 | 94.02 / 94.09 | 80.65 / 80.89 |
-| Splicing connectors | 94.29 / 94.27 | 87.36 / 87.20 | 93.93 / 93.90 | 43.44 / 44.02 |
-| **All five** | **90.50 / 89.73** | **86.54 / 86.56** | **90.12 / 89.42** | **58.14 / 58.40** |
+| Splicing connectors | 94.30 / 94.28 | 87.36 / 87.21 | 93.94 / 93.91 | 43.44 / 44.70 |
+| **All five** | **90.50 / 89.73** | **86.54 / 86.56** | **90.12 / 89.43** | **58.27 / 58.80** |
 
 A pale object might look normal on the tray but unusual in the cereal. The [patch experiment](SHARED_COMPLETION.md#remembering-where-colors-occur) learned which colors appeared near each position in healthy photos. It found some of the damage in ten more breakfast boxes, two more juice bottles and three more connectors. The same check made an incorrect prediction on one defective screw bag.
 
@@ -40,7 +40,9 @@ The latest network learns to predict how many pieces of each length are missing 
 
 We measured fine texture in the original photos before shrinking them. This located four more damaged breakfast boxes and one more box with a logical problem. Measuring the same detail after shrinking recovered three of those four damaged boxes. Preserving resolution helped on one additional case.
 
-Pooled Dice gives large defects more influence. Across the five products, predictions touched 312 / 311 of 432 physical defects and 516 / 517 of 561 logical cases. Neither run flagged a healthy photo with the selected cutoff. Across the two runs, 50 / 51 of 90 damaged breakfast boxes had no overlap at all. For screw bags, 18 / 17 logical cases out of 137 had no overlap.
+We taught two classifiers to tell whether a small patch fits its surroundings by changing the center color in copies of healthy examples. When both models were confident, the detector located parts of four more logical connector defects in each run. It also found physical damage in one / two more breakfast boxes and zero / one more connector.
+
+Pooled Dice gives large defects more influence. Across the five products, predictions touched 313 / 314 of 432 physical defects and 520 / 521 of 561 logical cases. Neither run flagged a healthy photo with the selected cutoff. Across the two runs, 49 of 90 damaged breakfast boxes in each run had no overlap at all. For screw bags, 18 / 17 logical cases out of 137 had no overlap.
 
 The narrowest pass was 85.1625% structural Dice on pushpins. The team used test errors to guide development. An independent evaluation is still needed. The standalone experiment includes hand-designed geometry and thresholds, and the longer-term goal of learning these decisions from normal images remains open.
 
