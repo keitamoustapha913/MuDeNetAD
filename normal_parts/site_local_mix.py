@@ -46,8 +46,15 @@ def alarms(points, errors, n, m):
     return complete[:, None] & (errors[h:, None] > cuts)
 
 
-def compare(candidate, images, n, m, seed):
-    empty = np.zeros((len(images) - n - m, 2, 128, 128), bool)
+def surplus(points, errors, h):
+    """Require both an unusually strong extra peak and a type imbalance."""
+    typical = np.quantile(points[:h, -2, 2], 0.1)
+    limit = max(typical, points[:h, -1, 2].max())
+    return (points[h:, -1, 2] > limit) & (errors[h:] > errors[:h].max())
+
+
+def compare(candidate, images, n, m, seed, *, include_surplus=False):
+    empty = np.zeros((len(images) - n - m, 3 if include_surplus else 2, 128, 128), bool)
     if candidate is None:
         return empty
     model = landmarks.AreaNet.fit(*candidate, seed)
@@ -70,4 +77,7 @@ def compare(candidate, images, n, m, seed):
         return empty
     errors = site_assortment.deviation(net, x, expected)
     part = peak_set.support((128, 128), points[:n, :-1, :2], radius)
-    return alarms(points, errors, n, m)[:, :, None, None] & part
+    flags = alarms(points, errors, n, m)
+    if include_surplus:
+        flags = np.column_stack([flags, surplus(points, errors, n + m)])
+    return flags[:, :, None, None] & part

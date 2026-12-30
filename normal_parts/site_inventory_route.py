@@ -10,6 +10,7 @@ import torch
 from localization_metrics import load_mask
 
 from . import site_attachment_offsets as attachment
+from . import site_color_inventory as colors
 from . import site_erased_inventory as inventory
 from . import site_gap_mass as gap_mass
 from . import site_inventory_outlines as outlines
@@ -102,7 +103,9 @@ def run(
     pairs=False,
     identity=False,
     spectrum=False,
+    ingredients=False,
 ):
+    spectrum = spectrum or ingredients
     identity = identity or spectrum
     pairs = pairs or identity
     attachments = attachments or pairs
@@ -138,6 +141,8 @@ def run(
         policies = registered.POLICIES
     if spectrum:
         policies = spectral.POLICIES
+    if ingredients:
+        policies = colors.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -243,6 +248,7 @@ def run(
                     len(train),
                     len(val),
                     seed,
+                    include_surplus=ingredients,
                 )
             if textures:
                 texture_masks = texture.compare(train, val, test, seed)
@@ -268,6 +274,18 @@ def run(
                     boxes[: len(train)],
                     vote_masks[:, strong].any((1, 2)),
                     seed,
+                )
+            if ingredients:
+                color_masks = colors.compare(
+                    root,
+                    train,
+                    val,
+                    test,
+                    texture_masks[:, 1],
+                    mix_masks[:, 1],
+                    seed,
+                    mix_masks[:, 2],
+                    candidate is not None,
                 )
             truth = np.stack(
                 [
@@ -306,7 +324,8 @@ def run(
             if mixture:
                 idx = span_votes.POLICIES.index("both_checks")
                 counts = contents.combine(
-                    counts[:, idx], members.gr.compare_masks(mix_masks, truth, shape)
+                    counts[:, idx],
+                    members.gr.compare_masks(mix_masks[:, :2], truth, shape),
                 )
             if textures:
                 idx = mix.POLICIES.index("healthy_mix")
@@ -341,6 +360,11 @@ def run(
                     updates.get(seed, {}),
                     truth,
                 )
+            if ingredients:
+                counts = registered.combine(
+                    counts[:, spectral.POLICIES.index("visible")],
+                    members.gr.compare_masks(color_masks, truth, shape),
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -353,6 +377,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--ingredients",
+        action="store_true",
+        help="Compare color and item mixtures within recurring regions",
+    )
     modes.add_argument(
         "--spectrum",
         action="store_true",
@@ -436,4 +465,5 @@ if __name__ == "__main__":
         pairs=args.pairs,
         identity=args.identity,
         spectrum=args.spectrum,
+        ingredients=args.ingredients,
     )
