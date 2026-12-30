@@ -1582,3 +1582,5 @@ The [material boundary review](SITE_MATERIAL_BOUNDARY.md) improved six breakfast
 [Training with edits to photographs](SITE_PROFILE_PHOTOS.md) improved detection of complete simulated removals from 47 and 44 to 55 and 48 out of 60. The improvement persisted with a different background and softer boundaries. Real-bag Dice was unchanged. Two additional classifier starts still confused damaged parts with missing ones.
 
 [Searching jointly for screw direction and endpoint](SITE_ENDPOINT_SEARCH.md) improved two logical screw bag photos in the first run and one in the second. Estimated mean logical Dice per affected bag rose from 80.650% to 81.357% and from 82.006% to 82.223%. These estimates reuse earlier detections and await a fresh five-product evaluation.
+
+[Searching all directions with calibrated starting points](SITE_ENDPOINT_CIRCLE.md) reduced tip error under simulated position shifts in both runs. The review retained both existing proposals at seed 42. At seed 7 it proposed a correction on bag 022 and improved the outline on 037. The full detector evaluation is pending.

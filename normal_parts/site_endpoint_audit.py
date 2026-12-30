@@ -8,7 +8,7 @@ import numpy as np
 import torch
 
 from . import extent_dense as dense
-from . import extent_sets, site_endpoint_search, site_profile_completion
+from . import extent_sets, site_endpoint_circle, site_endpoint_search, site_profile_completion
 from . import site_profile_direction as direction
 from .data import load_normals
 
@@ -31,15 +31,11 @@ def errors(image, pair, detector, orient, net):
     original = distance(grid[:, 0], dense.measure(detector[2], strips[:, 0]))
     lengths, axes = site_endpoint_search.search(image, anchors, angles, scale, net)
     joint = distance(axes, lengths)
-    rotations = np.broadcast_to(np.arange(120) * 3, logits.shape)
-    strips, grid = dense.sample(image, anchors, scale, rotations, compact=False)
-    scores = net(site_endpoint_search.encode(strips)).reshape(2, 120, -1).numpy()
+    scores, grid = site_endpoint_circle.scores(image, anchors, scale, logits, net)
     comparisons = [original, joint]
     for weight in (0, 1, 0.5):
-        combined = scores + weight * logits[:, :, None]
-        best = combined.reshape(2, -1).argmax(1)
-        rotation, ends = np.unravel_index(best, combined.shape[1:])
-        comparisons.append(distance(grid[np.arange(2), rotation], ends))
+        ends, axes = site_endpoint_circle.choose(scores, grid, logits, weight)
+        comparisons.append(distance(axes, ends))
     return np.column_stack(comparisons)
 
 

@@ -229,6 +229,7 @@ def evaluate(
     profile_texture=False,
     photo_training=None,
     endpoint_search=False,
+    endpoint_circle=False,
 ):
     ranker = fit(
         (
@@ -311,10 +312,17 @@ def evaluate(
         direction = site_profile_direction.direction(selected, pairs, scale, seed)
 
     endpoint = None
-    if endpoint_search and direction is not None:
+    if (endpoint_search or endpoint_circle) and direction is not None:
         from . import site_endpoint_search
 
-        endpoint = site_endpoint_search.fit(selected, pairs, scale, expected, seed)
+        endpoint = site_endpoint_search.fit(
+            selected, pairs, scale, expected, seed, distant_negatives=endpoint_circle
+        )
+        endpoint_review = site_endpoint_search.review
+        if endpoint_circle:
+            from . import site_endpoint_circle
+
+            endpoint_review = site_endpoint_circle.calibrated(aligned[0][1], expected)
 
     single = None
     if visibility is not None and profile_texture:
@@ -378,7 +386,7 @@ def evaluate(
                         test[i], aligned[1][1][i], detector, direction, expected
                     )
                     if replacement is None and endpoint is not None:
-                        replacement = site_endpoint_search.review(
+                        replacement = endpoint_review(
                             test[i],
                             aligned[1][1][i],
                             detector,

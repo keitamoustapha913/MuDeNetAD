@@ -95,11 +95,18 @@ def search(image, pts, angles, scale, net):
     return ends, grid[np.arange(2), which]
 
 
-def review(image, record, detector, direction, net, expected):
+def review(
+    image, record, detector, direction, net, expected, *, measure_fn=None, limit=None
+):
     scale = detector[3]
     _, lengths, grid = record
     # Column five is the detected anchor in the shared strip sampler.
-    bad = (lengths[:2] <= 5) | site_profile_direction.conflict(record, scale)
+    unusual = (
+        lengths[:2] <= 5
+        if limit is None
+        else abs(expected - lengths[:2, None]).min(1) > limit
+    )
+    bad = unusual | site_profile_direction.conflict(record, scale)
     if bad.sum() != 1:
         return None
     k = int(bad.argmax())
@@ -107,7 +114,7 @@ def review(image, record, detector, direction, net, expected):
     tolerance = np.ptp(expected) / 6
     if diff.min() > tolerance:
         return None
-    ends, axes = measure(image, record, scale, direction, net)
+    ends, axes = (measure_fn or measure)(image, record, scale, direction, net)
     if abs(ends - expected[diff.argmin()]).max() > tolerance:
         return None
     revised = grid.copy()
