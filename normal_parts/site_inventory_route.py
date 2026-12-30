@@ -10,6 +10,7 @@ import torch
 from localization_metrics import load_mask
 
 from . import site_attachment_offsets as attachment
+from . import site_bent_rim as bend_review
 from . import site_cell_footprint as footprints
 from . import site_cell_palette as palette
 from . import site_cell_pose as poses
@@ -159,7 +160,9 @@ def run(
     chroma_outline=False,
     tint_context=False,
     repeat_gap=False,
+    bent_rim=False,
 ):
+    repeat_gap = repeat_gap or bent_rim
     tint_context = tint_context or repeat_gap
     chroma_outline = chroma_outline or tint_context
     shaft_direction = shaft_direction or chroma_outline
@@ -280,6 +283,8 @@ def run(
         policies = tint_review.POLICIES
     if repeat_gap:
         policies = repeat_review.POLICIES
+    if bent_rim:
+        policies = bend_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -832,6 +837,18 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=repeat_review.POLICIES
                 )
+            if bent_rim:
+                prior = counts[:, -1]
+                proposals = (
+                    bend_review.inspect(
+                        root, paths, prior[:, 0], reviewers[seed], evidence[seed], seed
+                    )
+                    if seed in reviewers
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=bend_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -844,6 +861,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--bent-rim",
+        action="store_true",
+        help="Recognize displaced rim material using simulated gaps and bends",
+    )
     modes.add_argument(
         "--repeat-gap",
         action="store_true",
@@ -1107,4 +1129,5 @@ if __name__ == "__main__":
         chroma_outline=args.chroma_outline,
         tint_context=args.tint_context,
         repeat_gap=args.repeat_gap,
+        bent_rim=args.bent_rim,
     )

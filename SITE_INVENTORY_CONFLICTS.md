@@ -249,3 +249,17 @@ The check only reviews empty decisions. The mean difference must exceed the maxi
 We fitted the new stage on healthy photos and replayed all 341 bags at seeds 42 and 7. Both recovered 867 of 1,018 annotated pixels on damaged bag 034, with 541 extra pixels. Only seed 7 needed the length correction on logical bag 024, recovering 2,162 of 2,598 annotated pixels. Healthy alarms stayed at one and zero. Five and four damaged bags respectively had no overlap.
 
 Each decision rests on one previously missed example. The comparison uses the familiar development set. The period is learned, while the sampling geometry, decision rules and rectangular projections are engineered. A neural model trained on synthetic partial erasures also fired on healthy examples and was excluded. The four other products retained their previous counts. Use `--repeat-gap` instead of `--tint-context` for the integrated run.
+
+## Learning how a ring bends
+
+A gap detector can miss metal that bends away from the original rim. We unrolled intact circular parts from normal training photos into strips. Each column represents one angle and each row represents a distance from the center. We simulated gaps and independently shifted the two sides inward or outward. A circular convolutional network learned three outputs per angle, covering missing material and the two directions of movement.
+
+For reliable centers we calibrated total movement against the 99.95th percentile of training and validation scores and required supporting evidence from the original gap detector. The local rule marks the affected arc. When both sides of a gap move outward, the alternative marks the whole distorted rim plus nearby displaced material. The projection rules and cutoffs are engineered and were developed with feedback from these examples.
+
+| Screw bag metric | Incoming | Local arc | Including both sides |
+|---|---:|---:|---:|
+| Structural Dice (%) | 82.952 / 82.692 | 83.322 / 83.104 | 83.441 / 83.248 |
+| Mean per damaged photo (%) | 73.570 / 74.459 | 75.550 / 75.624 | 75.710 / 75.819 |
+| Damaged photos with overlap | 77 / 78 | 78 / 78 | 78 / 78 |
+
+We refitted the network for seeds 42 and 7 and replayed all 341 bags with existing inventory evidence. Both runs improved structural cases 016, 018, 033 and 039. The first run recovered 171 of 204 annotated pixels on previously missed case 033. Only case 039 benefited from marking the whole rim. The resulting masks covered 1,294 / 1,301 of 1,397 annotated pixels with 404 / 370 extra pixels. Healthy and logical predictions stayed unchanged. Earlier counts were retained for the other four products. Use `--bent-rim` instead of `--repeat-gap` for the integrated run.
