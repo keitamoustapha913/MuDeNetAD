@@ -97,3 +97,7 @@ The second fit in the audit keeps the five views from −6 to +6 degrees and rep
 | All angles, half direction weight | 10.66 / 8.15 | 17.94 / 14.40 | 215.20 / 86.80 | 55 / 57 |
 
 Compared with the original full-circle equal-weight search, changing the training views reduced mean error from 11.09 to 7.21 pixels and from 9.35 to 6.17 pixels. Both runs also beat the original local search on mean error. The endpoint network still benefits from separate direction evidence. These choices were explored on the same 30 validation bags. The audit does not use defective images. The new training option is experimental and the five-product detector retains its previous behavior.
+
+## Fresh verification on screw bags
+
+The full `--endpoint-search` run completed its screw bag stage. On all 341 bags it reproduced the replay estimates of 92.285 / 92.304% pooled logical Dice and 81.357 / 82.223% mean logical Dice. All 137 logical photos had overlap at both seeds. Pooled structural Dice was 85.870 / 85.224% with 79 of 82 damaged photos overlapping. Pooled combined Dice reached 92.157 / 92.164% and mean combined Dice was 80.701 / 81.000%. Neither run flagged a healthy bag. This verifies the local endpoint search on bags only. The full-circle search is a separate experiment.

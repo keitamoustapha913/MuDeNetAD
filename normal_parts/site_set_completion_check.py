@@ -686,9 +686,11 @@ def run(
     endpoint_search=False,
     endpoint_circle=False,
     gap_context=False,
+    item_context=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    gap_context = gap_context or item_context
     endpoint_circle = endpoint_circle or gap_context
     endpoint_search = endpoint_search or endpoint_circle
     profile_photos = profile_photos or endpoint_search
@@ -938,6 +940,11 @@ def run(
                     report(f"{root.name} gap {mode}", updated, labels)
                     if mode == "agreement":
                         routed[-1] = updated
+            if item_context and regional:
+                from . import site_item_context
+
+                proposals = site_item_context.review(images, group, routed[-1][:, :, 0] > 0)
+                routed[-1] = supplement_empty(root, paths, routed[-1], proposals)
             del images, proposals
         if all_defects:
             labels = [p.parent.name for p in paths]
@@ -1248,6 +1255,11 @@ if __name__ == "__main__":
         help="Teach the missing-part review with partial and full photo edits",
     )
     mode.add_argument(
+        "--item-context",
+        action="store_true",
+        help="Estimate normal patch appearance given its location inside an item",
+    )
+    mode.add_argument(
         "--gap-context",
         action="store_true",
         help="Learn the surface between repeated items and inspect reflections",
@@ -1327,4 +1339,5 @@ if __name__ == "__main__":
         args.endpoint_search,
         args.endpoint_circle,
         args.gap_context,
+        args.item_context,
     )

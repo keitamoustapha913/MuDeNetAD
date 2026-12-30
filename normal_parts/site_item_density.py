@@ -32,10 +32,10 @@ def features(patch):
     return descriptors(patch)[12:139:5, 12:139:5]
 
 
-def samples(image, points, radius):
+def samples(image, points, radius, *, spare=True):
     size = 2 * round(radius * 75 / 64) + 1
     patches = []
-    for p in points[:-1]:
+    for p in (points[:-1] if spare else points):
         crop = cv.getRectSubPix(image, (size, size), tuple(map(float, p[:2])))
         if size != 151:
             crop = cv.resize(crop, (151, 151), interpolation=cv.INTER_AREA)
@@ -46,11 +46,11 @@ def samples(image, points, radius):
 class Flow(nn.Module):
     """Affine coupling layers map normal descriptors toward a unit Gaussian."""
 
-    def __init__(self):
+    def __init__(self, context_size=0):
         super().__init__()
         self.layers = nn.ModuleList(
             nn.Sequential(
-                nn.Linear(9, 48),
+                nn.Linear(9 + context_size, 48),
                 nn.SiLU(),
                 nn.Linear(48, 48),
                 nn.SiLU(),
@@ -62,29 +62,32 @@ class Flow(nn.Module):
             "permutations", torch.stack([torch.randperm(18) for _ in self.layers])
         )
 
-    def forward(self, x):
+    def forward(self, x, context=None):
         jacobian = 0
         for layer, p in zip(self.layers, self.permutations, strict=True):
             left, right = x[..., p].chunk(2, -1)
-            shift, scale = layer(left).chunk(2, -1)
+            inputs = left if context is None else torch.cat([left, context], -1)
+            shift, scale = layer(inputs).chunk(2, -1)
             log_scale = 1.5 * scale.tanh()
             x = torch.cat([left, (right - shift) * log_scale.exp()], -1)
             jacobian = jacobian + log_scale.sum(-1)
         return 0.5 * x.square().sum(-1) - jacobian
 
 
-def fit(bank, seed, steps=1200):
+def fit(bank, seed, steps=1200, *, context=None):
     x = torch.from_numpy(bank.reshape(-1, 18))
     sd = x.std(0).clamp_min(1e-6)
     mean = x.mean(0)
     x = (x - mean) / sd
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(seed)
-        model = Flow()
+        model = Flow(0 if context is None else context.shape[-1])
         opt = torch.optim.AdamW(model.parameters(), lr=0.002)
         for _ in range(steps):
-            batch = x[torch.randint(len(x), (384,))]
-            loss = model(batch + 0.03 * torch.randn_like(batch)).mean()
+            ids = torch.randint(len(x), (384,))
+            batch = x[ids]
+            conditions = None if context is None else context[ids % len(context)]
+            loss = model(batch + 0.03 * torch.randn_like(batch), conditions).mean()
             opt.zero_grad()
             loss.backward()
             opt.step()

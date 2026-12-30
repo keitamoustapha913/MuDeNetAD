@@ -57,3 +57,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 python -m normal_parts.site_set_completion_check --gap-context "${roots[@]}"
 python -m unittest tests.test_site_gap_context tests.test_site_gap_reflection
 ```
+
+## Fresh verification on bottles
+
+The bottle stage of a new `--gap-context` run confirmed three healthy alarms with the network alone at seed 7. Agreement removed all three. Pooled combined Dice after agreement was 85.961 / 85.989% and no healthy bottles were flagged at either seed.
