@@ -29,6 +29,7 @@ from . import site_patch_recovery as recovery
 from . import site_region_contents as contents
 from . import site_region_prediction as regions
 from . import site_registered_identity as registered
+from . import site_registered_parts as tracked_parts
 from . import site_span_votes as span_votes
 from . import site_spectrum as spectral
 from . import site_texture_regions as texture
@@ -118,7 +119,9 @@ def run(
     pose=False,
     materials=False,
     material_memory=False,
+    registered_parts=False,
 ):
+    material_memory = material_memory or registered_parts
     materials = materials or material_memory
     pose = pose or materials
     surfaces = surfaces or pose
@@ -174,6 +177,8 @@ def run(
         policies = poses.POLICIES if pose else palette.POLICIES
     if materials:
         policies = memory.POLICIES if material_memory else material_flow.POLICIES
+    if registered_parts:
+        policies = tracked_parts.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -477,7 +482,16 @@ def run(
                     if reference_groups is not None
                     else None
                 )
-                counts = palette.combine(prior, extra, truth, policies=policies)
+                counts = palette.combine(prior, extra, truth, policies=memory.POLICIES)
+            if registered_parts:
+                learned = tracked_parts.prepare(root, train, boxes[: len(train)], seed)
+                parts = (
+                    tracked_parts.inspect(learned, paths)
+                    if learned is not None
+                    else None
+                )
+                counts = palette.combine(counts[:, -1], parts, truth, policies=policies)
+                del learned
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -490,6 +504,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--registered-parts",
+        action="store_true",
+        help="Evaluate recurring components in their own registered coordinates",
+    )
     modes.add_argument(
         "--material-memory",
         action="store_true",
@@ -621,4 +640,5 @@ if __name__ == "__main__":
         pose=args.pose,
         materials=args.materials,
         material_memory=args.material_memory,
+        registered_parts=args.registered_parts,
     )

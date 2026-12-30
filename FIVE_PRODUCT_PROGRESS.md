@@ -34,6 +34,23 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with learned layouts
 
+The [moving label experiment](SITE_REGISTERED_PARTS.md) learned how much room each component needs from good examples of each product variety. Only bottles qualified at both seeds. The replay uses the previous results for the other four products. Pairs show seeds 42 and 7.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Juice bottle | 88.082 / 88.028 | 87.348 / 86.881 | 87.996 / 87.897 |
+| Breakfast box | 85.854 / 86.263 | 85.880 / 85.866 | 85.871 / 86.208 |
+| Screw bag | 93.742 / 89.839 | 9.735 / 10.520 | 90.919 / 87.153 |
+| Pushpins | 91.962 / 92.180 | 85.654 / 86.073 | 91.866 / 92.087 |
+| Splicing connectors | 85.450 / 86.282 | 29.568 / 25.102 | 81.485 / 81.328 |
+| **All five pooled** | **89.278 / 88.288** | **70.140 / 68.506** | **87.392 / 86.312** |
+
+**13 of 15 pooled targets passed at both seeds.** All five passed logical and combined Dice. Screw bags and connectors still missed the structural target. Across all five products the detector highlighted at least part of 522 / 515 of 561 logical defects and 276 / 265 of 432 physical defects. It flagged 17 / 16 of 575 good products.
+
+A large defect contributes more pixels to pooled Dice than a small one. Giving every defective photo equal weight, mean combined Dice was 60.523 / 59.437%. The detector completely missed 41 / 47 of 90 damaged breakfast boxes despite passing the pooled threshold. These runs still involve hand-designed rules and development feedback from the benchmark.
+
+## Previous material comparison
+
 The [material detector](SITE_MATERIAL_FLOW.md) learns which textures belong in each region and looks for mixtures, gaps and misplaced material. A [comparison with four groups of healthy examples](SITE_MATERIAL_MEMORY.md) checks otherwise empty predictions. Only breakfast boxes qualified. The five-product replay retains earlier counts for the other collections. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
