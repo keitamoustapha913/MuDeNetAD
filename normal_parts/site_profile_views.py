@@ -226,6 +226,7 @@ def evaluate(
     joint_profiles=False,
     visibility=None,
     profile_erasure=False,
+    profile_texture=False,
 ):
     ranker = fit(
         (
@@ -308,7 +309,21 @@ def evaluate(
         direction = site_profile_direction.direction(selected, pairs, scale, seed)
 
     single = None
-    if visibility is not None:
+    if visibility is not None and profile_texture:
+        from . import site_profile_texture
+
+        single = site_profile_texture.fit(
+            selected,
+            pairs,
+            blend_indices,
+            val,
+            aligned[0][1],
+            result,
+            detector[3],
+            visibility,
+            seed,
+        )
+    elif visibility is not None:
         from . import site_single_profile
 
         missing = None
