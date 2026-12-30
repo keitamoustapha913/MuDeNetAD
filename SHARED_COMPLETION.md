@@ -993,3 +993,19 @@ for seed in 42 7; do
 done
 python -m normal_parts.material_residual_results "${roots[@]}"
 ```
+
+### What the five scores hide
+
+The standalone pipeline clears 11 of 15 pooled thresholds at both initializations. A large defect contributes more pixels to pooled Dice than a small one. For example, breakfast boxes clear the structural threshold even though 71 of 90 damaged boxes receive no warning at all.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Damaged photos with any correct pixel | Damaged photos with no prediction |
+|---|---:|---:|---:|---:|---:|
+| Juice bottle | 88.50 / 87.83 | 72.20 / 75.75 | 86.32 / 86.30 | 48 / 47 of 94 | 46 / 47 |
+| Breakfast box | 87.01 / 87.05 | 85.62 / 85.62 | 86.68 / 86.71 | 19 / 19 of 90 | 71 / 71 |
+| Screw bag | 88.43 / 86.42 | 3.38 / 2.06 | 86.52 / 83.73 | 14 / 11 of 82 | 65 / 69 |
+| Pushpins | 94.16 / 94.23 | 37.46 / 30.39 | 93.55 / 93.28 | 13 / 14 of 81 | 68 / 67 |
+| Splicing connectors | 94.28 / 94.26 | 18.25 / 43.98 | 91.51 / 92.10 | 12 / 19 of 85 | 73 / 66 |
+
+Each pair gives seeds 42 / 7. To reproduce the last column, take the structural rows from `residual_rows` above and count images where the last candidate has zero predicted area. Another three / two photos had predictions entirely outside the damage. In total 323 / 320 of 432 damaged photos had empty predictions. Refining only the boundaries of existing warnings cannot recover these cases.
+
+Two distinct problems stand out. On connectors, empty predictions account for 221,555 / 154,185 missed pixels out of 228,700 / 170,992. Investigate how to generate local warnings from normal component appearance when the overall arrangement looks correct. On screw bags, photo 041 alone accounts for 163,035 excess pixels in both runs. The prediction covers all 928 damaged pixels but extends to 163,963 pixels. At seed 7, photo 033 adds 155,078 excess pixels around a 204-pixel defect. Check whether a damaged part is still present before issuing a wide inventory warning. These are development diagnostics using test masks.
