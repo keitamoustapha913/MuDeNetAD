@@ -34,18 +34,35 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with learned layouts
 
-The [outline comparison](#which-edges-should-we-trust) refined three screw bag outlines in both runs. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
+The [item appearance comparison](#does-the-color-of-the-whole-item-help) recovered overlap on seven damaged breakfast boxes in both runs. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Juice bottle | 88.082 / 88.028 | 87.348 / 86.881 | 87.996 / 87.897 |
-| Breakfast box | 85.854 / 86.263 | 85.880 / 85.866 | 85.871 / 86.208 |
+| Breakfast box | 85.854 / 86.263 | 85.942 / 85.923 | 85.885 / 86.220 |
 | Screw bag | 94.846 / 91.916 | 85.360 / 85.125 | 94.650 / 91.778 |
 | Pushpins | 91.962 / 92.180 | 85.654 / 86.073 | 91.866 / 92.087 |
 | Splicing connectors | 95.492 / 95.432 | 85.133 / 85.352 | 94.940 / 94.895 |
-| **All five pooled** | **91.706 / 90.861** | **86.075 / 85.984** | **91.162 / 90.402** |
+| **All five pooled** | **91.706 / 90.861** | **86.112 / 86.017** | **91.165 / 90.404** |
 
-**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 370 / 364 of 432 damaged products and 545 / 538 of 561 logical cases. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 74.180 / 73.276%. These are retrospective results with engineering choices informed by test failures.
+**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 377 / 371 of 432 damaged products and 545 / 538 of 561 logical cases. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 74.508 / 73.612%. These are retrospective results with engineering choices informed by test failures.
+
+## Does the color of the whole item help?
+
+A dark patch can be normal on one piece of fruit and unusual on another. The [new review](normal_parts/site_item_tone.py) learns how normal patches vary with the color of the surrounding item. A second network sees the patch position without the item color. We take the geometric mean of their calibrated scores at each location. A strong response from just one model can still raise a warning. The outline follows the connected area above one quarter of the color model's response at the selected point.
+
+The two models use the same positions and textures. Each uses three fits, starting at seeds 42–44 or 7–9. Training used 351 crops from 117 healthy photos. Each fit used its largest response across 62 healthy validation photos for calibration. Only photos with no prior warning are eligible.
+
+| Breakfast box measurement | Previous | With item color | Joint score |
+|---|---:|---:|---:|
+| Pooled structural Dice (%) | 85.880 / 85.866 | 86.002 / 85.899 | 85.942 / 85.923 |
+| Mean structural Dice per damaged photo (%) | 35.628 / 31.953 | 39.406 / 35.271 | 39.248 / 35.660 |
+| Overlap out of 90 damaged boxes | 49 / 43 | 57 / 51 | 56 / 50 |
+| Healthy alarms out of 102 | 3 / 4 | 4 / 4 | 3 / 4 |
+
+The joint score preserved the healthy alarm counts and recovered seven overlaps in both runs. On damage 057 it covered 895 / 1,068 correct pixels. On 056 it covered only 12 of 1,259, and on 074 the first run marked 963 incorrect pixels. These overlaps do not establish reliable detection of small defects.
+
+We refitted the new stage on disk images and checked all 275 incoming per-photo counts from the previous replay. The final counts matched the prototype at both seeds. The material layout gate excluded bottles, connectors and pushpins. Bags had no qualifying repeated item region. This is a retrospective stage comparison with earlier counts retained elsewhere. The layout search, crop geometry and fusion are still engineered. To refit the complete chain in the vision environment, run `python -B -m normal_parts.site_inventory_route --item-tone .artifacts/cross/breakfast_box`.
 
 ## Which edges should we trust?
 
@@ -61,7 +78,7 @@ The learned color outlines sometimes missed a dim edge on a reflective object or
 
 We replayed all 341 bags using the saved in-memory color outlines. A separate CLI run from scratch reproduced all reported bag metrics for both seeds, including both comparison policies. Only damaged images 062, 064 and 068 changed. On 062 the first run recovered 996 more correct pixels. On 068 the warning shrank by 1,684 pixels at a cost of eight correct pixels. The final structural totals including healthy false positives were 144,970 / 144,392 predicted pixels and 125,073 / 124,482 correct pixels against 148,078 annotated pixels.
 
-This is an engineered boundary correction. The contrast, shape and agreement thresholds were chosen during retrospective development. The result does not establish transfer to new products. The check cannot recover missed defects. Across all five products mean structural Dice per damaged photo is only 63.967 / 63.362%.
+This is an engineered boundary correction. The contrast, shape and agreement thresholds were chosen during retrospective development. The result does not establish transfer to new products. The check cannot recover missed defects. Across all five products mean structural Dice per damaged photo is only 64.721 / 64.135%.
 
 To reproduce the bag comparison from scratch, run `python -B -m normal_parts.site_inventory_route --outline-agreement .artifacts/cross/screw_bag` in the vision environment. Other products retain their previous scores because they do not qualify for this inventory review.
 
@@ -90,9 +107,9 @@ We counted a complete miss when the warning and annotation shared no pixels. Eac
 | Product | Mean structural Dice (%) | Complete structural misses |
 |---|---:|---:|
 | Juice bottle | 74.40 / 73.82 | 1 / 1 of 94 |
-| Breakfast box | 35.63 / 31.95 | 41 / 47 of 90 |
+| Breakfast box | 39.25 / 35.66 | 34 / 40 of 90 |
 | Screw bag | 76.99 / 77.11 | 4 / 4 of 82 |
 | Pushpins | 78.90 / 79.72 | 3 / 3 of 81 |
 | Splicing connectors | 55.63 / 56.21 | 13 / 13 of 85 |
 
-Breakfast boxes account for most complete physical misses. We tried filling empty predictions with cached [item context](SITE_ITEM_CONTEXT.md) votes from the earlier detector. This exploratory comparison is excluded from the headline scores. Mean structural Dice increased to 38.485 / 36.371% and misses fell to 35 / 39 without extra healthy alarms, but pooled structural Dice slipped to 85.781 / 85.747%. On damaged box 056 just 12 predicted pixels overlapped the annotation in each run. Further work needs to distinguish an actual cut from nearby irregular texture.
+Breakfast boxes account for most complete physical misses. Before adding item color we tried filling empty predictions with cached [item context](SITE_ITEM_CONTEXT.md) votes from the earlier detector. This exploratory comparison is excluded from the headline scores. Mean structural Dice increased to 38.485 / 36.371% and misses fell to 35 / 39 without extra healthy alarms, but pooled structural Dice slipped to 85.781 / 85.747%. On damaged box 056 just 12 predicted pixels overlapped the annotation in each run. Further work needs to distinguish an actual cut from nearby irregular texture.

@@ -25,6 +25,7 @@ from . import site_gap_mass as gap_mass
 from . import site_inventory_conflicts as conflict_review
 from . import site_inventory_outlines as outlines
 from . import site_inventory_strips as strips
+from . import site_item_tone as item_review
 from . import site_length_context as length_review
 from . import site_local_mix as mix
 from . import site_local_reference as reference
@@ -167,7 +168,9 @@ def run(
     opening_texture=False,
     periodic_tint=False,
     outline_agreement=False,
+    item_tone=False,
 ):
+    outline_agreement = outline_agreement or item_tone
     periodic_tint = periodic_tint or outline_agreement
     opening_texture = opening_texture or periodic_tint
     bent_rim = bent_rim or opening_texture
@@ -300,6 +303,8 @@ def run(
         policies = periodic_review.POLICIES
     if outline_agreement:
         policies = agreement_review.POLICIES
+    if item_tone:
+        policies = item_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -912,6 +917,16 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=agreement_review.POLICIES
                 )
+            if item_tone:
+                prior = counts[:, -1]
+                proposals = (
+                    item_review.inspect(root, paths, prior[:, 0], seed)
+                    if prepared is not None
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=item_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -924,6 +939,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--item-tone",
+        action="store_true",
+        help="Check unmarked items against learned color and position expectations",
+    )
     modes.add_argument(
         "--outline-agreement",
         action="store_true",
@@ -1211,4 +1231,5 @@ if __name__ == "__main__":
         opening_texture=args.opening_texture,
         periodic_tint=args.periodic_tint,
         outline_agreement=args.outline_agreement,
+        item_tone=args.item_tone,
     )
