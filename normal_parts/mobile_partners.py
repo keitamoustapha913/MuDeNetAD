@@ -95,7 +95,7 @@ def outline(view, ids, sizes, span, shape, weights):
     return mask > 0
 
 
-def collect(root):
+def training_views(root):
     images = [read(p) for p in sorted(root.glob("train/good/*.png"))[::3]]
     rows = [ext.proposals(im) for im in images]
     result = relation(rows)
@@ -103,13 +103,21 @@ def collect(root):
         return None
     sizes, n = result
     train = [ext.crops(im, r, min(sizes)) for im, r in zip(images, rows, strict=True)]
-    del images
     examples = [p for v in train if (p := ext.examples(v, sizes)) is not None]
     if not examples or not any(len(p[1]) for p in examples):
         return None
     core, span = width(train, sizes)
     if not 0 < core <= span < min(sizes):
         return None
+
+    return images, sizes, n, train, examples, core, span
+
+
+def collect(root):
+    fitted = training_views(root)
+    if fitted is None:
+        return None
+    _, sizes, n, train, examples, core, span = fitted
 
     def observe(im):
         return ext.crops(im, ext.proposals(im), min(sizes))

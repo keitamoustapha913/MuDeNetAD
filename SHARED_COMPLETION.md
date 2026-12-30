@@ -2021,3 +2021,36 @@ python -m normal_parts.mobile_partners "${roots[@]}" | cmp - normal_parts_mobile
 python -m normal_parts.mobile_partners_results "${roots[@]}"
 python -m unittest tests.test_mobile_partners
 ```
+
+## Inferring the missing section from the partner
+
+The duplicate detector required both parts to have familiar lengths. When a screw was shorter than either normal length it could not qualify. The missing region then depended on its partner. A normal long screw next to a fragment suggests that the fragment should reach the short length. A normal short screw suggests a longer extension.
+
+The [new experiment](normal_parts/mobile_truncated.py) shares the preceding normal length discovery and training views. It reuses the [end-order network](normal_parts/site_short_pair.py) trained on paired crops of normal pieces. Positive examples show the expected order of ends. Negatives reverse the order or show short contours in healthy images. Cropping both ends separately prevents the network from simply measuring the distance between them.
+
+We first abstain when both normal lengths are supported at three contrast levels. Short contours must receive positive end-order evidence at three levels, show a brightness change at the free end and exceed the strongest combined response on the sampled training and normal validation photos. The [recount](normal_parts/mobile_truncated_results.py) only adds masks to empty predictions.
+
+The control completes the strongest fragment to the shorter normal length. The partner method instead chooses the length with less contour support. If two distinct fragments have sufficient support and neither normal length is well supported, we project both to the longer length to cover either assignment. The two orientations of a single fragment share a midpoint and cannot act as separate parts. We also try refining direction by following the brightest central strip along the visible shaft.
+
+An initial run exposed a failure on damaged bag 065. The bag contained both normal screws plus a smaller foreign screw. Only two contrast levels supported the long screw. Projecting missing material beyond the extra object found just 7 correct pixels among 1,863 predictions and reduced seed 7 structural Dice to 84.56%. The last comparison checks whether both normal lengths have support at two levels and their centers are distinct from each other and the fragment. In that case we outline the visible extra piece using its local brightness contours.
+
+Using 40% of the shorter length as a separation requirement still treated the two complete parts as one. Their centers were 37.83 pixels apart. We instead require separation by more than the learned transverse width of 23.66 pixels for this inventory check.
+
+| Screw bag method | Mean logical Dice per bag (%) | Logical overlap out of 137 |
+|---|---:|---:|
+| Previous | 54.06 / 52.36 | 93 / 92 |
+| Extend to shorter size | 59.82 / 58.33 | 111 / 110 |
+| Condition on partner | 62.22 / 60.93 | 111 / 110 |
+| Also refine direction | 65.35 / 63.55 | 111 / 110 |
+
+Pairs show seeds 42 and 7. The inventory check did not change logical predictions. On structural photo 065 it found 1,108 of 1,699 pixels with one extra pixel. Only seed 7 needed this correction because seed 42 already had a prediction. Seed 7 structural Dice on bags rose from 85.09% before this experiment to 85.52% after the correction. Seed 42 retained 85.19%. No healthy photos were flagged.
+
+Mean logical Dice across all five products rose from 74.61 / 74.05% to 77.37 / 76.79%. Only screw bags qualified. The [updated table](FIVE_PRODUCT_PROGRESS.md#standalone-experiment-with-learned-components-and-engineered-checks) retains all 15 pooled passes at both seeds. The estimates can still be incomplete. On logical bag 112 both runs identified only 811 of 4,352 missing pixels.
+
+Two fresh five-product collections returned identical records. A separate selection and sum checked every product score at both seeds over 1,568 photos. Rerunning the previous paired length collector after sharing the training code reproduced its archive. Earlier prediction stages still use saved counts. This retrospective study used benchmark failures to develop the inventory check. The length assumptions, contrast tests and alignment rules remain engineered.
+
+```bash
+python -m normal_parts.mobile_truncated "${roots[@]}" | cmp - normal_parts_mobile_truncated_results.json
+python -m normal_parts.mobile_truncated_results "${roots[@]}"
+python -m unittest tests.test_mobile_partners tests.test_mobile_truncated
+```

@@ -12,7 +12,7 @@ from .texture_expectation_results import texture_rows
 METHODS = ("brightness", "core", "profile")
 
 
-def compare(base, record, seed):
+def compare(base, record, seed, *, methods=METHODS):
     images = {}
     if record is not None:
         short, long = record["sizes"]
@@ -29,10 +29,10 @@ def compare(base, record, seed):
     rows = {}
     for key, (t, masks) in base.items():
         prev = masks[-1]
-        opts = [prev] * 4
+        opts = [prev] * (len(methods) + 1)
         if key in images:
             score, total, pairs = images[key]
-            if not limit < score < math.inf or t != total or len(pairs) != 3:
+            if not limit < score < math.inf or t != total or len(pairs) != len(methods):
                 raise ValueError("Invalid length mismatch")
             for h, a in pairs:
                 if type(h) != int or type(a) != int or not 0 <= h <= min(t, a):
