@@ -4,6 +4,7 @@ import numpy as np
 
 from normal_parts.context_route import preference, supported
 from normal_parts.context_route_results import compare
+from normal_parts.read_report import read_report
 
 
 class ContextRouteTests(unittest.TestCase):
@@ -45,9 +46,7 @@ class ContextRouteTests(unittest.TestCase):
         from pathlib import Path
 
         root = Path(__file__).resolve().parents[1]
-        earlier = json.loads(
-            (root / "normal_parts_linked_scan_results.json").read_text()
-        )
+        earlier = read_report(root / "normal_parts_linked_scan_results.json.xz")
         data = json.loads(
             (root / "normal_parts_context_route_results.json").read_text()
         )

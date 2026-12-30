@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from normal_parts.read_report import read_report
 from normal_parts.span_links import Link, choose_position, features
 from normal_parts.span_links_results import compare
 from normal_parts.span_repairs import differences, limits
@@ -51,7 +52,7 @@ class TestLinks(unittest.TestCase):
 
     def test_archived_counts(self):
         root = Path(__file__).resolve().parents[1]
-        rows = json.loads((root / "normal_parts_linked_scan_results.json").read_text())
+        rows = read_report(root / "normal_parts_linked_scan_results.json.xz")
         links = json.loads((root / "normal_parts_span_links_results.json").read_text())
         self.assertEqual(set(rows), set(links))
         for name, runs in rows.items():

@@ -1,4 +1,3 @@
-import json
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -6,6 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import torch
 
+from normal_parts.read_report import read_report
 from normal_parts.span_range import Range, supports
 from normal_parts.span_range_results import compare
 
@@ -43,9 +43,9 @@ class TestRange(unittest.TestCase):
     def test_archive(self):
         path = (
             Path(__file__).resolve().parents[1]
-            / "normal_parts_linked_scan_results.json"
+            / "normal_parts_linked_scan_results.json.xz"
         )
-        for product, runs in json.loads(path.read_text()).items():
+        for product, runs in read_report(path).items():
             for rows in runs.values():
                 if product != "splicing_connectors":
                     for row in rows.values():

@@ -1,8 +1,9 @@
 """Recount conditional replacements against all earlier spatial predictions."""
 
 import argparse
-import json
 from pathlib import Path
+
+from normal_parts.read_report import read_report
 
 from .linked_scan_results import metrics
 
@@ -97,7 +98,13 @@ def recount(previous, record, method):
 
 def verify(root, records):
     linked, paired = [
-        json.loads((root / f"normal_parts_{name}_results.json").read_text())
+        read_report(
+            root
+            / (
+                f"normal_parts_{name}_results.json"
+                + (".xz" if name == "linked_scan" else "")
+            )
+        )
         for name in ("linked_scan", "paired_code")
     ]
     if records.keys() != paired.keys():
@@ -124,8 +131,6 @@ if __name__ == "__main__":
     parser.add_argument("archive", type=Path)
     parser.add_argument("--root", type=Path, default=Path("."))
     args = parser.parse_args()
-    for (name, seed), run in verify(
-        args.root, json.loads(args.archive.read_text())
-    ).items():
+    for (name, seed), run in verify(args.root, read_report(args.archive)).items():
         for key, summary in run.items():
             print(name, seed, key, summary)

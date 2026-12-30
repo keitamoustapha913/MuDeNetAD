@@ -1,4 +1,3 @@
-import json
 import unittest
 from pathlib import Path
 
@@ -6,6 +5,7 @@ import numpy as np
 import torch
 
 from normal_parts.linked_scan_results import metrics, verify
+from normal_parts.read_report import read_report
 from normal_parts.span_break import inputs, traces, train_net
 
 
@@ -33,9 +33,7 @@ class TestLinkedScan(unittest.TestCase):
 
     def test_all_images(self):
         root = Path(__file__).resolve().parents[1]
-        records = json.loads(
-            (root / "normal_parts_linked_scan_results.json").read_text()
-        )
+        records = read_report(root / "normal_parts_linked_scan_results.json.xz")
         verify(root, records)
         for name, runs in records.items():
             for rows in runs.values():

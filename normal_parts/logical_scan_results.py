@@ -1,8 +1,9 @@
 """Audit the assembled scan against the independent component experiments."""
 
 import argparse
-import json
 from pathlib import Path
+
+from normal_parts.read_report import read_report
 
 from .audit import GOALS
 
@@ -38,7 +39,13 @@ def summarize(images):
 
 def sources(root):
     return {
-        name: json.loads((root / f"normal_parts_{name}_results.json").read_text())
+        name: read_report(
+            root
+            / (
+                f"normal_parts_{name}_results.json"
+                + (".xz" if name == "linked_scan" else "")
+            )
+        )
         for name in (
             "composition_benchmark",
             "linked_scan",
@@ -137,6 +144,6 @@ if __name__ == "__main__":
     parser.add_argument("archive", type=Path)
     parser.add_argument("--root", type=Path, default=Path("."))
     args = parser.parse_args()
-    runs = json.loads(args.archive.read_text())
+    runs = read_report(args.archive)
     for (name, seed), result in verify(args.root, runs).items():
         print(name, seed, runs[name][seed]["route"], result)

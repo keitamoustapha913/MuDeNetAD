@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from normal_parts.read_report import read_report
 from normal_parts.span_backdrop import Backdrop, crop, sides
 from normal_parts.span_backdrop_results import audit, metrics
 from normal_parts.span_break import inputs
@@ -64,7 +65,7 @@ class TestBackdrop(unittest.TestCase):
 
     def test_archived_events(self):
         root = Path(__file__).resolve().parents[1]
-        rows = json.loads((root / "normal_parts_linked_scan_results.json").read_text())
+        rows = read_report(root / "normal_parts_linked_scan_results.json.xz")
         ref = json.loads((root / "normal_parts_span_backdrop_results.json").read_text())
         for name, runs in rows.items():
             for seed, r in runs.items():

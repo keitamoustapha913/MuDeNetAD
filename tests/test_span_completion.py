@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import numpy as np
 import torch
 
+from normal_parts.read_report import read_report
 from normal_parts.span_completion import Completion, Partner
 
 
@@ -46,16 +47,15 @@ class TestCompletion(unittest.TestCase):
             model.background = -np.inf
 
     def test_archive(self):
-        import json
         from pathlib import Path
 
         from normal_parts.span_completion_results import compare, missing
 
         path = (
             Path(__file__).resolve().parents[1]
-            / "normal_parts_linked_scan_results.json"
+            / "normal_parts_linked_scan_results.json.xz"
         )
-        for product, runs in json.loads(path.read_text()).items():
+        for product, runs in read_report(path).items():
             for rows in runs.values():
                 for key, row in rows.items():
                     if product != "splicing_connectors" or not key.startswith(

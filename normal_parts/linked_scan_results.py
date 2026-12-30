@@ -1,8 +1,9 @@
 """Audit the end-to-end logical predictions against the separate experiments."""
 
 import argparse
-import json
 from pathlib import Path
+
+from normal_parts.read_report import read_report
 
 from .material_span_results import archives, baseline
 from .paired_code_results import summarize
@@ -49,7 +50,13 @@ def metrics(records, method, *, exclude_full=False):
 def verify(root, records):
     prior = archives(root)
     span, scale = [
-        json.loads((root / f"normal_parts_{name}_results.json").read_text())
+        read_report(
+            root
+            / (
+                f"normal_parts_{name}_results.json"
+                + (".xz" if name == "linked_scan" else "")
+            )
+        )
         for name in ("material_span", "span_scale")
     ]
     if set(records) != set(prior[0]):
@@ -66,7 +73,7 @@ if __name__ == "__main__":
     parser.add_argument("--root", type=Path, default=Path("."))
     parser.add_argument("--exclude-full", action="store_true")
     args = parser.parse_args()
-    records = json.loads(args.archive.read_text())
+    records = read_report(args.archive)
     verify(args.root, records)
     for name, runs in records.items():
         for seed, rows in runs.items():

@@ -7358,7 +7358,7 @@ for the full benchmark is implied.
 
 The [relative position archive](normal_parts_material_span_results.json)
 and [scale archive](normal_parts_span_scale_results.json) store only
-changes or global alarms. The [assembled scan](normal_parts_linked_scan_results.json)
+changes or global alarms. The [assembled scan](normal_parts_linked_scan_results.json.xz)
 includes all evaluated photos, each with its area, ground-truth count
 and pairs of hit and predicted counts. Empty results indicate that
 no stable vacancy model was fit. For the final continuity experiment
@@ -7472,7 +7472,7 @@ evidence remains retrospective.
 
 The [background archive](normal_parts_span_backdrop_results.json)
 records the normal calibration medians and each candidate’s hits,
-area, visible material fraction and two errors. The [scan archive](normal_parts_linked_scan_results.json)
+area, visible material fraction and two errors. The [scan archive](normal_parts_linked_scan_results.json.xz)
 includes the new logical output as `routed`, reassigned pixels as
 `surface`, and their union as `all`. These are experimental outputs
 separate from the full five-product benchmark.
@@ -7562,7 +7562,7 @@ are still engineered.
 
 The [link check](normal_parts_span_links_results.json) stores
 per-branch decisions and a separate fit with shuffled training pairs.
-The [full logical scan](normal_parts_linked_scan_results.json) stores
+The [full logical scan](normal_parts_linked_scan_results.json.xz) stores
 the masks as hit and predicted pixel counts. Each table entry below
 shows percentages at seeds 42 and 7.
 
@@ -7686,7 +7686,7 @@ python -m normal_parts.linked_scan_check "$CONNECTORS" > connectors.json
 python -m unittest tests.test_span_profile tests.test_linked_scan
 ```
 
-The [per-image archive](normal_parts_linked_scan_results.json) retains both
+The [per-image archive](normal_parts_linked_scan_results.json.xz) retains both
 columns. The next sizeable source of error is the estimated area of a missing
 attachment. On logical images 035–046 the previous masks included 141,990
 extra pixels at seed 42 and 137,801 at seed 7. A single typical footprint
@@ -7762,7 +7762,7 @@ logical measures below 80%. The rows are retrospective development results.
 
 We refit both seeds from connector photos. A second fit with cached landmarks
 and an in-memory PNG round trip matched every area and intersection count
-on all 312 images per seed. The [archive](normal_parts_linked_scan_results.json)
+on all 312 images per seed. The [archive](normal_parts_linked_scan_results.json.xz)
 preserves prior counts for the four products without this branch. Their
 models were not refit here. To reproduce the connector runs and controls
 using the prepared directory named `splicing_connectors`, run
@@ -7845,7 +7845,7 @@ and 14 of the 85 structural images. No combined score was calculated here.
 
 Fresh connector fits from original photos and separate fits using cached
 landmarks matched after a PNG round trip for all mask intersection and
-area counts on 312 images per seed. The [archive](normal_parts_linked_scan_results.json)
+area counts on 312 images per seed. The [archive](normal_parts_linked_scan_results.json.xz)
 retains earlier counts on the four products without this branch. Those
 products were not refit. The diagnoses used benchmark failures, so these
 are retrospective results. To reproduce the fits and comparisons, run

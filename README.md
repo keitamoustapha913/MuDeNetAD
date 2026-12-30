@@ -416,9 +416,9 @@ These retrospective results are sensitive to image selection. The detector misse
 
 [Learning to check a shortage of moving parts](COMPOSITION.md#learning-to-check-a-shortage-of-moving-parts) adds a screw-bag fallback to the experimental spatial scan. It avoided shortage alarms on normal and damaged bags at both seeds but covered just 12 and 11 of 137 logical defects. The [controls](normal_parts_mobile_scan_results.json) show the cost of stricter calibration.
 
-[Learning where a missing connection could run](COMPOSITION.md#learning-where-a-missing-connection-could-run) raised connector logical Dice to 83.55% at both seeds after excluding whole-frame annotations. A grayscale texture check removed three false logical alarms per seed. The [per-image archive](normal_parts_linked_scan_results.json) includes straight interpolation and shuffled training controls.
+[Learning where a missing connection could run](COMPOSITION.md#learning-where-a-missing-connection-could-run) raised connector logical Dice to 83.55% at both seeds after excluding whole-frame annotations. A grayscale texture check removed three false logical alarms per seed. The [per-image archive](normal_parts_linked_scan_results.json.xz) includes straight interpolation and shuffled training controls.
 
-[Predicting a missing attachment](COMPOSITION.md#predicting-the-missing-attachment-from-the-visible-one) raised mean logical Dice on connectors to 81.90% and 81.42%. Excluding whole-frame annotations, both means remain below 80%. The [per-image counts](normal_parts_linked_scan_results.json) include constant and shuffled-pair controls.
+[Predicting a missing attachment](COMPOSITION.md#predicting-the-missing-attachment-from-the-visible-one) raised mean logical Dice on connectors to 81.90% and 81.42%. Excluding whole-frame annotations, both means remain below 80%. The [per-image counts](normal_parts_linked_scan_results.json.xz) include constant and shuffled-pair controls.
 
 [Finding gaps in noisy material profiles](COMPOSITION.md#finding-gaps-in-noisy-material-profiles) improved mean logical Dice on connectors at both seeds. The experimental scan still missed one defect at seed 42 and raised more logical alarms on structural defects.
 

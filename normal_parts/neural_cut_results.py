@@ -4,6 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
+from normal_parts.read_report import read_report
+
 from .context_route_results import run as previous
 from .landmark_contrast_results import metrics
 from .neural_cut import select, votes
@@ -86,7 +88,7 @@ def run(root, archive, *, return_rows=False):
     path = root / "normal_parts_context_route_results.json"
     baseline = previous(root, path, return_rows=True)
     base = json.loads(path.read_text())
-    reference = json.loads((root / "normal_parts_linked_scan_results.json").read_text())
+    reference = read_report(root / "normal_parts_linked_scan_results.json.xz")
     data = (
         {s: json.loads((archive / f"{s}.json").read_text()) for s in base}
         if archive.is_dir()

@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import numpy as np
 import torch
 
+from normal_parts.read_report import read_report
 from normal_parts.span_profile import Profile, fit, profile
 
 
@@ -41,13 +42,12 @@ class TestProfile(unittest.TestCase):
         self.assertTrue(step[26, 28])
 
     def test_paired_recount(self):
-        import json
         from pathlib import Path
 
         from normal_parts.linked_scan_results import metrics
 
         root = Path(__file__).resolve().parents[1]
-        data = json.loads((root / "normal_parts_linked_scan_results.json").read_text())
+        data = read_report(root / "normal_parts_linked_scan_results.json.xz")
         for name, runs in data.items():
             for rows in runs.values():
                 for row in rows.values():
