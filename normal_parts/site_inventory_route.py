@@ -34,6 +34,7 @@ from . import site_registered_identity as registered
 from . import site_registered_parts as tracked_parts
 from . import site_span_votes as span_votes
 from . import site_spectrum as spectral
+from . import site_template_radius as sizes
 from . import site_texture_regions as texture
 from . import site_variant_envelope as envelope_review
 from .site_set_completion_check import report
@@ -124,7 +125,9 @@ def run(
     registered_parts=False,
     exposure_review=False,
     outer_match=False,
+    template_radius=False,
 ):
+    outer_match = outer_match or template_radius
     exposure_review = exposure_review or outer_match
     registered_parts = registered_parts or exposure_review
     material_memory = material_memory or registered_parts
@@ -189,6 +192,8 @@ def run(
         policies = exposure.POLICIES
     if outer_match:
         policies = outer.POLICIES
+    if template_radius:
+        policies = sizes.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -519,7 +524,21 @@ def run(
                     if exterior is not None and seed in qualified
                     else None
                 )
-                counts = palette.combine(prior, proposals, truth, policies=policies)
+                counts = palette.combine(
+                    prior, proposals, truth, policies=outer.POLICIES
+                )
+            if template_radius:
+                size_model = (
+                    sizes.SizeReview.fit(exterior, root, seed)
+                    if exterior is not None and seed in qualified
+                    else None
+                )
+                corrections = (
+                    size_model.inspect(paths) if size_model is not None else None
+                )
+                counts = palette.combine(
+                    counts[:, -1], corrections, truth, policies=policies
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -532,6 +551,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--template-radius",
+        action="store_true",
+        help="Inspect changes of scale relative to the learned component template",
+    )
     modes.add_argument(
         "--outer-match",
         action="store_true",
@@ -681,4 +705,5 @@ if __name__ == "__main__":
         registered_parts=args.registered_parts,
         exposure_review=args.exposure_review,
         outer_match=args.outer_match,
+        template_radius=args.template_radius,
     )
