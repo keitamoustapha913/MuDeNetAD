@@ -555,3 +555,36 @@ for seed in 42 7; do
 done
 python -m normal_parts.material_regions_results "${roots[@]}"
 ```
+
+## Finding a missing ingredient in a full region
+
+The material classifier learned one class for a mixture. In logical photos 003–024, an entire region can still look like that class when one ingredient disappears. Checking the average class probability missed all 22 photos.
+
+We applied the [existing neural color grouping objective](SITE_MATERIAL_MIXTURE.md) inside each [discovered texture region](normal_parts/region_mixture.py). This uses the standalone region classifier and 96-pixel thumbnails. A separate small network for each region maps hue to four probabilities. It learns to be confident about each pixel while using a diverse set of outputs within each normal image. Each output represents a color group, with no guarantee that it corresponds to an ingredient. A group must account for at least 2% of the region in every training and validation image. We flag a shortage below half its smallest healthy share. These cutoffs are engineered.
+
+We compared counting all pixels equally with weighting each by the classifier's confidence in the expected material. We also tested replacing the weighted method's fixed region with nearby pixels assigned to that material with probability above 0.5. We only fill empty predictions left by the conservative material detector. Both seeds screened all five products and only breakfast boxes qualified.
+
+| Breakfast box method | Logical hits / 83 | Mean logical Dice (%) | Pooled logical Dice (%) | Pooled combined Dice (%) |
+|---|---:|---:|---:|---:|
+| Previous | 36 / 36 | 38.99 / 39.05 | 66.68 / 66.74 | 65.15 / 65.19 |
+| Equal pixel weights | 56 / 56 | 59.81 / 59.87 | 77.74 / 77.78 | 73.95 / 73.99 |
+| Confidence weights | 54 / 55 | 57.78 / 58.87 | 76.84 / 77.37 | 73.21 / 73.64 |
+| Confidence weights and adaptive outline | 54 / 55 | 56.58 / 58.20 | 75.65 / 76.62 | 72.20 / 72.98 |
+
+Pairs are seeds 42 / 7. Equal weights recovered 20 of the 22 photos, missing 008 and 013. Confidence weighting lost 011 in both runs and 012 in the first. Changing only the boundary reduced logical Dice further. We retain equal weights. All three options added a single structural hit on 024 and no healthy alarms. The preferred option still misses 77 of 90 damaged boxes. This addresses composition and leaves precise damage localization unresolved.
+
+| All five standalone | Pooled logical Dice (%) | Pooled structural Dice (%) | Pooled combined Dice (%) | Mean combined Dice per defective photo (%) |
+|---|---:|---:|---:|---:|
+| Previous | 53.48 / 55.47 | 34.71 / 38.58 | 51.40 / 53.68 | 16.52 / 17.43 |
+| Equal pixel weights | 56.74 / 58.61 | 35.26 / 39.07 | 54.39 / 56.56 | 18.31 / 19.21 |
+
+The detector now overlaps 200 / 207 of 561 logical defects and 30 / 34 of 432 damaged products. Healthy alarms remain 0 / 1 out of 575. The test failures informed the choice of experiment and method. These are retrospective standalone results.
+
+Refitting from original photos reproduced every saved entry at both seeds. The [records](normal_parts_region_mixture_results.json) include both sets of normal cutoffs, region IDs and alternative mask counts. The [recount](normal_parts/region_mixture_results.py) checks region eligibility and agreement with the earlier controls before scoring. Use the same five roots.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.region_mixture "$seed" "${roots[@]}"
+done
+python -m normal_parts.region_mixture_results "${roots[@]}"
+```

@@ -51,7 +51,7 @@ def extend(base, record):
     return result
 
 
-def report(truth, seed, records):
+def region_rows(truth, seed, records):
     if records.keys() != truth.keys():
         raise ValueError("Product set changed")
 
@@ -67,6 +67,12 @@ def report(truth, seed, records):
     for p, review in delta(current, prior).items():
         for key, (_, options) in review["changes"].items():
             prior[p]["images"][key][1][1] = options[-1]
+    for p, rows in inventory_rows(truth, seed, prior):
+        data = extend(rows, records[p])
+        yield p, data
+
+
+def summarize_rows(rows, methods):
     combined = {}
     results = {}
 
@@ -74,17 +80,20 @@ def report(truth, seed, records):
         return {
             group: {
                 name: metrics(items, group, i)
-                for i, name in enumerate(("previous", *METHODS))
+                for i, name in enumerate(("previous", *methods))
             }
             for group in ("logical_anomalies", "structural_anomalies", "combined")
         }
 
-    for p, rows in inventory_rows(truth, seed, prior):
-        data = extend(rows, records[p])
+    for p, data in rows:
         results[p] = summarize(data)
         combined.update({key + "@" + p: row for key, row in data.items()})
     results["all"] = summarize(combined)
     return results
+
+
+def report(truth, seed, records):
+    return summarize_rows(region_rows(truth, seed, records), METHODS)
 
 
 if __name__ == "__main__":
