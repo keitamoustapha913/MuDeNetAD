@@ -1009,3 +1009,31 @@ The standalone pipeline clears 11 of 15 pooled thresholds at both initialization
 Each pair gives seeds 42 / 7. To reproduce the last column, take the structural rows from `residual_rows` above and count images where the last candidate has zero predicted area. Another three / two photos had predictions entirely outside the damage. In total 323 / 320 of 432 damaged photos had empty predictions. Refining only the boundaries of existing warnings cannot recover these cases.
 
 Two distinct problems stand out. On connectors, empty predictions account for 221,555 / 154,185 missed pixels out of 228,700 / 170,992. Investigate how to generate local warnings from normal component appearance when the overall arrangement looks correct. On screw bags, photo 041 alone accounts for 163,035 excess pixels in both runs. The prediction covers all 928 damaged pixels but extends to 163,963 pixels. At seed 7, photo 033 adds 155,078 excess pixels around a 204-pixel defect. Check whether a damaged part is still present before issuing a wide inventory warning. These are development diagnostics using test masks.
+
+## Checking for a damaged rim before accepting an inventory warning
+
+The count archive explains why an earlier partial-break review could not resolve both large errors. Bag 041 triggered the total count check. Bag 033 triggered the type check despite having the expected total count. Both warnings were later expanded to the accessible enclosure. The new [angular damage model](normal_parts/angular_damage.py) checks for damage independently of either count decision. Only screw bags met the existing mobile landmark criterion.
+
+We average brightness and edge templates around discovered normal interiors. Matching either template lets us find a dim object with visible edges. At each proposed center we sample 32 directions and 14 distances. A circular convolutional network learns which directions have been artificially darkened. Half the examples remain intact. The others have either whole or partial attenuation extending to a randomly chosen radius. This allows nearby intact edges to remain visible.
+
+We require a correlation above 0.45 but below the median weakest training match and a brightness rise above 50 in at least 60% of directions. At least one direction must have a nonpositive logit. We smooth over three directions and require the peak to exceed 1.1 times the nonnegative validation maximum. The normal radial profile supplied radii 7 to 12. We mark the affected angles within this band, expanding to the whole band if a majority of angles respond. These shape assumptions and decision rules are engineered. Test errors informed development.
+
+| Screw bag method | Structural Dice (%) | Mean per damaged photo (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Previous | 3.38 / 2.06 | 9.14 / 6.41 | 86.52 / 83.73 |
+| Replace warnings covering over a quarter of the image | 6.48 / 5.85 | 10.10 / 8.31 | 87.48 / 85.54 |
+| Fill empty predictions only | 3.57 / 2.14 | 10.85 / 7.25 | 86.52 / 83.73 |
+| Both | 6.84 / 6.08 | 11.80 / 9.15 | 87.48 / 85.54 |
+
+Pairs show seeds 42 / 7. Bag 041 now has 838 correct pixels out of 1,184 predicted against 928 annotated, down from a prediction of 163,963. At seed 7 bag 033 has 165 correct out of 220 predicted against 204 annotated. Seed 42 already had a local prediction there and kept it. The two controls show why the pooled gain and the gain in individual coverage differ. Overlap rose from 14 / 11 to 16 / 12 of 82 damaged bags. The added warnings missed the annotated area on structural 061 and logical 094 at seed 42 and structural 063 at seed 7. The extra 108 pixels on logical 094 slightly hurt precision. Bag logical Dice still rounds to 88.43 / 86.42%.
+
+Across all five products the combined rule reached 73.62 / 75.80% pooled structural Dice and 88.43 / 87.93% combined Dice. Only 108 / 111 of 432 damaged images had any overlap. Healthy alarms remained 0 / 1 of 575. The next large unexplained errors include bags 075 and 078, with empty predictions in both runs.
+
+Two fresh runs from photos agreed on every [record](normal_parts_angular_damage_results.json.xz). The [recount](normal_parts/angular_damage_results.py) compares both controls with the preceding predictions using annotation totals. To reproduce using the five roots above, run
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.angular_damage "$seed" "${roots[@]}"
+done
+python -m normal_parts.angular_damage_results "${roots[@]}"
+```
