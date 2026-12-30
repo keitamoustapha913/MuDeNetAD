@@ -34,6 +34,21 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with learned layouts
 
+The [length and surface check](SITE_LENGTH_CONTEXT.md) uses automatically labeled pairs to learn which part is longer. It compares aligned surface windows when the two lengths look compatible. Only screw bags qualified. The five-product replay retains earlier counts for the other four products. Pairs show seeds 42 and 7.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Juice bottle | 88.082 / 88.028 | 87.348 / 86.881 | 87.996 / 87.897 |
+| Breakfast box | 85.854 / 86.263 | 85.880 / 85.866 | 85.871 / 86.208 |
+| Screw bag | 94.767 / 90.978 | 67.979 / 63.665 | 94.288 / 90.470 |
+| Pushpins | 91.962 / 92.180 | 85.654 / 86.073 | 91.866 / 92.087 |
+| Splicing connectors | 95.492 / 95.432 | 85.133 / 85.352 | 94.940 / 94.895 |
+| **All five pooled** | **91.681 / 90.556** | **85.031 / 84.661** | **91.053 / 90.009** |
+
+**14 of 15 pooled targets passed at both seeds.** Physical damage on screw bags remains below target. The detector overlapped 357 / 348 of 432 damaged products and 541 / 533 of 561 logical cases. It flagged 11 of 575 healthy products in each run. Mean combined Dice per defective photo was 71.997 / 70.893%. These retrospective results include engineered rules and feedback from test errors.
+
+## Previous paired views review
+
 The [paired views experiment](SITE_PAIRED_VIEWS.md) checks whether the attachment point at each end predicts the other. Only splicing connectors qualified. We refit on their normal images and rescored all 312 connector photos. The replay keeps the previous counts for the other four products. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |

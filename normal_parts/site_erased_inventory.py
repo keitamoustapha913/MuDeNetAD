@@ -192,8 +192,14 @@ def evaluate(
     masks_only=False,
     spectral=None,
     length_evidence=None,
+    length_context=None,
 ):
-    identity = identity or spectral is not None or length_evidence is not None
+    identity = (
+        identity
+        or spectral is not None
+        or length_evidence is not None
+        or length_context is not None
+    )
     damage = damage or identity
     train, val = (
         [ci.small(p) for p in sorted(root.glob(pattern))]
@@ -255,7 +261,9 @@ def evaluate(
                     "Validation pairs (total, intact, short swaps, long swaps)",
                     diagnostics,
                 )
-            alignment = [] if spectral is not None else None
+            alignment = (
+                [] if spectral is not None or length_context is not None else None
+            )
             review = pair_review(
                 review,
                 groups[0],
@@ -285,6 +293,14 @@ def evaluate(
                     ]
                 )
                 length_evidence[seed] = model, baseline[2][3], areas
+            if length_context is not None:
+                length_context[seed] = (
+                    data,
+                    params[2],
+                    valid,
+                    baseline[2][:3],
+                    alignment[1],
+                )
             if spectral is not None:
                 from . import site_spectrum
 

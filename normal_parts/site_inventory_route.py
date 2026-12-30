@@ -19,6 +19,7 @@ from . import site_erased_inventory as inventory
 from . import site_exterior_patch as exposure
 from . import site_gap_mass as gap_mass
 from . import site_inventory_outlines as outlines
+from . import site_length_context as length_review
 from . import site_local_mix as mix
 from . import site_local_reference as reference
 from . import site_material_flow as material_flow
@@ -131,7 +132,9 @@ def run(
     pair_accounting=False,
     extra_material=False,
     paired_views=False,
+    length_context=False,
 ):
+    paired_views = paired_views or length_context
     extra_material = extra_material or paired_views
     pair_accounting = pair_accounting or extra_material
     template_radius = template_radius or pair_accounting
@@ -207,6 +210,8 @@ def run(
             accounting.EXTRA_POLICIES if extra_material else accounting.POLICIES
         )
         policies = views.POLICIES if paired_views else account_policies
+    if length_context:
+        policies = length_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -214,6 +219,7 @@ def run(
     for root in roots:
         updates = {}
         evidence = {}
+        contexts = {}
         qualified = (
             inventory.evaluate(
                 root,
@@ -221,6 +227,7 @@ def run(
                 masks_only=True,
                 spectral=updates if spectrum else None,
                 length_evidence=evidence if pair_accounting else None,
+                length_context=contexts if length_context else None,
             )
             or {}
         )
@@ -577,6 +584,18 @@ def run(
                 counts = palette.combine(
                     counts[:, -1], proposals, truth, policies=views.POLICIES
                 )
+            if length_context:
+                prior = counts[:, -1]
+                proposals = (
+                    length_review.inspect(
+                        root, paths, evidence[seed], contexts[seed], prior[:, 0], seed
+                    )
+                    if seed in contexts
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=length_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -589,6 +608,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--length-context",
+        action="store_true",
+        help="Separate mismatched lengths from damage on aligned surfaces",
+    )
     modes.add_argument(
         "--paired-views",
         action="store_true",
@@ -762,4 +786,5 @@ if __name__ == "__main__":
         pair_accounting=args.pair_accounting,
         extra_material=args.extra_material,
         paired_views=args.paired_views,
+        length_context=args.length_context,
     )
