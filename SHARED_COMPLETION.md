@@ -1936,3 +1936,29 @@ python -m normal_parts.mobile_reflect "${roots[@]}" > normal_parts_mobile_reflec
 python -m normal_parts.mobile_reflect_results "${roots[@]}"
 python -m unittest tests.test_mobile_reflect
 ```
+
+## Remembering where colors occur
+
+The previous stage missed 66 of 90 damaged breakfast boxes. Several foreign objects had colors that occur elsewhere in a healthy box. We tested whether keeping position with color helps distinguish misplaced material from normal variation. The [same patch memory](normal_parts/patch_address.py) fits each product independently. It receives no product name or compartment boundaries.
+
+At a long edge of 640 pixels, sample a 7 × 7 mean every four pixels. Quantize each color channel in steps of 12 and encode position in 24-pixel cells. Store the distinct combinations observed in normal training photos. Find the squared Euclidean distance to the nearest stored combination, then average over a 3 × 3 neighborhood. The control drops both position coordinates. The cache stores distances only and never adds observations to the training set.
+
+A candidate must exceed 1.5 times the largest peak in normal validation. On the original pixel grid the narrow mask keeps scores above both 1 and 30% of the peak. The wide mask uses 0.5 and 12%. The [recount](normal_parts/patch_address_results.py) only adds a mask when the previous system predicted nothing.
+
+| Seed 42 method | Breakfast structural overlap | Breakfast mean structural Dice | All structural overlap | Healthy alarms |
+|---|---:|---:|---:|---:|
+| Previous | 24/90 | 22.02% | 291/432 | 0/575 |
+| Color alone, wide | 24/90 | 22.02% | 295/432 | 0/575 |
+| Color and position, narrow | 34/90 | 29.46% | 307/432 | 1/575 |
+| Color and position, wide | 34/90 | 30.20% | 307/432 | 1/575 |
+| Wide with minimum peak of 2 | 34/90 | 30.20% | 306/432 | 0/575 |
+
+After seeing a false alarm on healthy bottle 067, we required at least two squared distance units for the spatial peak. This also discarded a correct prediction on damaged bottle 073. The selected rule recovered two other bottles, ten boxes and three connectors at each seed. On logical box 080 it recovered 1,806 of 17,754 annotated pixels. On logical bag 023 all 996 predicted pixels missed the annotation. The small loss on screw bags and the 56 missed damaged boxes remain open problems.
+
+Two fresh five-product collections returned identical records. A separate selection and sum checked the 15 pooled results against the report for each seed over 1,568 photos. Both seeds use the same deterministic patch memory and different archived prior predictions. Mean structural Dice rose from 55.22 / 55.29% to 57.55 / 57.62%. See the [five-product table](FIVE_PRODUCT_PROGRESS.md#standalone-experiment-with-learned-components-and-engineered-checks). This retrospective check learns a spatial distribution. It still uses engineered features and thresholds, and does not establish blind generalization or fully neural component discovery.
+
+```bash
+python -m normal_parts.patch_address "${roots[@]}" | cmp - normal_parts_patch_address_results.json
+python -m normal_parts.patch_address_results "${roots[@]}"
+python -m unittest tests.test_patch_address
+```
