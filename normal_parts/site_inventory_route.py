@@ -12,6 +12,7 @@ from localization_metrics import load_mask
 from . import site_erased_inventory as inventory
 from . import site_gap_mass as gap_mass
 from . import site_inventory_outlines as outlines
+from . import site_local_mix as mix
 from . import site_local_reference as reference
 from . import site_moving_members as members
 from . import site_part_vote as part_vote
@@ -90,7 +91,9 @@ def run(
     occupancy=False,
     votes=False,
     spans=False,
+    mixture=False,
 ):
+    spans = spans or mixture
     votes = votes or spans
     occupancy = occupancy or votes
     recover = recover or occupancy
@@ -108,6 +111,8 @@ def run(
         policies = part_vote.POLICIES
     if spans:
         policies = span_votes.POLICIES
+    if mixture:
+        policies = mix.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -122,6 +127,7 @@ def run(
         shape = members.gr.read(paths[0]).shape[:2]
         names = [p.parent.name for p in paths]
         categories.extend(names)
+        candidate = mix.discover(train, labels) if mixture else None
         distances = None
         for seed, rows in totals.items():
             if refine and seed in qualified:
@@ -196,6 +202,14 @@ def run(
                 span_masks = span_votes.compare(
                     np.concatenate([train, val, test]), ref, len(train), len(val), seed
                 )
+            if mixture:
+                mix_masks = mix.compare(
+                    candidate,
+                    np.concatenate([train, val, test]),
+                    len(train),
+                    len(val),
+                    seed,
+                )
             truth = np.stack(
                 [
                     np.zeros(shape, bool)
@@ -230,6 +244,11 @@ def run(
                 counts = span_votes.combine(
                     counts[:, idx], members.gr.compare_masks(span_masks, truth, shape)
                 )
+            if mixture:
+                idx = span_votes.POLICIES.index("both_checks")
+                counts = contents.combine(
+                    counts[:, idx], members.gr.compare_masks(mix_masks, truth, shape)
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -242,6 +261,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--mixture",
+        action="store_true",
+        help="Learn the mix of recurring items in a shared region",
+    )
     modes.add_argument(
         "--spans",
         action="store_true",
@@ -289,4 +313,5 @@ if __name__ == "__main__":
         occupancy=args.occupancy,
         votes=args.votes,
         spans=args.spans,
+        mixture=args.mixture,
     )
