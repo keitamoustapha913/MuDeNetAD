@@ -18,6 +18,7 @@ from . import site_part_vote as part_vote
 from . import site_patch_recovery as recovery
 from . import site_region_contents as contents
 from . import site_region_prediction as regions
+from . import site_span_votes as span_votes
 from .site_set_completion_check import report
 
 
@@ -88,7 +89,9 @@ def run(
     recover=False,
     occupancy=False,
     votes=False,
+    spans=False,
 ):
+    votes = votes or spans
     occupancy = occupancy or votes
     recover = recover or occupancy
     local = local or recover
@@ -103,6 +106,8 @@ def run(
         policies = contents.POLICIES
     if votes:
         policies = part_vote.POLICIES
+    if spans:
+        policies = span_votes.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -187,6 +192,10 @@ def run(
                 vote_masks = part_vote.compare(
                     train, val, test, boxes[: len(train)], seed
                 )
+            if spans:
+                span_masks = span_votes.compare(
+                    np.concatenate([train, val, test]), ref, len(train), len(val), seed
+                )
             truth = np.stack(
                 [
                     np.zeros(shape, bool)
@@ -216,6 +225,11 @@ def run(
                 counts = recovery.combine(
                     counts[:, idx], members.gr.compare_masks(vote_masks, truth, shape)
                 )
+            if spans:
+                idx = part_vote.POLICIES.index("neural_strong")
+                counts = span_votes.combine(
+                    counts[:, idx], members.gr.compare_masks(span_masks, truth, shape)
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -228,6 +242,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--spans",
+        action="store_true",
+        help="Compare the variant predicted by a gap and its neighbors",
+    )
     modes.add_argument(
         "--votes",
         action="store_true",
@@ -269,4 +288,5 @@ if __name__ == "__main__":
         recover=args.recover,
         occupancy=args.occupancy,
         votes=args.votes,
+        spans=args.spans,
     )

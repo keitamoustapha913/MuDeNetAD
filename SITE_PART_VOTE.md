@@ -31,3 +31,5 @@ We refitted the new models on cached images and tracked boxes for both seeds. Al
 ```bash
 PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .artifacts/vision/bin/python -u -m normal_parts.site_inventory_route --votes ~/Downloads/juice_bottle .artifacts/cross/{breakfast_box,screw_bag} .artifacts/five/{splicing_connectors,pushpins}
 ```
+
+The [size and color comparison](SITE_SPAN_VOTES.md) tests another source of agreement when detail matching is unreliable.
