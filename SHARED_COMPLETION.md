@@ -340,3 +340,31 @@ for seed in 42 7; do
     python -m normal_parts.role_endpoint_results "$seed"
 done
 ```
+
+## Learning a tighter missing-part outline from local texture
+
+Moving the outline improved recall, but only 64.00 / 67.25% of marked pixels on the 12 logical connector cases were correct. The original targets came from a coarse landmark score. We tested whether a separate [texture classifier](normal_parts/role_texture.py) could teach the context network a more precise footprint.
+
+For each healthy image the classifier distinguishes 256 samples near discovered landmarks from 256 uniform samples. Uniform sampling includes some real component pixels. The output estimates relative evidence for being close to a part. It is not a calibrated probability of belonging to a part. Each input combines color with local channel means and standard deviations over 11 by 11 pixels. We score every third pixel and use morphological opening scaled by the discovered landmark radius to suppress thin connections. In exploratory tests we also sampled negatives from the image border.
+
+The visible crops, validation eligibility check, alarm scores and endpoint displacement stay fixed. Only healthy training photos provide the new targets. The control projects the mean texture field for the missing role. The network predicts the field using the same visible crops as before. We compare projecting it directly at the estimated location with centering its predicted foreground centroid there. The mean control also uses centroid alignment. No test annotation enters these predictions. Feature scales, cleanup and the earlier inset rule remain engineered, and development used feedback from benchmark errors.
+
+Both fits used the cached landmark arrays from all five products. Mean logical Dice in percent includes rejected candidates as zeros. Pairs are seeds 42 / 7.
+
+| Cases | Previous inset | Mean texture | Predicted texture | Centered prediction |
+|---|---:|---:|---:|---:|
+| Connectors, 12 / 12 | 75.17 / 75.93 | 76.97 / 75.33 | 81.62 / 80.04 | 82.45 / 81.28 |
+| All eligible, 57 / 58 | 83.16 / 80.96 | 83.54 / 80.83 | 84.52 / 81.81 | 84.70 / 82.06 |
+
+The centered prediction improved 10 / 11 connector outlines and worsened 2 / 1 versus the previous inset. Connector precision rose from 64.00 / 67.25% to 81.64 / 84.40%. Recall fell from 94.29 / 91.76% to 87.59 / 82.32%. Centering improved mean Dice but reduced pooled connector Dice from the uncentered 85.05 / 83.74% to 84.51 / 83.35%. No alarm changed. Other products kept their previous counts, including screw bags with no eligible vacancies.
+
+Only 1 / 8 structurally damaged connectors triggered this alarm. On those accepted photos alone, mean Dice rose from 77.77 / 80.29% to 89.79 / 88.37%. The two seeds selected different numbers of photos. This narrow comparison cannot establish performance across all 85 damaged connectors. The full detector remains unchanged.
+
+The [audit](normal_parts/role_texture_results.py) verifies the earlier control counts and compares all new changed counts with the [compact archive](normal_parts_role_texture_results.json).
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.role_ownership "$seed" "${roots[@]}" --texture |
+    python -m normal_parts.role_texture_results "$seed"
+done
+```

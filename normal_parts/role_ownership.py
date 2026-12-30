@@ -89,6 +89,7 @@ def evaluate(
     additions=None,
     context=None,
     endpoint=False,
+    texture=None,
 ):
     methods = METHODS
     if additions is not None:
@@ -109,6 +110,13 @@ def evaluate(
         if context is None:
             raise ValueError("Endpoint requires context")
         methods = (*methods, *role_endpoint.METHODS)
+
+    if texture is not None:
+        from . import role_texture
+
+        if endpoint is False:
+            raise ValueError("Texture needs endpoint controls")
+        methods = (*methods, *role_texture.METHODS)
 
     def observe(im, c):
         role = np.linalg.norm(memory.centers - c, axis=1).argmin()
@@ -138,10 +146,27 @@ def evaluate(
                 )
             if endpoint is not False:
                 scorer = endpoint if context[role][2] > 0.5 else None
+                offsets = role_endpoint.offsets(
+                    scorer, im, c, row[:-2, :2], options[-1]
+                )
+                original = options[-1]
                 options = (
                     *options,
-                    *role_endpoint.proposals(scorer, im, c, row[:-2, :2], options[-1]),
+                    *(role_endpoint.move(original, d) for d in offsets),
                 )
+                if texture is not None:
+                    options = (
+                        *options,
+                        *role_texture.proposals(
+                            vacancy,
+                            texture,
+                            im,
+                            row[:-2, :2],
+                            role,
+                            c + np.rint(offsets[1]),
+                            options[-1],
+                        ),
+                    )
             truth = (
                 np.zeros_like(mask)
                 if group == "good"
@@ -158,7 +183,17 @@ def evaluate(
     return result
 
 
-def run(roots, seed, cache=None, *, motion=False, context=False, endpoint=False):
+def run(
+    roots,
+    seed,
+    cache=None,
+    *,
+    motion=False,
+    context=False,
+    endpoint=False,
+    texture=False,
+):
+    endpoint = endpoint or texture
     context = context or endpoint
     if len(roots) < 2 or len({p.name for p in roots}) != len(roots):
         raise ValueError("Need distinct products")
@@ -202,6 +237,11 @@ def run(roots, seed, cache=None, *, motion=False, context=False, endpoint=False)
             from .role_endpoint import learn as learn_endpoint
 
             scorer = learn_endpoint(train, val, d["val"][:, :-1, :2], models, seed)
+        textures = None
+        if texture:
+            from .role_texture import learn as learn_texture
+
+            textures = learn_texture(train, d, vacancy, fields, models, seed)
         result = evaluate(
             root,
             d,
@@ -213,6 +253,7 @@ def run(roots, seed, cache=None, *, motion=False, context=False, endpoint=False)
             additions,
             models,
             scorer,
+            textures,
         )
         results[root.name] = result
     return results
@@ -232,6 +273,7 @@ if __name__ == "__main__":
     parser.add_argument("--motion", action="store_true")
     parser.add_argument("--context", action="store_true")
     parser.add_argument("--endpoint", action="store_true")
+    parser.add_argument("--texture", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -243,6 +285,7 @@ if __name__ == "__main__":
                 motion=args.motion,
                 context=args.context,
                 endpoint=args.endpoint,
+                texture=args.texture,
             ),
             allow_nan=False,
             separators=(",", ":"),

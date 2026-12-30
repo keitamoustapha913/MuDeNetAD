@@ -99,6 +99,8 @@ def learn(images, validation, positions, models, seed):
 
 def move(mask, offset):
     x, y = np.rint(offset)
+    if x == 0 and y == 0:
+        return mask
     matrix = np.float32([[1, 0, x], [0, 1, y]])
     return (
         cv.warpAffine(
@@ -108,13 +110,17 @@ def move(mask, offset):
     )
 
 
-def proposals(score, im, center, visible, mask):
+def offsets(score, im, center, visible, mask):
     if score is None or not mask.any():
-        return mask, mask
+        return np.zeros((2, 2))
     axis = direction(center, visible)
     bounds = extent(score(im), axis)
     if not spans(bounds, visible.mean(0) @ axis, center @ axis):
-        return mask, mask
+        return np.zeros((2, 2))
     radius = np.sqrt(mask.sum() / np.pi)
     shift = bounds[1] - center @ axis
-    return move(mask, axis * shift), move(mask, axis * (shift - radius / 4))
+    return np.stack([axis * shift, axis * (shift - radius / 4)])
+
+
+def proposals(score, im, center, visible, mask):
+    return tuple(move(mask, d) for d in offsets(score, im, center, visible, mask))

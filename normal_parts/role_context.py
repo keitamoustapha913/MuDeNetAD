@@ -35,7 +35,7 @@ def pairs(crops, role):
 
 
 @torch.random.fork_rng(devices=[])
-def regressor(train, validation, seed):
+def fit_field(train, seed):
     torch.manual_seed(seed)
     x, y = map(torch.as_tensor, train)
     origin, prior = x.mean(0), y.mean(0)
@@ -58,10 +58,15 @@ def regressor(train, validation, seed):
     def predict(context):
         return (net(torch.as_tensor(context) - origin) + prior).numpy().clip(0, 1)
 
+    return predict, prior.numpy()
+
+
+def regressor(train, validation, seed):
+    predict, prior = fit_field(train, seed)
     held, actual = validation
-    gain = ((prior.numpy() - actual) ** 2 - (predict(held) - actual) ** 2).mean((1, 2))
-    baseline = ((prior.numpy() - actual) ** 2).mean()
-    return predict, prior.numpy(), float(gain.mean() / baseline) if baseline else 0.0
+    gain = ((prior - actual) ** 2 - (predict(held) - actual) ** 2).mean((1, 2))
+    baseline = ((prior - actual) ** 2).mean()
+    return predict, prior, float(gain.mean() / baseline) if baseline else 0.0
 
 
 def learn(vacancy, rows, fields, validation, seed):
