@@ -241,3 +241,23 @@ Independent refits of the transferred scorers on the fresh landmarks reproduced 
 Calibrated attention raised alarms on 16 of 16 and 17 of 18 logical pushpin candidates. Mean Dice was 74.18% and 70.15%, tied with the highest score. Neither run flagged a good photo. Seed 7 also triggered one vacancy alarm on a structurally damaged pushpin photo. For bottles, boxes and connectors the calibrated vacancy summaries were unchanged from transferred attention, including 1 / 8 structural connector alarms. Screw bags had no qualifying vacancy model. The slight average position advantage over a single choice does not establish a mask advantage.
 
 Run `python -m normal_parts.role_sharpness_results` from the repository root to verify the archived controls, repeated errors and coverage. The archive stores the output of the two commands above under each seed as `positions` and `stability`. This remains a separate transfer experiment on a familiar benchmark.
+
+## Which pixels belong to the missing component?
+
+The calibrated scorer sometimes placed the warning in the right region but extended it into another part's usual space. On pushpin candidates at seed 42, only 66.86% of predicted pixels overlapped the annotation.
+
+The [ownership experiment](normal_parts/role_ownership.py) compares two ways to trim the original mask. The simple control assigns a pixel to the nearest typical center. A neural network scores the pixel's offset from each center in units of typical neighbor spacing. It trains on the other four products. Its examples are healthy landmarks perturbed by the typical variation of their positions. The spatial assignments used as training targets come from matching complete layouts. The target product supplies its own typical centers, footprint and presence calibration.
+
+We used the freshly fitted landmark arrays from the sharpness study and refitted the vacancy and attention models. We held the candidate set, predicted position, presence score and alarm threshold fixed. The table gives mean Dice in percent per logical candidate, counting rejected proposals as zero. Pairs are seeds 42 / 7.
+
+| Product | Candidates | Original | Nearest center | Transferred network |
+|---|---:|---:|---:|---:|
+| Juice bottle | 25 / 24 | 86.78 / 77.22 | 86.78 / 84.62 | 86.78 / 84.63 |
+| Breakfast box | 4 / 4 | 71.10 / 71.90 | 75.02 / 75.82 | 74.83 / 75.81 |
+| Pushpins | 16 / 18 | 74.18 / 70.15 | 81.38 / 77.59 | 79.52 / 76.39 |
+| Splicing connectors | 12 / 12 | 67.13 / 66.87 | 67.13 / 66.87 | 67.13 / 66.87 |
+| All qualifying photos | 57 / 58 | 78.01 / 72.52 | 80.30 / 78.16 | 79.77 / 77.79 |
+
+Screw bags contributed training examples to the other products but did not qualify for vacancy scoring. Both methods improved average overlap. The nearest-center control did better overall. The transferred network raised pushpin precision to 83.50% at seed 42 while recall fell from 83.37% to 76.09%. Neither method changes the number of alarms. These are retrospective results on a small subset of logical anomalies. The full detector is unchanged.
+
+Run `python -m normal_parts.role_ownership 42 "${roots[@]}"` and repeat with 7 to regenerate the two entries in the [pixel count archive](normal_parts_role_ownership_results.json). Each proposed mask passes through a lossless PNG recount. Run `python -m normal_parts.role_ownership_results` to check candidate identities, reference areas, clipping counts and consistency with the previous baseline.
