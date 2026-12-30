@@ -1,0 +1,768 @@
+{
+  "42": {
+    "positions": {
+      "juice_bottle": {
+        "gain": 1,
+        "mass_gain": 8,
+        "deletions": 188,
+        "rmse": {
+          "held": 9.534213101251558,
+          "strongest": 9.534213101251558,
+          "mass": 9.534213101251558,
+          "calibrated_mass": 9.533553701927909,
+          "calibrated": 9.534213101251558
+        },
+        "vacancy": {
+          "held": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 25,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 25,
+            "mean": 86.78168124694788,
+            "pooled": 86.48082810148912
+          },
+          "strongest": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 25,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 25,
+            "mean": 86.78168124694788,
+            "pooled": 86.48082810148912
+          },
+          "mass": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 25,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 25,
+            "mean": 86.78168124694788,
+            "pooled": 86.48082810148912
+          },
+          "calibrated_mass": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 25,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 25,
+            "mean": 86.78168124694788,
+            "pooled": 86.48082810148912
+          },
+          "calibrated": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 25,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 25,
+            "mean": 86.78168124694788,
+            "pooled": 86.48082810148912
+          }
+        }
+      },
+      "breakfast_box": {
+        "gain": 1,
+        "mass_gain": 32,
+        "deletions": 306,
+        "rmse": {
+          "held": 21.603722938899164,
+          "strongest": 21.32547584304701,
+          "mass": 21.32547584304701,
+          "calibrated_mass": 21.60372351495712,
+          "calibrated": 21.603722938899164
+        },
+        "vacancy": {
+          "held": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 4,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 4,
+            "mean": 71.09784541091248,
+            "pooled": 69.66830466830467
+          },
+          "strongest": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 4,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 4,
+            "mean": 71.09784541091248,
+            "pooled": 69.66830466830467
+          },
+          "mass": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 4,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 4,
+            "mean": 71.09784541091248,
+            "pooled": 69.66830466830467
+          },
+          "calibrated_mass": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 4,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 4,
+            "mean": 71.09784541091248,
+            "pooled": 69.66830466830467
+          },
+          "calibrated": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 4,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 4,
+            "mean": 71.09784541091248,
+            "pooled": 69.66830466830467
+          }
+        }
+      },
+      "screw_bag": {
+        "gain": 1,
+        "mass_gain": 1,
+        "deletions": 244,
+        "rmse": {
+          "held": 75.93350131995982,
+          "strongest": 76.90784156807639,
+          "mass": 76.90784156807639,
+          "calibrated_mass": 78.83031918329443,
+          "calibrated": 75.93350138955824
+        }
+      },
+      "pushpins": {
+        "gain": 128,
+        "mass_gain": 16,
+        "deletions": 2070,
+        "rmse": {
+          "held": 94.9584887158961,
+          "strongest": 39.17504527036991,
+          "mass": 39.17504527036991,
+          "calibrated_mass": 39.044091837888466,
+          "calibrated": 39.135036996035275
+        },
+        "vacancy": {
+          "held": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 3,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 16,
+            "mean": 7.726649157402614,
+            "pooled": 13.75118755730353
+          },
+          "strongest": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 16,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 16,
+            "mean": 74.17844618754407,
+            "pooled": 74.2068299594137
+          },
+          "mass": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 16,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 16,
+            "mean": 74.17844618754407,
+            "pooled": 74.2068299594137
+          },
+          "calibrated_mass": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 16,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 16,
+            "mean": 74.13809649016679,
+            "pooled": 74.16351383972585
+          },
+          "calibrated": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 16,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 16,
+            "mean": 74.17844618754407,
+            "pooled": 74.2068299594137
+          }
+        }
+      },
+      "splicing_connectors": {
+        "gain": 1,
+        "mass_gain": 8,
+        "deletions": 238,
+        "rmse": {
+          "held": 23.1775155698311,
+          "strongest": 23.1775155698311,
+          "mass": 23.1775155698311,
+          "calibrated_mass": 23.157012911572462,
+          "calibrated": 23.1775155698311
+        },
+        "vacancy": {
+          "held": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 12,
+              "structural_anomalies": 1
+            },
+            "logical_candidates": 12,
+            "mean": 67.13167726962412,
+            "pooled": 67.21350249866576
+          },
+          "strongest": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 12,
+              "structural_anomalies": 1
+            },
+            "logical_candidates": 12,
+            "mean": 67.13167726962412,
+            "pooled": 67.21350249866576
+          },
+          "mass": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 12,
+              "structural_anomalies": 1
+            },
+            "logical_candidates": 12,
+            "mean": 67.13167726962412,
+            "pooled": 67.21350249866576
+          },
+          "calibrated_mass": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 12,
+              "structural_anomalies": 1
+            },
+            "logical_candidates": 12,
+            "mean": 67.09440030758199,
+            "pooled": 67.18439182960554
+          },
+          "calibrated": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 12,
+              "structural_anomalies": 1
+            },
+            "logical_candidates": 12,
+            "mean": 67.13167726962412,
+            "pooled": 67.21350249866576
+          }
+        }
+      }
+    },
+    "stability": {
+      "juice_bottle": {
+        "gain": 1,
+        "bootstrap": {
+          "1": 1000
+        },
+        "count": 188,
+        "errors": {
+          "held": {
+            "rmse": 9.534213101251558,
+            "median": 8.45096199881434,
+            "p95": 16.169633299005234,
+            "over_100": 0
+          },
+          "calibrated": {
+            "rmse": 9.534213101251558,
+            "median": 8.45096199881434,
+            "p95": 16.169633299005234,
+            "over_100": 0
+          }
+        }
+      },
+      "breakfast_box": {
+        "gain": 1,
+        "bootstrap": {
+          "1": 1000
+        },
+        "count": 306,
+        "errors": {
+          "held": {
+            "rmse": 21.603722938899164,
+            "median": 8.965264784595757,
+            "p95": 30.19652895272158,
+            "over_100": 2
+          },
+          "calibrated": {
+            "rmse": 21.603722938899164,
+            "median": 8.965264784595757,
+            "p95": 30.19652895272158,
+            "over_100": 2
+          }
+        }
+      },
+      "screw_bag": {
+        "gain": 1,
+        "bootstrap": {
+          "1": 1000
+        },
+        "count": 244,
+        "errors": {
+          "held": {
+            "rmse": 75.93350138955823,
+            "median": 62.80794764474038,
+            "p95": 131.79775751855905,
+            "over_100": 34
+          },
+          "calibrated": {
+            "rmse": 75.93350138955823,
+            "median": 62.80794764474038,
+            "p95": 131.79775751855905,
+            "over_100": 34
+          }
+        }
+      },
+      "pushpins": {
+        "gain": 128,
+        "bootstrap": {
+          "8": 347,
+          "16": 73,
+          "32": 2,
+          "64": 118,
+          "128": 460
+        },
+        "count": 2070,
+        "errors": {
+          "held": {
+            "rmse": 94.95848877095405,
+            "median": 74.30868010715636,
+            "p95": 170.3683679631893,
+            "over_100": 638
+          },
+          "calibrated": {
+            "rmse": 39.135036996035275,
+            "median": 33.17272387671003,
+            "p95": 54.40679243314991,
+            "over_100": 6
+          }
+        }
+      },
+      "splicing_connectors": {
+        "gain": 1,
+        "bootstrap": {
+          "1": 1000
+        },
+        "count": 238,
+        "errors": {
+          "held": {
+            "rmse": 23.1775155698311,
+            "median": 18.460678180028445,
+            "p95": 40.96784749050922,
+            "over_100": 0
+          },
+          "calibrated": {
+            "rmse": 23.1775155698311,
+            "median": 18.460678180028445,
+            "p95": 40.96784749050922,
+            "over_100": 0
+          }
+        }
+      }
+    }
+  },
+  "7": {
+    "positions": {
+      "juice_bottle": {
+        "gain": 1,
+        "mass_gain": 8,
+        "deletions": 188,
+        "rmse": {
+          "held": 10.1945151277301,
+          "strongest": 10.1945151277301,
+          "mass": 10.1945151277301,
+          "calibrated_mass": 10.192919964318909,
+          "calibrated": 10.1945151277301
+        },
+        "vacancy": {
+          "held": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 24,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 24,
+            "mean": 77.21779936173208,
+            "pooled": 77.90518565118683
+          },
+          "strongest": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 24,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 24,
+            "mean": 77.21779936173208,
+            "pooled": 77.90518565118683
+          },
+          "mass": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 24,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 24,
+            "mean": 77.21779936173208,
+            "pooled": 77.90518565118683
+          },
+          "calibrated_mass": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 24,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 24,
+            "mean": 77.20974045536809,
+            "pooled": 77.89606126783306
+          },
+          "calibrated": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 24,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 24,
+            "mean": 77.21779936173208,
+            "pooled": 77.90518565118683
+          }
+        }
+      },
+      "breakfast_box": {
+        "gain": 1,
+        "mass_gain": 32,
+        "deletions": 306,
+        "rmse": {
+          "held": 26.177576351704545,
+          "strongest": 25.91380180660758,
+          "mass": 25.91380180660758,
+          "calibrated_mass": 26.177576351704545,
+          "calibrated": 26.177576351704545
+        },
+        "vacancy": {
+          "held": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 4,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 4,
+            "mean": 71.90366001111072,
+            "pooled": 70.48861681449542
+          },
+          "strongest": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 4,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 4,
+            "mean": 71.90366001111072,
+            "pooled": 70.48861681449542
+          },
+          "mass": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 4,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 4,
+            "mean": 71.90366001111072,
+            "pooled": 70.48861681449542
+          },
+          "calibrated_mass": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 4,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 4,
+            "mean": 71.90366001111072,
+            "pooled": 70.48861681449542
+          },
+          "calibrated": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 4,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 4,
+            "mean": 71.90366001111072,
+            "pooled": 70.48861681449542
+          }
+        }
+      },
+      "screw_bag": {
+        "gain": 1,
+        "mass_gain": 1,
+        "deletions": 244,
+        "rmse": {
+          "held": 73.81200397104959,
+          "strongest": 75.79877930306208,
+          "mass": 75.79877930306208,
+          "calibrated_mass": 76.64077656734712,
+          "calibrated": 73.81200316393938
+        }
+      },
+      "pushpins": {
+        "gain": 32,
+        "mass_gain": 32,
+        "deletions": 2070,
+        "rmse": {
+          "held": 128.415281343944,
+          "strongest": 49.49343501278685,
+          "mass": 49.49343501278685,
+          "calibrated_mass": 49.093832143301064,
+          "calibrated": 49.10633549516285
+        },
+        "vacancy": {
+          "held": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 2,
+              "structural_anomalies": 0
+            },
+            "logical_candidates": 18,
+            "mean": 1.7784026441714766,
+            "pooled": 3.334630905075561
+          },
+          "strongest": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 17,
+              "structural_anomalies": 1
+            },
+            "logical_candidates": 18,
+            "mean": 70.14855888569193,
+            "pooled": 72.01460810415244
+          },
+          "mass": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 17,
+              "structural_anomalies": 1
+            },
+            "logical_candidates": 18,
+            "mean": 70.14855888569193,
+            "pooled": 72.01460810415244
+          },
+          "calibrated_mass": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 17,
+              "structural_anomalies": 1
+            },
+            "logical_candidates": 18,
+            "mean": 70.14855888569193,
+            "pooled": 72.01460810415244
+          },
+          "calibrated": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 17,
+              "structural_anomalies": 1
+            },
+            "logical_candidates": 18,
+            "mean": 70.14855888569193,
+            "pooled": 72.01460810415244
+          }
+        }
+      },
+      "splicing_connectors": {
+        "gain": 1,
+        "mass_gain": 8,
+        "deletions": 238,
+        "rmse": {
+          "held": 23.182750748666596,
+          "strongest": 23.182750748666596,
+          "mass": 23.182750748666596,
+          "calibrated_mass": 23.16205871231455,
+          "calibrated": 23.182750748666596
+        },
+        "vacancy": {
+          "held": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 12,
+              "structural_anomalies": 8
+            },
+            "logical_candidates": 12,
+            "mean": 66.87397739268751,
+            "pooled": 66.67227151615491
+          },
+          "strongest": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 12,
+              "structural_anomalies": 8
+            },
+            "logical_candidates": 12,
+            "mean": 66.87397739268751,
+            "pooled": 66.67227151615491
+          },
+          "mass": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 12,
+              "structural_anomalies": 8
+            },
+            "logical_candidates": 12,
+            "mean": 66.87397739268751,
+            "pooled": 66.67227151615491
+          },
+          "calibrated_mass": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 12,
+              "structural_anomalies": 8
+            },
+            "logical_candidates": 12,
+            "mean": 66.87397739268751,
+            "pooled": 66.67227151615491
+          },
+          "calibrated": {
+            "alarms": {
+              "good": 0,
+              "logical_anomalies": 12,
+              "structural_anomalies": 8
+            },
+            "logical_candidates": 12,
+            "mean": 66.87397739268751,
+            "pooled": 66.67227151615491
+          }
+        }
+      }
+    },
+    "stability": {
+      "juice_bottle": {
+        "gain": 1,
+        "bootstrap": {
+          "1": 1000
+        },
+        "count": 188,
+        "errors": {
+          "held": {
+            "rmse": 10.1945151277301,
+            "median": 8.501839090418912,
+            "p95": 16.741370675175997,
+            "over_100": 0
+          },
+          "calibrated": {
+            "rmse": 10.1945151277301,
+            "median": 8.501839090418912,
+            "p95": 16.741370675175997,
+            "over_100": 0
+          }
+        }
+      },
+      "breakfast_box": {
+        "gain": 1,
+        "bootstrap": {
+          "1": 1000
+        },
+        "count": 306,
+        "errors": {
+          "held": {
+            "rmse": 26.177576351704545,
+            "median": 9.452500096778891,
+            "p95": 31.46861937894286,
+            "over_100": 2
+          },
+          "calibrated": {
+            "rmse": 26.177576351704545,
+            "median": 9.452500096778891,
+            "p95": 31.46861937894286,
+            "over_100": 2
+          }
+        }
+      },
+      "screw_bag": {
+        "gain": 1,
+        "bootstrap": {
+          "1": 1000
+        },
+        "count": 244,
+        "errors": {
+          "held": {
+            "rmse": 73.81200316393938,
+            "median": 62.34769374616676,
+            "p95": 133.84612669512322,
+            "over_100": 34
+          },
+          "calibrated": {
+            "rmse": 73.81200316393938,
+            "median": 62.34769374616676,
+            "p95": 133.84612669512322,
+            "over_100": 34
+          }
+        }
+      },
+      "pushpins": {
+        "gain": 32,
+        "bootstrap": {
+          "8": 51,
+          "16": 147,
+          "32": 402,
+          "64": 66,
+          "128": 334
+        },
+        "count": 2070,
+        "errors": {
+          "held": {
+            "rmse": 128.41528111232964,
+            "median": 112.30210976234923,
+            "p95": 209.02474392841475,
+            "over_100": 1204
+          },
+          "calibrated": {
+            "rmse": 49.10633549516286,
+            "median": 36.31426076689348,
+            "p95": 60.32426582318449,
+            "over_100": 30
+          }
+        }
+      },
+      "splicing_connectors": {
+        "gain": 1,
+        "bootstrap": {
+          "1": 1000
+        },
+        "count": 238,
+        "errors": {
+          "held": {
+            "rmse": 23.182750748666596,
+            "median": 18.47924359937457,
+            "p95": 43.14540846218186,
+            "over_100": 0
+          },
+          "calibrated": {
+            "rmse": 23.182750748666596,
+            "median": 18.47924359937457,
+            "p95": 43.14540846218186,
+            "over_100": 0
+          }
+        }
+      }
+    }
+  }
+}

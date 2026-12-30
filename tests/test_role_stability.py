@@ -37,3 +37,20 @@ class RoleStabilityTest(unittest.TestCase):
         self.assertEqual(a["gain"], b["gain"])
         self.assertEqual(b["count"], 15)
         self.assertGreater(b["errors"]["held"]["rmse"], a["errors"]["held"]["rmse"])
+
+    def test_control_and_repeat_are_both_required(self):
+        from normal_parts.role_sharpness_results import METHODS, audit
+
+        row = {"deletions": 12, "gain": 1, "rmse": dict.fromkeys(METHODS, 1.0)}
+        spread = {
+            "gain": 1,
+            "count": 12,
+            "bootstrap": {"1": 1000},
+            "errors": {"held": {"rmse": 1.0}, "calibrated": {"rmse": 1.0}},
+        }
+        old = {"good": {"count": 12, "errors": {"held": 1.0, "strongest": 1.0}}}
+        audit(row, spread, old)
+        for method in ("strongest", "calibrated"):
+            changed = {**row, "rmse": {**row["rmse"], method: 2.0}}
+            with self.assertRaises(ValueError):
+                audit(changed, spread, old)

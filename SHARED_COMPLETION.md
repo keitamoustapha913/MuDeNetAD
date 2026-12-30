@@ -224,3 +224,20 @@ With the cached landmarks, every pushpin resample at both seeds selected a multi
 | Errors over 100 pixels | 638 / 1,204 | 6 / 30 |
 
 The 100-pixel cutoff describes large errors and does not enter fitting. The target is a landmark detected in a healthy photograph. Use `python -m normal_parts.role_stability 42 "${roots[@]}"` and repeat with 7 to refit from photographs.
+
+### Verification from the original photos
+
+Use the [fresh measurements](normal_parts_role_sharpness_results.json) for the final comparison. We refitted all ten landmark detectors, one per product and seed, and scored 3,046 normal deletions per seed. The local landmark caches above differ from fresh detections, particularly on breakfast boxes and connectors. For example, 19 good breakfast box photos and 33 good connector photos had at least one differing coordinate at seed 42. The fresh attention and highest-score controls matched the earlier role-choice archive exactly on product RMSE and vacancy summaries.
+
+| Equal-weight mean of five position RMSEs in pixels | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Transferred attention | 45.041 | 52.356 |
+| Highest score or least occupied | 34.024 | 36.917 |
+| Calibrated negative occupancy | 34.434 | 37.053 |
+| Calibrated attention | 33.877 | 36.495 |
+
+Independent refits of the transferred scorers on the fresh landmarks reproduced both position errors within 0.000001 pixel for every product. The bootstrap check confirmed the decision to sharpen on pushpins alone. At seed 7 one of the 1,000 resamples moved from multiplier 8 to 16 relative to the cache. The numbers of pushpin errors above 100 pixels stayed unchanged.
+
+Calibrated attention raised alarms on 16 of 16 and 17 of 18 logical pushpin candidates. Mean Dice was 74.18% and 70.15%, tied with the highest score. Neither run flagged a good photo. Seed 7 also triggered one vacancy alarm on a structurally damaged pushpin photo. For bottles, boxes and connectors the calibrated vacancy summaries were unchanged from transferred attention, including 1 / 8 structural connector alarms. Screw bags had no qualifying vacancy model. The slight average position advantage over a single choice does not establish a mask advantage.
+
+Run `python -m normal_parts.role_sharpness_results` from the repository root to verify the archived controls, repeated errors and coverage. The archive stores the output of the two commands above under each seed as `positions` and `stability`. This remains a separate transfer experiment on a familiar benchmark.
