@@ -179,3 +179,34 @@ python -m normal_parts.role_choice_results "$out" | cmp - normal_parts_role_choi
 python -m normal_parts.role_choice_results
 python -m unittest tests.test_role_choice tests.test_soft_layout tests.test_shared_completion
 ```
+
+## Transferring a scorer to a larger set of parts
+
+When pushpins are held out, the neural scorer trains on products with only two or three roles. On a tray with 15 roles, small weights on several distant locations can pull a weighted average away from the missing part. The [sharpness experiment](normal_parts/role_sharpness.py) keeps the transferred weights fixed. It removes each landmark in turn from normal validation layouts and chooses a multiplier for the logits before softmax. It minimizes squared position error among powers of two from 1 to 128. Ties favor less sharpening.
+
+This is target calibration. Each target supplies normal landmarks, role statistics, regressions and validation deletions. The shared neural scorer sees only the other four products during training. We repeat the calibration on negative occupancy alone to check whether the neural scores add information.
+
+### Cached landmark comparison
+
+These results use local landcache files for the five products in the order above. Each seed has 3,046 normal test deletions. Entries show seed 42 / seed 7. Lower pixel RMSE is better. The five-product mean gives each product equal weight.
+
+| Position estimate | Pushpins | Five-product mean |
+|---|---:|---:|
+| Transferred attention | 94.96 / 128.41 | 45.05 / 52.35 |
+| Highest neural score | 39.18 / 49.49 | 34.03 / 36.91 |
+| Least occupied position | 39.18 / 49.49 | 34.03 / 36.91 |
+| Calibrated negative occupancy | 39.04 / 49.09 | 34.44 / 37.05 |
+| Calibrated neural scores | 39.14 / 49.11 | 33.88 / 36.49 |
+
+The learned scorer selected multipliers 128 / 32 on pushpins and 1 on every other product. This preserved the benefit of averaging plausible positions on freely moving screw bags. The highest neural score retained a small advantage on breakfast boxes. The aggregate improvement over the best single-position control is small.
+
+On 16 / 18 real logical pushpin vacancy candidates, including rejected proposals as zeros, mean Dice rose from 7.73 / 1.78% to 74.18 / 70.15%. The highest score and least occupied position tied the calibrated result. This comparison refitted the vacancy model from normal photographs and cached landmarks. It covers a subset of missing-part cases. The full detector is unchanged. The study is retrospective.
+
+To refit the landmarks from photos and include the remaining vacancy checks, use the roots array under Reproduce above.
+
+```bash
+for seed in 42 7; do
+    python -m normal_parts.role_sharpness "$seed" "${roots[@]}"
+done
+python -m unittest tests.test_role_sharpness
+```
