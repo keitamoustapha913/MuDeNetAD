@@ -74,3 +74,23 @@ Pairs show seeds 42 and 7. Both methods recovered structural image 015. Only the
 The replay refitted the edge models and evaluated 341 photos at each seed, keeping previous counts for the other four products. The silhouette, straight sides, synthetic cut shapes and scoring window are engineered assumptions. We used test failures to guide design. This comparison cannot establish performance on unseen products.
 
 To run the entire screw bag comparison from scratch, use the reproduction command above with `--edge-depth` in place of `--inventory-conflicts`.
+
+## Estimating the window from normal bends
+
+Using a fixed 48-pixel window made the result on 012 sensitive to the random seed. We varied only the edge network initialization and synthetic examples over seeds 0 through 8 and 42. We kept the two previous endpoint runs fixed and checked scores on images with an empty prediction in either run. These are ten edge fits on the same images, not ten independent evaluations of the entire pipeline.
+
+The `--edge-span` option estimates a common averaging width from healthy training profiles. For each side, find the largest inward bend and measure the connected interval above half its height. Average these widths and round to the nearest pixel. The mean was 29.21 pixels, giving a 29-pixel window. Recompute the maximum healthy score for every method and span.
+
+| Window | Neural scores above cutoff on 012 | Neural scores above cutoff on 015 | Raw distance above cutoff |
+|---|---:|---:|---|
+| 48 pixels | 3/10 | 10/10 | 015 only |
+| Estimated from training | 10/10 | 10/10 | Both |
+
+The smallest neural margin on 012 was 0.025 pixels at the estimated width. With a 20-pixel window, one logical case also triggered at the wrong location in both main runs. These comparisons informed the choice of estimator.
+
+| Estimated span | Structural Dice (%) | Mean per damaged bag (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Neural depth | 74.289 / 74.540 | 60.873 / 61.762 | 94.432 / 91.560 |
+| Measured depth | 74.356 / 74.578 | 60.941 / 61.796 | 94.433 / 91.561 |
+
+The two-seed replay reloaded the normal and test images through the new review and reused the incoming endpoint counts. Only 012 and 015 changed. On 012 the measured depth recovered 1,266 of 1,544 pixels. On 015 it recovered 2,065 of 2,482. Neither method added healthy alarms. This comparison removes the apparent advantage of neural depth at the fixed width. The final column of predictions for `--edge-span` uses measured depth. Use that flag in place of `--edge-depth` to reproduce the comparison.

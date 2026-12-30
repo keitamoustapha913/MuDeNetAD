@@ -141,7 +141,9 @@ def run(
     inventory_conflicts=False,
     end_roles=False,
     edge_depth=False,
+    edge_span=False,
 ):
+    edge_depth = edge_depth or edge_span
     end_roles = end_roles or edge_depth
     inventory_conflicts = inventory_conflicts or end_roles
     surplus_profiles = surplus_profiles or inventory_conflicts
@@ -231,7 +233,7 @@ def run(
     if end_roles:
         policies = end_review.POLICIES
     if edge_depth:
-        policies = edge_review.POLICIES
+        policies = edge_review.SPAN_POLICIES if edge_span else edge_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -667,13 +669,13 @@ def run(
             if edge_depth:
                 prior = counts[:, -1]
                 proposals = (
-                    edge_review.inspect(root, paths, prior[:, 0], seed)
+                    edge_review.inspect(
+                        root, paths, prior[:, 0], seed, adaptive=edge_span
+                    )
                     if seed in reviewers
                     else None
                 )
-                counts = palette.combine(
-                    prior, proposals, truth, policies=edge_review.POLICIES
-                )
+                counts = palette.combine(prior, proposals, truth, policies=policies)
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -686,6 +688,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--edge-span",
+        action="store_true",
+        help="Estimate the edge scoring span from normal silhouette bends",
+    )
     modes.add_argument(
         "--edge-depth",
         action="store_true",
@@ -889,4 +896,5 @@ if __name__ == "__main__":
         inventory_conflicts=args.inventory_conflicts,
         end_roles=args.end_roles,
         edge_depth=args.edge_depth,
+        edge_span=args.edge_span,
     )

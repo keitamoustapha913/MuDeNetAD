@@ -41,3 +41,9 @@ class EdgeDepthTests(unittest.TestCase):
         self.assertEqual(depth.predict(model, self.clean, 0), (None, None))
         raw, learned = depth.predict(model, self.cut, 0)
         self.assertTrue(raw[40, 200] and learned[40, 200])
+
+    def test_width_tracks_connected_half_height_not_remote_peaks(self):
+        a = np.array([4, 0, 3, 5, 3, 0, 0])
+        b = np.array([0, 4, 4, 5, 4, 4, 0])
+        self.assertEqual(depth.edge_span([[(None, None, a), (None, None, b)]]), 4)
+        self.assertEqual(depth.edge_span([[(None, None, np.zeros(7))]]), 1)

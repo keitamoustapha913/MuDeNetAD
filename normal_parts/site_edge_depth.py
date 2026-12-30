@@ -9,6 +9,7 @@ from torch.nn import functional as F
 from .data import load_normals, read
 
 POLICIES = ("learned_end", "raw_depth", "learned_depth")
+SPAN_POLICIES = ("learned_end", "learned_span_depth", "raw_span_depth")
 
 
 def profiles(im):
@@ -95,19 +96,34 @@ def depths(net, bank):
     )
 
 
-def strongest(pred, row):
+def edge_span(rows):
+    """Average full width at half maximum of the strongest bend on each side."""
+    widths = []
+    for row in rows:
+        for _, _, residual in row:
+            peak = int(residual.argmax())
+            if residual[peak] <= 0:
+                continue
+            low = np.flatnonzero(residual <= residual[peak] / 2)
+            start = max(low[low < peak], default=-1) + 1
+            stop = min(low[low > peak], default=len(residual))
+            widths.append(stop - start)
+    return round(float(np.mean(widths))) if widths else 1
+
+
+def strongest(pred, row, span=48):
     # Use the same physical span on every side of the resized photograph.
     candidates = []
     for side, (z, (x, _, _)) in enumerate(zip(pred, row, strict=True)):
         depth = cv.resize(z[None], (len(x), 1))[0]
-        average = cv.blur(depth[None], (48, 1))[0]
+        average = cv.blur(depth[None], (span, 1))[0]
         center = int(average.argmax())
         candidates.append((average[center], side, center, depth))
     return max(candidates, key=lambda item: item[0])
 
 
-def outline(shape, row, pred, limit):
-    score, side, center, depth = strongest(pred, row)
+def outline(shape, row, pred, limit, span=48):
+    score, side, center, depth = strongest(pred, row, span)
     if score <= limit or depth[center] <= score / 5:
         return None
     x, line, delta = row[side]
@@ -123,18 +139,19 @@ def outline(shape, row, pred, limit):
     return mask if mask.any() else None
 
 
-def learn(train, validation, seed):
+def learn(train, validation, seed, *, adaptive=False):
     normal = [r for im in train if (r := profiles(im)) is not None]
     if len(normal) < 8:
         return None
+    span = edge_span(normal) if adaptive else 48
     net = fit_depth(bank(normal), seed)
     normal.extend(r for im in validation if (r := profiles(im)) is not None)
     values = bank(normal)
     limits = [
-        max(strongest(z, row)[0] for z, row in zip(pred, normal, strict=True))
+        max(strongest(z, row, span)[0] for z, row in zip(pred, normal, strict=True))
         for pred in (values, depths(net, values))
     ]
-    return net, limits
+    return net, limits, span
 
 
 def predict(model, image, area):
@@ -143,19 +160,21 @@ def predict(model, image, area):
     row = profiles(image)
     if row is None:
         return None, None
-    net, limits = model
+    net, limits, span = model
     raw = bank([row])
     return tuple(
-        outline(image.shape[:2], row, pred[0], limit)
+        outline(image.shape[:2], row, pred[0], limit, span)
         for pred, limit in zip((raw, depths(net, raw)), limits, strict=True)
     )
 
 
-def inspect(root, paths, areas, seed):
+def inspect(root, paths, areas, seed, *, adaptive=False):
     model = learn(
-        load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
+        load_normals(root / "train/good"),
+        load_normals(root / "validation/good"),
+        seed,
+        adaptive=adaptive,
     )
-    return (
-        predict(model, read(path), area)
-        for path, area in zip(paths, areas, strict=True)
-    )
+    for path, area in zip(paths, areas, strict=True):
+        pair = predict(model, read(path), area)
+        yield pair[::-1] if adaptive else pair
