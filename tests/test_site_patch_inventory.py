@@ -48,3 +48,24 @@ class PatchInventoryTest(unittest.TestCase):
         self.assertTrue(hist.all())
         with self.assertRaises(ValueError):
             inventory.inputs(pair, hist, 4)
+
+    def test_region_mass_and_peak_choose_different_components(self):
+        fields = np.full((2, 8, 8), -1, "f")
+        fields[0, :2, :2] = 2
+        fields[1, 0, 0] = 3
+        fields[1, 4:7, 4:7] = 1.1
+        peak, total, scaled, union, both = inventory.compare_regions(fields, 1)[0]
+        self.assertEqual(peak.sum(), 1)
+        self.assertEqual(total.sum(), 9)
+        self.assertFalse(scaled.any())
+        self.assertEqual(union.sum(), 10)
+        self.assertFalse(both.any())
+
+    def test_mass_has_no_background_votes_or_test_calibration(self):
+        fields = np.zeros((3, 4, 4), "f")
+        fields[1, 1, 1] = 1
+        fields[2] = 100
+        scores = inventory.compare_regions(fields, 1)
+        self.assertTrue(scores[0, :, 1, 1].all())
+        self.assertEqual(scores[0].sum(), 5)
+        self.assertTrue(scores[1].all())

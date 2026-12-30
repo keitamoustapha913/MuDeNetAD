@@ -88,7 +88,24 @@ def inputs(pair, hist, level):
     return torch.cat([pair, context], 1)
 
 
-def compare(seed, roots, datasets, cs, inv):
+def component_score(field):
+    """Pool positive logits over each eight-connected component."""
+    _, ids = cv.connectedComponents(np.uint8(field > 0))
+    sums = np.bincount(ids.ravel(), weights=field.clip(0).ravel())
+    areas = np.bincount(ids.ravel())
+    return np.stack([sums[ids], (sums / np.sqrt(areas.clip(1)))[ids]])
+
+
+def compare_regions(fields, n):
+    pooled = np.stack([component_score(f) for f in fields])
+    flags = pooled[n:] > pooled[:n].max((0, 2, 3), keepdims=True)
+    peak = tr.outlines(fields, n)[:, -1]
+    return np.stack(
+        [peak, flags[:, 0], flags[:, 1], peak | flags[:, 0], peak & flags[:, 0]], 1
+    )
+
+
+def compare(seed, roots, datasets, cs, inv, regions=False):
     output = []
     targets_by_root = {}
     for r in roots:
@@ -101,7 +118,7 @@ def compare(seed, roots, datasets, cs, inv):
         size, targets = rc.areas(truth, shape)
         labels = [p.parent.name for p in paths]
         rows, recalls = [], []
-        for level in range(4):
+        for level in [3] if regions else range(4):
             groups = []
             for r in roots:
                 if r == root:
@@ -109,23 +126,37 @@ def compare(seed, roots, datasets, cs, inv):
                 groups.append((inputs(cs[r][0], inv[r][0], level), targets_by_root[r]))
             model = tr.fit(groups, seed)
             scores = tr.score(model, inputs(cs[root][1], inv[root][1], level))
+            if regions:
+                masks = compare_regions(scores, len(val)).reshape(len(paths), 5, -1)
+                region_rows = np.stack(
+                    [
+                        masks @ size,
+                        np.broadcast_to(targets.sum(1, keepdims=True), masks.shape[:2]),
+                        (masks * targets[:, None]).sum(2),
+                    ],
+                    2,
+                )
+                output.append((region_rows, None, labels))
+                print(root.name, seed, rc.metrics(region_rows, labels), flush=True)
+                continue
             row, recall = rc.measure(scores, len(val), size, targets)
             pred = tr.outlines(scores, len(val))[:, -1].reshape(len(paths), -1)
             row[:, 0] = pred @ size
             row[:, 2] = (pred * targets).sum(1)
             rows.append(row)
             recalls.append(recall)
-        output.append((np.stack(rows, 1), np.stack(recalls, 1), labels))
-        pm.report(f"{root.name} {seed}", *output[-1])
+        if not regions:
+            output.append((np.stack(rows, 1), np.stack(recalls, 1), labels))
+            pm.report(f"{root.name} {seed}", *output[-1])
     rows, recalls, labels = zip(*output, strict=True)
     return (
         np.concatenate(rows),
-        np.concatenate(recalls),
+        None if regions else np.concatenate(recalls),
         [label for group in labels for label in group],
     )
 
 
-def run(roots):
+def run(roots, regions=False):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Supply five distinct collections")
     datasets = {root: rc.data(root) for root in roots}
@@ -133,14 +164,23 @@ def run(roots):
     for root, (train, val, test, *_) in datasets.items():
         matches[root] = pm.prep(train, val, test)
         counts[root] = make_counts(train, val, test)
-    print("Cumulative evidence: matching, frequencies, counts, conditional counts")
+    if regions:
+        print("Region scores: peak, sum, normalized sum, union, intersection")
+    else:
+        print("Cumulative evidence: matching, frequencies, counts, conditional counts")
     for seed in (42, 7):
-        pm.report(f"all {seed}", *compare(seed, roots, datasets, matches, counts))
+        rows, recalls, labels = compare(seed, roots, datasets, matches, counts, regions)
+        if regions:
+            print("all", seed, rc.metrics(rows, labels), flush=True)
+        else:
+            pm.report(f"all {seed}", rows, recalls, labels)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs=5, type=Path)
+    parser.add_argument("--regions", action="store_true")
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    run(parser.parse_args().roots)
+    args = parser.parse_args()
+    run(args.roots, args.regions)
