@@ -15,9 +15,11 @@ from . import site_cell_palette as palette
 from . import site_cell_pose as poses
 from . import site_chroma_profile as color_extent
 from . import site_color_inventory as colors
+from . import site_end_roles as end_review
 from . import site_erased_inventory as inventory
 from . import site_exterior_patch as exposure
 from . import site_gap_mass as gap_mass
+from . import site_inventory_conflicts as conflict_review
 from . import site_inventory_outlines as outlines
 from . import site_length_context as length_review
 from . import site_local_mix as mix
@@ -135,7 +137,11 @@ def run(
     paired_views=False,
     length_context=False,
     surplus_profiles=False,
+    inventory_conflicts=False,
+    end_roles=False,
 ):
+    inventory_conflicts = inventory_conflicts or end_roles
+    surplus_profiles = surplus_profiles or inventory_conflicts
     length_context = length_context or surplus_profiles
     paired_views = paired_views or length_context
     extra_material = extra_material or paired_views
@@ -217,6 +223,10 @@ def run(
         policies = length_review.POLICIES
     if surplus_profiles:
         policies = surplus.POLICIES
+    if inventory_conflicts:
+        policies = conflict_review.POLICIES
+    if end_roles:
+        policies = end_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -226,6 +236,7 @@ def run(
         evidence = {}
         contexts = {}
         extras = {}
+        reviewers = {}
         qualified = (
             inventory.evaluate(
                 root,
@@ -579,6 +590,7 @@ def run(
                         prior[:, 0],
                         seed,
                         extra=extra_material,
+                        capture=reviewers if inventory_conflicts else None,
                     )
                     if exterior is not None and seed in evidence
                     else None
@@ -586,6 +598,8 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=account_policies
                 )
+                if inventory_conflicts:
+                    material = conflict_review.material_areas(counts)
             if paired_views:
                 proposals = views.inspect(root, paths, train, val, ref, seed)
                 counts = palette.combine(
@@ -615,6 +629,36 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=surplus.POLICIES
                 )
+            if inventory_conflicts:
+                prior = counts[:, -1]
+                proposals = (
+                    conflict_review.inspect(
+                        reviewers[seed],
+                        paths,
+                        evidence[seed][1],
+                        contexts[seed],
+                        prior[:, 0],
+                        material,
+                        qualified[seed],
+                    )
+                    if seed in reviewers
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=conflict_review.POLICIES
+                )
+            if end_roles:
+                prior = counts[:, -1]
+                proposals = (
+                    end_review.inspect(
+                        root, paths, reviewers[seed].sizes, prior[:, 0], seed
+                    )
+                    if seed in reviewers
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=end_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -627,6 +671,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--end-roles",
+        action="store_true",
+        help="Learn endpoint roles from normal aligned pairs to localize missing material",
+    )
+    modes.add_argument(
+        "--inventory-conflicts",
+        action="store_true",
+        help="Resolve local inventory warnings using separately located parts",
+    )
     modes.add_argument(
         "--surplus-profiles",
         action="store_true",
@@ -812,4 +866,6 @@ if __name__ == "__main__":
         paired_views=args.paired_views,
         length_context=args.length_context,
         surplus_profiles=args.surplus_profiles,
+        inventory_conflicts=args.inventory_conflicts,
+        end_roles=args.end_roles,
     )

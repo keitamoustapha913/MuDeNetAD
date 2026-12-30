@@ -14,7 +14,10 @@ from .site_partial_component import broad_warning
 def shortened(im, span):
     scale = span.dense[3]
     sizes = span.limits[0] * scale / 10
-    r = proposals(im)
+    return shortened_rows(proposals(im), sizes, scale)
+
+
+def shortened_rows(r, sizes, scale):
     ok = (
         (np.abs(r[:, :1] - (sizes - 1.6 * scale)).min(1) < scale * 0.6)
         & (r[:, 1] > scale * 0.65)

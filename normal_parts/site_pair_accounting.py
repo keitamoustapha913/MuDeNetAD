@@ -191,10 +191,14 @@ class Accounting:
         return direct, checked, final
 
 
-def inspect(root, paths, reference, evidence, areas, seed, *, extra=False):
+def inspect(
+    root, paths, reference, evidence, areas, seed, *, extra=False, capture=None
+):
     pattern, rows, lengths = evidence
     model = Accounting.fit(root, pattern, reference.template, seed)
     if model is not None:
+        if capture is not None:
+            capture[seed] = model
         return (
             model.predict(data.read(path), row, area, original, extra=extra)
             for path, row, area, original in zip(
