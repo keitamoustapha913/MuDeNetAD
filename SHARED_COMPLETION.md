@@ -661,3 +661,44 @@ Fresh fits from the original photos reproduced the [cached records](normal_parts
 python -m normal_parts.mobile_spectrum "${roots[@]}"
 python -m normal_parts.mobile_spectrum_results "${roots[@]}"
 ```
+
+## Rechecking apparent shortages and type conflicts
+
+The previous detector covered most of the enclosure on six damaged bags at seed 42 and five at seed 7. We found two causes. Damage or close spacing can hide a compact part from the detector. A displaced crop can also change the predicted type of a visible part. We now [recheck both decisions](normal_parts/mobile_recheck.py) before accepting an enclosure warning.
+
+### Finding a surviving part
+
+We average healthy crops from the original neural detector across four rotations. We search for similar brightness patterns and similar edge directions outside the already occupied positions. With all expected centers excluded on training photos, the strongest remaining matches provide examples of background that resembles a part.
+
+A neural classifier learns to distinguish these examples from healthy parts with simulated partial erasure, central occlusion and contrast changes. We average its scores over quarter turns. Candidates must be inside the normal center range with the same padding as the baseline. This excluded a printed marking on logical bag 077. The score must exceed zero and every background score on healthy validation images. When exactly one part seems absent and a candidate passes, we review the local patch instead of assuming an inventory shortage.
+
+### Checking component identity
+
+We shift the original centers by at most three pixels per axis to improve agreement with the average edge directions. We refit the balanced type classifier on these aligned healthy crops. A type conflict must exceed twice the largest healthy assignment penalty. We also check whether each observed interior has a close match among healthy training crops. The distance limit is the largest nearest-neighbor distance on healthy validation images.
+
+For a complete count, a strong conflict among familiar parts warrants an enclosure warning. When an earlier enclosure warning fails this check, we examine the least familiar component. We compare a disk with the pixels differing from its nearest healthy match by more than 0.35 on the normalized intensity scale. A separate shortage of elongated material takes precedence. Existing small masks are unchanged. The search, synthetic edits and thresholds are engineered and were informed by benchmark errors.
+
+### Results across all five products
+
+Pairs are seeds 42 / 7. Only screw bags qualified. The two middle controls apply each review separately with the difference mask.
+
+| Method | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Mean structural Dice per damaged photo (%) |
+|---|---:|---:|---:|---:|
+| Previous | 77.01 / 77.59 | 32.81 / 36.75 | 72.62 / 73.71 | 3.87 / 4.95 |
+| Fragments only | 77.01 / 77.59 | 38.51 / 39.73 | 73.71 / 74.25 | 4.19 / 5.05 |
+| Identity only | 78.21 / 77.59 | 34.06 / 38.20 | 74.01 / 73.98 | 3.91 / 5.06 |
+| Both with disk | 78.21 / 77.59 | 40.21 / 41.44 | 75.11 / 74.52 | 4.19 / 5.21 |
+| Both with difference mask | 78.21 / 77.59 | 40.25 / 41.44 | 75.12 / 74.52 | 4.24 / 5.16 |
+
+The difference mask reduced five / three enclosure warnings on damaged bags. On 032 at seed 42 the detector went from marking 161,707 pixels to 504, including 451 of 654 damaged pixels. But the new masks missed all damage on 004 at seed 42 and 037 at seed 7. Finding an overlooked part does not establish that it caused the physical damage. On 004 the tear is elsewhere on the package. Across all products, structural overlap fell from 30 / 34 to 29 / 33 of 432 damaged photos. Healthy alarms remained 0 / 1 of 575.
+
+The first run also recovered three previously blank logical bags, 120, 122 and 135. The second already detected them. No earlier logical mask changed. Screw bag logical Dice reached 88.43 / 86.42% and combined Dice reached 86.52 / 83.73%. Structural Dice on bags remains only 3.38 / 2.06%. Across all five products we overlap 227 / 230 of 561 logical cases. These retrospective results remain far short of the standalone localization targets.
+
+Fresh fits from the original photos reproduced every serialized score and count at both seeds. The [records](normal_parts_mobile_recheck_results.json.xz) include healthy thresholds, scores, local counts and inventory size. The [recount](normal_parts/mobile_recheck_results.py) verifies the original component count distributions and rebuilds the earlier decisions. Use the same five roots.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.mobile_recheck "$seed" "${roots[@]}"
+done
+python -m normal_parts.mobile_recheck_results "${roots[@]}"
+```
