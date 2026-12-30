@@ -1746,3 +1746,27 @@ python -m normal_parts.mobile_rim "${roots[@]}" > normal_parts_mobile_rim_result
 python -m normal_parts.mobile_rim_results "${roots[@]}"
 python -m unittest tests.test_mobile_rim
 ```
+
+## Following faint repeated patterns
+
+Two missed objects showed repeating texture in dark areas. Shadows near bright normal parts can also contain repeating stripes. We measured how many adjacent windows away from bright surfaces agree on the same frequency. The largest such group across 360 training and 60 validation photos contained five windows. Photos 045 and 076 had fourteen and eight respectively.
+
+The [detector](normal_parts/mobile_faint.py) uses the existing Fourier field and accepts either sign of a frequency. It first marks the connected windows that passed the brightness and strength checks. It then follows the same frequency through changes of illumination at a lower signal threshold. Only empty previous masks can receive a proposal. Of six proposals, four encountered existing masks, including 023 and 032 where the new proposal alone missed the defect entirely.
+
+| Screw bag method | Structural Dice (%) | Mean per damaged photo (%) | Overlap out of 82 |
+|---|---:|---:|---:|
+| Previous | 78.73 / 78.25 | 67.73 / 66.47 | 72 / 69 |
+| Initial windows | 79.19 / 78.72 | 69.04 / 67.78 | 74 / 71 |
+| Follow the frequency | 79.35 / 78.88 | 69.33 / 68.06 | 74 / 71 |
+
+Pairs give seeds 42 / 7. On 045 the extended prediction covered 1,439 of 1,673 defective pixels but also included 875 healthy pixels. On 076 it covered 769 of 1,552 with 305 extra pixels. Both histories recovered the same two cases.
+
+The [recount](normal_parts/mobile_faint_results.py) combines new measurements with archived earlier counts. An independent sum matched both screw bag histories on all 341 photos. Across five products pooled structural Dice reached 85.627 / 85.583% and combined Dice reached 89.866 / 89.179%. No logical predictions changed. The other four products had no applicable inventory model. There were zero alarms on 575 healthy photos.
+
+Only the maximum normal group size is calibrated here. The frequency, brightness, neighborhood and strength criteria are engineered with retrospective feedback. Screw bag structural Dice remains below 85% and the standalone system still meets 14 of 15 pooled thresholds.
+
+```bash
+python -m normal_parts.mobile_faint "${roots[@]}" > normal_parts_mobile_faint_results.json
+python -m normal_parts.mobile_faint_results "${roots[@]}"
+python -m unittest tests.test_mobile_faint
+```
