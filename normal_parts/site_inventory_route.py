@@ -12,6 +12,7 @@ from localization_metrics import load_mask
 from . import site_attachment_offsets as attachment
 from . import site_cell_footprint as footprints
 from . import site_cell_palette as palette
+from . import site_cell_pose as poses
 from . import site_chroma_profile as color_extent
 from . import site_color_inventory as colors
 from . import site_erased_inventory as inventory
@@ -112,7 +113,9 @@ def run(
     footprint=False,
     envelope=False,
     surfaces=False,
+    pose=False,
 ):
+    surfaces = surfaces or pose
     envelope = envelope or surfaces
     footprint = footprint or envelope
     extent = extent or footprint
@@ -162,7 +165,7 @@ def run(
     if envelope:
         policies = envelope_review.POLICIES
     if surfaces:
-        policies = palette.POLICIES
+        policies = poses.POLICIES if pose else palette.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -422,8 +425,19 @@ def run(
                     if surface_layout
                     else None
                 )
+                if pose and changes is not None:
+                    changes = poses.inspect(
+                        root,
+                        changes,
+                        surface_layout["boxes"],
+                        surface_layout["warnings"].shape[-2:],
+                        seed,
+                    )
                 counts = palette.combine(
-                    counts[:, envelope_review.POLICIES.index("matched")], changes, truth
+                    counts[:, envelope_review.POLICIES.index("matched")],
+                    changes,
+                    truth,
+                    policies=policies,
                 )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
@@ -437,6 +451,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--pose",
+        action="store_true",
+        help="Inspect aligned object shapes within learned repeated compartments",
+    )
     modes.add_argument(
         "--surfaces",
         action="store_true",
@@ -550,4 +569,5 @@ if __name__ == "__main__":
         footprint=args.footprint,
         envelope=args.envelope,
         surfaces=args.surfaces,
+        pose=args.pose,
     )

@@ -128,8 +128,8 @@ def inspect(root, boxes, fields, warnings, typical, seed):
         yield base, edge, fine, wide, review
 
 
-def combine(previous, updates, truth):
-    result = np.repeat(previous[:, None], len(POLICIES), 1)
+def combine(previous, updates, truth, *, policies=POLICIES):
+    result = np.repeat(previous[:, None], len(policies), 1)
     if updates is not None:
         for i, options in enumerate(updates):
             for j, mask in enumerate(options, 1):

@@ -32,7 +32,22 @@ The [learned connector margins](SITE_LINK_EDIT.md#fresh-verification-in-the-shar
 
 All 15 pooled targets passed at both seeds. The detector overlapped all 561 logical cases and missed 16 of 432 damaged products in each run. It flagged 8 and 9 of 575 healthy products. Mean structural Dice remains 74.03% and 73.69%. The second mean combined score is barely above 80%. These are retrospective hybrid results on a familiar benchmark. The following experiments separately test what can be learned with fewer hand-designed rules.
 
-## Latest experimental results with fewer manual rules
+## Latest experimental results with learned layouts
+
+The [shape review](SITE_CELL_POSE.md) checks bent, broken, foreign and recolored objects inside automatically discovered compartments. Only pushpins qualified in the five-product replay. The other four products retain the preceding predictions. Pairs show seeds 42 and 7.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Juice bottle | 85.262 / 85.173 | 56.119 / 58.522 | 80.496 / 80.727 |
+| Breakfast box | 83.021 / 83.839 | 67.917 / 66.649 | 80.510 / 80.720 |
+| Screw bag | 93.742 / 89.839 | 9.735 / 10.520 | 90.919 / 87.153 |
+| Pushpins | 91.962 / 92.180 | 85.654 / 86.073 | 91.866 / 92.087 |
+| Splicing connectors | 85.450 / 86.282 | 29.568 / 25.102 | 81.485 / 81.328 |
+| **All five pooled** | **88.162 / 87.290** | **54.679 / 53.562** | **84.776 / 83.759** |
+
+**11 of 15 pooled targets passed at both seeds.** Pushpins now pass all three. The other four still fall short on structural Dice. Pushpin damage overlap rose from 35 to 78 of 81. Across all five products, predictions overlapped 499 / 495 of 561 logical cases and 218 / 216 of 432 damaged products. Healthy alarms remained at 16 / 11 of 575. Mean combined Dice per defective photo was 52.418 / 52.028%. The experiment reuses hybrid shape models and manually designed checks. Test feedback informed development.
+
+### Before the shape review
 
 The [repeated compartment review](SITE_CELL_PALETTE.md) compares learned inventory, reconstructed divider profiles and unfamiliar colors. Only pushpins qualified. Each pair shows seeds 42 and 7. We combined the new predictions with per-photo counts from the previous five-product evaluation.
 

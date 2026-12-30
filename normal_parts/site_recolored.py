@@ -131,6 +131,11 @@ class Recolored:
             prior, unseen.predict(image, np.zeros_like(prior))
         ):
             return prior
+        return self.outline(image, prior)
+
+    @torch.no_grad()
+    def outline(self, image, prior):
+        """Rank poses for a nonempty mask already identified as a color change."""
         features, (x, y) = fields(image, prior, self.bank, self.margin)
         scores = self.net(torch.from_numpy(features)).squeeze(-1).numpy()
         if scores.max() < 0.75:
