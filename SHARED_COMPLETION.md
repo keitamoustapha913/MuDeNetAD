@@ -1289,3 +1289,31 @@ Recompute the checks and [recount](normal_parts/grid_residual_results.py) both s
 python -m normal_parts.grid_residual "${roots[@]}"
 python -m normal_parts.grid_residual_results "${roots[@]}"
 ```
+
+## Finding unfamiliar materials and weak color
+
+Photos 056 and 058 contained extra screws. Their color was similar to a faint version of the normal body and the earlier material check missed both. In several other photos the extra object was shaped like a normal pin, but dark or pale. Highlighting only its unusual color missed much of the shaft.
+
+The [contrast review](normal_parts/grid_contrast.py) uses the channel order and contrast learned from the normal grid template. It measures two signals inside each cell.
+
+- **Dense weak color.** Exclude pixels close to the ordinary colored body. For each weakly colored pixel count its neighbors of similar contrast in a five-pixel square. Sum the squared counts to favor clusters over thin, isolated lines. The cutoff is 1.25 times the largest healthy training or validation score. Fit the principal axis of the cluster and include weaker material along that axis. Use this check only for an empty previous mask.
+- **Familiar shape in a different material.** Find pixels with reversed color contrast or a bright response in the normally weakest channel. Require a count above the healthy maximum and 40% of the template body area. Use appearance relative to the background to match the normal body and its extension across rotations. Project the whole shape back into the image.
+
+These checks use engineered color and geometry assumptions. We inspected benchmark errors when designing them. The grid gate selected only pushpins. A fresh run reproduced all twelve [candidate records](normal_parts_grid_contrast_results.json). Four density candidates already had predictions. The other two recovered the extra screws. Six shape matches replaced earlier masks.
+
+| Pushpin method | Structural Dice (%) | Mean per damaged photo (%) | Overlap out of 81 |
+|---|---:|---:|---:|
+| Previous | 79.28 / 79.49 | 69.30 / 68.84 | 71 / 70 |
+| Signal pixels alone | 79.21 / 79.42 | 70.12 / 69.65 | 73 / 72 |
+| Density and axis only | 81.43 / 81.64 | 71.43 / 70.96 | 73 / 72 |
+| Projected shape only | 80.50 / 80.71 | 69.80 / 69.33 | 71 / 70 |
+| Both | 82.59 / 82.80 | 71.93 / 71.46 | 73 / 72 |
+
+Pairs give seeds 42 / 7. Pushpin combined Dice reached 93.98 / 94.06%. Across all products, structural Dice reached 81.04 / 81.94%, with coverage on 214 / 207 of 432 damaged photos. No logical or healthy prediction changed. All remaining pushpin misses involve damaged pins, including subtle bends and partial breaks.
+
+Use the same five roots to regenerate the candidates and [recount](normal_parts/grid_contrast_results.py) the alternatives.
+
+```bash
+python -m normal_parts.grid_contrast "${roots[@]}"
+python -m normal_parts.grid_contrast_results "${roots[@]}"
+```

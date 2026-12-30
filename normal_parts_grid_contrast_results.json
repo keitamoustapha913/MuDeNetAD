@@ -1,0 +1,194 @@
+{
+  "juice_bottle": null,
+  "breakfast_box": null,
+  "screw_bag": null,
+  "pushpins": {
+    "limits": [
+      73.2,
+      9222.5
+    ],
+    "images": {
+      "structural_anomalies/045": [
+        "shape",
+        149,
+        936,
+        [
+          [
+            591,
+            596
+          ],
+          [
+            843,
+            979
+          ]
+        ]
+      ],
+      "structural_anomalies/050": [
+        "density",
+        20656,
+        1380,
+        [
+          [
+            531,
+            576
+          ],
+          [
+            800,
+            836
+          ]
+        ]
+      ],
+      "structural_anomalies/051": [
+        "shape",
+        118,
+        968,
+        [
+          [
+            500,
+            516
+          ],
+          [
+            882,
+            978
+          ]
+        ]
+      ],
+      "structural_anomalies/052": [
+        "density",
+        36099,
+        1053,
+        [
+          [
+            527,
+            740
+          ],
+          [
+            703,
+            712
+          ]
+        ]
+      ],
+      "structural_anomalies/054": [
+        "shape",
+        124,
+        985,
+        [
+          [
+            496,
+            512
+          ],
+          [
+            833,
+            977
+          ]
+        ]
+      ],
+      "structural_anomalies/056": [
+        "density",
+        24856,
+        759,
+        [
+          [
+            402,
+            508
+          ],
+          [
+            616,
+            636
+          ]
+        ]
+      ],
+      "structural_anomalies/058": [
+        "density",
+        11895,
+        727,
+        [
+          [
+            229,
+            268
+          ],
+          [
+            596,
+            692
+          ]
+        ]
+      ],
+      "structural_anomalies/059": [
+        "density",
+        51350,
+        1350,
+        [
+          [
+            769,
+            892
+          ],
+          [
+            793,
+            828
+          ]
+        ]
+      ],
+      "structural_anomalies/060": [
+        "shape",
+        166,
+        979,
+        [
+          [
+            656,
+            752
+          ],
+          [
+            847,
+            980
+          ]
+        ]
+      ],
+      "structural_anomalies/061": [
+        "density",
+        25395,
+        977,
+        [
+          [
+            472,
+            516
+          ],
+          [
+            694,
+            704
+          ]
+        ]
+      ],
+      "structural_anomalies/062": [
+        "shape",
+        123,
+        928,
+        [
+          [
+            546,
+            568
+          ],
+          [
+            836,
+            995
+          ]
+        ]
+      ],
+      "structural_anomalies/063": [
+        "shape",
+        158,
+        945,
+        [
+          [
+            623,
+            640
+          ],
+          [
+            818,
+            981
+          ]
+        ]
+      ]
+    }
+  },
+  "splicing_connectors": null
+}
