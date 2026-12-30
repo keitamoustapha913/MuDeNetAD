@@ -1601,3 +1601,31 @@ python -m normal_parts.mobile_ends "${roots[@]}" > normal_parts_mobile_ends_resu
 python -m normal_parts.mobile_ends_results "${roots[@]}"
 python -m unittest tests.test_mobile_ends
 ```
+
+## Checking the evidence along a matched part
+
+A template sometimes matched a bright end at the wrong angle. Removing that match left a normal shaft in the neural foreground map. The largest such errors on healthy validation photographs raised the area threshold and hid genuine extra objects. A separate problem appeared on 068 at seed 42. A 5,292-pixel inventory warning with no overlap prevented a more precise prediction.
+
+The [new experiment](normal_parts/mobile_support.py) reuses the foreground network and inventory fit from 145 normal examples with two isolated elongated parts. It samples 40 cross sections along the central 86% of each matched length. The lower tenth percentile of mean brightness must exceed the level used to discover the lengths on normal images. With the other proposal settings fixed, this reduced the largest normal validation residual from 1,709 to 721 pixels at seed 42 and from 1,493 to 475 at seed 7.
+
+The [review](normal_parts/mobile_support_results.py) compares a connected foreground region with an expanded convex outline. We allow a correction when the prior prediction is empty or between 1.75 and 4 times the region area. This can erroneously replace an inventory warning when there really is another familiar component. The final rule keeps the original prediction if the next landmark scores above the maximum extra landmark score in normal validation. It also requires area above both 1.75 times the checked validation maximum and 75% of the unchecked maximum.
+
+| Screw bag method | Logical Dice (%) | Structural Dice (%) | Mean structural Dice (%) | Healthy alarms |
+|---|---:|---:|---:|---:|
+| Previous | 88.51 / 86.51 | 69.88 / 71.20 | 54.72 / 51.68 | 0 / 1 |
+| Empty only | 88.51 / 86.54 | 71.01 / 71.45 | 56.48 / 52.61 | 0 / 2 |
+| Review broad predictions too | 88.49 / 86.52 | 73.19 / 72.47 | 57.14 / 53.12 | 0 / 2 |
+| Expanded outline | 88.46 / 86.48 | 73.75 / 72.14 | 57.43 / 53.12 | 0 / 2 |
+| Protect inventory and reject weak regions | 88.51 / 86.53 | 73.19 / 72.98 | 57.14 / 53.12 | 0 / 1 |
+
+Pairs give seeds 42 / 7. Both recovered five additional defective photos with some overlap. On structural 059 the new mask covered 1,505 / 1,654 correct pixels out of 2,664. On 068 the seed 42 correction covered 1,888 of 4,985. Logical 008 received a new warning in the wrong place at both seeds. Structural overlap reached 64 / 57 of 82, still well short of reliable inspection.
+
+The other four products had no applicable inventory fit. Across five products pooled structural Dice reached 85.243 / 85.231% and combined Dice reached 89.498 / 88.816%. The standalone detector clears 14 of 15 pooled thresholds. The comparison reuses earlier predictions and measures the joint effect of changes to margins, matching checks, region extraction and selection. Thresholds and selection logic are engineered with retrospective benchmark feedback.
+
+Two fresh runs produced identical [records](normal_parts_mobile_support_results.json). An independent selection and sum over 341 screw bag photographs matched both recounts. The shared fitting code also reproduced the earlier surround archive after accounting for its missing final newline.
+
+```bash
+python -m normal_parts.mobile_support "${roots[@]}" > normal_parts_mobile_support_results.json
+python -m normal_parts.mobile_support_results "${roots[@]}"
+python -m unittest tests.test_mobile_support
+```

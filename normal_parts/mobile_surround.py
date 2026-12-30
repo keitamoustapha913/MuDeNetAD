@@ -150,25 +150,25 @@ def propose(im, peaks, parts, prob, lengths, margin, threshold=0.5):
     return int((labels == k).sum()), labels == k
 
 
-def collect(root, seeds):
+def fit_inventory(root, seeds, *, radius_scale=4):
     paths = sorted(root.glob("train/good/*.png"))
     sample = np.stack([mobile.gray(p) for p in paths[:64]])
     spec = mobile.discover(sample)
     if spec[0] < 0.6 or spec[1] != 1:
-        return dict.fromkeys(seeds)
+        return None
     train = np.stack([mobile.gray(p) for p in paths])
     found = spectrum.discover(train, spec)
     if found is None:
-        return dict.fromkeys(seeds)
+        return None
     level, lengths, pairs = found
 
     def read(p):
         return cv.cvtColor(mobile.read(p), cv.COLOR_BGR2GRAY)
 
     raw = [read(p) for p in paths]
-    margin = spectrum.margins(train, raw, spec)
+    margin = spectrum.margins(train, raw, spec, radius_scale=radius_scale)
     if margin is None:
-        return dict.fromkeys(seeds)
+        return None
     scale = 6 / spec[3]
 
     def normalized(im):
@@ -183,8 +183,8 @@ def collect(root, seeds):
     )
     refs = crops.mean(0).astype("f"), np.mean([gradient(im) for im in crops], 0)
 
-    def locate_parts(im):
-        points = locate(normalized(im), refs, spec[4])
+    def locate_parts(im, extra=0):
+        points = locate(normalized(im), refs, spec[4] + extra)
         points[:, :2] /= scale
         return points
 
@@ -192,8 +192,16 @@ def collect(root, seeds):
     labels = [targets(raw[i], pairs[i], locate_parts(train[i]), margin) for i in pairs]
     images = [color(raw[i]) for i in pairs]
     nets = {s: debris.detailfit(images, labels, s) for s in seeds}
+    return level, lengths, len(pairs), margin, read, locate_parts, ts, nets
+
+
+def collect(root, seeds):
+    fit = fit_inventory(root, seeds)
+    if fit is None:
+        return dict.fromkeys(seeds)
+    level, lengths, examples, margin, read, locate_parts, ts, nets = fit
     results = {
-        s: {"examples": len(pairs), "lengths": lengths, "limit": 0, "images": {}}
+        s: {"examples": examples, "lengths": lengths, "limit": 0, "images": {}}
         for s in seeds
     }
     for g in ("val", *mobile.GROUPS):
