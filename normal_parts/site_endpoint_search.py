@@ -25,7 +25,7 @@ def encode(strips):
 
 
 @torch.random.fork_rng(devices=[])
-def fit(selected, pairs, scale, expected, seed, steps=250):
+def fit(selected, pairs, scale, expected, seed, steps=250, *, distant_negatives=False):
     torch.manual_seed(seed)
     start, end = pairs.transpose(2, 0, 1, 3)
     direction = end - start
@@ -35,9 +35,19 @@ def fit(selected, pairs, scale, expected, seed, steps=250):
     unit = direction / lengths
     centers = start + unit * scale * 0.65
     angles = np.rad2deg(np.arctan2(unit[:, :, 1], unit[:, :, 0]))
+    rng = np.random.default_rng(seed)
+
+    def training_views(im, p, a):
+        if not distant_negatives:
+            return patches(im, p, a, scale)[0]
+        # Keep the five central views. Sample four distractors outside ±12°.
+        offsets = rng.choice(np.arange(15, 348, 3), size=(len(a), 9))
+        offsets[:, 2:7] = np.arange(-6, 7, 3)
+        return extent_dense.sample(im, p, scale, a[:, None] + offsets, compact=False)[0]
+
     strips = np.concatenate(
         [
-            patches(im, p, a, scale)[0]
+            training_views(im, p, a)
             for im, p, a in zip(selected, centers, angles, strict=True)
         ]
     )
@@ -74,6 +84,11 @@ def measure(image, record, scale, direction, net):
     pts = record[2][:2, 24, 5]
     logits = direction(site_profile_direction.views(image, pts, scale)).squeeze(-1)
     angles = logits.argmax(1).numpy() * 3
+    return search(image, pts, angles, scale, net)
+
+
+@torch.no_grad()
+def search(image, pts, angles, scale, net):
     strips, grid = patches(image, pts, angles, scale)
     scores = net(encode(strips)).reshape(2, 9, -1).numpy()
     which, ends = np.unravel_index(scores.reshape(2, -1).argmax(1), scores.shape[1:])

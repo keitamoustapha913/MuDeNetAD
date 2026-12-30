@@ -51,3 +51,49 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 python -m normal_parts.site_set_completion_check --endpoint-search "${roots[@]}"
 python -m unittest discover -s tests -p 'test_site*.py' -q
 ```
+
+## Normal validation control
+
+Run this without the test set. It uses only training and validation photographs.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+python -m normal_parts.site_endpoint_audit .artifacts/cross/screw_bag
+```
+
+Thirty of the 60 healthy validation bags had two sufficiently clear contour references. We supplied the same contour-derived head points to both methods and measured the distance from each predicted tip to its contour endpoint. The single-angle baseline uses the direction network and the earlier endpoint model. Joint search uses the same initial direction and scores nine nearby angles with the new model. Each row covers 60 tips.
+
+| Seed | Method | Median error (px) | 90th percentile (px) | Maximum (px) | Within 18.94 px |
+|---|---|---:|---:|---:|---:|
+| 42 | Single angle | 6.02 | 27.91 | 87.93 | 50 |
+| 42 | Joint search | 5.73 | 19.60 | 86.80 | 52 |
+| 7 | Single angle | 5.50 | 15.45 | 87.93 | 55 |
+| 7 | Joint search | 5.13 | 19.20 | 84.95 | 53 |
+
+The distance threshold is one learned scale unit, one sixth of the typical shorter length. Joint search came closer on 26 and 28 of 60 tips. Median errors fell slightly, but the 90th percentile moved in opposite directions. This provides no consistent reason to replace single-angle measurement everywhere. The references come from the same contour procedure used for training, and the sample excludes half the validation bags. This control isolates measurement given a starting point. It cannot establish independent tip accuracy, head detection accuracy or defect localization.
+
+### Why retain a direction network?
+
+We scanned all 120 angles at three-degree intervals from the same head points. We compared the raw endpoint score with the sum of that score and the direction network's logit at each angle. We also tested half the direction logit. Pairs below show seeds 42 and 7.
+
+| Search | Median error (px) | Mean error (px) | Maximum error (px) | Within one scale unit |
+|---|---:|---:|---:|---:|
+| Nine nearby angles | 5.73 / 5.13 | 10.44 / 9.14 | 86.80 / 84.95 | 52 / 53 |
+| All angles, endpoint alone | 124.77 / 112.46 | 123.91 / 120.17 | 266.79 / 266.78 | 9 / 9 |
+| All angles, equal weights | 4.93 / 5.02 | 11.09 / 9.35 | 155.51 / 155.51 | 55 / 54 |
+| All angles, half direction weight | 4.93 / 5.10 | 12.84 / 11.70 | 154.23 / 155.51 | 54 / 54 |
+
+The endpoint model sees only rotations within 12 degrees of the contour direction during training. Its scores transfer poorly to the full circle. Adding direction evidence improves the median compared with local search but increases the worst errors and the mean in both runs. We kept the local search in the detector.
+
+### Training with unrelated directions
+
+The second fit in the audit keeps the five views from −6 to +6 degrees and replaces the other four with random directions at least 15 degrees away. Both training methods use nine views per component, the same healthy images and 250 updates. We tested the same scoring options again.
+
+| Search with distant training negatives | Mean error (px) | 90th percentile (px) | Maximum error (px) | Within one scale unit |
+|---|---:|---:|---:|---:|
+| Nine nearby angles | 9.72 / 10.21 | 18.54 / 17.98 | 83.10 / 86.80 | 54 / 55 |
+| All angles, endpoint alone | 63.40 / 58.46 | 171.12 / 165.74 | 238.84 / 227.05 | 33 / 35 |
+| All angles, equal weights | 7.21 / 6.17 | 13.50 / 12.13 | 46.11 / 19.53 | 56 / 58 |
+| All angles, half direction weight | 10.66 / 8.15 | 17.94 / 14.40 | 215.20 / 86.80 | 55 / 57 |
+
+Compared with the original full-circle equal-weight search, changing the training views reduced mean error from 11.09 to 7.21 pixels and from 9.35 to 6.17 pixels. Both runs also beat the original local search on mean error. The endpoint network still benefits from separate direction evidence. These choices were explored on the same 30 validation bags. The audit does not use defective images. The new training option is experimental and the five-product detector retains its previous behavior.

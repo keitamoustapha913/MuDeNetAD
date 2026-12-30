@@ -48,10 +48,36 @@ class EndpointSearchTest(unittest.TestCase):
         self.record[1][:2] = [58, 86]
         self.assertIsNone(self.review())
 
+    def test_search_pairs_each_tip_with_its_own_rotation(self):
+        anchors = np.array([[30, 30], [40, 40]], float)
+        angles = np.array([12, 78])
+        scores = torch.zeros(18, 1, 106)
+        scores[0, 0, 35] = 2
+        scores[17, 0, 65] = 1
+        ends, grids = search.search(
+            self.image, anchors, angles, 10, lambda _: scores
+        )
+        np.testing.assert_array_equal(ends, [35, 65])
+        tips = grids[np.arange(2), 24, ends]
+        np.testing.assert_allclose(tips, [[60, 30], [40, 100]], atol=1e-5)
+
     def test_fit_preserves_random_state(self):
         pairs = np.array([[[[10, 20], [70, 20]], [[10, 80], [98, 80]]]], float)
         state = torch.random.get_rng_state()
         model = search.fit([self.image], pairs, 10, self.expected, 42, steps=1)
         self.assertFalse(model.training)
+        torch.testing.assert_close(torch.random.get_rng_state(), state)
+        with patch.object(
+            search.extent_dense, "sample", wraps=search.extent_dense.sample
+        ) as sample:
+            search.fit(
+                [self.image], pairs, 10, self.expected, 42, steps=1, distant_negatives=True
+            )
+        offsets = sample.call_args.args[3]
+        np.testing.assert_array_equal(
+            offsets[:, 2:7], np.tile(np.arange(-6, 7, 3), (2, 1))
+        )
+        other = offsets[:, [0, 1, 7, 8]]
+        self.assertTrue(((other >= 15) & (other <= 345)).all())
         torch.testing.assert_close(torch.random.get_rng_state(), state)
         self.assertIsNone(search.fit([self.image], pairs * 0, 10, self.expected, 42))
