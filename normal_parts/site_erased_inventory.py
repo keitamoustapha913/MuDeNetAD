@@ -155,12 +155,14 @@ def variants(base, region, local, prior, flags, im):
     return old, *fixed, refine(old), refine(fixed[-1])
 
 
-def audit(base, region, valid, test, flags, images, paths, root):
+def audit(base, region, valid, test, flags, images, paths, root, review=None):
     rows = []
     for b, (local, _, prior), f, im, p in zip(
         base, lm.alarms(valid, test, region), flags, images, paths, strict=True
     ):
         predictions = variants(b, region, local, prior, f, im)
+        if review is not None:
+            predictions = review(len(rows), predictions[-1], np.array_equal(b, region))
         mask = (
             np.zeros_like(region)
             if p.parent.name == "good"
@@ -172,7 +174,7 @@ def audit(base, region, valid, test, flags, images, paths, root):
     return np.array(rows)
 
 
-def evaluate(root):
+def evaluate(root, *, damage=False):
     train, val = (
         [ci.small(p) for p in sorted(root.glob(pattern))]
         for pattern in ("train/good/*.png", "validation/good/*.png")
@@ -189,7 +191,7 @@ def evaluate(root):
     test = [ci.small(p) for p in paths]
     groups = ([train[i] for i in data[0]], erased(train, data), shorten(train, data))
     for seed in [42, 7]:
-        baseline = lm.compact(train, val, test, seed, model)
+        baseline = lm.compact(train, val, test, seed, model, with_evidence=damage)
         if baseline is None:
             continue
         with torch.random.fork_rng(devices=[]):
@@ -204,14 +206,32 @@ def evaluate(root):
             short,
             seed,
         )
-        results = audit(*baseline, valid, fields, flags, test, paths, root)
-        report(f"{root.name} {seed}", results, [p.parent.name for p in paths])
+        review = None
+        if damage:
+            from .site_inventory_damage import review as fit_review
+
+            review = fit_review(seed, model, baseline[2])
+        results = audit(*baseline[:2], valid, fields, flags, test, paths, root, review)
+        categories = [p.parent.name for p in paths]
+        report(f"{root.name} {seed}", results, categories)
+        if damage:
+            from .site_inventory_damage import coverage_limit
+
+            print(
+                "empty structural photos, missed pixels, Dice ceiling (%)",
+                coverage_limit(results, categories),
+                flush=True,
+            )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument(
+        "--damage", action="store_true", help="Review broad compact inventory warnings"
+    )
     torch.set_num_threads(1)
     cv.setNumThreads(1)
-    for root in parser.parse_args().roots:
-        evaluate(root)
+    args = parser.parse_args()
+    for root in args.roots:
+        evaluate(root, damage=args.damage)

@@ -137,7 +137,7 @@ def predict(net, images):
     ).numpy()
 
 
-def compact(images, val, test, seed, model):
+def compact(images, val, test, seed, model, *, with_evidence=False):
     t, k, cut, gap = model
     rows, x = ci.examples(images, t, k)
     clean, v = ci.examples(val, t, k)
@@ -167,12 +167,19 @@ def compact(images, val, test, seed, model):
             .numpy()
             .reshape(z.shape[:2])
         )
-    return np.stack(
+    predictions = np.stack(
         [
             ci.peaks.outline(pop, region, p, a > limit, l, expected, True)
             for p, a, l in zip(candidates, values, labels, strict=True)
         ]
-    ), region
+    )
+    if with_evidence:
+        return (
+            predictions,
+            region,
+            (x, v, z, candidates, values - limit, classifier, expected),
+        )
+    return predictions, region
 
 
 def single(mask):
