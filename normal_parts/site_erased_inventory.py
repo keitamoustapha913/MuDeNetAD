@@ -174,7 +174,8 @@ def audit(base, region, valid, test, flags, images, paths, root, review=None):
     return np.array(rows)
 
 
-def evaluate(root, *, damage=False):
+def evaluate(root, *, damage=False, identity=False):
+    damage = damage or identity
     train, val = (
         [ci.small(p) for p in sorted(root.glob(pattern))]
         for pattern in ("train/good/*.png", "validation/good/*.png")
@@ -212,6 +213,39 @@ def evaluate(root, *, damage=False):
             from .site_inventory_damage import review as fit_review
 
             review = fit_review(seed, model, baseline[2])
+        if identity:
+            from .site_pair_identity import review as pair_review
+            from .site_pair_identity import validate_pairs
+
+            clean_fields = lm.predict(net, groups[0])
+            selected = [(i, lm.label(im, *params[1:])) for i, im in enumerate(val)]
+            clear = [(i, m) for i, m in selected if m is not None]
+            if len(clear) >= 2:
+                indices, masks = zip(*clear, strict=True)
+                diagnostics = validate_pairs(
+                    groups[0],
+                    data[1],
+                    clean_fields,
+                    params[2],
+                    seed,
+                    [val[i] for i in indices],
+                    valid[list(indices)],
+                    masks,
+                )
+                print(
+                    "Validation pairs (total, intact, short swaps, long swaps)",
+                    diagnostics,
+                )
+            review = pair_review(
+                review,
+                groups[0],
+                data[1],
+                clean_fields,
+                test,
+                fields,
+                params[2],
+                seed,
+            )
         results = audit(*baseline[:2], valid, fields, flags, test, paths, root, review)
         final[seed] = results[:, -1]
         categories = [p.parent.name for p in paths]
@@ -233,8 +267,13 @@ if __name__ == "__main__":
     parser.add_argument(
         "--damage", action="store_true", help="Review broad compact inventory warnings"
     )
+    parser.add_argument(
+        "--identity",
+        action="store_true",
+        help="Review empty inventory masks using learned complementary pairs",
+    )
     torch.set_num_threads(1)
     cv.setNumThreads(1)
     args = parser.parse_args()
     for root in args.roots:
-        evaluate(root, damage=args.damage)
+        evaluate(root, damage=args.damage, identity=args.identity)

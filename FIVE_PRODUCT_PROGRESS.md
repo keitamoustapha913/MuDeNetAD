@@ -38,6 +38,8 @@ The separate [contrast inventory experiment](SITE_CONTRAST_INVENTORY.md) found a
 
 The [length mask network](SITE_LENGTH_MASKS.md) learned from 223 healthy bags with clearly separated lengths. It raised standalone logical Dice to 78.235 / 73.368% and recovered 36 / 32 logical cases, with 3 / 4 more false alarms. Only screw bags qualified for this check.
 
+The [pair identity experiment](SITE_PAIR_IDENTITY.md) learned complementary types from two views of each proposed part. On the separate inventory detector it increased mean logical Dice per screw bag from 46.84 / 44.89% to 65.17 / 59.47%, with one / zero additional healthy alarms. Only screw bags qualified.
+
 The [erasure and shortening experiment](SITE_ERASED_INVENTORY.md) reached 88.816 / 84.393% pooled logical Dice on screw bags. Tracing visible edges accounted for most of the gain. Mean logical Dice was 46.837 / 44.888%, and structural Dice fell to 2.120 / 3.161% in this standalone experiment.
 
 The [partial damage review](SITE_INVENTORY_DAMAGE.md) reduced large structural warnings on screw bags from 15 / 11 to two per run. Standalone combined Dice reached 86.388 / 81.466%. Structural Dice remained 7.708 / 8.562%, and the second run lost one correct overlap.
