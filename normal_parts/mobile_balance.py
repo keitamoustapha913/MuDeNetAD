@@ -179,7 +179,7 @@ def inspect(im, pts, x, prob, labels, energy, k, limits, margin):
     return "uncertain", empty
 
 
-def collect(root):
+def radial_samples(root):
     paths = sorted(root.glob("train/good/*.png"))
     spec = discover(np.stack([gray(p) for p in paths[:64]]))
     if spec[0] < 0.6 or spec[1] != 1:
@@ -218,6 +218,14 @@ def collect(root):
     train = sample(small, raw)[1]
     held = sorted(root.glob("validation/good/*.png"))
     val = sample(map(gray, held), map(full, held))[1]
+    return k, scale, margin, norm, full, sample, train, val
+
+
+def collect(root):
+    sampled = radial_samples(root)
+    if sampled is None:
+        return None
+    k, scale, margin, norm, full, sample, train, val = sampled
     fits = {s: fit(train, val, k, s) for s in (42, 7)}
     if any(v is None for v in fits.values()):
         return None

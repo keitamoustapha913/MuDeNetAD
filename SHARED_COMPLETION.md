@@ -1715,3 +1715,34 @@ python -m normal_parts.mobile_coating "${roots[@]}" > normal_parts_mobile_coatin
 python -m normal_parts.mobile_coating_results "${roots[@]}"
 python -m unittest tests.test_mobile_coating
 ```
+
+## Recognizing parts with filled centers and interrupted rims
+
+In structural photo 074, the earlier detector found every annotated pixel but marked 2,819 / 2,917 pixels for a 471-pixel defect. The abnormal center also made the part rank below a background candidate. We tested whether a [network that cannot see the center](normal_parts/mobile_rim.py) could still recognize the rim.
+
+The network compares radial statistics from the strongest normal candidate set with two lower-ranked alternatives. We hide the inner 12 normalized pixels. After recognition, we check the variation in the hidden center. For gaps we check for an extended flat area or a sudden loss of contrast between two bright neighbors. The three thresholds are 1.1, 5 and 1.15 times the respective maxima on normal training and validation images.
+
+One low-ranked background candidate in training photo 115 inflated the gap thresholds at seed 42. A blank background naturally resembles a missing rim. We now check gaps only on the expected number of strongest candidates during calibration and inspection. The center check can still use additional candidates. The seed 42 gap limits fell from 1.825 and 0.488 to 0.314 and 0.192. The second fit already had those lower limits.
+
+For localization, we compare marking the full disk with marking its center. For interrupted rims, a circular convolutional network learns to find arcs that we artificially dimmed in normal examples. We use its angular predictions with a radial band estimated from the observed profile. The contrast control uses the same candidate and band with a fixed relative brightness cutoff.
+
+| Screw bag method | Structural Dice (%) | Mean per damaged photo (%) | Overlap out of 82 |
+|---|---:|---:|---:|
+| Previous | 77.65 / 76.57 | 63.23 / 58.98 | 69 / 62 |
+| Full disk on center alarms | 77.75 / 76.65 | 63.48 / 59.56 | 69 / 63 |
+| Center only | 78.45 / 77.34 | 64.71 / 60.79 | 69 / 63 |
+| Add contrast arcs on silent photos | 78.62 / 77.70 | 67.44 / 64.84 | 72 / 68 |
+| Add neural arcs on silent photos | 78.61 / 77.76 | 67.30 / 65.09 | 72 / 68 |
+| Also review existing predictions with neural arcs | 78.73 / 78.25 | 67.73 / 66.47 | 72 / 69 |
+
+Pairs give seeds 42 / 7. Both recovered previously missed defects on 023, 038 and 047. On 074 the center mask predicted 441 pixels with 410 correct. At seed 7 the new arc on 032 recovered 572 of 654 pixels after an earlier warning missed the defect entirely. Review sometimes harmed a correct prediction. On 055 at seed 42 the overlap fell from 415 to 281 of 588 pixels. The comparison on empty masks alone shows mixed results for neural arcs.
+
+Across five products the [recount](normal_parts/mobile_rim_results.py) gave pooled structural Dice of 85.594 / 85.549% and combined Dice of 89.863 / 89.176%. No logical or healthy predictions changed. The other four products had no eligible radial model. This retrospective experiment uses engineered candidate selection, normalized radii, calibration factors and review logic. Screw bag structural localization remains below 85%.
+
+Two runs reproduced the [records](normal_parts_mobile_rim_results.json). An independent selection and sum matched the screw bag totals on 341 photos per seed. The shared radial sampler also reproduced the prior balance archive.
+
+```bash
+python -m normal_parts.mobile_rim "${roots[@]}" > normal_parts_mobile_rim_results.json
+python -m normal_parts.mobile_rim_results "${roots[@]}"
+python -m unittest tests.test_mobile_rim
+```
