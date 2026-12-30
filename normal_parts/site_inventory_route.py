@@ -9,6 +9,7 @@ import torch
 
 from localization_metrics import load_mask
 
+from . import site_attachment_offsets as attachment
 from . import site_erased_inventory as inventory
 from . import site_gap_mass as gap_mass
 from . import site_inventory_outlines as outlines
@@ -94,7 +95,9 @@ def run(
     spans=False,
     mixture=False,
     textures=False,
+    attachments=False,
 ):
+    textures = textures or attachments
     mixture = mixture or textures
     spans = spans or mixture
     votes = votes or spans
@@ -118,6 +121,8 @@ def run(
         policies = mix.POLICIES
     if textures:
         policies = texture.POLICIES
+    if attachments:
+        policies = attachment.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -217,6 +222,10 @@ def run(
                 )
             if textures:
                 texture_masks = texture.compare(train, val, test, seed)
+            if attachments:
+                attachment_masks = attachment.compare(
+                    np.concatenate([train, val, test]), ref, len(train), len(val), seed
+                )
             truth = np.stack(
                 [
                     np.zeros(shape, bool)
@@ -262,6 +271,12 @@ def run(
                     counts[:, idx],
                     members.gr.compare_masks(texture_masks, truth, shape),
                 )
+            if attachments:
+                idx = texture.POLICIES.index("margin_first")
+                counts = contents.combine(
+                    counts[:, idx],
+                    members.gr.compare_masks(attachment_masks, truth, shape),
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -274,6 +289,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--attachments",
+        action="store_true",
+        help="Predict relative attachment heights from neighboring regions",
+    )
     modes.add_argument(
         "--textures",
         action="store_true",
@@ -333,4 +353,5 @@ if __name__ == "__main__":
         spans=args.spans,
         mixture=args.mixture,
         textures=args.textures,
+        attachments=args.attachments,
     )

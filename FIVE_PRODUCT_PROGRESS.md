@@ -34,6 +34,21 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with fewer manual rules
 
+The [optional attachment check](SITE_ATTACHMENT_OFFSETS.md) learned that the wire tends to enter both ends at similar heights relative to their centers. It recovered 24 logical connector cases and one damaged connector per run. It also marked excess healthy area on damage. Pairs show seeds 42 and 7.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Juice bottle | 66.961 / 66.664 | 47.450 / 53.573 | 64.241 / 64.626 |
+| Breakfast box | 69.249 / 69.645 | 68.036 / 66.507 | 69.742 / 69.617 |
+| Screw bag | 90.089 / 84.736 | 7.806 / 8.472 | 86.672 / 81.629 |
+| Pushpins | 81.694 / 82.097 | 3.416 / 3.424 | 76.224 / 75.690 |
+| Splicing connectors | 64.678 / 63.801 | 18.774 / 20.646 | 62.131 / 60.323 |
+| **All five pooled** | **76.432 / 74.838** | **44.253 / 45.439** | **73.536 / 71.823** |
+
+Across 993 defective photos the detector overlapped 636 / 631, including 480 / 476 logical cases and 156 / 155 damaged products. Healthy alarms stayed at 55 / 49 out of 575. Mean combined Dice per defective photo was 40.535 / 39.897%. Three of 15 pooled targets passed at each seed.
+
+### Item mixtures and texture before the attachment check
+
 The [item mixture and texture experiments](SITE_TEXTURE_REGIONS.md) improved breakfast-box localization. The network learned a recurring two-to-one mix and used differences in texture to separate neighboring materials. The other four products were unchanged. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
