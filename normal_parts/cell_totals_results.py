@@ -7,6 +7,7 @@ from pathlib import Path
 from statistics import median
 
 from .logical_scan_results import summarize
+from .read_report import read_report
 from .set_context_check import auc
 from .verified_pair_results import validate
 
@@ -95,7 +96,7 @@ def detail(record):
 
 
 def run(root, archive):
-    old = json.loads((root / "normal_parts_context_pool_results.json").read_text())
+    old = read_report(root / "normal_parts_context_pool_results.json.xz")
     collect = archive.is_dir()
     data = (
         {s: json.loads((archive / f"{s}.json").read_text()) for s in ("42", "7")}

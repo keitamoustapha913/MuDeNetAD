@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .context_pool import NAMES
 from .logical_scan_results import summarize
+from .read_report import read_report
 from .set_context_check import auc
 
 
@@ -117,7 +118,7 @@ def aggregate(items):
 
 def run(root, archive):
     old = json.loads((root / "normal_parts_context_repair_results.json").read_text())
-    data = json.loads(archive.read_text())
+    data = read_report(archive)
     if data.keys() != old.keys() or any(v.keys() != {"42", "7"} for v in data.values()):
         raise ValueError("Missing products or seeds")
     results = {}
@@ -140,6 +141,6 @@ if __name__ == "__main__":
         "archive",
         nargs="?",
         type=Path,
-        default=Path("normal_parts_context_pool_results.json"),
+        default=Path("normal_parts_context_pool_results.json.xz"),
     )
     print(json.dumps(run(Path("."), parser.parse_args().archive), allow_nan=False))

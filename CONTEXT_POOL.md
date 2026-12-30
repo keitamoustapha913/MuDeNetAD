@@ -61,13 +61,13 @@ Ranking put about 74% / 72% of its weight on 5 × 5 squares for pushpins. On scr
 
 ## Reproduction
 
-The [collector](normal_parts/context_pool_check.py) trains both seeds. Two complete runs produced byte-identical [records](normal_parts_context_pool_results.json). The study uses an existing development benchmark and does not establish blind generalization.
+The [collector](normal_parts/context_pool_check.py) trains both seeds. Two complete runs produced byte-identical [records](normal_parts_context_pool_results.json.xz). The study uses an existing development benchmark and does not establish blind generalization.
 
 ```bash
 set -eo pipefail
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 roots=("$HOME/Downloads/juice_bottle" .artifacts/cross/{breakfast_box,screw_bag} .artifacts/five/{pushpins,splicing_connectors})
-python -m normal_parts.context_pool_check "${roots[@]}" | cmp - normal_parts_context_pool_results.json
+python -m normal_parts.context_pool_check "${roots[@]}" | cmp - <(xz -dc normal_parts_context_pool_results.json.xz)
 python -m normal_parts.context_pool_results
 python -m unittest tests.test_context_pool tests.test_context_repair tests.test_distant_prediction tests.test_grid_context tests.test_set_context
 ```
