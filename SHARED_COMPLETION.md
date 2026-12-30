@@ -1037,3 +1037,39 @@ for seed in 42 7; do
 done
 python -m normal_parts.angular_damage_results "${roots[@]}"
 ```
+
+## Recognizing a familiar object at an unfamiliar size
+
+Several large missed screw bag defects looked like enlarged versions of normally recurring parts. A fixed-size search could account for the usual inventory while ignoring the extra object. We tested the same [scale check](normal_parts/enlarged_parts.py) on all five categories. Only screw bags qualified through the existing moving landmark discovery test.
+
+We normalize the learned interior radius to six pixels and average normal crops to obtain intensity and edge templates. We search at five scales from 1.5 to 2.7. OpenCV finds the strongest window for each template and scale. We recalculate its correlation in double precision because repeated OpenCV scores differed by about three ten-millionths on bag 079. For the best candidate we refine the center and inner radius using brightness changes along 40 directions. An inner radius above nine normalized pixels qualifies for review. The average normal appearance sets the outer radius at 12 pixels before scaling.
+
+We compared three ways of deciding whether to highlight the band around the center.
+
+- **Template** uses the strongest correlation alone.
+- **Classifier** compares normal component crops with the strongest enlarged matches in normal training images. A small neural network learns from six percentiles of the brightness rise around the interior, normalized by interior variation plus two gray levels.
+- **Contrast** uses only the fifth percentile. A high score requires a bright boundary in nearly every direction. This rejects many accidental matches from nearby unrelated objects.
+
+Each score must exceed its maximum on normal training and validation examples, with a floor of zero for classifier and contrast. A new mask must exceed four times the previous predicted area. This lets a large, well-supported part replace a tiny warning. The scale range, radial representation, cutoffs and replacement rule are engineered. We inspected test failures during development.
+
+| Screw bag method | Structural Dice (%) | Mean per damaged photo (%) | Overlap out of 82 |
+|---|---:|---:|---:|
+| Previous | 6.84 / 6.08 | 11.80 / 9.15 | 16 / 12 |
+| Template | 33.14 / 33.39 | 17.05 / 14.40 | 21 / 16 |
+| Classifier | 33.86 / 34.14 | 17.75 / 15.10 | 22 / 17 |
+| Contrast | 39.58 / 40.03 | 18.79 / 16.14 | 23 / 18 |
+
+Numbers give seeds 42 / 7. We retained contrast. It recovered photo 075 where the neural score stayed below the healthy cutoff. The learned classifier improved on the template but added no cases beyond contrast. On photo 079 we still marked 2,860 pixels for a 1,381-pixel annotation. On photo 080 the mask covered all 2,372 annotated pixels but also included 2,272 extra pixels. The outer boundary needs better adaptation.
+
+Screw bag combined Dice reached 87.72 / 85.79%. Across all five products, structural Dice reached 74.57 / 76.74%, with overlap on 115 / 117 of 432 damaged photos. Combined Dice reached 88.50 / 88.01%. No logical or healthy prediction changed. Large missed defects outside this shape family remain, including packaging tears and elongated foreign objects.
+
+Double precision alone left differences below one billionth in edge correlations. We now compute the magnitude by squaring and adding the integer Sobel responses before taking a square root. The [archive](normal_parts_enlarged_parts_results.json.xz) retains scores for all three alternatives and pixel counts for each candidate. The [recount](normal_parts/enlarged_parts_results.py) replays the alternatives independently. Use the same five roots.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.enlarged_parts "$seed" "${roots[@]}"
+done
+python -m normal_parts.enlarged_parts_results "${roots[@]}"
+```
+
+The next investigation should address packaging. The annotations on structural photos 000 through 015 appear to describe tears and holes. Together they cover 33,096 pixels. Neither run covered any of them. A normal inventory can coexist with a damaged enclosure.
