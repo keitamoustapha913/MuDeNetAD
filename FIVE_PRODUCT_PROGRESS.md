@@ -34,6 +34,21 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with fewer manual rules
 
+The [registered identity comparison](SITE_REGISTERED_IDENTITY.md) learns to recognize the two bottle labels from texture and aligns the warning to each bottle. Only bottles qualified. The five-product pooled logical target now passes at both seeds. Each pair shows seeds 42 and 7.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Juice bottle | 78.780 / 78.326 | 55.887 / 57.847 | 75.069 / 74.949 |
+| Breakfast box | 69.249 / 69.645 | 68.036 / 66.507 | 69.742 / 69.617 |
+| Screw bag | 90.089 / 84.736 | 7.806 / 8.472 | 86.672 / 81.629 |
+| Pushpins | 81.694 / 82.097 | 3.416 / 3.424 | 76.224 / 75.690 |
+| Splicing connectors | 85.450 / 86.282 | 29.568 / 25.102 | 81.485 / 81.328 |
+| **All five pooled** | **82.003 / 80.503** | **49.229 / 47.712** | **78.600 / 76.967** |
+
+Five of 15 product targets passed in each run. Giving each defective photo equal weight yields 42.827 / 42.135% combined Dice. The detector overlapped 481 / 477 of 561 logical cases and only 156 / 155 of 432 damaged products. Healthy alarms remained at 46 / 43 out of 575. The benchmark informed development and these results are retrospective.
+
+### Pair displacement before registration
+
 The [pair displacement experiment](SITE_PAIR_DISPLACEMENT.md) distinguishes one missing end from a missing or displaced assembly. Only connectors qualified. They now pass both logical and combined targets in both runs. The other four products were unchanged. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |

@@ -21,6 +21,7 @@ from . import site_part_vote as part_vote
 from . import site_patch_recovery as recovery
 from . import site_region_contents as contents
 from . import site_region_prediction as regions
+from . import site_registered_identity as registered
 from . import site_span_votes as span_votes
 from . import site_texture_regions as texture
 from .site_set_completion_check import report
@@ -98,7 +99,9 @@ def run(
     textures=False,
     attachments=False,
     pairs=False,
+    identity=False,
 ):
+    pairs = pairs or identity
     attachments = attachments or pairs
     textures = textures or attachments
     mixture = mixture or textures
@@ -128,6 +131,8 @@ def run(
         policies = attachment.POLICIES
     if pairs:
         policies = displacement.POLICIES
+    if identity:
+        policies = registered.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -240,6 +245,16 @@ def run(
                 conflicts = (
                     span_masks[:, span_idx] | attachment_masks[:, offset_idx]
                 ).any((1, 2))
+            if identity:
+                strong = part_vote.POLICIES.index("neural_strong") - 1
+                identity_masks = registered.compare(
+                    train,
+                    val,
+                    test,
+                    boxes[: len(train)],
+                    vote_masks[:, strong].any((1, 2)),
+                    seed,
+                )
             truth = np.stack(
                 [
                     np.zeros(shape, bool)
@@ -300,6 +315,12 @@ def run(
                     fraction * np.prod(shape),
                     conflicts,
                 )
+            if identity:
+                idx = displacement.POLICIES.index("neural_review")
+                counts = registered.combine(
+                    counts[:, idx],
+                    members.gr.compare_masks(identity_masks, truth, shape),
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -312,6 +333,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--identity",
+        action="store_true",
+        help="Register component identity and variant warnings to the observed product",
+    )
     modes.add_argument(
         "--pairs",
         action="store_true",
@@ -383,4 +409,5 @@ if __name__ == "__main__":
         textures=args.textures,
         attachments=args.attachments,
         pairs=args.pairs,
+        identity=args.identity,
     )
