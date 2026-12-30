@@ -36,3 +36,5 @@ PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .artifacts/vi
 We refitted the regional, outline and foreground networks on cached grids, layouts and region proposals. The unchanged screw bag inventory counts came from the earlier verified run. Predicted, annotated and correctly localized pixel counts matched the replay for every image and every policy at both seeds.
 
 Across all five products the fourth row removed 4,689,396 / 3,477,758 incorrect pixels and 892,214 / 967,297 correct pixels. On healthy connectors the marked area fell from 1,114,295 / 439,640 to 449,975 / 167,960 pixels. On pushpins alone the method discarded 191,018 / 231,880 correct pixels. Preserving fine boundaries and finding missed defects remain open problems.
+
+The [patch recovery experiment](SITE_PATCH_RECOVERY.md) tests whether the same reference photos can help a classifier detect previously missed defects.

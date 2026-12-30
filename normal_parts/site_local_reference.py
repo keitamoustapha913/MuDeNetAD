@@ -6,13 +6,18 @@ import torch
 from .site_inventory_outlines import trim
 
 
-def distances(train, query, k=10):
-    """Retrieve similar photos first, then match each cell at the same position."""
+def neighbors(train, query, k=10):
+    """Find the closest normal images in flattened cell feature space."""
     if not 1 <= k <= len(train):
         raise ValueError("Need at least k normal reference photos")
     x = torch.from_numpy(train).float().flatten(1)
     y = torch.from_numpy(query).float().flatten(1)
-    ids = torch.cdist(y, x).topk(k, largest=False).indices.numpy()
+    return torch.cdist(y, x).topk(k, largest=False).indices.numpy()
+
+
+def distances(train, query, k=10):
+    """Retrieve similar photos first, then match each cell at the same position."""
+    ids = neighbors(train, query, k)
     d = np.stack(
         [np.linalg.norm(train[i] - q, axis=-1) for i, q in zip(ids, query, strict=True)]
     )

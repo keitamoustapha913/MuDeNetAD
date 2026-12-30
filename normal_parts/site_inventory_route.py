@@ -14,6 +14,7 @@ from . import site_gap_mass as gap_mass
 from . import site_inventory_outlines as outlines
 from . import site_local_reference as reference
 from . import site_moving_members as members
+from . import site_patch_recovery as recovery
 from . import site_region_prediction as regions
 from .site_set_completion_check import report
 
@@ -76,12 +77,15 @@ def score(predictions, truth):
     )
 
 
-def run(roots, *, refine=False, gap=False, local=False):
+def run(roots, *, refine=False, gap=False, local=False, recover=False):
+    local = local or recover
     gap = gap or local
     refine = refine or gap
     policies = gap_mass.POLICIES if gap else outlines.POLICIES
     if local:
         policies = reference.POLICIES
+    if recover:
+        policies = recovery.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -99,7 +103,13 @@ def run(roots, *, refine=False, gap=False, local=False):
         distances = None
         for seed, rows in totals.items():
             if refine and seed in qualified:
-                predictions = (qualified[seed],) * len(policies)
+                if recover:
+                    cells = regions.cell_features(np.concatenate([train, val, test]))
+                    if distances is None:
+                        distances = reference.distances(
+                            cells[: len(train)], cells[len(train) :]
+                        )
+                predictions = (qualified[seed],) * (1 if recover else len(policies))
             else:
                 raw = regional(
                     np.concatenate([train, val, test]),
@@ -137,6 +147,17 @@ def run(roots, *, refine=False, gap=False, local=False):
                 predictions = (
                     None if refine else routes(restore(raw, shape), qualified.get(seed))
                 )
+            if recover:
+                if predictions is None:
+                    idx = reference.POLICIES.index("prediction_4sd")
+                    raw = raw[:, idx : idx + 1]
+                proposals = recovery.predict(
+                    cells[: len(train)],
+                    cells[len(train) :],
+                    len(val),
+                    distances[1],
+                    seed,
+                )
             truth = np.stack(
                 [
                     np.zeros(shape, bool)
@@ -150,6 +171,11 @@ def run(roots, *, refine=False, gap=False, local=False):
                 if predictions is None
                 else score(predictions, truth)
             )
+            if recover:
+                extra = members.gr.compare_masks(
+                    proposals.repeat(4, 2).repeat(4, 3), truth, shape
+                )
+                counts = recovery.combine(counts[:, 0], extra)
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -162,6 +188,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--recover",
+        action="store_true",
+        help="Fill empty local predictions with a normal patch classifier",
+    )
     modes.add_argument(
         "--local",
         action="store_true",
@@ -180,4 +211,10 @@ if __name__ == "__main__":
     torch.set_num_threads(1)
     cv.setNumThreads(1)
     args = parser.parse_args()
-    run(args.roots, refine=args.outlines, gap=args.gap, local=args.local)
+    run(
+        args.roots,
+        refine=args.outlines,
+        gap=args.gap,
+        local=args.local,
+        recover=args.recover,
+    )
