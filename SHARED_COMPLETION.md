@@ -1658,3 +1658,33 @@ python -m unittest tests.test_mobile_chroma
 ```
 
 One rerun of the preceding support experiment differed from its archive at byte 2,869, inside a landmark score for logical 003 at seed 7. That comparison stopped at the first difference. A second rerun matched all recorded values and counts for both seeds. The cause of the initial discrepancy is unresolved. The color recount above uses the committed support archive.
+
+## Verifying inventory with learned radial evidence
+
+In bag 034 one run marked 5,288 pixels on the wrong objects. On healthy 012 the other marked 4,952 pixels. The original surplus detector had mistaken nearby material for another part. Simply rejecting weak template matches would also lose real parts. In logical 043 a partially hidden extra part scored just 0.44 against the template.
+
+The [radial experiment](normal_parts/mobile_balance.py) takes the normal inventory size from the existing discovery step. Around each candidate it samples 96 directions. A small neural network learns to distinguish the strongest normal candidate set from the next two candidates using individual brightness profiles. Its mean probability across directions estimates whether a part is present. The hidden extra part in 043 scored 0.70 / 0.74.
+
+A second network learns a signed identity score from radial means, standard deviations and quantiles. Its objective minimizes the squared sum of scores within each normal bag while maximizing variation between parts. This discourages assigning every part the same score. We designed the objective for two equally frequent types. It learns the visual distinction without names. Both fits split the top four candidates into two groups of two on all 60 validation photos. This measure uses fixed ranks and does not guarantee that the separate presence check counts every part correctly.
+
+We estimate each type's inner and outer radii from its normal brightness profile. For an extra piece we outline the interchangeable copies of its type. If the total count is correct but the identities strongly disagree with the expected split, an empty prediction can receive the learned enclosure. We also check angular frequency against the strongest normal response. Unusual repeating edges can indicate a single unfamiliar piece even when there appears to be a surplus.
+
+| Cumulative screw bag review | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Previous | 88.51 / 86.53 | 74.36 / 74.19 | 88.24 / 86.32 |
+| Withdraw unsupported surplus | 88.51 / 86.56 | 75.76 / 75.52 | 88.27 / 86.35 |
+| Learn types and outline matching copies | 88.67 / 86.70 | 75.76 / 75.52 | 88.43 / 86.50 |
+| Check angular texture | 88.67 / 86.70 | 76.87 / 75.78 | 88.45 / 86.50 |
+| Also flag confident identity conflicts | 89.60 / 87.65 | 76.87 / 75.78 | 89.37 / 87.44 |
+
+Pairs give seeds 42 / 7. Eleven surplus outlines changed. Logical 053 improved from 890 correct pixels among 5,292 to 2,981 among 3,792. Most of the pooled logical gain came from recovering one large missed conflict on 119 with 136,812 correct pixels. Mean logical Dice per defective photo was only 43.31 / 43.50%. On structural 072 the revised outline had 904 correct pixels out of 1,000. Withdrawing the false alarm on 034 did not locate the actual damage. Structural overlap stayed at 66 / 59 of 82. Mean structural Dice reached 60.16 / 55.90%.
+
+Across all five products the pooled scores were 90.32 / 89.56% logical, 85.48 / 85.40% structural and 89.85 / 89.16% combined. Neither fit flagged any of the 575 healthy photos. Only screw bags qualified for the radial model. The same 14 of 15 targets pass. This remains retrospective. Candidate extraction, balanced binary grouping, frequency bands and review rules are engineered. The [recount](normal_parts/mobile_balance_results.py) identifies surviving typed warnings by matching predicted area with the original inventory record, which cannot prove pixel identity if two masks have equal area.
+
+Two fits per seed reproduced identical [records](normal_parts_mobile_balance_results.json). An independent selection and sum matched all three final screw bag scores over 341 photos per seed.
+
+```bash
+python -m normal_parts.mobile_balance "${roots[@]}" > normal_parts_mobile_balance_results.json
+python -m normal_parts.mobile_balance_results "${roots[@]}"
+python -m unittest tests.test_mobile_balance
+```
