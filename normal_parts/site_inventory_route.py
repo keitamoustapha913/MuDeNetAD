@@ -24,6 +24,7 @@ from . import site_local_reference as reference
 from . import site_material_flow as material_flow
 from . import site_material_memory as memory
 from . import site_moving_members as members
+from . import site_outer_match as outer
 from . import site_pair_displacement as displacement
 from . import site_part_vote as part_vote
 from . import site_patch_recovery as recovery
@@ -122,7 +123,9 @@ def run(
     material_memory=False,
     registered_parts=False,
     exposure_review=False,
+    outer_match=False,
 ):
+    exposure_review = exposure_review or outer_match
     registered_parts = registered_parts or exposure_review
     material_memory = material_memory or registered_parts
     materials = materials or material_memory
@@ -184,6 +187,8 @@ def run(
         policies = tracked_parts.POLICIES
     if exposure_review:
         policies = exposure.POLICIES
+    if outer_match:
+        policies = outer.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -212,6 +217,7 @@ def run(
         reference_groups = (
             memory.fit(prepared) if material_memory and prepared is not None else None
         )
+        exterior = outer.Reference.learn(root) if outer_match and qualified else None
         distances = None
         for seed, rows in totals.items():
             if refine and seed in qualified:
@@ -504,8 +510,16 @@ def run(
                     exposure.inspect(root, paths, seed) if seed in qualified else None
                 )
                 counts = palette.combine(
-                    counts[:, -1], patches, truth, policies=policies
+                    counts[:, -1], patches, truth, policies=exposure.POLICIES
                 )
+            if outer_match:
+                prior = counts[:, -1]
+                proposals = (
+                    exterior.inspect(paths, prior[:, 0], seed)
+                    if exterior is not None and seed in qualified
+                    else None
+                )
+                counts = palette.combine(prior, proposals, truth, policies=policies)
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -518,6 +532,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--outer-match",
+        action="store_true",
+        help="Match recurring parts without seeing the opening and review rare colors",
+    )
     modes.add_argument(
         "--exposure-review",
         action="store_true",
@@ -661,4 +680,5 @@ if __name__ == "__main__":
         material_memory=args.material_memory,
         registered_parts=args.registered_parts,
         exposure_review=args.exposure_review,
+        outer_match=args.outer_match,
     )
