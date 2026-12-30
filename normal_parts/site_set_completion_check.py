@@ -86,6 +86,7 @@ def profile_scores(
     single_profile=False,
     profile_erasure=False,
     profile_texture=False,
+    profile_photos=False,
 ):
     from . import site_profile_completion as profiles
 
@@ -147,6 +148,7 @@ def profile_scores(
                         "visibility": visibility[0],
                         "profile_erasure": profile_erasure,
                         "profile_texture": profile_texture,
+                        "photo_training": train if profile_photos else None,
                     }
                     if visibility
                     else {}
@@ -238,6 +240,7 @@ def template_scores(
     single_profile=False,
     profile_erasure=False,
     profile_texture=False,
+    profile_photos=False,
 ):
     from . import site_template_completion as template
 
@@ -275,6 +278,7 @@ def template_scores(
             single_profile=single_profile,
             profile_erasure=profile_erasure,
             profile_texture=profile_texture,
+            profile_photos=profile_photos,
             attachment_identity=attachment_identity,
         )
         if measured is not None:
@@ -670,9 +674,11 @@ def run(
     single_profile=False,
     profile_erasure=False,
     profile_texture=False,
+    profile_photos=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    profile_texture = profile_texture or profile_photos
     profile_erasure = profile_erasure or profile_texture
     single_profile = single_profile or profile_erasure
     loose_ends = loose_ends or single_profile
@@ -823,6 +829,7 @@ def run(
                 single_profile=single_profile,
                 profile_erasure=profile_erasure,
                 profile_texture=profile_texture,
+                profile_photos=profile_photos,
                 attachment_identity=attachment_identity,
             )
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
@@ -1207,6 +1214,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn to distinguish missing parts from weak visibility using texture",
     )
+    mode.add_argument(
+        "--profile-photos",
+        action="store_true",
+        help="Teach the missing-part review with partial and full photo edits",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -1268,4 +1280,5 @@ if __name__ == "__main__":
         args.single_profile,
         args.profile_erasure,
         args.profile_texture,
+        args.profile_photos,
     )

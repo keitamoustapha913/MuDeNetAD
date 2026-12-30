@@ -40,7 +40,19 @@ def train(intact, edited, seed):
     return score, np.percentile(score(edited), 5)
 
 
-def fit(selected, pairs, indices, val, records, result, scale, visibility, seed):
+def fit(
+    selected,
+    pairs,
+    indices,
+    val,
+    records,
+    result,
+    scale,
+    visibility,
+    seed,
+    *,
+    photo_training=None,
+):
     if indices is None or not len(val) or not len(selected) or scale <= 0:
         return None
     if pairs.shape[1:] != (2, 2, 2) or np.any(
@@ -63,7 +75,23 @@ def fit(selected, pairs, indices, val, records, result, scale, visibility, seed)
         detail(image, points[0][i]) for image, i in zip(selected, indices, strict=True)
     )
     intact, edited = examples(map(predict, selected), maps, pairs, shape, scale)
-    score, floor = train(intact, edited, seed)
+    if photo_training is None:
+        score, floor = train(intact, edited, seed)
+    else:
+        from . import site_profile_photos
+
+        background = np.median(photo_training[::9], axis=0).astype("B")
+        photos = site_profile_photos.samples(
+            selected,
+            points[0][list(indices)],
+            pairs,
+            background,
+            scale,
+            predict,
+            detail,
+        )
+        score, floor = site_profile_photos.train(intact, edited, photos, seed)
+        edited = photos[-1]
 
     def features(image, pts, probability, record):
         axis = record[2][0, 24, [5, -1]]

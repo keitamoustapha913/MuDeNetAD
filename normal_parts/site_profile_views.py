@@ -227,6 +227,7 @@ def evaluate(
     visibility=None,
     profile_erasure=False,
     profile_texture=False,
+    photo_training=None,
 ):
     ranker = fit(
         (
@@ -322,6 +323,7 @@ def evaluate(
             detector[3],
             visibility,
             seed,
+            photo_training=photo_training,
         )
     elif visibility is not None:
         from . import site_single_profile
