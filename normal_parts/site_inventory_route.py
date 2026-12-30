@@ -25,6 +25,7 @@ from . import site_material_flow as material_flow
 from . import site_material_memory as memory
 from . import site_moving_members as members
 from . import site_outer_match as outer
+from . import site_pair_accounting as accounting
 from . import site_pair_displacement as displacement
 from . import site_part_vote as part_vote
 from . import site_patch_recovery as recovery
@@ -126,7 +127,9 @@ def run(
     exposure_review=False,
     outer_match=False,
     template_radius=False,
+    pair_accounting=False,
 ):
+    template_radius = template_radius or pair_accounting
     outer_match = outer_match or template_radius
     exposure_review = exposure_review or outer_match
     registered_parts = registered_parts or exposure_review
@@ -194,18 +197,22 @@ def run(
         policies = outer.POLICIES
     if template_radius:
         policies = sizes.POLICIES
+    if pair_accounting:
+        policies = accounting.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
     categories = []
     for root in roots:
         updates = {}
+        evidence = {}
         qualified = (
             inventory.evaluate(
                 root,
                 identity=True,
                 masks_only=True,
                 spectral=updates if spectrum else None,
+                length_evidence=evidence if pair_accounting else None,
             )
             or {}
         )
@@ -537,8 +544,18 @@ def run(
                     size_model.inspect(paths) if size_model is not None else None
                 )
                 counts = palette.combine(
-                    counts[:, -1], corrections, truth, policies=policies
+                    counts[:, -1], corrections, truth, policies=sizes.POLICIES
                 )
+            if pair_accounting:
+                prior = counts[:, -1]
+                proposals = (
+                    accounting.inspect(
+                        root, paths, exterior, evidence[seed], prior[:, 0], seed
+                    )
+                    if exterior is not None and seed in evidence
+                    else None
+                )
+                counts = palette.combine(prior, proposals, truth, policies=policies)
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -551,6 +568,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--pair-accounting",
+        action="store_true",
+        help="Review length warnings using leftover material and compact component damage",
+    )
     modes.add_argument(
         "--template-radius",
         action="store_true",
@@ -706,4 +728,5 @@ if __name__ == "__main__":
         exposure_review=args.exposure_review,
         outer_match=args.outer_match,
         template_radius=args.template_radius,
+        pair_accounting=args.pair_accounting,
     )

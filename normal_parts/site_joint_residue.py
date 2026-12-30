@@ -79,6 +79,10 @@ def learn(model, span, images, rows, roi, seed):
                     [z[rng.integers(len(z), size=384)], np.full(384, label, "f")]
                 )
             )
+    return fit_samples(samples, seed)
+
+
+def fit_samples(samples, seed):
     x = torch.from_numpy(np.vstack(samples))
     mu = x[:, :-1].mean(0)
     std = x[:, :-1].std(0).clip(min=1e-5)

@@ -34,6 +34,21 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with learned layouts
 
+The [pair and material check](SITE_PAIR_ACCOUNTING.md) reduced false length alarms and recovered broken edges. Only screw bags qualified. The replay retains previous counts for the other four products. Pairs show seeds 42 and 7.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Juice bottle | 88.082 / 88.028 | 87.348 / 86.881 | 87.996 / 87.897 |
+| Breakfast box | 85.854 / 86.263 | 85.880 / 85.866 | 85.871 / 86.208 |
+| Screw bag | 93.999 / 90.270 | 56.407 / 53.230 | 93.285 / 89.503 |
+| Pushpins | 91.962 / 92.180 | 85.654 / 86.073 | 91.866 / 92.087 |
+| Splicing connectors | 85.450 / 86.282 | 29.568 / 25.102 | 81.485 / 81.328 |
+| **All five pooled** | **89.358 / 88.429** | **76.048 / 74.491** | **88.086 / 87.028** |
+
+**13 of 15 pooled targets passed at both seeds.** Physical damage on screw bags and connectors remains below target. The detector overlapped 302 / 295 of 432 damaged products and 522 / 515 of 561 logical cases. It flagged 14 / 12 of 575 good products. Mean combined Dice per defective photo was 63.173 / 62.339%. These results include engineered rules and feedback from test errors.
+
+## Previous size comparison
+
 The [component size experiment](SITE_TEMPLATE_RADIUS.md) learned to recognize enlarged and shrunken examples of recurring parts. Only screw bags qualified. The replay retains previous counts for the other four products. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |

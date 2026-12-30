@@ -184,8 +184,16 @@ def audit(base, region, valid, test, flags, images, paths, root, review=None):
     return np.array(rows)
 
 
-def evaluate(root, *, damage=False, identity=False, masks_only=False, spectral=None):
-    identity = identity or spectral is not None
+def evaluate(
+    root,
+    *,
+    damage=False,
+    identity=False,
+    masks_only=False,
+    spectral=None,
+    length_evidence=None,
+):
+    identity = identity or spectral is not None or length_evidence is not None
     damage = damage or identity
     train, val = (
         [ci.small(p) for p in sorted(root.glob(pattern))]
@@ -262,6 +270,21 @@ def evaluate(root, *, damage=False, identity=False, masks_only=False, spectral=N
         if masks_only:
             options = predictions(*baseline[:2], valid, fields, flags, test, review)
             final[seed] = np.stack([masks[-1] for masks in options])
+            if length_evidence is not None:
+                # A nonzero area identifies an unmodified local length alarm.
+                areas = np.array(
+                    [
+                        local.sum()
+                        if local.any() and np.array_equal(local, current)
+                        else 0
+                        for (local, _, _), current in zip(
+                            lm.alarms(valid, fields, baseline[1]),
+                            final[seed],
+                            strict=True,
+                        )
+                    ]
+                )
+                length_evidence[seed] = model, baseline[2][3], areas
             if spectral is not None:
                 from . import site_spectrum
 
