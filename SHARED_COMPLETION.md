@@ -1579,3 +1579,25 @@ This is a retrospective [archive comparison](normal_parts_supported_fallback_res
 python -m normal_parts.supported_fallback_results "${roots[@]}" | xz > normal_parts_supported_fallback_results.json.xz
 python -m unittest tests.test_supported_fallback
 ```
+
+## Which end is missing?
+
+Several missed parts retained a bright shaft. Its texture looked familiar, so the periodic texture detector stayed silent. We tested whether normal parts could teach a network to distinguish their two ends.
+
+The [end classifier](normal_parts/mobile_ends.py) aligns strips along detected edges. Normal strips close to either learned length provide pairs of inward-facing patches. We provisionally label the brighter end as the wider attachment and skip ambiguous training pairs. A small neural network learns to score each patch individually. The detector requires a shortfall comparable to the attachment length estimated from normal templates, plus agreement from two oppositely directed edge traces that both ends lack an attachment. These traces come from the same photo. We extrapolate a rectangle from the end with the higher average attachment score.
+
+| Screw bag structural localization | Pooled Dice (%) | Mean per damaged photo (%) | Overlap out of 82 |
+|---|---:|---:|---:|
+| Previous | 69.15 / 70.81 | 52.42 / 50.25 | 58 / 54 |
+| Mark both ends | 69.34 / 70.82 | 54.06 / 51.25 | 61 / 56 |
+| Choose one learned end | 69.88 / 71.20 | 54.72 / 51.68 | 61 / 56 |
+
+Pairs give seeds 42 / 7. Both fits proposed the same five cases. They chose the correct side on four, including 021 and 030. On 049 they chose the wrong side and had zero overlap. We fill only empty masks, so existing predictions on 049 and 056 survived. This also retained an incorrect prediction on 037 at seed 7. There were no new healthy alarms or logical changes. The other four products had no applicable fit. Across five products pooled structural Dice reached 85.039 / 85.117%. Screw bags still fall short of 85%.
+
+Two runs produced identical [records](normal_parts_mobile_ends_results.json). The [recount](normal_parts/mobile_ends_results.py) reuses the earlier predictions. This comparison tests side selection on the same candidates. It does not isolate the effect of neural training from the engineered strip extraction, brightness labels or length checks. Development used benchmark feedback.
+
+```bash
+python -m normal_parts.mobile_ends "${roots[@]}" > normal_parts_mobile_ends_results.json
+python -m normal_parts.mobile_ends_results "${roots[@]}"
+python -m unittest tests.test_mobile_ends
+```
