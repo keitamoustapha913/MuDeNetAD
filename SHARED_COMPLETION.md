@@ -1214,3 +1214,31 @@ for seed in 42 7; do
 done
 python -m normal_parts.grid_material_results "${roots[@]}"
 ```
+
+## Predicting the missing portion of a broken object
+
+A broken pin can leave a perfectly ordinary patch of color. Highlighting that patch marks the part that survived. We want the missing part. The [fragment experiment](normal_parts/grid_fragment.py) learns to draw that region by hiding one end of intact objects from normal training photos.
+
+The same grid checks ran on all five products. Only pushpins qualified. We aligned 1,500 examples from the first 100 training photos and took their median. From its colored body we generated intact and partially cut views at five-degree intervals. In each cell we compared the strongest partial match with the strongest intact match, including brightness along the expected extension when present. We retained the largest difference per photo. The threshold was twice the maximum on normal training and validation photos, with a floor of 0.05. It came to 0.07424.
+
+The decoder sees the surviving color pattern aligned to the best match. We trained it for 240 batches of 64 synthetic cuts to predict the hidden foreground. The normal template determines the input and output windows. A simpler comparison projects the missing part of the median template directly. Both methods rely on engineered matching, color thresholds, an assumed break across one axis and the alignment routine. We developed these choices after inspecting test errors.
+
+| Pushpin method | Structural Dice (%) | Mean per damaged photo (%) | Overlap out of 81 |
+|---|---:|---:|---:|
+| Previous | 61.25 / 49.98 | 35.94 / 35.62 | 34 / 35 |
+| Surviving body | 55.81 / 54.84 | 37.57 / 37.15 | 48 / 48 |
+| Projected missing region | 71.09 / 69.82 | 51.08 / 50.66 | 50 / 50 |
+| Learned missing region | 70.97 / 69.92 | 50.87 / 50.66 | 50 / 50 |
+
+Pairs give seeds 42 / 7. Both methods that predict missing material changed the same 16 damaged photos. They recovered 16 and 15 previously missed cases respectively across the two seeds. The second run also corrected the oversized warning on photo 000. Neither method consistently outperformed the other. We carry the decoder forward to evaluate learned completion. The experiment supports predicting missing material, with little evidence for an additional gain from the network itself.
+
+Pushpin combined Dice reached 93.82 / 93.87%. Across all five products, structural Dice reached 80.88 / 81.76%, with overlap on 191 / 185 of 432 damaged photos. Combined Dice reached 89.05 / 88.46%. No logical or healthy prediction changed. Twelve of fifteen pooled targets still pass. The area filter can exclude objects with a complete colored body and a bent or shortened extension.
+
+To repeat the fits and [recount](normal_parts/grid_fragment_results.py) the [saved measurements](normal_parts_grid_fragment_results.json.xz), use the same five roots. Each saved mask pair gives correct pixels and predicted pixels, in the order surviving body, decoder, projection.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.grid_fragment "$seed" "${roots[@]}"
+done
+python -m normal_parts.grid_fragment_results "${roots[@]}"
+```
