@@ -155,26 +155,36 @@ def variants(base, region, local, prior, flags, im):
     return old, *fixed, refine(old), refine(fixed[-1])
 
 
+def predictions(base, region, valid, test, flags, images, review=None):
+    """Emit masks in input order without access to annotations or test labels."""
+    for i, (b, (local, _, prior), f, im) in enumerate(
+        zip(base, lm.alarms(valid, test, region), flags, images, strict=True)
+    ):
+        options = variants(b, region, local, prior, f, im)
+        if review is not None:
+            options = review(i, options[-1], np.array_equal(b, region))
+        yield options
+
+
 def audit(base, region, valid, test, flags, images, paths, root, review=None):
     rows = []
-    for b, (local, _, prior), f, im, p in zip(
-        base, lm.alarms(valid, test, region), flags, images, paths, strict=True
-    ):
-        predictions = variants(b, region, local, prior, f, im)
-        if review is not None:
-            predictions = review(len(rows), predictions[-1], np.array_equal(b, region))
+    masks = predictions(base, region, valid, test, flags, images, review)
+    for predictions_for_image, p in zip(masks, paths, strict=True):
         mask = (
             np.zeros_like(region)
             if p.parent.name == "good"
             else load_mask(root, p.parent.name, p, region.shape)
         )
         rows.append(
-            [[pred.sum(), mask.sum(), (mask & pred).sum()] for pred in predictions]
+            [
+                [pred.sum(), mask.sum(), (mask & pred).sum()]
+                for pred in predictions_for_image
+            ]
         )
     return np.array(rows)
 
 
-def evaluate(root, *, damage=False, identity=False):
+def evaluate(root, *, damage=False, identity=False, masks_only=False):
     damage = damage or identity
     train, val = (
         [ci.small(p) for p in sorted(root.glob(pattern))]
@@ -246,6 +256,10 @@ def evaluate(root, *, damage=False, identity=False):
                 params[2],
                 seed,
             )
+        if masks_only:
+            options = predictions(*baseline[:2], valid, fields, flags, test, review)
+            final[seed] = np.stack([masks[-1] for masks in options])
+            continue
         results = audit(*baseline[:2], valid, fields, flags, test, paths, root, review)
         final[seed] = results[:, -1]
         categories = [p.parent.name for p in paths]
