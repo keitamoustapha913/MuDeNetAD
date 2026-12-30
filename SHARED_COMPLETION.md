@@ -1550,3 +1550,32 @@ Two independent runs of this deterministic check produced identical [records](no
 python -m normal_parts.mobile_pitch "${roots[@]}" > normal_parts_mobile_pitch_results.json
 python -m normal_parts.mobile_pitch_results "${roots[@]}"
 ```
+
+## Can the standalone detector recover misses in the earlier hybrid system?
+
+This comparison keeps the two research tracks separate. The [earlier hybrid](normal_parts/inner_contact_results.py) already cleared all 15 pooled thresholds. The standalone detector above clears 14. We wanted to find out whether the new models supplied any useful evidence when the stronger detector was silent.
+
+Using every new warning on an empty hybrid prediction lowered screw bag structural Dice from 85.28 / 85.48% to 83.69 / 84.10%. A 5,288-pixel prediction on 034 missed the defect completely at seed 42. A healthy image received a 4,952-pixel warning at seed 7.
+
+The [mask selector](normal_parts/supported_fallback.py) retains any primary hybrid warning. If it is empty, the selector needs two positive predictions among the other hybrid fit and both standalone fits. It prefers the other hybrid mask when supported. Otherwise it uses the smaller of the two standalone masks. This checks only whether predictions are present. It cannot establish that they identify the same location. No test annotation, image number or product name enters that choice.
+
+| Across five products | Structural Dice (%) | Mean per damaged photo (%) | Structural misses out of 432 | Healthy alarms out of 575 |
+|---|---:|---:|---:|---:|
+| Standalone | 85.001 / 85.098 | 50.61 / 50.36 | 162 / 165 | 0 / 1 |
+| Hybrid | 86.849 / 86.947 | 69.70 / 69.42 | 33 / 37 | 14 / 13 |
+| Fill every empty hybrid prediction with the matching standalone run | 86.759 / 86.963 | 69.94 / 69.78 | 31 / 35 | 14 / 14 |
+| Require two supporting predictions | 86.869 / 87.063 | 70.09 / 69.78 | 31 / 35 | 14 / 13 |
+| Also suppress unsupported primary warnings | 86.893 / 87.093 | 69.48 / 69.63 | 36 / 36 | 7 / 7 |
+
+Pairs refer to the primary seed 42 / 7. Both supported configurations use the same four fits, so they are correlated. We kept the primary warnings because suppression traded genuine recoveries for fewer healthy alarms. Neither supported configuration changed logical predictions. Both preserved all 15 hybrid targets.
+
+- Both recovered screw bag 033 with 165 correct pixels among 220 predicted for a 204-pixel annotation.
+- Primary seed 42 also recovered connector 033 with 806 of 865 annotated pixels.
+- Primary seed 7 also recovered breakfast box 007 with 6,654 of 7,880 annotated pixels.
+
+This is a retrospective [archive comparison](normal_parts_supported_fallback_results.json.xz). The [recount](normal_parts/supported_fallback_results.py) checks image keys and annotation areas for 1,568 photos, then selects whole existing predictions from their counts. An independent implementation reproduced the supported totals. Tests compare the selector on binary masks with the replay across 81 area combinations. We have not refitted the complete hybrid system here. The selection rule is engineered and the gains involve only three distinct photos. The standalone screw bag shortfall remains open.
+
+```bash
+python -m normal_parts.supported_fallback_results "${roots[@]}" | xz > normal_parts_supported_fallback_results.json.xz
+python -m unittest tests.test_supported_fallback
+```
