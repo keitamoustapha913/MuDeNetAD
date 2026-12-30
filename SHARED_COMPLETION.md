@@ -440,3 +440,49 @@ for seed in 42 7; do
 done
 python -m normal_parts.role_histogram_pairs_results "${roots[@]}"
 ```
+
+## Counting mobile parts without fixed positions
+
+The appearance and vacancy experiments together missed all 137 logical screw bags. The landmark detector returned two points that often followed the ends of elongated items. A stable spatial assignment is unsuitable when parts move freely. The [mobile count experiment](normal_parts/mobile_counts.py) looks for recurring groups with stable counts but variable positions. It is an additional branch of the standalone study. The earlier hybrid detector remains separate.
+
+### How the models learn
+
+1. On the first 64 healthy images, scan both brightness polarities, thresholds and interior sizes for compact connected regions. Score the most common count between two and ten by the fraction of complete images. Require median nearest-center motion between consecutive complete examples to exceed two candidate radii. The best agreements were 40.6% for bottles, 35.9% for boxes, 71.9% for bags, 32.8% for pushpins and 25.0% for connectors. Only bags passed the 60% cutoff. The winning proposal found four centers with a six-pixel interior radius at half resolution.
+2. Train a convolutional network on patches around provisional centers and random background patches. Periodically scan examples with the expected number of proposals and include high-scoring locations far from those proposals as negatives. This reduced the overlap between fourth and fifth peak scores. We calibrate a threshold halfway between the fifth percentile of the last expected score and the 95th percentile of the first spare score. The branch abstains if these are reversed.
+3. For each divisor of the discovered count greater than one, train another convolutional network to classify the strongest patches. At each step assign provisional labels maximizing the network's scores subject to equal numbers of each type per healthy image. Train on those labels with cross-entropy. At evaluation, average logits over quarter turns and classify independently, with no count constraint. Choose the most consistent type count on healthy validation images, requiring at least 90% agreement.
+4. Compare independent log probabilities with the best assignment satisfying the inventory. A large penalty indicates that forcing a normal mixture would require implausible classifications. We use twice the maximum healthy training and validation penalty. The equal-count prior is a real limitation. An earlier continuous count penalty produced nearly uniform predictions in some fits.
+
+The total-count control marks all detected compact parts when there are extras. The typed method marks just the overrepresented classes. For an apparent shortage, both mark the rectangle spanning the central 99% of normal center positions plus two radii of padding. The typed method also uses this rectangle for a type conflict with the correct total. The guarded variant abstains on shortages, requires the spare peak to exceed all healthy spare scores for extras, and requires strong detections for type conflicts. The shape assumptions, rectangular and circular masks, thresholds and routing are engineered. We inspected benchmark failures while developing these rules.
+
+### Repeated five-product evaluation
+
+The original proposals yielded four detections on 277 of 360 healthy training bags. The network yielded four on 356 / 352 training bags, 59 / 60 validation bags and 122 / 121 of 122 healthy test bags. The two-type classifier produced a balanced mixture on 59 of 60 validation bags in both runs. Four types yielded only 2 / 12 balanced bags out of 60. These count checks do not establish that every physical part was correctly identified. Fitting again from the original photos reproduced the cached grayscale runs, including every saved pixel count and calibration value.
+
+Results for 137 logical screw bags, seeds 42 / 7. Earlier predictions are retained wherever present. Only screw bags qualified for the new model.
+
+| Method | Logical photos with overlap | Healthy alarms out of 122 | Mean logical Dice (%) | Pooled logical Dice (%) |
+|---|---:|---:|---:|---:|
+| Previous standalone branch | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Total count | 24 / 25 | 0 / 1 | 11.31 / 11.33 | 28.43 / 28.37 |
+| Count by type | 44 / 49 | 0 / 1 | 24.19 / 26.60 | 59.91 / 64.60 |
+| Guarded | 31 / 29 | 0 / 0 | 16.73 / 16.32 | 41.82 / 44.94 |
+
+A broken component can lose its detection peak. The resulting shortage alarm then marks a broad region. On structural bag 033 a type conflict marked 110,148 pixels with just 204 correct in each run. Even the guarded policy retains this error. The typed method had only 1.13 / 2.71% pooled structural Dice on bags. Suppressing shortage warnings protects some damaged photos but also discards real logical defects.
+
+| Standalone five-product results | Logical hits out of 561 | Mean logical Dice (%) | Pooled logical Dice (%) | Pooled structural Dice (%) | Pooled combined Dice (%) |
+|---|---:|---:|---:|---:|---:|
+| Previous appearance branch | 108 / 110 | 15.80 / 15.98 | 23.64 / 24.15 | 0.62 / 5.32 | 21.59 / 22.46 |
+| Total count | 132 / 135 | 18.57 / 18.75 | 31.43 / 31.84 | 0.87 / 4.71 | 27.49 / 28.62 |
+| Count by type | 152 / 159 | 21.71 / 22.48 | 42.88 / 45.25 | 0.86 / 4.51 | 37.71 / 40.55 |
+| Guarded | 139 / 139 | 19.89 / 19.97 | 35.87 / 37.37 | 0.61 / 4.97 | 32.84 / 34.48 |
+
+The pooled gain is driven by large inventory annotations. Most logical defects remain uncovered. The experiment has no dedicated structural branch. These figures do not replace the full hybrid results.
+
+Regenerate both entries in the [count archive](normal_parts_mobile_counts_results.json) with the same five roots. The [recount](normal_parts/mobile_counts_results.py) reopens all annotations and applies each alternative only on previously empty masks.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.mobile_counts "$seed" "${roots[@]}"
+done
+python -m normal_parts.mobile_counts_results "${roots[@]}"
+```
