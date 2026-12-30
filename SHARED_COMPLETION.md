@@ -1442,3 +1442,29 @@ for seed in 42 7; do
 done
 python -m normal_parts.variant_visibility_results "${roots[@]}"
 ```
+
+## Finding extra objects beside a complete inventory
+
+A correct count can hide an extra object. In screw bag 057 a large foreign part was missed and an ordinary compact part was highlighted instead. In 062 a thin fastener next to two screws was missed entirely. Both runs made these mistakes.
+
+The [mobile material experiment](normal_parts/mobile_surround.py) reuses the discovery of moving circular parts, a working area and two common lengths. In 145 normal training images both elongated parts could be isolated. We aligned each by its long axis, oriented its brighter end consistently and took the median appearance for each length. These examples also supply rough foreground labels for the [texture network](normal_parts/site_debris.py). It learns which regions look like objects using local contrast at different scales.
+
+At inspection time we estimate the normal inventory first. Normalized template correlation alone matched shiny packaging seams. We now weight a match by brightness and fine texture along the part. Both elongated matches must score at least 0.5. We exclude the matched parts and the compact landmarks and measure the largest connected patch of unexplained foreground. The maximum on normal validation images sets the reference. The two-length assumption, matching rules, margins and thresholds are engineered. We inspected benchmark failures while developing these rules.
+
+| Screw bag method | Logical Dice (%) | Structural Dice (%) | Mean structural Dice per damaged photo (%) | Healthy alarms |
+|---|---:|---:|---:|---:|
+| Previous | 88.43 / 86.42 | 54.89 / 55.69 | 33.17 / 30.51 | 0 / 1 |
+| Fill empty predictions | 88.53 / 86.53 | 55.13 / 57.33 | 34.10 / 32.24 | 1 / 2 |
+| Replace smaller predictions | 88.53 / 86.53 | 57.85 / 60.03 | 35.04 / 33.11 | 1 / 2 |
+| Guarded review | 88.51 / 86.51 | 58.43 / 60.00 | 35.15 / 32.27 | 0 / 1 |
+
+Pairs give seeds 42 / 7. Guarded review requires 5% more area than the validation maximum and keeps prior warnings at least twice as large as the candidate. This avoids an additional healthy alarm on 026 but loses a correct detection on 065 at seed 7 versus the unguarded review. In 057, 4,363 of 4,429 predicted pixels were correct at seed 42. The detector still missed 062. For repeated items, the annotation can cover both interchangeable copies while our residual highlights only one. For example, on logical photo 042 the prediction overlapped 4,476 of 9,526 annotated pixels at seed 42.
+
+Guarded review recovered overlap on ten more logical and two more structural photos in each run. Screw bag combined Dice reached 88.00 / 86.10%. Across five products, pooled logical, structural and combined Dice reached 89.95 / 89.18%, 84.15 / 84.24% and 89.40 / 88.72%. The other four products were unchanged. The screw bag structural target remains open.
+
+Two fresh fits reproduced every [archived entry](normal_parts_mobile_surround_results.json.xz). The first command emits both seeds as JSON. The [recount](normal_parts/mobile_surround_results.py) reads the compressed archive.
+
+```bash
+python -m normal_parts.mobile_surround "${roots[@]}" | xz > normal_parts_mobile_surround_results.json.xz
+python -m normal_parts.mobile_surround_results "${roots[@]}"
+```
