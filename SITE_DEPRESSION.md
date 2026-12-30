@@ -69,6 +69,8 @@ Recomputing pooled Dice from each collection's predicted, annotated and overlapp
 | Splicing connectors | 89.650 / 89.656 | 86.845 / 86.640 | 89.500 / 89.494 |
 | Pushpins | 91.854 / 91.480 | 85.745 / 85.466 | 91.751 / 91.380 |
 
+A subsequent fresh end-to-end run of `--depression` across all 1,568 photos reproduced the aggregate Dice results above for both seeds, including 920 and 916 overlapping defective photos and zero healthy alarms. This verification covers the depression configuration. Later mixture and texture reviews are separate experiments.
+
 ## Reproduction
 
 Set the [five dataset roots](SITE_SWAP_INVENTORY.md#reproduction) and run

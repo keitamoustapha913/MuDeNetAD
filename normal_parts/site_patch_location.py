@@ -152,6 +152,7 @@ def evaluate(
     mixed=False,
     departures_review=False,
     item_vacancy=False,
+    misplaced_texture=False,
 ):
     from .site_cell_conservation import layout
 
@@ -218,6 +219,16 @@ def evaluate(
                     active.update(
                         site_item_vacancy.review(
                             images, group, base, cells, prior, seed
+                        )
+                    )
+
+                if misplaced_texture:
+                    from . import site_misplaced_texture
+
+                    prior = [active.get(i, mask) for i, mask in enumerate(outputs[-1])]
+                    active.update(
+                        site_misplaced_texture.review(
+                            images, group, base, cells, regions, prior, seed
                         )
                     )
 

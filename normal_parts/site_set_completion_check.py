@@ -326,6 +326,7 @@ def conservation_scores(
     paired_offsets=False,
     link_proposals=None,
     item_vacancy=False,
+    misplaced_texture=False,
 ):
     from . import site_cell_conservation, site_pair_attention, site_patch_location
 
@@ -351,6 +352,9 @@ def conservation_scores(
             if item_vacancy:
                 options["item_vacancy"] = True
                 name = "item vacancy"
+            if misplaced_texture:
+                options["misplaced_texture"] = True
+                name = "misplaced texture"
     if scene_review and method is site_variant_templates:
         options["scene_review"] = True
         name = "frame and scene review"
@@ -601,9 +605,11 @@ def run(
     depression=False,
     material_mixture=False,
     material_frame=False,
+    misplaced_texture=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    material_frame = material_frame or misplaced_texture
     material_mixture = material_mixture or material_frame
     depression = depression or material_mixture
     item_vacancy = item_vacancy or depression
@@ -689,6 +695,7 @@ def run(
                 mixed=mixed,
                 departures_review=departures_review,
                 item_vacancy=item_vacancy,
+                misplaced_texture=misplaced_texture,
             )
             regional = alternative is not None
         if alternative is None and (conservation or paired):
@@ -1061,6 +1068,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Orient the material mixture review using normal training photos",
     )
+    mode.add_argument(
+        "--misplaced-texture",
+        action="store_true",
+        help="Localize material that appears outside its learned compartment",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -1111,4 +1123,5 @@ if __name__ == "__main__":
         args.depression,
         args.material_mixture,
         args.material_frame,
+        args.misplaced_texture,
     )
