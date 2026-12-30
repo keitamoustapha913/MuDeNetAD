@@ -34,6 +34,21 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with fewer manual rules
 
+The [inventory texture review](SITE_SPECTRUM.md) reduced oversized warnings on screw bags. The [color and item review](SITE_COLOR_INVENTORY.md) recovered eight logical breakfast boxes per run. The [partial color experiment](SITE_CHROMA_PROFILE.md) improved the outlines on bottles. We replayed the stages using in-memory predictions and checked which collections qualified using their normal training photographs. Each pair shows seeds 42 and 7.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Juice bottle | 82.369 / 82.295 | 55.887 / 57.847 | 78.003 / 78.178 |
+| Breakfast box | 83.021 / 83.839 | 67.917 / 66.649 | 80.510 / 80.720 |
+| Screw bag | 93.742 / 89.839 | 9.735 / 10.520 | 90.919 / 87.153 |
+| Pushpins | 81.694 / 82.097 | 3.416 / 3.424 | 76.224 / 75.690 |
+| Splicing connectors | 85.450 / 86.282 | 29.568 / 25.102 | 81.485 / 81.328 |
+| **All five pooled** | **86.697 / 85.862** | **50.499 / 48.958** | **82.925 / 81.843** |
+
+All five logical targets and three combined targets passed in both runs. No structural target passed. Giving every defective photo equal weight yields 44.974 / 44.467% combined Dice. Predictions overlapped 489 / 485 of 561 logical cases and 156 / 155 of 432 damaged products. Healthy alarms remained at 46 / 43 of 575. The benchmark informed development. The decisions still include engineered rules and these improvements do not establish blind generalization.
+
+### Registered identities before inventory and color review
+
 The [registered identity comparison](SITE_REGISTERED_IDENTITY.md) learns to recognize the two bottle labels from texture and aligns the warning to each bottle. Only bottles qualified. The five-product pooled logical target now passes at both seeds. Each pair shows seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |

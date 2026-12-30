@@ -90,8 +90,11 @@ def combine(previous, counts):
     return np.concatenate([base, np.where(counts[:, :, :1] > 0, counts, base)], 1)
 
 
-def compare(train, val, test, locations, conflict, seed):
-    empty = np.zeros((len(test), len(POLICIES) - 1, *train.shape[1:3]), bool)
+def compare(train, val, test, locations, conflict, seed, *, extent=False):
+    from . import site_chroma_profile
+
+    policies = POLICIES + (site_chroma_profile.POLICIES[1:] if extent else ())
+    empty = np.zeros((len(test), len(policies) - 1, *train.shape[1:3]), bool)
     if locations.shape[1] != 2:
         return empty
     labels = discovery.appearance_modes(train, seed)
@@ -137,6 +140,10 @@ def compare(train, val, test, locations, conflict, seed):
         selected.any(1)[:, None, None], learned, variant & ordinary[:, None, None]
     )
     masks = np.stack([direct, learned, variant, combined, confirmed, guarded], 1)
+    if extent:
+        masks = np.concatenate(
+            [masks, site_chroma_profile.compare(aligned, spread, n, m, seed)], 1
+        )
     for i, dx in enumerate(shifts[n + m :]):
         masks[i] = translate(masks[i].transpose(1, 2, 0), dx).transpose(2, 0, 1)
     return masks.transpose(0, 1, 3, 2) if transpose else masks

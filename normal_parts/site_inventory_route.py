@@ -10,6 +10,7 @@ import torch
 from localization_metrics import load_mask
 
 from . import site_attachment_offsets as attachment
+from . import site_chroma_profile as color_extent
 from . import site_color_inventory as colors
 from . import site_erased_inventory as inventory
 from . import site_gap_mass as gap_mass
@@ -104,7 +105,9 @@ def run(
     identity=False,
     spectrum=False,
     ingredients=False,
+    extent=False,
 ):
+    ingredients = ingredients or extent
     spectrum = spectrum or ingredients
     identity = identity or spectrum
     pairs = pairs or identity
@@ -143,6 +146,8 @@ def run(
         policies = spectral.POLICIES
     if ingredients:
         policies = colors.POLICIES
+    if extent:
+        policies = color_extent.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -274,7 +279,12 @@ def run(
                     boxes[: len(train)],
                     vote_masks[:, strong].any((1, 2)),
                     seed,
+                    extent=extent,
                 )
+                if extent:
+                    split = len(registered.POLICIES) - 1
+                    extent_masks = identity_masks[:, split:]
+                    identity_masks = identity_masks[:, :split]
             if ingredients:
                 color_masks = colors.compare(
                     root,
@@ -365,6 +375,11 @@ def run(
                     counts[:, spectral.POLICIES.index("visible")],
                     members.gr.compare_masks(color_masks, truth, shape),
                 )
+            if extent:
+                counts = registered.combine(
+                    counts[:, colors.POLICIES.index("surplus")],
+                    members.gr.compare_masks(extent_masks, truth, shape),
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -377,6 +392,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--extent",
+        action="store_true",
+        help="Learn the extent of partial loss of color along the component axis",
+    )
     modes.add_argument(
         "--ingredients",
         action="store_true",
@@ -466,4 +486,5 @@ if __name__ == "__main__":
         identity=args.identity,
         spectrum=args.spectrum,
         ingredients=args.ingredients,
+        extent=args.extent,
     )
