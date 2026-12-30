@@ -113,12 +113,16 @@ def direct(x, n):
     return tr.expand(mean[n:] - limit * 0.25, mean[n:] > limit)
 
 
-def bounded_union(x, scores, n):
+def alarm_seeds(x, scores, n):
     """Start warnings from either source, excluding very weak projection changes."""
     pooled = np.stack([cv.blur(im, (5, 5)) for im in scores])
     mean = np.stack([cv.blur(im, (5, 5)) for im in x[:, 10].float().numpy()])
     seeds = (pooled[n:] > pooled[:n].max()) | (mean[n:] > max(3, mean[:n].max()))
-    return tr.expand(scores[n:], seeds)
+    return seeds
+
+
+def bounded_union(x, scores, n):
+    return tr.expand(scores[n:], alarm_seeds(x, scores, n))
 
 
 def compare(sources, x, n, seed):
@@ -139,7 +143,11 @@ def fill_empty(base, extra):
     return np.concatenate([base[:, None], filled], axis=1)
 
 
-def run(roots, inventory=False):
+def run(roots, inventory=False, *, specialists=False):
+    comparison = compare
+    if specialists:
+        from .site_patch_specialists import compare as comparison
+
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Supply five distinct collections")
     w = bank(42)
@@ -172,7 +180,7 @@ def run(roots, inventory=False):
         ]
         sources = [groups[q] for q in roots if q != root]
         for seed, saved in totals.items():
-            masks = compare(sources, x, len(val), seed)
+            masks = comparison(sources, x, len(val), seed)
             rows = gr.compare_masks(masks, truth, shape)
             if seed in prior:
                 filled = fill_empty(prior[seed], rows)
@@ -193,5 +201,10 @@ if __name__ == "__main__":
         action="store_true",
         help="Also measure filling blank predictions on collections with a learned inventory",
     )
+    parser.add_argument(
+        "--specialists",
+        action="store_true",
+        help="Compare separate color and movement classifiers",
+    )
     args = parser.parse_args()
-    run(args.roots, args.inventory)
+    run(args.roots, args.inventory, specialists=args.specialists)
