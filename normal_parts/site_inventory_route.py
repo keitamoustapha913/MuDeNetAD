@@ -59,6 +59,7 @@ from . import site_repeat_gap as repeat_review
 from . import site_shaft_context as shaft_review
 from . import site_shaft_direction as direction_review
 from . import site_short_pair as short_review
+from . import site_span_flow as span_flow_review
 from . import site_span_votes as span_votes
 from . import site_spectrum as spectral
 from . import site_surface_flow as surface_review
@@ -190,7 +191,9 @@ def run(
     item_layers=False,
     item_extent=False,
     adaptive_extent=False,
+    span_flow=False,
 ):
+    adaptive_extent = adaptive_extent or span_flow
     item_extent = item_extent or adaptive_extent
     item_layers = item_layers or item_extent
     region_spread = region_spread or item_layers
@@ -354,8 +357,11 @@ def run(
         policies = spread_review.POLICIES
     if item_layers:
         policies = layer_review.POLICIES
+    extent_policies = extent_review.ADAPTIVE if adaptive_extent else extent_review.POLICIES
     if item_extent:
-        policies = extent_review.ADAPTIVE if adaptive_extent else extent_review.POLICIES
+        policies = extent_policies
+    if span_flow:
+        policies = span_flow_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -1089,7 +1095,13 @@ def run(
                     else None
                 )
                 counts = palette.combine(
-                    prior, proposals, truth, policies=policies
+                    prior, proposals, truth, policies=extent_policies
+                )
+            if span_flow:
+                prior = counts[:, -1]
+                proposals = span_flow_review.inspect(root, paths, prior[:, 0], seed)
+                counts = palette.combine(
+                    prior, proposals, truth, policies=span_flow_review.POLICIES
                 )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
@@ -1103,6 +1115,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--span-flow",
+        action="store_true",
+        help="Learn patch likelihoods along spans between discovered supports",
+    )
     modes.add_argument(
         "--adaptive-extent",
         action="store_true",
@@ -1462,4 +1479,5 @@ if __name__ == "__main__":
         item_layers=args.item_layers,
         item_extent=args.item_extent,
         adaptive_extent=args.adaptive_extent,
+        span_flow=args.span_flow,
     )
