@@ -46,14 +46,14 @@ def contrast(x, y):
 
 
 @torch.random.fork_rng(devices=[])
-def fit_density(x, seed, steps=250, *, visible=False, shuffled=False):
+def fit_density(x, seed, steps=250, *, visible=False, shuffled=False, disjoint=False):
     torch.manual_seed(seed)
     model = nn.Sequential(
-        nn.Conv2d(3, 8, 5, 2, 2),
+        nn.Conv2d(3, 8, 2, 2) if disjoint else nn.Conv2d(3, 8, 5, 2, 2),
         nn.SiLU(),
-        nn.Conv2d(8, 12, 3, 2, 1),
+        nn.Conv2d(8, 12, 2, 2) if disjoint else nn.Conv2d(8, 12, 3, 2, 1),
         nn.SiLU(),
-        nn.Conv2d(12, 4, 3, 1, 1),
+        nn.Conv2d(12, 4, 1) if disjoint else nn.Conv2d(12, 4, 3, 1, 1),
     )
     if visible:
         model.append(nn.Softplus())
@@ -103,6 +103,20 @@ def balance_ratio(fields, side=8):
     observed = tiles.sum(2).var(0)
     independent = tiles.var(0).sum(1)
     return (observed / independent.clamp_min(1e-12)).numpy()
+
+
+def mosaic(x, side=8):
+    """Permute validation photos separately for each tile, keeping locations fixed."""
+    n, c, h, w = x.shape
+    if h % side or w % side:
+        raise ValueError("Tile count must divide both image dimensions")
+    tiles = x.reshape(n, c, side, h // side, side, w // side)
+    mixed = torch.empty_like(tiles)
+    rng = np.random.default_rng(42)
+    for i in range(side):
+        for j in range(side):
+            mixed[:, :, i, :, j] = tiles[rng.permutation(n), :, i, :, j]
+    return mixed.reshape_as(x)
 
 
 def auc(scores, positive):
@@ -161,9 +175,26 @@ def density_masks(train, q, n):
     )
 
 
-def measure(bank, query, n, paths, truth, shape):
+def combine(base, x, y):
+    """Compare local evidence from the two complementary training objectives."""
+    agree = (x & y).any((1, 2), keepdims=True)
+    union = x | y
+    return np.stack(
+        [
+            base,
+            base | x,
+            base | y,
+            base | (union & agree),
+            base | (x & y),
+            np.where(base.any((1, 2), keepdims=True), base, union & agree),
+        ],
+        1,
+    )
+
+
+def counts(predictions, paths, truth, shape):
     size, targets = rc.areas(truth, shape)
-    masks = density_masks(bank, query, n).reshape(len(paths), 5, -1)
+    masks = predictions.reshape(len(paths), predictions.shape[1], -1)
     row = np.stack(
         [
             masks @ size,
@@ -176,8 +207,17 @@ def measure(bank, query, n, paths, truth, shape):
     return row, categories
 
 
-def run(roots):
+def run(roots, blend=False):
     results = {}
+    if blend:
+        from .site_grid_resolution import inventory_scores, peak
+
+        if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
+            raise ValueError("Blending requires five distinct collections")
+        patches = inventory_scores(roots)
+        print(
+            "Blend: patch, add balance, add visible, agreement, intersection, fallback"
+        )
     print("Order: total, local peak, local grown, union, local with total fallback")
     for root in roots:
         train, val, test = read_grids(root)
@@ -190,7 +230,9 @@ def run(roots):
             else load_mask(root, p.parent.name, p, shape)
             for p in paths
         ]
-        for mode in ("random", "balance", "visible", "shuffled"):
+        local = {}
+        mixed = mosaic(q[: len(val)])
+        for mode in ("random", "balance", "visible", "shuffled", "disjoint"):
             for seed in (42, 7):
                 model = fit_density(
                     x,
@@ -198,19 +240,31 @@ def run(roots):
                     steps=0 if mode == "random" else 250,
                     visible=mode == "visible",
                     shuffled=mode == "shuffled",
+                    disjoint=mode == "disjoint",
                 )
                 bank, query = response(model, x), response(model, q)
-                rows, labels = measure(bank, query, len(val), paths, truth, shape)
+                predictions = density_masks(bank, query, len(val))
+                rows, labels = counts(predictions, paths, truth, shape)
+                if blend and mode in ("balance", "visible"):
+                    local[mode, seed] = predictions[:, 2]
                 print(
                     root.name,
                     mode,
                     seed,
                     balance_ratio(query[: len(val)]),
+                    balance_ratio(response(model, mixed)),
                     audit_density(bank, query, len(val), labels),
                     rc.metrics(rows, labels),
                     flush=True,
                 )
                 results.setdefault((mode, seed), []).append((rows, labels))
+        if blend:
+            for seed in (42, 7):
+                base = peak(patches[seed, root], len(val))
+                masks = combine(base, local["balance", seed], local["visible", seed])
+                rows, labels = counts(masks, paths, truth, shape)
+                print(root.name, seed, "blend", rc.metrics(rows, labels), flush=True)
+                results.setdefault(("blend", seed), []).append((rows, labels))
     for key, parts in results.items():
         rows = np.concatenate([a for a, _ in parts])
         labels = [label for _, group in parts for label in group]
@@ -220,6 +274,8 @@ def run(roots):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument("--blend", action="store_true")
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    run(parser.parse_args().roots)
+    args = parser.parse_args()
+    run(args.roots, args.blend)

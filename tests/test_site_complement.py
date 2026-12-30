@@ -54,3 +54,34 @@ class ComplementTest(unittest.TestCase):
 
     def test_auc_handles_ties(self):
         self.assertEqual(cp.auc(np.zeros(4), np.array([False, True, True, False])), 0.5)
+
+    def test_agreement_is_per_photo_and_preserves_base(self):
+        base = np.zeros((3, 4, 4), bool)
+        x = base.copy()
+        y = base.copy()
+        base[2, 0, 0] = True
+        x[:, 1, 1:3] = True
+        y[:, 1, 2:4] = True
+        y[1] = False
+        masks = cp.combine(base, x, y)
+        np.testing.assert_array_equal(masks[:, 3].sum((1, 2)), [3, 0, 4])
+        np.testing.assert_array_equal(masks[:, 4].sum((1, 2)), [1, 0, 2])
+        np.testing.assert_array_equal(masks[:, 5].sum((1, 2)), [3, 0, 1])
+
+    def test_mosaic_preserves_each_locations_tile_distribution(self):
+        x = torch.arange(16 * 3 * 8 * 8).reshape(16, 3, 8, 8)
+        mixed = cp.mosaic(x, side=2)
+        torch.testing.assert_close(x.sort(0).values, mixed.sort(0).values)
+        self.assertFalse(torch.equal(x, mixed))
+        self.assertTrue(torch.all(mixed[:, :, 0, 0] + 27 == mixed[:, :, 3, 3]))
+        with self.assertRaises(ValueError):
+            cp.mosaic(x, 3)
+
+    def test_disjoint_filter_does_not_read_adjacent_tiles(self):
+        x = torch.zeros(2, 3, 64, 64)
+        x[1, :, :4, :4] = 1
+        model = cp.fit_density(x, 42, steps=0, disjoint=True)
+        a, b = model(x)
+        torch.testing.assert_close(a[:, 1:], b[:, 1:])
+        torch.testing.assert_close(a[:, :, 1:], b[:, :, 1:])
+        self.assertFalse(torch.equal(a[:, 0, 0], b[:, 0, 0]))
