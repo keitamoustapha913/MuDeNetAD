@@ -34,6 +34,21 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with fewer manual rules
 
+The [pair displacement experiment](SITE_PAIR_DISPLACEMENT.md) distinguishes one missing end from a missing or displaced assembly. Only connectors qualified. They now pass both logical and combined targets in both runs. The other four products were unchanged. Pairs show seeds 42 and 7.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Juice bottle | 66.961 / 66.664 | 47.450 / 53.573 | 64.241 / 64.626 |
+| Breakfast box | 69.249 / 69.645 | 68.036 / 66.507 | 69.742 / 69.617 |
+| Screw bag | 90.089 / 84.736 | 7.806 / 8.472 | 86.672 / 81.629 |
+| Pushpins | 81.694 / 82.097 | 3.416 / 3.424 | 76.224 / 75.690 |
+| Splicing connectors | 85.450 / 86.282 | 29.568 / 25.102 | 81.485 / 81.328 |
+| **All five pooled** | **80.363 / 78.879** | **47.401 / 46.654** | **77.058 / 75.457** |
+
+Five of 15 product targets passed at each seed. The aggregate logical score exceeded 80% in only one run. Most of the latest gain came from 14 full-image annotations. Mean combined Dice per defective photo was 41.194 / 40.564%. The detector overlapped 481 / 477 logical cases and 156 / 155 damaged products. Healthy alarms fell to 46 / 43 out of 575. The increase in structural Dice came from fewer healthy alarms. This remains a retrospective development benchmark.
+
+### Attachment results before displacement review
+
 The [optional attachment check](SITE_ATTACHMENT_OFFSETS.md) learned that the wire tends to enter both ends at similar heights relative to their centers. It recovered 24 logical connector cases and one damaged connector per run. It also marked excess healthy area on damage. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |

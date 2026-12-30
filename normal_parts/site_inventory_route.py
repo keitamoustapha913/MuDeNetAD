@@ -16,6 +16,7 @@ from . import site_inventory_outlines as outlines
 from . import site_local_mix as mix
 from . import site_local_reference as reference
 from . import site_moving_members as members
+from . import site_pair_displacement as displacement
 from . import site_part_vote as part_vote
 from . import site_patch_recovery as recovery
 from . import site_region_contents as contents
@@ -96,7 +97,9 @@ def run(
     mixture=False,
     textures=False,
     attachments=False,
+    pairs=False,
 ):
+    attachments = attachments or pairs
     textures = textures or attachments
     mixture = mixture or textures
     spans = spans or mixture
@@ -123,6 +126,8 @@ def run(
         policies = texture.POLICIES
     if attachments:
         policies = attachment.POLICIES
+    if pairs:
+        policies = displacement.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -226,6 +231,15 @@ def run(
                 attachment_masks = attachment.compare(
                     np.concatenate([train, val, test]), ref, len(train), len(val), seed
                 )
+            if pairs:
+                pair_masks, stable, fraction = displacement.compare(
+                    np.concatenate([train, val, test]), ref, len(train), len(val), seed
+                )
+                span_idx = span_votes.POLICIES.index("neural") - 1
+                offset_idx = attachment.POLICIES.index("neural") - 1
+                conflicts = (
+                    span_masks[:, span_idx] | attachment_masks[:, offset_idx]
+                ).any((1, 2))
             truth = np.stack(
                 [
                     np.zeros(shape, bool)
@@ -277,6 +291,15 @@ def run(
                     counts[:, idx],
                     members.gr.compare_masks(attachment_masks, truth, shape),
                 )
+            if pairs:
+                idx = attachment.POLICIES.index("confident")
+                counts = displacement.combine(
+                    counts[:, idx],
+                    members.gr.compare_masks(pair_masks, truth, shape),
+                    stable,
+                    fraction * np.prod(shape),
+                    conflicts,
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -289,6 +312,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--pairs",
+        action="store_true",
+        help="Separate single missing members from whole-pair displacement",
+    )
     modes.add_argument(
         "--attachments",
         action="store_true",
@@ -354,4 +382,5 @@ if __name__ == "__main__":
         mixture=args.mixture,
         textures=args.textures,
         attachments=args.attachments,
+        pairs=args.pairs,
     )
