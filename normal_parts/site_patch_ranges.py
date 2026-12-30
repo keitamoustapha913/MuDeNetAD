@@ -163,10 +163,27 @@ def fill_empty(base, extra):
     return np.concatenate([base[:, None], filled], axis=1)
 
 
-def run(roots, inventory=False, *, specialists=False, balanced=False, visible=False):
+def run(
+    roots,
+    inventory=False,
+    *,
+    specialists=False,
+    balanced=False,
+    visible=False,
+    typical=False,
+):
+    if typical:
+        if specialists or visible:
+            raise ValueError("Typical distances require unfiltered mixed training")
+        from . import site_patch_typical
+
+        balanced = True
     comparison = compare
     if specialists:
         from .site_patch_specialists import compare as comparison
+
+    if typical:
+        comparison = site_patch_typical.compare
 
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Supply five distinct collections")
@@ -177,6 +194,8 @@ def run(roots, inventory=False, *, specialists=False, balanced=False, visible=Fa
             [gr.read_grid(p) for p in sorted(root.glob("train/good/*.png"))]
         )
         groups[root] = training(train, w, balanced=balanced)
+        if typical:
+            groups[root] = site_patch_typical.augment(train, groups[root])
         if visible:
             x, y = groups[root]
             groups[root] = visible_labels(x, y)
@@ -203,6 +222,10 @@ def run(roots, inventory=False, *, specialists=False, balanced=False, visible=Fa
             prior = evaluate(root, damage=True) or {}
         train, val, test = gr.read_grids(root)
         x = extract(np.concatenate([val, test]), w, bounds(train, w))
+        if typical:
+            extra = site_patch_typical.distances(train, np.concatenate([val, test]))
+            x = torch.cat([x, extra], 1)
+            del extra
         paths = sorted(root.glob("test/*/*.png"))
         categories = [p.parent.name for p in paths]
         labels.extend(categories)
@@ -251,6 +274,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Treat edits with an entirely zero 5x5 observation as background",
     )
+    parser.add_argument(
+        "--typical",
+        action="store_true",
+        help="Compare balanced training with and without distances to typical appearance",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -258,4 +286,5 @@ if __name__ == "__main__":
         specialists=args.specialists,
         balanced=args.balanced,
         visible=args.visible,
+        typical=args.typical,
     )
