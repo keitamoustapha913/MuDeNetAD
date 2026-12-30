@@ -61,3 +61,31 @@ For all five products replace the last argument with the following paths.
 ```bash
 ~/Downloads/juice_bottle .artifacts/cross/{breakfast_box,screw_bag} .artifacts/five/{splicing_connectors,pushpins}
 ```
+
+## Fresh verification and remaining failures
+
+The standalone command above retrained the models on pushpins for both seeds and reproduced every final score shown above. The five-product comparison reused the previous per-photo counts for the four collections where the normal-image layout check declined to run. The replay matched the final predicted, actual and overlapping pixel counts per photo from the prototype for both seeds. The focused suite passed 148 tests.
+
+A blank prediction means the detector marked no pixels. A complete miss also includes an alarm entirely outside the defect. These counts use only structurally damaged photos.
+
+| Product | Damaged photos | Blank predictions | Complete misses |
+|---|---:|---:|---:|
+| Juice bottle | 94 | 38 / 34 | 38 / 35 |
+| Breakfast box | 90 | 61 / 62 | 62 / 62 |
+| Screw bag | 82 | 50 / 55 | 56 / 59 |
+| Splicing connectors | 85 | 54 / 55 | 55 / 57 |
+| Pushpins | 81 | 3 / 3 | 3 / 3 |
+
+On breakfast boxes the median defect size was 1,361 pixels on missed photos and 41,410 on photos with some overlap, rounded to the closest pixel. Screw bags showed another failure. Just 9 / 8 photos where predictions were over five times the true defect area accounted for 231,703 / 241,745 incorrect pixels out of 319,474 / 335,034 on damaged bags. The area comparison uses annotations for diagnosis only. A practical detector must learn to distinguish damage from a count error without access to that area.
+
+### Can unfamiliar colors alone recover the blanks?
+
+We tried a separate control without changing the saved policy. For each product, build the [training palette](normal_parts/site_cell_palette.py) from all good training photos. Average the distance to familiar colors over seven-pixel squares and record the highest value on healthy validation images. When the original prediction is empty, retain connected regions above 5% of the image peak containing a value above the specified multiple of the validation maximum. Use the same rule for all five collections.
+
+| Control | Damaged photos with overlap out of 432 | Healthy alarms out of 575 | Pooled structural Dice (%) | Mean structural Dice (%) |
+|---|---:|---:|---:|---:|
+| Current shape pipeline | 218 / 216 | 16 / 11 | 54.679 / 53.562 | 30.552 / 30.299 |
+| Validation maximum | 251 / 251 | 22 / 17 | 55.044 / 53.937 | 34.932 / 35.003 |
+| 1.5 times maximum | 244 / 242 | 18 / 13 | 54.973 / 53.852 | 34.139 / 33.883 |
+
+The stricter control recovered 26 damaged photos per run but also flagged two more healthy products. Neither control corrected oversized existing predictions. This motivates learning component-specific appearance and testing it on both blank predictions and large inventory alarms.
