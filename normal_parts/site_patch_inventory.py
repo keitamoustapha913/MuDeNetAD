@@ -1,0 +1,146 @@
+"""Estimate missing and surplus patch types from healthy photos across products."""
+
+import argparse
+from pathlib import Path
+
+import cv2 as cv
+import numpy as np
+import torch
+from scipy.spatial import cKDTree
+
+from . import site_patch_match as pm
+from . import site_transfer_residual as tr
+from . import site_transfer_residual_check as rc
+
+
+def inventory(train, data, k=64):
+    """Learn a vocabulary on training patches alone and project counts onto the grid."""
+    h, w, c = train.shape[1:]
+    if len(train) < 2 or not 2 <= k <= min(32768, len(train) * h * w):
+        raise ValueError(
+            "Need at least two photos and enough patches for the vocabulary"
+        )
+    scale = train.std((0, 1, 2)).clip(1)
+    rng = np.random.default_rng(42)
+    flat = train.reshape(-1, c)
+    sample = flat[rng.choice(len(flat), min(32768, len(flat)), replace=False)] / scale
+    centers = sample[:k]
+    for _ in range(12):
+        ids = cKDTree(centers).query(sample)[1]
+        sums = np.zeros((k, c))
+        np.add.at(sums, ids, sample)
+        n = np.bincount(ids, minlength=k)
+        centers = np.where(n[:, None] > 0, sums / n[:, None].clip(1), centers)
+    tree = cKDTree(centers)
+
+    def code(x):
+        return tree.query(x / scale)[1].reshape(len(x), -1)
+
+    ref, query = code(train), code(data)
+
+    def counts(ids):
+        return np.stack([np.bincount(row, minlength=k) for row in ids])
+
+    base = counts(ref)
+    delta = counts(query) - base.mean(0)
+    z = delta / base.std(0).clip(1)
+    cov = np.cov(base.T) + np.eye(k)
+    precision = np.linalg.inv(cov)
+    # Conditional residual under a regularized Gaussian model of co-occurrence.
+    conditional = (delta @ precision) / np.sqrt(precision.diagonal())
+    # Project deficits through normal occupancy because missing patches have no observed location.
+    freq = np.stack([np.bincount(col, minlength=k) for col in ref.T]) / len(ref)
+    surprise = -np.log(freq[np.arange(h * w), query] + 1 / len(ref))
+    rarity = -np.log((base.mean(0)[query] + 1) / (h * w + 1))
+    out = [surprise, rarity]
+    for score in [z, conditional]:
+        extra = np.take_along_axis(score, query, axis=1)
+        missing = np.maximum(-score, 0) @ freq.T
+        out.extend([np.arcsinh(extra), np.arcsinh(missing)])
+    return torch.tensor(
+        np.stack(out, 1).reshape(len(data), -1, h, w), dtype=torch.float32
+    )
+
+
+def make_counts(train, val, test):
+    clean, modified, _ = tr.training_edits(train)
+
+    def build(reference, queries):
+        return torch.cat([inventory(reference, queries, k) for k in (16, 64)], 1)
+
+    return (
+        build(train[:-48], np.concatenate([clean, modified])),
+        build(train, np.concatenate([val, test])),
+    )
+
+
+def inputs(pair, hist, level):
+    """Keep the input width and initialization fixed across ablations."""
+    if level not in range(4):
+        raise ValueError("Expected an evidence level from zero to three")
+    context = hist.clone()
+    if level == 0:
+        context.zero_()
+    elif level == 1:
+        context[:, [2, 3, 4, 5, 8, 9, 10, 11]] = 0
+    elif level == 2:
+        context[:, [4, 5, 10, 11]] = 0
+    return torch.cat([pair, context], 1)
+
+
+def compare(seed, roots, datasets, cs, inv):
+    output = []
+    targets_by_root = {}
+    for r in roots:
+        clean, _, masks = tr.training_edits(datasets[r][0])
+        targets_by_root[r] = torch.from_numpy(
+            np.concatenate([np.zeros(clean.shape[:3], bool), masks])
+        ).float()
+    for root in roots:
+        _, val, _, paths, truth, shape = datasets[root]
+        size, targets = rc.areas(truth, shape)
+        labels = [p.parent.name for p in paths]
+        rows, recalls = [], []
+        for level in range(4):
+            groups = []
+            for r in roots:
+                if r == root:
+                    continue
+                groups.append((inputs(cs[r][0], inv[r][0], level), targets_by_root[r]))
+            model = tr.fit(groups, seed)
+            scores = tr.score(model, inputs(cs[root][1], inv[root][1], level))
+            row, recall = rc.measure(scores, len(val), size, targets)
+            pred = tr.outlines(scores, len(val))[:, -1].reshape(len(paths), -1)
+            row[:, 0] = pred @ size
+            row[:, 2] = (pred * targets).sum(1)
+            rows.append(row)
+            recalls.append(recall)
+        output.append((np.stack(rows, 1), np.stack(recalls, 1), labels))
+        pm.report(f"{root.name} {seed}", *output[-1])
+    rows, recalls, labels = zip(*output, strict=True)
+    return (
+        np.concatenate(rows),
+        np.concatenate(recalls),
+        [label for group in labels for label in group],
+    )
+
+
+def run(roots):
+    if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
+        raise ValueError("Supply five distinct collections")
+    datasets = {root: rc.data(root) for root in roots}
+    matches, counts = {}, {}
+    for root, (train, val, test, *_) in datasets.items():
+        matches[root] = pm.prep(train, val, test)
+        counts[root] = make_counts(train, val, test)
+    print("Cumulative evidence: matching, frequencies, counts, conditional counts")
+    for seed in (42, 7):
+        pm.report(f"all {seed}", *compare(seed, roots, datasets, matches, counts))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("roots", nargs=5, type=Path)
+    cv.setNumThreads(1)
+    torch.set_num_threads(1)
+    run(parser.parse_args().roots)
