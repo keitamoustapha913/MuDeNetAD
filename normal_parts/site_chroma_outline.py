@@ -121,7 +121,7 @@ def predict(mask, field, net):
     return outline(0.5), outline(0.35)
 
 
-def inspect(root, paths, areas, cache, seed):
+def inspect(root, paths, areas, cache, seed, *, refined=None):
     candidates = {i: entry for i, entry in cache.items() if entry[0].sum() == areas[i]}
     if not candidates:
         return
@@ -135,6 +135,9 @@ def inspect(root, paths, areas, cache, seed):
         if i not in candidates:
             yield None, None
         else:
-            yield predict(
+            result = predict(
                 candidates[i][0], material.differences(read(path), model)[1], net
             )
+            if refined is not None and result[-1] is not None:
+                refined[i] = result[-1]
+            yield result

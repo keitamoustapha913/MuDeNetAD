@@ -34,18 +34,36 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with learned layouts
 
-The [periodic color check](#measuring-a-stain-along-a-repeating-surface) follows the thread direction to separate a dim stain from bright metal. It improved two screw bag outlines in both runs. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
+The [outline comparison](#which-edges-should-we-trust) refined three screw bag outlines in both runs. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Juice bottle | 88.082 / 88.028 | 87.348 / 86.881 | 87.996 / 87.897 |
 | Breakfast box | 85.854 / 86.263 | 85.880 / 85.866 | 85.871 / 86.208 |
-| Screw bag | 94.846 / 91.916 | 84.398 / 84.138 | 94.629 / 91.757 |
+| Screw bag | 94.846 / 91.916 | 85.360 / 85.125 | 94.650 / 91.778 |
 | Pushpins | 91.962 / 92.180 | 85.654 / 86.073 | 91.866 / 92.087 |
 | Splicing connectors | 95.492 / 95.432 | 85.133 / 85.352 | 94.940 / 94.895 |
-| **All five pooled** | **91.706 / 90.861** | **86.014 / 85.920** | **91.156 / 90.396** |
+| **All five pooled** | **91.706 / 90.861** | **86.075 / 85.984** | **91.162 / 90.402** |
 
-**14 of 15 product targets passed at both seeds.** Pooling all five products clears all three thresholds, but screw bag structural Dice remains below 85%. Predictions overlapped 370 / 364 of 432 damaged products and 545 / 538 of 561 logical cases. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 74.152 / 73.243%. These are retrospective results with engineering choices informed by test failures.
+**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 370 / 364 of 432 damaged products and 545 / 538 of 561 logical cases. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 74.180 / 73.276%. These are retrospective results with engineering choices informed by test failures.
+
+## Which edges should we trust?
+
+The learned color outlines sometimes missed a dim edge on a reflective object or included nearby metal. We kept the original warning when the image did not support a correction. For long bright regions we measured the median brightness along the main axis and followed it out to the background on both sides. For other regions we used GrabCut twice, giving it different amounts of room to change the outline. We accepted the wider search only when the two estimates shared more than two thirds of their combined area.
+
+| Screw bag structural Dice (%) | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Previous periodic color check | 84.398 | 84.138 |
+| Parallel sides and unconditional wide cut | 82.955 | 83.316 |
+| Parallel sides and agreement check | 85.360 | 85.125 |
+| Mean per damaged photo before | 76.653 | 76.712 |
+| Mean per damaged photo after | 76.995 | 77.105 |
+
+We replayed all 341 bags using the saved in-memory color outlines. Only damaged images 062, 064 and 068 changed. On 062 the first run recovered 996 more correct pixels. On 068 the warning shrank by 1,684 pixels at a cost of eight correct pixels. The final structural totals including healthy false positives were 144,970 / 144,392 predicted pixels and 125,073 / 124,482 correct pixels against 148,078 annotated pixels.
+
+This is an engineered boundary correction. The contrast, shape and agreement thresholds were chosen during retrospective development. The result does not establish transfer to new products. The check cannot recover missed defects. Across all five products mean structural Dice per damaged photo is only 63.967 / 63.362%.
+
+To reproduce the bag comparison from scratch, run `python -B -m normal_parts.site_inventory_route --outline-agreement .artifacts/cross/screw_bag` in the vision environment. Other products retain their previous scores because they do not qualify for this inventory review.
 
 ## Measuring a stain along a repeating surface
 

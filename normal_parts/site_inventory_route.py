@@ -34,6 +34,7 @@ from . import site_material_refine as material_refine
 from . import site_moving_members as members
 from . import site_opening_texture as opening_review
 from . import site_outer_match as outer
+from . import site_outline_agreement as agreement_review
 from . import site_pair_accounting as accounting
 from . import site_pair_displacement as displacement
 from . import site_paired_views as views
@@ -165,7 +166,9 @@ def run(
     bent_rim=False,
     opening_texture=False,
     periodic_tint=False,
+    outline_agreement=False,
 ):
+    periodic_tint = periodic_tint or outline_agreement
     opening_texture = opening_texture or periodic_tint
     bent_rim = bent_rim or opening_texture
     repeat_gap = repeat_gap or bent_rim
@@ -295,6 +298,8 @@ def run(
         policies = opening_review.POLICIES
     if periodic_tint:
         policies = periodic_review.POLICIES
+    if outline_agreement:
+        policies = agreement_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -826,8 +831,9 @@ def run(
                 )
             if chroma_outline:
                 prior = counts[:, -1]
+                refined = {} if outline_agreement else None
                 proposals = chroma_review.inspect(
-                    root, paths, prior[:, 0], outlines_cache, seed
+                    root, paths, prior[:, 0], outlines_cache, seed, refined=refined
                 )
                 counts = palette.combine(
                     prior, proposals, truth, policies=chroma_review.POLICIES
@@ -894,6 +900,18 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=periodic_review.POLICIES
                 )
+            if outline_agreement:
+                prior = counts[:, -1]
+                proposals = (
+                    agreement_review.inspect(
+                        paths, prior[:, 0], refined, reviewers[seed].unit
+                    )
+                    if seed in reviewers
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=agreement_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -906,6 +924,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--outline-agreement",
+        action="store_true",
+        help="Refine material outlines with parallel edges or consistent graph cuts",
+    )
     modes.add_argument(
         "--periodic-tint",
         action="store_true",
@@ -1187,4 +1210,5 @@ if __name__ == "__main__":
         bent_rim=args.bent_rim,
         opening_texture=args.opening_texture,
         periodic_tint=args.periodic_tint,
+        outline_agreement=args.outline_agreement,
     )
