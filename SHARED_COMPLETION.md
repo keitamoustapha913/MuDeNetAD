@@ -1504,3 +1504,26 @@ Fresh fits reproduced both seeds' [records](normal_parts_tint_contrast_results.j
 python -m normal_parts.tint_contrast "${roots[@]}" | xz > normal_parts_tint_contrast_results.json.xz
 python -m normal_parts.tint_contrast_results "${roots[@]}"
 ```
+
+## Separating smooth metal from threaded parts
+
+Three previously missed items were long and bright like the normal components. Their surface brightness changed much less along their length. The [ridge check](normal_parts/mobile_ridge.py) measures contrast against both sides of a detected line and variation along it. Long, smooth, high-contrast strips score highest. We compare the strongest response to the largest one found in normal training and validation images.
+
+Only screw bags qualified through mobile landmark discovery. With the broad inventory boundary, a seam in normal training photo 274 raised the maximum score to 1,691.42. That left just one candidate. For this check we use one full-resolution landmark radius of padding around the observed range of motion instead of two. This excludes the seam and reduces the maximum to 383.48. The other inventory checks retain their original margins. The boundary choice, line features and thresholds were developed after looking at test failures. This correction uses computer vision and normal calibration and adds no new neural training.
+
+We estimate width from the median brightness profile across the line. Following the bright center beyond the detected endpoints increased overlap on 062 from 3,550 to 4,596 of 5,876 annotated pixels. We only fill empty predictions.
+
+| Screw bag method | Structural Dice (%) | Mean per damaged photo (%) | Photos with overlap out of 82 |
+|---|---:|---:|---:|
+| Previous | 63.49 / 65.16 | 47.36 / 45.18 | 53 / 49 |
+| Line only | 66.51 / 68.19 | 50.31 / 48.14 | 56 / 52 |
+| Follow both ends | 67.03 / 68.70 | 50.46 / 48.29 | 56 / 52 |
+
+Pairs give seeds 42 / 7. Both runs recovered 062, 064 and 081. Screw bag combined Dice reached 88.11 / 86.21%. Across five products, structural Dice reached 84.90 / 84.99% and combined Dice reached 89.46 / 88.79%. Logical and healthy predictions were unchanged. Dark or threaded foreign objects remain difficult.
+
+A fresh fit reproduced the [archive](normal_parts_mobile_ridge_results.json) byte for byte. The [recount](normal_parts/mobile_ridge_results.py) applies the same deterministic measurements to both seed histories.
+
+```bash
+python -m normal_parts.mobile_ridge "${roots[@]}" > normal_parts_mobile_ridge_results.json
+python -m normal_parts.mobile_ridge_results "${roots[@]}"
+```

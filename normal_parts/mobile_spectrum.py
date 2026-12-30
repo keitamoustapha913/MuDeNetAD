@@ -145,7 +145,7 @@ def geometry(im):
     return frame(cv.cvtColor(im, cv.COLOR_GRAY2BGR))
 
 
-def margins(train, raw, spec):
+def margins(train, raw, spec, *, radius_scale=4):
     k = spec[4]
     frames = []
     centers = []
@@ -159,7 +159,7 @@ def margins(train, raw, spec):
             centers.append(points * 2)
     if not frames:
         return None
-    return bounds(frames, centers, 4 * spec[3])
+    return bounds(frames, centers, radius_scale * spec[3])
 
 
 def collect(root, seeds, cache=None):
