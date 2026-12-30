@@ -35,6 +35,7 @@ from . import site_pair_accounting as accounting
 from . import site_pair_displacement as displacement
 from . import site_paired_views as views
 from . import site_part_vote as part_vote
+from . import site_partial_pairs as partial_review
 from . import site_patch_recovery as recovery
 from . import site_region_contents as contents
 from . import site_region_prediction as regions
@@ -147,7 +148,9 @@ def run(
     refine_material=False,
     color_direction=False,
     inventory_strips=False,
+    partial_pairs=False,
 ):
+    inventory_strips = inventory_strips or partial_pairs
     color_direction = color_direction or inventory_strips
     refine_material = refine_material or color_direction
     edge_span = edge_span or refine_material
@@ -250,6 +253,8 @@ def run(
         )
     if inventory_strips:
         policies = strips.POLICIES
+    if partial_pairs:
+        policies = partial_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -735,6 +740,18 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=strips.POLICIES
                 )
+            if partial_pairs:
+                prior = counts[:, -1]
+                proposals = (
+                    partial_review.inspect(
+                        root, paths, prior[:, 0], reviewers[seed], evidence[seed]
+                    )
+                    if seed in reviewers
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=partial_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -747,6 +764,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--partial-pairs",
+        action="store_true",
+        help="Review leftover foreground when two contour levels agree",
+    )
     modes.add_argument(
         "--inventory-strips",
         action="store_true",
@@ -974,4 +996,5 @@ if __name__ == "__main__":
         refine_material=args.refine_material,
         color_direction=args.color_direction,
         inventory_strips=args.inventory_strips,
+        partial_pairs=args.partial_pairs,
     )

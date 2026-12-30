@@ -148,3 +148,23 @@ The largest healthy excess was 472. The loop scored 608. A simpler peak ratio al
 | Connected color outline | 78.248 / 78.244 | 65.691 / 66.406 | 72 |
 
 The replay refitted the review at seeds 42 and 7 using the existing learned inventory region, 360 healthy training photos and 60 validation photos. It preserved all existing warnings and reviewed empty predictions among 341 images. Only 050 and 081 changed. Ten damaged bags still had zero overlap per run. Simulations, histogram bins, margins and connectivity are engineered. These choices used feedback from benchmark failures. To run the cumulative comparison use `--inventory-strips` in the reproduction command.
+
+## Checking partial contour agreement
+
+The extra screw in damaged bag 065 went unreported because the detector could not first locate both expected screws. The longer one had matching contours at only two brightness thresholds. The original check required three.
+
+The optional `--partial-pairs` review preserves existing warnings. It requires confident compact part locations and matching contours for both learned lengths at two or more distinct brightness thresholds. The earlier stage still requires three. The new review checks how much connected foreground the neural texture model finds outside the expected parts. It must exceed the maximum found by the same procedure on 360 training and 60 validation photos.
+
+Initially two folds near the enclosure border passed as long parts in logical images 038 and 109 at seed 7. After trimming the masks, they overlapped zero and six true pixels respectively. We now require the midpoint of each expected part to be inside the region learned from normal compact part locations. This removed both errors. It may also exclude legitimate parts near the edge.
+
+To reduce the extra area around the remaining warning, we average the image gradient in successive bands inside the mask. We trim to the first band that reaches half the maximum response. This rule is engineered and can remove true pixels. On 065 the first run lost 323 true pixels while removing 1,098 false pixels. The second lost 323 true pixels and removed 1,086 false pixels.
+
+| Method | Structural Dice (%) | Mean per damaged bag (%) | Physical overlap |
+|---|---:|---:|---:|
+| Incoming | 78.248 / 78.244 | 65.691 / 66.406 | 72/82 |
+| Two levels with midpoint check | 78.613 / 78.616 | 66.578 / 67.296 | 73/82 |
+| Trim to boundary | 78.773 / 78.774 | 66.726 / 67.443 | 73/82 |
+
+We recomputed healthy limits and replayed the review with the existing models, component detections and incoming counts for all 341 bags at seeds 42 and 7. Only 065 changed. The resulting structural totals, including healthy warnings, were 115,505 / 114,592 correct pixels out of 145,181 / 142,859 predictions and 148,078 annotated pixels. Giving perfect outlines to the nine remaining complete misses alone would yield 81.81 / 81.88% Dice. Improving partially correct masks remains necessary.
+
+Use `--partial-pairs` in the reproduction command to run the full comparison. This result is retrospective and the new recovery rests on one example.

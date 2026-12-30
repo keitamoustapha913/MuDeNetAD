@@ -20,7 +20,7 @@ METHODS = (
 )
 
 
-def locate(rows, sizes):
+def locate(rows, sizes, *, min_levels=3):
     """Align unordered segment endpoints across independent intensity levels."""
     records = []
     for size in sizes:
@@ -34,7 +34,7 @@ def locate(rows, sizes):
         reverse = np.linalg.norm(pts[:, None] - pts[None, :, ::-1], axis=3).max(2)
         near = np.minimum(direct, reverse) < min(sizes) * 0.15
         k = near.sum(1).argmax()
-        if len(np.unique(sub[near[k], 5])) < 3:
+        if len(np.unique(sub[near[k], 5])) < min_levels:
             return None
         aligned = np.where((direct[k] < reverse[k])[:, None, None], pts, pts[:, ::-1])
         records.append(np.median(aligned[near[k]], 0))
