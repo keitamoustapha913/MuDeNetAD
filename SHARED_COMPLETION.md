@@ -1317,3 +1317,27 @@ Use the same five roots to regenerate the candidates and [recount](normal_parts/
 python -m normal_parts.grid_contrast "${roots[@]}"
 python -m normal_parts.grid_contrast_results "${roots[@]}"
 ```
+
+## Checking narrow ends and stopping at cell walls
+
+The fragment decoder sometimes filled missing material across a compartment boundary. We now clip its output at the detected walls of the cell containing the surviving fragment. This removes 521 / 527 predicted pixels across five photos without losing a correct pixel. We checked the replay against the original decoded areas and overlaps. The area controls eligibility, and any mismatch in the recorded overlap raises an error.
+
+A second failure involved damage to the broad end of an otherwise complete pin. The [rim review](normal_parts/grid_rim.py) measures cross-sectional widths from the aligned color response. The apparent orientation can reverse when one end breaks. We check for a visible extension at the opposite end and use the sum of both end widths in that case. Otherwise we check the width far from the extension. Each limit is 98% of the smallest value observed in the corresponding healthy training and validation examples. We project the template end onto the image only for an empty earlier prediction. The orientation checks, measurement windows and mask offsets remain engineered and informed by test failures.
+
+| Pushpin method | Structural Dice (%) | Mean per damaged photo (%) | Overlap out of 81 |
+|---|---:|---:|---:|
+| Previous | 82.59 / 82.80 | 71.93 / 71.46 | 73 / 72 |
+| End widths | 83.20 / 83.40 | 74.81 / 74.35 | 76 / 75 |
+| Clip at walls | 83.26 / 83.48 | 72.69 / 72.24 | 73 / 72 |
+| Both | 83.87 / 84.08 | 75.57 / 75.13 | 76 / 75 |
+
+Pairs give seeds 42 / 7. Both recovered photos 005, 011 and 024. Each remaining pushpin miss involves a bent shaft. Pushpin combined Dice reached 94.00 / 94.07%. Across five products, structural Dice reached 81.05 / 81.95%, with overlap in 217 / 210 of 432 damaged photos. Healthy and logical predictions stayed unchanged.
+
+Fresh fits reproduced both [archives](normal_parts_grid_rim_results.json.xz). Regenerate and [recount](normal_parts/grid_rim_results.py) with the same five roots.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.grid_rim "$seed" "${roots[@]}"
+done
+python -m normal_parts.grid_rim_results "${roots[@]}"
+```
