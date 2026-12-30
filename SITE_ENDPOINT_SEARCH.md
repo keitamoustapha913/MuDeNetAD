@@ -101,3 +101,18 @@ Compared with the original full-circle equal-weight search, changing the trainin
 ## Fresh verification on screw bags
 
 The full `--endpoint-search` run completed its screw bag stage. On all 341 bags it reproduced the replay estimates of 92.285 / 92.304% pooled logical Dice and 81.357 / 82.223% mean logical Dice. All 137 logical photos had overlap at both seeds. Pooled structural Dice was 85.870 / 85.224% with 79 of 82 damaged photos overlapping. Pooled combined Dice reached 92.157 / 92.164% and mean combined Dice was 80.701 / 81.000%. Neither run flagged a healthy bag. This verifies the local endpoint search on bags only. The full-circle search is a separate experiment.
+
+## Complete five-product verification
+
+The fresh `--endpoint-search` command finished successfully on 1,568 photographs. Pairs show seeds 42 and 7. Pooled Dice includes healthy images. The final column weights defective photographs equally.
+
+| Product | Logical Dice | Structural Dice | Combined Dice | Mean combined Dice |
+|---|---:|---:|---:|---:|
+| Juice bottle | 85.925 / 85.976% | 86.182 / 86.070% | 85.961 / 85.989% | 78.072 / 78.097% |
+| Breakfast box | 92.428 / 92.254% | 87.992 / 86.716% | 91.379 / 90.930% | 68.787 / 67.336% |
+| Screw bag | 92.285 / 92.304% | 85.870 / 85.224% | 92.157 / 92.164% | 80.701 / 81.000% |
+| Splicing connectors | 93.424 / 93.310% | 86.845 / 86.640% | 93.084 / 92.966% | 72.093 / 71.681% |
+| Pushpins | 91.854 / 91.480% | 85.745 / 85.466% | 91.751 / 91.380% | 82.266 / 81.505% |
+| All five | 91.609 / 91.527% | 87.329 / 86.466% | 91.183 / 91.020% | 76.599 / 76.206% |
+
+All 15 pooled thresholds passed in both runs. The detector overlapped all 561 logical cases and flagged none of the 575 healthy photos. It missed 68 and 71 of 432 damaged products. Mean structural Dice was 66.054 / 65.281%. The overall results reproduce the earlier replay estimates to the reported precision. This is a retrospective hybrid checkpoint. It does not verify the subsequent full-circle, reflection or item-context options.
