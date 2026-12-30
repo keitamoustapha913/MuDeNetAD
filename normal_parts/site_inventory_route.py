@@ -18,6 +18,7 @@ from . import site_chroma_outline as chroma_review
 from . import site_chroma_profile as color_extent
 from . import site_color_inventory as colors
 from . import site_edge_depth as edge_review
+from . import site_end_pair as end_pair_review
 from . import site_end_roles as end_review
 from . import site_erased_inventory as inventory
 from . import site_exterior_patch as exposure
@@ -171,8 +172,9 @@ def run(
     outline_agreement=False,
     item_tone=False,
     item_corruption=False,
+    end_pair=False,
 ):
-    item_tone = item_tone or item_corruption
+    item_tone = item_tone or item_corruption or end_pair
     outline_agreement = outline_agreement or item_tone
     periodic_tint = periodic_tint or outline_agreement
     opening_texture = opening_texture or periodic_tint
@@ -310,6 +312,8 @@ def run(
         policies = item_review.POLICIES
     if item_corruption:
         policies = corruption_review.POLICIES
+    if end_pair:
+        policies = end_pair_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -942,6 +946,18 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=corruption_review.POLICIES
                 )
+            if end_pair:
+                prior = counts[:, -1]
+                proposals = (
+                    end_pair_review.inspect(
+                        root, paths, prior[:, 0], reviewers[seed], seed
+                    )
+                    if seed in reviewers
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=end_pair_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -954,6 +970,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--end-pair",
+        action="store_true",
+        help="Learn whether both ends support a repeated size in the inventory",
+    )
     modes.add_argument(
         "--item-corruption",
         action="store_true",
@@ -1253,4 +1274,5 @@ if __name__ == "__main__":
         outline_agreement=args.outline_agreement,
         item_tone=args.item_tone,
         item_corruption=args.item_corruption,
+        end_pair=args.end_pair,
     )
