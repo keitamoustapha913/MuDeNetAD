@@ -34,6 +34,21 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with fewer manual rules
 
+The [compartment footprint](SITE_CELL_FOOTPRINT.md) narrows missing-item warnings to the area where objects can move. The [variant outline review](SITE_VARIANT_ENVELOPE.md) follows moving component edges in each image. The table uses both. Each pair shows seeds 42 and 7.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Juice bottle | 85.262 / 85.173 | 56.119 / 58.522 | 80.496 / 80.727 |
+| Breakfast box | 83.021 / 83.839 | 67.917 / 66.649 | 80.510 / 80.720 |
+| Screw bag | 93.742 / 89.839 | 9.735 / 10.520 | 90.919 / 87.153 |
+| Pushpins | 88.542 / 88.976 | 3.510 / 3.506 | 82.249 / 81.583 |
+| Splicing connectors | 85.450 / 86.282 | 29.568 / 25.102 | 81.485 / 81.328 |
+| **All five pooled** | **87.841 / 86.993** | **50.650 / 49.199** | **83.938 / 82.851** |
+
+All five logical and all five combined targets passed in both runs. No structural target passed. The ten passing scores stayed above 80% when removing any single test photo. Mean combined Dice per defective photo was 45.564 / 45.065%. Predictions overlapped 489 / 485 of 561 logical cases and only 156 / 155 of 432 damaged products. The detector flagged 46 / 43 of 575 healthy products. The largest shortfall is physical damage localization. This pipeline still uses hand-designed decisions and has received benchmark feedback.
+
+### Before the footprint and variant outline reviews
+
 The [inventory texture review](SITE_SPECTRUM.md) reduced oversized warnings on screw bags. The [color and item review](SITE_COLOR_INVENTORY.md) recovered eight logical breakfast boxes per run. The [partial color experiment](SITE_CHROMA_PROFILE.md) improved the outlines on bottles. We replayed the stages using in-memory predictions and checked which collections qualified using their normal training photographs. Each pair shows seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |

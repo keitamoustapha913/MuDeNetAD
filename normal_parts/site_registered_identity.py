@@ -90,10 +90,16 @@ def combine(previous, counts):
     return np.concatenate([base, np.where(counts[:, :, :1] > 0, counts, base)], 1)
 
 
-def compare(train, val, test, locations, conflict, seed, *, extent=False):
-    from . import site_chroma_profile
+def compare(
+    train, val, test, locations, conflict, seed, *, extent=False, envelope=False
+):
+    from . import site_chroma_profile, site_variant_envelope
+
+    extent = extent or envelope
 
     policies = POLICIES + (site_chroma_profile.POLICIES[1:] if extent else ())
+    if envelope:
+        policies += site_variant_envelope.POLICIES[1:]
     empty = np.zeros((len(test), len(policies) - 1, *train.shape[1:3]), bool)
     if locations.shape[1] != 2:
         return empty
@@ -130,7 +136,8 @@ def compare(train, val, test, locations, conflict, seed, *, extent=False):
     )
     direct = (missing[:, :, None, None] & regions).any(1)
     learned = (selected[:, :, None, None] & regions).any(1)
-    variation = averages(aligned[:n], labels).std(0).mean(2)
+    means = averages(aligned[:n], labels)
+    variation = means.std(0).mean(2)
     spread = atlas.salient(np.sqrt(variation))
     variant = conflict[:, None, None] & spread
     combined = np.where(selected.any(1)[:, None, None], learned, variant)
@@ -144,6 +151,11 @@ def compare(train, val, test, locations, conflict, seed, *, extent=False):
         masks = np.concatenate(
             [masks, site_chroma_profile.compare(aligned, spread, n, m, seed)], 1
         )
+    if envelope:
+        extra = site_variant_envelope.compare(
+            aligned, means, boxes, spread, n + m, guarded, masks[:, -1]
+        )
+        masks = np.concatenate([masks, extra], 1)
     for i, dx in enumerate(shifts[n + m :]):
         masks[i] = translate(masks[i].transpose(1, 2, 0), dx).transpose(2, 0, 1)
     return masks.transpose(0, 1, 3, 2) if transpose else masks

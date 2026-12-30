@@ -10,6 +10,7 @@ import torch
 from localization_metrics import load_mask
 
 from . import site_attachment_offsets as attachment
+from . import site_cell_footprint as footprints
 from . import site_chroma_profile as color_extent
 from . import site_color_inventory as colors
 from . import site_erased_inventory as inventory
@@ -27,6 +28,7 @@ from . import site_registered_identity as registered
 from . import site_span_votes as span_votes
 from . import site_spectrum as spectral
 from . import site_texture_regions as texture
+from . import site_variant_envelope as envelope_review
 from .site_set_completion_check import report
 
 
@@ -106,7 +108,11 @@ def run(
     spectrum=False,
     ingredients=False,
     extent=False,
+    footprint=False,
+    envelope=False,
 ):
+    footprint = footprint or envelope
+    extent = extent or footprint
     ingredients = ingredients or extent
     spectrum = spectrum or ingredients
     identity = identity or spectrum
@@ -148,6 +154,10 @@ def run(
         policies = colors.POLICIES
     if extent:
         policies = color_extent.POLICIES
+    if footprint:
+        policies = footprints.POLICIES
+    if envelope:
+        policies = envelope_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -237,7 +247,11 @@ def run(
                     len(train),
                     len(val),
                     seed,
+                    footprint=footprint,
                 )
+                if footprint:
+                    footprint_masks = content_masks[:, 3:]
+                    content_masks = content_masks[:, :3]
             if votes:
                 vote_masks = part_vote.compare(
                     train, val, test, boxes[: len(train)], seed
@@ -280,11 +294,16 @@ def run(
                     vote_masks[:, strong].any((1, 2)),
                     seed,
                     extent=extent,
+                    envelope=envelope,
                 )
                 if extent:
                     split = len(registered.POLICIES) - 1
                     extent_masks = identity_masks[:, split:]
                     identity_masks = identity_masks[:, :split]
+                    if envelope:
+                        n_extent = len(color_extent.POLICIES) - 1
+                        envelope_masks = extent_masks[:, n_extent:]
+                        extent_masks = extent_masks[:, :n_extent]
             if ingredients:
                 color_masks = colors.compare(
                     root,
@@ -380,6 +399,16 @@ def run(
                     counts[:, colors.POLICIES.index("surplus")],
                     members.gr.compare_masks(extent_masks, truth, shape),
                 )
+            if footprint:
+                counts = registered.combine(
+                    counts[:, color_extent.POLICIES.index("supported")],
+                    members.gr.compare_masks(footprint_masks, truth, shape),
+                )
+            if envelope:
+                counts = registered.combine(
+                    counts[:, footprints.POLICIES.index("expanded")],
+                    members.gr.compare_masks(envelope_masks, truth, shape),
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -392,6 +421,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--envelope",
+        action="store_true",
+        help="Refine broad variant warnings at observed component edges",
+    )
+    modes.add_argument(
+        "--footprint",
+        action="store_true",
+        help="Limit missing-item warnings to learned compartment footprints",
+    )
     modes.add_argument(
         "--extent",
         action="store_true",
@@ -487,4 +526,6 @@ if __name__ == "__main__":
         spectrum=args.spectrum,
         ingredients=args.ingredients,
         extent=args.extent,
+        footprint=args.footprint,
+        envelope=args.envelope,
     )
