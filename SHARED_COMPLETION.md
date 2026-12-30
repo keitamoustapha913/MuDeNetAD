@@ -410,3 +410,33 @@ for seed in 42 7; do
 done
 python -m normal_parts.multi_vacancy_results "${roots[@]}"
 ```
+
+## When the parts are present but incompatible
+
+The [appearance network](normal_parts/role_histogram_pairs.py) receives the color histogram of one region and its discovered role. It predicts histograms for the other regions, including the surrounding product. A role's input covers a core of radius 0.4 times the learned radius. The surroundings exclude everything within 1.25 radii of any landmark. This gap reduces the chance of learning the liquid color from pixels beside the label. Earlier wider crops made the two signals harder to separate. We use four bins per color channel and square roots of relative frequencies.
+
+We retain a relationship only when each side reduces prediction error for the other by over half relative to predicting the training mean on healthy validation images. In two fits on each product, only the upper bottle label and its surroundings qualified. The weaker direction reduced error by 63% / 64% at seeds 42 / 7. After randomly permuting the training surroundings across photos, neither seed qualified. This is evidence for an association across regions. It does not show semantic understanding of fruit names.
+
+The two observed histograms must individually have a nearby healthy example, using the largest validation distance as the limit. The neural alarm requires prediction errors in both directions above their respective validation maxima. The nearest-pair comparison uses the distance to the closest complete training pair instead, with the same individual checks. We estimate affected pixels by predicting each healthy validation photo from the 16 training photos with the most similar core histograms. We retain pixels with color variance above 0.005 and at least a halving of mean squared error, then include a disk around the observed landmark. The envelope fills the convex hull of this mask. It can cover unrelated printed areas. The choices of scales, thresholds and mask rules followed inspection of benchmark failures.
+
+### Standalone results across 1,568 photographs
+
+The new check only fills empty predictions from the preceding multiple-vacancy study. We refitted the appearance networks twice using cached thumbnails and landmark coordinates. Both fits reproduced all counts and validation gains. These retrospective results include all 561 logical cases and penalize healthy alarms in pooled Dice.
+
+| Method | Logical photos with overlap | Healthy alarms out of 575 | Mean logical Dice (%) | Pooled logical Dice (%) |
+|---|---:|---:|---:|---:|
+| Vacancy only | 95 / 97 | 0 / 0 | 14.27 / 14.45 | 20.86 / 21.39 |
+| Nearest pair | 115 / 112 | 1 / 1 | 16.44 / 16.08 | 24.23 / 23.94 |
+| Neural prediction | 108 / 110 | 0 / 0 | 15.68 / 15.86 | 23.12 / 23.64 |
+| Neural prediction with envelope | 108 / 110 | 0 / 0 | 15.80 / 15.98 | 23.64 / 24.15 |
+
+The nearest pair found more cases. The neural alarm added 13 logical bottles per seed without healthy alarms. On these additional cases the envelope raised mean Dice from 60.95 / 61.13% to 66.26 / 66.34%. One structural bottle also triggered the alarm at seed 42. For the neural envelope the pooled structural score was 0.62 / 5.32% and pooled combined Dice was 21.59 / 22.46%. This branch leaves most defects uncovered and does not change the full hybrid detector. In particular these color histograms failed to learn useful relationships on loose hardware or repeated pushpins.
+
+Run the first command for each seed to regenerate the entries in the [archive](normal_parts_role_histogram_pairs_results.json). The [recount](normal_parts/role_histogram_pairs_results.py) reopens test annotations, checks the recorded overlaps and merges the previous predictions.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.role_histogram_pairs "$seed" "${roots[@]}"
+done
+python -m normal_parts.role_histogram_pairs_results "${roots[@]}"
+```
