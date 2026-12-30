@@ -140,7 +140,7 @@ def masks(shape, match, ratio):
     return result[which], result[0] | result[1]
 
 
-def collect(root):
+def train_ends(root):
     paths = sorted(root.glob("train/good/*.png"))
     spec = discover(np.stack([gray(p) for p in paths[:64]]))
     if spec[0] < 0.6:
@@ -165,6 +165,14 @@ def collect(root):
     nets = {seed: fit_ends(rows, modes, seed) for seed in (42, 7)}
     if any(n is None for n in nets.values()):
         return None
+    return level, modes, ratio, load, margin, nets
+
+
+def collect(root):
+    fit = train_ends(root)
+    if fit is None:
+        return None
+    _, modes, ratio, load, margin, nets = fit
     result = {seed: {"limit": 0.0, "images": {}} for seed in nets}
     for path in sorted(root.glob("validation/good/*.png")):
         rs = list(strips(load(path), margin))

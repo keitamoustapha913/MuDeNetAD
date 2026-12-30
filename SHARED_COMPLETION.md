@@ -1853,3 +1853,32 @@ python -m normal_parts.texture_dominance "${roots[@]}" > normal_parts_texture_do
 python -m normal_parts.texture_dominance_results "${roots[@]}"
 python -m unittest tests.test_texture_dominance
 ```
+
+## Predicting the missing end from shaft length and available space
+
+The two-edge detector missed structural photo 024. Only one long edge survived, and the learned end classifier favored the wrong end. Projecting the missing attachment there would extend beyond the estimated enclosure.
+
+We [reuse the endpoint network](normal_parts/mobile_clear.py) trained on strips of normal length. When both ends look like plain shafts and the part is short by roughly one attachment, we sample the space beyond each end. The 90th percentile of brightness must stay below the inventory discovery level on both sides for a single edge. When two opposing edges agree, each needs one clear side and the missing length must exceed the typical attachment length. Validation maxima calibrate each branch independently.
+
+The observed length deficit sets the proposed length, preserving the aspect ratio from normal templates. Among projections inside the enclosure, we prefer the end with the higher attachment score. The [recount](normal_parts/mobile_clear_results.py) first considers empty predictions and then allows review up to 110% of typical attachment area.
+
+| Screw bag method | Structural Dice (%) | Mean per damaged photo (%) | Overlap out of 82 |
+|---|---:|---:|---:|
+| Previous | 81.32 / 80.85 | 71.94 / 70.59 | 76 / 73 |
+| Unconstrained choice of end | 80.88 / 80.41 | 71.94 / 70.59 | 76 / 73 |
+| Inside enclosure, typical size | 81.60 / 81.13 | 72.72 / 71.38 | 77 / 74 |
+| Inside enclosure, scaled size | 81.80 / 81.33 | 73.02 / 71.67 | 77 / 74 |
+| Review small predictions | 81.97 / 81.51 | 73.27 / 71.92 | 77 / 74 |
+| Also check paired edges | 82.02 / 82.00 | 73.39 / 72.95 | 77 / 75 |
+
+Pairs give seeds 42 / 7. On 024 the unconstrained choice overlapped zero pixels. The enclosure check recovered 705 of 1,448 at typical size and 1,342 after scaling. On 030 the scaled proposal recovered 1,420 of 1,459. On 037 paired edges recovered 1,044 of 1,376, including a complete miss at seed 7. Review also introduced excess area on 056. At seed 42 the earlier mask covered 319 of 527 with 518 predicted pixels. The replacement covered 441 with 964 predicted pixels, reducing Dice.
+
+Across five products pooled structural Dice reached 85.785 / 85.768% and combined Dice reached 89.879 / 89.193%. Logical predictions stayed unchanged and no alarms appeared on 575 healthy photos. The other four products had no applicable endpoint model. Two runs reproduced the records, the earlier endpoint archive reproduced after the training refactor and independent sums using prior counts matched both histories on 341 screw bag photos.
+
+The network alone did not choose the right end on 024. The clearance, enclosure and review criteria are engineered with retrospective feedback. Screw bag structural Dice remains below 85%.
+
+```bash
+python -m normal_parts.mobile_clear "${roots[@]}" > normal_parts_mobile_clear_results.json
+python -m normal_parts.mobile_clear_results "${roots[@]}"
+python -m unittest tests.test_mobile_clear
+```
