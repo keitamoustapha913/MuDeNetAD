@@ -50,3 +50,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 python -m normal_parts.site_set_completion_check --joint-profiles "${roots[@]}"
 python -m unittest discover -s tests -p 'test_site*.py' -q
 ```
+
+## Fresh verification
+
+A fresh `--joint-profiles` run on all 1,568 photographs completed successfully. It reproduced the reported pooled logical Dice of 90.522 / 90.086%, pooled structural Dice of 87.329 / 86.466%, pooled combined Dice of 90.203 / 89.720% and per-photo combined means of 75.047 / 74.529%. The screw bag means also matched at 80.650 / 81.316% logical and 80.259 / 80.432% combined. Neither run flagged a healthy photo. This confirms aggregate scores for this checkpoint only. The later crop, material boundary, connector and single-part experiments are separate.

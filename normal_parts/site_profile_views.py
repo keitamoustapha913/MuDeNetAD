@@ -224,6 +224,7 @@ def evaluate(
     profile_direction=False,
     profile_interference=False,
     joint_profiles=False,
+    visibility=None,
 ):
     ranker = fit(
         (
@@ -305,8 +306,20 @@ def evaluate(
         third = max(rec[0][2] for rec in aligned[0][1])
         direction = site_profile_direction.direction(selected, pairs, scale, seed)
 
+    single = None
+    if visibility is not None:
+        from . import site_single_profile
+
+        single = site_single_profile.fit(
+            val, aligned[0][1], result, detector[3], visibility
+        )
+
     def verified():
         for i, group in enumerate(groups):
+            if single is not None and not result[-1][i, index]:
+                region = single(i, test[i], aligned[1][1][i])
+                if region is not None:
+                    group[4] = region
             mask = group[4]
             if review is not None and not result[-1][i, index]:
                 mask = review(i, test[i], aligned[1][1][i], mask)

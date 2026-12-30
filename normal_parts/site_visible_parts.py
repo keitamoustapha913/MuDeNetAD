@@ -252,6 +252,7 @@ def review(
     *,
     package_surfaces=False,
     component_edits=False,
+    visibility=None,
 ):
     """Review inventory alarms and optionally inspect package surfaces."""
     from . import site_template_completion as template
@@ -296,9 +297,12 @@ def review(
     def record(im):
         return refine(im, locate(im), radius, presence)
 
-    typical = np.median(maps(val, model)[:, 2].sum((1, 2)))
+    validation = maps(val, model)[:, 2]
+    typical = np.median(validation.sum((1, 2)))
     if typical <= 0:
         return lambda i, mask, complete=False: mask
+    if visibility is not None:
+        visibility.append((validation, lambda image: maps([image], model)[0, 2]))
     limits = (
         np.percentile([record(im)[2][-1].mean() for im in val], 90),
         np.percentile([(foreground(im)[0] & inner).sum() for im in val], 5),

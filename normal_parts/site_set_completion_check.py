@@ -83,6 +83,7 @@ def profile_scores(
     profile_direction=False,
     profile_interference=False,
     joint_profiles=False,
+    single_profile=False,
 ):
     from . import site_profile_completion as profiles
 
@@ -98,6 +99,7 @@ def profile_scores(
             return None
         model, pairs, selected = trained[:3]
         review = None
+        visibility = []
         if visible_group is not None:
             from . import site_visible_parts
 
@@ -110,6 +112,7 @@ def profile_scores(
                 seed,
                 package_surfaces=package_surfaces,
                 component_edits=component_edits,
+                **({"visibility": visibility} if single_profile else {}),
             )
         surplus = None
         if surplus_parts and review is not None:
@@ -137,6 +140,7 @@ def profile_scores(
                 profile_direction=profile_direction,
                 profile_interference=profile_interference,
                 joint_profiles=joint_profiles,
+                **({"visibility": visibility[0]} if visibility else {}),
                 attachment_identity=attachment_identity and review is not None,
                 blend_indices=trained[3]
                 if blended_parts and visible_group is not None
@@ -221,6 +225,7 @@ def template_scores(
     profile_direction=False,
     profile_interference=False,
     joint_profiles=False,
+    single_profile=False,
 ):
     from . import site_template_completion as template
 
@@ -255,6 +260,7 @@ def template_scores(
             profile_direction=profile_direction,
             profile_interference=profile_interference,
             joint_profiles=joint_profiles,
+            single_profile=single_profile,
             attachment_identity=attachment_identity,
         )
         if measured is not None:
@@ -647,9 +653,11 @@ def run(
     material_boundary=False,
     paired_margins=False,
     loose_ends=False,
+    single_profile=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    loose_ends = loose_ends or single_profile
     paired_margins = paired_margins or loose_ends
     material_boundary = material_boundary or paired_margins
     crop_inventory = crop_inventory or material_boundary
@@ -794,6 +802,7 @@ def run(
                 profile_direction=profile_direction,
                 profile_interference=profile_interference,
                 joint_profiles=joint_profiles,
+                single_profile=single_profile,
                 attachment_identity=attachment_identity,
             )
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
@@ -1163,6 +1172,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Infer a missing partner's extent from the surviving attachment and free link end",
     )
+    mode.add_argument(
+        "--single-profile",
+        action="store_true",
+        help="Check if opposite detections leave enough evidence for another part",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -1221,4 +1235,5 @@ if __name__ == "__main__":
         args.material_boundary,
         args.paired_margins,
         args.loose_ends,
+        args.single_profile,
     )
