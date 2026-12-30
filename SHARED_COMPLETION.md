@@ -820,3 +820,47 @@ for seed in 42 7; do
 done
 python -m normal_parts.paired_links_results "${roots[@]}"
 ```
+
+## Discovering item types by learning which counts stay constant
+
+After the link experiment, 27 logical breakfast boxes had no overlap at seed 42. Several of the largest misses contained three fruits in the right compartment. The material detector recognized fruit but could accept three of one type where healthy boxes had two of one type and one of another.
+
+The [new experiment](normal_parts/conserved_types.py) uses the existing material-region discovery on the first 24 normal examples as a screen and then on the full training set. For each region we compare circular boundaries at several radii. We measure how strongly brightness increases and color fades going outward, then remove nearby duplicate peaks. We select the region and radius with the strongest median response of the two leading peaks over 24 photos. The largest drop in median response across the full training set occurred after the third peak at radius 11 on 96 × 77 thumbnails. The weakest third peak exceeded the strongest fourth peak. Their midpoint supplies a count threshold.
+
+### Learning without fruit labels
+
+Each detected item supplies 54 color measurements. A small neural network assigns a probability to each item independently. Training penalizes variation in the sum of those probabilities across boxes and rewards variation between individual items. The second term discourages giving every item the same probability. We assume a binary distinction and learn the normal count from the most frequent prediction. The network receives neither fruit names nor a required two-to-one split.
+
+| Grouping method | Training boxes with the most frequent split |
+|---|---:|
+| Two groups by ordinary k-means on the same features | 200/351 |
+| Neural grouping with count consistency, either seed | 351/351 |
+
+Both networks recovered the same unordered split on all 62 healthy validation boxes. Seed 42 counted two positive items and seed 7 counted one. Group names are arbitrary. Consistent totals alone cannot prove semantic identification.
+
+We check each identity against the predictions on its 15 nearest normal examples. Mixed groups require unanimous agreement and uniform groups require at least 90%. Every item must be more than 95% confident in its assigned class. In seed 42 this removed a false alarm on healthy box 034. In seed 7 it also removed an overlapping prediction on logical box 045. These rules were informed by benchmark errors.
+
+### Breakfast-box results
+
+The quantity and identity controls use whole-region masks. Confirmation combines quantity with the checked identities. The final method narrows a mixed surplus to items of the overrepresented type. When an extra peak appears without a confirmed identity conflict, we exclude the normal item disks and retain strongly colored pixels near the extra peak. Every control preserves earlier nonempty masks. Pairs give seeds 42 / 7.
+
+| Method | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Healthy alarms |
+|---|---:|---:|---:|---:|
+| Previous | 77.74 / 77.78 | 60.16 / 60.16 | 73.95 / 73.99 | 0 / 0 |
+| Quantity | 79.83 / 79.88 | 55.72 / 55.72 | 74.29 / 74.33 | 0 / 0 |
+| Identity | 86.05 / 86.32 | 52.96 / 54.59 | 79.15 / 79.36 | 1 / 0 |
+| Confirmation | 86.79 / 86.84 | 55.72 / 55.72 | 80.10 / 80.13 | 0 / 0 |
+| Localized | 87.01 / 87.05 | 60.89 / 60.89 | 81.71 / 81.74 | 0 / 0 |
+
+Breakfast-box logical coverage rose from 56 to 67 of 83, and structural coverage rose from 13 to 16 of 90. Mean logical Dice per logical photo rose from 59.81 / 59.87% to 71.25 / 71.32%. The regional screen and learned count checks accepted only breakfast boxes. Round boundaries, two possible types, feature choices and mask rules remain engineered.
+
+Across all five products, pooled logical Dice reached 88.61 / 87.98%, structural Dice 49.55 / 50.22% and combined Dice 85.39 / 84.76%. Predictions overlapped 399 / 402 of 561 logical cases and 73 / 77 of 432 damaged products. Healthy alarms remained 0 / 1 out of 575. Mean combined Dice per defective photo was 39.33 / 39.75%. These retrospective scores leave substantial physical damage and individual-photo failures unresolved.
+
+Fresh fits from the original photos reproduced every entry at both seeds. The [archive](normal_parts_conserved_types_results.json.xz) retains discovery statistics and per-photo controls. The [recount](normal_parts/conserved_types_results.py) checks annotation totals and decision consistency. Use the same five roots.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.conserved_types "$seed" "${roots[@]}"
+done
+python -m normal_parts.conserved_types_results "${roots[@]}"
+```
