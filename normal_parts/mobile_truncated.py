@@ -62,6 +62,12 @@ def surplus(image, rows, view, ids, sizes, span):
         <= span
     ):
         return None
+    return visible_piece(image, view, ids, span)
+
+
+def visible_piece(image, view, ids, span):
+    pieces = view[0][ids]
+    center = np.median(pieces[:, 2:4], axis=0)
     length, width = np.median(pieces[:, :2], axis=0)
     axis = np.median(view[2][ids], axis=0)
     angle = float(np.degrees(np.arctan2(axis[1], axis[0])))

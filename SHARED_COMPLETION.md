@@ -2083,3 +2083,30 @@ python -m normal_parts.length_completion "${roots[@]}" | cmp - normal_parts_leng
 python -m normal_parts.length_completion_results "${roots[@]}"
 python -m unittest tests.test_length_completion
 ```
+
+## Recovering missing counts from partial inventories
+
+The previous fragment check chose between two lengths by counting contours. It also projected two short pieces to the longer size when both seemed incomplete. On bag 112, packaging marks resembled a complete long screw. The detector marked just 811 of 4,352 annotated pixels.
+
+The [replacement](normal_parts/length_recovery.py) learns the most common item count from groups of rotating contours in normal photos. It found two items in 98 of 120 sampled bags. During training we randomly hide any number of those items, including all of them. A small network receives the remaining counts by length class and predicts the missing counts. It can represent multiple copies of a length. The earlier single-item predictor remains responsible for incompatible combinations of complete parts.
+
+We reuse the normal end-order classifier and the score threshold calibrated on healthy images. We no longer reject every fragment just because contours resemble a full set. When no class has a predicted deficit of at least half a copy and the inventory is full, we mark the visible extra item. Otherwise we extend fragments to the longest plausible missing length to cover ambiguous assignments.
+
+The first version still accepted packaging marks. We learned the median and median absolute deviation of normal component centers on each axis. We now ignore apparent complete parts beyond the 97.5th percentile of standardized distance. We also exclude observations near the strongest fragment and limit additional projections to the remaining inventory capacity. This avoids counting a second weak fragment when only one item is missing.
+
+| Screw bag method | Mean logical Dice per image (%) | Logical overlap out of 137 |
+|---|---:|---:|
+| Previous two-length rule | 67.87 / 66.72 | 117 / 118 |
+| Reconstruct counts from all observations | 67.32 / 65.82 | 118 / 118 |
+| Filter positions and exclude only the strongest fragment | 68.69 / 67.71 | 119 / 120 |
+| Also limit projected fragments | 69.65 / 68.50 | 119 / 120 |
+
+Pairs show seeds 42 and 7. Both runs changed only three final masks. On logical 089 and 097 the detector recovered 2,020 and 2,031 pixels respectively. On 112 it captured 3,699 of 4,352 pixels, with 468 extra. The [five-product summary](FIVE_PRODUCT_PROGRESS.md#standalone-experiment-with-learned-components-and-engineered-checks) retains all 15 pooled passes at both seeds. Mean logical Dice across all five rose from 77.98 / 77.56% to 78.42 / 78.00%. Neither run flagged any of the 575 healthy products.
+
+Two fresh five-product collections returned identical records. A separate replay checked the old and new selections and all pooled scores at both seeds. The [recount](normal_parts/length_recovery_results.py) reuses earlier measurements and uses the old fragment archive only for comparison. Synthetic tests cover repeated copies in three length classes and two alternative inventories across four classes. They exercise count prediction only. The real experiment still requires at least two recurring lengths, searches for fragments shorter than the shortest normal class, and uses engineered contour and projection criteria. Only screw bags qualified. Test feedback informed development, so generalization remains unverified.
+
+```bash
+python -m normal_parts.length_recovery "${roots[@]}" | cmp - normal_parts_length_recovery_results.json
+python -m normal_parts.length_recovery_results "${roots[@]}"
+python -m unittest tests.test_length_recovery
+```

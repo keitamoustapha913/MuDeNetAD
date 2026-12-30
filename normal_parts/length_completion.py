@@ -18,7 +18,7 @@ from .mobile_partners import outline, width
 from .role_vacancy_check import GROUPS
 
 
-def groups(rows, sizes):
+def groups(rows, sizes, *, levels=3):
     d = abs(rows[:, :1] / sizes - 1)
     ids = np.flatnonzero(d.min(1) < 0.06)
     r = rows[ids]
@@ -37,7 +37,7 @@ def groups(rows, sizes):
     return [
         (int(kind[i]), ids[agree[i]])
         for i in result
-        if len(np.unique(r[agree[i], 5])) >= 3
+        if len(np.unique(r[agree[i], 5])) >= levels
     ]
 
 
@@ -167,18 +167,23 @@ def infer(model, view, items, sizes, span, image):
     ], predictions
 
 
-def collect(root):
-    images = [read(p) for p in sorted(root.glob("train/good/*.png"))[::3]]
-    rows = [ext.proposals(im) for im in images]
+def discover_sizes(rows):
     modes = ext.modes(rows)
     if len(modes) < 2:
         return None
-    sizes = np.array(
+    return np.array(
         [
             np.median(np.concatenate([r[abs(r[:, 0] / m - 1) < 0.06, 0] for r in rows]))
             for m in modes
         ]
     )
+
+
+def collect(root):
+    images = [read(p) for p in sorted(root.glob("train/good/*.png"))[::3]]
+    sizes = discover_sizes([ext.proposals(im) for im in images])
+    if sizes is None:
+        return None
 
     def observe(im):
         v = ext.crops(im, ext.proposals(im, min_ratio=1.65), sizes.min())
