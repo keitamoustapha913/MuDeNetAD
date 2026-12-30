@@ -31,6 +31,7 @@ from . import site_inventory_strips as strips
 from . import site_item_corruption as corruption_review
 from . import site_item_extent as extent_review
 from . import site_item_layers as layer_review
+from . import site_item_rings as ring_review
 from . import site_item_tone as item_review
 from . import site_length_context as length_review
 from . import site_local_mix as mix
@@ -196,7 +197,9 @@ def run(
     span_flow=False,
     support_flow=False,
     material_boundary=False,
+    item_rings=False,
 ):
+    material_boundary = material_boundary or item_rings
     support_flow = support_flow or material_boundary
     span_flow = span_flow or support_flow
     adaptive_extent = adaptive_extent or span_flow
@@ -372,6 +375,8 @@ def run(
         policies = support_flow_review.POLICIES
     if material_boundary:
         policies = boundary_review.POLICIES
+    if item_rings:
+        policies = ring_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -1125,6 +1130,12 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=boundary_review.POLICIES
                 )
+            if item_rings:
+                prior = counts[:, -1]
+                proposals = ring_review.inspect(root, paths, prior[:, 0], seed)
+                counts = palette.combine(
+                    prior, proposals, truth, policies=ring_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -1137,6 +1148,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--item-rings",
+        action="store_true",
+        help="Inspect dark marks using learned radial appearance",
+    )
     modes.add_argument(
         "--material-boundary",
         action="store_true",
@@ -1514,4 +1530,5 @@ if __name__ == "__main__":
         span_flow=args.span_flow,
         support_flow=args.support_flow,
         material_boundary=args.material_boundary,
+        item_rings=args.item_rings,
     )

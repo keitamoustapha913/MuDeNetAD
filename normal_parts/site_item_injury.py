@@ -11,7 +11,7 @@ from .discontinuity import SurfaceNet
 SIDE = 96
 
 
-def crops(image, points, radius):
+def crops(image, points, radius, *, spare=True):
     return np.stack(
         [
             cv.resize(
@@ -21,7 +21,7 @@ def crops(image, points, radius):
                 (SIDE, SIDE),
                 interpolation=cv.INTER_AREA,
             )
-            for p in points[:-1]
+            for p in (points[:-1] if spare else points)
         ]
     )
 

@@ -34,18 +34,34 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with learned layouts
 
-The [material boundary review](#how-far-did-the-material-move) narrowed six breakfast box outlines. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
+The [radial classifier](#small-dark-marks-on-repeated-items) recovered two missed breakfast boxes. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Juice bottle | 88.082 / 88.028 | 87.348 / 86.881 | 87.996 / 87.897 |
-| Breakfast box | 87.841 / 88.276 | 87.953 / 88.379 | 87.880 / 88.334 |
+| Breakfast box | 87.841 / 88.276 | 87.969 / 88.395 | 87.884 / 88.338 |
 | Screw bag | 95.319 / 94.208 | 85.360 / 85.125 | 95.113 / 94.023 |
 | Pushpins | 91.962 / 92.180 | 85.654 / 86.073 | 91.866 / 92.087 |
 | Splicing connectors | 95.492 / 95.432 | 85.815 / 85.956 | 94.971 / 94.919 |
-| **All five pooled** | **92.335 / 92.084** | **87.403 / 87.571** | **91.847 / 91.647** |
+| **All five pooled** | **92.335 / 92.084** | **87.413 / 87.581** | **91.848 / 91.648** |
 
-**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 400 / 402 of 432 damaged products and all 561 logical cases in both runs. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 78.275 / 78.224%. These are retrospective results with engineering choices informed by test failures.
+**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 402 / 404 of 432 damaged products and all 561 logical cases in both runs. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 78.365 / 78.314%. These are retrospective results with engineering choices informed by test failures.
+
+## Small dark marks on repeated items
+
+Breakfast boxes accounted for 20 of the 32 missed damaged products at seed 42. A natural stem can be as dark as damage. The [radial classifier](normal_parts/site_item_rings.py) compares color, variation and changes around concentric rings. A neural network learns from strong natural contrasts on healthy items and simulated dark spots at random sites. Only scores above the maximum on training and validation candidates can add a warning. A connected outline uses the contrast between the center and its surroundings.
+
+Use `--item-rings` in place of `--material-boundary`. The latter now uses [learned material compatibility](SITE_MATERIAL_CUT.md). Only empty predictions are eligible. Pairs show seeds 42 / 7.
+
+| Breakfast box | Previous | Contrast alone | Learned ring features |
+|---|---:|---:|---:|
+| Damaged photos with overlap out of 90 | 70 / 70 | 70 / 70 | 72 / 72 |
+| Mean structural Dice (%) | 53.227 / 52.621 | 53.227 / 52.621 | 54.226 / 53.619 |
+| Pooled structural Dice (%) | 87.953 / 88.379 | 87.953 / 88.379 | 87.969 / 88.395 |
+
+Refitting on cached crops reproduced the counts. The two outlines covered 310 of 772 and 107 of 550 annotated pixels, with no pixels outside either defect. Mean structural Dice across five products rose from 69.128 / 69.364% to 69.336 / 69.572%.
+
+Discovery also returned 18-pixel items on bottles. Upsampling them to 96 pixels produced 2 / 4 additional healthy alarms. The final review skips items smaller than the crop to avoid scoring interpolated texture. Three other products had no eligible layout. This restriction was introduced after observing the failures. The result is retrospective and the candidate scales and outline rules remain manually designed.
 
 ## How far did the material move?
 
