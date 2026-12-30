@@ -281,3 +281,31 @@ We refitted the models using the same fresh landmark arrays. The [archive](norma
 Nearest-center ownership with the distance limit performed best. It raised pushpin recall from 79.06 / 75.74% to 84.47 / 79.37% and precision from 83.95 / 83.16% to 84.21 / 83.24%. Across all candidates it improved 18 / 17 outlines and worsened 6 / 9. No alarm decisions changed. Screw bags still lacked eligible vacancies. This is a retrospective subset experiment and leaves the full detector unchanged.
 
 Run `python -m normal_parts.role_ownership 42 "${roots[@]}" --motion` and repeat with 7. Run `python -m normal_parts.role_motion_results` to verify the stored reference masks' pixel counts, candidate identities, thresholds and expansion counts.
+
+## Predicting a missing outline from the remaining parts
+
+A single outline per role cannot express that smaller parts tend to occur together. On the 360 healthy training assemblies at seed 42 the sums of foreground scores near the two connector landmarks had a correlation of 0.987 in an exploratory 40 by 40 crop. We tested whether this regularity helps on real vacancies.
+
+The [context model](normal_parts/role_context.py) takes 32 by 32 crops of neural foreground scores centered on discovered landmarks. For each role we remove its crop, average the remaining crops and train a small neural network to predict the removed crop as a correction to its training mean. Each crop spans 0.96 times the half-width of the original vacancy grid. Nearby parts may share image content. The role networks are fitted on the target product using only healthy examples. The earlier transferred position estimate and alarm gate stay fixed.
+
+On healthy validation photos we compare squared prediction error with always returning the training mean. We use the new outline only if the error falls by more than half. Otherwise both comparisons keep the nearest-center outline with movement recovery. Both new fields use the same grid, the connected region nearest the origin above 0.5 and the same projection. We explored thresholds on real connector errors and retained 0.5. We chose the validation cutoff after examining the early results, including mixed changes on bottles. This is a retrospective experiment.
+
+We refitted on the cached five-product landmarks. Only the two connector roles cleared the validation cutoff in both runs. Screw bags still lacked eligible vacancies. Mean logical Dice in percent includes rejected candidates as zeros.
+
+| Cases, seeds 42 / 7 | Movement control | Mean crop | Predicted crop |
+|---|---:|---:|---:|
+| Connectors, 12 / 12 | 67.04 / 67.09 | 66.39 / 66.50 | 69.70 / 69.55 |
+| All eligible, 57 / 58 | 81.45 / 79.13 | 81.31 / 79.01 | 82.01 / 79.64 |
+
+Compared with movement recovery, 7 / 8 logical outlines improved and 5 / 4 worsened. No alarm changed. Other products retained the movement control. This subset study leaves full-detector scores unchanged.
+
+For diagnosis only, translating each predicted connector outline by the rounded difference between the annotated and predicted pixel centroids with zero padding raised mean Dice to 81.75 / 85.43%. This requires ground truth and is unavailable at inference. The gap motivates learning position from richer surrounding evidence. Even after translation the outlines still overcover the target.
+
+Run the following with the same five roots, first for seed 42 and then for 7. The [audit](normal_parts/role_context_results.py) checks every previous mask count and score against the motion archive, then compares validation gains and changed pixel counts with the [compact archive](normal_parts_role_context_results.json).
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.role_ownership "$seed" "${roots[@]}" --context |
+    python -m normal_parts.role_context_results "$seed"
+done
+```

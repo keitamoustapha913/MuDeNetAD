@@ -90,16 +90,19 @@ def extensions(fields, shape, points, validation, vacancy, owner, seed):
     return additions
 
 
-def prepare(images, rows, vacancy, owner, seed):
-    fields = np.concatenate(
+def foreground(images, vacancy):
+    return np.concatenate(
         [
             vacancy.score(np.stack([descriptors(im) for im in batch]))
             for batch in np.array_split(images, 10)
             if len(batch)
         ]
     )
+
+
+def prepare(images, rows, vacancy, owner, seed, fields=None):
     return extensions(
-        fields,
+        foreground(images, vacancy) if fields is None else fields,
         images.shape[1:3],
         rows["train"][:, :-1, :2],
         rows["val"][:, :-1, :2],

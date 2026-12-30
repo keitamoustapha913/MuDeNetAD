@@ -78,12 +78,21 @@ def outlines(mask, role, centers, net):
     return mask, nearest, learned
 
 
-def evaluate(root, rows, validation, vacancy, memory, predict, net, additions=None):
+def evaluate(
+    root, rows, validation, vacancy, memory, predict, net, additions=None, context=None
+):
     methods = METHODS
     if additions is not None:
         from .role_motion import POLICIES, expand
 
         methods = POLICIES
+
+    if context is not None:
+        from .role_context import proposals
+
+        if additions is None:
+            raise ValueError("Context requires motion controls")
+        methods = (*methods, "mean_field", "context_field")
 
     def observe(im, c):
         role = np.linalg.norm(memory.centers - c, axis=1).argmin()
@@ -106,6 +115,11 @@ def evaluate(root, rows, validation, vacancy, memory, predict, net, additions=No
             options = outlines(mask, role, memory.centers, net)
             if additions is not None:
                 options = expand(options, additions[role])
+            if context is not None:
+                options = (
+                    *options,
+                    *proposals(vacancy, context, im, row[:-2, :2], role, c, options[3]),
+                )
             truth = (
                 np.zeros_like(mask)
                 if group == "good"
@@ -116,10 +130,13 @@ def evaluate(root, rows, validation, vacancy, memory, predict, net, additions=No
                 for name, proposal in zip(methods, options, strict=True)
             }
             images[group + "/" + path.stem] = [int(truth.sum()), counts]
-    return {"limits": dict.fromkeys(methods, limit), "images": images}
+    result = {"limits": dict.fromkeys(methods, limit), "images": images}
+    if context is not None:
+        result["explained"] = [model[2] for model in context]
+    return result
 
 
-def run(roots, seed, cache=None, *, motion=False):
+def run(roots, seed, cache=None, *, motion=False, context=False):
     if len(roots) < 2 or len({p.name for p in roots}) != len(roots):
         raise ValueError("Need distinct products")
     rows = [locate(root, seed) for root in roots] if cache is None else cache
@@ -147,10 +164,16 @@ def run(roots, seed, cache=None, *, motion=False):
         )
         net = fit(points[:i] + points[i + 1 :], seed)
         additions = None
-        if motion:
-            from .role_motion import prepare
+        models = None
+        if motion or context:
+            from .role_motion import foreground, prepare
 
-            additions = prepare(train, d, vacancy, net, seed)
+            fields = foreground(train, vacancy)
+            additions = prepare(train, d, vacancy, net, seed, fields)
+            if context:
+                from .role_context import learn
+
+                models = learn(vacancy, d, fields, val, seed)
         result = evaluate(
             root,
             d,
@@ -160,6 +183,7 @@ def run(roots, seed, cache=None, *, motion=False):
             lambda x, p=pred: p(x)["calibrated"],
             net,
             additions,
+            models,
         )
         results[root.name] = result
     return results
@@ -177,12 +201,13 @@ if __name__ == "__main__":
     parser.add_argument("seed", type=int)
     parser.add_argument("roots", nargs="+", type=Path)
     parser.add_argument("--motion", action="store_true")
+    parser.add_argument("--context", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     print(
         json.dumps(
-            run(args.roots, args.seed, motion=args.motion),
+            run(args.roots, args.seed, motion=args.motion, context=args.context),
             allow_nan=False,
             separators=(",", ":"),
         )
