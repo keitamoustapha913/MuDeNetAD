@@ -73,4 +73,24 @@ python -m normal_parts.site_moving_members --combined "${roots[@]}"
 python -m unittest tests.test_site_moving_members tests.test_site_region_prediction tests.test_site_set_completion tests.test_site_grid_resolution tests.test_site_transfer_residual
 ```
 
-The first run from disk reproduced the standalone comparison before adding the coverage printout. For the combined comparison, refitting both networks and wider variants from cached image grids and region assignments reproduced the prototype's predicted areas, reference areas and overlaps for all 1,568 photos, nine variants and both seeds. The full combined command has not been rerun from disk.
+The first run from disk reproduced the standalone comparison before adding the coverage printout. For the combined comparison, refitting both networks and wider variants from cached image grids and region assignments reproduced the prototype's predicted areas, reference areas and overlaps for all 1,568 photos, nine variants and both seeds. A fresh combined run from disk reproduced the nine reported comparisons at both seeds.
+
+## Does a moving member contain the right amount of material?
+
+The crop coverage bound for pushpin trays exceeds 95% mean logical Dice, yet the combined detector with moving and missing controls reached only 11 of 91 logical trays per seed. The object can move within a compartment. We tested keeping the distribution of color values while removing their order inside each crop. This deliberately sacrifices information about exact location.
+
+Run with `--combined --colors` to apply the following alternatives only when the full-image, moving and missing checks are all silent. With `--colors` alone the starting point omits the full-image check. Each alternative measures a single error norm over all 192 values in each eight by eight crop. It highlights the entire crop when the norm exceeds the largest healthy validation norm across all members. We compare the same peer model and the training average. Each network uses the same dimensions, initialization and batch order.
+
+The original representation keeps pixel positions. The sorted representation sorts each color channel independently. The final variant sorts brightness, channel range and red minus blue, multiplying the latter two by four before standardization. The derived channels are a separate feature choice. The sorting comparison between the original and sorted color channels needs no change of features.
+
+| Fallback after combined detector | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Mean combined Dice (%) | Logical hits / 561 | Healthy alarms / 575 |
+|---|---:|---:|---:|---:|---:|---:|
+| None | 37.418 / 37.467 | 27.236 / 29.594 | 36.750 / 36.827 | 14.216 / 14.301 | 198 / 194 | 47 / 43 |
+| Original, average | 37.510 / 37.278 | 28.780 / 31.076 | 37.108 / 36.962 | 14.477 / 14.533 | 199 / 196 | 48 / 44 |
+| Original, peers | 37.418 / 37.467 | 27.236 / 29.594 | 36.750 / 36.827 | 14.216 / 14.301 | 198 / 194 | 47 / 43 |
+| Sorted, average | 37.626 / 37.117 | 22.261 / 23.806 | 35.654 / 35.230 | 15.277 / 15.215 | 228 / 223 | 54 / 50 |
+| Sorted, peers | 39.818 / 40.565 | 25.793 / 28.368 | 38.589 / 39.171 | 15.832 / 16.052 | 232 / 228 | 55 / 49 |
+| Derived, average | 37.410 / 36.954 | 21.715 / 23.070 | 35.954 / 35.635 | 16.061 / 15.956 | 242 / 236 | 65 / 61 |
+| Derived, peers | 38.717 / 39.199 | 26.410 / 26.735 | 37.750 / 37.885 | 15.927 / 16.241 | 240 / 239 | 52 / 53 |
+
+Sorting recovered 34 logical photos per run over the original peer fallback. On pushpins alone, logical hits rose from 11 / 11 to 39 / 41 and logical Dice rose from 3.489 / 5.266% to 36.769 / 40.712%. Healthy tray alarms rose from 24 / 26 to 30 / 32. Sorting with the training average already reached 32 trays per run. Both the representation and learned context contribute. The added whole-crop alarms hurt pooled structural performance, so this remains an optional diagnostic. Refitting the sorted and derived classifiers from cached grids reproduced all prototype pixel counts for the four corresponding variants at both seeds. The final fallback scores used the ordered, checked pixel counts from those runs.

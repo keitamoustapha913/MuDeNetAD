@@ -57,3 +57,10 @@ class MovingTests(unittest.TestCase):
         out = moving.fill_empty(prior, extra)
         self.assertEqual(out[0].sum(), 3)
         self.assertTrue(out[1].all())
+
+    def test_distribution_is_invariant_to_pixel_order_within_member(self):
+        x = np.random.default_rng(42).normal(size=(3, 2, 64, 3)).astype("f")
+        a = moving.distributions(x.reshape(3, 2, -1))
+        b = moving.distributions(x[:, :, ::-1].reshape(3, 2, -1))
+        for first, second in zip(a, b, strict=True):
+            np.testing.assert_array_equal(first, second)

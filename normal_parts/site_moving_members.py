@@ -199,7 +199,35 @@ def combine(images, ref, boxes, n, m, seed, labels, maps):
     return np.concatenate([base[:, None], fill_empty(base, alternatives)], 1)
 
 
-def run(roots, combined=False):
+def distributions(x):
+    """Preserve the amount of each color without requiring an exact position."""
+    pixels = x.reshape(*x.shape[:2], 64, 3)
+    channels = np.stack(
+        [
+            pixels.mean(3),
+            np.ptp(pixels, axis=3) * 4,
+            (pixels[:, :, :, 2] - pixels[:, :, :, 0]) * 4,
+        ],
+        3,
+    )
+    return tuple(np.sort(a, axis=2).reshape(x.shape) for a in (pixels, channels))
+
+
+def distribution_masks(images, ref, boxes, n, m, seed):
+    centers = boxes[:, :, :2]
+    x = patches(images, ref, centers)
+    opts = []
+    for data in (x, *distributions(x)):
+        z, pred = model_regions(data, n, seed)
+        for err in (z, z - pred):
+            score = np.linalg.norm(err, axis=-1)
+            flags = score[m:] > score[:m].max()
+            mask = np.broadcast_to(flags[:, :, None, None], (*flags.shape, 8, 8))
+            opts.append(project_move(ref, centers[n + m :], mask))
+    return np.stack(opts, 1)
+
+
+def run(roots, combined=False, colors=False):
     totals = {42: [], 7: []}
     categories = []
     bounds = []
@@ -251,6 +279,12 @@ def run(roots, combined=False):
                 maps = combine(
                     images, ref, boxes, len(train), len(val), seed, labels, maps
                 )
+            if colors:
+                fallback = distribution_masks(
+                    images, ref, boxes, len(train), len(val), seed
+                )
+                base = maps[:, 4 if combined else 7]
+                maps = np.concatenate([base[:, None], fill_empty(base, fallback)], 1)
             counts = gr.compare_masks(maps, truth, shape)
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
@@ -277,5 +311,10 @@ if __name__ == "__main__":
         action="store_true",
         help="Compare fallback masks when the full-image prediction is empty",
     )
+    parser.add_argument(
+        "--colors",
+        action="store_true",
+        help="Compare whole-crop alarms with sorted feature distributions on empty predictions",
+    )
     args = parser.parse_args()
-    run(args.roots, args.combined)
+    run(args.roots, args.combined, args.colors)
