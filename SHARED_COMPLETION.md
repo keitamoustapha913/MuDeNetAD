@@ -2054,3 +2054,32 @@ python -m normal_parts.mobile_truncated "${roots[@]}" | cmp - normal_parts_mobil
 python -m normal_parts.mobile_truncated_results "${roots[@]}"
 python -m unittest tests.test_mobile_partners tests.test_mobile_truncated
 ```
+
+## Predicting a hidden length from an unordered set
+
+The previous duplicate detector assumed two normal lengths with one copy of each. It missed some bags even when independent contours showed two equal lengths. We tested whether normal observations alone could teach a network the number of items and which lengths belong together.
+
+The [new model](normal_parts/length_completion.py) discovers recurrent lengths at varying orientations. It groups overlapping contours that agree on their centers and axes across at least three brightness levels. We allowed less elongated proposals because touching parts can widen a contour. Each group contributes one observation regardless of orientation. Only screw bags qualified among the five products. Of 120 sampled normal training bags, 102 contained the most common number of detected pieces, which was two.
+
+Training hides each item in turn. The network sees a vector counting the remaining copies of each length class and predicts the hidden class. This removes any dependence on part order. We do not tell it to reject equal lengths. A synthetic test also exercises three items and four length classes with repeated copies in valid sets. That test checks the learning mechanism only.
+
+A washer touching a screw sometimes made a short screw look long. Voting by contour count alone failed to add any logical cases. We compared two checks on the estimated span. The first measures the weakest brightness along the center. The second trains a convolutional network on normal views and altered views sampled at 72% or 136% of the proposed length, holding one end fixed. Each check weights the difference between the predicted and observed class probabilities by the weakest item's support. We require a score above the largest corresponding normal training and validation response. When either check passes, we use the learned orientation to mark the interval between observed and predicted lengths.
+
+| Screw bag method | Mean logical Dice per bag (%) | Logical overlap out of 137 |
+|---|---:|---:|
+| Previous | 65.35 / 63.55 | 111 / 110 |
+| Add contour votes | 65.35 / 63.55 | 111 / 110 |
+| Add brightness continuity | 68.53 / 66.74 | 118 / 117 |
+| Add learned span verification | 66.43 / 66.69 | 114 / 118 |
+| Add either check | 69.01 / 67.62 | 120 / 120 |
+| Replace duplicate rule, either check | 67.87 / 66.72 | 117 / 118 |
+
+Pairs show seeds 42 and 7. The [recount](normal_parts/length_completion_results.py) compares adding proposals to empty predictions with replacing the earlier duplicate rule and replaying the shortened-part check. The replacement recovered 9 / 10 cases and lost 3 / 2. Both seeds lost 010 and 012. Seed 42 also lost 031. The replacement is the [research baseline](FIVE_PRODUCT_PROGRESS.md#standalone-experiment-with-learned-components-and-engineered-checks) because it removes the fixed two-size duplicate decision. Keeping both methods gave the best individual coverage. The separate fragment model still requires a normal pair, and contour grouping, acceptance tests and outline geometry remain engineered.
+
+Two full collections of this stage produced identical records. A separate replay of both alternatives checked all 15 pooled passes per seed and no alarms on 575 healthy products. Structural predictions were unchanged. Across all five products the replacement raised mean logical Dice from 77.37 / 76.79% to 77.98 / 77.56%. The evaluation reuses earlier measurements and includes benchmark feedback. It does not establish transfer to unseen products.
+
+```bash
+python -m normal_parts.length_completion "${roots[@]}" | cmp - normal_parts_length_completion_results.json
+python -m normal_parts.length_completion_results "${roots[@]}"
+python -m unittest tests.test_length_completion
+```
