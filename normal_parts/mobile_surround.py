@@ -196,6 +196,10 @@ def fit_inventory(root, seeds, *, radius_scale=4):
     fit = fit_geometry(root, radius_scale=radius_scale)
     if fit is None:
         return None
+    return train_inventory(fit, seeds)
+
+
+def train_inventory(fit, seeds):
     level, lengths, pairs, margin, read, locate_parts, ts, train, raw = fit
     labels = [targets(raw[i], pairs[i], locate_parts(train[i]), margin) for i in pairs]
     images = [color(raw[i]) for i in pairs]

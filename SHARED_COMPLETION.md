@@ -1794,3 +1794,34 @@ python -m normal_parts.mobile_novelty "${roots[@]}" > normal_parts_mobile_novelt
 python -m normal_parts.mobile_novelty_results "${roots[@]}"
 python -m unittest tests.test_mobile_novelty
 ```
+
+## Learning to complete partial foreground masks
+
+On photos 059 and 068 the foreground detector found reflective details but missed much of the darker material around them. A convex outline can connect those details, but also fills genuine holes. We compared it with a [convolutional network](normal_parts/mobile_expand.py) trained to restore incomplete outlines.
+
+From 145 normal photos with reliable inventory estimates we generated rough rectangles and disks around detected parts. We shrank each mask by a random amount and removed irregular patches. This left 837 / 841 nonempty training examples for seeds 42 / 7. The network receives the partial mask, grayscale appearance and local contrast. It predicts the original approximate mask. Random scaling of brightness and contrast simulates weaker reflections.
+
+We regenerated the foreground regions for every candidate in the earlier support archive and checked their counts. The network can grow a region only through connected pixels outside the assigned inventory. The [comparison](normal_parts/mobile_expand_results.py) reviews existing predictions between 80% and 125% of the foreground region area. This compares sizes only and does not guarantee spatial agreement.
+
+The default neural threshold is 0.5. We also tested 0.3 and retaining earlier predictions for enclosed holes larger than 5% of the region. Inspection of the errors suggested that bright regions often expanded too far. The last variant keeps the hole protection, returns to 0.5 and restricts completion to regions whose median brightness falls below the normal inventory discovery level.
+
+| Screw bag method | Structural Dice (%) | Mean per damaged photo (%) | Logical Dice (%) |
+|---|---:|---:|---:|
+| Previous | 80.17 / 79.71 | 70.46 / 69.20 | 89.60 / 87.65 |
+| Convex outline | 80.15 / 80.02 | 70.55 / 69.36 | 89.52 / 87.59 |
+| Neural completion | 80.61 / 80.32 | 70.76 / 69.49 | 89.55 / 87.60 |
+| Lower threshold | 80.57 / 80.22 | 70.72 / 69.41 | 89.53 / 87.58 |
+| Lower threshold with hole protection | 80.92 / 80.22 | 70.88 / 69.41 | 89.53 / 87.58 |
+| Dim regions with hole protection | 80.96 / 80.48 | 70.93 / 69.58 | 89.59 / 87.64 |
+
+On 068 the final variant recovered 3,402 / 4,030 of 4,985 affected pixels, up from 1,888 / 2,455. On 059 it recovered 2,248 / 2,490 of 2,664. These two examples account for the structural gain. Coverage remained 75 / 72 of 82. The logical changes cost about 0.01 percentage points in each run.
+
+The other four products had no applicable inventory model. Across five products pooled structural Dice reached 85.721 / 85.675% and combined Dice reached 89.872 / 89.183%. Healthy alarms remained zero across 575 photos. Two runs produced identical records. An independent sum using prior counts matched all three screw bag metrics for both seeds.
+
+The network learned from normal components, but the training outlines are geometric approximations. The selection rules reflect retrospective benchmark inspection. Prior stages use archived counts and the experimental system still falls short of 85% structural Dice on screw bags.
+
+```bash
+python -m normal_parts.mobile_expand "${roots[@]}" > normal_parts_mobile_expand_results.json
+python -m normal_parts.mobile_expand_results "${roots[@]}"
+python -m unittest tests.test_mobile_expand
+```
