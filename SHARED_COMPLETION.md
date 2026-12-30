@@ -1100,3 +1100,36 @@ for seed in 42 7; do
 done
 python -m normal_parts.enclosure_damage_results "${roots[@]}"
 ```
+
+## Locating paired components before checking their color
+
+The connector study missed 228,700 structural pixels at seed 42. Four photos alone accounted for 71,698 missed pixels. A support with little remaining orange color can disappear from a search based on vivid regions. The inventory then lacks the very component whose color needs checking.
+
+The [grayscale segmentation experiment](normal_parts/paired_instances.py) reuses the orientation check for two recurring colored regions in healthy images. Only connectors qualified. We use 320 × 160 views. We threshold the brightest channel at its training 40th percentile and open the result with an 11 × 11 square. We fit rectangles to components covering at least 1% of the image. All 360 training views gave two proposals. Their masks supply provisional labels without any real damage annotations.
+
+A four-layer convolutional network learns to reproduce these masks from random 32 × 32 grayscale crops of 160 × 80 training views. We separate connected regions above probability 0.5. We calibrate the rectangular proposals and neural predictions separately on healthy training and validation views. Each learns two median horizontal centers and a color threshold of 90% of the lowest observed mean channel range within a part.
+
+- For two regions, we mark a single region below its normal color threshold.
+- For three, we mark the region farthest from its nearest expected center.
+- The agreement control uses the neural mask only when the rectangle method also raises a warning in the same photo. It checks presence of a warning, without testing mask overlap. Otherwise the earlier prediction stays in place.
+
+| Connector method | Structural Dice (%) | Mean per damaged photo (%) | Overlap out of 85 |
+|---|---:|---:|---:|
+| Previous | 18.25 / 43.98 | 7.93 / 15.19 | 12 / 19 |
+| Rectangles with both checks | 71.83 / 71.83 | 23.99 / 23.99 | 28 / 28 |
+| Neural masks with color only | 67.32 / 67.31 | 21.72 / 21.88 | 26 / 26 |
+| Neural masks with both checks | 71.60 / 71.59 | 24.95 / 25.08 | 29 / 29 |
+| Both methods warn | 73.12 / 72.76 | 24.08 / 24.12 | 27 / 27 |
+
+Pairs give seeds 42 / 7. Most of the gain comes from locating the components independently of their color. We selected agreement for pooled Dice. It gave up two overlaps per run versus using the neural masks alone. All 12 discolored ends on photos 055 through 066 and the three extra objects on 048 through 050 received overlapping masks. Photo 080 illustrates the remaining problem with partial damage. At seed 42 the system predicted 7,572 pixels for a 2,123-pixel annotation. Photos 082, 081 and 077 have even larger errors. The next investigation should separate the smaller repeating elements within a support.
+
+Connector combined Dice reached 93.15 / 93.13%. Across all five products structural Dice reached 79.15 / 79.77%, with overlap on 145 / 140 of 432 damaged photos. Combined Dice reached 88.89 / 88.27%. No logical or healthy predictions changed. The study still uses engineered selection criteria, a pair assumption and test-informed design choices.
+
+Fresh fits from the photos reproduced both sets of [archived predictions and calibration values](normal_parts_paired_instances_results.json.xz). The [recount](normal_parts/paired_instances_results.py) checks the three candidate counts per photo and reconstructs the agreement control. Use the same five roots.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.paired_instances "$seed" "${roots[@]}"
+done
+python -m normal_parts.paired_instances_results "${roots[@]}"
+```
