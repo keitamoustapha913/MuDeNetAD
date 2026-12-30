@@ -34,6 +34,23 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with fewer manual rules
 
+The research question is how much of the inspection process the system can discover from healthy examples. The [shared detector](SITE_INVENTORY_ROUTE.md) uses [local comparisons](SITE_LOCAL_REFERENCE.md), [small patches](SITE_PATCH_RECOVERY.md) and [region contents](SITE_REGION_CONTENTS.md). We added two ways to revisit photos where it highlighted nothing. On bottles it can check whether the [fruit label agrees with the surrounding colors](SITE_PART_VOTE.md). On connectors it can check whether the [gap between parts agrees with their sizes](SITE_SPAN_VOTES.md).
+
+A fresh run from the original images reproduced the results for both checks together with `--spans`. Each pair shows seeds 42 and 7. Dice measures how closely the highlighted area matches the annotated defect. Pooled scores count pixels across photos, so large defects have more influence.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Juice bottle | 66.961 / 66.664 | 47.450 / 53.573 | 64.241 / 64.626 |
+| Breakfast box | 55.404 / 56.410 | 48.167 / 46.101 | 54.518 / 54.775 |
+| Screw bag | 90.089 / 84.736 | 7.806 / 8.472 | 86.672 / 81.629 |
+| Pushpins | 81.694 / 82.097 | 3.416 / 3.424 | 76.224 / 75.690 |
+| Splicing connectors | 57.885 / 56.361 | 19.450 / 21.578 | 56.010 / 53.652 |
+| **All five** | **72.180 / 70.739** | **34.677 / 35.805** | **68.730 / 67.130** |
+
+The two additions raised the number of defective photos with any correct overlap from 551 / 543 to 593 / 588 out of 993. Healthy alarms stayed at 55 / 49 out of 575. Only three of the 15 pooled targets passed in each run. Giving each defective photo equal weight yields 36.620 / 35.988% combined Dice. Physical damage remains particularly difficult. We saw overlap on only 149 / 148 of 432 damaged products. The benchmark informed development, and simple comparisons remained competitive with learned predictions.
+
+### Earlier experiments
+
 The separate [contrast inventory experiment](SITE_CONTRAST_INVENTORY.md) found a recurring group of four parts in screw bags. Learning their mix raised logical Dice from 35.063 / 30.987% for neural counting alone to 68.319 / 69.048%. The search did not establish reliable inventories across the other four products.
 
 The [length mask network](SITE_LENGTH_MASKS.md) learned from 223 healthy bags with clearly separated lengths. It raised standalone logical Dice to 78.235 / 73.368% and recovered 36 / 32 logical cases, with 3 / 4 more false alarms. Only screw bags qualified for this check.
