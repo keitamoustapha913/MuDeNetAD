@@ -957,3 +957,39 @@ for seed in 42 7; do
 done
 python -m normal_parts.texture_spread_results "${roots[@]}"
 ```
+
+## Predicting local appearance from a distant sample
+
+Bottles accounted for 413,379 incorrectly marked or missing structural pixels at seed 42. Several foreign objects in the neck triggered a fill-level warning covering the wrong area. Other bottles looked normal below the fruit label but had an unusual color above it. A single level or identity decision could not describe these changes.
+
+The [conditional comparison](normal_parts/material_residual.py) reuses the appearance groups and orientation learned from normal thumbnails. Only bottles qualified. We align the foreground horizontally at a working height of 320 pixels. A sample from the second material band selects the closest normal group. For each pixel in and above the first band we compare all three color channels against that group's mean, dividing absolute differences by their normal standard deviations plus 0.035 on the unit scale. We smooth the largest channel discrepancy with a Gaussian.
+
+The peak threshold is 1.12 times the largest healthy training or validation response through the first 68% of the band. It was 3.753 in both runs. Starting from a strong peak, the mask includes connected responses above 1.4 in regions larger than 15 working pixels. We distinguish two cases.
+
+- A strong peak above the usual material boundary can revise an existing prediction smaller than the square of the measured material width. This keeps broader warnings such as component exchanges.
+- A strong peak inside the material without an earlier peak only fills an empty prediction. This recovered eight partial color changes and one additional damaged bottle.
+
+### Does a learned filter improve the masks?
+
+We trained a small network on synthetic changes to normal views. One change extends the material upward across most of its width. Another introduces a colored obstruction with variable position, opacity, length and slope. The network receives twelve measurements of color differences, variation and shape. In the filtered runs it must favor the obstruction before we revise an earlier prediction above the boundary.
+
+| Bottle method | Structural Dice (%) | Mean per damaged photo (%) | Logical Dice (%) |
+|---|---:|---:|---:|
+| Previous | 51.88 / 54.95 | 18.69 / 18.70 | 88.42 / 87.75 |
+| Above boundary with neural filter | 59.98 / 62.80 | 30.93 / 30.62 | 88.42 / 87.75 |
+| Inside material only | 65.14 / 68.56 | 26.57 / 26.58 | 88.42 / 87.75 |
+| Both with neural filter | 71.86 / 75.03 | 38.81 / 38.49 | 88.42 / 87.75 |
+| Both without filter | 72.20 / 75.75 | 39.01 / 39.00 | 88.50 / 87.83 |
+
+Pairs give seeds 42 / 7. We retained the unfiltered comparison because it scored higher on both logical and structural localization. The filter rejected real obstructions, including structural photo 019. Revising some genuine level warnings also slightly improved logical Dice. The successful addition uses normal appearance statistics and engineered thresholds. This experiment provides no evidence of improvement from the new neural filter. Test failures informed these decisions.
+
+Bottle structural overlap increased from 31 / 30 to 48 / 47 of 94. Combined bottle Dice reached 86.32 / 86.30%. Across all five products, pooled logical Dice reached 89.93 / 89.15%, structural Dice 70.97 / 70.68% and combined Dice 88.13 / 87.35%. Mean combined Dice per defective photo was 47.49 / 47.66%. Structural predictions overlapped just 106 / 110 of 432 damaged products. Healthy alarms remained 0 / 1 out of 575.
+
+Fresh fits from the original photos reproduced every archived entry at both seeds. The [archive](normal_parts_material_residual_results.json.xz) retains the warning type, filter score, size limit and pixel counts for each candidate. The [recount](normal_parts/material_residual_results.py) checks those values against the earlier predictions. Use the same five roots.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.material_residual "$seed" "${roots[@]}"
+done
+python -m normal_parts.material_residual_results "${roots[@]}"
+```
