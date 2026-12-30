@@ -2,9 +2,17 @@
 
 import argparse
 import json
+import lzma
 from pathlib import Path
 
 import numpy as np
+
+
+def load_archive(path):
+    if path.suffix == ".xz":
+        with lzma.open(path) as stream:
+            return json.load(stream)
+    return json.loads(path.read_text())
 
 
 def metrics(record, condition, method):
@@ -126,8 +134,4 @@ if __name__ == "__main__":
     parser.add_argument("--resample", action="store_true")
     args = parser.parse_args()
     evaluate = resample if args.resample else summarize
-    print(
-        json.dumps(
-            evaluate(json.loads(args.archive.read_text())), allow_nan=False, indent=2
-        )
-    )
+    print(json.dumps(evaluate(load_archive(args.archive)), allow_nan=False, indent=2))

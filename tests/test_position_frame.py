@@ -78,7 +78,7 @@ class TestPositionFrame(unittest.TestCase):
         import json
         from pathlib import Path
 
-        from normal_parts.position_frame_results import summarize
+        from normal_parts.position_frame_results import load_archive, summarize
 
         def load(label):
             path = (
@@ -87,7 +87,10 @@ class TestPositionFrame(unittest.TestCase):
             )
             return json.loads(path.read_text())
 
-        data = load("position_frame")
+        data = load_archive(
+            Path(__file__).resolve().parents[1]
+            / "normal_parts_position_frame_results.json.xz"
+        )
         old = load("role_scan")
         full = load("composition_benchmark")["runs"]
         self.assertEqual(data.keys(), full.keys())

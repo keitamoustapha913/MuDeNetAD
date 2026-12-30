@@ -6929,7 +6929,7 @@ scores have not been replaced by this experiment.
 
 ### Reproducing the alignment experiment
 
-The [frame archive](normal_parts_position_frame_results.json) stores
+The [frame archive](normal_parts_position_frame_results.json.xz) stores
 the applied shift and both conditions for each image. Each method
 records horizontal and vertical offsets in pixels, followed by hit
 and predicted pixel counts when a nonempty mask exists. The archive

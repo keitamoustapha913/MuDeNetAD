@@ -61,9 +61,9 @@ class ArchiveTest(unittest.TestCase):
         from pathlib import Path
 
         root = Path(__file__).resolve().parents[1]
-        frames = json.loads(
-            (root / "normal_parts_position_frame_results.json").read_text()
-        )
+        from normal_parts.position_frame_results import load_archive
+
+        frames = load_archive(root / "normal_parts_position_frame_results.json.xz")
         codes = json.loads((root / "normal_parts_paired_code_results.json").read_text())
         self.assertEqual(set(codes), set(frames))
         for product, runs in frames.items():
