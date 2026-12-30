@@ -49,6 +49,7 @@ from . import site_spectrum as spectral
 from . import site_surplus_profiles as surplus
 from . import site_template_radius as sizes
 from . import site_texture_regions as texture
+from . import site_tint_context as tint_review
 from . import site_variant_envelope as envelope_review
 from .site_set_completion_check import report
 
@@ -155,7 +156,9 @@ def run(
     shaft_context=False,
     shaft_direction=False,
     chroma_outline=False,
+    tint_context=False,
 ):
+    chroma_outline = chroma_outline or tint_context
     shaft_direction = shaft_direction or chroma_outline
     shaft_context = shaft_context or shaft_direction
     partial_pairs = partial_pairs or shaft_context
@@ -270,6 +273,8 @@ def run(
         policies = direction_review.POLICIES
     if chroma_outline:
         policies = chroma_review.POLICIES
+    if tint_context:
+        policies = tint_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -803,6 +808,15 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=chroma_review.POLICIES
                 )
+            if tint_context:
+                proposals = (
+                    tint_review.inspect(root, paths, reviewers[seed], seed)
+                    if seed in reviewers
+                    else None
+                )
+                counts = palette.combine(
+                    counts[:, -1], proposals, truth, policies=tint_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -815,6 +829,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--tint-context",
+        action="store_true",
+        help="Inspect rare color patches with synthetic cast training",
+    )
     modes.add_argument(
         "--chroma-outline",
         action="store_true",
@@ -1066,4 +1085,5 @@ if __name__ == "__main__":
         shaft_context=args.shaft_context,
         shaft_direction=args.shaft_direction,
         chroma_outline=args.chroma_outline,
+        tint_context=args.tint_context,
     )

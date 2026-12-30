@@ -218,3 +218,17 @@ At inspection we keep connected regions that touch the original prediction and c
 | Probability above 0.35 | 82.062 / 82.131 | 71.351 / 72.126 | 76/82 |
 
 The two-seed replay refitted the outline network on normal data using the existing color models and incoming predictions. Repeating the fit returned identical counts for all 341 bags at each seed. Seven of eight changed masks improved in both runs. On thin object 064, Dice rose from 64.1 / 62.9% to 83.1 / 77.8%. On reflective object 062 it fell from 84.3 / 84.3% to 83.3 / 82.0%. The six completely missed damaged bags remained missed. Healthy and logical predictions stayed unchanged. The other four products retained their previous counts. To run the integrated pipeline from scratch use `--chroma-outline` instead of `--shaft-direction`.
+
+## Distinguishing stains from reflections
+
+A reflection can look colorful even on healthy metal. We counted how often each color channel was brightest inside the inventory region. Green won least often on normal bags. To avoid a few very bright pixels dominating a patch, we capped this channel's lead over the other two at its healthy 99.8th percentile (14 levels). A seven-pixel square must exceed the strongest average in normal training and validation (12.408 levels). Channel selection and limits come from healthy images. The patch size and percentile were engineering decisions informed by this benchmark.
+
+Three small networks each trained on 1,200 normal crops with simulated color shifts of different hues and intensities. They use brightness, color differences and texture at three scales. We retain connected positive regions that intersect strong color evidence. For small regions we also compare a more permissive boundary within a quarter of the learned component scale.
+
+| Method | Structural Dice (%) | Mean per damaged bag (%) | Bags with overlap |
+|---|---:|---:|---:|
+| Incoming | 82.062 / 82.131 | 71.351 / 72.126 | 76 / 76 |
+| Neural core | 82.628 / 82.397 | 72.211 / 73.218 | 76 / 77 |
+| With nearby context | 82.756 / 82.495 | 72.698 / 73.587 | 76 / 77 |
+
+We refitted the new stage for seeds 42 and 7 and replayed all 341 bags against existing decisions. Four damaged bags improved (048, 049, 052, 053). Three regressed (050, 056, 073). On 049, removing a second incorrect warning raised Dice from 36.0 / 50.2% to 75.7 / 78.1%. On 052 the second run recovered 318 of 321 pixels but included 250 extra pixels. Healthy and logical warnings stayed unchanged. Earlier product counts were retained for the other four categories. These are development results. Use `--tint-context` in place of `--chroma-outline` for the integrated run.
