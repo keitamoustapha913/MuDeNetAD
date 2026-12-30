@@ -50,3 +50,27 @@ We also train a small neural network on the ends of the same normal spans. The p
 Both endpoint variants changed ten predictions in each run. They recovered four logical cases per seed and three / four physical cases. The directional classifier improved outline precision on aggregate without changing the number of hits. Mean structural Dice reached 58.838 / 59.693%. Fourteen damaged bags still had no overlap in each run.
 
 The full command above refitted the inventory and reproduced the conflict comparison at both seeds. We separately refitted the endpoint models from normal images, reloaded all 341 test photos, and replayed the endpoint comparison using the preceding counts. Replace `--inventory-conflicts` with `--end-roles` to run both stages together.
+
+## Learning the depth of an edge cut
+
+Two damaged bags had a complete inventory and no warning. Their silhouettes bent inward along the edge. A fold in healthy packaging can produce a similar bend. We tested whether learning from simulated cuts could separate damage from normal variation.
+
+The optional `--edge-depth` review keeps every existing nonempty prediction. It uses the same inventory qualification as the endpoint review. We rechecked all five normal training sets. Only screw bags passed the initial mode test with a score above 0.5.
+
+1. Estimate the background from the image border and extract the largest bright connected silhouette. Fit a straight line to each side, repeatedly excluding distant points. Record how far the actual boundary lies inside each line.
+2. Add random curved indentations to profiles from 360 healthy training photos. A one-dimensional convolutional network learns to predict the added depth at each location. For comparison, the raw baseline uses the measured distance from the fitted line.
+3. Average each estimate over 48 pixels at the working resolution. Each method must exceed its own largest response on the training and 60 validation photos. Restore the strongest connected interval to image coordinates and fill the gap between the observed edge and its estimated original position.
+
+The first prototype used a fixed fraction of each side and validation examples alone for calibration. It would have triggered on eight healthy test bags with empty predictions in seed 42. A common span in image pixels makes short and long sides comparable. Including training profiles in calibration protects against rare normal folds.
+
+| Method | Structural Dice (%) | Mean per damaged bag (%) | Damaged bags with overlap | Healthy alarms |
+|---|---:|---:|---:|---:|
+| Endpoint review | 72.958 / 73.170 | 58.838 / 59.693 | 68 / 68 | 1 / 0 |
+| Raw distance | 73.853 / 74.071 | 59.917 / 60.772 | 69 / 69 | 1 / 0 |
+| Learned depth | 74.294 / 74.553 | 60.879 / 61.775 | 70 / 70 | 1 / 0 |
+
+Pairs show seeds 42 and 7. Both methods recovered structural image 015. Only the network recovered 012, with 1,126 / 1,116 overlapping pixels out of 1,544. On 015 the raw estimate covered slightly more true pixels. No logical prediction changed. The neural advantage rests on one additional example, with a score only about 0.07 / 0.10 pixels above the cutoff. Twelve damaged bags still had zero overlap in each run.
+
+The replay refitted the edge models and evaluated 341 photos at each seed, keeping previous counts for the other four products. The silhouette, straight sides, synthetic cut shapes and scoring window are engineered assumptions. We used test failures to guide design. This comparison cannot establish performance on unseen products.
+
+To run the entire screw bag comparison from scratch, use the reproduction command above with `--edge-depth` in place of `--inventory-conflicts`.

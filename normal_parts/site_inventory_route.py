@@ -15,6 +15,7 @@ from . import site_cell_palette as palette
 from . import site_cell_pose as poses
 from . import site_chroma_profile as color_extent
 from . import site_color_inventory as colors
+from . import site_edge_depth as edge_review
 from . import site_end_roles as end_review
 from . import site_erased_inventory as inventory
 from . import site_exterior_patch as exposure
@@ -139,7 +140,9 @@ def run(
     surplus_profiles=False,
     inventory_conflicts=False,
     end_roles=False,
+    edge_depth=False,
 ):
+    end_roles = end_roles or edge_depth
     inventory_conflicts = inventory_conflicts or end_roles
     surplus_profiles = surplus_profiles or inventory_conflicts
     length_context = length_context or surplus_profiles
@@ -227,6 +230,8 @@ def run(
         policies = conflict_review.POLICIES
     if end_roles:
         policies = end_review.POLICIES
+    if edge_depth:
+        policies = edge_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -659,6 +664,16 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=end_review.POLICIES
                 )
+            if edge_depth:
+                prior = counts[:, -1]
+                proposals = (
+                    edge_review.inspect(root, paths, prior[:, 0], seed)
+                    if seed in reviewers
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=edge_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -671,6 +686,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--edge-depth",
+        action="store_true",
+        help="Estimate missing edge material from synthetic cuts in healthy outlines",
+    )
     modes.add_argument(
         "--end-roles",
         action="store_true",
@@ -868,4 +888,5 @@ if __name__ == "__main__":
         surplus_profiles=args.surplus_profiles,
         inventory_conflicts=args.inventory_conflicts,
         end_roles=args.end_roles,
+        edge_depth=args.edge_depth,
     )

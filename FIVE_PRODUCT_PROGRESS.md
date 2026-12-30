@@ -34,18 +34,18 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with learned layouts
 
-The [inventory and endpoint reviews](SITE_INVENTORY_CONFLICTS.md) compare conflicting warnings, follow connected material and learn the appearance of each end of a part. Only screw bags qualified. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
+The [edge depth experiment](SITE_INVENTORY_CONFLICTS.md#learning-the-depth-of-an-edge-cut) estimates how much material is missing from a silhouette. It leaves existing warnings intact. Only screw bags qualified. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Juice bottle | 88.082 / 88.028 | 87.348 / 86.881 | 87.996 / 87.897 |
 | Breakfast box | 85.854 / 86.263 | 85.880 / 85.866 | 85.871 / 86.208 |
-| Screw bag | 94.846 / 91.903 | 72.958 / 73.170 | 94.411 / 91.537 |
+| Screw bag | 94.846 / 91.903 | 74.294 / 74.553 | 94.432 / 91.561 |
 | Pushpins | 91.962 / 92.180 | 85.654 / 86.073 | 91.866 / 92.087 |
 | Splicing connectors | 95.492 / 95.432 | 85.133 / 85.352 | 94.940 / 94.895 |
-| **All five pooled** | **91.706 / 90.857** | **85.321 / 85.260** | **91.090 / 90.329** |
+| **All five pooled** | **91.706 / 90.857** | **85.394 / 85.336** | **91.097 / 90.336** |
 
-**14 of 15 product targets passed at both seeds.** Pooling all five products clears all three thresholds, but screw bag structural Dice remains below 85%. Predictions overlapped 360 / 354 of 432 damaged products and 545 / 537 of 561 logical cases. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 72.681 / 71.756%. These are retrospective results with engineering choices informed by test failures.
+**14 of 15 product targets passed at both seeds.** Pooling all five products clears all three thresholds, but screw bag structural Dice remains below 85%. Predictions overlapped 362 / 356 of 432 damaged products and 545 / 537 of 561 logical cases. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 72.849 / 71.928%. These are retrospective results with engineering choices informed by test failures.
 
 ## Previous surplus review
 
