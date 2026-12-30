@@ -53,3 +53,22 @@ class SingleProfileTest(unittest.TestCase):
         self.assertIsNone(
             single.fit(self.image[None], [self.record], result, 5, ([prob], None))
         )
+
+    def test_learned_review_ignores_second_direction_but_checks_texture(self):
+        pts = np.array(
+            [[[60, 60, 1], [190, 60, 1], [60, 140, 1], [190, 140, 1], [0, 0, 0]]], float
+        )
+        result = [pts, pts, pts], 0.5, 8, None, None
+        self.record[2][1, 24, :, 1] += 30
+        with patch.object(single, "evidence", return_value=np.array([0, 12])):
+            review = single.fit(
+                self.image[None],
+                [self.record],
+                result,
+                5,
+                ([None], lambda im: True),
+                missing=lambda probability, record: probability,
+            )
+        with patch.object(single.site_pair_support, "residual", side_effect=[11, 12]):
+            self.assertTrue(review(0, self.image, self.record).any())
+            self.assertIsNone(review(0, self.image, self.record))

@@ -225,6 +225,7 @@ def evaluate(
     profile_interference=False,
     joint_profiles=False,
     visibility=None,
+    profile_erasure=False,
 ):
     ranker = fit(
         (
@@ -310,9 +311,17 @@ def evaluate(
     if visibility is not None:
         from . import site_single_profile
 
-        single = site_single_profile.fit(
-            val, aligned[0][1], result, detector[3], visibility
-        )
+        missing = None
+        if profile_erasure:
+            from . import site_profile_erasure
+
+            missing = site_profile_erasure.fit(
+                selected, pairs, detector[3], visibility, aligned[0][1], seed
+            )
+        if not profile_erasure or missing is not None:
+            single = site_single_profile.fit(
+                val, aligned[0][1], result, detector[3], visibility, missing=missing
+            )
 
     def verified():
         for i, group in enumerate(groups):

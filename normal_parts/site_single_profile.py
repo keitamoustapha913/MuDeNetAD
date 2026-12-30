@@ -6,11 +6,15 @@ import numpy as np
 from . import site_pair_support, site_profile_inventory, site_template_completion
 
 
-def evidence(image, record, points, probability, inner, scale, width):
-    """Measure what's left after accounting for the strongest detected segment."""
+def strongest(record):
     _, ends, grids = record
     stop = np.clip(ends[0], 0, grids.shape[2] - 1)
-    segment = grids[0, 24, [5, stop]]
+    return grids[0, 24, [5, stop]]
+
+
+def evidence(image, record, points, probability, inner, scale, width):
+    """Measure what's left after accounting for the strongest detected segment."""
+    segment = strongest(record)
     mask = np.zeros(inner.shape, "B")
     cv.line(mask, *np.rint(segment).astype(int), 1, round(1.9 * scale))
     covered = cv.resize(
@@ -21,7 +25,7 @@ def evidence(image, record, points, probability, inner, scale, width):
     return np.array([mass, texture])
 
 
-def fit(validation, records, result, scale, visibility):
+def fit(validation, records, result, scale, visibility, *, missing=None):
     points, limit, radius, _, _ = result
     shape = validation.shape[1:3]
     region = site_template_completion.enclosure(points[0], radius, shape)
@@ -39,12 +43,20 @@ def fit(validation, records, result, scale, visibility):
         ]
     )
     minimum = reference.min(0)
-    if not (minimum > 0).all():
+    if minimum[1] <= 0 or (missing is None and minimum[0] <= 0):
         return None
 
     def review(i, image, record):
         pts = points[2][i]
         if not pts[-1, 2] <= limit < pts[-2, 2]:
+            return None
+        if missing is not None:
+            segment = strongest(record)
+            texture = site_pair_support.residual(
+                image, pts, [segment], inner, scale, width
+            )
+            if texture < minimum[1] and missing(predict(image), record):
+                return region
             return None
         if site_profile_inventory.distances(record)[0, 1] >= 1.5 * scale:
             return None

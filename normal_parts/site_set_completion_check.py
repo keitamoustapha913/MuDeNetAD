@@ -84,6 +84,7 @@ def profile_scores(
     profile_interference=False,
     joint_profiles=False,
     single_profile=False,
+    profile_erasure=False,
 ):
     from . import site_profile_completion as profiles
 
@@ -140,7 +141,11 @@ def profile_scores(
                 profile_direction=profile_direction,
                 profile_interference=profile_interference,
                 joint_profiles=joint_profiles,
-                **({"visibility": visibility[0]} if visibility else {}),
+                **(
+                    {"visibility": visibility[0], "profile_erasure": profile_erasure}
+                    if visibility
+                    else {}
+                ),
                 attachment_identity=attachment_identity and review is not None,
                 blend_indices=trained[3]
                 if blended_parts and visible_group is not None
@@ -226,6 +231,7 @@ def template_scores(
     profile_interference=False,
     joint_profiles=False,
     single_profile=False,
+    profile_erasure=False,
 ):
     from . import site_template_completion as template
 
@@ -261,6 +267,7 @@ def template_scores(
             profile_interference=profile_interference,
             joint_profiles=joint_profiles,
             single_profile=single_profile,
+            profile_erasure=profile_erasure,
             attachment_identity=attachment_identity,
         )
         if measured is not None:
@@ -654,9 +661,11 @@ def run(
     paired_margins=False,
     loose_ends=False,
     single_profile=False,
+    profile_erasure=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    single_profile = single_profile or profile_erasure
     loose_ends = loose_ends or single_profile
     paired_margins = paired_margins or loose_ends
     material_boundary = material_boundary or paired_margins
@@ -803,6 +812,7 @@ def run(
                 profile_interference=profile_interference,
                 joint_profiles=joint_profiles,
                 single_profile=single_profile,
+                profile_erasure=profile_erasure,
                 attachment_identity=attachment_identity,
             )
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
@@ -1177,6 +1187,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Check if opposite detections leave enough evidence for another part",
     )
+    mode.add_argument(
+        "--profile-erasure",
+        action="store_true",
+        help="Learn missing parts by hiding individual components on healthy maps",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -1236,4 +1251,5 @@ if __name__ == "__main__":
         args.paired_margins,
         args.loose_ends,
         args.single_profile,
+        args.profile_erasure,
     )
