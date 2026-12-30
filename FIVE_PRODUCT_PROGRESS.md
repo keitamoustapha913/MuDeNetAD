@@ -34,7 +34,7 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with learned layouts
 
-The [span model](#small-marks-on-a-moving-span) recovered six and seven more damaged connectors. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
+The [support model](#damage-at-the-ends-of-an-assembly) recovered another three and four damaged connectors. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
@@ -42,10 +42,24 @@ The [span model](#small-marks-on-a-moving-span) recovered six and seven more dam
 | Breakfast box | 85.854 / 86.263 | 87.953 / 88.379 | 86.347 / 86.784 |
 | Screw bag | 95.319 / 94.208 | 85.360 / 85.125 | 95.113 / 94.023 |
 | Pushpins | 91.962 / 92.180 | 85.654 / 86.073 | 91.866 / 92.087 |
-| Splicing connectors | 95.492 / 95.432 | 85.235 / 85.455 | 94.945 / 94.899 |
-| **All five pooled** | **91.861 / 91.613** | **87.343 / 87.519** | **91.417 / 91.220** |
+| Splicing connectors | 95.492 / 95.432 | 85.815 / 85.956 | 94.971 / 94.919 |
+| **All five pooled** | **91.861 / 91.613** | **87.403 / 87.571** | **91.423 / 91.224** |
 
-**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 397 / 398 of 432 damaged products and all 561 logical cases in both runs. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 77.794 / 77.708%. These are retrospective results with engineering choices informed by test failures.
+**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 400 / 402 of 432 damaged products and all 561 logical cases in both runs. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 78.015 / 77.963%. These are retrospective results with engineering choices informed by test failures.
+
+## Damage at the ends of an assembly
+
+The span model looks between the supports. It missed broken or crushed material at the ends. The [support model](normal_parts/site_support_flow.py) aligns both ends in a common orientation and compares each patch with healthy examples of the same support size at the same location. One neural normalizing flow learns the distribution of these differences across sizes.
+
+Use `--support-flow` in place of `--span-flow`. The first check scores unusual patches directly. The second asks whether the same neighborhood is also unusually bright and textured. Each must exceed its own maximum on healthy training and validation images. The combined policy prefers the second outline when available and otherwise uses the first. Only empty predictions are eligible.
+
+| Splicing connectors | Previous | Neural score | With light and texture | Combined policy |
+|---|---:|---:|---:|---:|
+| Damaged photos with overlap out of 85 | 78 / 79 | 80 / 82 | 80 / 81 | 81 / 83 |
+| Mean structural Dice (%) | 60.655 / 61.858 | 62.289 / 63.888 | 62.223 / 63.446 | 63.231 / 64.834 |
+| Pooled structural Dice (%) | 85.235 / 85.455 | 85.442 / 85.578 | 85.603 / 85.826 | 85.815 / 85.956 |
+
+Fresh fits reviewed all 312 connector cases at both seeds. No healthy connector was flagged. One recovery in the second run covered only 889 of 2,741 annotated pixels and marked another 1,619 outside the defect. Across five products mean structural Dice reached 69.128 / 69.364%. The earlier support discovery check qualified only connectors. Registration, patch measurements and outline selection remain engineered and the evaluation is retrospective.
 
 ## Small marks on a moving span
 

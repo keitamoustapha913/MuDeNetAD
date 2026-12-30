@@ -62,6 +62,7 @@ from . import site_short_pair as short_review
 from . import site_span_flow as span_flow_review
 from . import site_span_votes as span_votes
 from . import site_spectrum as spectral
+from . import site_support_flow as support_flow_review
 from . import site_surface_flow as surface_review
 from . import site_surplus_profiles as surplus
 from . import site_template_radius as sizes
@@ -192,7 +193,9 @@ def run(
     item_extent=False,
     adaptive_extent=False,
     span_flow=False,
+    support_flow=False,
 ):
+    span_flow = span_flow or support_flow
     adaptive_extent = adaptive_extent or span_flow
     item_extent = item_extent or adaptive_extent
     item_layers = item_layers or item_extent
@@ -362,6 +365,8 @@ def run(
         policies = extent_policies
     if span_flow:
         policies = span_flow_review.POLICIES
+    if support_flow:
+        policies = support_flow_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -1103,6 +1108,12 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=span_flow_review.POLICIES
                 )
+            if support_flow:
+                prior = counts[:, -1]
+                proposals = support_flow_review.inspect(root, paths, prior[:, 0], seed)
+                counts = palette.combine(
+                    prior, proposals, truth, policies=support_flow_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -1115,6 +1126,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--support-flow",
+        action="store_true",
+        help="Inspect aligned supports using learned surface variation",
+    )
     modes.add_argument(
         "--span-flow",
         action="store_true",
@@ -1480,4 +1496,5 @@ if __name__ == "__main__":
         item_extent=args.item_extent,
         adaptive_extent=args.adaptive_extent,
         span_flow=args.span_flow,
+        support_flow=args.support_flow,
     )
