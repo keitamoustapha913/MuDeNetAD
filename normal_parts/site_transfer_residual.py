@@ -68,10 +68,15 @@ class Reference:
         return torch.from_numpy(values.transpose(0, 3, 1, 2).copy()).float()
 
 
-def examples(train):
-    ref = Reference.learn(train[:-48])
+def training_edits(train):
     clean = train[-48:]
     modified, masks = edits(np.tile(clean, (3, 1, 1, 1)), 113)
+    return clean, modified, masks
+
+
+def examples(train):
+    ref = Reference.learn(train[:-48])
+    clean, modified, masks = training_edits(train)
     inputs = ref.inputs(np.concatenate([clean, modified]))
     truth = np.concatenate([np.zeros(clean.shape[:3], bool), masks])
     return inputs, torch.from_numpy(truth).float()
