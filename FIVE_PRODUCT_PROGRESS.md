@@ -34,18 +34,32 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with learned layouts
 
-The [region model](#learning-which-textures-belong-together) recovered one and five more damaged breakfast boxes. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
+The [variation check](#when-a-region-looks-too-uniform) recovered three more damaged breakfast boxes in both runs. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Juice bottle | 88.082 / 88.028 | 87.348 / 86.881 | 87.996 / 87.897 |
-| Breakfast box | 85.854 / 86.263 | 86.563 / 87.013 | 86.026 / 86.466 |
+| Breakfast box | 85.854 / 86.263 | 87.184 / 87.629 | 86.168 / 86.608 |
 | Screw bag | 95.319 / 94.208 | 85.360 / 85.125 | 95.113 / 94.023 |
 | Pushpins | 91.962 / 92.180 | 85.654 / 86.073 | 91.866 / 92.087 |
 | Splicing connectors | 95.492 / 95.432 | 85.133 / 85.352 | 94.940 / 94.895 |
-| **All five pooled** | **91.861 / 91.613** | **86.485 / 86.674** | **91.338 / 91.141** |
+| **All five pooled** | **91.861 / 91.613** | **86.862 / 87.048** | **91.373 / 91.176** |
 
-**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 386 of 432 in each run damaged products and all 561 logical cases in both runs. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 76.667 / 76.596%. These are retrospective results with engineering choices informed by test failures.
+**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 389 of 432 in each run damaged products and all 561 logical cases in both runs. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 76.913 / 76.842%. These are retrospective results with engineering choices informed by test failures.
+
+## When a region looks too uniform
+
+An individual patch can look plausible while a whole area lacks the normal mix of colors. The [variation check](normal_parts/site_region_spread.py) uses the same automatically grouped regions as the neural texture model. For each group it learns how much brightness and color vary across neighboring patches in healthy photos. A neighborhood must be more uniform than every healthy example in its group. A less restrictive healthy percentile then determines how far the outline grows.
+
+Use `--region-spread` in place of `--region-flow`. We tested both prior runs on all 275 breakfast box photos. Only predictions smaller than a three-by-three patch window could change.
+
+| Breakfast box | Previous | 3 × 3 | 5 × 5 | Stronger response |
+|---|---:|---:|---:|---:|
+| Damaged boxes with overlap out of 90 | 65 / 65 | 67 / 67 | 67 / 67 | 68 / 68 |
+| Mean structural Dice (%) | 45.530 / 45.681 | 47.026 / 47.177 | 47.386 / 47.537 | 48.247 / 48.398 |
+| Pooled structural Dice (%) | 86.563 / 87.013 | 86.848 / 87.296 | 87.121 / 87.567 | 87.184 / 87.629 |
+
+Both runs filled two empty predictions and corrected one misplaced outline. Healthy alarms and logical results were unchanged. Across five products, mean structural Dice reached 66.596 / 66.788%. The check is statistical. Window sizes, interior margins and the 0.01st percentile for outline growth remain manual choices informed by this benchmark.
 
 ## Learning which textures belong together
 

@@ -50,6 +50,7 @@ from . import site_periodic_tint as periodic_review
 from . import site_region_contents as contents
 from . import site_region_flow as region_flow_review
 from . import site_region_prediction as regions
+from . import site_region_spread as spread_review
 from . import site_registered_identity as registered
 from . import site_registered_parts as tracked_parts
 from . import site_repeat_gap as repeat_review
@@ -183,7 +184,9 @@ def run(
     surface_flow=False,
     edge_tensor=False,
     region_flow=False,
+    region_spread=False,
 ):
+    region_flow = region_flow or region_spread
     edge_tensor = edge_tensor or region_flow
     surface_flow = surface_flow or edge_tensor
     inventory_evidence = inventory_evidence or surface_flow
@@ -339,6 +342,8 @@ def run(
         policies = tensor_review.POLICIES
     if region_flow:
         policies = region_flow_review.POLICIES
+    if region_spread:
+        policies = spread_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -1042,6 +1047,16 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=region_flow_review.POLICIES
                 )
+            if region_spread:
+                prior = counts[:, -1]
+                proposals = (
+                    spread_review.inspect(root, paths, prior[:, 0])
+                    if prepared is not None
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=spread_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -1054,6 +1069,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--region-spread",
+        action="store_true",
+        help="Learn how much texture variation each region normally contains",
+    )
     modes.add_argument(
         "--region-flow",
         action="store_true",
@@ -1389,4 +1409,5 @@ if __name__ == "__main__":
         surface_flow=args.surface_flow,
         edge_tensor=args.edge_tensor,
         region_flow=args.region_flow,
+        region_spread=args.region_spread,
     )
