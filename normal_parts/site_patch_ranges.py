@@ -106,6 +106,13 @@ def training(train, w, *, balanced=False):
     return gr.training_crops(inputs.float().log1p(), y, 1)
 
 
+def visible_labels(x, y):
+    """Exclude synthetic positives with zero evidence in both 3x3 layers' field."""
+    signal = x.amax(1, keepdim=True)
+    visible = F.max_pool2d(signal, 5, 1, 2)[:, 0] > 0
+    return x, y * visible
+
+
 def neural(sources, x, seed, channels):
     model = tr.fit([(a[:, channels], b) for a, b in sources], seed)
     return np.concatenate(
@@ -156,7 +163,7 @@ def fill_empty(base, extra):
     return np.concatenate([base[:, None], filled], axis=1)
 
 
-def run(roots, inventory=False, *, specialists=False, balanced=False):
+def run(roots, inventory=False, *, specialists=False, balanced=False, visible=False):
     comparison = compare
     if specialists:
         from .site_patch_specialists import compare as comparison
@@ -170,6 +177,21 @@ def run(roots, inventory=False, *, specialists=False, balanced=False):
             [gr.read_grid(p) for p in sorted(root.glob("train/good/*.png"))]
         )
         groups[root] = training(train, w, balanced=balanced)
+        if visible:
+            x, y = groups[root]
+            groups[root] = visible_labels(x, y)
+            kept = groups[root][1]
+            for i, kind in enumerate(("color", "move", "replace")):
+                original = y[48 + i :: 3].sum()
+                remaining = kept[48 + i :: 3].sum()
+                print(
+                    root.name,
+                    kind,
+                    "removed",
+                    int(original - remaining),
+                    "of",
+                    int(original),
+                )
         print("source", root.name, flush=True)
     labels = []
     totals = {42: [], 7: []}
@@ -224,5 +246,16 @@ if __name__ == "__main__":
         action="store_true",
         help="Apply each synthetic edit type once per source photo",
     )
+    parser.add_argument(
+        "--visible",
+        action="store_true",
+        help="Treat edits with an entirely zero 5x5 observation as background",
+    )
     args = parser.parse_args()
-    run(args.roots, args.inventory, specialists=args.specialists, balanced=args.balanced)
+    run(
+        args.roots,
+        args.inventory,
+        specialists=args.specialists,
+        balanced=args.balanced,
+        visible=args.visible,
+    )

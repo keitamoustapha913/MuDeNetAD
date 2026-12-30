@@ -89,3 +89,17 @@ class PatchRangesTests(unittest.TestCase):
             self.assertEqual(sorted(sources), list(range(2, 50)))
         with self.assertRaises(ValueError):
             ranges.balanced_edits(images[:48])
+
+    def test_visibility_uses_full_receptive_field_but_never_adds_labels(self):
+        observations = torch.zeros(2, 12, 12, 12)
+        observations[0, 7, 2, 2] = 1
+        labels = torch.ones(2, 12, 12)
+        labels[0, 2, 2] = 0
+        inputs, target = ranges.visible_labels(observations, labels)
+        self.assertIs(inputs, observations)
+        self.assertEqual(target.sum(), 24)
+        self.assertEqual(target[0, 4, 4], 1)
+        self.assertEqual(target[0, 2, 2], 0)
+        self.assertEqual(target[0, 5, 2], 0)
+        self.assertEqual(target[1].sum(), 0)
+        self.assertEqual(labels.sum(), 287)
