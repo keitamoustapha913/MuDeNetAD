@@ -1182,3 +1182,35 @@ Recompute the checks and [recount](normal_parts/pair_spacing_results.py) against
 python -m normal_parts.pair_spacing "${roots[@]}"
 python -m normal_parts.pair_spacing_results "${roots[@]}"
 ```
+
+## Distinguishing a stain from a separate object
+
+The earlier grid detector mostly counted the area of colorful material. Changing a yellow pin to red can preserve that area, and a white or dark object may add very little color. The [material experiment](normal_parts/grid_material.py) examines the interiors of the automatically discovered grid cells. Only pushpins qualified.
+
+We divide each color channel into 64 bins. A bin seen at least three times inside normal training cells supplies a normal color reference. Each pixel receives its distance to the nearest reference. We exclude four working pixels along the cell walls. The strongest 3 × 3 average must exceed the maximum over normal training and validation photos, with a floor of 11. The resulting cutoff was 11.94. We review the single strongest cell per image.
+
+Two masks answer different questions. The first selects pixels with unusual color. The second grows a connected region from those pixels using differences from the cell background, while excluding familiar strongly colored material. The second approach can recover a whole extra object when only its surface highlights have unusual color.
+
+We trained a small network to choose between these masks. In four randomly sampled cells per training image we mark a spot on a normal component or shift a copy of its footprint away from the original. The network receives five percentiles of the distances from marked pixels to the remaining colorful body. It learns to select the connected object when the mark is separate. The network trains on synthetic masks. The color thresholds, region growth and grid assumptions are engineered. We inspected benchmark failures when developing these choices.
+
+| Pushpin method | Structural Dice (%) | Mean per damaged photo (%) | Overlap out of 81 |
+|---|---:|---:|---:|
+| Previous | 37.46 / 30.39 | 11.77 / 10.95 | 13 / 14 |
+| Unusual pixels | 51.51 / 41.67 | 32.73 / 32.40 | 34 / 35 |
+| Connected object | 60.70 / 49.71 | 34.33 / 34.00 | 34 / 35 |
+| Neural selection | 61.25 / 49.98 | 35.94 / 35.62 | 34 / 35 |
+
+Pairs give seeds 42 / 7. Both runs selected the pixel mask for photos 029 through 044 and the object mask for ten other cases. Each recovered 21 previously missed images. The larger gain came from detecting unfamiliar colors. Learned selection improved the average overlap beyond either mask alone.
+
+Pushpin combined Dice reached 93.73 / 93.51%. Across all five products, structural Dice reached 80.78 / 81.44%, with overlap on 175 / 170 of 432 damaged photos. Mean structural Dice per damaged photo reached 32.92 / 32.35%. No logical or healthy prediction changed.
+
+The large difference between runs remains important. An earlier seed 7 mask on photo 000 covers 13,365 pixels for a 534-pixel defect. It survived this check because the damage consists of missing material. The first 29 structural annotations together cover 8,049 pixels. Several depict missing portions of pins that otherwise look normal. Measuring the amount of color alone is unreliable. The smallest colorful area per photo fell below 145 working pixels in 17 healthy test images, yet only 15 of 81 damaged images met that condition. These measurements exclude two pixels at the cell borders. A useful next test would reconstruct the expected shape from the surviving fragment.
+
+Fresh fits from the original photos reproduced every [archived entry](normal_parts_grid_material_results.json.xz). The [recount](normal_parts/grid_material_results.py) scores both alternatives and the network decision on both previous runs. Use the same five roots.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.grid_material "$seed" "${roots[@]}"
+done
+python -m normal_parts.grid_material_results "${roots[@]}"
+```
