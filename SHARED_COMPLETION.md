@@ -2177,3 +2177,31 @@ python -m normal_parts.patch_conflict "${roots[@]}" | cmp - normal_parts_patch_c
 python -m normal_parts.patch_conflict --extra "${roots[@]}" | cmp - normal_parts_patch_conflict_extra.jsonl
 python -m normal_parts.patch_conflict_results "${roots[@]}"
 ```
+
+## Learning which rows connect
+
+Connector 084 exposed a limitation of finding unusual patches. The visible wire entered different rows on the two supports. The annotation included both potential corrections and the openings at both ends. The patch classifier found only 1,024 / 832 of 29,543 pixels. The previous continuous attachment model also missed 091 because the wire bends as it leaves the supports.
+
+The [row model](normal_parts/row_partner.py) reuses the orientation check, rectangle alignment and estimate of spacing between repeated parts. On 360 healthy training photos it measured a spacing of 15.5 pixels at the 320 × 160 analysis scale. For each end we assigned the measured wire offset to its nearest row to create training labels. A neural classifier then learned to score a local color patch at each candidate row. It can recognize which opening is occupied even when an offset measured farther along the wire is ambiguous.
+
+We learned a two-way lookup from observed row pairs, grouped by the number of openings. Ten distinct pairs were observed. The model abstains on inconsistent training relationships and unknown rows. We take the smaller of the two differences between the highest and second-highest classifier scores. It must exceed the largest disagreement margin seen on normal training and validation photos.
+
+For a conflicting pair, each end predicts where the other end should be. To estimate the space occupied by each possible connection, we measured the 99th percentile of normal displacement at 17 positions along the path. We add half the median observed thickness and keep the visible wire. The local interval where occupied and empty openings differ most in color determines where to mark the involved rows. Looking at benchmark masks informed the choice to include the openings and separate the paths.
+
+| Connector logical localization | Pooled Dice (%) | Mean per photo (%) |
+|---|---:|---:|
+| Previous | 94.30 / 94.28 | 77.66 / 77.56 |
+| Straight strip between rows with constant margin | 93.99 / 93.98 | 77.47 / 77.39 |
+| Vary margin with normal bending | 95.02 / 95.06 | 79.66 / 79.68 |
+| Also mark the openings | 95.22 / 95.27 | 80.06 / 80.10 |
+| Separate paths, visible material and openings | 95.31 / 95.39 | 80.16 / 80.25 |
+
+The final masks captured 27,921 of 29,543 pixels on 084 and 19,651 of 20,537 on 091. Logical overlap rose from 99 to 100 of 108 connectors. Of 24 / 25 changed masks, 19 / 20 improved. The same five two-row cases lost Dice in both runs. The largest drop was 6.99 percentage points on 087.
+
+Two collections from the five roots produced identical records. An independent replay checked the old and new selections, all 15 pooled passes per seed and zero alarms on 575 healthy products. The [report](normal_parts/row_partner_results.py) reuses earlier measurements. Only connectors qualified. This approach assumes two aligned supports, repeated rows and a single visible track. The row classifier and partner lookup learn from normal examples, while proposal geometry and mask construction remain engineered. The results are retrospective.
+
+```bash
+python -m normal_parts.row_partner "${roots[@]}" | cmp - normal_parts_row_partner_results.json
+python -m normal_parts.row_partner_results "${roots[@]}"
+python -m unittest tests.test_row_partner
+```
