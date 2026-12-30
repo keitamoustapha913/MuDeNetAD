@@ -168,3 +168,23 @@ To reduce the extra area around the remaining warning, we average the image grad
 We recomputed healthy limits and replayed the review with the existing models, component detections and incoming counts for all 341 bags at seeds 42 and 7. Only 065 changed. The resulting structural totals, including healthy warnings, were 115,505 / 114,592 correct pixels out of 145,181 / 142,859 predictions and 148,078 annotated pixels. Giving perfect outlines to the nine remaining complete misses alone would yield 81.81 / 81.88% Dice. Improving partially correct masks remains necessary.
 
 Use `--partial-pairs` in the reproduction command to run the full comparison. This result is retrospective and the new recovery rests on one example.
+
+## Using nearby texture to recognize altered ends
+
+Physical cases 026 and 035 had visible attachments with unusual surfaces. The earlier test looked for two exposed ends on a shortened part. Neither case triggered it. A flat patch at the end of a contour could also be light reflecting off the enclosure.
+
+The optional `--shaft-context` review uses 332 well-aligned normal components. We shift each starting point inward to the expected join, reduce the contrast of the adjacent attachment and vary its brightness. This gives the classifier a known changed end. The negative examples include the original aligned components and 1,034 naturally short contour proposals in healthy training images. We calibrate on the short proposals and 156 more from healthy validation photos. A score must exceed both zero and the highest healthy candidate score. The review only examines empty predictions.
+
+Both classifiers use a brightness histogram and brightness statistics of the end surface. The control zeros the shaft features. The full model also sees brightness, variation and texture along the shaft near each end, plus brightness to the sides. We extend the strongest qualifying end using the existing scale estimate. Crop dimensions, simulation ranges and rectangular mask proportions remain manually chosen. An alternative simulation using the brightness of sampled shaft pixels as a target produced healthy false alarms.
+
+| Method | Structural Dice (%) | Mean per damaged bag (%) | Physical overlap |
+|---|---:|---:|---:|
+| Incoming | 78.773 / 78.774 | 66.726 / 67.443 | 73/82 |
+| End alone | 79.210 / 79.215 | 67.765 / 68.481 | 74/82 |
+| End and shaft | 79.646 / 79.654 | 68.759 / 69.476 | 75/82 |
+
+The two-seed replay refitted the classifiers on normal photos and reviewed all 341 incoming decisions with previously learned lengths and counts. Only 026 and 035 changed. The end-only control recovered 026. The full model covered 1,145 of 1,416 true pixels on 026 and 1,136 of 1,545 on 035. Neither run added healthy or logical warnings. In a separate sensitivity check across seeds 0 through 8 and 42, both candidate scores cleared the cutoff each time. Some starts also scored regions in already flagged images above threshold. This check varied the new classifier only.
+
+Seven damaged bags still had zero overlap in each run. They accounted for 4,565 / 4,682 missed pixels. Partly detected bags accounted for 25,727 / 26,523 missed pixels. Better outlines remain the larger opportunity. The advantage of including shaft features rests on one additional example on a benchmark used during development.
+
+To run all stages from scratch, replace the reproduction flag above with `--shaft-context`.

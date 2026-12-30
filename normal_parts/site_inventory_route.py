@@ -41,6 +41,7 @@ from . import site_region_contents as contents
 from . import site_region_prediction as regions
 from . import site_registered_identity as registered
 from . import site_registered_parts as tracked_parts
+from . import site_shaft_context as shaft_review
 from . import site_span_votes as span_votes
 from . import site_spectrum as spectral
 from . import site_surplus_profiles as surplus
@@ -149,7 +150,9 @@ def run(
     color_direction=False,
     inventory_strips=False,
     partial_pairs=False,
+    shaft_context=False,
 ):
+    partial_pairs = partial_pairs or shaft_context
     inventory_strips = inventory_strips or partial_pairs
     color_direction = color_direction or inventory_strips
     refine_material = refine_material or color_direction
@@ -255,6 +258,8 @@ def run(
         policies = strips.POLICIES
     if partial_pairs:
         policies = partial_review.POLICIES
+    if shaft_context:
+        policies = shaft_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -752,6 +757,18 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=partial_review.POLICIES
                 )
+            if shaft_context:
+                prior = counts[:, -1]
+                proposals = (
+                    shaft_review.inspect(
+                        root, paths, prior[:, 0], reviewers[seed].sizes, seed
+                    )
+                    if seed in reviewers
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=shaft_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -764,6 +781,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--shaft-context",
+        action="store_true",
+        help="Recognize altered end surfaces from their adjoining shaft texture",
+    )
     modes.add_argument(
         "--partial-pairs",
         action="store_true",
@@ -997,4 +1019,5 @@ if __name__ == "__main__":
         color_direction=args.color_direction,
         inventory_strips=args.inventory_strips,
         partial_pairs=args.partial_pairs,
+        shaft_context=args.shaft_context,
     )
