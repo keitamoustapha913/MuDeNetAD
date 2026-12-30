@@ -34,3 +34,9 @@ python -m unittest tests.test_site_patch_specialists tests.test_site_patch_range
 ```
 
 Refitting all three classifiers from cached training crops and target measurements reproduced the prototype pixel counts for every photo, method and seed. Both runs use the same test collection. Benchmark feedback informed this experiment.
+
+## Controlling which photos receive each edit
+
+The original training schedule repeated the same ordered list of 48 photos three times. Since the edit type cycled every three photos, each photo always received the same type. To separate edit type from photo identity, rotate the list by zero, one and two positions on successive passes. Each photo is now the target of one color shift, one within-photo move and one replacement from a neighboring photo. The donor can change as a consequence of reordering.
+
+Run the same command with both `--specialists --balanced`. This is opt-in. The unchanged mask sequence preserves ellipse positions, sizes and the sampling of training crops. Both schedules use the same reference photos, source order, update count, validation images and test data. The specialist training set sizes remain unequal. The schedule controls photo coverage within each edit type, so it cannot establish that one type is intrinsically more useful.

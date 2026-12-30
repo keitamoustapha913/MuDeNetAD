@@ -73,3 +73,19 @@ class PatchRangesTests(unittest.TestCase):
         result = ranges.bounded_union(fields, logits, 1)
         self.assertFalse(result[0].any())
         self.assertTrue(result[1, 8, 8])
+
+    def test_edit_schedule_balances_photos_without_changing_masks(self):
+        images = np.broadcast_to(np.arange(50)[:, None, None, None], (50, 24, 24, 3))
+        clean, changed, masks = ranges.balanced_edits(images)
+        original, _, original_masks = ranges.tr.training_edits(images.astype("f"))
+        np.testing.assert_array_equal(original, clean)
+        np.testing.assert_array_equal(masks, original_masks)
+        for operation in range(3):
+            # Recover each source identity from the unchanged background.
+            sources = [
+                image[~mask][0, 0]
+                for image, mask in zip(changed[operation::3], masks[operation::3])
+            ]
+            self.assertEqual(sorted(sources), list(range(2, 50)))
+        with self.assertRaises(ValueError):
+            ranges.balanced_edits(images[:48])

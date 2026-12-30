@@ -84,8 +84,21 @@ def extract(batch, w, reference):
     )
 
 
-def training(train, w):
-    clean, changed, masks = tr.training_edits(train.astype("f"))
+def balanced_edits(train):
+    """Give each clean photo every edit type while retaining the mask schedule."""
+    if len(train) < 49:
+        raise ValueError("Need 48 edit sources and at least one reference image")
+    clean = train[-48:].astype("f")
+    ordered = np.concatenate([np.roll(clean, i, axis=0) for i in range(3)])
+    changed, masks = tr.edits(ordered, 113)
+    return clean, changed, masks
+
+
+def training(train, w, *, balanced=False):
+    if balanced:
+        clean, changed, masks = balanced_edits(train)
+    else:
+        clean, changed, masks = tr.training_edits(train.astype("f"))
     inputs = extract(np.concatenate([clean, changed]), w, bounds(train[:-48], w))
     y = torch.from_numpy(
         np.concatenate([np.zeros(clean.shape[:3], bool), masks])
@@ -143,7 +156,7 @@ def fill_empty(base, extra):
     return np.concatenate([base[:, None], filled], axis=1)
 
 
-def run(roots, inventory=False, *, specialists=False):
+def run(roots, inventory=False, *, specialists=False, balanced=False):
     comparison = compare
     if specialists:
         from .site_patch_specialists import compare as comparison
@@ -156,7 +169,7 @@ def run(roots, inventory=False, *, specialists=False):
         train = np.stack(
             [gr.read_grid(p) for p in sorted(root.glob("train/good/*.png"))]
         )
-        groups[root] = training(train, w)
+        groups[root] = training(train, w, balanced=balanced)
         print("source", root.name, flush=True)
     labels = []
     totals = {42: [], 7: []}
@@ -206,5 +219,10 @@ if __name__ == "__main__":
         action="store_true",
         help="Compare separate color and movement classifiers",
     )
+    parser.add_argument(
+        "--balanced",
+        action="store_true",
+        help="Apply each synthetic edit type once per source photo",
+    )
     args = parser.parse_args()
-    run(args.roots, args.inventory, specialists=args.specialists)
+    run(args.roots, args.inventory, specialists=args.specialists, balanced=args.balanced)
