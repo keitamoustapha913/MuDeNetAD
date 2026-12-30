@@ -2205,3 +2205,27 @@ python -m normal_parts.row_partner "${roots[@]}" | cmp - normal_parts_row_partne
 python -m normal_parts.row_partner_results "${roots[@]}"
 python -m unittest tests.test_row_partner
 ```
+
+## Predicting path width from the occupied row
+
+All five regressions in the previous comparison involved two-row connectors. One shared width allowed too much space on those photos. In 120 healthy two-row examples the median vertical displacement at the midpoint was 2.2 pixels downward for the upper connection and 1.2 pixels upward for the lower one. Across all 360 training connectors, a single symmetric envelope discarded this directional information.
+
+The [new network](normal_parts/path_quantiles.py) takes the number of rows and the relative position of the occupied row. It estimates the first and 99th percentiles of signed displacement at 17 positions along a normal connection. We train on the measured paths and their vertical reflections, reversing the row order and displacement sign together. At inference each plausible corrected path receives its own upper and lower bounds. We retain the wire thickness allowance, visible material and openings from the previous experiment. The comparison by row count uses a symmetric 99th percentile of absolute displacement for each group.
+
+| Connector logical localization | Pooled Dice (%) | Mean per photo (%) |
+|---|---:|---:|
+| Shared width | 95.31 / 95.39 | 80.16 / 80.25 |
+| Width by row count | 95.47 / 95.56 | 80.43 / 80.53 |
+| Neural bounds by row count and position | 95.54 / 95.62 | 80.55 / 80.64 |
+
+| Logical case | Before row classifier (%) | Shared width (%) | Neural bounds (%) |
+|---|---:|---:|---:|
+| 087 | 92.81 | 85.82 | 90.97 / 90.72 |
+| 093 | 92.96 | 86.60 | 92.58 / 92.50 |
+| 097 | 91.26 | 84.61 | 90.98 / 90.90 |
+| 099 | 92.11 | 89.39 | 94.21 / 94.06 |
+| 100 | 89.87 | 85.29 | 90.45 / 90.40 |
+
+All five improved over the shared width. Three remain below the earlier detector. Across both seeds, 15 of 24 and 17 of 25 replacements improved. The largest declines were 2.92 points on 101 and 3.01 points on 094 respectively. The simpler grouped estimate lost at most 0.64 points per photo but had lower mean and pooled Dice.
+
+Two fresh five-product collections using the row commands above were byte-identical. Removing the additional counts reproduced all previous measurements. A separate recount checked all three alternatives and all 15 pooled passes at both seeds. No other category changed. Neither the number of photos with overlap nor the zero healthy alarm count changed. The network estimates spatial expectations after the engineered proposal stage. Only connectors qualified, and benchmark inspection guided the choice of model.

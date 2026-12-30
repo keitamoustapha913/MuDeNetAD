@@ -11,6 +11,7 @@ from torch import nn
 
 from localization_metrics import load_mask
 
+from . import path_quantiles
 from .logical_scan_check import count
 from .paired_instances import rectangles
 from .paired_links import GROUPS, features, measure, orientation, read, thumbnail
@@ -227,6 +228,17 @@ def collect(root):
         e[0] for p in sorted(root.glob("validation/good/*.png")) if (e := example(p))
     ]
     nets = {str(s): fit(samples, observations, s) for s in (42, 7)}
+    sizes = np.array([len(p[0][0]) for p in samples])
+    indices = np.array(
+        [targets(p, o)[0] for p, o in zip(samples, observations, strict=True)]
+    )
+    grouped = {
+        n: np.percentile(abs(deviations[sizes == n]), 99, axis=0)
+        for n in np.unique(sizes)
+    }
+    regressors = {
+        s: path_quantiles.fit(sizes, indices, deviations, int(s)) for s in nets
+    }
     records = {
         "rate": rate,
         "interval": interval,
@@ -244,7 +256,12 @@ def collect(root):
                 if (r := conflict(predict(net, p), mapping))
             ]
         )
-        records[seed] = {"limit": limit, "images": {}, "outlines": {}}
+        records[seed] = {
+            "limit": limit,
+            "images": {},
+            "outlines": {},
+            "conditional": {},
+        }
     for group in GROUPS:
         for path in sorted((root / "test" / group).glob("*.png")):
             e = example(path)
@@ -262,11 +279,19 @@ def collect(root):
                     else np.zeros((160, 320), bool)
                 )
                 curved = corridor(o[0], pts, r[1], spread)
+                n = len(pts[0][0])
+                bounds = [
+                    path_quantiles.limits(regressors[seed], n, i)
+                    + np.array([[-thickness / 2], [thickness / 2]])
+                    for i, _ in r[1]
+                ]
                 for m in (
                     corridor(o[0], pts, r[1], np.full_like(spread, spread.min())),
                     curved,
                     curved | extra,
                     separate(o, pts, r[1], spread + thickness / 2) | extra,
+                    separate(o, pts, r[1], grouped[n] + thickness / 2) | extra,
+                    path_quantiles.outline(o, pts, r[1], bounds) | extra,
                 ):
                     masks.append(
                         cv.resize(
@@ -282,7 +307,11 @@ def collect(root):
                     else load_mask(root, group, path, shape)
                 )
                 records[seed]["outlines"][group + "/" + path.stem] = [
-                    count(m, truth)[1:] for m in masks[2:]
+                    count(m, truth)[1:] for m in masks[2:4]
+                ]
+                records[seed]["conditional"][group + "/" + path.stem] = [
+                    n,
+                    *[count(m, truth)[1:] for m in masks[4:]],
                 ]
                 records[seed]["images"][group + "/" + path.stem] = [
                     r[0],

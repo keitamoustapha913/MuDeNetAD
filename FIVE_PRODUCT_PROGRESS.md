@@ -15,7 +15,7 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Standalone experiment with learned components and engineered checks
 
-**Both training runs cleared all 15 pooled targets** in the [row prediction experiment](SHARED_COMPLETION.md#learning-which-rows-connect). Each product exceeded 80% logical Dice, 85% structural Dice and 80% combined Dice. Pairs show primary seeds 42 and 7, with partners 13 and 91 for the local color check. The evaluation uses saved pixel counts from earlier stages and new measurements for the latest changes.
+**Both training runs cleared all 15 pooled targets** in the [path width experiment](SHARED_COMPLETION.md#predicting-path-width-from-the-occupied-row). Each product exceeded 80% logical Dice, 85% structural Dice and 80% combined Dice. Pairs show primary seeds 42 and 7, with partners 13 and 91 for the local color check. The evaluation uses saved pixel counts from earlier stages and new measurements for the latest changes.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Mean structural Dice per damaged photo (%) |
 |---|---:|---:|---:|---:|
@@ -23,8 +23,8 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Breakfast box | 87.05 / 87.09 | 86.83 / 86.85 | 86.99 / 87.03 | 33.65 / 34.36 |
 | Screw bag | 90.12 / 88.15 | 85.19 / 85.52 | 90.02 / 88.10 | 75.80 / 76.27 |
 | Pushpins | 94.16 / 94.23 | 85.16 / 85.36 | 94.02 / 94.09 | 80.65 / 80.89 |
-| Splicing connectors | 95.31 / 95.39 | 87.36 / 87.21 | 94.90 / 94.98 | 43.44 / 44.70 |
-| **All five** | **90.72 / 89.98** | **86.54 / 86.56** | **90.32 / 89.65** | **58.27 / 58.80** |
+| Splicing connectors | 95.54 / 95.62 | 87.36 / 87.21 | 95.11 / 95.19 | 43.44 / 44.70 |
+| **All five** | **90.76 / 90.02** | **86.54 / 86.56** | **90.36 / 89.69** | **58.27 / 58.80** |
 
 A pale object might look normal on the tray but unusual in the cereal. The [patch experiment](SHARED_COMPLETION.md#remembering-where-colors-occur) learned which colors appeared near each position in healthy photos. It found some of the damage in ten more breakfast boxes, two more juice bottles and three more connectors. The same check made an incorrect prediction on one defective screw bag.
 
@@ -42,7 +42,7 @@ We measured fine texture in the original photos before shrinking them. This loca
 
 We taught two classifiers to tell whether a small patch fits its surroundings by changing the center color in copies of healthy examples. When both models were confident, the detector located parts of four more logical connector defects in each run. It also found physical damage in one / two more breakfast boxes and zero / one more connector.
 
-The latest classifier learns which row a wire enters. From normal examples it learns which rows usually connect. On connector 084 the previous detector located only a small patch. Following both possible corrected connections raised coverage to 27,921 of 29,543 annotated pixels. Mean logical Dice per connector rose to 80.16 / 80.25%.
+A classifier learns which row a wire enters. From normal examples it learns which rows usually connect. On connector 084 the previous detector located only a small patch. Following both possible corrected connections raised coverage to 27,921 of 29,543 annotated pixels. Mean logical Dice per connector rose to 80.16 / 80.25%. A second network then learned how far wires usually bend in each direction depending on the occupied row. This raised the mean to 80.55 / 80.64% and improved the five two-row cases that had lost accuracy. Three still scored below the original detector.
 
 Pooled Dice gives large defects more influence. Across the five products, predictions touched 313 / 314 of 432 physical defects and 521 / 522 of 561 logical cases. Neither run flagged a healthy photo with the selected cutoff. Both runs missed 49 of 90 damaged breakfast boxes. For screw bags, 18 / 17 logical cases out of 137 had no overlap.
 

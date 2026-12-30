@@ -9,7 +9,16 @@ from .mobile_ridge_results import extend
 from .multi_vacancy_results import annotations
 from .patch_conflict_results import conflict_rows, load_records
 
-METHODS = ("empty", "straight", "replace", "expand", "openings", "paths")
+METHODS = (
+    "empty",
+    "straight",
+    "replace",
+    "expand",
+    "openings",
+    "paths",
+    "grouped",
+    "quantiles",
+)
 
 
 def compare(base, record, seed):
@@ -22,7 +31,7 @@ def compare(base, record, seed):
     ):
         raise ValueError("Invalid normal support measurements")
     run = record[str(seed)]
-    if run["images"].keys() != run["outlines"].keys():
+    if not run["images"].keys() == run["outlines"].keys() == run["conditional"].keys():
         raise ValueError("Incomplete attachment outlines")
     rows = extend(base, run)
     for key, (_, masks) in rows.items():
@@ -31,9 +40,19 @@ def compare(base, record, seed):
         replacement = proposal[2][-1] if proposal else prev
         straight = proposal[2][0] if proposal else prev
         extra = run["outlines"].get(key, [prev, prev])
-        if len(extra) != 2 or any(
-            type(h) != int or type(a) != int or not 0 <= h <= min(a, rows[key][0])
-            for h, a in extra
+        conditional = run["conditional"].get(key)
+        variants = [prev, prev]
+        if proposal:
+            n, *variants = conditional
+            if type(n) != int or not 2 <= n <= 6:
+                raise ValueError("Invalid row count")
+        if (
+            len(extra) != 2
+            or len(variants) != 2
+            or any(
+                type(h) != int or type(a) != int or not 0 <= h <= min(a, rows[key][0])
+                for h, a in (*extra, *variants)
+            )
         ):
             raise ValueError("Invalid outline counts")
         h, a = extra[0]
@@ -45,6 +64,7 @@ def compare(base, record, seed):
             replacement,
             replacement if replacement[1] > 2 * prev[1] else prev,
             *extra,
+            *variants,
         ]
     return rows
 

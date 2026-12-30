@@ -2,6 +2,7 @@ import unittest
 
 import numpy as np
 
+from normal_parts import path_quantiles
 from normal_parts.row_partner import (
     association,
     conflict,
@@ -65,11 +66,12 @@ class TestRowPartner(unittest.TestCase):
             },
         }
         r["42"]["outlines"] = {k: [[11, 16], [12, 17]] for k in base}
+        r["42"]["conditional"] = {k: [3, [9, 15], [11, 14]] for k in base}
         rows = compare(base, r, 42)
-        self.assertEqual(rows["small"][1][-3], [10, 15])
-        self.assertEqual(rows["large"][1][-3], (6, 10))
+        self.assertEqual(rows["small"][1][4], [10, 15])
+        self.assertEqual(rows["large"][1][4], (6, 10))
         self.assertEqual(rows["small"][1][1], (2, 3))
-        self.assertEqual(compare(base, None, 42)["small"][1], [(2, 3)] * 7)
+        self.assertEqual(compare(base, None, 42)["small"][1], [(2, 3)] * 9)
 
     def test_learn_opening_from_permuted_color_intervals(self):
         for lo in (22, 30):
@@ -101,3 +103,23 @@ class TestRowPartner(unittest.TestCase):
         self.assertTrue(mask[70, 96])
         self.assertFalse(mask[70, 97])
         self.assertTrue(mask[60, 97] and mask[80, 97])
+
+    def test_signed_limits_and_reflection(self):
+        counts = np.full(32, 4)
+        indices = np.zeros(32, int)
+        values = np.linspace(2, 5, 32)[:, None] * np.ones((1, 17))
+        model = path_quantiles.fit(counts, indices, values, 42, steps=300)
+        upper = path_quantiles.limits(model, 4, 0)
+        lower = path_quantiles.limits(model, 4, 3)
+        self.assertTrue((upper[0] <= upper[1]).all())
+        self.assertGreater(upper.mean(), 2)
+        self.assertLess(lower.mean(), -2)
+
+    def test_asymmetric_path_bounds(self):
+        pts, obs = example(0, 2)
+        strip = np.zeros((160, 109), bool)
+        bounds = np.ones((2, 17)) * np.array([[2], [5]])
+        mask = path_quantiles.outline((*obs[:2], strip), pts, [(0, 0)], [bounds])
+        self.assertTrue(mask[63, 90])
+        self.assertFalse(mask[58, 90])
+        self.assertFalse(mask[66, 90])
