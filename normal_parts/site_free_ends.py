@@ -139,24 +139,33 @@ def learn(train, val, seed):
     return sizes, direction, nets, params, cutoff
 
 
-def predict(im, model):
+def match(im, model):
     sizes, direction, nets, params, cutoff = model
     r = direction.radius
     pairs = segments(extent_sets.proposals(im), r, direction.length, sizes)
     if not pairs:
-        return {}
+        return None
     views = np.stack([windows(im, p, r) for p in pairs])
     values = scores(nets, params, views)
     k = values.argmax()
     if values[k] <= cutoff:
-        return {}
+        return None
     strips = site_direction.profiles(views[k : k + 1], np.full((1, 2), r + 1))
     mean = strips.mean((0, 3))[0]
     rank = site_direction.rank(direction.net, strips)[0]
+    return pairs[k], mean, rank
+
+
+def predict(im, model):
+    result = match(im, model)
+    if result is None:
+        return {}
+    pair, mean, rank = result
+    direction = model[1]
+    r = direction.radius
     blank = np.zeros(im.shape[:2], bool)
     masks = [
-        site_direction.project(blank, pairs[k], j, 0, direction.length, r)
-        for j in range(2)
+        site_direction.project(blank, pair, j, 0, direction.length, r) for j in range(2)
     ]
     both = masks[0] | masks[1]
 

@@ -42,6 +42,7 @@ from . import site_region_prediction as regions
 from . import site_registered_identity as registered
 from . import site_registered_parts as tracked_parts
 from . import site_shaft_context as shaft_review
+from . import site_shaft_direction as direction_review
 from . import site_span_votes as span_votes
 from . import site_spectrum as spectral
 from . import site_surplus_profiles as surplus
@@ -151,7 +152,9 @@ def run(
     inventory_strips=False,
     partial_pairs=False,
     shaft_context=False,
+    shaft_direction=False,
 ):
+    shaft_context = shaft_context or shaft_direction
     partial_pairs = partial_pairs or shaft_context
     inventory_strips = inventory_strips or partial_pairs
     color_direction = color_direction or inventory_strips
@@ -260,6 +263,8 @@ def run(
         policies = partial_review.POLICIES
     if shaft_context:
         policies = shaft_review.POLICIES
+    if shaft_direction:
+        policies = direction_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -694,6 +699,10 @@ def run(
                     if seed in reviewers
                     else None
                 )
+                if shaft_direction:
+                    ambiguous = {}
+                    if proposals is not None:
+                        proposals = direction_review.capture(proposals, ambiguous)
                 counts = palette.combine(
                     prior, proposals, truth, policies=end_review.POLICIES
                 )
@@ -769,6 +778,16 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=shaft_review.POLICIES
                 )
+            if shaft_direction:
+                prior = counts[:, -1]
+                proposals = (
+                    direction_review.inspect(root, paths, prior[:, 0], ambiguous, seed)
+                    if seed in reviewers
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=direction_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -781,6 +800,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--shaft-direction",
+        action="store_true",
+        help="Resolve ambiguous missing attachments using intact free tips",
+    )
     modes.add_argument(
         "--shaft-context",
         action="store_true",
@@ -1020,4 +1044,5 @@ if __name__ == "__main__":
         inventory_strips=args.inventory_strips,
         partial_pairs=args.partial_pairs,
         shaft_context=args.shaft_context,
+        shaft_direction=args.shaft_direction,
     )

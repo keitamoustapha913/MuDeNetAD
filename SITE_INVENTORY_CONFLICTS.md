@@ -188,3 +188,19 @@ The two-seed replay refitted the classifiers on normal photos and reviewed all 3
 Seven damaged bags still had zero overlap in each run. They accounted for 4,565 / 4,682 missed pixels. Partly detected bags accounted for 25,727 / 26,523 missed pixels. Better outlines remain the larger opportunity. The advantage of including shaft features rests on one additional example on a benchmark used during development.
 
 To run all stages from scratch, replace the reproduction flag above with `--shaft-context`.
+
+## Choosing one end of a shortened part
+
+When the detector sees a shortened shaft, marking both possible attachment sites can double the highlighted area. We reused the [free end classifier](SITE_FREE_ENDS.md) to check unmarked images and unresolved two-end predictions. We estimate the missing length by subtracting the observed length from the closest normal length after allowing for the expected attachment.
+
+The learned ranker compares brightness profiles along the shaft. A second check asks which end still resembles a normal free tip. We aligned 332 healthy pairs and stored small grayscale views spanning each free tip and its immediate surroundings. We averaged squared differences to the eight closest examples. We set the cutoff at the 90th percentile of distances for 58 healthy validation tips. When only one end exceeds this cutoff, we mark that end. Otherwise we use the ranker.
+
+| Decision | Structural Dice (%) | Mean per damaged bag (%) | Bags with overlap |
+|---|---:|---:|---:|
+| Incoming | 79.646 / 79.654 | 68.759 / 69.476 | 75/82 |
+| Rank alone | 80.166 / 80.390 | 69.749 / 70.608 | 75/82 |
+| Rank with free tip comparison | 81.108 / 81.342 | 70.679 / 71.538 | 76/82 |
+
+The two-seed replay refitted the new stage on healthy photos and reviewed all 341 bags using saved-in-memory incoming counts. Both runs changed damaged bags 024, 030, 037 and 040. Seed 7 also changed 049. Both recovered 1,291 of 1,459 pixels on previously missed bag 030. On 040 the ranker alone chose the wrong side, while the tip comparison recovered 1,386 of 2,201 pixels. No logical or healthy predictions changed. Six damaged bags still had zero overlap in each run.
+
+The apparent advantage over ranking alone rests on one example. This benchmark informed the engineering choices. The replay reconstructed ambiguous pairs from changed equal-area two-end decisions. The integrated route checks equality of both masks at the end-role stage, then uses unchanged area as a proxy for an unchanged mask. A later mask with identical area could be mistaken for the original. Other products retained their incoming counts. A fresh full run uses `--shaft-direction` in place of `--shaft-context`.
