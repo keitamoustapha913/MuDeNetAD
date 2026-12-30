@@ -685,9 +685,11 @@ def run(
     profile_photos=False,
     endpoint_search=False,
     endpoint_circle=False,
+    gap_context=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    endpoint_circle = endpoint_circle or gap_context
     endpoint_search = endpoint_search or endpoint_circle
     profile_photos = profile_photos or endpoint_search
     profile_texture = profile_texture or profile_photos
@@ -924,6 +926,18 @@ def run(
                 )
                 proposals = method(images)
                 routed[-1] = supplement_empty(root, paths, routed[-1], proposals)
+            if gap_context:
+                from . import site_gap_context as context
+
+                changes = context.review(images, group)
+                labels = [p.parent.name for p in paths]
+                for mode in ("ridge", "neural", "agreement"):
+                    updated = supplement_empty(
+                        root, paths, routed[-1], context.select(changes, mode)
+                    )
+                    report(f"{root.name} gap {mode}", updated, labels)
+                    if mode == "agreement":
+                        routed[-1] = updated
             del images, proposals
         if all_defects:
             labels = [p.parent.name for p in paths]
@@ -1234,6 +1248,11 @@ if __name__ == "__main__":
         help="Teach the missing-part review with partial and full photo edits",
     )
     mode.add_argument(
+        "--gap-context",
+        action="store_true",
+        help="Learn the surface between repeated items and inspect reflections",
+    )
+    mode.add_argument(
         "--endpoint-circle",
         action="store_true",
         help="Combine direction and tip scores across a full rotation for reliable pairs",
@@ -1307,4 +1326,5 @@ if __name__ == "__main__":
         args.profile_photos,
         args.endpoint_search,
         args.endpoint_circle,
+        args.gap_context,
     )

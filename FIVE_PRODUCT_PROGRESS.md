@@ -1584,3 +1584,5 @@ The [material boundary review](SITE_MATERIAL_BOUNDARY.md) improved six breakfast
 [Searching jointly for screw direction and endpoint](SITE_ENDPOINT_SEARCH.md) improved two logical screw bag photos in the first run and one in the second. Estimated mean logical Dice per affected bag rose from 80.650% to 81.357% and from 82.006% to 82.223%. These estimates reuse earlier detections and await a fresh five-product evaluation.
 
 [Searching all directions with calibrated starting points](SITE_ENDPOINT_CIRCLE.md) reduced tip error under simulated position shifts in both runs. The review retained both existing proposals at seed 42. At seed 7 it proposed a correction on bag 022 and improved the outline on 037. The full detector evaluation is pending.
+
+[Learning the exposed surface between repeated items](SITE_GAP_CONTEXT.md) recovered three damaged breakfast boxes at both seeds. Mean structural Dice rose from 49.575 / 47.048% to 51.330 / 48.803%. The direct brightness control matched the improvement. Requiring overlapping neural evidence rejected three healthy bottle alarms seen with the network alone. These are replay results pending a complete run.

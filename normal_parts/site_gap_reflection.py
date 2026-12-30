@@ -56,11 +56,11 @@ def synthesize(im, rng):
     return np.uint8(im + (255 - im) * alpha[:, :, None]), alpha > 0.15
 
 
-def fit(train, part, limit, seed):
+def fit(train, part, limit, seed, *, segment=surface):
     rng = np.random.default_rng(seed)
     samples = []
     for im in train:
-        region = surface(im, part, limit)
+        region = segment(im, part, limit)
         modified, changed = synthesize(im, rng)
         if not (region & changed).any():
             continue
