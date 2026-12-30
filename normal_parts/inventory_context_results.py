@@ -6,6 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
+from .read_report import read_report
+
 
 def metrics(images, method):
     h = p = t = clean = structural = overlap = changed = 0
@@ -74,8 +76,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     args = parser.parse_args()
-    print(
-        json.dumps(
-            compare(json.loads(args.archive.read_text())), allow_nan=False, indent=2
-        )
-    )
+    print(json.dumps(compare(read_report(args.archive)), allow_nan=False, indent=2))

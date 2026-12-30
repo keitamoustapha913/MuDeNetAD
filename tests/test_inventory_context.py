@@ -6,6 +6,7 @@ import torch
 
 from normal_parts.inventory_context import InventoryContext, JointVacancy, Visibility
 from normal_parts.inventory_context_results import metrics
+from normal_parts.read_report import read_report
 from normal_parts.role_mass import Assignment
 
 
@@ -93,7 +94,9 @@ class ArchiveTests(unittest.TestCase):
                 (root / f"normal_parts_{label}_results.json").read_text()
             )["pushpins"]
 
-        records = load("inventory_context")
+        records = read_report(root / "normal_parts_inventory_context_results.json.xz")[
+            "pushpins"
+        ]
         mass = load("role_mass")
         structures = load("structure_scan")
         self.assertEqual(set(records), {"42", "7"})

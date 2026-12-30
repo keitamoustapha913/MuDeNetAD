@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from .crop_evidence_check import GROUPS, summarize
+from .read_report import read_report
 
 
 def report(records, condition, fallback):
@@ -54,7 +55,7 @@ if __name__ == "__main__":
         "--condition", choices=["original", "shifted"], default="shifted"
     )
     args = parser.parse_args()
-    archive = json.loads(args.archive.read_text())
+    archive = read_report(args.archive)
     records = archive[args.section] if "runs" in archive else archive
     print(
         json.dumps(

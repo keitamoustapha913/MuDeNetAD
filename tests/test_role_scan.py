@@ -6,6 +6,7 @@ from unittest.mock import Mock
 import numpy as np
 
 from normal_parts.center_results import summary
+from normal_parts.read_report import read_report
 from normal_parts.role_scan import RoleScan
 from normal_parts.scan_results import compare
 
@@ -37,7 +38,7 @@ class ScanTests(unittest.TestCase):
         def load(label):
             return json.loads((root / f"normal_parts_{label}_results.json").read_text())
 
-        data = load("center_evidence")
+        data = read_report(root / "normal_parts_center_evidence_results.json.xz")
         old = load("crop_evidence")
         scans = load("role_scan")
         base = load("contrast_benchmark")["runs"]

@@ -5805,7 +5805,7 @@ logical Dice from 71.14% / 67.05% for the previous network to
 images the spatial fallback added a clean alarm at seed 7, reducing
 pooled Dice from 73.85% to 73.24%. These comparisons use the same
 [earlier candidates](normal_parts_crop_evidence_results.json).
-The [new archive](normal_parts_center_evidence_results.json) stores
+The [new archive](normal_parts_center_evidence_results.json.xz) stores
 the 10% run under `runs` and the 8% and 12% pushpin runs under their
 direction seeds `501` and `502`. The command below can also summarize
 each standalone run.
@@ -6120,7 +6120,7 @@ together. Isolated losses near the edge remain difficult. This
 retrospective experiment leaves the main five-product detector
 unchanged.
 
-The [archive](normal_parts_inventory_context_results.json) stores
+The [archive](normal_parts_inventory_context_results.json.xz) stores
 per-image intersections, predicted areas and absent role indices,
 along with thresholds and shift draws. To reproduce the comparison
 and its sensitivity check, run
