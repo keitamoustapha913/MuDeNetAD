@@ -35,6 +35,7 @@ from . import site_item_tone as item_review
 from . import site_length_context as length_review
 from . import site_local_mix as mix
 from . import site_local_reference as reference
+from . import site_material_cut as boundary_review
 from . import site_material_flow as material_flow
 from . import site_material_memory as memory
 from . import site_material_refine as material_refine
@@ -194,7 +195,9 @@ def run(
     adaptive_extent=False,
     span_flow=False,
     support_flow=False,
+    material_boundary=False,
 ):
+    support_flow = support_flow or material_boundary
     span_flow = span_flow or support_flow
     adaptive_extent = adaptive_extent or span_flow
     item_extent = item_extent or adaptive_extent
@@ -367,6 +370,8 @@ def run(
         policies = span_flow_review.POLICIES
     if support_flow:
         policies = support_flow_review.POLICIES
+    if material_boundary:
+        policies = boundary_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -1114,6 +1119,12 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=support_flow_review.POLICIES
                 )
+            if material_boundary:
+                prior = counts[:, -1]
+                proposals = boundary_review.inspect(prepared, prior[:, 0], seed)
+                counts = palette.combine(
+                    prior, proposals, truth, policies=boundary_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -1126,6 +1137,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--material-boundary",
+        action="store_true",
+        help="Estimate material displacement beyond healthy boundary variation",
+    )
     modes.add_argument(
         "--support-flow",
         action="store_true",
@@ -1497,4 +1513,5 @@ if __name__ == "__main__":
         adaptive_extent=args.adaptive_extent,
         span_flow=args.span_flow,
         support_flow=args.support_flow,
+        material_boundary=args.material_boundary,
     )

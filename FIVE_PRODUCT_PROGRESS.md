@@ -34,18 +34,31 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with learned layouts
 
-The [support model](#damage-at-the-ends-of-an-assembly) recovered another three and four damaged connectors. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
+The [material boundary review](#how-far-did-the-material-move) narrowed six breakfast box outlines. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Juice bottle | 88.082 / 88.028 | 87.348 / 86.881 | 87.996 / 87.897 |
-| Breakfast box | 85.854 / 86.263 | 87.953 / 88.379 | 86.347 / 86.784 |
+| Breakfast box | 87.841 / 88.276 | 87.953 / 88.379 | 87.880 / 88.334 |
 | Screw bag | 95.319 / 94.208 | 85.360 / 85.125 | 95.113 / 94.023 |
 | Pushpins | 91.962 / 92.180 | 85.654 / 86.073 | 91.866 / 92.087 |
 | Splicing connectors | 95.492 / 95.432 | 85.815 / 85.956 | 94.971 / 94.919 |
-| **All five pooled** | **91.861 / 91.613** | **87.403 / 87.571** | **91.423 / 91.224** |
+| **All five pooled** | **92.335 / 92.084** | **87.403 / 87.571** | **91.847 / 91.647** |
 
-**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 400 / 402 of 432 damaged products and all 561 logical cases in both runs. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 78.015 / 77.963%. These are retrospective results with engineering choices informed by test failures.
+**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 400 / 402 of 432 damaged products and all 561 logical cases in both runs. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 78.275 / 78.224%. These are retrospective results with engineering choices informed by test failures.
+
+## How far did the material move?
+
+Six partial replacements triggered whole-region warnings. The earlier boundary review protected these warnings because a material can disappear entirely. The [new review](normal_parts/site_material_cut.py) checks whether both materials still have enough area and classifier support. It estimates the best dividing line from neural patch probabilities along the axis separating the learned regions. It marks only the strip beyond the range of cuts seen in healthy training and validation photos.
+
+Use `--material-boundary` in place of `--support-flow`. Results below use seeds 42 / 7.
+
+| Breakfast box logical Dice (%) | Previous | Distance from median | Beyond healthy range |
+|---|---:|---:|---:|
+| Pooled | 85.854 / 86.263 | 87.427 / 87.858 | 87.841 / 88.276 |
+| Mean per defective photo | 81.874 / 82.393 | 83.790 / 84.329 | 84.982 / 85.514 |
+
+At seed 42 the six outlines reduced extra pixels from 248,166 to 15,822 but missed 10,602 true pixels instead of 146. No other predictions changed. Refitting on cached descriptors reproduced the counts across 275 photos at both seeds. Transposing the probability grids and regions preserved counts after reversal. This checks axis handling only. Three products lacked paired regions and screw bag regions lacked usable cores. The replay reused their earlier counts. Matching the prior by area can confuse equal-sized regions. The eligibility rules and straight boundary assumption remain engineered.
 
 ## Damage at the ends of an assembly
 
