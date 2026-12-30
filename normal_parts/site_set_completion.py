@@ -66,7 +66,12 @@ class Group:
 
 
 def discover(images):
-    bank = [planes(im)[1] for im in images[::12]]
+    return discover_sample(images[::12])
+
+
+def discover_sample(sample):
+    """Search the same proposals when the caller loads only the sampled images."""
+    bank = [planes(im)[1] for im in sample]
     best = None
     for channel in range(4):
         for level in range(16, 256, 16):
