@@ -150,7 +150,7 @@ def propose(im, peaks, parts, prob, lengths, margin, threshold=0.5):
     return int((labels == k).sum()), labels == k
 
 
-def fit_inventory(root, seeds, *, radius_scale=4):
+def fit_geometry(root, *, radius_scale=4):
     paths = sorted(root.glob("train/good/*.png"))
     sample = np.stack([mobile.gray(p) for p in paths[:64]])
     spec = mobile.discover(sample)
@@ -189,6 +189,14 @@ def fit_inventory(root, seeds, *, radius_scale=4):
         return points
 
     ts = templates(train, pairs)
+    return level, lengths, pairs, margin, read, locate_parts, ts, train, raw
+
+
+def fit_inventory(root, seeds, *, radius_scale=4):
+    fit = fit_geometry(root, radius_scale=radius_scale)
+    if fit is None:
+        return None
+    level, lengths, pairs, margin, read, locate_parts, ts, train, raw = fit
     labels = [targets(raw[i], pairs[i], locate_parts(train[i]), margin) for i in pairs]
     images = [color(raw[i]) for i in pairs]
     nets = {s: debris.detailfit(images, labels, s) for s in seeds}

@@ -1629,3 +1629,32 @@ python -m normal_parts.mobile_support "${roots[@]}" > normal_parts_mobile_suppor
 python -m normal_parts.mobile_support_results "${roots[@]}"
 python -m unittest tests.test_mobile_support
 ```
+
+## Do unfamiliar ends have normal color distributions?
+
+On 026 and 035 the shaft matched a familiar elongated part, but its attachment looked different. Width alone confused nearby bright objects with unusually wide attachments. In exploratory measurements a healthy end reached 46 pixels of apparent width, above the 41-pixel validation maximum.
+
+The [color experiment](normal_parts/mobile_chroma.py) aligns the brighter ends of 290 isolated normal parts from 145 training photos. It counts bright pixels where each color channel exceeds both others by more than 0, 3, 6, 12 or 24 levels. Each of the 15 counts is compared with its own normal 99th percentile, adding 30 to numerator and denominator to stabilize rare counts. The strongest ratio must exceed 1.15 times the maximum normal validation score. The channel is selected from the evidence. The crop size, score, threshold multiplier and template matching rules are engineered.
+
+We compared the winning pixels with two ways of filling gaps. A convolutional network learns on normal crops by recovering bright areas inside random ellipses from partial observations. The other method fills the smallest convex polygon containing the winning pixels. Both map the result back to the original location. We only fill empty predictions.
+
+| Screw bag method | Structural Dice (%) | Mean per damaged photo (%) | Overlap out of 82 |
+|---|---:|---:|---:|
+| Previous | 73.19 / 72.98 | 57.14 / 53.12 | 64 / 57 |
+| Winning pixels | 73.74 / 73.55 | 58.58 / 54.56 | 66 / 59 |
+| Neural completion | 74.06 / 73.88 | 59.09 / 55.06 | 66 / 59 |
+| Convex outline | 74.36 / 74.19 | 59.43 / 55.40 | 66 / 59 |
+
+Pairs give seeds 42 / 7. The convex outline recovered 1,368 of 1,416 annotated pixels on 026 and 1,400 of 1,545 on 035. It predicted 1,513 and 1,444 pixels respectively. The neural model missed more of the outer edges. We kept the convex outline for the [recount](normal_parts/mobile_chroma_results.py). This gain comes from two photos and the chosen outline is deterministic across seeds. Other proposals included a poor match on logical 044 with only 53 correct pixels among 1,561, where an existing prediction took priority.
+
+No logical predictions or healthy alarms changed. The other four products had no eligible fit. Across five products pooled structural Dice reached 85.309 / 85.296% and combined Dice reached 89.504 / 88.822%. Screw bags still miss the structural target. This is retrospective development with benchmark feedback. The neural completion comparison does not demonstrate that the network can discover the anomalous channel or the part on its own.
+
+Two runs matched the [color records](normal_parts_mobile_chroma_results.json). An independent sum using the earlier archived counts confirmed the screw bag results on 341 photos per seed.
+
+```bash
+python -m normal_parts.mobile_chroma "${roots[@]}" > normal_parts_mobile_chroma_results.json
+python -m normal_parts.mobile_chroma_results "${roots[@]}"
+python -m unittest tests.test_mobile_chroma
+```
+
+One rerun of the preceding support experiment differed from its archive at byte 2,869, inside a landmark score for logical 003 at seed 7. That comparison stopped at the first difference. A second rerun matched all recorded values and counts for both seeds. The cause of the initial discrepancy is unresolved. The color recount above uses the committed support archive.
