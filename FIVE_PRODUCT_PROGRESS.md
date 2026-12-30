@@ -13,7 +13,11 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
-## Latest audited shared inventory results
+## Latest completed hybrid evaluation
+
+The [item context run](SITE_ITEM_CONTEXT.md#complete-five-product-verification) passed all 15 pooled targets at both seeds. Logical Dice was 91.609 / 91.535%, structural Dice was 87.539 / 86.706% and combined Dice was 91.203 / 91.049%. Both runs overlapped all logical cases with no healthy alarms. The detector missed 62 / 63 damaged products. Mean combined Dice per defective photo was 76.960 / 76.756%. These are retrospective hybrid results. The standalone neural experiments below remain separate.
+
+## Earlier audited shared inventory results
 
 The [learned connector margins](SITE_LINK_EDIT.md#fresh-verification-in-the-shared-inventory-pipeline) and [selected breakfast box outlines](SITE_CUT_EXTENT.md) are optional. The table uses both. Pairs show seeds 42 and 7.
 
