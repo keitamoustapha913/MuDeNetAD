@@ -43,3 +43,5 @@ We refitted the contents models on cached healthy grids and layouts and combined
 ```bash
 PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .artifacts/vision/bin/python -u -m normal_parts.site_inventory_route --occupancy ~/Downloads/juice_bottle .artifacts/cross/{breakfast_box,screw_bag} .artifacts/five/{splicing_connectors,pushpins}
 ```
+
+The [component vote experiment](SITE_PART_VOTE.md) checks whether an aligned part agrees with the surrounding product appearance.

@@ -14,6 +14,7 @@ from . import site_gap_mass as gap_mass
 from . import site_inventory_outlines as outlines
 from . import site_local_reference as reference
 from . import site_moving_members as members
+from . import site_part_vote as part_vote
 from . import site_patch_recovery as recovery
 from . import site_region_contents as contents
 from . import site_region_prediction as regions
@@ -78,7 +79,17 @@ def score(predictions, truth):
     )
 
 
-def run(roots, *, refine=False, gap=False, local=False, recover=False, occupancy=False):
+def run(
+    roots,
+    *,
+    refine=False,
+    gap=False,
+    local=False,
+    recover=False,
+    occupancy=False,
+    votes=False,
+):
+    occupancy = occupancy or votes
     recover = recover or occupancy
     local = local or recover
     gap = gap or local
@@ -90,6 +101,8 @@ def run(roots, *, refine=False, gap=False, local=False, recover=False, occupancy
         policies = recovery.POLICIES
     if occupancy:
         policies = contents.POLICIES
+    if votes:
+        policies = part_vote.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -170,6 +183,10 @@ def run(roots, *, refine=False, gap=False, local=False, recover=False, occupancy
                     len(val),
                     seed,
                 )
+            if votes:
+                vote_masks = part_vote.compare(
+                    train, val, test, boxes[: len(train)], seed
+                )
             truth = np.stack(
                 [
                     np.zeros(shape, bool)
@@ -194,6 +211,11 @@ def run(roots, *, refine=False, gap=False, local=False, recover=False, occupancy
                     counts[:, idx],
                     members.gr.compare_masks(content_masks, truth, shape),
                 )
+            if votes:
+                idx = contents.POLICIES.index("full_first")
+                counts = recovery.combine(
+                    counts[:, idx], members.gr.compare_masks(vote_masks, truth, shape)
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -206,6 +228,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--votes",
+        action="store_true",
+        help="Compare the variant predicted by a part and the surrounding scene",
+    )
     modes.add_argument(
         "--occupancy",
         action="store_true",
@@ -241,4 +268,5 @@ if __name__ == "__main__":
         local=args.local,
         recover=args.recover,
         occupancy=args.occupancy,
+        votes=args.votes,
     )
