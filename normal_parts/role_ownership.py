@@ -78,7 +78,13 @@ def outlines(mask, role, centers, net):
     return mask, nearest, learned
 
 
-def evaluate(root, rows, validation, vacancy, memory, predict, net):
+def evaluate(root, rows, validation, vacancy, memory, predict, net, additions=None):
+    methods = METHODS
+    if additions is not None:
+        from .role_motion import POLICIES, expand
+
+        methods = POLICIES
+
     def observe(im, c):
         role = np.linalg.norm(memory.centers - c, axis=1).argmin()
         _, mask, values = vacancy.sample_at(im, c, role)
@@ -98,6 +104,8 @@ def evaluate(root, rows, validation, vacancy, memory, predict, net):
             score, local, role = observe(im, c)
             mask = vacancy.project(im.shape[:2], c, local)
             options = outlines(mask, role, memory.centers, net)
+            if additions is not None:
+                options = expand(options, additions[role])
             truth = (
                 np.zeros_like(mask)
                 if group == "good"
@@ -105,13 +113,13 @@ def evaluate(root, rows, validation, vacancy, memory, predict, net):
             )
             counts = {
                 name: [*count(proposal, truth)[1:], score]
-                for name, proposal in zip(METHODS, options, strict=True)
+                for name, proposal in zip(methods, options, strict=True)
             }
             images[group + "/" + path.stem] = [int(truth.sum()), counts]
-    return {"limits": dict.fromkeys(METHODS, limit), "images": images}
+    return {"limits": dict.fromkeys(methods, limit), "images": images}
 
 
-def run(roots, seed, cache=None):
+def run(roots, seed, cache=None, *, motion=False):
     if len(roots) < 2 or len({p.name for p in roots}) != len(roots):
         raise ValueError("Need distinct products")
     rows = [locate(root, seed) for root in roots] if cache is None else cache
@@ -120,8 +128,9 @@ def run(roots, seed, cache=None):
     results = {}
     for i, (root, d) in enumerate(zip(roots, rows, strict=True)):
         val = load_normals(root / "validation/good")
+        train = load_normals(root / "train/good")
         vacancy = Vacancy.learn(
-            load_normals(root / "train/good"),
+            train,
             val,
             d["train"],
             d["val"],
@@ -137,8 +146,20 @@ def run(roots, seed, cache=None):
             held, seed, OccupancyNet.fit(held, seed), memory, d["val"][:, :-1, :2]
         )
         net = fit(points[:i] + points[i + 1 :], seed)
+        additions = None
+        if motion:
+            from .role_motion import prepare
+
+            additions = prepare(train, d, vacancy, net, seed)
         result = evaluate(
-            root, d, val, vacancy, memory, lambda x, p=pred: p(x)["calibrated"], net
+            root,
+            d,
+            val,
+            vacancy,
+            memory,
+            lambda x, p=pred: p(x)["calibrated"],
+            net,
+            additions,
         )
         results[root.name] = result
     return results
@@ -146,7 +167,7 @@ def run(roots, seed, cache=None):
 
 def summary(records):
     return {
-        name: None if row is None else {m: measure(row, m) for m in METHODS}
+        name: None if row is None else {m: measure(row, m) for m in row["limits"]}
         for name, row in records.items()
     }
 
@@ -155,9 +176,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", type=int)
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument("--motion", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     print(
-        json.dumps(run(args.roots, args.seed), allow_nan=False, separators=(",", ":"))
+        json.dumps(
+            run(args.roots, args.seed, motion=args.motion),
+            allow_nan=False,
+            separators=(",", ":"),
+        )
     )

@@ -261,3 +261,23 @@ We used the freshly fitted landmark arrays from the sharpness study and refitted
 Screw bags contributed training examples to the other products but did not qualify for vacancy scoring. Both methods improved average overlap. The nearest-center control did better overall. The transferred network raised pushpin precision to 83.50% at seed 42 while recall fell from 83.37% to 76.09%. Neither method changes the number of alarms. These are retrospective results on a small subset of logical anomalies. The full detector is unchanged.
 
 Run `python -m normal_parts.role_ownership 42 "${roots[@]}"` and repeat with 7 to regenerate the two entries in the [pixel count archive](normal_parts_role_ownership_results.json). Each proposed mask passes through a lossless PNG recount. Run `python -m normal_parts.role_ownership_results` to check candidate identities, reference areas, clipping counts and consistency with the previous baseline.
+
+## Recovering pixels inside a component's normal range of movement
+
+Trimming the footprint raised precision but lost some correct pixels. We now measure how much the neural foreground score varies at each pixel across healthy training photographs. Otsu thresholding separates the more variable pixels. Expanding into every variable pixel that the role owns hurt the bottle and connector results in exploratory runs.
+
+The [motion experiment](normal_parts/role_motion.py) adds only variable pixels within an estimated movement range. We compare each healthy validation position with all training positions for the same role. The distance control uses the 95th percentile of these displacements. A second network learns to distinguish actual within-role training displacements from random offsets. It accepts directions scoring above the fifth percentile of the validation pairs. This network is fitted on the target product. Only the earlier attention and ownership networks transfer from the other four products. The percentile, synthetic negatives and use of displacement as a proxy for spatial support are engineering choices.
+
+We refitted the models using the same fresh landmark arrays. The [archive](normal_parts_role_motion_results.json) retains all candidate counts. Mean logical Dice in percent includes rejected candidates as zeros. Pairs are seeds 42 / 7.
+
+| Candidates | Nearest center | Nearest plus distance | Transferred ownership | Transferred plus distance | Transferred plus directional network |
+|---|---:|---:|---:|---:|---:|
+| Bottles, 25 / 24 | 86.78 / 84.62 | 86.78 / 84.62 | 86.78 / 84.63 | 86.78 / 84.63 | 86.78 / 84.63 |
+| Breakfast boxes, 4 / 4 | 75.02 / 75.82 | 79.36 / 80.26 | 74.83 / 75.81 | 79.17 / 80.20 | 77.22 / 77.92 |
+| Pushpins, 16 / 18 | 81.38 / 77.59 | 84.45 / 79.59 | 79.52 / 76.39 | 82.12 / 78.16 | 82.05 / 78.16 |
+| Connectors, 12 / 12 | 67.13 / 66.87 | 67.04 / 67.09 | 67.13 / 66.87 | 67.04 / 67.09 | 66.87 / 66.57 |
+| All candidates, 57 / 58 | 80.30 / 78.16 | 81.45 / 79.13 | 79.77 / 77.79 | 80.78 / 78.69 | 80.59 / 78.42 |
+
+Nearest-center ownership with the distance limit performed best. It raised pushpin recall from 79.06 / 75.74% to 84.47 / 79.37% and precision from 83.95 / 83.16% to 84.21 / 83.24%. Across all candidates it improved 18 / 17 outlines and worsened 6 / 9. No alarm decisions changed. Screw bags still lacked eligible vacancies. This is a retrospective subset experiment and leaves the full detector unchanged.
+
+Run `python -m normal_parts.role_ownership 42 "${roots[@]}" --motion` and repeat with 7. Run `python -m normal_parts.role_motion_results` to verify the stored reference masks' pixel counts, candidate identities, thresholds and expansion counts.
