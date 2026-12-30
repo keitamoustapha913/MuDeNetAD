@@ -1073,3 +1073,30 @@ python -m normal_parts.enlarged_parts_results "${roots[@]}"
 ```
 
 The next investigation should address packaging. The annotations on structural photos 000 through 015 appear to describe tears and holes. Together they cover 33,096 pixels. Neither run covered any of them. A normal inventory can coexist with a damaged enclosure.
+
+## Learning to distinguish openings from normal edge variation
+
+The inventory check missed all 16 apparent packaging defects examined above. A hole can expose the same dark surface seen outside the package while leaving every item inside intact. A simple test for dark pixels near the edge also finds harmless variations along a wrinkled boundary.
+
+The [enclosure experiment](normal_parts/enclosure_damage.py) checks for a stable outer rectangle in the first 32 normal images. It must cover between 25% and 90% of the view with a spread below 12 percentage points. Only screw bags qualified. At half resolution, the 95th percentile of training border brightness was 15. We locate regions at or below that level after a 3 × 3 average. We measure how far they reach inside each photo's rotated rectangle. The median and 95th percentile of the maximum distance on healthy training photos were five and eight pixels after rounding.
+
+We extract connected regions at least five pixels inside the frame. The depth control sums the excess distance beyond eight pixels. The neural classifier also sees area, maximum and mean penetration and normalized distances to the two nearest perpendicular sides. It learns from original regions and from simulated openings made by adding random ellipses to the background mask, usually near a boundary. This training uses no real defect labels. Both thresholds use the maximum healthy training or validation score, with an extra 0.1 logit for the classifier. We expand selected regions by three pixels within the frame. A mask replaces an earlier warning only if it covers more than four times its area.
+
+| Screw bag method | Structural Dice (%) | Mean per damaged photo (%) | Overlap out of 82 |
+|---|---:|---:|---:|
+| Previous | 39.58 / 40.03 | 18.79 / 16.14 | 23 / 18 |
+| Depth alone | 53.60 / 54.40 | 31.20 / 28.55 | 36 / 31 |
+| Learned classifier | 54.89 / 55.69 | 33.17 / 30.51 | 38 / 33 |
+
+Pairs give seeds 42 / 7. Both classifiers recovered 15 of 16 packaging cases, including shallow openings 012 and 015 missed by the depth control. Photo 014 had no qualifying dark region. On photo 057 the classifier marked 2,372 pixels along a folded edge with no overlap with the actual foreign object. We retained the classifier because it improved both pooled and per-photo Dice in both runs. Test failures informed the representation, threshold and expansion choices. The selection criteria and geometry assumptions remain engineered.
+
+Screw bag combined Dice reached 87.87 / 85.94%. Across all five products, structural Dice reached 75.16 / 77.31%, with overlap on 130 / 132 of 432 damaged photos. Combined Dice reached 88.55 / 88.05%. No healthy or logical predictions changed. The 85% structural target remains open for four categories.
+
+Fresh fits from the original photos reproduced every [archived entry](normal_parts_enclosure_damage_results.json.xz). The [recount](normal_parts/enclosure_damage_results.py) checks both alternatives and the prior predictions against annotation totals. Use the same five roots.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.enclosure_damage "$seed" "${roots[@]}"
+done
+python -m normal_parts.enclosure_damage_results "${roots[@]}"
+```
