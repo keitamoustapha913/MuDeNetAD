@@ -34,18 +34,31 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with learned layouts
 
-The [surface layer check](#when-a-thin-layer-changes-an-item) recovered two more damaged breakfast boxes in both runs. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
+The [item outline experiment](#how-much-of-an-item-is-damaged) improved localization on already flagged breakfast boxes. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Juice bottle | 88.082 / 88.028 | 87.348 / 86.881 | 87.996 / 87.897 |
-| Breakfast box | 85.854 / 86.263 | 87.523 / 87.957 | 86.246 / 86.684 |
+| Breakfast box | 85.854 / 86.263 | 87.948 / 88.376 | 86.346 / 86.783 |
 | Screw bag | 95.319 / 94.208 | 85.360 / 85.125 | 95.113 / 94.023 |
 | Pushpins | 91.962 / 92.180 | 85.654 / 86.073 | 91.866 / 92.087 |
 | Splicing connectors | 95.492 / 95.432 | 85.133 / 85.352 | 94.940 / 94.895 |
-| **All five pooled** | **91.861 / 91.613** | **87.068 / 87.249** | **91.392 / 91.195** |
+| **All five pooled** | **91.861 / 91.613** | **87.328 / 87.507** | **91.416 / 91.218** |
 
-**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 391 of 432 in each run damaged products and all 561 logical cases in both runs. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 77.077 / 77.004%. These are retrospective results with engineering choices informed by test failures.
+**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 391 of 432 in each run damaged products and all 561 logical cases in both runs. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 77.347 / 77.209%. These are retrospective results with engineering choices informed by test failures.
+
+## How much of an item is damaged?
+
+One prediction covered only 780 of 10,239 damaged pixels. The [outline experiment](normal_parts/site_item_extent.py) uses the network that learns normal patch appearance given its position and the surrounding item's color. Compressing positive scores with a logarithm before averaging lets neighboring patches influence the outline even when one patch has an extreme score.
+
+Use `--item-extent` in place of `--item-layers`. The control averages positive scores directly. Each method uses its own maximum on healthy validation images. Both reconsider nonempty predictions smaller than half the squared learned item radius. They replace the previous mask only if the new one is larger. The comparison uses area alone, so the two masks need not overlap.
+
+| Breakfast box | Previous | Direct average | Log before average |
+|---|---:|---:|---:|
+| Mean structural Dice (%) | 50.054 / 50.184 | 51.019 / 50.555 | 53.032 / 52.453 |
+| Pooled structural Dice (%) | 87.523 / 87.957 | 87.618 / 87.940 | 87.948 / 88.376 |
+
+Fresh fits matched the prototype's pixel counts on all 275 photos for each run. The new outlines added a net 15,741 / 15,074 correct pixels and 6,274 / 5,462 false positives. One misplaced prediction grew from 963 to 1,415 pixels with zero overlap in the first run. Both runs still overlapped 70 of 90 damaged boxes. Logical results and healthy alarms were unchanged. Mean structural Dice across five products reached 67.593 / 67.633%. The area rule, pooling window and outline cutoff remain engineered and the benchmark is retrospective.
 
 ## When a thin layer changes an item
 

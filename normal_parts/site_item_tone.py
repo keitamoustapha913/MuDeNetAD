@@ -22,7 +22,7 @@ def conditions(batch):
     return torch.cat([xyz, (tone[:, None, :] / 64).expand_as(xyz)], -1)
 
 
-def predict(bank, query, seed):
+def patch_scores(bank, query, seed):
     net, mu, sd = density.fit(bank, seed, context=conditions(bank).reshape(-1, 6))
     cond = conditions(query)
     values = (torch.from_numpy(query).reshape(-1, cond.shape[1], 18) - mu) / sd
@@ -32,6 +32,11 @@ def predict(bank, query, seed):
         ).numpy()
     fields = np.zeros((len(scores), *density.SUPPORT.shape), "f")
     fields[:, density.SUPPORT] = scores
+    return fields.reshape(*query.shape[:2], 26, 26)
+
+
+def predict(bank, query, seed):
+    fields = patch_scores(bank, query, seed).reshape(-1, 26, 26)
     for field in fields:
         cv.blur(field, (3, 3), dst=field)
     fields[:, ~density.INTERIOR] = 0
@@ -47,7 +52,7 @@ def compare(tone, position, points, radius, shape):
     )
 
 
-def samples(root, paths, areas, describe):
+def samples(root, paths, areas, describe, *, eligible=None):
     train = load_normals(root / "train/good")
     group = sets.discover(train)
     if group is None:
@@ -66,7 +71,8 @@ def samples(root, paths, areas, describe):
             continue
         selected = {}
         for i, (path, area) in enumerate(zip(paths, areas, strict=True)):
-            if not area:
+            include = not area if eligible is None else eligible(area, radius)
+            if include:
                 pts, patch = sample(read(path))
                 if pts is not None:
                     selected[i] = (pts, patch)

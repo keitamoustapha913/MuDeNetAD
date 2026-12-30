@@ -29,6 +29,7 @@ from . import site_inventory_evidence as evidence_review
 from . import site_inventory_outlines as outlines
 from . import site_inventory_strips as strips
 from . import site_item_corruption as corruption_review
+from . import site_item_extent as extent_review
 from . import site_item_layers as layer_review
 from . import site_item_tone as item_review
 from . import site_length_context as length_review
@@ -187,7 +188,9 @@ def run(
     region_flow=False,
     region_spread=False,
     item_layers=False,
+    item_extent=False,
 ):
+    item_layers = item_layers or item_extent
     region_spread = region_spread or item_layers
     region_flow = region_flow or region_spread
     edge_tensor = edge_tensor or region_flow
@@ -349,6 +352,8 @@ def run(
         policies = spread_review.POLICIES
     if item_layers:
         policies = layer_review.POLICIES
+    if item_extent:
+        policies = extent_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -1072,6 +1077,16 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=layer_review.POLICIES
                 )
+            if item_extent:
+                prior = counts[:, -1]
+                proposals = (
+                    extent_review.inspect(root, paths, prior[:, 0], seed)
+                    if prepared is not None
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=extent_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -1084,6 +1099,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--item-extent",
+        action="store_true",
+        help="Re-estimate small outlines from pooled neural patch likelihoods",
+    )
     modes.add_argument(
         "--item-layers",
         action="store_true",
@@ -1431,4 +1451,5 @@ if __name__ == "__main__":
         region_flow=args.region_flow,
         region_spread=args.region_spread,
         item_layers=args.item_layers,
+        item_extent=args.item_extent,
     )
