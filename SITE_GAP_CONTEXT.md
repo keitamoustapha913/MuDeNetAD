@@ -69,3 +69,18 @@ The full `--gap-context` evaluation completed the breakfast box stage. The agree
 ## Fresh verification on screw bags
 
 The screw bag stage reproduced the [full-circle results](SITE_ENDPOINT_CIRCLE.md#fresh-verification-on-341-screw-bags) with the ridge, neural and agreement reviews. Combined Dice remained 92.157 / 92.186% with 216 of 219 defective bags overlapping and zero healthy alarms in both runs.
+
+## Complete five-product verification
+
+The full gap-context evaluation completed all 1,568 photographs. Pairs show seeds 42 and 7. All 15 pooled thresholds passed in both runs. The agreement rule retained the three additional damaged breakfast boxes per run without changing the reported scores on other categories.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Mean combined Dice per defective photo (%) |
+|---|---:|---:|---:|---:|
+| Juice bottle | 85.925 / 85.976 | 86.182 / 86.070 | 85.961 / 85.989 | 78.072 / 78.097 |
+| Breakfast box | 92.428 / 92.254 | 88.274 / 87.001 | 91.442 / 90.993 | 69.700 / 68.249 |
+| Screw bag | 92.285 / 92.327 | 85.870 / 85.224 | 92.157 / 92.186 | 80.701 / 81.240 |
+| Splicing connectors | 93.424 / 93.310 | 86.845 / 86.640 | 93.084 / 92.966 | 72.093 / 71.681 |
+| Pushpins | 91.854 / 91.480 | 85.745 / 85.466 | 91.751 / 91.380 | 82.266 / 81.505 |
+| All five | 91.609 / 91.535 | 87.503 / 86.641 | 91.199 / 91.043 | 76.758 / 76.418 |
+
+The detector overlapped all 561 logical cases and 367 / 364 of 432 damaged products. Neither run flagged any of the 575 healthy products. Mean structural Dice reached 66.419 / 65.647%. This retrospective hybrid checkpoint precedes the item-position review.
