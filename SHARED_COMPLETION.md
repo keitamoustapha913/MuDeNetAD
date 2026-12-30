@@ -744,3 +744,40 @@ for seed in 42 7; do
 done
 python -m normal_parts.variant_extent_results "${roots[@]}"
 ```
+
+## Learning paired positions and separating a symbol from its frame
+
+The previous standalone detector overlapped 106 of 142 logical bottle defects. All 36 remaining photos involved the location or absence of a printed detail, including 12 label exchanges. The earlier color and identity checks could accept the correct ingredients even when their locations were wrong. We therefore tested whether normal examples could teach a [position predictor](normal_parts/variant_positions.py) to restore the expected arrangement.
+
+The same discovery procedure runs on every product. Only bottles passed the earlier material-group and band checks. The gap between bands and the trailing margin supply two initial search locations. On half-resolution photos we subtract a blurred image to emphasize print, then align patches five times to learn one template per appearance group for the first location and a common template for the second. Peaks in average edge strength estimate the rectangular boundaries. Global matching lets the detector find the same texture far from its usual location.
+
+A small neural network receives two pairs of coordinates. During training we move one point, exchange the points or leave them alone. The target is always the original pair from a healthy photograph. We compare the correction with errors on healthy training and validation photos. A separate check catches unusually wide horizontal separation. The observed mask covers the misplaced part. The repaired mask also includes its predicted normal location with a margin estimated from healthy variation.
+
+Moving a symbol inside a stationary frame can make the whole part appear displaced. We learn another template with its center blanked out to locate the frame independently. A disagreement can then highlight just the symbol. We also compare quarter turns and use match strength to select a small disk or a whole rectangle. These nested predictions take precedence over position corrections. All controls preserve earlier nonempty predictions.
+
+The two-location assumption, search scales, displacement thresholds, disk and rectangle shapes, rotation choices and fusion policy are engineered. Test failures informed these choices. Only the restoration network learns the coordinate correction. This experiment does not demonstrate generalization of that correction to other products.
+
+### Standalone results across all five products
+
+Pairs give seeds 42 / 7. The observed and repaired controls use the same coordinate alarms. Their difference measures the benefit of adding the predicted location and margin together. It does not isolate the neural network from the horizontal separation rule.
+
+| Method | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Mean combined Dice per defective photo (%) |
+|---|---:|---:|---:|---:|
+| Previous | 82.38 / 81.76 | 46.52 / 47.36 | 79.38 / 78.77 | 27.73 / 28.16 |
+| Observed location | 83.15 / 82.52 | 46.52 / 47.36 | 80.10 / 79.49 | 29.12 / 29.56 |
+| Repaired location added | 83.61 / 82.97 | 46.52 / 47.36 | 80.54 / 79.92 | 29.61 / 30.04 |
+| Nested texture only | 82.43 / 81.80 | 48.73 / 49.45 | 79.54 / 78.93 | 29.89 / 30.32 |
+| Both | 83.72 / 83.08 | 48.73 / 49.45 | 80.76 / 80.13 | 31.74 / 32.17 |
+
+On bottles, logical Dice rose from 79.95 / 79.45% to 88.42 / 87.75%, and the mean per logical photo rose from 64.84 / 64.18% to 86.53 / 85.80%. Predictions overlapped all 142 logical cases, up from 106. Structural overlap increased by 12 to 31 / 30 of 94, with structural Dice of 51.88 / 54.95%. Combined Dice reached 84.17 / 84.18%. The other four products were unchanged.
+
+Both pooled logical and combined scores now exceed 80% across all five together. Per-product targets remain open. Predictions overlapped only 320 / 323 of 561 logical cases and 59 / 63 of 432 damaged products. Healthy alarms remained 0 / 1 out of 575. At seed 42 the largest remaining total of annotated pixels in completely missed logical cases was on connectors (1,540,651 pixels across 82 photos), followed by breakfast boxes (1,166,740 across 27).
+
+Fresh fits from the original photos reproduced every entry in the [archive](normal_parts_variant_positions_results.json.xz) at both seeds. The [recount](normal_parts/variant_positions_results.py) checks product eligibility, earlier masks, containment counts and nested precedence. Use the same five roots as above.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.variant_positions "$seed" "${roots[@]}"
+done
+python -m normal_parts.variant_positions_results "${roots[@]}"
+```
