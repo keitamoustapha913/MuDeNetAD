@@ -7,7 +7,7 @@ from torch import nn
 
 
 @torch.random.fork_rng(devices=[])
-def classify(data, regions, seed, steps=500):
+def classify(data, regions, seed, steps=500, *, include_train=False):
     train, val, test = data
     # Erode uncertain boundaries before generating pseudo-labels.
     cores = np.stack(
@@ -51,6 +51,8 @@ def classify(data, regions, seed, steps=500):
             ]
         )
 
+    if include_train:
+        return predict(val), predict(test), predict(train)
     return predict(val), predict(test)
 
 
@@ -61,8 +63,14 @@ def spread(probs, cell, indices):
     return uncertainty, smallest
 
 
-def review(data, cells, regions, alerts, seed, *, dominance=False):
-    predictions = classify(data, regions, seed)
+def review(
+    data, cells, regions, alerts, seed, *, dominance=False, material_boundary=False
+):
+    predictions = (
+        classify(data, regions, seed, include_train=True)
+        if material_boundary
+        else classify(data, regions, seed)
+    )
     changes = {}
     if predictions is None:
         return changes
@@ -73,7 +81,7 @@ def review(data, cells, regions, alerts, seed, *, dominance=False):
         normal, _ = spread(predictions[0], cell, children)
         observed, share = spread(predictions[1], cell, children)
         mixed = alerts[:, children].any(1) & (observed > normal.max()) & (share > 0.2)
-        held, test = predictions
+        held, test = predictions[:2]
         outside = (1 - held[:, cell][:, :, children].sum(2)).mean(1).max()
         for i in np.flatnonzero(alerts[:, children].any(1)):
             p = test[i]
@@ -106,4 +114,16 @@ def review(data, cells, regions, alerts, seed, *, dominance=False):
                 mark = (cv.blur(p[..., other], (5, 5)) > 0.45) & regions[k]
                 if mark.any():
                     changes[i] = mark
+        if material_boundary:
+            from . import site_material_boundary
+
+            site_material_boundary.refine(
+                changes,
+                np.concatenate([predictions[2], held]),
+                test,
+                cell,
+                regions,
+                children,
+                alerts,
+            )
     return changes

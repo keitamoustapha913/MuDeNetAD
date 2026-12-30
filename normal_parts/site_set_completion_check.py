@@ -346,6 +346,7 @@ def conservation_scores(
     item_vacancy=False,
     misplaced_texture=False,
     crop_inventory=False,
+    material_boundary=False,
 ):
     from . import site_cell_conservation, site_pair_attention, site_patch_location
 
@@ -377,6 +378,9 @@ def conservation_scores(
             if crop_inventory:
                 options["crop_inventory"] = True
                 name = "crop inventory"
+            if material_boundary:
+                options["material_boundary"] = True
+                name = "material boundary"
     if scene_review and method is site_variant_templates:
         options["scene_review"] = True
         name = "frame and scene review"
@@ -632,9 +636,11 @@ def run(
     profile_interference=False,
     joint_profiles=False,
     crop_inventory=False,
+    material_boundary=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    crop_inventory = crop_inventory or material_boundary
     joint_profiles = joint_profiles or crop_inventory
     profile_interference = profile_interference or joint_profiles
     profile_direction = profile_direction or profile_interference
@@ -727,6 +733,7 @@ def run(
                 item_vacancy=item_vacancy,
                 misplaced_texture=misplaced_texture,
                 crop_inventory=crop_inventory,
+                material_boundary=material_boundary,
             )
             regional = alternative is not None
         if alternative is None and (conservation or paired):
@@ -1127,6 +1134,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn recurring type counts directly from groups of image crops",
     )
+    mode.add_argument(
+        "--material-boundary",
+        action="store_true",
+        help="Localize material beyond the normal range of a learned boundary",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -1182,4 +1194,5 @@ if __name__ == "__main__":
         args.profile_interference,
         args.joint_profiles,
         args.crop_inventory,
+        args.material_boundary,
     )

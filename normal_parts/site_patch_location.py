@@ -154,6 +154,7 @@ def evaluate(
     item_vacancy=False,
     misplaced_texture=False,
     crop_inventory=False,
+    material_boundary=False,
 ):
     from .site_cell_conservation import layout
 
@@ -199,7 +200,13 @@ def evaluate(
             from . import site_material_interleaving as mix
 
             changes = mix.review(
-                data, cells, regions, split | missing, seed, dominance=departures_review
+                data,
+                cells,
+                regions,
+                split | missing,
+                seed,
+                dominance=departures_review,
+                material_boundary=material_boundary,
             )
             overrides[len(outputs) - 1].update(changes)
             if departures_review:
