@@ -94,3 +94,21 @@ The smallest neural margin on 012 was 0.025 pixels at the estimated width. With 
 | Measured depth | 74.356 / 74.578 | 60.941 / 61.796 | 94.433 / 91.561 |
 
 The two-seed replay reloaded the normal and test images through the new review and reused the incoming endpoint counts. Only 012 and 015 changed. On 012 the measured depth recovered 1,266 of 1,544 pixels. On 015 it recovered 2,065 of 2,482. Neither method added healthy alarms. This comparison removes the apparent advantage of neural depth at the fixed width. The final column of predictions for `--edge-span` uses measured depth. Use that flag in place of `--edge-depth` to reproduce the comparison.
+
+## Predicting color from texture
+
+The edge span run missed 12 damaged bags in each seed. Even giving those pictures perfect masks while leaving all other predictions unchanged would yield only 79.54 / 79.84% structural Dice. We therefore looked at the outlines of defects we already detected. The previous material review followed connected foreground texture and sometimes included reflections or cut off part of an object.
+
+We first tried learning boundaries from simulated shapes pasted onto normal images. This often shrank real objects too much. A second approach learns the usual color of each kind of surface from 360 healthy training photos. It samples 512 locations per photo in the learned inventory area. The network predicts the mean and absolute deviation of two color differences from local brightness, contrast and variation. It receives no defect masks.
+
+The review retains the connected material masks produced during inventory conflict resolution. A candidate must still match the area of the current prediction. An equal area alone cannot prove mask identity. Inside and near that mask we compare observed color to the network's estimate, allowing greater differences on surfaces where color is hard to predict. The farther outside the original outline, the stronger the evidence required. A control uses the same boundary procedure with color standardized over all sampled locations, ignoring texture.
+
+| Method | Structural Dice (%) | Mean per damaged bag (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Incoming | 74.356 / 74.578 | 60.941 / 61.796 | 94.433 / 91.561 |
+| Global color | 74.963 / 75.122 | 61.313 / 62.119 | 94.448 / 91.573 |
+| Color given texture | 75.542 / 75.497 | 61.653 / 62.340 | 94.456 / 91.578 |
+
+In the replay at seeds 42 and 7 we reconstructed the eight changed material outlines and checked their predicted areas and overlap against the previous counts before refitting the new model. All eight individual Dice scores improved in both runs. The learned review added 1,913 / 1,516 true pixels while removing 1,330 / 948 false pixels. No logical or healthy result changed. Both runs still overlapped 70 of 82 damaged bags.
+
+The median score multiplier, neighborhood sizes and distance penalty are engineering choices informed by retrospective experiments. This is a local refinement and cannot find a completely missed object. To reproduce the three columns from scratch use the reproduction command above with `--refine-material`.

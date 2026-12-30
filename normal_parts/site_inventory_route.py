@@ -27,6 +27,7 @@ from . import site_local_mix as mix
 from . import site_local_reference as reference
 from . import site_material_flow as material_flow
 from . import site_material_memory as memory
+from . import site_material_refine as material_refine
 from . import site_moving_members as members
 from . import site_outer_match as outer
 from . import site_pair_accounting as accounting
@@ -142,7 +143,9 @@ def run(
     end_roles=False,
     edge_depth=False,
     edge_span=False,
+    refine_material=False,
 ):
+    edge_span = edge_span or refine_material
     edge_depth = edge_depth or edge_span
     end_roles = end_roles or edge_depth
     inventory_conflicts = inventory_conflicts or end_roles
@@ -234,6 +237,8 @@ def run(
         policies = end_review.POLICIES
     if edge_depth:
         policies = edge_review.SPAN_POLICIES if edge_span else edge_review.POLICIES
+    if refine_material:
+        policies = material_refine.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -651,6 +656,10 @@ def run(
                     if seed in reviewers
                     else None
                 )
+                if refine_material:
+                    expanded = {}
+                    if proposals is not None:
+                        proposals = material_refine.capture(proposals, expanded)
                 counts = palette.combine(
                     prior, proposals, truth, policies=conflict_review.POLICIES
                 )
@@ -675,6 +684,21 @@ def run(
                     if seed in reviewers
                     else None
                 )
+                edge_policies = (
+                    edge_review.SPAN_POLICIES if edge_span else edge_review.POLICIES
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=edge_policies
+                )
+            if refine_material:
+                prior = counts[:, -1]
+                proposals = (
+                    material_refine.inspect(
+                        root, paths, prior[:, 0], expanded, reviewers[seed], seed
+                    )
+                    if seed in reviewers
+                    else None
+                )
                 counts = palette.combine(prior, proposals, truth, policies=policies)
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
@@ -688,6 +712,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--refine-material",
+        action="store_true",
+        help="Refine connected material using color predicted from healthy texture",
+    )
     modes.add_argument(
         "--edge-span",
         action="store_true",
@@ -897,4 +926,5 @@ if __name__ == "__main__":
         end_roles=args.end_roles,
         edge_depth=args.edge_depth,
         edge_span=args.edge_span,
+        refine_material=args.refine_material,
     )
