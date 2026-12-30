@@ -40,6 +40,7 @@ from . import site_paired_views as views
 from . import site_part_vote as part_vote
 from . import site_partial_pairs as partial_review
 from . import site_patch_recovery as recovery
+from . import site_periodic_tint as periodic_review
 from . import site_region_contents as contents
 from . import site_region_prediction as regions
 from . import site_registered_identity as registered
@@ -163,7 +164,9 @@ def run(
     repeat_gap=False,
     bent_rim=False,
     opening_texture=False,
+    periodic_tint=False,
 ):
+    opening_texture = opening_texture or periodic_tint
     bent_rim = bent_rim or opening_texture
     repeat_gap = repeat_gap or bent_rim
     tint_context = tint_context or repeat_gap
@@ -290,6 +293,8 @@ def run(
         policies = bend_review.POLICIES
     if opening_texture:
         policies = opening_review.POLICIES
+    if periodic_tint:
+        policies = periodic_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -837,9 +842,16 @@ def run(
                     counts[:, -1], proposals, truth, policies=tint_review.POLICIES
                 )
             if repeat_gap:
+                surface_reference = [] if periodic_tint else None
                 prior = counts[:, -1]
                 proposals = (
-                    repeat_review.inspect(root, paths, prior[:, 0], reviewers[seed])
+                    repeat_review.inspect(
+                        root,
+                        paths,
+                        prior[:, 0],
+                        reviewers[seed],
+                        reference=surface_reference,
+                    )
                     if seed in reviewers
                     else None
                 )
@@ -870,6 +882,18 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=opening_review.POLICIES
                 )
+            if periodic_tint:
+                prior = counts[:, -1]
+                proposals = (
+                    periodic_review.inspect(
+                        root, paths, prior[:, 0], reviewers[seed], surface_reference
+                    )
+                    if seed in reviewers
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=periodic_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -882,6 +906,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--periodic-tint",
+        action="store_true",
+        help="Localize dim stains that repeat along a learned component axis",
+    )
     modes.add_argument(
         "--opening-texture",
         action="store_true",
@@ -1157,4 +1186,5 @@ if __name__ == "__main__":
         repeat_gap=args.repeat_gap,
         bent_rim=args.bent_rim,
         opening_texture=args.opening_texture,
+        periodic_tint=args.periodic_tint,
     )

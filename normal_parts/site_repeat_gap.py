@@ -97,7 +97,7 @@ class Repeat:
         return None, masks[0] | masks[1]
 
 
-def inspect(root, paths, areas, reviewer):
+def inspect(root, paths, areas, reviewer, *, reference=None):
     sizes, unit = reviewer.sizes, reviewer.unit
     if len(sizes) != 2 or unit <= 0 or min(sizes) <= 64 * unit / 23:
         return
@@ -109,9 +109,12 @@ def inspect(root, paths, areas, reviewer):
             if (r := sample(im, sizes, unit)) is not None
         ]
 
-    model = Repeat.learn(bank("train"), bank("validation"))
+    train = bank("train")
+    model = Repeat.learn(train, bank("validation"))
     if model is None:
         return
+    if reference is not None:
+        reference.extend((model.lag, np.median(np.stack(train).mean((-1, -2)))))
     for path, area in zip(paths, areas, strict=True):
         if area:
             yield None, None
