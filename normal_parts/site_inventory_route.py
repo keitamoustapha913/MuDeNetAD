@@ -23,6 +23,7 @@ from . import site_region_contents as contents
 from . import site_region_prediction as regions
 from . import site_registered_identity as registered
 from . import site_span_votes as span_votes
+from . import site_spectrum as spectral
 from . import site_texture_regions as texture
 from .site_set_completion_check import report
 
@@ -100,7 +101,9 @@ def run(
     attachments=False,
     pairs=False,
     identity=False,
+    spectrum=False,
 ):
+    identity = identity or spectrum
     pairs = pairs or identity
     attachments = attachments or pairs
     textures = textures or attachments
@@ -133,12 +136,23 @@ def run(
         policies = displacement.POLICIES
     if identity:
         policies = registered.POLICIES
+    if spectrum:
+        policies = spectral.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
     categories = []
     for root in roots:
-        qualified = inventory.evaluate(root, identity=True, masks_only=True) or {}
+        updates = {}
+        qualified = (
+            inventory.evaluate(
+                root,
+                identity=True,
+                masks_only=True,
+                spectral=updates if spectrum else None,
+            )
+            or {}
+        )
         print(root.name, "inventory qualified", sorted(qualified), flush=True)
         train, val, test = members.gr.read_grids(root)
         ref, boxes = members.layout(train, val, test)
@@ -321,6 +335,12 @@ def run(
                     counts[:, idx],
                     members.gr.compare_masks(identity_masks, truth, shape),
                 )
+            if spectrum:
+                counts = spectral.combine(
+                    counts[:, registered.POLICIES.index("guarded")],
+                    updates.get(seed, {}),
+                    truth,
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -333,6 +353,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--spectrum",
+        action="store_true",
+        help="Review broad inventory warnings with normal patch spectra",
+    )
     modes.add_argument(
         "--identity",
         action="store_true",
@@ -410,4 +435,5 @@ if __name__ == "__main__":
         attachments=args.attachments,
         pairs=args.pairs,
         identity=args.identity,
+        spectrum=args.spectrum,
     )

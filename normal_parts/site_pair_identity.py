@@ -241,11 +241,24 @@ def decisions(train, test, seed):
     )
 
 
-def review(previous, images, labels, clean_fields, queries, fields, sizes, seed):
+def review(
+    previous,
+    images,
+    labels,
+    clean_fields,
+    queries,
+    fields,
+    sizes,
+    seed,
+    *,
+    alignment=None,
+):
     width = width_from_masks(labels)
     templates = learn_templates(images, labels, sizes, width)
     train = describe(images, clean_fields, templates, sizes, width)
     test = describe(queries, fields, templates, sizes, width)
+    if alignment is not None:
+        alignment.extend((train[2], test[2], width))
     flags = decisions(train, test, seed)
 
     def predict(i, prev, broad):

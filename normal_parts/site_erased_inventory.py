@@ -184,7 +184,8 @@ def audit(base, region, valid, test, flags, images, paths, root, review=None):
     return np.array(rows)
 
 
-def evaluate(root, *, damage=False, identity=False, masks_only=False):
+def evaluate(root, *, damage=False, identity=False, masks_only=False, spectral=None):
+    identity = identity or spectral is not None
     damage = damage or identity
     train, val = (
         [ci.small(p) for p in sorted(root.glob(pattern))]
@@ -246,6 +247,7 @@ def evaluate(root, *, damage=False, identity=False, masks_only=False):
                     "Validation pairs (total, intact, short swaps, long swaps)",
                     diagnostics,
                 )
+            alignment = [] if spectral is not None else None
             review = pair_review(
                 review,
                 groups[0],
@@ -255,10 +257,26 @@ def evaluate(root, *, damage=False, identity=False, masks_only=False):
                 fields,
                 params[2],
                 seed,
+                alignment=alignment,
             )
         if masks_only:
             options = predictions(*baseline[:2], valid, fields, flags, test, review)
             final[seed] = np.stack([masks[-1] for masks in options])
+            if spectral is not None:
+                from . import site_spectrum
+
+                spectral[seed] = site_spectrum.review(
+                    root,
+                    data,
+                    paths,
+                    seed,
+                    baseline,
+                    model,
+                    final[seed],
+                    alignment,
+                    params[2],
+                    test,
+                )
             continue
         results = audit(*baseline[:2], valid, fields, flags, test, paths, root, review)
         final[seed] = results[:, -1]
