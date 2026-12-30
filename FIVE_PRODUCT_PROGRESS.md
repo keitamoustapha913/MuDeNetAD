@@ -59,7 +59,7 @@ The learned color outlines sometimes missed a dim edge on a reflective object or
 | Mean per damaged photo before | 76.653 | 76.712 |
 | Mean per damaged photo after | 76.995 | 77.105 |
 
-We replayed all 341 bags using the saved in-memory color outlines. Only damaged images 062, 064 and 068 changed. On 062 the first run recovered 996 more correct pixels. On 068 the warning shrank by 1,684 pixels at a cost of eight correct pixels. The final structural totals including healthy false positives were 144,970 / 144,392 predicted pixels and 125,073 / 124,482 correct pixels against 148,078 annotated pixels.
+We replayed all 341 bags using the saved in-memory color outlines. A separate CLI run from scratch reproduced all reported bag metrics for both seeds, including both comparison policies. Only damaged images 062, 064 and 068 changed. On 062 the first run recovered 996 more correct pixels. On 068 the warning shrank by 1,684 pixels at a cost of eight correct pixels. The final structural totals including healthy false positives were 144,970 / 144,392 predicted pixels and 125,073 / 124,482 correct pixels against 148,078 annotated pixels.
 
 This is an engineered boundary correction. The contrast, shape and agreement thresholds were chosen during retrospective development. The result does not establish transfer to new products. The check cannot recover missed defects. Across all five products mean structural Dice per damaged photo is only 63.967 / 63.362%.
 
@@ -82,3 +82,17 @@ To run all stages from scratch, follow the [inventory experiment instructions](S
 ## What does the newer inspector miss?
 
 Four of 82 damaged bags still have no overlap in each run. Across all five products the detector misses some small defects, and the pooled scores give larger defects more influence. The earlier [per-product error analysis](FIVE_PRODUCT_PROGRESS_HISTORY.md#what-does-the-newer-inspector-miss) describes the standalone detector. See the [complete experiment history through the opening texture model](FIVE_PRODUCT_PROGRESS_HISTORY.md) for previous measurements and controls.
+
+## Where do individual photos lose the most overlap?
+
+We counted a complete miss when the warning and annotation shared no pixels. Each mean below weights every damaged photo equally. Logical misses occurred only on screw bags, with 16 / 23 misses in 137 cases.
+
+| Product | Mean structural Dice (%) | Complete structural misses |
+|---|---:|---:|
+| Juice bottle | 74.40 / 73.82 | 1 / 1 of 94 |
+| Breakfast box | 35.63 / 31.95 | 41 / 47 of 90 |
+| Screw bag | 76.99 / 77.11 | 4 / 4 of 82 |
+| Pushpins | 78.90 / 79.72 | 3 / 3 of 81 |
+| Splicing connectors | 55.63 / 56.21 | 13 / 13 of 85 |
+
+Breakfast boxes account for most complete physical misses. We tried filling empty predictions with cached [item context](SITE_ITEM_CONTEXT.md) votes from the earlier detector. This exploratory comparison is excluded from the headline scores. Mean structural Dice increased to 38.485 / 36.371% and misses fell to 35 / 39 without extra healthy alarms, but pooled structural Dice slipped to 85.781 / 85.747%. On damaged box 056 just 12 predicted pixels overlapped the annotation in each run. Further work needs to distinguish an actual cut from nearby irregular texture.
