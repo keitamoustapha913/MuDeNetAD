@@ -1,5 +1,7 @@
 # Five-product localization experiment
 
+Read the compressed historical report with `xz -dc normal_parts_composition_results.json.xz | python -m json.tool`.
+
 A normal example can tell us that a compartment should contain one object, or that two parts should agree. Those expectations survive a change in pose. Looking for the same pixels at fixed coordinates misses both kinds of evidence.
 
 This is a retrospective, normal-only training experiment. The same command fits each product separately. It chooses among hand-designed strategies from image measurements. The original frozen Teacher–Autoencoder–Reconstruction architecture remains separate.
@@ -26,7 +28,7 @@ The network supplies candidate pixels, counts and centers for the two new layout
 
 ## Hybrid results at seed 42
 
-Dice pools pixels from each anomaly group and the normal test images. Combined Dice pools all three groups once. It is not the arithmetic mean of the other scores. Targets are strictly above 80% logical, 80% combined and 85% structural. The [audited results](normal_parts_composition_results.json) include overlap counts, precision, recall, IoU, AUROC, AUPRO and mean Dice per defective image.
+Dice pools pixels from each anomaly group and the normal test images. Combined Dice pools all three groups once. It is not the arithmetic mean of the other scores. Targets are strictly above 80% logical, 80% combined and 85% structural. The [audited results](normal_parts_composition_results.json.xz) include overlap counts, precision, recall, IoU, AUROC, AUPRO and mean Dice per defective image.
 
 | Product | Test images | Logical | Combined | Structural | Mean logical | Mean structural |
 |---|---:|---:|---:|---:|---:|---:|
@@ -1059,7 +1061,7 @@ A blocked center could make a damaged part look missing. In one seed-7 case the 
 | Inventory only, seed 7 | 91.12% | 89.22% | 0.70% | 0.66% | 80/82 |
 | Both networks enabled, seed 7 | 90.99% | 90.31% | 52.13% | 42.05% | 35/82 |
 
-Two repeats at seed 42 reproduced all 341 maps and the report byte for byte. The independent audit reloaded the maps for both seeds and the statistical control. The results are archived under `screw_bag.mobile_surface` in `normal_parts_composition_results.json`.
+Two repeats at seed 42 reproduced all 341 maps and the report byte for byte. The independent audit reloaded the maps for both seeds and the statistical control. The results are archived under `screw_bag.mobile_surface` in `normal_parts_composition_results.json.xz`.
 
 Enabling the networks added 14.17 percentage points of structural Dice over the statistical control at seed 42. The scene network overlapped three structural defects and the local network overlapped ten. On the 122 normal test images the full detector raised one false alarm at seed 42 and five at seed 7. Both seeds remain below the 85% structural target.
 
@@ -1109,7 +1111,7 @@ This design still depends on manually chosen edits and alarm priorities. The com
 
 The first version evaluated compactness after opening. At seed 42 it reached 62.47% structural Dice, but on three logical images the number of correctly highlighted pixels fell from 4,695 to 1,913. Because logical localization has priority, the final version measures compactness first and limits the size of marks it can add in the absence of an inventory alarm. Comparing the final runs against the earlier shape completion runs showed byte-identical predictions on all 91 logical and 138 normal images at each seed.
 
-At seed 42, ten structural maps changed. False-positive pixels across the structural evaluation fell from 12,132 to 7,525 while true-positive pixels fell by 172. Three previously missed defects gained overlap. At seed 7, seven structural maps changed. False positives fell from 13,377 to 9,130 and true positives increased by 370. There were no additional detections at that seed. The seed-42 repeat reproduced all 310 maps, the region visualization and the report byte for byte. The independent recounts and changed filenames are archived under `pushpins.zone_context` in `normal_parts_composition_results.json`. These runs provide the baseline for the silhouette and contrast experiments below.
+At seed 42, ten structural maps changed. False-positive pixels across the structural evaluation fell from 12,132 to 7,525 while true-positive pixels fell by 172. Three previously missed defects gained overlap. At seed 7, seven structural maps changed. False positives fell from 13,377 to 9,130 and true positives increased by 370. There were no additional detections at that seed. The seed-42 repeat reproduced all 310 maps, the region visualization and the report byte for byte. The independent recounts and changed filenames are archived under `pushpins.zone_context` in `normal_parts_composition_results.json.xz`. These runs provide the baseline for the silhouette and contrast experiments below.
 
 **Thin extensions remain difficult.** An exploratory silhouette model detected about 96% of synthetic cuts at the broad end and 5% at the thin end on a sample of normal validation crops. A follow-up prototype increased the weight of small masks and combined overlap loss with pixel classification. Before calibration, its strongest region overlapped 14 of 16 bent-end examples. Only one cleared the maximum response on clean validation images. These development probes motivated further work on calibration. Neither prototype contributes to the table.
 
@@ -1473,7 +1475,7 @@ The line detector, feature definitions, synthetic transformations, pairing crite
 | Previous, seed 7 | 91.00% | 90.67% | 72.48% | 58.43% | 19/82 | 6/122 |
 | Learned profiles, seed 7 | 91.00% | 90.73% | 75.34% | 59.95% | 18/82 | 6/122 |
 
-Both seeds changed only structural masks 062, 064 and 081. Image 064 went from zero overlap to 1,862 correctly localized pixels at seed 42 and 1,912 at seed 7. At seed 42 the total structural overlap increased by 4,599 pixels, reaching 106,924 hits for 130,910 predicted and 148,078 annotated pixels. The two seed-42 fits produced byte-identical regions, maps and reports. Independent recounts of 341 maps at each seed are recorded under `screw_bag.mobile_profile` in `normal_parts_composition_results.json`. The five-product audit reused existing predictions for the four unaffected products.
+Both seeds changed only structural masks 062, 064 and 081. Image 064 went from zero overlap to 1,862 correctly localized pixels at seed 42 and 1,912 at seed 7. At seed 42 the total structural overlap increased by 4,599 pixels, reaching 106,924 hits for 130,910 predicted and 148,078 annotated pixels. The two seed-42 fits produced byte-identical regions, maps and reports. Independent recounts of 341 maps at each seed are recorded under `screw_bag.mobile_profile` in `normal_parts_composition_results.json.xz`. The five-product audit reused existing predictions for the four unaffected products.
 
 ### What the second edge contributes
 
@@ -2095,7 +2097,7 @@ The normal position distribution helps distinguish a weak part from printed mark
 
 At both seeds the same 12 logical masks improved. No other predictions changed. Across those 12 images, seed 42 recovered 94,959 of 101,990 annotated pixels, up from 7,190. Mean Dice on the changed images rose from 11.36% to 90.19%. At seed 7 the corresponding count rose from 8,407 to 94,425 and mean Dice from 13.33% to 89.99%. These subset means describe cases selected by a change in prediction. The table above includes all 137 logical defects and pools normal predictions into the pooled metrics.
 
-The `screw_bag.surplus_views` entry in `normal_parts_composition_results.json` records the results. Four full runs covered all 341 bags with and without lower-ranked recovery at both seeds. An independent replay refitted the landmarks and classifier, applied the surplus decision to the archived primary maps, encoded and reloaded the changed PNGs in memory, and counted predicted, annotated and overlapping pixels. The changed mask hashes and aggregate metrics matched the corresponding full runs. Repeating the final replay reproduced the same hashes and counts. All 329 other maps at each seed matched the previous PNGs byte for byte. The other four products retained their archived evaluations. The check is limited to the benchmark used during development.
+The `screw_bag.surplus_views` entry in `normal_parts_composition_results.json.xz` records the results. Four full runs covered all 341 bags with and without lower-ranked recovery at both seeds. An independent replay refitted the landmarks and classifier, applied the surplus decision to the archived primary maps, encoded and reloaded the changed PNGs in memory, and counted predicted, annotated and overlapping pixels. The changed mask hashes and aggregate metrics matched the corresponding full runs. Repeating the final replay reproduced the same hashes and counts. All 329 other maps at each seed matched the previous PNGs byte for byte. The other four products retained their archived evaluations. The check is limited to the benchmark used during development.
 
 On logical image 052 an axis initially ran across adjacent parts. Searching alternative directions recovered the object. On 058 the missing type appeared at the fourth peak at both seeds. The location check also rejected a candidate in the printed region of image 002 at seed 7. These examples informed development. The margin, search range, overlap veto and continuity check are engineered choices. Evidence is limited to one surplus at a time in this freely moving layout. The experiment does not establish transfer to an unseen product.
 
@@ -2831,7 +2833,7 @@ Omit `--aligned-surplus` to retain the radial surplus branch. Omit both `--align
 
 The registered model recovered 134,650 of 140,996 annotated pixels with 142,636 predicted on logical image 121 at seed 42. A separate normal-only fit of the material and enclosure models reproduced that mask's PNG hash. The other seed already detected it. The final replay had three and seven logical misses out of 137, respectively, and nine structural misses out of 82 at both seeds. The other four products retain the earlier audits. This comparison uses the same development benchmark and no blind test.
 
-The [results archive](normal_parts_composition_results.json) stores `patch_aligned_types`, `patch_registered_surplus`, `patch_boundary_views` and `patch_finish_recheck` under `screw_bag`. Fresh full runs of the registered surplus and contrast model covered 341 test images per seed. The audit encoded and decoded each mask in memory, recounted pixel overlaps, and checked 13 surplus PNG hashes per seed against an independent replay. Two further end-to-end fits with surface and boundary rechecks reproduced the replayed overlap counts on all 341 images per seed. The new local damage mask on 045 also matched its replayed PNG hash.
+The [results archive](normal_parts_composition_results.json.xz) stores `patch_aligned_types`, `patch_registered_surplus`, `patch_boundary_views` and `patch_finish_recheck` under `screw_bag`. Fresh full runs of the registered surplus and contrast model covered 341 test images per seed. The audit encoded and decoded each mask in memory, recounted pixel overlaps, and checked 13 surplus PNG hashes per seed against an independent replay. Two further end-to-end fits with surface and boundary rechecks reproduced the replayed overlap counts on all 341 images per seed. The new local damage mask on 045 also matched its replayed PNG hash.
 
 ### Calibrating isolated texture
 
@@ -3003,7 +3005,7 @@ The current branch learns a material footprint for each variable region without 
 
 ### Verification and a finer-scale trial
 
-I refit the complete breakfast-box pipeline at each seed. I encoded and decoded all 275 predicted maps in memory per run, counted pixel overlap independently and checked pooled and per-image mean Dice against the report. At each seed, 260 PNGs matched the archived variable-region run byte for byte. The other 15 matched the hashes predicted by the successive gap, field and extent experiments. Nine of those changes came from the extent model. The results are in `normal_parts_composition_results.json` under `breakfast_box.material_extent`. Recomputing pooled Dice from archived counts for the other four products and the new breakfast-box counts confirmed all 15 targets at each seed across 1,568 images. Only breakfast boxes were retrained in this comparison.
+I refit the complete breakfast-box pipeline at each seed. I encoded and decoded all 275 predicted maps in memory per run, counted pixel overlap independently and checked pooled and per-image mean Dice against the report. At each seed, 260 PNGs matched the archived variable-region run byte for byte. The other 15 matched the hashes predicted by the successive gap, field and extent experiments. Nine of those changes came from the extent model. The results are in `normal_parts_composition_results.json.xz` under `breakfast_box.material_extent`. Recomputing pooled Dice from archived counts for the other four products and the new breakfast-box counts confirmed all 15 targets at each seed across 1,568 images. Only breakfast boxes were retrained in this comparison.
 
 I also tried smaller windows (3, 7 and 13 pixels), a two-pixel stride, 1,024 samples per class per training image and 1,000 optimization steps. In isolation, the high-confidence spill check overlapped 57 of 102 small disks at seed 42 and 54 at seed 7. Mean Dice reached 47.34% and 44.83% respectively. Each fit also flagged two of 102 untouched boxes. I kept this trial out of the pipeline. Several settings changed together, so the trial cannot establish how much each contributed.
 
@@ -3129,7 +3131,7 @@ All 11 normal candidates across the two seeds were rejected, including four pin 
 
 The earlier breakfast-box detector marked the empty space around all the remaining fruit. A predicted vacancy identifies which portion of that space to keep. When the primary detector reports only underfill, the optional refinement requires one missing peak, weak appearance evidence and overlap with the expected footprint. Only pixels closer to the predicted center than to any visible center can stay above the cutoff. The footprint verifies the location, while the original empty-space observation supplies the boundaries. The rule cannot create a new alarm.
 
-Add `--vacancy` to the preceding full detector command and repeat with seeds 42 and 7. The results are archived under `breakfast_box.vacancy` in [the composition report](normal_parts_composition_results.json).
+Add `--vacancy` to the preceding full detector command and repeat with seeds 42 and 7. The results are archived under `breakfast_box.vacancy` in [the composition report](normal_parts_composition_results.json.xz).
 
 | Seed | Method | Mean Dice on four changed images | Pooled logical Dice | Mean logical Dice | Combined Dice |
 |---|---|---:|---:|---:|---:|
@@ -3150,7 +3152,7 @@ The previous refinement cut the empty space halfway between neighboring centers.
 
 On normal training images, match recurring landmarks across examples. Pick a landmark, sample a nearby pixel and use the landmark as its provisional label. Hide one landmark and replace its location with the prediction from the remaining set. Half the time the hidden landmark is deliberately the one that generated the pixel. A shared network scores each candidate using the pixel's horizontal and vertical offsets from both its current and usual positions. The same weights apply to every landmark. Training uses 300 batches of 128 samples with Gaussian spread equal to 19% of typical nearest-neighbor spacing. These labels teach proximity and position consistency. They provide no actual object outlines.
 
-Add `--pixel-owner` alongside `--vacancy` in the preceding full run. The network competes for pixels inside an existing underfill alert. The earlier vacancy checks still decide when it runs. [The composition report](normal_parts_composition_results.json) stores the two runs under `breakfast_box.pixel_owner`, including counts for each changed mask.
+Add `--pixel-owner` alongside `--vacancy` in the preceding full run. The network competes for pixels inside an existing underfill alert. The earlier vacancy checks still decide when it runs. [The composition report](normal_parts_composition_results.json.xz) stores the two runs under `breakfast_box.pixel_owner`, including counts for each changed mask.
 
 | Seed | Boundary | Mean on four affected images | Pooled logical Dice | Mean logical Dice | Combined Dice |
 |---|---|---:|---:|---:|---:|
@@ -3336,7 +3338,7 @@ Both full screw-bag runs covered 122 normal, 137 logical and 82 structural test 
 
 Every affected image improved by 1.12–5.11 percentage points at seed 42 and 1.23–4.90 points at seed 7. The change improved the boundaries of large masks. It recovered no missed cases. Logical misses remained at 3 and 7 respectively, and structural misses remained at 8 and 6. The decrease in AUPRO shows that better overlap at the selected threshold did not translate into better region coverage across thresholds.
 
-The `screw_bag.free_space` records in [the results archive](normal_parts_composition_results.json) include the control scores, translations, rotations, brightness tests, training seeds and changed counts. The key `unbounded` means direct prediction. Recalculating pooled Dice from the recorded pixel counts for this run and the existing juice-bottle, breakfast-box, pushpin and connector runs gives 15 of 15 targets at each seed across 1,568 images. These are retrospective results with different options per product. A single unchanged configuration across products still needs testing. Breakfast boxes had the most structural misses, 19 and 24 out of 90, making small individual defects a priority.
+The `screw_bag.free_space` records in [the results archive](normal_parts_composition_results.json.xz) include the control scores, translations, rotations, brightness tests, training seeds and changed counts. The key `unbounded` means direct prediction. Recalculating pooled Dice from the recorded pixel counts for this run and the existing juice-bottle, breakfast-box, pushpin and connector runs gives 15 of 15 targets at each seed across 1,568 images. These are retrospective results with different options per product. A single unchanged configuration across products still needs testing. Breakfast boxes had the most structural misses, 19 and 24 out of 90, making small individual defects a priority.
 
 ## One fixed configuration across products
 

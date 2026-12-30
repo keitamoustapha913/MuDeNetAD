@@ -48,7 +48,7 @@ diagnostics/**
 *.csv
 **/*.pt*
 
-!/normal_parts_composition_results.json
+!/normal_parts_composition_results.json.xz
 !/normal_parts_set_results.json
 !/normal_parts_vacancy_results.json
 !/normal_parts_absence_results.json
