@@ -34,18 +34,31 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with learned layouts
 
-The [radial classifier](#small-dark-marks-on-repeated-items) recovered two missed breakfast boxes. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
+The [learned outline](#learning-the-edge-of-a-dark-mark) changed two breakfast box predictions. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Juice bottle | 88.082 / 88.028 | 87.348 / 86.881 | 87.996 / 87.897 |
-| Breakfast box | 87.841 / 88.276 | 87.969 / 88.395 | 87.884 / 88.338 |
+| Breakfast box | 87.841 / 88.276 | 87.979 / 88.402 | 87.886 / 88.340 |
 | Screw bag | 95.319 / 94.208 | 85.360 / 85.125 | 95.113 / 94.023 |
 | Pushpins | 91.962 / 92.180 | 85.654 / 86.073 | 91.866 / 92.087 |
 | Splicing connectors | 95.492 / 95.432 | 85.815 / 85.956 | 94.971 / 94.919 |
-| **All five pooled** | **92.335 / 92.084** | **87.413 / 87.581** | **91.848 / 91.648** |
+| **All five pooled** | **92.335 / 92.084** | **87.419 / 87.585** | **91.849 / 91.648** |
 
-**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 402 / 404 of 432 damaged products and all 561 logical cases in both runs. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 78.365 / 78.314%. These are retrospective results with engineering choices informed by test failures.
+**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 402 / 404 of 432 damaged products and all 561 logical cases in both runs. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 78.389 / 78.331%. These are retrospective results with engineering choices informed by test failures.
+
+## Learning the edge of a dark mark
+
+The brightness rule marked only 417 of 1,322 annotated pixels in two newly detected photos. The final column of `--item-rings` now uses a second [network](normal_parts/site_item_rings.py). Training darkens random healthy locations with a soft transition at a known radius. Along each of 24 directions the network predicts which samples lie inside the change. It compares each color with the center relative to average brightness along the ray. Interpolation returns a pixel mask.
+
+Run `python -m normal_parts.site_ring_validation .artifacts/cross/breakfast_box` for the [controlled test](normal_parts/site_ring_validation.py). Each shape uses the same 186 healthy validation crops, separate from 351 training crops. The simulated candidate center is supplied with a random offset. These are outline scores conditional on a supplied candidate. The experiment does not measure detection.
+
+| Mean Dice (%) | Brightness rule | Learned seed 42 | Learned seed 7 |
+|---|---:|---:|---:|
+| Synthetic round marks | 82.69 | 91.48 | 91.40 |
+| Synthetic elongated marks, 2 to 1 axes | 79.43 | 88.10 | 87.92 |
+
+On real photos, the first outline recovered 565 / 496 of 772 pixels, up from 310, with 10 / 1 extra pixels. The second fell from 107 to 96 / 93 of 550 and still missed a separate mark on the same item. Mean structural Dice across 90 damaged boxes rose from 54.226 / 53.619% to 54.489 / 53.811%. Repeating both fits on cached crops reproduced the counts. Detection and healthy alarms were unchanged. Only two real photos changed and development used benchmark feedback. The candidate search and radial sampling remain engineered.
 
 ## Small dark marks on repeated items
 

@@ -42,3 +42,35 @@ class ItemRingTest(unittest.TestCase):
         a = rings.injury.crops(self.crop, points, 48, spare=False)
         b = rings.injury.crops(self.crop, np.vstack((points, points)), 48)
         np.testing.assert_array_equal(a, b)
+
+    def test_ray_interpolation_and_radius_limit(self):
+        import torch
+
+        def model(x):
+            p = torch.full((24, 13), -10.0)
+            p[:, :5] = 10
+            return p
+
+        raw = rings.rings(self.crop, 30, 65, 8)
+        mask = rings.learned_outline(model, raw, 30, 65, 8)
+        self.assertTrue(mask[30, 65])
+        self.assertTrue(mask[30, 73])
+        self.assertTrue(mask[29, 73])
+        self.assertFalse(mask[30, 75])
+        self.assertFalse(mask[30, 91])
+
+    def test_constant_dark_rays_are_finite(self):
+        import torch
+
+        x = torch.zeros(2, 13, 3)
+        self.assertTrue(torch.isfinite(rings.encode(x)).all())
+
+    def test_validation_spots_are_paired_across_shapes(self):
+        from normal_parts.site_ring_validation import simulate
+
+        a, round_mask, one = simulate(self.crop, np.random.default_rng(113), 1.0)
+        b, long_mask, two = simulate(self.crop, np.random.default_rng(113), np.sqrt(2))
+        self.assertEqual(one, two)
+        self.assertFalse(np.array_equal(round_mask, long_mask))
+        self.assertLess(a.min(), self.crop.min())
+        self.assertLess(b.min(), self.crop.min())

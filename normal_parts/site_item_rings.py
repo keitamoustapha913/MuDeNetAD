@@ -9,7 +9,7 @@ from torch.nn import functional as F
 from . import site_item_injury as injury
 from . import site_item_tone as tone
 
-POLICIES = ("material boundary", "contrast", "radial classifier")
+POLICIES = ("material boundary", "contrast", "radial classifier", "learned outline")
 RADII = (3, 6, 9, 12)
 ANGLES = np.arange(24) * np.pi / 12
 UNIT = np.stack([np.cos(ANGLES), np.sin(ANGLES)], -1).astype("f")
@@ -104,6 +104,52 @@ def outline(crop, y, x, r):
     return labels == labels[y, x]
 
 
+def encode(rays):
+    """Measure each color relative to the center and normalize for illumination."""
+    return ((rays - rays[:, :1]) / (rays.mean(1, keepdim=True) + 0.05)).flatten(1)
+
+
+@torch.random.fork_rng(devices=[])
+def fit_boundary(sites, seed):
+    """Sample soft edges and supervise the known interior along each ray."""
+    torch.manual_seed(seed)
+    net = nn.Sequential(
+        nn.Linear(39, 64), nn.SiLU(), nn.Linear(64, 32), nn.SiLU(), nn.Linear(32, 13)
+    )
+    opt = torch.optim.AdamW(net.parameters(), lr=0.004)
+    bank = torch.from_numpy(sites.transpose(0, 2, 1, 3).reshape(-1, 13, 3)) / 128
+    distance = torch.arange(13) / 4
+    for _ in range(400):
+        orig = bank[torch.randint(len(bank), (512,))]
+        width = torch.empty(512, 1).uniform_(0.5, 2.5)
+        blur = torch.empty(512, 1).uniform_(0.08, 0.38)
+        opacity = ((width - distance) / blur).sigmoid()
+        dark = orig * (1 - opacity * torch.empty(512, 1).uniform_(0.3, 0.85)).unsqueeze(
+            -1
+        )
+        loss = F.binary_cross_entropy_with_logits(
+            net(encode(dark)), (opacity > 0.5).float()
+        )
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    return net.eval()
+
+
+@torch.no_grad()
+def learned_outline(net, sample, y, x, r):
+    rays = torch.from_numpy(sample.transpose(1, 0, 2)) / 128
+    p = net(encode(rays)).sigmoid().numpy()
+    dy, dx = (
+        np.indices((injury.SIDE,) * 2, dtype="f") - np.array([y, x], "f")[:, None, None]
+    )
+    d = np.hypot(dy, dx) / float(r)
+    angle = np.arctan2(dy, dx) * len(ANGLES) / (2 * np.pi)
+    # Wrap across the angular seam only. Exclude pixels beyond the last radius.
+    pred = cv.remap(p, d * 4, angle, cv.INTER_LINEAR, borderMode=cv.BORDER_WRAP)
+    return (pred > 0.5) & (d < 3)
+
+
 def review(bank, held, selected, radius, shape, seed):
     # Interpolating a small item invents texture between native samples.
     if 2 * radius < injury.SIDE:
@@ -118,19 +164,27 @@ def review(bank, held, selected, radius, shape, seed):
     if not n or n == h:
         return
     raw = np.stack([rings(crops[i], y, x, r) for i, _, y, x, r in records])
-    logits = scores(raw, n, random_sites(crops[: len(bank) * items]), seed)
+    sites = random_sites(crops[: len(bank) * items])
+    logits = scores(raw, n, sites, seed)
+    boundary = None
     keys = list(selected)
     for j, z in enumerate((np.array([row[1] for row in records]), logits)):
         limit = z[:h].max()
         for k in np.flatnonzero(z[h:] > limit) + h:
             i, _, y, x, r = records[k]
             key = keys[i // items - len(bank) - len(held)]
+            center = selected[key][0][i % items]
+            if j == 1:
+                if boundary is None:
+                    boundary = fit_boundary(sites, seed)
+                learned = learned_outline(boundary, raw[k], y, x, r)
+                yield key, 2, injury.project(learned, center, radius, shape)
             mask = outline(crops[i], y, x, r)
             if mask is not None:
                 yield (
                     key,
                     j,
-                    injury.project(mask, selected[key][0][i % items], radius, shape),
+                    injury.project(mask, center, radius, shape),
                 )
 
 
@@ -143,4 +197,4 @@ def inspect(root, paths, areas, seed):
         for i, j, mask in review(*samples, seed):
             changes[i, j] = changes.get((i, j), False) | mask
     for i in range(len(paths)):
-        yield changes.get((i, 0)), changes.get((i, 1))
+        yield tuple(changes.get((i, j)) for j in range(len(POLICIES) - 1))
