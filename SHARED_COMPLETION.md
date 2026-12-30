@@ -1825,3 +1825,31 @@ python -m normal_parts.mobile_expand "${roots[@]}" > normal_parts_mobile_expand_
 python -m normal_parts.mobile_expand_results "${roots[@]}"
 python -m unittest tests.test_mobile_expand
 ```
+
+## Strong colors on textured surfaces across five products
+
+An unusually warm screw in 060 resembled ordinary reflections in some healthy photos. The [shared check](normal_parts/texture_dominance.py) measures how far each color channel exceeds both others, weighted by the local standard deviation of grayscale intensity in a 13 by 13 window. It averages this signal across a 31 by 31 window. Each product supplies its own maximum normal response for each channel from training and validation. No product identifiers or component coordinates enter the scoring function.
+
+The [recount](normal_parts/texture_dominance_results.py) only adds proposals to empty predictions. Accepting any response above its normal maximum triggered nine false alarms on healthy photos, including six pushpin images. We therefore also evaluated a 10% margin above that maximum. The margin was chosen after inspecting benchmark results. The largest observed healthy excess was 7.3%, so the absence of false alarms with this margin requires independent confirmation.
+
+We compared convex outlines of strong and weak evidence within 24 pixels of the peak in each direction. The strong outline uses half the peak average and the weak one uses a tenth. A dark spot on a bright surface can increase contrast across the entire surrounding region. For this case, if a majority of the local area shows at least half the strongest channel lead, we look for a connected gap in the dominant color using morphological closing. We use the largest gap when available.
+
+| Method | Five-product structural Dice (%) | Mean per damaged photo (%) | Healthy alarms out of 575 |
+|---|---:|---:|---:|
+| Previous | 85.721 / 85.675 | 54.13 / 54.03 | 0 |
+| Strong outline | 85.471 / 85.405 | 54.35 / 54.26 | 9 |
+| Weak outline | 85.403 / 85.332 | 54.35 / 54.26 | 9 |
+| Strong outline with margin | 85.716 / 85.670 | 54.35 / 54.26 | 0 |
+| Margin and gap detection | 85.744 / 85.699 | 54.48 / 54.39 | 0 |
+
+Pairs give seeds 42 / 7. Both histories recovered the same three cases. On screw bag 060 the strong outline covered 937 of 1,259 pixels with 73 extra. On connector logical 010 it covered all 781 pixels with 331 extra. On connector structural 037 the outline would have marked 1,738 pixels for a 133-pixel defect. The gap mask covered 75 with no extras.
+
+Screw bag structural Dice rose to 81.32 / 80.85% with overlap on 76 / 73 of 82 damaged photos. Connector structural Dice reached 86.94 / 86.76% with overlap on 40 / 41 of 85. The selected rule left the other three products unchanged. Across all products pooled logical Dice reached 90.314 / 89.556% and combined Dice reached 89.875 / 89.187%.
+
+Two runs reproduced identical records. An independent sum using earlier archived predictions matched the totals on 1,568 photos per seed. The new stage uses fixed windows and a retrospective threshold. It is a statistical check and does not demonstrate learned neural reasoning.
+
+```bash
+python -m normal_parts.texture_dominance "${roots[@]}" > normal_parts_texture_dominance_results.json
+python -m normal_parts.texture_dominance_results "${roots[@]}"
+python -m unittest tests.test_texture_dominance
+```
