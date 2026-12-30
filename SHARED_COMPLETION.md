@@ -864,3 +864,53 @@ for seed in 42 7; do
 done
 python -m normal_parts.conserved_types_results "${roots[@]}"
 ```
+
+## Learning occupancy and repeated shapes in a grid
+
+The remaining logical and overall threshold failures occurred on pushpins at seed 42. The earlier detector overlapped 37 of 91 logical cases. Several missed photos had an object in every compartment, but some compartments had two or three. Others had missing dividers. Searching only for vacancies could not explain these cases.
+
+The [grid experiment](normal_parts/grid_instances.py) searches the mean healthy photograph for regularly spaced brightness peaks in both directions. It screens thumbnails and repeats the search at a working width of 320 pixels. Only pushpins qualified. The six vertical and four horizontal peaks define 15 compartments. We refine their positions in each photograph. A divider must retain at least 75% of the weakest normal segment's brightness score. A missing divider gets a four-pixel band.
+
+The count check measures how much strongly colored material appears in a cell. On healthy training and validation photos the range was 137 to 217 working pixels. We flag cells below a quarter of the minimum or above 1.05 times the maximum. Empty cells receive an interior mask. Three alternatives localize excess material.
+
+- **Color** marks strongly colored pixels, which often omits the metal shaft.
+- **Shape** aligns 930 healthy crops by their principal axis, orients them by end brightness and takes a median template. We match up to three copies at ten-degree intervals, suppressing each detected body before the next search.
+- **Classified** trains a neural network on aligned healthy crops and artificial negatives made by replacing the center with a rectangle or changing colors and brightness. If exactly one match is confidently normal, we try marking just the colored material left after its removal. This helps distinguish a foreign object from an extra pin.
+
+A nonempty grid mask replaces the earlier prediction on that photograph. The last method adds the divider check to the classifier. Grid regularity, color cutoffs, synthetic changes, matching rules and mask widths are engineered. Test feedback informed development. The classifier learns shape compatibility within these assumptions.
+
+### Pushpin controls
+
+Pairs give seeds 42 / 7. Healthy alarms were zero out of 138 for each method.
+
+| Method | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical overlaps out of 91 |
+|---|---:|---:|---:|---:|
+| Previous | 79.67 / 81.67 | 0.00 / 2.31 | 78.97 / 80.71 | 37 / 39 |
+| Color | 94.16 / 94.16 | 31.46 / 26.50 | 93.40 / 93.12 | 78 / 78 |
+| Shape | 94.12 / 94.12 | 30.97 / 26.67 | 93.25 / 92.98 | 78 / 78 |
+| Classified | 94.01 / 94.08 | 37.46 / 30.39 | 93.39 / 93.13 | 78 / 78 |
+| With dividers | 94.16 / 94.23 | 37.46 / 30.39 | 93.55 / 93.28 | 91 / 91 |
+
+Most of the pooled logical gain came from grid occupancy. Classification slightly reduced logical Dice but improved structural Dice over shape alone. Detecting missing dividers recovered 13 more logical cases and increased mean logical Dice per photo from 77.22 / 77.57% to 87.06 / 87.41%. Only 13 / 14 of 81 damaged products had any correct overlap.
+
+### Five-product standalone checkpoint
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Juice bottle | 88.42 / 87.75 | 51.88 / 54.95 | 84.17 / 84.18 |
+| Breakfast box | 87.01 / 87.05 | 60.89 / 60.89 | 81.71 / 81.74 |
+| Screw bag | 88.43 / 86.42 | 3.38 / 2.06 | 86.52 / 83.73 |
+| Pushpins | 94.16 / 94.23 | 37.46 / 30.39 | 93.55 / 93.28 |
+| Splicing connectors | 94.28 / 94.26 | 18.25 / 43.98 | 91.51 / 92.10 |
+| All five pooled | 89.91 / 89.14 | 49.83 / 50.46 | 86.63 / 85.85 |
+
+All ten logical and combined targets passed at both seeds. All five structural targets remain open. Predictions overlapped 453 / 454 of 561 logical cases and 86 / 90 of 432 damaged products. Healthy alarms were 0 / 1 out of 575. Mean combined Dice per defective photo was just 45.03 / 45.20%. The benchmark remains retrospective.
+
+Fresh fits from the original photos reproduced every archived entry for both seeds. The [archive](normal_parts_grid_instances_results.json.xz) retains grid locations, thresholds and per-photo counts. The [recount](normal_parts/grid_instances_results.py) checks annotation totals and that adding dividers never removes pixels. Use the same five roots.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.grid_instances "$seed" "${roots[@]}"
+done
+python -m normal_parts.grid_instances_results "${roots[@]}"
+```
