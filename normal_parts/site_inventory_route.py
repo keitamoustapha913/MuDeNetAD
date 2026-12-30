@@ -27,6 +27,7 @@ from . import site_moving_members as members
 from . import site_outer_match as outer
 from . import site_pair_accounting as accounting
 from . import site_pair_displacement as displacement
+from . import site_paired_views as views
 from . import site_part_vote as part_vote
 from . import site_patch_recovery as recovery
 from . import site_region_contents as contents
@@ -129,7 +130,9 @@ def run(
     template_radius=False,
     pair_accounting=False,
     extra_material=False,
+    paired_views=False,
 ):
+    extra_material = extra_material or paired_views
     pair_accounting = pair_accounting or extra_material
     template_radius = template_radius or pair_accounting
     outer_match = outer_match or template_radius
@@ -200,7 +203,10 @@ def run(
     if template_radius:
         policies = sizes.POLICIES
     if pair_accounting:
-        policies = accounting.EXTRA_POLICIES if extra_material else accounting.POLICIES
+        account_policies = (
+            accounting.EXTRA_POLICIES if extra_material else accounting.POLICIES
+        )
+        policies = views.POLICIES if paired_views else account_policies
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -563,7 +569,14 @@ def run(
                     if exterior is not None and seed in evidence
                     else None
                 )
-                counts = palette.combine(prior, proposals, truth, policies=policies)
+                counts = palette.combine(
+                    prior, proposals, truth, policies=account_policies
+                )
+            if paired_views:
+                proposals = views.inspect(root, paths, train, val, ref, seed)
+                counts = palette.combine(
+                    counts[:, -1], proposals, truth, policies=views.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -576,6 +589,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--paired-views",
+        action="store_true",
+        help="Inspect paired regions when normal attachments predict each other",
+    )
     modes.add_argument(
         "--extra-material",
         action="store_true",
@@ -743,4 +761,5 @@ if __name__ == "__main__":
         template_radius=args.template_radius,
         pair_accounting=args.pair_accounting,
         extra_material=args.extra_material,
+        paired_views=args.paired_views,
     )
