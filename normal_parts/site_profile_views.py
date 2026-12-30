@@ -228,6 +228,7 @@ def evaluate(
     profile_erasure=False,
     profile_texture=False,
     photo_training=None,
+    endpoint_search=False,
 ):
     ranker = fit(
         (
@@ -309,6 +310,12 @@ def evaluate(
         third = max(rec[0][2] for rec in aligned[0][1])
         direction = site_profile_direction.direction(selected, pairs, scale, seed)
 
+    endpoint = None
+    if endpoint_search and direction is not None:
+        from . import site_endpoint_search
+
+        endpoint = site_endpoint_search.fit(selected, pairs, scale, expected, seed)
+
     single = None
     if visibility is not None and profile_texture:
         from . import site_profile_texture
@@ -370,6 +377,15 @@ def evaluate(
                     replacement = site_profile_direction.redirect(
                         test[i], aligned[1][1][i], detector, direction, expected
                     )
+                    if replacement is None and endpoint is not None:
+                        replacement = site_endpoint_search.review(
+                            test[i],
+                            aligned[1][1][i],
+                            detector,
+                            direction,
+                            endpoint,
+                            expected,
+                        )
                     if replacement is not None:
                         mask = replacement
             joint = None
