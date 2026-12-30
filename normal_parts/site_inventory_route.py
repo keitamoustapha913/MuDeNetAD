@@ -52,6 +52,7 @@ from . import site_registered_parts as tracked_parts
 from . import site_repeat_gap as repeat_review
 from . import site_shaft_context as shaft_review
 from . import site_shaft_direction as direction_review
+from . import site_short_pair as short_review
 from . import site_span_votes as span_votes
 from . import site_spectrum as spectral
 from . import site_surplus_profiles as surplus
@@ -173,7 +174,9 @@ def run(
     item_tone=False,
     item_corruption=False,
     end_pair=False,
+    short_pair=False,
 ):
+    end_pair = end_pair or short_pair
     item_tone = item_tone or item_corruption or end_pair
     outline_agreement = outline_agreement or item_tone
     periodic_tint = periodic_tint or outline_agreement
@@ -314,6 +317,8 @@ def run(
         policies = corruption_review.POLICIES
     if end_pair:
         policies = end_pair_review.POLICIES
+    if short_pair:
+        policies = short_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -958,6 +963,18 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=end_pair_review.POLICIES
                 )
+            if short_pair:
+                prior = counts[:, -1]
+                proposals = (
+                    short_review.inspect(
+                        root, paths, prior[:, 0], reviewers[seed], seed
+                    )
+                    if seed in reviewers
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=short_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -970,6 +987,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--short-pair",
+        action="store_true",
+        help="Infer missing length from two visible ends and the remaining inventory",
+    )
     modes.add_argument(
         "--end-pair",
         action="store_true",
@@ -1275,4 +1297,5 @@ if __name__ == "__main__":
         item_tone=args.item_tone,
         item_corruption=args.item_corruption,
         end_pair=args.end_pair,
+        short_pair=args.short_pair,
     )

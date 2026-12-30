@@ -4,7 +4,7 @@ import cv2 as cv
 import numpy as np
 
 
-def proposals(image):
+def proposals(image, *, min_ratio=3):
     g = cv.cvtColor(image, cv.COLOR_BGR2GRAY)
     result = []
     for level in range(32, 240, 12):
@@ -19,7 +19,7 @@ def proposals(image):
                 a, b = b, a
                 deg += 90
             if (
-                a < 3 * b
+                a < min_ratio * b
                 or b < 6
                 or a > max(g.shape) * 0.7
                 or cv.contourArea(c) < a * 2

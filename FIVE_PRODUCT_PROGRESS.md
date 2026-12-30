@@ -34,18 +34,36 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with learned layouts
 
-The [two-end comparison](#when-do-two-ends-belong-to-one-component) recovered seven and nine previously missed logical screw bags. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
+The [short component check](#how-much-of-the-component-is-missing) recovered nine and eight previously missed logical screw bags. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Juice bottle | 88.082 / 88.028 | 87.348 / 86.881 | 87.996 / 87.897 |
 | Breakfast box | 85.854 / 86.263 | 85.942 / 85.923 | 85.885 / 86.220 |
-| Screw bag | 94.894 / 91.968 | 85.360 / 85.125 | 94.697 / 91.829 |
+| Screw bag | 95.193 / 93.142 | 85.360 / 85.125 | 94.990 / 92.977 |
 | Pushpins | 91.962 / 92.180 | 85.654 / 86.073 | 91.866 / 92.087 |
 | Splicing connectors | 95.492 / 95.432 | 85.133 / 85.352 | 94.940 / 94.895 |
-| **All five pooled** | **91.723 / 90.879** | **86.112 / 86.017** | **91.180 / 90.420** |
+| **All five pooled** | **91.820 / 91.256** | **86.112 / 86.017** | **91.267 / 90.760** |
 
-**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 377 / 371 of 432 damaged products and 552 / 547 of 561 logical cases. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 74.965 / 74.161%. These are retrospective results with engineering choices informed by test failures.
+**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 377 / 371 of 432 damaged products and 561 / 555 of 561 logical cases. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 75.786 / 75.047%. These are retrospective results with engineering choices informed by test failures.
+
+## How much of the component is missing?
+
+Both ends of a short part can look normal even when the middle is too short. The earlier length check considered only candidates close to one of the two normal lengths. We widened the search and [trained a network](normal_parts/site_short_pair.py) on pairs of end patches without showing it the middle. It learns to distinguish ordered ends of normal parts from reversed pairs and short fragments observed in healthy photos.
+
+We pool scores when both endpoints agree across brightness levels. A proposed short part must exceed the strongest response in the sampled training and validation images. We keep the previous prediction when both normal sizes are already well supported. Otherwise the less visible size tells us how far to extend the warning. When two separate short parts are supported and neither normal size is clear, we mark both possible extensions to the longer size. The candidates, thresholds, two-size assumption and extension rules are engineered.
+
+| Logical screw bag measurement | Before | Single extension | Check both parts |
+|---|---:|---:|---:|
+| Pooled Dice (%) | 94.894 / 91.968 | 95.161 / 93.074 | 95.193 / 93.142 |
+| Mean Dice per affected photo (%) | 76.158 / 71.368 | 81.021 / 76.369 | 82.111 / 77.784 |
+| Overlap out of 137 | 128 / 123 | 137 / 131 | 137 / 131 |
+
+Refitting the new networks and replaying 341 bags reproduced all prototype counts. Healthy and physical damage counts stayed unchanged. Without the intact partner check, the two-part extension spread across damage 049 and structural Dice fell to 84.427 / 84.183%. This failure informed the check.
+
+Mean logical Dice per affected photo across five products reached 84.307 / 83.450%. Any overlap can still be small. The first run covered only 515 of 2,192 pixels on logical bag 091. Seed 7 still missed bags 023, 036, 040, 073, 103 and 105. With the earlier predictions fixed, seeds 43 and 44 overlapped 134 and 133 logical bags and seeds 8 and 9 overlapped 130 and 133. None changed the healthy alarm counts or structural results. Perfect case coverage did not repeat.
+
+Use `python -B -m normal_parts.site_inventory_route --short-pair .artifacts/cross/screw_bag` to fit the full chain. The comparison above reused incoming predictions and learned inventory sizes.
 
 ## When do two ends belong to one component?
 
@@ -137,7 +155,7 @@ Four of 82 damaged bags still have no overlap in each run. Across all five produ
 
 ## Where do individual photos lose the most overlap?
 
-We counted a complete miss when the warning and annotation shared no pixels. Each mean below weights every damaged photo equally. Logical misses occurred only on screw bags, with 9 / 14 misses in 137 cases.
+We counted a complete miss when the warning and annotation shared no pixels. Each mean below weights every damaged photo equally. Logical misses occurred only on screw bags, with 0 / 6 misses in 137 cases.
 
 | Product | Mean structural Dice (%) | Complete structural misses |
 |---|---:|---:|
