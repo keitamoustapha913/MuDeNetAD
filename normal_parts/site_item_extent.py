@@ -23,7 +23,46 @@ def eligible(area, radius):
     return 0 < area < radius**2 / 2
 
 
-def inspect(root, paths, areas, seed):
+def footprint(field):
+    item, y, x = np.unravel_index(field.argmax(), field.shape)
+    peak = field[item, y, x]
+    if peak <= 0:
+        return 0
+    _, labels = cv.connectedComponents((field[item] > peak / 2).astype("B"))
+    return np.count_nonzero(labels == labels[y, x])
+
+
+def correlation_scale(held):
+    """Estimate the Gaussian width from the 1/e autocorrelation distance."""
+    power = np.square(held).sum()
+    if not power:
+        return 0.0
+    previous = 1.0
+    target = np.exp(-1)
+    for lag in range(1, held.shape[-1]):
+        horizontal = (held[..., lag:] * held[..., :-lag]).sum()
+        vertical = (held[..., lag:, :] * held[..., :-lag, :]).sum()
+        current = (horizontal + vertical) / (2 * power)
+        if current < target:
+            distance = lag - 1 + (previous - target) / (previous - current)
+            return distance / 2
+        previous = current
+    return 0.0
+
+
+def contour(field, ceiling, sigma):
+    if not sigma or footprint(field) > ceiling:
+        return field
+    item = field.max(axis=(1, 2)).argmax()
+    result = field.copy()
+    result[item] = cv.GaussianBlur(field[item], (0, 0), sigma)
+    return result
+
+
+ADAPTIVE = (*POLICIES, "adaptive_extent")
+
+
+def inspect(root, paths, areas, seed, *, adaptive=False):
     def describe(image, points, radius):
         return density.samples(image, points, radius, spare=False)
 
@@ -35,10 +74,22 @@ def inspect(root, paths, areas, seed):
         raw = tone.patch_scores(bank, query, seed)
         for j, compress in enumerate((False, True)):
             fields = pooled(raw, compress)
-            limit = fields[: len(held)].max()
+            controls = fields[: len(held)]
+            limit = controls.max()
+            if adaptive and compress:
+                ceiling = max(map(footprint, controls))
+                sigma = correlation_scale(controls)
             for i, field in zip(selected, fields[len(held) :], strict=True):
-                mask = density.outline(field, limit, selected[i][0], radius, shape)
-                if mask is not None and mask.sum() > areas[i]:
-                    changes[i, j] = changes.get((i, j), False) | mask
+                if field.max() <= limit:
+                    continue
+                outlines = [field]
+                if adaptive and compress:
+                    outlines.append(contour(field, ceiling, sigma))
+                for k, outline in enumerate(outlines, j):
+                    mask = density.outline(
+                        field, limit, selected[i][0], radius, shape, contour=outline
+                    )
+                    if mask is not None and mask.sum() > areas[i]:
+                        changes[i, k] = changes.get((i, k), False) | mask
     for i in range(len(paths)):
-        yield changes.get((i, 0)), changes.get((i, 1))
+        yield tuple(changes.get((i, j)) for j in range(3 if adaptive else 2))

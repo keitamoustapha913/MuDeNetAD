@@ -189,7 +189,9 @@ def run(
     region_spread=False,
     item_layers=False,
     item_extent=False,
+    adaptive_extent=False,
 ):
+    item_extent = item_extent or adaptive_extent
     item_layers = item_layers or item_extent
     region_spread = region_spread or item_layers
     region_flow = region_flow or region_spread
@@ -353,7 +355,7 @@ def run(
     if item_layers:
         policies = layer_review.POLICIES
     if item_extent:
-        policies = extent_review.POLICIES
+        policies = extent_review.ADAPTIVE if adaptive_extent else extent_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -1080,12 +1082,14 @@ def run(
             if item_extent:
                 prior = counts[:, -1]
                 proposals = (
-                    extent_review.inspect(root, paths, prior[:, 0], seed)
+                    extent_review.inspect(
+                        root, paths, prior[:, 0], seed, adaptive=adaptive_extent
+                    )
                     if prepared is not None
                     else None
                 )
                 counts = palette.combine(
-                    prior, proposals, truth, policies=extent_review.POLICIES
+                    prior, proposals, truth, policies=policies
                 )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
@@ -1099,6 +1103,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--adaptive-extent",
+        action="store_true",
+        help="Estimate the smoothing scale of small warnings from healthy items",
+    )
     modes.add_argument(
         "--item-extent",
         action="store_true",
@@ -1452,4 +1461,5 @@ if __name__ == "__main__":
         region_spread=args.region_spread,
         item_layers=args.item_layers,
         item_extent=args.item_extent,
+        adaptive_extent=args.adaptive_extent,
     )
