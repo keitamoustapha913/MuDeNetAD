@@ -128,7 +128,9 @@ def run(
     outer_match=False,
     template_radius=False,
     pair_accounting=False,
+    extra_material=False,
 ):
+    pair_accounting = pair_accounting or extra_material
     template_radius = template_radius or pair_accounting
     outer_match = outer_match or template_radius
     exposure_review = exposure_review or outer_match
@@ -198,7 +200,7 @@ def run(
     if template_radius:
         policies = sizes.POLICIES
     if pair_accounting:
-        policies = accounting.POLICIES
+        policies = accounting.EXTRA_POLICIES if extra_material else accounting.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -550,7 +552,13 @@ def run(
                 prior = counts[:, -1]
                 proposals = (
                     accounting.inspect(
-                        root, paths, exterior, evidence[seed], prior[:, 0], seed
+                        root,
+                        paths,
+                        exterior,
+                        evidence[seed],
+                        prior[:, 0],
+                        seed,
+                        extra=extra_material,
                     )
                     if exterior is not None and seed in evidence
                     else None
@@ -568,6 +576,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--extra-material",
+        action="store_true",
+        help="Localize remaining material and identify a matching inventory partner",
+    )
     modes.add_argument(
         "--pair-accounting",
         action="store_true",
@@ -729,4 +742,5 @@ if __name__ == "__main__":
         outer_match=args.outer_match,
         template_radius=args.template_radius,
         pair_accounting=args.pair_accounting,
+        extra_material=args.extra_material,
     )

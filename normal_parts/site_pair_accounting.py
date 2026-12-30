@@ -14,6 +14,26 @@ from .site_outer_match import reduced
 from .site_template_radius import radius
 
 POLICIES = ("both_sizes", "pair_only", "residual", "rim")
+EXTRA_POLICIES = ("both_sizes", "rim", "material", "partner", "new_alarms")
+
+
+def extra_masks(shape, rest, pair, sizes, unit, length_alarm):
+    """Trace unexplained material and mark its potential partner in the pair."""
+    local = cv.resize(rest.astype("B"), shape[::-1], interpolation=cv.INTER_NEAREST)
+    width = 2 * (unit // 3) + 1
+    kernel = cv.getStructuringElement(cv.MORPH_ELLIPSE, (width, width))
+    local = cv.morphologyEx(local, cv.MORPH_CLOSE, kernel).astype(bool)
+    if not length_alarm:
+        return local, None, local
+    xy = np.column_stack(np.where(rest)[::-1]).astype("f")
+    size = 2 * max(cv.minAreaRect(xy)[1])
+    if not min(sizes) * 0.65 < size < max(sizes) * 1.15:
+        return local, local, local
+    j = np.argmin(abs(np.asarray(sizes) - size))
+    line = np.zeros(shape, "B")
+    cv.line(line, *np.rint(pair[j]).astype(int), 1, round(unit * 1.15))
+    joined = local | (line > 0)
+    return local, joined, joined
 
 
 def coverage(shape, pair, points, unit):
@@ -56,7 +76,7 @@ def examples(images, rows, roi, sizes, unit):
 
 def remainder(net, image, roi, points, pair, unit):
     mask = coverage(image.shape[:2], pair, points, unit)
-    return residue.residual(net, residue.texture(image), roi, mask)[0]
+    return residue.residual(net, residue.texture(image), roi, mask)
 
 
 @dataclass
@@ -69,6 +89,8 @@ class Accounting:
     limit: float
     reach: int
     rim: tuple | None
+    cutoff: float = 0.0
+    extra_limit: float = np.inf
 
     @classmethod
     def fit(cls, root, pattern, template, seed):
@@ -92,10 +114,14 @@ class Accounting:
         net = residue.fit_samples(samples, seed)
         limits = []
         clean = []
+        reliable = []
         for im, row in zip(valid, vrows, strict=True):
             pair = locate(im, sizes)
             if pair is not None:
-                limits.append(remainder(net, im, roi, row[:k, 1:], pair, unit))
+                size, _ = remainder(net, im, roi, row[:k, 1:], pair, unit)
+                limits.append(size)
+                if row[k - 1, 0] > cut:
+                    reliable.append(size)
             if row[k - 1, 0] > cut:
                 clean.append(profiles(im, row[:k, 1:], reach))
         if len(limits) < len(valid) / 2:
@@ -111,36 +137,66 @@ class Accounting:
             rim = sectors.learn(
                 bank, np.stack(clean), rows, seed, surplus_quantile=0.90
             )
-        return cls(k, unit, sizes, roi, net, np.percentile(limits, 95), reach, rim)
+        return cls(
+            k,
+            unit,
+            sizes,
+            roi,
+            net,
+            np.percentile(limits, 95),
+            reach,
+            rim,
+            cut,
+            max(reliable, default=np.inf),
+        )
 
-    def predict(self, image, row, area, length_area):
+    def predict(self, image, row, area, length_area, *, extra=False):
         shape = image.shape[:2]
         points = row[: self.count, 1:]
         direct = checked = None
-        if area and area == length_area:
+        length_alarm = bool(area and area == length_area)
+        search = (
+            extra
+            and (not area or length_alarm)
+            and row[self.count - 1, 0] > self.cutoff
+        )
+        pair = None
+        if length_alarm or search:
             pair = locate(image, self.sizes)
             if pair is not None:
-                direct = np.zeros(shape, bool)
-                if (
-                    remainder(self.net, image, self.roi, points, pair, self.unit)
-                    <= self.limit
-                ):
-                    checked = direct
+                size, rest = remainder(
+                    self.net, image, self.roi, points, pair, self.unit
+                )
+                if length_alarm:
+                    direct = np.zeros(shape, bool)
+                    if size <= self.limit:
+                        checked = direct
         final = checked
         if self.rim is not None and (not area or checked is not None):
             x = profiles(image, points, self.reach)
             prob = sectors.score(self.rim[0], x[None])[0]
             options = sectors.predict(shape, row, x, prob, self.rim, self.reach)
             final = options.get("deformation", checked)
+        if extra:
+            if (
+                search
+                and pair is not None
+                and size > self.extra_limit
+                and final is None
+            ):
+                return final, *extra_masks(
+                    shape, rest, pair, self.sizes, self.unit, length_alarm
+                )
+            return (final,) * 4
         return direct, checked, final
 
 
-def inspect(root, paths, reference, evidence, areas, seed):
+def inspect(root, paths, reference, evidence, areas, seed, *, extra=False):
     pattern, rows, lengths = evidence
     model = Accounting.fit(root, pattern, reference.template, seed)
     if model is not None:
         return (
-            model.predict(data.read(path), row, area, original)
+            model.predict(data.read(path), row, area, original, extra=extra)
             for path, row, area, original in zip(
                 paths, rows, areas, lengths, strict=True
             )
