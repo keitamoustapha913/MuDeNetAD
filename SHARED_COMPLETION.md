@@ -914,3 +914,46 @@ for seed in 42 7; do
 done
 python -m normal_parts.grid_instances_results "${roots[@]}"
 ```
+
+## Estimating how far a texture change spreads
+
+Breakfast boxes accounted for 401,096 annotated pixels in completely missed structural photos at seed 42. A further seven photos each had over 105,000 annotated pixels but the previous mask covered only one of two neighboring materials. Their contents were mixed throughout the compartment. We investigated whether the pattern of texture changes could tell us when to include both materials.
+
+### Two stages trained on normal photos
+
+The [new model](normal_parts/texture_spread.py) looks for one adjacent pair among the regions learned by material discovery. Only breakfast boxes qualified. The first network learns to distinguish the two regions using interior patches from healthy photos. Working at 320 pixels on the long side, we measure color, brightness and local variation at four scales. We order the regions by fine-scale contrast. No coordinates or names are supplied.
+
+For each region, we measure how strongly patches resemble the other material. We compare the half nearest the neighboring region with the half farther away. A second network learns from 4,212 examples made by modifying these scores from 351 normal photos. These are simulated score patterns, not additional photographs.
+
+- Unchanged examples, sparse substitutions and a moving boundary teach the model to leave earlier decisions alone.
+- Blending texture scores within the lower-contrast region teaches it to mark one material.
+- Scattering patches from one material into the other, or in both directions, teaches it to mark the whole compartment.
+
+The warning threshold for each change is twice the largest healthy training or validation probability, with a floor of 0.20. Both seeds used that floor. A single-region warning only fills an empty prediction. A two-region warning can replace a smaller mask. We retain larger predictions because a full compartment swap can also resemble mixed material. We compare a full outline with an outline eroded by one thumbnail pixel.
+
+### What changed
+
+Both seeds gave the same breakfast-box structural results. The controls below preserve previous predictions outside their stated scope.
+
+| Added decision | Structural Dice (%) | Mean per damaged photo (%) | Overlaps out of 90 |
+|---|---:|---:|---:|
+| Previous | 60.89 | 13.51 | 16 |
+| One material only | 65.12 | 15.46 | 18 |
+| Mixed compartment only | 82.14 | 16.61 | 17 |
+| Both with full outlines | 84.87 | 18.56 | 19 |
+| Both with trimmed mixed outlines | 85.62 | 18.70 | 19 |
+
+Most of the gain came from expanding partial masks. Only three additional damaged photos gained any overlap. The one-pixel trim accounted for the final 0.75 percentage points and determined whether the pooled result passed 85%. The pair requirement, synthetic changes, mask selection and boundary trim are engineered. Test feedback informed development. This retrospective result leaves 71 of 90 damaged boxes completely missed.
+
+Breakfast-box combined Dice reached 86.68 / 86.71% for seeds 42 / 7. The earlier logical results and the other four products were unchanged. Across all five products, pooled logical Dice was 89.91 / 89.14%, structural Dice 66.93 / 66.80% and combined Dice 87.80 / 87.02%. Structural overlap remained low at 89 / 93 of 432 damaged products. Mean combined Dice per defective photo was 45.50 / 45.67%. Healthy alarms remained 0 / 1 out of 575.
+
+At seed 42 the largest remaining sum of missing and incorrectly marked structural pixels, including healthy alarms, was on bottles (270,446 missing and 142,933 incorrectly marked). Breakfast boxes followed with 255,150 missing and 145,420 incorrectly marked. Screw bags still had the lowest structural Dice.
+
+Fresh fits from the original photos reproduced every [archived entry](normal_parts_texture_spread_results.json.xz) at both seeds. The [recount](normal_parts/texture_spread_results.py) checks probabilities, thresholds, mask counts and the earlier prediction sizes. Use the same five roots.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.texture_spread "$seed" "${roots[@]}"
+done
+python -m normal_parts.texture_spread_results "${roots[@]}"
+```
