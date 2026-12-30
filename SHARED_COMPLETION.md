@@ -702,3 +702,45 @@ for seed in 42 7; do
 done
 python -m normal_parts.mobile_recheck_results "${roots[@]}"
 ```
+
+## Learning how far a variable material extends
+
+Juice bottles accounted for the largest remaining logical error after the inventory review. At seed 42 the detector missed 93 of 142 logical cases, with 2,568,989 missed or extra pixels. It often missed an empty container or a shifted fill boundary. It also missed nine of the 22 incompatible fruit and liquid combinations. The earlier histogram detector could identify a conflict but its convex outline also covered most of the printed labels.
+
+### Discovering the layout
+
+The [new model](normal_parts/variant_extent.py) compares two through six clusters of image-average color. For each image we compare its mean distance within its group with the nearest other group's mean distance. We maximize the average fractional reduction, require at least 0.75 and require every group to contain at least 10% of the examples. The bottle fit scored 0.8174 with groups of 111, 112 and 112 normal images. Only bottles qualified across the five products.
+
+We look for pixels with greater variation between groups than within them. The longer axis of those pixels establishes orientation, with the largest outer margin first. The model requires two substantial bands separated by a gap and some further variation beyond the second band. On 96 × 48 bottle thumbnails the bands occupied rows 24–43 and 60–72. The central gap contained the fruit label. These locations were measured from normal images. Repeating discovery on all four quarter turns of the normal thumbnails recovered the same layout after orientation correction at both seeds. This checks discovery, not end-to-end rotation robustness.
+
+### Two predictions from normal photos
+
+- A neural classifier learns the colors of the leading margin and each material group from narrow cross sections inside the bands. A cumulative sum of the predicted margin probability minus 0.5 locates the transition. On healthy validation photos this occurred at rows 22–24 with median 23. If both bands appear empty the warning extends across the material.
+- A convolutional network predicts the color group and rotation from fine texture inside the gap. It trains on quarter turns of healthy crops with the discovered group as the target. An earlier classifier confused some rotated labels with different ingredients. A conflict now requires a confident upright prediction that disagrees with a confident material prediction in the second band.
+
+We estimate the width from variation between groups and follow the transverse position of the bright foreground. A solid mask covers the affected interval. The visible mask excludes two estimated obstructions, using the gap width and bands to approximate their extent. On logical bottle 124 this reduced the prediction from 63,745 to 46,445 pixels, retaining 43,170 of 47,907 annotated pixels. The two-band assumption, width interpolation, obstruction geometry and confidence thresholds remain engineered. The model never receives product names or supplied label coordinates. Test errors informed these choices.
+
+### Five-product standalone results
+
+Pairs give seeds 42 / 7. The level and identity controls use the visible mask only for their own warnings. The last two methods combine both checks. A nonempty new warning replaces an earlier mask on the same photo.
+
+| Method | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Mean logical Dice per logical photo (%) |
+|---|---:|---:|---:|---:|
+| Previous | 78.21 / 77.59 | 40.25 / 41.44 | 75.12 / 74.52 | 34.98 / 35.03 |
+| Level only | 80.59 / 79.97 | 41.03 / 42.18 | 77.40 / 76.80 | 42.32 / 42.38 |
+| Identity only | 80.07 / 79.44 | 45.84 / 46.71 | 77.17 / 76.56 | 36.96 / 37.01 |
+| Both, solid | 81.52 / 80.91 | 46.24 / 47.08 | 78.56 / 77.97 | 43.50 / 43.55 |
+| Both, visible | 82.38 / 81.76 | 46.52 / 47.36 | 79.38 / 78.77 | 44.31 / 44.36 |
+
+The pooled logical score exceeds 80% across all five together. This does not establish that each product passes. On bottles, logical Dice rose from 44.44 / 44.52% to 79.95 / 79.45%. Combined Dice reached 75.59 / 75.73% and structural Dice reached 41.75 / 44.52%. The new checks overlapped all 12 empty bottles, all 36 level changes and all 22 incompatible combinations. The earlier detector already overlapped 13 of those combinations. Logical coverage on bottles rose from 49 to 106 of 142 at both seeds.
+
+Across the five products the visible masks overlapped 284 / 287 of 561 logical cases and 47 / 51 of 432 damaged products. Healthy alarms remained 0 / 1 out of 575. Mean combined Dice per defective photo was 27.73 / 28.16%. The experiment remains retrospective, and physical damage coverage is especially weak.
+
+Fresh fits from the original photos reproduced every archived entry at both seeds. The [archive](normal_parts_variant_extent_results.json.xz) retains layout measurements and per-image controls. The [recount](normal_parts/variant_extent_results.py) verifies the level and conflict decisions against the recorded limits and checks that excluding obstructions cannot increase correct or incorrect pixel counts. Run with the same five roots.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.variant_extent "$seed" "${roots[@]}"
+done
+python -m normal_parts.variant_extent_results "${roots[@]}"
+```
