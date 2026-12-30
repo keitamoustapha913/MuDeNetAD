@@ -37,7 +37,7 @@ def contents(codes, cells, table, n, m):
     return missing | (surplus & (table[test] > 0.5))
 
 
-def compare(images, labels, n, m, seed, *, footprint=False):
+def compare(images, labels, n, m, seed, *, footprint=False, surfaces=None):
     codes, cells = encode(images, labels)
     sampled = conserved.statistics(codes[:n:6], cells)
     full = conserved.statistics(codes[:n], cells)
@@ -47,6 +47,18 @@ def compare(images, labels, n, m, seed, *, footprint=False):
         conserved.fit(full, seed)[0],
     )
     masks = np.stack([contents(codes, cells, t, n, m) for t in tables], 1)
+    if surfaces is not None:
+        from . import site_cell_palette
+
+        area = conserved.areas(codes, cells, tables[-1])
+        boxes = site_cell_palette.layout(cells, area, n, n + m)
+        if boxes:
+            surfaces.update(
+                boxes=boxes,
+                fields=tables[-1][codes[n + m :]],
+                warnings=masks[:, -1],
+                typical=np.median(area[:n]),
+            )
     if footprint:
         from . import site_cell_footprint
 

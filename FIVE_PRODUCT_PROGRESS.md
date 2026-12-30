@@ -34,6 +34,21 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with fewer manual rules
 
+The [repeated compartment review](SITE_CELL_PALETTE.md) compares learned inventory, reconstructed divider profiles and unfamiliar colors. Only pushpins qualified. Each pair shows seeds 42 and 7. We combined the new predictions with per-photo counts from the previous five-product evaluation.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Juice bottle | 85.262 / 85.173 | 56.119 / 58.522 | 80.496 / 80.727 |
+| Breakfast box | 83.021 / 83.839 | 67.917 / 66.649 | 80.510 / 80.720 |
+| Screw bag | 93.742 / 89.839 | 9.735 / 10.520 | 90.919 / 87.153 |
+| Pushpins | 91.962 / 92.180 | 51.702 / 51.787 | 91.432 / 91.647 |
+| Splicing connectors | 85.450 / 86.282 | 29.568 / 25.102 | 81.485 / 81.328 |
+| **All five pooled** | **88.162 / 87.290** | **54.294 / 53.180** | **84.737 / 83.720** |
+
+All ten logical and combined targets passed. No structural target passed. Mean combined Dice per defective photo was 48.684 / 48.228%. Predictions overlapped 499 / 495 of 561 logical cases and 175 / 173 of 432 damaged products. Healthy alarms fell to 16 / 11 of 575. The benchmark informed development and the detector still uses engineered decisions.
+
+### Before the repeated compartment review
+
 The [compartment footprint](SITE_CELL_FOOTPRINT.md) narrows missing-item warnings to the area where objects can move. The [variant outline review](SITE_VARIANT_ENVELOPE.md) follows moving component edges in each image. The table uses both. Each pair shows seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |

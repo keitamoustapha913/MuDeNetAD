@@ -11,6 +11,7 @@ from localization_metrics import load_mask
 
 from . import site_attachment_offsets as attachment
 from . import site_cell_footprint as footprints
+from . import site_cell_palette as palette
 from . import site_chroma_profile as color_extent
 from . import site_color_inventory as colors
 from . import site_erased_inventory as inventory
@@ -110,7 +111,9 @@ def run(
     extent=False,
     footprint=False,
     envelope=False,
+    surfaces=False,
 ):
+    envelope = envelope or surfaces
     footprint = footprint or envelope
     extent = extent or footprint
     ingredients = ingredients or extent
@@ -158,6 +161,8 @@ def run(
         policies = footprints.POLICIES
     if envelope:
         policies = envelope_review.POLICIES
+    if surfaces:
+        policies = palette.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -241,6 +246,7 @@ def run(
                     seed,
                 )
             if occupancy:
+                surface_layout = {}
                 content_masks = contents.compare(
                     np.concatenate([train, val, test]),
                     labels,
@@ -248,6 +254,7 @@ def run(
                     len(val),
                     seed,
                     footprint=footprint,
+                    surfaces=surface_layout if surfaces else None,
                 )
                 if footprint:
                     footprint_masks = content_masks[:, 3:]
@@ -409,6 +416,15 @@ def run(
                     counts[:, footprints.POLICIES.index("expanded")],
                     members.gr.compare_masks(envelope_masks, truth, shape),
                 )
+            if surfaces:
+                changes = (
+                    palette.inspect(root, seed=seed, **surface_layout)
+                    if surface_layout
+                    else None
+                )
+                counts = palette.combine(
+                    counts[:, envelope_review.POLICIES.index("matched")], changes, truth
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -421,6 +437,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--surfaces",
+        action="store_true",
+        help="Inspect repeated compartments with learned divider profiles and normal colors",
+    )
     modes.add_argument(
         "--envelope",
         action="store_true",
@@ -528,4 +549,5 @@ if __name__ == "__main__":
         extent=args.extent,
         footprint=args.footprint,
         envelope=args.envelope,
+        surfaces=args.surfaces,
     )
