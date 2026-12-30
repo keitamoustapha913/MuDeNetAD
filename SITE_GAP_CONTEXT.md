@@ -61,3 +61,7 @@ python -m unittest tests.test_site_gap_context tests.test_site_gap_reflection
 ## Fresh verification on bottles
 
 The bottle stage of a new `--gap-context` run confirmed three healthy alarms with the network alone at seed 7. Agreement removed all three. Pooled combined Dice after agreement was 85.961 / 85.989% and no healthy bottles were flagged at either seed.
+
+## Fresh verification on breakfast boxes
+
+The full `--gap-context` evaluation completed the breakfast box stage. The agreement check reproduced 51.330 / 48.803% mean structural Dice with 66 / 64 of 90 damaged boxes overlapping. Pooled structural Dice reached 88.274 / 87.001%. All 83 logical cases overlapped, and none of 102 healthy boxes triggered an alarm. Combined Dice reached 91.442 / 90.993%. On boxes the ridge control matched the agreement check, while the neural check alone reached 51.083 / 48.567% mean structural Dice. This confirms the box results only. The later item-position review runs separately.
