@@ -1992,3 +1992,32 @@ python -m normal_parts.texture_expectation "${roots[@]}" | cmp - normal_parts_te
 python -m normal_parts.texture_expectation_results "${roots[@]}"
 python -m unittest tests.test_texture_expectation
 ```
+
+## Learning which lengths occur together
+
+The preceding standalone detector missed 65 / 62 logical screw bags. In several cases two screws were visible but both were long or both were short. Counting parts could not distinguish these bags from healthy ones. Assigning the best short and long templates in advance could also conceal the very mismatch we wanted to find.
+
+The [new experiment](normal_parts/mobile_partners.py) scans every third normal training image for recurring lengths at varying angles. It refines the two peaks using median contour lengths and requires evidence for both on distinct parts in at least 70% of sampled photos, with a minimum of 12. Among five products only screw bags qualified. Both lengths appeared together on 97 of 120 sampled bags. The estimates were 113.55 and 165.29 pixels on a 640-pixel long edge.
+
+We reused the [two-end classifier](normal_parts/site_end_pair.py) and [orientation network](normal_parts/extent_sets.py) from previous experiments. Normal contours close to either recurring length provide positive examples. Distant lengths provide negatives. The second network learns which end to align using the brighter end of matching normal contours as a provisional label.
+
+If both expected lengths already have support across contrast levels, the check abstains. Otherwise, two distinct parts of the same length must have stronger duplicate evidence than on every sampled training and normal validation photo. We align overlapping estimates of the same endpoint by their median. Since either copy could be the wrong one, we outline the interval between the two learned lengths on both copies. On two long screws this marks visible material. On two short screws it projects the missing material into empty space.
+
+The median transverse brightness profile gave a 14.19-pixel central strip at half contrast and a 23.66-pixel width at one fifth of the rise above the darker flanks. We compared the learned direction with choosing the brighter end directly. The [recount](normal_parts/mobile_partners_results.py) only changes empty predictions.
+
+| Screw bag method | Logical Dice (%) | Mean per logical bag (%) | Logical overlap out of 137 |
+|---|---:|---:|---:|
+| Previous | 89.59 / 87.64 | 43.28 / 43.50 | 72 / 75 |
+| Brighter end, wider profile | 89.71 / 87.75 | 52.50 / 51.07 | 93 / 92 |
+| Learned direction, central strip | 89.75 / 87.78 | 52.39 / 51.00 | 93 / 92 |
+| Learned direction, wider profile | 89.79 / 87.81 | 54.06 / 52.36 | 93 / 92 |
+
+Pairs show seeds 42 and 7. The [five-product results](FIVE_PRODUCT_PROGRESS.md#standalone-experiment-with-learned-components-and-engineered-checks) retain all 15 pooled passes, no alarms in 575 healthy photos and unchanged structural results. Mean logical Dice across all five rose from 71.98 / 71.89% to 74.61 / 74.05%. Two fresh collections produced identical records. A separate selection and sum checked all product scores at both seeds using 1,568 photos per seed and saved counts for earlier stages.
+
+This retrospective experiment assumes a pair of freely rotating length classes and uses engineered contour filters. It still misses 44 / 45 logical bags. A shortened part outside both normal length ranges cannot qualify as a duplicate.
+
+```bash
+python -m normal_parts.mobile_partners "${roots[@]}" | cmp - normal_parts_mobile_partners_results.json
+python -m normal_parts.mobile_partners_results "${roots[@]}"
+python -m unittest tests.test_mobile_partners
+```
