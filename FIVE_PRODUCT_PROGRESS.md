@@ -34,18 +34,32 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with learned layouts
 
-The [surface review](#what-lies-between-the-items) recovered four and five previously missed damaged breakfast boxes. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
+The [edge review](#learning-the-direction-of-normal-edges) recovered another four and five previously missed damaged breakfast boxes. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Juice bottle | 88.082 / 88.028 | 87.348 / 86.881 | 87.996 / 87.897 |
-| Breakfast box | 85.854 / 86.263 | 86.484 / 86.854 | 86.008 / 86.430 |
+| Breakfast box | 85.854 / 86.263 | 86.509 / 86.935 | 86.013 / 86.448 |
 | Screw bag | 95.319 / 94.208 | 85.360 / 85.125 | 95.113 / 94.023 |
 | Pushpins | 91.962 / 92.180 | 85.654 / 86.073 | 91.866 / 92.087 |
 | Splicing connectors | 95.492 / 95.432 | 85.133 / 85.352 | 94.940 / 94.895 |
-| **All five pooled** | **91.861 / 91.613** | **86.438 / 86.577** | **91.333 / 91.133** |
+| **All five pooled** | **91.861 / 91.613** | **86.453 / 86.626** | **91.335 / 91.137** |
 
-**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 381 / 376 of 432 damaged products and all 561 logical cases in both runs. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 76.345 / 76.015%. These are retrospective results with engineering choices informed by test failures.
+**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 385 / 381 of 432 damaged products and all 561 logical cases in both runs. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 76.608 / 76.320%. These are retrospective results with engineering choices informed by test failures.
+
+## Learning the direction of normal edges
+
+A broken tray wall can be outside every discovered item. The optional [edge model](normal_parts/site_edge_tensor.py) learns which directions edges usually follow at each location in the full image. It runs only for layouts with exposed gaps and only fills empty predictions. Use `--edge-tensor` in place of `--surface-flow` in the same inventory evaluation.
+
+A single threshold was sensitive to a normal opening. We split the healthy validation images into alternating halves. One half estimates how much each location varies and the other sets the whole-image threshold. We reverse their roles and require agreement. The direction model is statistical. The filter sizes, noise floor and connected outline cutoff remain engineered.
+
+| Damaged breakfast boxes | Previous | Single threshold | Local calibration |
+|---|---:|---:|---:|
+| Cases with overlap out of 90 | 60 / 55 | 63 / 58 | 64 / 60 |
+| Mean Dice per image (%) | 41.980 / 39.276 | 44.027 / 41.323 | 44.874 / 42.634 |
+| Pooled Dice (%) | 86.484 / 86.854 | 86.468 / 86.837 | 86.509 / 86.935 |
+
+We refitted the same deterministic check for both prior runs on all 275 box photos. Logical scores and healthy alarms were unchanged. Both runs also highlighted 176 pixels in the wrong place on one previously missed box. That case still counts as a miss. Across all five products mean structural Dice reached 65.893 / 65.588%. This remains a retrospective experiment.
 
 ## What lies between the items?
 

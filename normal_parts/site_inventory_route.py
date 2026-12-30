@@ -18,6 +18,7 @@ from . import site_chroma_outline as chroma_review
 from . import site_chroma_profile as color_extent
 from . import site_color_inventory as colors
 from . import site_edge_depth as edge_review
+from . import site_edge_tensor as tensor_review
 from . import site_end_pair as end_pair_review
 from . import site_end_roles as end_review
 from . import site_erased_inventory as inventory
@@ -179,7 +180,9 @@ def run(
     short_pair=False,
     inventory_evidence=False,
     surface_flow=False,
+    edge_tensor=False,
 ):
+    surface_flow = surface_flow or edge_tensor
     inventory_evidence = inventory_evidence or surface_flow
     short_pair = short_pair or inventory_evidence
     end_pair = end_pair or short_pair
@@ -329,6 +332,8 @@ def run(
         policies = evidence_review.POLICIES
     if surface_flow:
         policies = surface_review.POLICIES
+    if edge_tensor:
+        policies = tensor_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -1012,6 +1017,16 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=surface_review.POLICIES
                 )
+            if edge_tensor:
+                prior = counts[:, -1]
+                proposals = (
+                    tensor_review.inspect(root, paths, prior[:, 0])
+                    if prepared is not None
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=tensor_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -1024,6 +1039,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--edge-tensor",
+        action="store_true",
+        help="Learn directional edges around groups of repeated items",
+    )
     modes.add_argument(
         "--surface-flow",
         action="store_true",
@@ -1347,4 +1367,5 @@ if __name__ == "__main__":
         short_pair=args.short_pair,
         inventory_evidence=args.inventory_evidence,
         surface_flow=args.surface_flow,
+        edge_tensor=args.edge_tensor,
     )
