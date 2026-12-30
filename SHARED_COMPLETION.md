@@ -2110,3 +2110,31 @@ python -m normal_parts.length_recovery "${roots[@]}" | cmp - normal_parts_length
 python -m normal_parts.length_recovery_results "${roots[@]}"
 python -m unittest tests.test_length_recovery
 ```
+
+## Measuring texture before resizing
+
+The earlier detector completely missed 54 / 55 of 90 damaged breakfast boxes. Resizing a 1,600 × 1,280 photo to 640 × 512 can average away fine marks. We measured how much that matters by changing only when we measure surface detail.
+
+The [collector](normal_parts/detail_scale.py) streams the originals and computes each grayscale pixel's absolute difference from its 3 × 3 neighborhood average. One branch measures this before resizing and the other measures it after resizing. Both average the residuals onto the same grid at a quarter of the evaluation dimensions and smooth over three cells. Each position learns a mean and standard deviation from healthy training photos. We add 0.15 plus one fifth of the median standard deviation to the denominator to limit sensitivity in flat regions.
+
+We compare the largest standardized deviation with the maximum across training and validation. When the preceding detector produced no pixels, we can outline the connected region around the peak above 60% or 30% of its value. The following comparison uses the wider 30% outline. The stricter option requires exceeding 1.2 times the normal maximum. We chose this margin after seeing test alarms, so the results are retrospective. Pairs show seeds 42 and 7.
+
+| Measurement | Damaged boxes with overlap out of 90 | Mean structural Dice per damaged box (%) | Alarms across 575 healthy products |
+|---|---:|---:|---:|
+| Previous | 36 / 35 | 30.86 / 30.93 | 0 |
+| After resizing | 40 / 39 | 32.47 / 32.54 | 1 |
+| Before resizing | 42 / 41 | 34.04 / 34.11 | 5 |
+| After resizing, stricter | 39 / 38 | 32.24 / 32.31 | 0 |
+| Before resizing, stricter | 40 / 39 | 33.00 / 33.07 | 0 |
+
+At the stricter cutoff both branches recovered structural cases 002, 003 and 014 and logical case 047. Only original detail recovered structural case 027, capturing 1,722 annotated pixels with 86 extra. In total the selected original branch added 3,098 correct structural pixels out of 3,808 predicted. The stricter cutoff sacrificed structural cases 001 and 050 while preventing four healthy screw bag alarms and one healthy bottle alarm. No other product's final predictions changed.
+
+The [recount](normal_parts/detail_scale_results.py) reuses the inventory experiment's saved counts. All 15 pooled thresholds still pass for both seeds. The small difference between resolutions suggests resizing explains only part of the problem. The method still needs original photos at inference, uses an engineered texture feature and leaves 50 / 51 damaged boxes with no overlap.
+
+Use the original juice bottle directory and four prepared roots in the earlier order. The archive directory contains the four corresponding product tarballs.
+
+```bash
+python -m normal_parts.detail_scale --archives .. "${roots[@]}" | cmp - normal_parts_detail_scale_results.json
+python -m normal_parts.detail_scale_results "${roots[@]}"
+python -m unittest tests.test_detail_scale
+```
