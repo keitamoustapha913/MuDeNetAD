@@ -1408,3 +1408,37 @@ for seed in 42 7; do
 done
 python -m normal_parts.variant_detail_results "${roots[@]}"
 ```
+
+## Excluding labels when the liquid changes color
+
+Four bottles had unusual liquid colors. The previous detector highlighted parts of their normal labels too. We estimated the width of the liquid at each height by comparing the average images of normal product variants after alignment. We then located both labels in each photograph and removed the pixels they covered from the prediction.
+
+The [visibility check](normal_parts/variant_visibility.py) requires all three sampled areas to differ from every normal group by more than the largest normal training or validation distance for that area. A minimum color spread helps distinguish an empty container. The sampling fractions and decision rules are engineered. Only bottles qualified. Test errors informed development, so this is a retrospective comparison.
+
+| Bottle prediction | Structural Dice | Mean per damaged photo | Any overlap |
+|---|---:|---:|---:|
+| Previous | 81.94% | 57.23% | 66/94 |
+| Include covered areas | 80.33% | 57.05% | 66/94 |
+| Visible material | 85.52% | 57.71% | 66/94 |
+
+Both seeds gave the same bottle structural results. The gain comes from better outlines on four large defects. No new cases were found. Logical and healthy predictions stayed unchanged.
+
+| Product | Logical Dice | Structural Dice | Combined Dice | Structural photos with any overlap |
+|---|---:|---:|---:|---:|
+| Juice bottle | 88.50 / 87.83 | 85.52 / 85.52 | 88.12 / 87.54 | 66 / 66 of 94 |
+| Breakfast box | 87.01 / 87.05 | 85.62 / 85.62 | 86.68 / 86.71 | 19 / 19 of 90 |
+| Screw bag | 88.43 / 86.42 | 54.89 / 55.69 | 87.87 / 85.94 | 38 / 33 of 82 |
+| Pushpins | 94.16 / 94.23 | 85.16 / 85.36 | 94.02 / 94.09 | 81 / 81 of 81 |
+| Splicing connectors | 94.28 / 94.26 | 86.23 / 86.07 | 93.87 / 93.85 | 36 / 36 of 85 |
+| All | 89.93 / 89.15 | 83.98 / 84.04 | 89.36 / 88.68 | 240 / 235 of 432 |
+
+Pairs give seeds 42 / 7. Pooled Dice percentages clear 14 of 15 product targets. Giving each damaged image equal weight yields just 45.37 / 44.91% structural Dice. Even one correctly marked pixel counts toward overlap.
+
+Fresh fits reproduced both [record sets](normal_parts_variant_visibility_results.json.xz). Regenerate and recount with the same roots.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.variant_visibility "$seed" "${roots[@]}"
+done
+python -m normal_parts.variant_visibility_results "${roots[@]}"
+```

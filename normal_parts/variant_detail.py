@@ -26,7 +26,7 @@ def residual(p, xy, mean, sd):
     return z
 
 
-def fit(train, val, ids, layout):
+def references(train, ids, layout):
     _, b, c, d, center, _, end = layout
     scale = train.shape[1] / 96
     r = round((c - b) * scale * 0.41)
@@ -51,6 +51,25 @@ def fit(train, val, ids, layout):
     frame = patches(high, points, outer).mean(0)
     inner = round(0.86 * r)
     frame[outer - inner : outer + inner + 1, outer - inner : outer + inner + 1] = 0
+    return (
+        r,
+        xy,
+        first,
+        points,
+        (a, b, c, d),
+        spread,
+        frame,
+        second,
+        bounds(gray, lower, r, r // 2),
+    )
+
+
+def fit(train, val, ids, layout):
+    refs = references(train, ids, layout)
+    if refs is None:
+        return None
+    r, xy, first, points, (a, b, c, d), spread, frame, _, _ = refs
+    outer = len(frame) // 2
     diagonal = cv.warpAffine(
         frame, cv.getRotationMatrix2D((outer, outer), 45, 1), frame.shape[::-1]
     )
@@ -114,7 +133,7 @@ def fit(train, val, ids, layout):
     return infer, limit, strength, spread.tolist()
 
 
-def collect(root, seed, train_images=None, images=None):
+def variant_loader(root, seed, train_images=None, images=None):
     def paths(g):
         folder = root / {"train": "train/good", "val": "validation/good"}.get(
             g, "test/" + g
@@ -140,6 +159,14 @@ def collect(root, seed, train_images=None, images=None):
             )
         return np.stack(batch)
 
+    return paths, load, ids, turns, layout
+
+
+def collect(root, seed, train_images=None, images=None):
+    loader = variant_loader(root, seed, train_images, images)
+    if loader is None:
+        return None
+    paths, load, ids, turns, layout = loader
     fitted = fit(load("train"), load("val"), ids, layout)
     if fitted is None:
         return None
