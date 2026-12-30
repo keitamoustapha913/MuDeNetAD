@@ -34,18 +34,33 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with learned layouts
 
-The [edge review](#learning-the-direction-of-normal-edges) recovered another four and five previously missed damaged breakfast boxes. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
+The [region model](#learning-which-textures-belong-together) recovered one and five more damaged breakfast boxes. The replay keeps prior counts for the other four products. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
 |---|---:|---:|---:|
 | Juice bottle | 88.082 / 88.028 | 87.348 / 86.881 | 87.996 / 87.897 |
-| Breakfast box | 85.854 / 86.263 | 86.509 / 86.935 | 86.013 / 86.448 |
+| Breakfast box | 85.854 / 86.263 | 86.563 / 87.013 | 86.026 / 86.466 |
 | Screw bag | 95.319 / 94.208 | 85.360 / 85.125 | 95.113 / 94.023 |
 | Pushpins | 91.962 / 92.180 | 85.654 / 86.073 | 91.866 / 92.087 |
 | Splicing connectors | 95.492 / 95.432 | 85.133 / 85.352 | 94.940 / 94.895 |
-| **All five pooled** | **91.861 / 91.613** | **86.453 / 86.626** | **91.335 / 91.137** |
+| **All five pooled** | **91.861 / 91.613** | **86.485 / 86.674** | **91.338 / 91.141** |
 
-**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 385 / 381 of 432 damaged products and all 561 logical cases in both runs. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 76.608 / 76.320%. These are retrospective results with engineering choices informed by test failures.
+**15 of 15 pooled product targets passed at both seeds.** Screw bag structural Dice clears 85% by only 0.125 percentage points in the second run. Predictions overlapped 386 of 432 in each run damaged products and all 561 logical cases in both runs. They flagged 9 / 10 of 575 healthy products. Mean combined Dice per defective photo was 76.667 / 76.596%. These are retrospective results with engineering choices informed by test failures.
+
+## Learning which textures belong together
+
+The tray model missed changes inside textured compartments. A first neural model conditioned on average patch measurements still highlighted the tray border. The [region model](normal_parts/site_region_flow.py) instead groups locations by their typical appearance and variation. It gives each patch its group identity so one network learns different texture distributions without material names or coordinates. Use `--region-flow` in place of `--edge-tensor`.
+
+We fit on every fourth healthy training photo and calibrate each group on the remaining normals plus validation. We require an entire neighborhood inside a region. Two neural fits (42 and 43, or 7 and 8) must exceed their own healthy limits at the same location. This removed a healthy alarm where the fits disagreed about the location.
+
+| Breakfast box | Previous | Single fit | Agreement |
+|---|---:|---:|---:|
+| Damaged boxes with overlap out of 90 | 64 / 60 | 65 / 65 | 65 / 65 |
+| Healthy alarms out of 102 | 3 / 4 | 3 / 5 | 3 / 4 |
+| Mean structural Dice (%) | 44.874 / 42.634 | 45.633 / 45.662 | 45.530 / 45.681 |
+| Pooled structural Dice (%) | 86.509 / 86.935 | 86.576 / 86.962 | 86.563 / 87.013 |
+
+Fresh fits reviewed all 275 prior box results, filling only empty predictions. All five products together reached 66.030 / 66.222% mean structural Dice. This is still a hybrid experiment. The eight clusters, patch measurements, neighborhood and outline cutoff are engineering choices. The two runs share a fixed clustering initialization and the same benchmark.
 
 ## Learning the direction of normal edges
 

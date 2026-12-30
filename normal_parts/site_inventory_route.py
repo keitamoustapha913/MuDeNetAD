@@ -48,6 +48,7 @@ from . import site_partial_pairs as partial_review
 from . import site_patch_recovery as recovery
 from . import site_periodic_tint as periodic_review
 from . import site_region_contents as contents
+from . import site_region_flow as region_flow_review
 from . import site_region_prediction as regions
 from . import site_registered_identity as registered
 from . import site_registered_parts as tracked_parts
@@ -181,7 +182,9 @@ def run(
     inventory_evidence=False,
     surface_flow=False,
     edge_tensor=False,
+    region_flow=False,
 ):
+    edge_tensor = edge_tensor or region_flow
     surface_flow = surface_flow or edge_tensor
     inventory_evidence = inventory_evidence or surface_flow
     short_pair = short_pair or inventory_evidence
@@ -334,6 +337,8 @@ def run(
         policies = surface_review.POLICIES
     if edge_tensor:
         policies = tensor_review.POLICIES
+    if region_flow:
+        policies = region_flow_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -1027,6 +1032,16 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=tensor_review.POLICIES
                 )
+            if region_flow:
+                prior = counts[:, -1]
+                proposals = (
+                    region_flow_review.inspect(root, paths, prior[:, 0], seed)
+                    if prepared is not None
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=region_flow_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -1039,6 +1054,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--region-flow",
+        action="store_true",
+        help="Condition patch texture on automatically grouped regions",
+    )
     modes.add_argument(
         "--edge-tensor",
         action="store_true",
@@ -1368,4 +1388,5 @@ if __name__ == "__main__":
         inventory_evidence=args.inventory_evidence,
         surface_flow=args.surface_flow,
         edge_tensor=args.edge_tensor,
+        region_flow=args.region_flow,
     )
