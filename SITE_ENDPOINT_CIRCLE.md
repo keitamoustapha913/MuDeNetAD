@@ -50,3 +50,7 @@ The check prints predicted, annotated and overlapping pixel counts for local sea
 ## Fresh verification on 341 screw bags
 
 The screw bag stage of the full-circle run confirmed 92.285 / 92.327% pooled logical Dice and 81.357 / 82.608% mean logical Dice. The earlier local search reached 81.357 / 82.223% mean logical Dice. Both runs overlapped all 137 logical defects and 79 of 82 damaged bags and flagged none of the 122 healthy bags. Structural Dice remained 85.870 / 85.224%. Combined Dice was 92.157 / 92.186%. This confirms a small gain in the second run only.
+
+## Complete five-product verification
+
+The full-circle run completed all 1,568 photographs. Pooled logical Dice was 91.609 / 91.535%, structural Dice was 87.329 / 86.466%, and combined Dice was 91.183 / 91.027%. All 15 pooled targets passed at both seeds. Mean combined Dice was 76.599 / 76.259%. Both runs overlapped all 561 logical cases and neither flagged any of the 575 healthy products. Structural overlap remained 364 / 361 out of 432. The only change from the [local search](SITE_ENDPOINT_SEARCH.md#complete-five-product-verification) at the reported category precision was on screw bags in the second run. The later gap and item reviews are separate evaluations.

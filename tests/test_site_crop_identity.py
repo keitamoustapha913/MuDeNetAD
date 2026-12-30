@@ -58,3 +58,29 @@ class IdentityTest(unittest.TestCase):
         np.testing.assert_array_equal(
             identity.embed(crops, a), identity.embed(crops, b)
         )
+
+    def test_fusion_requires_stable_validation_count_and_preserves_pixel_counts(self):
+        from unittest.mock import patch
+
+        from normal_parts import site_crop_fusion as fusion
+
+        grid = np.zeros((2, 4, 4), "f")
+        grid[1, 0, 0] = 2
+        region = np.zeros((4, 4), "B")
+        region[3, 3] = 1
+        alarms = np.zeros((1, 3, 3), bool)
+        alarms[0, 0, 1] = True
+        for count in (1, 2):
+            collection = (
+                SimpleNamespace(count=2),
+                None,
+                [range(count)],
+                (None, [region]),
+            )
+            with patch.object(fusion, "predict", return_value=alarms):
+                rows = fusion.fuse(
+                    collection, grid, [region.astype(bool)], region.shape
+                )[0]
+            np.testing.assert_array_equal(rows[:3], [[1, 1, 0], [1, 1, 1], [2, 1, 1]])
+            np.testing.assert_array_equal(rows[3], rows[2 if count == 2 else 0])
+            np.testing.assert_array_equal(rows[4], rows[1 if count == 2 else 0])

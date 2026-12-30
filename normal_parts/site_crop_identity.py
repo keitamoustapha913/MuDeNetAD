@@ -159,8 +159,8 @@ def ceiling(collection, truth):
     return result
 
 
-def evaluate(collection, net, truth, shape):
-    group, train, val, (test, segments) = collection
+def predict(collection, net):
+    group, train, val, (test, _) = collection
     k = group.count
 
     def complete(crops):
@@ -175,6 +175,13 @@ def evaluate(collection, net, truth, shape):
     hits = distances(bank, vectors(test)) > limit[None, :, None]
     alarms = np.zeros((len(test), 3, k + 1), bool)
     alarms[complete(test), :, 1:] = hits
+    return alarms
+
+
+def evaluate(collection, net, truth, shape):
+    alarms = predict(collection, net)
+    segments = collection[-1][1]
+    k = collection[0].count
     rows = []
     for a, mask, target in zip(alarms, segments, truth, strict=True):
         row = np.zeros((3, 3), dtype=np.int64)
