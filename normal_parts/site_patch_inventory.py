@@ -13,7 +13,16 @@ from . import site_transfer_residual as tr
 from . import site_transfer_residual_check as rc
 
 
-def inventory(train, data, k=64):
+def count_regions(ids, k):
+    """Count separate eight-connected islands for each appearance type."""
+    counts = np.zeros((len(ids), k), dtype=int)
+    for row, grid in zip(counts, ids, strict=True):
+        for label in np.unique(grid):
+            row[label] = cv.connectedComponents(np.uint8(grid == label))[0] - 1
+    return counts
+
+
+def inventory(train, data, k=64, *, islands=False):
     """Learn a vocabulary on training patches alone and project counts onto the grid."""
     h, w, c = train.shape[1:]
     if len(train) < 2 or not 2 <= k <= min(32768, len(train) * h * w):
@@ -39,6 +48,8 @@ def inventory(train, data, k=64):
     ref, query = code(train), code(data)
 
     def counts(ids):
+        if islands:
+            return count_regions(ids.reshape(-1, h, w), k)
         return np.stack([np.bincount(row, minlength=k) for row in ids])
 
     base = counts(ref)
@@ -51,7 +62,8 @@ def inventory(train, data, k=64):
     # Project deficits through normal occupancy because missing patches have no observed location.
     freq = np.stack([np.bincount(col, minlength=k) for col in ref.T]) / len(ref)
     surprise = -np.log(freq[np.arange(h * w), query] + 1 / len(ref))
-    rarity = -np.log((base.mean(0)[query] + 1) / (h * w + 1))
+    average_area = np.bincount(ref.ravel(), minlength=k) / len(ref)
+    rarity = -np.log((average_area[query] + 1) / (h * w + 1))
     out = [surprise, rarity]
     for score in [z, conditional]:
         extra = np.take_along_axis(score, query, axis=1)
@@ -62,11 +74,13 @@ def inventory(train, data, k=64):
     )
 
 
-def make_counts(train, val, test):
+def make_counts(train, val, test, *, islands=False):
     clean, modified, _ = tr.training_edits(train)
 
     def build(reference, queries):
-        return torch.cat([inventory(reference, queries, k) for k in (16, 64)], 1)
+        return torch.cat(
+            [inventory(reference, queries, k, islands=islands) for k in (16, 64)], 1
+        )
 
     return (
         build(train[:-48], np.concatenate([clean, modified])),
@@ -105,7 +119,7 @@ def compare_regions(fields, n):
     )
 
 
-def compare(seed, roots, datasets, cs, inv, regions=False):
+def compare(seed, roots, datasets, cs, inv, regions=False, islands=None):
     output = []
     targets_by_root = {}
     for r in roots:
@@ -118,14 +132,22 @@ def compare(seed, roots, datasets, cs, inv, regions=False):
         size, targets = rc.areas(truth, shape)
         labels = [p.parent.name for p in paths]
         rows, recalls = [], []
-        for level in [3] if regions else range(4):
+
+        def predict(bank, level, root=root):
             groups = []
             for r in roots:
                 if r == root:
                     continue
-                groups.append((inputs(cs[r][0], inv[r][0], level), targets_by_root[r]))
+                groups.append((inputs(cs[r][0], bank[r][0], level), targets_by_root[r]))
             model = tr.fit(groups, seed)
-            scores = tr.score(model, inputs(cs[root][1], inv[root][1], level))
+            return tr.score(model, inputs(cs[root][1], bank[root][1], level))
+
+        if islands is not None:
+            area, separate = predict(inv, 3), predict(islands, 3)
+            fields = [area, separate, (area + separate) / 2]
+        else:
+            fields = [predict(inv, level) for level in ([3] if regions else range(4))]
+        for scores in fields:
             if regions:
                 masks = compare_regions(scores, len(val)).reshape(len(paths), 5, -1)
                 region_rows = np.stack(
@@ -156,20 +178,27 @@ def compare(seed, roots, datasets, cs, inv, regions=False):
     )
 
 
-def run(roots, regions=False):
+def run(roots, regions=False, islands=False):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Supply five distinct collections")
     datasets = {root: rc.data(root) for root in roots}
     matches, counts = {}, {}
+    separate = {} if islands else None
     for root, (train, val, test, *_) in datasets.items():
         matches[root] = pm.prep(train, val, test)
         counts[root] = make_counts(train, val, test)
-    if regions:
+        if islands:
+            separate[root] = make_counts(train, val, test, islands=True)
+    if islands:
+        print("Count units: area, connected regions, mean of both logits")
+    elif regions:
         print("Region scores: peak, sum, normalized sum, union, intersection")
     else:
         print("Cumulative evidence: matching, frequencies, counts, conditional counts")
     for seed in (42, 7):
-        rows, recalls, labels = compare(seed, roots, datasets, matches, counts, regions)
+        rows, recalls, labels = compare(
+            seed, roots, datasets, matches, counts, regions, separate
+        )
         if regions:
             print("all", seed, rc.metrics(rows, labels), flush=True)
         else:
@@ -179,8 +208,10 @@ def run(roots, regions=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs=5, type=Path)
-    parser.add_argument("--regions", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--regions", action="store_true")
+    mode.add_argument("--islands", action="store_true")
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     args = parser.parse_args()
-    run(args.roots, args.regions)
+    run(args.roots, args.regions, args.islands)

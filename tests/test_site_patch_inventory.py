@@ -69,3 +69,25 @@ class PatchInventoryTest(unittest.TestCase):
         self.assertTrue(scores[0, :, 1, 1].all())
         self.assertEqual(scores[0].sum(), 5)
         self.assertTrue(scores[1].all())
+
+    def test_island_counts_ignore_size_and_join_diagonals(self):
+        grids = np.array(
+            [
+                [[1, 0, 0], [0, 1, 0], [0, 0, 0]],
+                [[1, 0, 1], [0, 0, 0], [0, 0, 0]],
+                [[1, 1, 1], [0, 0, 0], [0, 0, 0]],
+            ]
+        )
+        np.testing.assert_array_equal(
+            inventory.count_regions(grids, 3), [[1, 1, 0], [1, 2, 0], [1, 1, 0]]
+        )
+
+    def test_equal_area_split_only_changes_region_inventory(self):
+        split = self.train[:1].copy()
+        split[:, 0, 2:] = 0
+        split[:, 3, 2:] = 100
+        area = inventory.inventory(self.train, split, 2)
+        regions = inventory.inventory(self.train, split, 2, islands=True)
+        torch.testing.assert_close(area[:, :2], regions[:, :2], rtol=0, atol=0)
+        self.assertEqual(area[:, 2:].count_nonzero(), 0)
+        self.assertGreater(regions[0, 2, 3, 3], 0)

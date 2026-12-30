@@ -46,3 +46,7 @@ python -m unittest tests.test_site_endpoint_circle tests.test_site_endpoint_sear
 ```
 
 The check prints predicted, annotated and overlapping pixel counts for local search, full search and calibrated full search in that order. The earlier five-product command with `--endpoint-search` remains available for comparison.
+
+## Fresh verification on 341 screw bags
+
+The screw bag stage of the full-circle run confirmed 92.285 / 92.327% pooled logical Dice and 81.357 / 82.608% mean logical Dice. The earlier local search reached 81.357 / 82.223% mean logical Dice. Both runs overlapped all 137 logical defects and 79 of 82 damaged bags and flagged none of the 122 healthy bags. Structural Dice remained 85.870 / 85.224%. Combined Dice was 92.157 / 92.186%. This confirms a small gain in the second run only.

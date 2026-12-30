@@ -65,3 +65,25 @@ Run the additional comparison with `python -m normal_parts.site_patch_inventory 
 | Both | 34.57 / 35.02 | 15.13 / 14.35 | 277 / 256 | 19 / 19 |
 
 The new fits reproduced the peak counts. Replaying all ten score arrays through the region evaluator reproduced the per-image counts for all five rules. Requiring agreement reduced healthy alarms while losing 32 / 35 correct overlaps. We kept the peak rule for the main comparison.
+
+## Does separating connected regions fix the counting problem?
+
+Run `python -m normal_parts.site_patch_inventory "${roots[@]}" --islands`. The control counts cells of each type. The alternative counts eight-connected regions of each type, so enlarging one uninterrupted region leaves its count unchanged. Two diagonally touching cells belong to one region. A third comparison averages the two classifier logits before calibration and outline growth. We checked equality of the local and global appearance frequency inputs for every source and target. Only the count channels changed.
+
+| Evidence | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Mean combined Dice (%) | Healthy alarms |
+|---|---:|---:|---:|---:|---:|
+| Area | 38.43 / 39.41 | 14.77 / 13.56 | 34.74 / 35.20 | 16.50 / 16.02 | 26 / 24 |
+| Separate regions | 35.65 / 35.52 | 14.52 / 14.95 | 32.21 / 32.36 | 14.32 / 14.07 | 20 / 32 |
+| Average logits | 38.01 / 38.14 | 13.96 / 13.54 | 34.05 / 34.28 | 16.25 / 15.67 | 37 / 33 |
+
+| Product | Area combined Dice (%) | Separate regions (%) | Average logits (%) |
+|---|---:|---:|---:|
+| Juice bottle | 55.45 / 57.14 | 53.85 / 52.21 | 56.53 / 56.75 |
+| Breakfast box | 47.44 / 48.72 | 49.11 / 50.04 | 48.88 / 49.19 |
+| Screw bag | 1.50 / 1.34 | 1.53 / 1.21 | 1.17 / 1.16 |
+| Splicing connectors | 36.82 / 39.12 | 37.88 / 38.69 | 37.83 / 38.75 |
+| Pushpins | 28.18 / 25.84 | 10.41 / 9.79 | 20.49 / 19.45 |
+
+Counting regions improved combined Dice on breakfast boxes in both runs. Pushpin logical overlaps fell from 42 / 37 to 17 / 27. Both methods overlapped just one logical screw bag per run. A single physical object can contain multiple appearance types, and neighboring objects can share one type. Counting connected patches therefore does not establish that the classifier has learned an object inventory. We retained the area control.
+
+Refitting all 20 classifiers with cached input features exactly reproduced the per-image pixel counts and ranking recalls for both count units and the average of their logits.

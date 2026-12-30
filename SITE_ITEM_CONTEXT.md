@@ -53,3 +53,7 @@ python -m unittest tests.test_site_item_context tests.test_site_item_density
 ```
 
 For controls call `site_item_context.review(images, group, occupied, mode=mode, starts=starts)` on the same incoming masks. Use one or three starts and modes `plain` (no position inputs), `radius`, `xy` (two offsets and distance) or `zero` (three zero inputs). The occupied array records which photos already have a warning in each seed column. The review does not receive test labels.
+
+## Fresh verification on 275 breakfast boxes
+
+The breakfast box stage of the full evaluation reproduced 53.560 / 52.535% mean structural Dice, up from 51.330 / 48.803% at the [preceding stage](SITE_GAP_CONTEXT.md#fresh-verification-on-breakfast-boxes). The review recovered three and five damaged boxes, leaving 21 of 90 with no overlap in each run. Pooled structural Dice reached 88.333 / 87.105% and combined Dice reached 91.455 / 91.016%. Both runs overlapped all 83 logical cases, with no alarms on 102 healthy boxes. These results verify this category only.
