@@ -22,3 +22,28 @@ Switching the whole qualifying collection raised mean logical Dice per defective
 ```bash
 PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .artifacts/vision/bin/python -u -m normal_parts.site_inventory_route ~/Downloads/juice_bottle .artifacts/cross/{breakfast_box,screw_bag} .artifacts/five/{splicing_connectors,pushpins}
 ```
+
+## Verification and outline comparison
+
+A fresh run from all five image directories reproduced all four policy rows above at both seeds. The next experiment asks how much of a regional warning to keep. Add `--outlines` to the command above. The inventory path keeps its original mask for all columns. The remaining collections use the prediction error of the regional network on a 32 by 32 grid.
+
+The [outline classifier](normal_parts/site_inventory_outlines.py) uses edits of 48 healthy photos. Each photo receives a color or texture change, a shifted patch and a patch from another photo. A separate predictor trained on earlier photos produces the errors for this exercise. Region discovery uses the full healthy training collection. A convolutional network learns which cells were edited from the six absolute prediction errors and their magnitude. The deployed regional predictor still uses all healthy training photos.
+
+The following replay used saved in-memory features and refitted the synthetic models. The first nine policies matched the prototype pixel counts on every photograph in both runs. Cutoffs are fractions of the strongest evidence inside the original warning after resizing. The two synthetic thresholds maximize mean or pooled Dice over the artificial examples on the original grid. The fixed thresholds were explored retrospectively. No new warnings can start here.
+
+| Policy in output order | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Unchanged | 61.338 / 61.420 | 26.441 / 28.597 | 57.401 / 57.237 |
+| Error at 15% | 62.772 / 62.895 | 27.282 / 30.168 | 59.283 / 59.280 |
+| Error at synthetic mean optimum | 59.518 / 58.635 | 30.994 / 30.571 | 56.864 / 55.809 |
+| Error at synthetic pooled optimum | 58.095 / 56.244 | 17.630 / 18.065 | 54.385 / 52.711 |
+| Edit probability at 15% | 61.403 / 61.751 | 26.240 / 28.272 | 57.659 / 57.652 |
+| Edit probability at 30% | 61.615 / 61.030 | 27.804 / 26.664 | 58.428 / 57.242 |
+| Edit probability at 50% | 60.552 / 59.417 | 25.926 / 25.919 | 57.461 / 56.137 |
+| Error at 15% or probability at 50% | 62.856 / 62.763 | 27.154 / 29.282 | 59.345 / 58.968 |
+| Error times (1 + probability) at 10% | 62.805 / 63.038 | 27.244 / 29.975 | 59.292 / 59.349 |
+| Error or probability at 15% | 61.897 / 61.987 | 25.981 / 28.415 | 58.005 / 57.826 |
+
+The weighted outline increased mean combined Dice from 25.524 / 24.825% to 26.700 / 25.974%. It kept all 342 / 331 logical hits but lost the only overlap on damaged pushpin photo 004 in both runs. The last policy retained every hit at some cost to pooled structural Dice. All policies kept the same 55 / 49 healthy alarms. The simpler error threshold performed similarly to weighting. The cutoff also differs, so these results do not isolate a benefit from the classifier.
+
+For breakfast box logical defects at seed 42, the 15% error rule removed 1,106,968 excess pixels but also removed 182,512 correct pixels. For connectors the bigger obstacle was missing warnings entirely. At seed 42 all 78 missed logical photos had empty predictions, accounting for 1,438,952 missed pixels. Improving region compatibility checks is a higher priority than further outline tuning there.

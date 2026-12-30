@@ -55,3 +55,42 @@ class RouteTests(unittest.TestCase):
             )
         self.assertEqual(calls, [(0, False), (1, True), (2, False)])
         np.testing.assert_array_equal(np.stack([o[-1] for o in outputs]), masks)
+
+
+class OutlineTests(unittest.TestCase):
+    def test_only_peaks_inside_the_mask_matter(self):
+        mask = np.array(
+            [[[True, True, False]], [[False, False, False]], [[True, True, True]]]
+        )
+        energy = np.array([[[2, 1, 100]], [[1, 2, 3]], [[0, 0, 0]]], dtype="f")
+        expected = mask.copy()
+        expected[0, 0, 1] = False
+        np.testing.assert_array_equal(route.outlines.trim(mask, energy, 0.75), expected)
+
+    def test_synthetic_thresholds_separate_two_error_levels(self):
+        diff = np.array([[[1], [0.48], [0.2]]], dtype="f")
+        target = np.array([[True, True, False]])
+        for level in route.outlines.estimate_level(diff, target):
+            self.assertTrue(0.2 <= level < 0.48)
+
+    def test_all_policies_are_repeatable_and_never_expand_a_mask(self):
+        rng = np.random.default_rng(42)
+        mask = rng.random((3, 16, 24)) > 0.5
+        mask[0] = False
+        diff = rng.normal(size=(3, 1024, 6)).astype("f")
+        with patch.object(
+            route.outlines,
+            "make_edits",
+            return_value=(diff, rng.random((3, 32, 32)) > 0.9),
+        ):
+
+            def run():
+                return route.outlines.compare(mask, diff, None, None, 42)
+
+            result = run()
+            np.testing.assert_array_equal(result, run())
+        self.assertEqual(result.shape, (3, len(route.outlines.POLICIES), 16, 24))
+        self.assertFalse((result & ~mask[:, None]).any())
+        np.testing.assert_array_equal(result[:, 0], mask)
+        np.testing.assert_array_equal(result[:, -1], result[:, 1] | result[:, 4])
+        self.assertTrue(result[1:].any(axis=(2, 3)).all())

@@ -10,15 +10,17 @@ import torch
 from localization_metrics import load_mask
 
 from . import site_erased_inventory as inventory
+from . import site_inventory_outlines as outlines
 from . import site_moving_members as members
 from . import site_region_prediction as regions
 from .site_set_completion_check import report
 
 
-def regional(images, ref, boxes, n, m, seed, labels):
+def regional(images, ref, boxes, n, m, seed, labels, *, refine=False):
     cells = regions.cell_features(images)
     z, pred = regions.territory_fit(cells[:n], cells[n:], labels, seed)
-    score = np.linalg.norm(z - pred, axis=2).reshape(len(z), 32, 32)
+    diff = z - pred
+    score = np.linalg.norm(diff, axis=2).reshape(len(z), 32, 32)
     base = regions.alarms(score, m).repeat(4, 1).repeat(4, 2)
     centers = boxes[:, :, :2]
     crops = members.patches(images, ref, centers)
@@ -33,7 +35,10 @@ def regional(images, ref, boxes, n, m, seed, labels):
         centers[n + m :],
         np.broadcast_to(flags[:, :, None, None], (*flags.shape, 8, 8)),
     )
-    return first(first(base, tracked), colors)
+    mask = first(first(base, tracked), colors)
+    if refine:
+        return outlines.compare(mask, diff[m:], cells[:n], labels, seed)
+    return mask
 
 
 def first(a, b):
@@ -67,7 +72,9 @@ def score(predictions, truth):
     )
 
 
-def run(roots):
+def run(roots, *, refine=False):
+    if refine:
+        print(outlines.POLICIES, flush=True)
     totals = {42: [], 7: []}
     categories = []
     for root in roots:
@@ -81,16 +88,22 @@ def run(roots):
         names = [p.parent.name for p in paths]
         categories.extend(names)
         for seed, rows in totals.items():
-            raw = regional(
-                np.concatenate([train, val, test]),
-                ref,
-                boxes,
-                len(train),
-                len(val),
-                seed,
-                labels,
-            )
-            predictions = routes(restore(raw, shape), qualified.get(seed))
+            if refine and seed in qualified:
+                predictions = (qualified[seed],) * len(outlines.POLICIES)
+            else:
+                raw = regional(
+                    np.concatenate([train, val, test]),
+                    ref,
+                    boxes,
+                    len(train),
+                    len(val),
+                    seed,
+                    labels,
+                    refine=refine,
+                )
+                predictions = (
+                    None if refine else routes(restore(raw, shape), qualified.get(seed))
+                )
             truth = np.stack(
                 [
                     np.zeros(shape, bool)
@@ -99,7 +112,11 @@ def run(roots):
                     for p in paths
                 ]
             )
-            counts = score(predictions, truth)
+            counts = (
+                members.gr.compare_masks(raw, truth, shape)
+                if predictions is None
+                else score(predictions, truth)
+            )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -111,6 +128,12 @@ def run(roots):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument(
+        "--outlines",
+        action="store_true",
+        help="Compare regional outline policies while retaining qualified inventory masks",
+    )
     torch.set_num_threads(1)
     cv.setNumThreads(1)
-    run(parser.parse_args().roots)
+    args = parser.parse_args()
+    run(args.roots, refine=args.outlines)
