@@ -210,3 +210,17 @@ for seed in 42 7; do
 done
 python -m unittest tests.test_role_sharpness
 ```
+
+### How stable is the decision to sharpen?
+
+The [stability check](normal_parts/role_stability.py) resamples normal validation photos with replacement 1,000 times. All deletions of one photo stay together because they share visible points. We keep the fitted scorer and reference layouts fixed. This measures sensitivity to the validation sample only.
+
+With the cached landmarks, every pushpin resample at both seeds selected a multiplier of at least 8. The modal choice was 128 in 460 of 1,000 resamples at seed 42 and 32 in 402 at seed 7. The exact setting is uncertain. Every other product kept the original weights in every resample.
+
+| Pushpin position error on 2,070 normal deletions | Transferred | Calibrated |
+|---|---:|---:|
+| Median distance in pixels | 74.31 / 112.30 | 33.17 / 36.31 |
+| 95th percentile in pixels | 170.37 / 209.02 | 54.41 / 60.32 |
+| Errors over 100 pixels | 638 / 1,204 | 6 / 30 |
+
+The 100-pixel cutoff describes large errors and does not enter fitting. The target is a landmark detected in a healthy photograph. Use `python -m normal_parts.role_stability 42 "${roots[@]}"` and repeat with 7 to refit from photographs.
