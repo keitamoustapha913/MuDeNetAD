@@ -42,6 +42,8 @@ The [pair identity experiment](SITE_PAIR_IDENTITY.md) learned complementary type
 
 [Predicting regions from their peers](SITE_REGION_PREDICTION.md) reduced healthy prediction error on all five products at both seeds. Using the error directly raised pooled logical Dice from 32.95% to 34.96 / 35.09%. Simple strips remained competitive with discovered regions.
 
+[Following moving members](SITE_MOVING_MEMBERS.md) improved on fixed crops as a fallback for the full-image predictor. With missing-region checks the detector overlapped 302 / 296 defective photos compared with 178 / 170 before fallback. Healthy alarms rose from 33 / 29 to 47 / 43.
+
 The [erasure and shortening experiment](SITE_ERASED_INVENTORY.md) reached 88.816 / 84.393% pooled logical Dice on screw bags. Tracing visible edges accounted for most of the gain. Mean logical Dice was 46.837 / 44.888%, and structural Dice fell to 2.120 / 3.161% in this standalone experiment.
 
 The [partial damage review](SITE_INVENTORY_DAMAGE.md) reduced large structural warnings on screw bags from 15 / 11 to two per run. Standalone combined Dice reached 86.388 / 81.466%. Structural Dice remained 7.708 / 8.562%, and the second run lost one correct overlap.
