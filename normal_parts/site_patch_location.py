@@ -153,6 +153,7 @@ def evaluate(
     departures_review=False,
     item_vacancy=False,
     misplaced_texture=False,
+    crop_inventory=False,
 ):
     from .site_cell_conservation import layout
 
@@ -229,6 +230,16 @@ def evaluate(
                     active.update(
                         site_misplaced_texture.review(
                             images, group, base, cells, regions, prior, seed
+                        )
+                    )
+
+                if crop_inventory:
+                    from . import site_crop_inventory
+
+                    prior = [active.get(i, mask) for i, mask in enumerate(outputs[-1])]
+                    active.update(
+                        site_crop_inventory.review(
+                            images, group, cells, regions, prior, seed
                         )
                     )
 

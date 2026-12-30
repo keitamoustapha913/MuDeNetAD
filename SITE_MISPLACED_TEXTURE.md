@@ -67,3 +67,7 @@ python -m unittest discover -s tests -p 'test_site*.py' -q
 ```
 
 Use `--material-frame` for the preceding configuration.
+
+## Fresh verification
+
+A new end-to-end run of `--misplaced-texture` finished successfully on all 1,568 photos. Both seeds reproduced the reported five-product pooled logical Dice of 90.486% and 90.073%, structural Dice of 87.329% and 86.466%, and combined Dice of 90.171% and 89.708%. Mean combined Dice per defective photo was 74.833% and 74.278%. Neither run flagged any of the 575 healthy photos. This verifies the earlier texture checkpoint before the later profile and inventory changes. It uses the same benchmark.

@@ -345,6 +345,7 @@ def conservation_scores(
     link_proposals=None,
     item_vacancy=False,
     misplaced_texture=False,
+    crop_inventory=False,
 ):
     from . import site_cell_conservation, site_pair_attention, site_patch_location
 
@@ -373,6 +374,9 @@ def conservation_scores(
             if misplaced_texture:
                 options["misplaced_texture"] = True
                 name = "misplaced texture"
+            if crop_inventory:
+                options["crop_inventory"] = True
+                name = "crop inventory"
     if scene_review and method is site_variant_templates:
         options["scene_review"] = True
         name = "frame and scene review"
@@ -627,9 +631,11 @@ def run(
     profile_direction=False,
     profile_interference=False,
     joint_profiles=False,
+    crop_inventory=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    joint_profiles = joint_profiles or crop_inventory
     profile_interference = profile_interference or joint_profiles
     profile_direction = profile_direction or profile_interference
     misplaced_texture = misplaced_texture or profile_direction
@@ -720,6 +726,7 @@ def run(
                 departures_review=departures_review,
                 item_vacancy=item_vacancy,
                 misplaced_texture=misplaced_texture,
+                crop_inventory=crop_inventory,
             )
             regional = alternative is not None
         if alternative is None and (conservation or paired):
@@ -1115,6 +1122,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Match competing component observations jointly across reflections",
     )
+    mode.add_argument(
+        "--crop-inventory",
+        action="store_true",
+        help="Learn recurring type counts directly from groups of image crops",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -1169,4 +1181,5 @@ if __name__ == "__main__":
         args.profile_direction,
         args.profile_interference,
         args.joint_profiles,
+        args.crop_inventory,
     )
