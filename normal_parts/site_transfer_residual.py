@@ -83,15 +83,12 @@ def examples(train):
 
 
 @torch.random.fork_rng(devices=[])
-def fit(sources, seed, steps=240):
+def fit(sources, seed, steps=240, *, dilations=(1,)):
     torch.manual_seed(seed)
-    model = nn.Sequential(
-        nn.Conv2d(sources[0][0].shape[1], 16, 1),
-        nn.SiLU(),
-        nn.Conv2d(16, 16, 3, padding=1),
-        nn.SiLU(),
-        nn.Conv2d(16, 1, 3, padding=1),
-    )
+    layers = [nn.Conv2d(sources[0][0].shape[1], 16, 1), nn.SiLU()]
+    for d in dilations:
+        layers.extend([nn.Conv2d(16, 16, 3, padding=d, dilation=d), nn.SiLU()])
+    model = nn.Sequential(*layers, nn.Conv2d(16, 1, 3, padding=1))
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.005)
     for i in range(steps):
         x, y = sources[i % len(sources)]
