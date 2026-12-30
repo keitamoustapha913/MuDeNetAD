@@ -31,7 +31,7 @@ def merge(base, record):
     return result
 
 
-def report(truth, seed, records):
+def inventory_rows(truth, seed, records):
     prior = singles(seed)
     multiple = json.loads(Path("normal_parts_multi_vacancy_results.json").read_text())[
         str(seed)
@@ -47,6 +47,13 @@ def report(truth, seed, records):
         == records.keys()
     ):
         raise ValueError("Product set changed")
+    for product, actual in truth.items():
+        base = combine(actual, prior[product], multiple[product] or {})
+        rows = merge(extend(base, pairs[product]), records[product])
+        yield product, rows
+
+
+def report(truth, seed, records):
     combined = {}
 
     def summarize(items):
@@ -59,9 +66,7 @@ def report(truth, seed, records):
         }
 
     results = {}
-    for product, actual in truth.items():
-        base = combine(actual, prior[product], multiple[product] or {})
-        rows = merge(extend(base, pairs[product]), records[product])
+    for product, rows in inventory_rows(truth, seed, records):
         results[product] = summarize(rows)
         combined.update({key + "@" + product: row for key, row in rows.items()})
     results["all"] = summarize(combined)

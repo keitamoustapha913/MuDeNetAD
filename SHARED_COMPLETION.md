@@ -516,3 +516,42 @@ for seed in 42 7; do
 done
 python -m normal_parts.mobile_break_results "${roots[@]}"
 ```
+
+## Learning which material belongs in each region
+
+The standalone detector overlapped just 8 of 83 logical breakfast box defects. At seed 42 it missed about 4.3 million annotated logical pixels on boxes. Color alone grouped two dry foods together. Their textures differed when we compared brightness variation over small and large neighborhoods.
+
+The [region model](normal_parts/material_regions.py) uses the same procedure on all five training sets. It thresholds the average difference between the strongest and weakest color channels. Within each connected area covering at least 5% of the thumbnail, it compares local brightness standard deviations in 3×3 and 13×13 windows. A straight line must separate the two texture groups with over 90% agreement in the interior, and each group must occupy over 20% of that interior. Only breakfast boxes qualified. The model found three regions of 1,770, 1,171 and 1,480 thumbnail pixels. It receives no product names or supplied coordinates.
+
+A small neural classifier learns from patches inside these regions and the background. Its inputs describe color, brightness and texture at several scales. The region assignments supply provisional training labels. On each new image we average the probability of the expected material within each region. We mark the entire region if this falls below half its healthy validation median, or half its healthy minimum in the conservative version. The color control uses the same discovered regions with half the median color range. All three methods preserve every nonempty prediction from the preceding detector.
+
+### Breakfast boxes
+
+Pairs show seeds 42 / 7. A hit means at least one correctly marked pixel. Pooled scores include healthy alarms.
+
+| Method | Logical hits / 83 | Structural hits / 90 | Healthy alarms / 102 | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|---:|---:|---:|
+| Previous | 8 / 8 | 0 / 0 | 0 / 0 | 10.43 / 10.55 | 0 / 0 | 8.03 / 8.12 |
+| Color | 20 / 20 | 0 / 0 | 0 / 0 | 41.27 / 41.35 | 0 / 0 | 33.06 / 33.12 |
+| Material | 37 / 36 | 14 / 16 | 1 / 1 | 65.90 / 66.14 | 60.26 / 64.35 | 64.96 / 66.13 |
+| Conservative | 36 / 36 | 12 / 12 | 0 / 0 | 66.68 / 66.74 | 60.09 / 60.09 | 65.15 / 65.19 |
+
+### Standalone detector across all five products
+
+| Method | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Mean combined Dice per defective photo (%) | Healthy alarms / 575 |
+|---|---:|---:|---:|---:|---:|
+| Previous | 42.88 / 45.25 | 0.96 / 4.80 | 38.74 / 41.44 | 12.95 / 13.86 | 0 / 1 |
+| Color | 47.87 / 50.07 | 0.96 / 4.80 | 43.39 / 45.93 | 14.10 / 15.01 | 0 / 1 |
+| Material | 53.35 / 55.36 | 36.05 / 42.77 | 51.45 / 54.03 | 16.63 / 17.68 | 1 / 2 |
+| Conservative | 53.48 / 55.47 | 34.71 / 38.58 | 51.40 / 53.68 | 16.52 / 17.43 | 0 / 1 |
+
+We prefer the conservative setting for logical localization and healthy specificity. It adds 28 logical and 12 structural hits at each seed. The large pooled structural gain comes from large regions. The model still misses 78 of 90 damaged boxes and averages only 10.48% structural Dice per damaged box. Marking entire regions cannot precisely outline a small defect. The discovery criteria and thresholds are engineered, and test errors informed development. These retrospective results remain separate from the hybrid benchmark.
+
+Both seeds reproduced every entry in the [archive](normal_parts_material_regions_results.json) when we refitted from original photos after the cached run. The [recount](normal_parts/material_regions_results.py) reloads annotation areas, reconstructs the earlier inventory and partial-break decisions and checks that conservative masks have no more hits or false positives than the median version. Use the same five roots as above.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.material_regions "$seed" "${roots[@]}"
+done
+python -m normal_parts.material_regions_results "${roots[@]}"
+```
