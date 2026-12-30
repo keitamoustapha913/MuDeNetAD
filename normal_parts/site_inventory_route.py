@@ -16,6 +16,7 @@ from . import site_cell_pose as poses
 from . import site_chroma_profile as color_extent
 from . import site_color_inventory as colors
 from . import site_erased_inventory as inventory
+from . import site_exterior_patch as exposure
 from . import site_gap_mass as gap_mass
 from . import site_inventory_outlines as outlines
 from . import site_local_mix as mix
@@ -120,7 +121,9 @@ def run(
     materials=False,
     material_memory=False,
     registered_parts=False,
+    exposure_review=False,
 ):
+    registered_parts = registered_parts or exposure_review
     material_memory = material_memory or registered_parts
     materials = materials or material_memory
     pose = pose or materials
@@ -179,6 +182,8 @@ def run(
         policies = memory.POLICIES if material_memory else material_flow.POLICIES
     if registered_parts:
         policies = tracked_parts.POLICIES
+    if exposure_review:
+        policies = exposure.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -490,8 +495,17 @@ def run(
                     if learned is not None
                     else None
                 )
-                counts = palette.combine(counts[:, -1], parts, truth, policies=policies)
+                counts = palette.combine(
+                    counts[:, -1], parts, truth, policies=tracked_parts.POLICIES
+                )
                 del learned
+            if exposure_review:
+                patches = (
+                    exposure.inspect(root, paths, seed) if seed in qualified else None
+                )
+                counts = palette.combine(
+                    counts[:, -1], patches, truth, policies=policies
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -504,6 +518,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--exposure-review",
+        action="store_true",
+        help="Inspect learned inventories for exposure of the exterior background",
+    )
     modes.add_argument(
         "--registered-parts",
         action="store_true",
@@ -641,4 +660,5 @@ if __name__ == "__main__":
         materials=args.materials,
         material_memory=args.material_memory,
         registered_parts=args.registered_parts,
+        exposure_review=args.exposure_review,
     )

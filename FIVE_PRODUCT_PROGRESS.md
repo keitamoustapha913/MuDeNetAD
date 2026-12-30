@@ -34,6 +34,21 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with learned layouts
 
+The [exterior patch review](SITE_EXTERIOR_PATCH.md) looks for exposed background inside a learned enclosure. It recovered 12 missed tears at each seed. Only screw bags qualified. This replay keeps the previous counts for the other four products. Pairs show seeds 42 and 7.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Juice bottle | 88.082 / 88.028 | 87.348 / 86.881 | 87.996 / 87.897 |
+| Breakfast box | 85.854 / 86.263 | 85.880 / 85.866 | 85.871 / 86.208 |
+| Screw bag | 93.742 / 89.839 | 18.222 / 17.809 | 91.266 / 87.410 |
+| Pushpins | 91.962 / 92.180 | 85.654 / 86.073 | 91.866 / 92.087 |
+| Splicing connectors | 85.450 / 86.282 | 29.568 / 25.102 | 81.485 / 81.328 |
+| **All five pooled** | **89.278 / 88.288** | **71.105 / 69.270** | **87.497 / 86.392** |
+
+**13 of 15 pooled targets passed at both seeds.** Physical damage on screw bags and connectors remains below target. Across the five collections, overlap rose to 288 / 277 of 432 damaged products. The detector still overlapped 522 / 515 of 561 logical cases and flagged 17 / 16 of 575 good products. Mean combined Dice per defective photo was 61.560 / 60.466%. These are retrospective results with engineered selection and outline rules.
+
+## Previous moving label comparison
+
 The [moving label experiment](SITE_REGISTERED_PARTS.md) learned how much room each component needs from good examples of each product variety. Only bottles qualified at both seeds. The replay uses the previous results for the other four products. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
