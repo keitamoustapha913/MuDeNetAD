@@ -58,9 +58,9 @@ out=$(mktemp -d)
 for seed in 42 7; do
     python -m normal_parts.response_candidates_check "$seed" "${roots[@]}" > "$out/$seed.json"
 done
-python -m normal_parts.response_candidates_results "$out" | cmp - normal_parts_response_candidates_results.json
+python -m normal_parts.response_candidates_results "$out" | cmp - <(xz -dc normal_parts_response_candidates_results.json.xz)
 python -m normal_parts.response_candidates_results
 python -m unittest tests.test_response_candidates tests.test_spatial_response tests.test_dense_paste tests.test_outline_pairs tests.test_closed_edges
 ```
 
-For the reported runs we reused the two dense checkpoints from the spatial study. At each seed we fitted the position profiles and ranker twice. Both runs produced byte-identical [records](normal_parts_response_candidates_results.json) for validation, real photographs and synthetic insertions.
+For the reported runs we reused the two dense checkpoints from the spatial study. At each seed we fitted the position profiles and ranker twice. Both runs produced byte-identical [records](normal_parts_response_candidates_results.json.xz) for validation, real photographs and synthetic insertions.

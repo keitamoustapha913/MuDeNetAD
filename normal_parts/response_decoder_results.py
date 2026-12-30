@@ -10,6 +10,7 @@ from statistics import median
 from . import closed_edges_results as prior
 from .dense_paste_results import report
 from .logical_scan_results import summarize
+from .read_report import read_report
 from .verified_pair_results import validate
 
 HEADS = {"plain", "relative", "shifted"}
@@ -109,9 +110,7 @@ def measure(products, previous, base, seed):
 
 
 def run(root, directory=None):
-    old = json.loads(
-        (root / "normal_parts_response_candidates_results.json").read_text()
-    )
+    old = read_report(root / "normal_parts_response_candidates_results.json.xz")
     data = (
         {s: json.loads((directory / f"{s}.json").read_text()) for s in old}
         if directory
