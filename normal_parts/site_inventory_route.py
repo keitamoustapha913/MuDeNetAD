@@ -21,6 +21,7 @@ from . import site_inventory_outlines as outlines
 from . import site_local_mix as mix
 from . import site_local_reference as reference
 from . import site_material_flow as material_flow
+from . import site_material_memory as memory
 from . import site_moving_members as members
 from . import site_pair_displacement as displacement
 from . import site_part_vote as part_vote
@@ -116,7 +117,9 @@ def run(
     surfaces=False,
     pose=False,
     materials=False,
+    material_memory=False,
 ):
+    materials = materials or material_memory
     pose = pose or materials
     surfaces = surfaces or pose
     envelope = envelope or surfaces
@@ -170,7 +173,7 @@ def run(
     if surfaces:
         policies = poses.POLICIES if pose else palette.POLICIES
     if materials:
-        policies = material_flow.POLICIES
+        policies = memory.POLICIES if material_memory else material_flow.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -196,6 +199,9 @@ def run(
         categories.extend(names)
         candidate = mix.discover(train, labels) if mixture else None
         prepared = material_flow.prepare(root, train) if materials else None
+        reference_groups = (
+            memory.fit(prepared) if material_memory and prepared is not None else None
+        )
         distances = None
         for seed, rows in totals.items():
             if refine and seed in qualified:
@@ -461,7 +467,17 @@ def run(
                     if prepared is not None
                     else None
                 )
-                counts = palette.combine(prior, updates_flow, truth, policies=policies)
+                counts = palette.combine(
+                    prior, updates_flow, truth, policies=material_flow.POLICIES
+                )
+            if material_memory:
+                prior = counts[:, -1]
+                extra = (
+                    memory.inspect(reference_groups, prior[:, 0] > 0)
+                    if reference_groups is not None
+                    else None
+                )
+                counts = palette.combine(prior, extra, truth, policies=policies)
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -474,6 +490,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--material-memory",
+        action="store_true",
+        help="Compare missed material changes against disjoint healthy reference groups",
+    )
     modes.add_argument(
         "--materials",
         action="store_true",
@@ -599,4 +620,5 @@ if __name__ == "__main__":
         surfaces=args.surfaces,
         pose=args.pose,
         materials=args.materials,
+        material_memory=args.material_memory,
     )

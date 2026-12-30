@@ -34,6 +34,23 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with learned layouts
 
+The [material detector](SITE_MATERIAL_FLOW.md) learns which textures belong in each region and looks for mixtures, gaps and misplaced material. A [comparison with four groups of healthy examples](SITE_MATERIAL_MEMORY.md) checks otherwise empty predictions. Only breakfast boxes qualified. The five-product replay retains earlier counts for the other collections. Pairs show seeds 42 and 7.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Juice bottle | 85.262 / 85.173 | 56.119 / 58.522 | 80.496 / 80.727 |
+| Breakfast box | 85.854 / 86.263 | 85.880 / 85.866 | 85.871 / 86.208 |
+| Screw bag | 93.742 / 89.839 | 9.735 / 10.520 | 90.919 / 87.153 |
+| Pushpins | 91.962 / 92.180 | 85.654 / 86.073 | 91.866 / 92.087 |
+| Splicing connectors | 85.450 / 86.282 | 29.568 / 25.102 | 81.485 / 81.328 |
+| **All five pooled** | **88.838 / 87.851** | **63.597 / 62.772** | **86.183 / 85.173** |
+
+**12 of 15 pooled targets passed at both seeds.** Pushpins and breakfast boxes pass all three. Juice bottles, screw bags and splicing connectors still fall short on structural Dice. Across all five collections the detector overlapped 501 / 498 of 561 logical cases and 239 / 231 of 432 damaged products. It flagged 15 / 12 of 575 healthy products. Mean combined Dice per defective photo was 54.058 / 53.430%.
+
+Breakfast-box damage overlap rose from 28 / 28 to 49 / 43 of 90. Both runs overlapped all 83 logical cases. Just 15 large defects contribute over 82% of the annotated structural pixels. Mean structural Dice per damaged box was only 35.628 / 31.953%. The system still uses engineered rules, and benchmark feedback informed development.
+
+### Before the material review
+
 The [shape review](SITE_CELL_POSE.md) checks bent, broken, foreign and recolored objects inside automatically discovered compartments. Only pushpins qualified in the five-product replay. The other four products retain the preceding predictions. Pairs show seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
