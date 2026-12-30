@@ -110,12 +110,14 @@ class Reference:
             image.shape[:2], points[best] * 2 + 0.5, side * 2, model.region.astype("f")
         )
 
-    def inspect(self, paths, areas, seed):
+    def inspect(self, paths, areas, seed, *, colors=None):
         model = core.Interior.fit(self.train, self.validation, self.count, seed)
         broad = self.count * (2 * len(self.template)) ** 2
-        for path, area in zip(paths, areas, strict=True):
+        for i, (path, area) in enumerate(zip(paths, areas, strict=True)):
             image = data.read(path)
             opening = self.opening(model, image) if model is not None else None
             color = self.color.predict(image, np.zeros(image.shape[:2], bool))
+            if colors is not None and color.any():
+                colors[i] = color
             local = color if color.any() else opening
             yield opening, local if area > broad else opening, local

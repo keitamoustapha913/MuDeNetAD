@@ -50,3 +50,26 @@ class MaterialRefinementTests(unittest.TestCase):
         for field in review.scores(image, model):
             self.assertEqual(field.shape, image.shape[:2])
             self.assertTrue(np.isfinite(field).all())
+
+    def test_follow_requires_connected_change_in_same_direction(self):
+        field = np.zeros((*self.mask.shape, 2), "f")
+        field[20:40, 30:70, 0] = 4
+        field[20:40, 20:30, 0] = -4
+        field[10:13, 30:50, 0] = 4
+        mask = review.follow(field, self.mask, 24)
+        self.assertTrue(mask[30, 55])
+        self.assertFalse(mask[30, 65])
+        self.assertFalse(mask[30, 25])
+        self.assertFalse(mask[11, 40])
+
+    def test_opposing_colors_leave_insufficient_evidence(self):
+        field = np.zeros((*self.mask.shape, 2), "f")
+        field[:, :40] = -1
+        field[:, 40:] = 1
+        self.assertIsNone(review.follow(field, self.mask, 24))
+        self.assertIsNone(review.follow(field, self.mask & False, 24))
+
+    def test_strong_shift_limits_subtraction(self):
+        raw = np.full((*self.mask.shape, 2), 5, "f")
+        np.testing.assert_allclose(review.scaled(raw, raw - 1, self.mask), 4.75)
+        np.testing.assert_allclose(review.scaled(raw, raw - 4, self.mask), 1)

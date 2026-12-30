@@ -144,7 +144,9 @@ def run(
     edge_depth=False,
     edge_span=False,
     refine_material=False,
+    color_direction=False,
 ):
+    refine_material = refine_material or color_direction
     edge_span = edge_span or refine_material
     edge_depth = edge_depth or edge_span
     end_roles = end_roles or edge_depth
@@ -238,7 +240,11 @@ def run(
     if edge_depth:
         policies = edge_review.SPAN_POLICIES if edge_span else edge_review.POLICIES
     if refine_material:
-        policies = material_refine.POLICIES
+        policies = (
+            material_refine.DIRECTION_POLICIES
+            if color_direction
+            else material_refine.POLICIES
+        )
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -570,9 +576,10 @@ def run(
                     counts[:, -1], patches, truth, policies=exposure.POLICIES
                 )
             if outer_match:
+                stains = {} if color_direction else None
                 prior = counts[:, -1]
                 proposals = (
-                    exterior.inspect(paths, prior[:, 0], seed)
+                    exterior.inspect(paths, prior[:, 0], seed, colors=stains)
                     if exterior is not None and seed in qualified
                     else None
                 )
@@ -694,7 +701,13 @@ def run(
                 prior = counts[:, -1]
                 proposals = (
                     material_refine.inspect(
-                        root, paths, prior[:, 0], expanded, reviewers[seed], seed
+                        root,
+                        paths,
+                        prior[:, 0],
+                        expanded,
+                        reviewers[seed],
+                        seed,
+                        colors=stains,
                     )
                     if seed in reviewers
                     else None
@@ -712,6 +725,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--color-direction",
+        action="store_true",
+        help="Follow nearby deviations in the same color direction as a rare patch",
+    )
     modes.add_argument(
         "--refine-material",
         action="store_true",
@@ -927,4 +945,5 @@ if __name__ == "__main__":
         edge_depth=args.edge_depth,
         edge_span=args.edge_span,
         refine_material=args.refine_material,
+        color_direction=args.color_direction,
     )

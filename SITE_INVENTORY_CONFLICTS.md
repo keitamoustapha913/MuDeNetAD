@@ -112,3 +112,22 @@ The review retains the connected material masks produced during inventory confli
 In the replay at seeds 42 and 7 we reconstructed the eight changed material outlines and checked their predicted areas and overlap against the previous counts before refitting the new model. All eight individual Dice scores improved in both runs. The learned review added 1,913 / 1,516 true pixels while removing 1,330 / 948 false pixels. No logical or healthy result changed. Both runs still overlapped 70 of 82 damaged bags.
 
 The median score multiplier, neighborhood sizes and distance penalty are engineering choices informed by retrospective experiments. This is a local refinement and cannot find a completely missed object. To reproduce the three columns from scratch use the reproduction command above with `--refine-material`.
+
+## Following a color change
+
+The healthy color histogram already detected 13 unusual patches. Some contained shiny or shaded areas where the exact pixel colors occurred in healthy images. The histogram missed those parts. For example, on structural image 057 only 2,892 of 5,613 annotated pixels overlapped the incoming prediction.
+
+The optional `--color-direction` review keeps the connected material refinement above. On the separate rare color warnings it estimates the average color change in the original mask. It projects nearby colors onto this direction, smooths over five pixels and retains connected regions touching the original mask with a projection above one third of the original average. Growth is limited to half the learned compact component scale. Without a local limit, matching colors sometimes spread into normal parts of the image.
+
+We compared three ways of defining the direction. The first uses the two observed color differences directly. The second subtracts the color expected by the texture model. The third scales the subtraction by the ratio of the magnitude of the mean predicted color to that of the mean residual, capped at one. This reduces the correction when the observed shift dominates the expected color.
+
+| Screw bag method | Structural Dice (%) | Mean per damaged bag (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Connected material refinement | 75.542 / 75.497 | 61.653 / 62.340 | 94.456 / 91.578 |
+| Observed direction | 77.233 / 77.203 | 63.575 / 64.262 | 94.487 / 91.609 |
+| Subtract full expected color | 77.050 / 77.006 | 63.314 / 63.903 | 94.484 / 91.605 |
+| Scale the correction | 77.271 / 77.259 | 63.635 / 64.351 | 94.488 / 91.611 |
+
+The replay refitted the exterior reference and texture models, checked the 13 rare masks against the incoming areas and intersections, and reused those fits for the scaled comparison. The first five policy columns matched the preceding replay exactly. The scaled correction improved 13 / 12 of these 13 outlines. On structural image 056 seed 7 declined from 68.90% to 66.77%. Logical and healthy predictions were unchanged. We retained the other four products' counts.
+
+Most of the gain comes from following the color change. Scaling the neural correction adds only 0.038 / 0.056 percentage points over the observed direction. Test failures informed the choice of thresholds and scaling. The procedure checks that the current area matches the saved warning, which does not guarantee pixel identity. This is a retrospective comparison on a small sample. To rerun all six policies use `--color-direction` in the reproduction command.

@@ -11,6 +11,14 @@ from .data import load_normals, read
 POLICIES = ("raw_span_depth", "unconditional_color", "conditional_color")
 
 
+DIRECTION_POLICIES = (
+    *POLICIES,
+    "observed_direction",
+    "predicted_direction",
+    "scaled_direction",
+)
+
+
 def features(im):
     b, g, r = cv.split(im.astype("f"))
     l = (b + g + r) / 3
@@ -97,17 +105,77 @@ def capture(proposals, materials):
         yield options
 
 
-def inspect(root, paths, areas, materials, reviewer, seed):
+@torch.no_grad()
+def differences(image, model):
+    """Return observed chroma and its displacement from the learned expectation."""
+    net, mu, std = model
+    x = (torch.from_numpy(features(image)) - mu) / std
+    mean = net(x[:, :, :8])[:, :, :2]
+    expected = cv.resize((mean * std[8:] + mu[8:]).numpy(), image.shape[1::-1])
+    b, g, r = cv.split(image.astype("f"))
+    observed = np.dstack((r - b, 2 * g - r - b))
+    return observed, observed - expected
+
+
+def scaled(observed, residual, mask):
+    """Reduce subtraction when the color shift dominates the expected color."""
+    expected = observed - residual
+    background = np.linalg.norm(expected[mask].mean(0))
+    shift = np.linalg.norm(residual[mask].mean(0))
+    weight = min(1.0, background / max(shift, 1e-5))
+    return observed - weight * expected
+
+
+def follow(field, mask, unit):
+    if not mask.any():
+        return None
+    direction = field[mask].mean(0)
+    strength = direction @ direction
+    if strength < 1e-5:
+        return None
+    projection = (field @ direction) / strength
+    distance = cv.distanceTransform((~mask).astype("B"), cv.DIST_L2, 5)
+    active = (cv.blur(projection, (5, 5)) > 1 / 3) & (
+        distance < max(1, round(unit / 2))
+    )
+    if not (active & mask).any():
+        return None
+    _, labels = cv.connectedComponents(active.astype("B"))
+    return np.isin(labels, np.unique(labels[active & mask]))
+
+
+def inspect(root, paths, areas, materials, reviewer, seed, *, colors=None):
     candidates = {i: m for i, m in materials.items() if m.sum() == areas[i]}
-    if not candidates:
+    stains = (
+        {}
+        if colors is None
+        else {
+            i: m
+            for i, m in colors.items()
+            if m.sum() == areas[i] and i not in candidates
+        }
+    )
+    if not candidates and not stains:
         return
     model = fit(load_normals(root / "train/good"), reviewer.roi, seed)
     if model is None:
         return
     for i, path in enumerate(paths):
-        if i not in candidates:
-            yield None, None
+        if i in stains:
+            raw, delta = differences(read(path), model)
+            yield (
+                None,
+                None,
+                *(
+                    follow(field, stains[i], reviewer.unit)
+                    for field in (raw, delta, scaled(raw, delta, stains[i]))
+                ),
+            )
             continue
-        yield tuple(
+        if i not in candidates:
+            yield (None,) * (2 if colors is None else len(DIRECTION_POLICIES) - 1)
+            continue
+        pair = tuple(
             trace(z, candidates[i], reviewer.unit) for z in scores(read(path), model)
         )
+        yield pair if colors is None else (*pair, pair[1], pair[1], pair[1])
