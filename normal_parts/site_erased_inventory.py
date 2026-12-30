@@ -190,6 +190,7 @@ def evaluate(root, *, damage=False):
     paths = sorted(root.glob("test/*/*.png"))
     test = [ci.small(p) for p in paths]
     groups = ([train[i] for i in data[0]], erased(train, data), shorten(train, data))
+    final = {}
     for seed in [42, 7]:
         baseline = lm.compact(train, val, test, seed, model, with_evidence=damage)
         if baseline is None:
@@ -212,6 +213,7 @@ def evaluate(root, *, damage=False):
 
             review = fit_review(seed, model, baseline[2])
         results = audit(*baseline[:2], valid, fields, flags, test, paths, root, review)
+        final[seed] = results[:, -1]
         categories = [p.parent.name for p in paths]
         report(f"{root.name} {seed}", results, categories)
         if damage:
@@ -222,6 +224,7 @@ def evaluate(root, *, damage=False):
                 coverage_limit(results, categories),
                 flush=True,
             )
+    return final
 
 
 if __name__ == "__main__":
