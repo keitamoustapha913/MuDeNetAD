@@ -205,7 +205,13 @@ def outline(
 
 
 def evaluate(
-    images, group, *, surfaces=False, paired_offsets=False, link_proposals=None
+    images,
+    group,
+    *,
+    surfaces=False,
+    paired_offsets=False,
+    link_proposals=None,
+    paired_margins=False,
 ):
     if group.count != 2:
         return None
@@ -280,6 +286,12 @@ def evaluate(
             site_link_continuity.review(images, rows, axis, keep, colors[0].shape[2])
         )
 
+    margins = {}
+    if paired_margins:
+        from . import site_pair_margins
+
+        margins = site_pair_margins.review(images, axis)
+
     def masks():
         for i, (im, r, x, d, pred) in enumerate(
             zip(colors[2], rows[2], hist[2], delta[2], predicted, strict=True)
@@ -306,13 +318,15 @@ def evaluate(
                 if (i, column) in attachments and not result[column].any():
                     result[column] = attachments[i, column]
             yield [
-                cv.resize(
+                margins[i, column]
+                if (i, column) in margins and m.any()
+                else cv.resize(
                     np.uint8(m.T if axis else m),
                     test.shape[1:3][::-1],
                     interpolation=cv.INTER_NEAREST,
                 )
                 > 0
-                for m in result
+                for column, m in enumerate(result)
             ]
 
     return (minimum, span, typical, limit, tol), masks()

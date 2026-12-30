@@ -347,6 +347,7 @@ def conservation_scores(
     misplaced_texture=False,
     crop_inventory=False,
     material_boundary=False,
+    paired_margins=False,
 ):
     from . import site_cell_conservation, site_pair_attention, site_patch_location
 
@@ -390,6 +391,9 @@ def conservation_scores(
     if paired_offsets and method is site_pair_attention:
         name = "paired offsets"
         options["paired_offsets"] = True
+    if paired_margins and method is site_pair_attention:
+        name = "paired margins"
+        options["paired_margins"] = True
     if link_proposals is not None and method is site_pair_attention:
         options["link_proposals"] = link_proposals
     if cell_surfaces and method is site_cell_conservation:
@@ -637,9 +641,11 @@ def run(
     joint_profiles=False,
     crop_inventory=False,
     material_boundary=False,
+    paired_margins=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    material_boundary = material_boundary or paired_margins
     crop_inventory = crop_inventory or material_boundary
     joint_profiles = joint_profiles or crop_inventory
     profile_interference = profile_interference or joint_profiles
@@ -757,6 +763,7 @@ def run(
                 paired=True,
                 surfaces=surfaces,
                 paired_offsets=paired_offsets,
+                paired_margins=paired_margins,
                 link_proposals=link_proposals,
             )
         use_templates = alternative is None
@@ -1139,6 +1146,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Localize material beyond the normal range of a learned boundary",
     )
+    mode.add_argument(
+        "--paired-margins",
+        action="store_true",
+        help="Estimate support margins from the opposite component and link color",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -1195,4 +1207,5 @@ if __name__ == "__main__":
         args.joint_profiles,
         args.crop_inventory,
         args.material_boundary,
+        args.paired_margins,
     )
