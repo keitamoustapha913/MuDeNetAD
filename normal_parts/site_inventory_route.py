@@ -10,6 +10,7 @@ import torch
 from localization_metrics import load_mask
 
 from . import site_erased_inventory as inventory
+from . import site_gap_mass as gap_mass
 from . import site_inventory_outlines as outlines
 from . import site_moving_members as members
 from . import site_region_prediction as regions
@@ -72,9 +73,11 @@ def score(predictions, truth):
     )
 
 
-def run(roots, *, refine=False):
+def run(roots, *, refine=False, gap=False):
+    refine = refine or gap
+    policies = gap_mass.POLICIES if gap else outlines.POLICIES
     if refine:
-        print(outlines.POLICIES, flush=True)
+        print(policies, flush=True)
     totals = {42: [], 7: []}
     categories = []
     for root in roots:
@@ -89,7 +92,7 @@ def run(roots, *, refine=False):
         categories.extend(names)
         for seed, rows in totals.items():
             if refine and seed in qualified:
-                predictions = (qualified[seed],) * len(outlines.POLICIES)
+                predictions = (qualified[seed],) * len(policies)
             else:
                 raw = regional(
                     np.concatenate([train, val, test]),
@@ -101,6 +104,15 @@ def run(roots, *, refine=False):
                     labels,
                     refine=refine,
                 )
+                if gap:
+                    raw = gap_mass.compare(
+                        raw[:, outlines.POLICIES.index("weighted")],
+                        ref,
+                        train,
+                        val,
+                        test,
+                        seed,
+                    )
                 predictions = (
                     None if refine else routes(restore(raw, shape), qualified.get(seed))
                 )
@@ -128,7 +140,13 @@ def run(roots, *, refine=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
-    parser.add_argument(
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--gap",
+        action="store_true",
+        help="Compare gap checks on empty weighted outlines",
+    )
+    modes.add_argument(
         "--outlines",
         action="store_true",
         help="Compare regional outline policies while retaining qualified inventory masks",
@@ -136,4 +154,4 @@ if __name__ == "__main__":
     torch.set_num_threads(1)
     cv.setNumThreads(1)
     args = parser.parse_args()
-    run(args.roots, refine=args.outlines)
+    run(args.roots, refine=args.outlines, gap=args.gap)
