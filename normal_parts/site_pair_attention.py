@@ -212,6 +212,7 @@ def evaluate(
     paired_offsets=False,
     link_proposals=None,
     paired_margins=False,
+    loose_ends=False,
 ):
     if group.count != 2:
         return None
@@ -290,7 +291,7 @@ def evaluate(
     if paired_margins:
         from . import site_pair_margins
 
-        margins = site_pair_margins.review(images, axis)
+        margins = site_pair_margins.review(images, axis, loose_ends=loose_ends)
 
     def masks():
         for i, (im, r, x, d, pred) in enumerate(

@@ -36,3 +36,28 @@ class PairMarginsTest(unittest.TestCase):
         control = margins.outline(obs, pred, bounded=False)
         self.assertTrue(control[85, 30] and control[25, 150])
         np.testing.assert_array_equal(mask[49:52, 40:140], True)
+
+    def test_loose_end_reverses_with_the_image(self):
+        image = np.zeros((120, 300, 3), "B")
+        image[20:100, 20:80] = 180
+        image[69:74, 80:254] = (120, 90, 180)
+        sites = np.array([49.5, 249.5])
+        for side, im in enumerate([image, image[:, ::-1]]):
+            row = margins.surfaces.bodies(im)[0]
+            sample, index, x, y, width, thickness = margins.loose_end(im, row, sites)
+            self.assertEqual(side, index)
+            self.assertEqual(x, 46 if side else 253)
+            self.assertAlmostEqual(y, 71)
+            self.assertAlmostEqual(width, 60)
+            self.assertAlmostEqual(thickness, 5)
+            self.assertAlmostEqual(sample[side + 2], 11.5)
+            self.assertEqual(sample[1 - side], 0)
+
+    def test_missing_partner_uses_only_opposite_prediction(self):
+        end = np.zeros(7), 0, 250, 71, 60, 5
+        pred = np.array([[0, 0, 0, 0, 0], [80, 45, 25, 55, 35]])
+        out = margins.vacant_mask((120, 300), end, pred)
+        self.assertTrue(out[21, 250] and out[101, 250])
+        self.assertFalse(out[20, 250] or out[102, 250])
+        pred[1, 1] = 200
+        self.assertIsNone(margins.vacant_mask((120, 300), end, pred))

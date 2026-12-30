@@ -348,6 +348,7 @@ def conservation_scores(
     crop_inventory=False,
     material_boundary=False,
     paired_margins=False,
+    loose_ends=False,
 ):
     from . import site_cell_conservation, site_pair_attention, site_patch_location
 
@@ -394,6 +395,9 @@ def conservation_scores(
     if paired_margins and method is site_pair_attention:
         name = "paired margins"
         options["paired_margins"] = True
+    if loose_ends and method is site_pair_attention:
+        name = "loose ends"
+        options["loose_ends"] = True
     if link_proposals is not None and method is site_pair_attention:
         options["link_proposals"] = link_proposals
     if cell_surfaces and method is site_cell_conservation:
@@ -642,9 +646,11 @@ def run(
     crop_inventory=False,
     material_boundary=False,
     paired_margins=False,
+    loose_ends=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    paired_margins = paired_margins or loose_ends
     material_boundary = material_boundary or paired_margins
     crop_inventory = crop_inventory or material_boundary
     joint_profiles = joint_profiles or crop_inventory
@@ -764,6 +770,7 @@ def run(
                 surfaces=surfaces,
                 paired_offsets=paired_offsets,
                 paired_margins=paired_margins,
+                loose_ends=loose_ends,
                 link_proposals=link_proposals,
             )
         use_templates = alternative is None
@@ -1151,6 +1158,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Estimate support margins from the opposite component and link color",
     )
+    mode.add_argument(
+        "--loose-ends",
+        action="store_true",
+        help="Infer a missing partner's extent from the surviving attachment and free link end",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -1208,4 +1220,5 @@ if __name__ == "__main__":
         args.crop_inventory,
         args.material_boundary,
         args.paired_margins,
+        args.loose_ends,
     )

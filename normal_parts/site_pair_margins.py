@@ -7,8 +7,56 @@ from . import site_link_edit as edit
 from . import site_paired_surfaces as surfaces
 
 
-def observe(image):
-    rows = surfaces.bodies(image)
+def attachment(row, sign, x, y):
+    angle = np.deg2rad(row[4])
+    c, s = np.cos(angle), np.sin(angle)
+    dx, dy = x - row[0], y - row[1]
+    # Measure the attachment at the near end of the traced ridge.
+    near = np.argsort(sign * (dx * c + dy * s))[: max(1, round(len(x) * 0.04))]
+    return np.median((dy * c - dx * s)[near])
+
+
+def loose_end(image, row, sites):
+    """Trace outward from the surviving body toward the vacant site."""
+    side = int(abs(sites - row[0]).argmin())
+    sign = 1 - 2 * side
+    edge = np.zeros(6)
+    edge[0] = 0 if side else image.shape[1]
+    link = surfaces.link(image, [row, edge])
+    if link is None:
+        return None
+    mask = surfaces.trace(image, *link)
+    if mask is None:
+        return None
+    y, x = np.nonzero(mask)
+    end = x.min() if side else x.max()
+    if abs(end - sites[side]) <= abs(end - sites[1 - side]):
+        return None
+    thickness = len(x) / (1 + np.ptp(x))
+    tip = np.median(y[abs(x - end) < max(1, round(thickness / 2))])
+    offset = attachment(row, sign, x, y)
+    # Only the surviving side is read by the opposite-side predictor.
+    sample = np.zeros(7)
+    sample[side] = row[3]
+    sample[side + 2] = offset
+    sample[4:] = link[0]
+    return sample, side, end, tip, row[2], thickness
+
+
+def vacant_mask(shape, observation, prediction):
+    _, side, x, y, width, _ = observation
+    height, top_lo, bottom_lo, top_hi, bottom_hi = prediction[1 - side]
+    offset = (top_lo - bottom_lo + top_hi - bottom_hi) / 4
+    if height <= 0 or abs(offset) > height / 2:
+        return None
+    mask = np.zeros(shape, "B")
+    surfaces.paint(mask, [x, y - offset, width, height, 0, 0])
+    return mask.astype(bool)
+
+
+def observe(image, rows=None):
+    if rows is None:
+        rows = surfaces.bodies(image)
     if rows[1, 5] <= 0:
         return None
     pair = rows[:2][rows[:2, 0].argsort()]
@@ -21,12 +69,7 @@ def observe(image):
     y, x = np.nonzero(mask)
     offsets = []
     for row, sign in zip(pair, (1, -1), strict=True):
-        angle = np.deg2rad(row[4])
-        c, s = np.cos(angle), np.sin(angle)
-        dx, dy = x - row[0], y - row[1]
-        # Measure the attachment at the near end of the traced ridge.
-        near = np.argsort(sign * (dx * c + dy * s))[: max(1, round(len(x) * 0.04))]
-        offsets.append(np.median((dy * c - dx * s)[near]))
+        offsets.append(attachment(row, sign, x, y))
     sample = np.r_[pair[:, 3], offsets, link[0]]
     return pair, mask, sample, rows[2, 5], len(x) / (1 + np.ptp(x))
 
@@ -56,7 +99,7 @@ def outline(observation, prediction, *, bounded=True):
     return out.astype(bool)
 
 
-def review(images, axis, *, bounded=True):
+def review(images, axis, *, bounded=True, loose_ends=False):
     train, val, test = (ims.swapaxes(1, 2) if axis else ims for ims in images)
     batches = [
         [o for im in ims if (o := observe(im)) is not None] for ims in (train, val)
@@ -74,9 +117,21 @@ def review(images, axis, *, bounded=True):
     rows, validation = [np.stack([o[2] for o in batch]) for batch in batches]
     lookup = cKDTree(rows[:, 4:])
     tolerance = max(10, 2 * lookup.query(validation[:, 4:])[0].max())
+    sites = np.median([o[0][:, 0] for o in batches[0]], axis=0)
+    vacant = {}
     candidates = {}
     for i, im in enumerate(test):
-        obs = observe(im)
+        bodies = surfaces.bodies(im)
+        if loose_ends and bodies[1, 5] < minimum <= bodies[0, 5]:
+            end = loose_end(im, bodies[0], sites)
+            if (
+                end is not None
+                and end[-1] <= width
+                and lookup.query(end[0][4:])[0] <= tolerance
+            ):
+                vacant[i] = end
+            continue
+        obs = observe(im, bodies)
         if obs is None:
             continue
         pair, _, sample, third, thickness = obs
@@ -86,14 +141,24 @@ def review(images, axis, *, bounded=True):
             and lookup.query(sample[4:])[0] <= tolerance
         ):
             candidates[i] = obs
-    if not candidates:
+    if not candidates and not vacant:
         return {}
     normal = np.vstack([rows, validation])
-    samples = np.stack([o[2] for o in candidates.values()])
+    samples = np.array([o[2] for o in candidates.values()])
     changes = {}
     for column, seed in enumerate((42, 7), 2):
         for partner in (True, False):
             model = edit.fit(rows, seed, partner=partner)
+            if partner and vacant:
+                estimates = edit.predict(
+                    model, np.stack([v[0] for v in vacant.values()])
+                )
+                for (i, end), pred in zip(vacant.items(), estimates, strict=True):
+                    mask = vacant_mask(test.shape[1:3], end, pred)
+                    if mask is not None:
+                        changes[i, column] = mask.T if axis else mask
+            if not candidates:
+                break
             limit = abs(edit.predict(model, normal)[:, :, 0] - normal[:, :2]).max() + 2
             predictions = edit.predict(model, samples)
             for (i, obs), pred in zip(candidates.items(), predictions, strict=True):
