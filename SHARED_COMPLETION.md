@@ -309,3 +309,34 @@ for seed in 42 7; do
     python -m normal_parts.role_context_results "$seed"
 done
 ```
+
+## Locating a vacancy along a visible connection
+
+The centroid diagnostic suggested a position problem. The original landmark score mostly highlights the two supports and often gives the thin material between them almost no weight. On the 12 connector vacancies, the end of the remaining material tracked position errors along the assembly. It sometimes extended beyond the annotated center. We explored color contrast, moving partway to the endpoint and subtracting a fraction of the outline size on these same images.
+
+The [pixel network](normal_parts/role_endpoint.py) learns to distinguish pixels sampled from the outer 8% of healthy images from interior pixels. Initially the network missed blue connections. Whitening the three color channels using the border covariance exposed color differences that were small compared with background brightness changes. No product name, wire color or image axis is supplied.
+
+The study keeps roles that passed the earlier healthy context check. A connected foreground region must span the middle half of the projected distance between landmarks on more than 90% of healthy validation checks. For each vacancy we measure the extent of the longest foreground component by its projected bounding box along the direction from the surviving landmark mean toward the estimated center. If the span check fails, both methods retain the previous mask. Otherwise we translate the same outline along this direction, with zero padding at the image boundary.
+
+* The direct control aligns the predicted center to the 99.9th percentile of projected foreground positions.
+* The inset variant stops a quarter of an equivalent disk radius short of that endpoint. The radius is the square root of the predicted pixel area divided by pi, with the division inside the square root.
+
+The network learns foreground evidence. The border assumption, connected region selection, span tests and inset fraction are engineered. These choices were informed by benchmark failures and require independent testing.
+
+Refitting on the same cached landmark arrays produced these mean logical Dice percentages. Pairs are seeds 42 / 7. Rejected logical candidates count as zeros.
+
+| Cases | Context outline | Direct endpoint | Inset endpoint |
+|---|---:|---:|---:|
+| Connectors, 12 / 12 | 69.70 / 69.55 | 69.48 / 69.30 | 75.17 / 75.93 |
+| All eligible, 57 / 58 | 82.01 / 79.64 | 81.96 / 79.59 | 83.16 / 80.96 |
+
+The inset improved 10 / 9 logical outlines and worsened 2 / 3. Connector precision rose from 58.18 / 60.21% to 64.00 / 67.25% and recall from 85.84 / 82.21% to 94.29 / 91.76%. Excess predicted area remains a problem. The other products retained the context predictions, with screw bags still ineligible. Alarm scores and thresholds were unchanged. This experiment also moves proposals on structurally damaged connectors. These logical subset scores do not establish an improvement on structural defects or in the full detector.
+
+The [audit](normal_parts/role_endpoint_results.py) checks the previous controls, scores, thresholds and candidate identities, verifies translations cannot add area and compares changed counts with the [archive](normal_parts_role_endpoint_results.json).
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.role_ownership "$seed" "${roots[@]}" --endpoint |
+    python -m normal_parts.role_endpoint_results "$seed"
+done
+```

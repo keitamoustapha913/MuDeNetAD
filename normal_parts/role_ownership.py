@@ -79,7 +79,16 @@ def outlines(mask, role, centers, net):
 
 
 def evaluate(
-    root, rows, validation, vacancy, memory, predict, net, additions=None, context=None
+    root,
+    rows,
+    validation,
+    vacancy,
+    memory,
+    predict,
+    net,
+    additions=None,
+    context=None,
+    endpoint=False,
 ):
     methods = METHODS
     if additions is not None:
@@ -93,6 +102,13 @@ def evaluate(
         if additions is None:
             raise ValueError("Context requires motion controls")
         methods = (*methods, "mean_field", "context_field")
+
+    if endpoint is not False:
+        from . import role_endpoint
+
+        if context is None:
+            raise ValueError("Endpoint requires context")
+        methods = (*methods, *role_endpoint.METHODS)
 
     def observe(im, c):
         role = np.linalg.norm(memory.centers - c, axis=1).argmin()
@@ -120,6 +136,12 @@ def evaluate(
                     *options,
                     *proposals(vacancy, context, im, row[:-2, :2], role, c, options[3]),
                 )
+            if endpoint is not False:
+                scorer = endpoint if context[role][2] > 0.5 else None
+                options = (
+                    *options,
+                    *role_endpoint.proposals(scorer, im, c, row[:-2, :2], options[-1]),
+                )
             truth = (
                 np.zeros_like(mask)
                 if group == "good"
@@ -136,7 +158,8 @@ def evaluate(
     return result
 
 
-def run(roots, seed, cache=None, *, motion=False, context=False):
+def run(roots, seed, cache=None, *, motion=False, context=False, endpoint=False):
+    context = context or endpoint
     if len(roots) < 2 or len({p.name for p in roots}) != len(roots):
         raise ValueError("Need distinct products")
     rows = [locate(root, seed) for root in roots] if cache is None else cache
@@ -174,6 +197,11 @@ def run(roots, seed, cache=None, *, motion=False, context=False):
                 from .role_context import learn
 
                 models = learn(vacancy, d, fields, val, seed)
+        scorer = False
+        if endpoint:
+            from .role_endpoint import learn as learn_endpoint
+
+            scorer = learn_endpoint(train, val, d["val"][:, :-1, :2], models, seed)
         result = evaluate(
             root,
             d,
@@ -184,6 +212,7 @@ def run(roots, seed, cache=None, *, motion=False, context=False):
             net,
             additions,
             models,
+            scorer,
         )
         results[root.name] = result
     return results
@@ -202,12 +231,19 @@ if __name__ == "__main__":
     parser.add_argument("roots", nargs="+", type=Path)
     parser.add_argument("--motion", action="store_true")
     parser.add_argument("--context", action="store_true")
+    parser.add_argument("--endpoint", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     print(
         json.dumps(
-            run(args.roots, args.seed, motion=args.motion, context=args.context),
+            run(
+                args.roots,
+                args.seed,
+                motion=args.motion,
+                context=args.context,
+                endpoint=args.endpoint,
+            ),
             allow_nan=False,
             separators=(",", ":"),
         )
