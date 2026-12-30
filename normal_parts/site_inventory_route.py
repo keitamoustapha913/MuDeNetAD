@@ -37,6 +37,7 @@ from . import site_registered_identity as registered
 from . import site_registered_parts as tracked_parts
 from . import site_span_votes as span_votes
 from . import site_spectrum as spectral
+from . import site_surplus_profiles as surplus
 from . import site_template_radius as sizes
 from . import site_texture_regions as texture
 from . import site_variant_envelope as envelope_review
@@ -133,7 +134,9 @@ def run(
     extra_material=False,
     paired_views=False,
     length_context=False,
+    surplus_profiles=False,
 ):
+    length_context = length_context or surplus_profiles
     paired_views = paired_views or length_context
     extra_material = extra_material or paired_views
     pair_accounting = pair_accounting or extra_material
@@ -212,6 +215,8 @@ def run(
         policies = views.POLICIES if paired_views else account_policies
     if length_context:
         policies = length_review.POLICIES
+    if surplus_profiles:
+        policies = surplus.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -220,6 +225,7 @@ def run(
         updates = {}
         evidence = {}
         contexts = {}
+        extras = {}
         qualified = (
             inventory.evaluate(
                 root,
@@ -228,6 +234,7 @@ def run(
                 spectral=updates if spectrum else None,
                 length_evidence=evidence if pair_accounting else None,
                 length_context=contexts if length_context else None,
+                surplus_evidence=extras if surplus_profiles else None,
             )
             or {}
         )
@@ -596,6 +603,18 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=length_review.POLICIES
                 )
+            if surplus_profiles:
+                prior = counts[:, -1]
+                proposals = (
+                    surplus.inspect(
+                        root, paths, evidence[seed], extras[seed], prior[:, 0], exterior
+                    )
+                    if seed in extras
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=surplus.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -608,6 +627,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--surplus-profiles",
+        action="store_true",
+        help="Review extra compact parts using rotation-invariant appearance",
+    )
     modes.add_argument(
         "--length-context",
         action="store_true",
@@ -787,4 +811,5 @@ if __name__ == "__main__":
         extra_material=args.extra_material,
         paired_views=args.paired_views,
         length_context=args.length_context,
+        surplus_profiles=args.surplus_profiles,
     )

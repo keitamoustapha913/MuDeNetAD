@@ -33,3 +33,23 @@ The review increased physical hits from 59 / 58 to 65 / 62 of 82. Logical hits s
 ```bash
 PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m normal_parts.site_inventory_route --length-context .artifacts/cross/screw_bag
 ```
+
+A fresh command-line run refitted the inventory and reproduced all four columns on the 341 screw bag photographs at both seeds. A separate replay of the length check after adding shape guards preserved every row.
+
+## Reviewing an apparent extra part
+
+Use `--surplus-profiles` in place of `--length-context` for the additional comparison. This stage reuses the active candidates from the original neural inventory. It only acts when there is exactly one more candidate than expected and the original compact warning area still matches the incoming area.
+
+We sample brightness along rays from each candidate's center and compare how it changes with distance and angle. Fourier magnitudes let a rotated part retain its description. We standardize the features using normal training examples and measure the distance to the fifth nearest normal example. The largest distance on normal validation images sets the cutoff.
+
+If exactly one candidate exceeds the cutoff, check its template correlation. A weak candidate can be a reflection or a piece of background. Clear the surplus alarm in that case. If the template still supports the candidate, outline just that unfamiliar part. The training bank, inventory and threshold come from normal images. The representation, neighbor count and decision rules are engineered.
+
+| Check | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Healthy alarms |
+|---|---:|---:|---:|---:|
+| Incoming | 94.767 / 90.978 | 67.979 / 63.665 | 94.288 / 90.470 | 3 / 1 |
+| Reject weak outlier | 94.798 / 91.007 | 69.109 / 64.701 | 94.319 / 90.498 | 2 / 0 |
+| Also isolate strong outlier | 94.798 / 91.007 | 69.883 / 65.411 | 94.339 / 90.517 | 2 / 0 |
+
+Only two images changed per seed. The review cleared a 4,551-pixel warning on healthy bag 063. On damaged bag 072 it retained all 966 previously overlapping pixels while reducing the prediction from 4,551 to 1,517 pixels. The number of individual defects located did not increase. Mean structural Dice reached 54.708 / 53.785%.
+
+We refitted the compact detector and the new normal reference, then replayed the review against the length experiment's counts. All three columns agreed with the prototype for every bag. The small number of changed images makes this weak evidence for generalization.

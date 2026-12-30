@@ -193,12 +193,14 @@ def evaluate(
     spectral=None,
     length_evidence=None,
     length_context=None,
+    surplus_evidence=None,
 ):
     identity = (
         identity
         or spectral is not None
         or length_evidence is not None
         or length_context is not None
+        or surplus_evidence is not None
     )
     damage = damage or identity
     train, val = (
@@ -278,6 +280,8 @@ def evaluate(
         if masks_only:
             options = predictions(*baseline[:2], valid, fields, flags, test, review)
             final[seed] = np.stack([masks[-1] for masks in options])
+            if surplus_evidence is not None:
+                surplus_evidence[seed] = baseline[2][4] > 0, baseline[0].sum((1, 2))
             if length_evidence is not None:
                 # A nonzero area identifies an unmodified local length alarm.
                 areas = np.array(
