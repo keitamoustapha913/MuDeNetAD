@@ -20,6 +20,7 @@ from . import site_patch_recovery as recovery
 from . import site_region_contents as contents
 from . import site_region_prediction as regions
 from . import site_span_votes as span_votes
+from . import site_texture_regions as texture
 from .site_set_completion_check import report
 
 
@@ -92,7 +93,9 @@ def run(
     votes=False,
     spans=False,
     mixture=False,
+    textures=False,
 ):
+    mixture = mixture or textures
     spans = spans or mixture
     votes = votes or spans
     occupancy = occupancy or votes
@@ -113,6 +116,8 @@ def run(
         policies = span_votes.POLICIES
     if mixture:
         policies = mix.POLICIES
+    if textures:
+        policies = texture.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -210,6 +215,8 @@ def run(
                     len(val),
                     seed,
                 )
+            if textures:
+                texture_masks = texture.compare(train, val, test, seed)
             truth = np.stack(
                 [
                     np.zeros(shape, bool)
@@ -249,6 +256,12 @@ def run(
                 counts = contents.combine(
                     counts[:, idx], members.gr.compare_masks(mix_masks, truth, shape)
                 )
+            if textures:
+                idx = mix.POLICIES.index("healthy_mix")
+                counts = contents.combine(
+                    counts[:, idx],
+                    members.gr.compare_masks(texture_masks, truth, shape),
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -261,6 +274,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--textures",
+        action="store_true",
+        help="Learn material identities in automatically subdivided regions",
+    )
     modes.add_argument(
         "--mixture",
         action="store_true",
@@ -314,4 +332,5 @@ if __name__ == "__main__":
         votes=args.votes,
         spans=args.spans,
         mixture=args.mixture,
+        textures=args.textures,
     )

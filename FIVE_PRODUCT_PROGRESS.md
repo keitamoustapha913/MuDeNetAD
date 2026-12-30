@@ -34,6 +34,17 @@ All 15 pooled targets passed at both seeds. The detector overlapped all 561 logi
 
 ## Latest experimental results with fewer manual rules
 
+The [item mixture and texture experiments](SITE_TEXTURE_REGIONS.md) improved breakfast-box localization. The network learned a recurring two-to-one mix and used differences in texture to separate neighboring materials. The other four products were unchanged. Pairs show seeds 42 and 7.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) |
+|---|---:|---:|---:|
+| Breakfast box | 69.249 / 69.645 | 68.036 / 66.507 | 69.742 / 69.617 |
+| All five pooled | 75.385 / 73.774 | 44.564 / 45.754 | 72.638 / 70.914 |
+
+The detector overlapped 18 more defective photos per run without increasing healthy alarms. Only three of the 15 pooled targets passed. Mean combined Dice per defective photo was 38.601 / 37.985%. Physical damage remains the largest gap, with only 155 / 154 of 432 damaged products receiving any correct overlap.
+
+### Previous five-product comparison
+
 The research question is how much of the inspection process the system can discover from healthy examples. The [shared detector](SITE_INVENTORY_ROUTE.md) uses [local comparisons](SITE_LOCAL_REFERENCE.md), [small patches](SITE_PATCH_RECOVERY.md) and [region contents](SITE_REGION_CONTENTS.md). We added two ways to revisit photos where it highlighted nothing. On bottles it can check whether the [fruit label agrees with the surrounding colors](SITE_PART_VOTE.md). On connectors it can check whether the [gap between parts agrees with their sizes](SITE_SPAN_VOTES.md).
 
 A fresh run from the original images reproduced the results for both checks together with `--spans`. Each pair shows seeds 42 and 7. Dice measures how closely the highlighted area matches the annotated defect. Pooled scores count pixels across photos, so large defects have more influence.
