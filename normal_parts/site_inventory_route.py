@@ -22,6 +22,7 @@ from . import site_exterior_patch as exposure
 from . import site_gap_mass as gap_mass
 from . import site_inventory_conflicts as conflict_review
 from . import site_inventory_outlines as outlines
+from . import site_inventory_strips as strips
 from . import site_length_context as length_review
 from . import site_local_mix as mix
 from . import site_local_reference as reference
@@ -145,7 +146,9 @@ def run(
     edge_span=False,
     refine_material=False,
     color_direction=False,
+    inventory_strips=False,
 ):
+    color_direction = color_direction or inventory_strips
     refine_material = refine_material or color_direction
     edge_span = edge_span or refine_material
     edge_depth = edge_depth or edge_span
@@ -245,6 +248,8 @@ def run(
             if color_direction
             else material_refine.POLICIES
         )
+    if inventory_strips:
+        policies = strips.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -712,7 +717,24 @@ def run(
                     if seed in reviewers
                     else None
                 )
-                counts = palette.combine(prior, proposals, truth, policies=policies)
+                material_policies = (
+                    material_refine.DIRECTION_POLICIES
+                    if color_direction
+                    else material_refine.POLICIES
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=material_policies
+                )
+            if inventory_strips:
+                prior = counts[:, -1]
+                proposals = (
+                    strips.inspect(root, paths, prior[:, 0], reviewers[seed].roi, seed)
+                    if seed in reviewers
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=strips.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -725,6 +747,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--inventory-strips",
+        action="store_true",
+        help="Inspect empty predictions for paired edges and unusual color populations",
+    )
     modes.add_argument(
         "--color-direction",
         action="store_true",
@@ -946,4 +973,5 @@ if __name__ == "__main__":
         edge_span=args.edge_span,
         refine_material=args.refine_material,
         color_direction=args.color_direction,
+        inventory_strips=args.inventory_strips,
     )

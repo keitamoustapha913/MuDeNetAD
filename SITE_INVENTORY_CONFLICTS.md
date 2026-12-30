@@ -131,3 +131,20 @@ We compared three ways of defining the direction. The first uses the two observe
 The replay refitted the exterior reference and texture models, checked the 13 rare masks against the incoming areas and intersections, and reused those fits for the scaled comparison. The first five policy columns matched the preceding replay exactly. The scaled correction improved 13 / 12 of these 13 outlines. On structural image 056 seed 7 declined from 68.90% to 66.77%. Logical and healthy predictions were unchanged. We retained the other four products' counts.
 
 Most of the gain comes from following the color change. Scaling the neural correction adds only 0.038 / 0.056 percentage points over the observed direction. Test failures informed the choice of thresholds and scaling. The procedure checks that the current area matches the saved warning, which does not guarantee pixel identity. This is a retrospective comparison on a small sample. To rerun all six policies use `--color-direction` in the reproduction command.
+
+## Finding objects in empty predictions
+
+Two complete misses had different causes. Structural image 081 contains a thin metal object. A neural classifier trained on [simulated strips](SITE_THREAD.md) gave its edge pair scores of 5.35 / 5.20. Strong edges elsewhere in normal images set the maximum healthy pair scores to 6.32 / 7.16. When we required the candidate midpoint to lie in the area learned from normal component locations, the healthy limits fell to 3.97 / 4.16. The resulting trace covered 998 of 1,161 true pixels with 1,250 predicted. A separate neural outline trained on simulated strips covered only 658 / 854 true pixels at the default probability threshold, so we retained the trace.
+
+Structural image 050 contains a green loop. Its colors were not individually rare enough to trigger the earlier warning. The new check counts pixels in bins of brightness and two color differences after smoothing. For each bin it sums the positive excess above twice the largest normal count plus a smoothing allowance of 25 pixels inside the doubling. For calibration each healthy training photo is compared with the remaining photos. Validation uses the entire training reference. The second highest count gives the leave-one-out maximum wherever the current photo can have positive excess.
+
+The largest healthy excess was 472. The loop scored 608. A simpler peak ratio also flagged an unrelated area of a logical case in one seed. Summing excess instead recovered only the loop among remaining empty predictions. Starting with the overrepresented pixels, we retained connected pixels showing at least half the average color change from gray in the same direction. Overlap rose from 960 to 1,756 of 1,903 pixels. The final prediction covered 2,191 pixels.
+
+| Cumulative review | Structural Dice (%) | Mean per damaged bag (%) | Damaged bags with overlap |
+|---|---:|---:|---:|
+| Incoming or whole-image edge pairs | 77.271 / 77.259 | 63.635 / 64.351 | 70 |
+| Pairs in the learned inventory area | 77.627 / 77.618 | 64.645 / 65.360 | 71 |
+| Excess color pixels | 78.020 / 78.014 | 65.450 / 66.166 | 72 |
+| Connected color outline | 78.248 / 78.244 | 65.691 / 66.406 | 72 |
+
+The replay refitted the review at seeds 42 and 7 using the existing learned inventory region, 360 healthy training photos and 60 validation photos. It preserved all existing warnings and reviewed empty predictions among 341 images. Only 050 and 081 changed. Ten damaged bags still had zero overlap per run. Simulations, histogram bins, margins and connectivity are engineered. These choices used feedback from benchmark failures. To run the cumulative comparison use `--inventory-strips` in the reproduction command.
