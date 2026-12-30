@@ -54,3 +54,13 @@ On 34 of 60 validation photos the earlier discovery procedure found one clear ex
 | Probability profile | 1 / 8 | 34 / 27 | 32 / 24 |
 
 Both networks responded more often to repeated lengths than to intact pairs. The second initialization had substantially worse separation. The selection of easy pairs and the shared upstream detector limit what this check establishes. The learned split remains unreliable on some healthy examples.
+
+## Fresh verification and remaining misses
+
+A separate run from the five dataset roots reproduced the eight rows above at both seeds to the displayed precision. It started before the optional validation printout was added. The validation function was separately rerun on cached fields and reproduced the swap counts. The discovery fractions were 3.57% for juice, 25.42% for breakfast boxes, 68.33% for screw bags, 1.67% for connectors and 0% for pushpins. Only bags exceeded 50%.
+
+To isolate sensitivity to initialization we kept the incoming predictions, length maps and proposals fixed and swapped the seed passed to both identity networks. With upstream seed 42, changing the identity seed from 42 to 7 left 32 new logical warnings. With upstream seed 7, changing the identity seed from 7 to 42 raised 25 warnings to 26. These counts measure new warnings, without requiring correct overlap. The seed dependence here appears to come mainly from upstream processing. This comparison does not isolate a particular upstream layer.
+
+To estimate the limit of adjusting the final decision alone, we generated both possible end intervals even when the networks would reject them. Of 49 / 51 logical photos with empty incoming masks, the proposed intervals could touch 46 / 45 defects. With the 0.6 confidence requirement that fell to 40 / 37. The strict result recovered 32 / 25. This is a retrospective upper bound using annotations exclusively for analysis. Even perfect decisions among the eligible intervals would leave 12 / 16 logical photos without overlap, including earlier nonempty warnings at the wrong location.
+
+Finally, using the tenth percentile of the weaker template match on healthy validation bags in place of 0.6 retained 117 / 109 logical hits and 6 / 5 healthy alarms. Structural Dice was 8.029 / 8.715%. The threshold alone does not explain the gap between runs.
