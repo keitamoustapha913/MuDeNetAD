@@ -56,6 +56,7 @@ from . import site_shaft_direction as direction_review
 from . import site_short_pair as short_review
 from . import site_span_votes as span_votes
 from . import site_spectrum as spectral
+from . import site_surface_flow as surface_review
 from . import site_surplus_profiles as surplus
 from . import site_template_radius as sizes
 from . import site_texture_regions as texture
@@ -177,7 +178,9 @@ def run(
     end_pair=False,
     short_pair=False,
     inventory_evidence=False,
+    surface_flow=False,
 ):
+    inventory_evidence = inventory_evidence or surface_flow
     short_pair = short_pair or inventory_evidence
     end_pair = end_pair or short_pair
     item_tone = item_tone or item_corruption or end_pair
@@ -324,6 +327,8 @@ def run(
         policies = short_review.POLICIES
     if inventory_evidence:
         policies = evidence_review.POLICIES
+    if surface_flow:
+        policies = surface_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -997,6 +1002,16 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=evidence_review.POLICIES
                 )
+            if surface_flow:
+                prior = counts[:, -1]
+                proposals = (
+                    surface_review.inspect(root, paths, prior[:, 0], seed)
+                    if prepared is not None
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=surface_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -1009,6 +1024,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--surface-flow",
+        action="store_true",
+        help="Learn normal patch appearance between repeated items",
+    )
     modes.add_argument(
         "--inventory-evidence",
         action="store_true",
@@ -1326,4 +1346,5 @@ if __name__ == "__main__":
         end_pair=args.end_pair,
         short_pair=args.short_pair,
         inventory_evidence=args.inventory_evidence,
+        surface_flow=args.surface_flow,
     )
