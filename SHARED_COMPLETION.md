@@ -1962,3 +1962,33 @@ python -m normal_parts.patch_address "${roots[@]}" | cmp - normal_parts_patch_ad
 python -m normal_parts.patch_address_results "${roots[@]}"
 python -m unittest tests.test_patch_address
 ```
+
+## Predicting surface texture from surrounding color
+
+Patch color retrieval still missed 56 damaged breakfast boxes. A rough patch on a smooth surface may have an ordinary average color. A rough patch among cereal pieces can be perfectly normal. We tested whether learning how much fine detail to expect given local appearance helps distinguish these cases.
+
+The [texture predictor](normal_parts/texture_expectation.py) sees the mean color over 39 × 39 pixels and the patch location. It estimates the average and uncertainty of log roughness using two hidden layers of 48 units. We measure roughness by comparing each gray pixel with its 7 × 7 average, then averaging the absolute differences over 17 × 17 pixels. The training loss is Gaussian negative log likelihood on normal patches. The target roughness is excluded from the input. All products use the same grid, network and training procedure.
+
+A high positive error means a surface contains more fine detail than expected. We average errors on a 3 × 3 grid, learn the usual error and spread at each position from normal training images, standardize and smooth over five grid samples per side. The control applies the same spatial normalization to log roughness directly. Standard deviation floors are 0.4 for standardized network errors and 0.08 for raw log roughness.
+
+The [recount](normal_parts/texture_expectation_results.py) keeps previous detections intact. It compares each peak with the highest response on normal validation images. Two outlines retain scores above 2.5 and above either 65% or 38% of the peak. The collector saves counts for both outlines before any extra margin is applied.
+
+| Method, wide mask | Damaged boxes with overlap | Healthy alarms across all five | All structural Dice (%) |
+|---|---:|---:|---:|
+| Previous | 34 / 34 | 0 / 0 | 86.38 / 86.36 |
+| Raw texture | 35 / 35 | 11 / 11 | 85.87 / 85.85 |
+| Neural prediction | 38 / 37 | 14 / 18 | 86.26 / 86.26 |
+| Neural with 15% margin | 38 / 36 | 5 / 6 | 86.46 / 86.43 |
+| Neural with 50% margin | 36 / 35 | 0 / 0 | 86.48 / 86.47 |
+
+Pairs show seeds 42 and 7. The 15% margin still caused enough false positives to take pushpin structural Dice below 85% at both seeds. After seeing those errors we applied the same 50% margin used in patch retrieval. This discarded true detections too, including box 029 at both seeds. The stricter rule left the other four products unchanged.
+
+On box 018 the two models highlighted 3,477 / 4,900 of 10,176 damaged pixels with 136 / 300 excess pixels. Seed 42 also found only 848 of 19,010 damaged pixels on 030. This small overlap illustrates why counting any overlap can overstate success. Most damaged boxes still go undetected.
+
+Two fresh training and collection runs produced identical records. An independent selection and sum checked the 15 pooled results at each seed on 1,568 photos, using archived earlier stages. All targets still passed. The [updated table](FIVE_PRODUCT_PROGRESS.md#standalone-experiment-with-learned-components-and-engineered-checks) describes a retrospective experiment. The network learns expected texture from normal images, while the feature scales and decision rule remain engineered.
+
+```bash
+python -m normal_parts.texture_expectation "${roots[@]}" | cmp - normal_parts_texture_expectation_results.json
+python -m normal_parts.texture_expectation_results "${roots[@]}"
+python -m unittest tests.test_texture_expectation
+```
