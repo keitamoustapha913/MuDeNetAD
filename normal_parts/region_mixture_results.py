@@ -56,19 +56,18 @@ def extend(base, prior, record):
     return rows
 
 
-def report(truth, seed, records):
+def mixture_rows(truth, seed, records):
     prior = json.loads(Path("normal_parts_material_regions_results.json").read_text())[
         str(seed)
     ]
     if records.keys() != truth.keys():
         raise ValueError("Product set changed")
-    return summarize_rows(
-        (
-            (p, extend(base, prior[p], records[p]))
-            for p, base in region_rows(truth, seed, prior)
-        ),
-        METHODS,
-    )
+    for p, base in region_rows(truth, seed, prior):
+        yield p, extend(base, prior[p], records[p])
+
+
+def report(truth, seed, records):
+    return summarize_rows(mixture_rows(truth, seed, records), METHODS)
 
 
 if __name__ == "__main__":

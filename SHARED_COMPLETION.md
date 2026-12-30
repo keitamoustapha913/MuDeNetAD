@@ -588,3 +588,39 @@ for seed in 42 7; do
 done
 python -m normal_parts.region_mixture_results "${roots[@]}"
 ```
+
+## Distinguishing a shortened configuration from one missing part
+
+At seed 42 the standalone detector missed 4,363,393 logical pixels on connectors. Fourteen photos have whole-frame annotations. On two empty fixtures the detector marked only 31,112 of 204,800 pixels each. On twelve shortened assemblies it marked nothing. Together these cases account for 2,804,976 missed pixels. A single missing end can also reduce the apparent size, but needs a local warning.
+
+The [scene model](normal_parts/scene_extent.py) finds colorful pixels by applying Otsu's threshold to the channel range over healthy training thumbnails. It learns a common center from these pixels and a scale from the median root mean square distance to that center. It counts pixels in 24 radial bins and measures the absolute displacement of the pixel sum along both axes. Counts and displacements are divided by the typical healthy pixel count. No product names or supplied positions enter the fit.
+
+We generate three pairs of synthetic examples per healthy photo. In one example we compress all coordinates to 25–60% of their original scale with a small random translation. In the other we remove 15–75% of the points from a random direction. A neural classifier learns to recognize compression, treating intact and partially removed configurations as negative examples. Its score must exceed zero and every healthy validation score. A positive decision marks the whole frame. This output convention comes from observing benchmark annotations. It does not estimate a physical defect boundary.
+
+We compared four decisions. All start with the equal-weight mixture results.
+
+- The radius control marks a frame below 75% of the smallest healthy validation radius.
+- The network alone responds to compression.
+- The empty-scene option also responds when the colorful pixel count falls below 10% of its validation minimum.
+- The guarded option applies that empty-scene rule only when the earlier mask covers less than half the frame. This keeps broad existing warnings on five pushpin trays.
+
+| Method | Connector logical Dice (%) | Five-product logical Dice (%) | Mean logical Dice per defective photo (%) | Combined Dice (%) |
+|---|---:|---:|---:|---:|
+| Previous | 7.87 / 7.30 | 56.74 / 58.61 | 29.42 / 30.19 | 54.39 / 56.56 |
+| Radius | 79.05 / 78.99 | 65.64 / 67.06 | 30.86 / 31.65 | 62.69 / 64.44 |
+| Network | 73.23 / 73.04 | 67.01 / 68.57 | 31.56 / 32.33 | 63.76 / 65.66 |
+| Include empty scenes | 79.05 / 78.99 | 68.20 / 69.66 | 31.77 / 32.54 | 64.88 / 66.69 |
+| Guarded | 79.05 / 78.99 | 68.35 / 69.89 | 31.82 / 32.60 | 64.98 / 66.88 |
+
+Pairs show seeds 42 / 7. The radius control also enlarged eight local bottle warnings, lowering bottle logical Dice from 44.44 / 44.52% to 34.92 / 34.90%. The network caught all twelve shortened assemblies without that error. Empty fixtures required the extra count rule. The guarded version changed only those fourteen connector photos. It overlapped 26 of 108 logical connector cases, with mean logical Dice of only 22.12 / 21.99%. Whole-frame annotations dominate the pooled gain.
+
+Across all five products the guarded option now overlaps 212 / 219 of 561 logical cases. Structural Dice remains 35.26 / 39.07% with 30 / 34 hits in 432 cases. Healthy alarms remain 0 / 1 out of 575. The engineered controls, synthetic changes and choice of method were informed by benchmark errors. This is a retrospective standalone experiment.
+
+Fresh fits from the original photos reproduced all entries at both seeds. The [archive](normal_parts_scene_extent_results.json) retains validation limits, candidate measurements and frame areas. The [recount](normal_parts/scene_extent_results.py) reopens annotations and uses the fact that a full frame overlaps every annotated pixel. Run with the same five roots.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.scene_extent "$seed" "${roots[@]}"
+done
+python -m normal_parts.scene_extent_results "${roots[@]}"
+```
