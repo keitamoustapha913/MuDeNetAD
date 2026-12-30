@@ -1268,3 +1268,24 @@ for seed in 42 7; do
 done
 python -m normal_parts.grid_extension_results "${roots[@]}"
 ```
+
+## Separating two objects of similar color
+
+On several pushpin photos an earlier warning covered the normal pin and a separate yellow object. The [new review](normal_parts/grid_residual.py) locates the normal component first. It estimates the channel order and typical contrast from the median training template. On healthy training and validation cells the median colored area was 158 working pixels. We also measured solidity, the fraction of a tight convex outline filled by the component. The highest healthy solidity was 0.658.
+
+We examine images with exactly one cell above 1.5 times the median area, with all cells between 0.65 and 2.5 times that median. We search the crowded cell for the best match to the normal body and its extension. We penalize color just outside the expected body. After removing the match, the remaining colored region must cover at least half the median area and exceed the healthy solidity limit. This helps distinguish a compact foreign object from a second normal pin. We then include connected pixels with weaker color contrast, which can recover material partly obscured by a transparent wall. The area ratios, matching weights and growth rule are engineered. We inspected benchmark failures while developing them.
+
+| Pushpin method | Structural Dice (%) | Mean per damaged photo (%) |
+|---|---:|---:|
+| Previous | 74.04 / 72.97 | 67.40 / 66.51 |
+| Remove matched component | 78.10 / 78.31 | 68.85 / 68.39 |
+| Include connected weaker color | 79.28 / 79.49 | 69.30 / 68.84 |
+
+Pairs give seeds 42 / 7. A fresh run reproduced all eight [records](normal_parts_grid_residual_results.json). The same deterministic masks apply to both runs. These changes improved boundaries on previously detected objects. Coverage stayed at 71 / 70 of 81 damaged pushpin photos. On photo 049, growth raised the number of correct pixels from 736 to 1,117 of 1,207. No logical or healthy prediction changed. Combined pushpin Dice reached 93.94 / 94.01%. Across five products, structural Dice reached 80.99 / 81.89% and combined Dice reached 89.06 / 88.47%. Pushpins still fall short of the 85% structural target.
+
+Recompute the checks and [recount](normal_parts/grid_residual_results.py) both seeds with the same five roots.
+
+```bash
+python -m normal_parts.grid_residual "${roots[@]}"
+python -m normal_parts.grid_residual_results "${roots[@]}"
+```
