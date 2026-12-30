@@ -1688,3 +1688,30 @@ python -m normal_parts.mobile_balance "${roots[@]}" > normal_parts_mobile_balanc
 python -m normal_parts.mobile_balance_results "${roots[@]}"
 python -m unittest tests.test_mobile_balance
 ```
+
+## Finding coatings along an elongated part
+
+Three missed defects covered a stretch of the repeating surface. Their brightness and color could also occur in normal reflections. In an exploratory comparison, a neural classifier trained to distinguish normal patch statistics from synthetic color shifts gave higher peak scores to some healthy photos than to these three defects.
+
+The [aligned coverage experiment](normal_parts/mobile_coating.py) measures how much of a moving window has the same ordering of the three color channels. It tries all six orders with a two-level separation between adjacent channels. We measure the maximum fraction in 25 by 15 pixel windows at six brightness thresholds. Each order and threshold has a separate maximum learned from 290 normal strips and the aligned normal validation images. For the same order, at least three fractions must exceed their normal references by 5% after adding 0.02 to both sides of the ratio. Their maxima may occur in different windows.
+
+We compare three masks on the strongest strip. The first takes pixels with the selected order above brightness 150. The second uses the earlier neural completion model retrained on normal strip ends with randomly hidden evidence. The third retains pixels where more than 20% of a seven by seven neighborhood voted. Existing nonempty predictions take priority.
+
+| Screw bag method | Structural Dice (%) | Mean per damaged photo (%) | Overlap out of 82 |
+|---|---:|---:|---:|
+| Previous | 76.87 / 75.78 | 60.16 / 55.90 | 66 / 59 |
+| Color votes | 77.49 / 76.41 | 62.92 / 58.66 | 69 / 62 |
+| Neural completion | 77.60 / 76.53 | 63.12 / 58.87 | 69 / 62 |
+| Neighborhood coverage | 77.65 / 76.57 | 63.23 / 58.98 | 69 / 62 |
+
+Pairs give seeds 42 / 7. Both histories recovered 020, 022 and 031. Neighborhood coverage overlapped 624 of 642, 765 of 805 and 858 of 929 annotated pixels respectively. The largest overestimate was 022 with 1,156 predicted pixels. On 078 the existing prediction covered more of the defect and was retained. Logical predictions were unchanged. The other four products had no applicable inventory fit.
+
+Across all five products the [recount](normal_parts/mobile_coating_results.py) gave pooled structural Dice of 85.525 / 85.445% and combined Dice of 89.856 / 89.166%. Both histories retained zero healthy alarms in 575 photos. Two runs produced identical [records](normal_parts_mobile_coating_results.json). An independent sum using the prior counts matched the screw bag totals for 341 photos per seed.
+
+The selected rule is deterministic. Its improvement comes from the same three cases across both seeds. The alignment, coverage thresholds and mask selection are engineered, with retrospective benchmark feedback. The standalone system still meets 14 of 15 pooled thresholds.
+
+```bash
+python -m normal_parts.mobile_coating "${roots[@]}" > normal_parts_mobile_coating_results.json
+python -m normal_parts.mobile_coating_results "${roots[@]}"
+python -m unittest tests.test_mobile_coating
+```

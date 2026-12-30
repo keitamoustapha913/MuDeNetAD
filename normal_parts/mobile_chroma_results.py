@@ -12,7 +12,7 @@ from .multi_vacancy_results import annotations
 METHODS = ("votes", "completion", "hull")
 
 
-def extend(base, record, seed):
+def extend(base, record, seed, *, convex=True):
     if seed not in (42, 7):
         raise ValueError("No matching completion model")
     rows = {key: (t, [masks[-1]] * 4) for key, (t, masks) in base.items()}
@@ -32,7 +32,7 @@ def extend(base, record, seed):
             if type(h) != int or type(a) != int or not 0 <= h <= min(a, t):
                 raise ValueError("Invalid color mask")
         (hits, area), (h, a) = pairs[0], pairs[-1]
-        if not 0 <= h - hits <= a - area:
+        if convex and not 0 <= h - hits <= a - area:
             raise ValueError("Convex mask lost votes")
         if not masks[-1][1]:
             rows[key] = (
