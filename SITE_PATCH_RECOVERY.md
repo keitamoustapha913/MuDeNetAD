@@ -35,3 +35,5 @@ We trained the classifier twice on cached cell features and compared each policy
 ```bash
 PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .artifacts/vision/bin/python -u -m normal_parts.site_inventory_route --recover ~/Downloads/juice_bottle .artifacts/cross/{breakfast_box,screw_bag} .artifacts/five/{splicing_connectors,pushpins}
 ```
+
+The [regional contents experiment](SITE_REGION_CONTENTS.md) tests whether the discovered compartments contain the expected amount of material.

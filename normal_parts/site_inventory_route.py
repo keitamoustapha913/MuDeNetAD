@@ -15,6 +15,7 @@ from . import site_inventory_outlines as outlines
 from . import site_local_reference as reference
 from . import site_moving_members as members
 from . import site_patch_recovery as recovery
+from . import site_region_contents as contents
 from . import site_region_prediction as regions
 from .site_set_completion_check import report
 
@@ -77,7 +78,8 @@ def score(predictions, truth):
     )
 
 
-def run(roots, *, refine=False, gap=False, local=False, recover=False):
+def run(roots, *, refine=False, gap=False, local=False, recover=False, occupancy=False):
+    recover = recover or occupancy
     local = local or recover
     gap = gap or local
     refine = refine or gap
@@ -86,6 +88,8 @@ def run(roots, *, refine=False, gap=False, local=False, recover=False):
         policies = reference.POLICIES
     if recover:
         policies = recovery.POLICIES
+    if occupancy:
+        policies = contents.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -158,6 +162,14 @@ def run(roots, *, refine=False, gap=False, local=False, recover=False):
                     distances[1],
                     seed,
                 )
+            if occupancy:
+                content_masks = contents.compare(
+                    np.concatenate([train, val, test]),
+                    labels,
+                    len(train),
+                    len(val),
+                    seed,
+                )
             truth = np.stack(
                 [
                     np.zeros(shape, bool)
@@ -176,6 +188,12 @@ def run(roots, *, refine=False, gap=False, local=False, recover=False):
                     proposals.repeat(4, 2).repeat(4, 3), truth, shape
                 )
                 counts = recovery.combine(counts[:, 0], extra)
+            if occupancy:
+                idx = recovery.POLICIES.index("extended_agreement")
+                counts = contents.combine(
+                    counts[:, idx],
+                    members.gr.compare_masks(content_masks, truth, shape),
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -188,6 +206,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--occupancy",
+        action="store_true",
+        help="Compare normal regional contents before and after patch recovery",
+    )
     modes.add_argument(
         "--recover",
         action="store_true",
@@ -217,4 +240,5 @@ if __name__ == "__main__":
         gap=args.gap,
         local=args.local,
         recover=args.recover,
+        occupancy=args.occupancy,
     )
