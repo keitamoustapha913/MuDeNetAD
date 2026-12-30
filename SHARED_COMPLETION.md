@@ -1770,3 +1770,27 @@ python -m normal_parts.mobile_faint "${roots[@]}" > normal_parts_mobile_faint_re
 python -m normal_parts.mobile_faint_results "${roots[@]}"
 python -m unittest tests.test_mobile_faint
 ```
+
+## Comparing radial appearance with normal neighbors
+
+In screw bag 040 the unusual screw head ranked fifth among circular candidates. Restricting inspection to the four expected pieces lost the head. We kept two additional candidates and compared their brightness, variation and absolute brightness changes at increasing distances from the center. Standardizing each measurement by its normal spread lets small changes in a normally stable measurement contribute to the distance.
+
+The [reference bank](normal_parts/mobile_novelty.py) contains all six candidates from each of 360 normal photos. Each score averages distances to the five closest training candidates, excluding the query itself during training. We calibrate and inspect only windows inside the estimated enclosure to avoid scoring printed markings along the edge. The highest score across 2,111 eligible training and validation candidates was 6.758. Photo 040 scored 7.609.
+
+| Screw bag method | Structural Dice (%) | Mean per damaged photo (%) | Overlap out of 82 |
+|---|---:|---:|---:|
+| Previous | 79.35 / 78.88 | 69.33 / 68.06 | 74 / 71 |
+| Typical outer radius | 80.10 / 79.64 | 70.42 / 69.15 | 75 / 72 |
+| Full sampling radius | 80.17 / 79.71 | 70.46 / 69.20 | 75 / 72 |
+
+Pairs give seeds 42 / 7. The typical radius of 24 covered 1,784 of 2,201 defective pixels with nine extras. The full radius of 26 covered 2,010 with 111 extras. Only empty previous masks can change. On 071 and 074 a full disk would have greatly overestimated the affected areas. Both already had predictions.
+
+The [recount](normal_parts/mobile_novelty_results.py) uses archived earlier counts. Independent sums matched both histories across 341 screw bag photos. Pooled structural Dice across five products reached 85.675 / 85.631% and combined Dice reached 89.870 / 89.183%. No logical predictions changed. The other four products had no eligible model and healthy alarms stayed at zero across 575 photos.
+
+The gain comes from one previously missed example. The descriptors, disk geometry and number of neighbors are engineered, with retrospective benchmark feedback. The full disk outlines the sampling window and cannot estimate an arbitrary defect boundary. Screw bag structural localization remains below 85%.
+
+```bash
+python -m normal_parts.mobile_novelty "${roots[@]}" > normal_parts_mobile_novelty_results.json
+python -m normal_parts.mobile_novelty_results "${roots[@]}"
+python -m unittest tests.test_mobile_novelty
+```
