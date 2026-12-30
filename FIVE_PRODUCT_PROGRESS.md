@@ -13,6 +13,25 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Standalone experiment with learned components and engineered checks
+
+**Both training runs cleared all 15 pooled targets** in the [reflective object recount](SHARED_COMPLETION.md#measuring-the-full-width-of-reflective-objects). Each product exceeded 80% logical Dice, 85% structural Dice and 80% combined Dice. Pairs show seeds 42 and 7. The evaluation uses saved pixel counts from earlier stages and new measurements for the latest changes.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Mean structural Dice per damaged photo (%) |
+|---|---:|---:|---:|---:|
+| Juice bottle | 88.50 / 87.83 | 85.56 / 85.56 | 88.13 / 87.54 | 59.44 / 59.44 |
+| Breakfast box | 87.01 / 87.05 | 86.06 / 86.07 | 86.78 / 86.82 | 22.02 / 22.04 |
+| Screw bag | 89.59 / 87.64 | 85.19 / 85.09 | 89.51 / 87.59 | 75.80 / 75.31 |
+| Pushpins | 94.16 / 94.23 | 85.16 / 85.36 | 94.02 / 94.09 | 80.65 / 80.89 |
+| Splicing connectors | 94.29 / 94.27 | 86.94 / 86.76 | 93.91 / 93.88 | 41.60 / 42.18 |
+| **All five** | **90.31 / 89.56** | **85.99 / 85.96** | **89.90 / 89.21** | **55.22 / 55.29** |
+
+A shiny part can look like a narrow bright stripe. Measuring across the stripe to the darker edges helped recover the rest of the shaft. Comparing how much of the image showed unusual color also improved the outline of a brass-colored part. The last step changed four screw bag masks. It found no additional defective photos.
+
+Pooled Dice gives large defects more influence. Across the five products, predictions touched 291 / 290 of 432 physical defects and 467 / 470 of 561 logical cases. Neither run flagged a healthy photo. In both runs, 66 of 90 damaged breakfast boxes had no overlap at all. For screw bags, 65 / 62 logical cases out of 137 had no overlap.
+
+The narrowest pass was 85.0907% structural Dice on screw bags. The team used test errors to guide development. An independent evaluation is still needed. The standalone experiment includes hand-designed geometry and thresholds, and the longer-term goal of learning these decisions from normal images remains open.
+
 ## Latest completed hybrid evaluation
 
 The [item context run](SITE_ITEM_CONTEXT.md#complete-five-product-verification) passed all 15 pooled targets at both seeds. Logical Dice was 91.609 / 91.535%, structural Dice was 87.539 / 86.706% and combined Dice was 91.203 / 91.049%. Both runs overlapped all logical cases with no healthy alarms. The detector missed 62 / 63 damaged products. Mean combined Dice per defective photo was 76.960 / 76.756%. These are retrospective hybrid results. The standalone neural experiments below remain separate.

@@ -1910,3 +1910,29 @@ python -m normal_parts.mobile_aperture "${roots[@]}" > normal_parts_mobile_apert
 python -m normal_parts.mobile_aperture_results "${roots[@]}"
 python -m unittest tests.test_mobile_aperture
 ```
+
+## Measuring the full width of reflective objects
+
+A narrow reflection biased the estimated width and position of a smooth shaft. On 062 the detector located 4,596 of 5,876 pixels. We now [measure brightness across the shaft](normal_parts/mobile_reflect.py) and take the nearest local minima below 70% of peak brightness on opposite sides. We retain the earlier length estimate. If the ends show bright material beyond both sides of the shaft, we also project a wider end.
+
+A separate check counts pixels where one color channel exceeds another by more than 30 intensity units. For each of six ordered pairs we learn the maximum normal count. Two pairs must exceed 1.5 times their respective maxima. We compare convex outlines of the largest connected regions at thresholds 30 and 15 on their shared evidence. We accept the larger outline when its area is between one and 1.5 times the smaller area. This retained the previous warning on 073 and extended the mask on 057.
+
+| Screw bag method | Structural Dice (%) | Mean per damaged photo (%) |
+|---|---:|---:|
+| Previous | 84.497 / 84.424 | 75.60 / 75.11 |
+| Cross-section minima | 84.848 / 84.776 | 75.70 / 75.21 |
+| Include wider ends | 84.865 / 84.793 | 75.70 / 75.22 |
+| Color alone | 84.821 / 84.724 | 75.70 / 75.21 |
+| Both refinements | 85.187 / 85.091 | 75.80 / 75.31 |
+
+Pairs give seeds 42 / 7. On 062 the final mask captured 5,477 of 5,876 with 269 extra pixels. On 057 it captured 5,368 of 5,613. The narrower estimate on 064 lost some true pixels but reduced excess area. Photo 081 regressed from 1,158 correct out of 1,543 predicted pixels to 1,152 out of 1,618. Structural overlap stayed at 78 / 76 of 82 damaged bags.
+
+The [recount](normal_parts/mobile_reflect_results.py) reuses the earlier ridge candidates and archived counts. Two fresh runs of this refinement returned identical records. An independent selection and sum matched all 15 product-level scores at both seeds across 1,568 photos. For structural screw bag cases the two counts were 125,134 / 124,640 correct out of 145,710 / 144,880 predicted and 148,078 annotated pixels. The other four products had no applicable inventory fit. No logical or healthy predictions changed.
+
+The [five-product summary](FIVE_PRODUCT_PROGRESS.md#standalone-experiment-with-learned-components-and-engineered-checks) includes the narrow margins and remaining misses. All pooled targets passed on this retrospective development benchmark. The latest rules are engineered and were informed by benchmark failures. This is neither a blind test nor a fresh end-to-end retraining of every stage.
+
+```bash
+python -m normal_parts.mobile_reflect "${roots[@]}" > normal_parts_mobile_reflect_results.json
+python -m normal_parts.mobile_reflect_results "${roots[@]}"
+python -m unittest tests.test_mobile_reflect
+```
