@@ -263,3 +263,17 @@ For reliable centers we calibrated total movement against the 99.95th percentile
 | Damaged photos with overlap | 77 / 78 | 78 / 78 | 78 / 78 |
 
 We refitted the network for seeds 42 and 7 and replayed all 341 bags with existing inventory evidence. Both runs improved structural cases 016, 018, 033 and 039. The first run recovered 171 of 204 annotated pixels on previously missed case 033. Only case 039 benefited from marking the whole rim. The resulting masks covered 1,294 / 1,301 of 1,397 annotated pixels with 404 / 370 extra pixels. Healthy and logical predictions stayed unchanged. Earlier counts were retained for the other four products. Use `--bent-rim` instead of `--repeat-gap` for the integrated run.
+
+## Following rough edges near openings
+
+The exterior detector often finds the dark opening and misses its frayed edge. We trained a small network on healthy images to predict two measures of fine detail from brightness, color spread, broader contrast and edge direction. We compared extending each opening along any strong texture with requiring more detail than the network expects. Normal validation images set the brightness and texture limits. We restrict growth to nearby connected regions and avoid bright reflections.
+
+| Screw bag metric | Incoming | Fine detail alone | Unexpected detail |
+|---|---:|---:|---:|
+| Structural Dice (%) | 83.441 / 83.248 | 83.213 / 83.061 | 83.939 / 83.719 |
+| Mean per damaged photo (%) | 75.710 / 75.819 | 75.613 / 75.797 | 76.233 / 76.357 |
+| Combined Dice (%) | 94.611 / 91.740 | 94.599 / 91.731 | 94.619 / 91.748 |
+
+For seeds 42 and 7 we fitted the exterior and texture models on normal photos and replayed all 341 bags with earlier counts. Nine of thirteen changed masks improved in both runs. Four regressed (005, 006, 008 and 010). On 003 the first run covered 2,398 of 2,669 annotated pixels, up from 1,718. No logical or healthy warnings changed. Both runs still missed four damaged bags. Matching area is a proxy for an unchanged incoming mask. The percentile choices and growth rules were developed on this benchmark.
+
+The fresh integrated screw bag run reproduced seed 42 through `--tint-context` before termination. The separate seed 7 run restricted the final evaluation loop to that seed and reproduced 91.916 / 82.692 / 91.730% logical, structural and combined Dice through `--repeat-gap`. These checks predate the rim and texture additions. The current replay retains previous counts for the other four products. Use `--opening-texture` instead of `--bent-rim` for the integrated run.

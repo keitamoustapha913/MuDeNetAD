@@ -32,6 +32,7 @@ from . import site_material_flow as material_flow
 from . import site_material_memory as memory
 from . import site_material_refine as material_refine
 from . import site_moving_members as members
+from . import site_opening_texture as opening_review
 from . import site_outer_match as outer
 from . import site_pair_accounting as accounting
 from . import site_pair_displacement as displacement
@@ -161,7 +162,9 @@ def run(
     tint_context=False,
     repeat_gap=False,
     bent_rim=False,
+    opening_texture=False,
 ):
+    bent_rim = bent_rim or opening_texture
     repeat_gap = repeat_gap or bent_rim
     tint_context = tint_context or repeat_gap
     chroma_outline = chroma_outline or tint_context
@@ -285,6 +288,8 @@ def run(
         policies = repeat_review.POLICIES
     if bent_rim:
         policies = bend_review.POLICIES
+    if opening_texture:
+        policies = opening_review.POLICIES
     if refine:
         print(policies, flush=True)
     totals = {42: [], 7: []}
@@ -612,6 +617,10 @@ def run(
                 patches = (
                     exposure.inspect(root, paths, seed) if seed in qualified else None
                 )
+                if opening_texture:
+                    openings = {}
+                    if patches is not None:
+                        patches = opening_review.capture(patches, openings)
                 counts = palette.combine(
                     counts[:, -1], patches, truth, policies=exposure.POLICIES
                 )
@@ -849,6 +858,18 @@ def run(
                 counts = palette.combine(
                     prior, proposals, truth, policies=bend_review.POLICIES
                 )
+            if opening_texture:
+                prior = counts[:, -1]
+                proposals = (
+                    opening_review.inspect(
+                        root, paths, prior[:, 0], openings, reviewers[seed].reach, seed
+                    )
+                    if seed in reviewers
+                    else None
+                )
+                counts = palette.combine(
+                    prior, proposals, truth, policies=opening_review.POLICIES
+                )
             rows.append(counts)
             report(f"{root.name} {seed}", counts, names)
             del predictions, truth
@@ -861,6 +882,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--opening-texture",
+        action="store_true",
+        help="Extend exposed regions along unexpectedly rough edges",
+    )
     modes.add_argument(
         "--bent-rim",
         action="store_true",
@@ -1130,4 +1156,5 @@ if __name__ == "__main__":
         tint_context=args.tint_context,
         repeat_gap=args.repeat_gap,
         bent_rim=args.bent_rim,
+        opening_texture=args.opening_texture,
     )
