@@ -1527,3 +1527,26 @@ A fresh fit reproduced the [archive](normal_parts_mobile_ridge_results.json) byt
 python -m normal_parts.mobile_ridge "${roots[@]}" > normal_parts_mobile_ridge_results.json
 python -m normal_parts.mobile_ridge_results "${roots[@]}"
 ```
+
+## Recognizing unfamiliar spacing between ridges
+
+Two dark objects in screw bags 067 and 077 had repeating surface patterns. A smooth-line test could not distinguish these from familiar threads. The [spacing experiment](normal_parts/mobile_pitch.py) reuses the normal moving landmarks, narrow working area and aligned templates. Only screw bags qualified.
+
+We remove slow brightness changes, then measure the strongest repeating pattern in overlapping 32-pixel windows using a Fourier transform. We group neighboring points with similar frequency and compare spacing, strength, area and brightness statistics with four nearby normal examples in feature space. A short fragment may match a longer normal pattern. We flag a cluster only if its score exceeds twice the largest normal validation score. The bank contains 4,212 normal regions. Window sizes, feature weights and decision rules are engineered and were chosen after inspecting benchmark errors.
+
+For an elongated region, the direction of repetition must agree with the long axis. The first estimate of the wider end mistook small variations in the shaft for the head and predicted 12,132 pixels on 067. We now measure the head above the midpoint between typical shaft width and the widest end. We scale its proportions using the geometric mean of the observed and normal shaft widths, then choose the end with more local contrast. This marked 5,400 pixels with 4,271 correct. Predicting the repeating region alone marked 3,825 pixels with 2,833 correct. The annotation covers 4,957 pixels.
+
+| Screw bag method | Structural Dice (%) | Mean per damaged photo (%) | Overlap out of 82 |
+|---|---:|---:|---:|
+| Previous | 67.03 / 68.70 | 50.46 / 48.29 | 56 / 52 |
+| Repeating region | 68.51 / 70.18 | 52.20 / 50.03 | 58 / 54 |
+| Include the estimated end | 69.15 / 70.81 | 52.42 / 50.25 | 58 / 54 |
+
+Pairs give seeds 42 / 7. We filled only empty masks. Logical and healthy predictions were unchanged. Across all five products the pooled structural scores were 85.00084% / 85.09779%, but the individual screw bag target still fails. Mean structural Dice per damaged photo was 50.61% / 50.36%. Combined Dice reached 89.47% / 88.80%.
+
+Two independent runs of this deterministic check produced identical [records](normal_parts_mobile_pitch_results.json). The [recount](normal_parts/mobile_pitch_results.py) applies those measurements to both seed histories.
+
+```bash
+python -m normal_parts.mobile_pitch "${roots[@]}" > normal_parts_mobile_pitch_results.json
+python -m normal_parts.mobile_pitch_results "${roots[@]}"
+```
