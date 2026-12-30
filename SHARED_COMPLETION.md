@@ -1242,3 +1242,29 @@ for seed in 42 7; do
 done
 python -m normal_parts.grid_fragment_results "${roots[@]}"
 ```
+
+## Learning to recognize a bent or shortened extension
+
+The previous check needed a broken colored body. A bent or shortened shaft often leaves the body intact. We now use the intact body to estimate the direction and length of a normal extension. The [new check](normal_parts/grid_extension.py) uses the same discovered grid and median template as the fragment experiment. Only pushpins qualified.
+
+We retained 5,579 aligned training examples. Cutting the crop at the compartment wall made some normal shafts appear short. The new crop extends beyond the wall. It also checks the opposite direction when the body match is uncertain. We trained a three-class network on intact examples, synthetic cuts and synthetic bends. Each of 500 steps used 128 unmodified crops, 64 crops with the center erased beyond a random point and 64 with an increasing sideways shift beyond that point.
+
+We combine the stronger damage class score relative to intact with a penalty for weak support along straight lines. This extra check uses brightness and the difference between red and blue. We require a score above the healthy training and validation maximum, with a floor of five. We retain the strongest candidate per image. The network scores the damage. Engineered rules select the mask by tracing connected material near the expected axis. For a shortened extension we predict the missing end. For a bend we include both the expected straight path and the displaced material. We keep earlier nonempty masks, which preserves a better prediction for an extra object in photo 046. Test failures informed these design choices.
+
+| Pushpin method | Structural Dice (%) | Mean per damaged photo (%) | Overlap out of 81 |
+|---|---:|---:|---:|
+| Previous | 70.97 / 69.92 | 50.87 / 50.66 | 50 / 50 |
+| Expected straight path | 72.95 / 71.94 | 64.99 / 64.24 | 71 / 70 |
+| Include connected material | 73.56 / 72.51 | 66.30 / 65.42 | 71 / 70 |
+| Select extent from surviving material | 74.04 / 72.97 | 67.40 / 66.51 | 71 / 70 |
+
+Pairs give seeds 42 / 7. Pushpin combined Dice reached 93.85 / 93.89%. Across all five products the review raised structural coverage to 212 / 205 of 432 damaged photos. Mean Dice per damaged photo reached 38.82 / 38.15%, while pooled structural Dice reached 80.91 / 81.79%. The recovered defects cover relatively few pixels. No logical or healthy prediction changed. All three remaining pooled shortfalls persist. Several large pushpin errors involve a separate object with a color similar to the normal body.
+
+Use the same five roots to regenerate the [records](normal_parts_grid_extension_results.json.xz) and [compare the masks](normal_parts/grid_extension_results.py).
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.grid_extension "$seed" "${roots[@]}"
+done
+python -m normal_parts.grid_extension_results "${roots[@]}"
+```

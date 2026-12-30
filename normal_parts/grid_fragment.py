@@ -199,7 +199,7 @@ def predict(im, model, match, net):
     return gain, side, cut, masks
 
 
-def fit(train, val, seed):
+def normal_grid(train):
     xy = lattice(train.mean(0), 15, 20)
     if xy is None or any(
         a[0] < 8 or a[-1] >= length - 8 or np.diff(a).min() < 30
@@ -219,12 +219,20 @@ def fit(train, val, seed):
     model = prototypes(np.median(bank, axis=0).astype("B"))
     if model is None:
         return None
+    return xy, bank, model
+
+
+def fit(train, val, seed):
+    grid = normal_grid(train)
+    if grid is None:
+        return None
+    xy, bank, model = grid
     gains = [m[0] for group in (train, val) for m in search(group, xy, model).values()]
     limit = max(0.05, 2 * max(gains, default=0))
     return xy, model, train_decoder(bank, seed, model), limit, len(bank)
 
 
-def collect(root, seed, train=None, images=None):
+def grid_loader(root, train, images):
     def paths(g):
         folder = root / {"train": "train/good", "val": "validation/good"}.get(
             g, "test/" + g
@@ -253,6 +261,14 @@ def collect(root, seed, train=None, images=None):
             )
         return np.stack(result)
 
+    return paths, load
+
+
+def collect(root, seed, train=None, images=None):
+    loader = grid_loader(root, train, images)
+    if loader is None:
+        return None
+    paths, load = loader
     fitted = fit(load("train"), load("val"), seed)
     if fitted is None:
         return None
