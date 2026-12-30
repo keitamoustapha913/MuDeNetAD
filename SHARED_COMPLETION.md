@@ -1158,3 +1158,27 @@ for seed in 42 7; do
 done
 python -m normal_parts.repeated_subparts_results "${roots[@]}"
 ```
+
+## Checking spacing and loose fragments beside a complete link
+
+The repeated-row classifier missed structural photo 023 because the color of each individual row was plausible. The spacing between them was unusual. On 053 the earlier detector found the extra wire but highlighted 7,192 pixels around a 1,883-pixel annotation.
+
+The [geometry review](normal_parts/pair_spacing.py) reuses the learned pitch and aligns each support. When at least 80% of the expected row span has strong color, we measure the largest distance between successive strong samples. The maximum over healthy training and validation views was three pixels. Photo 023 reached seven. The warning covers the separated support. For detached fragments, we require an uninterrupted colored component spanning the two support centers. An additional disconnected region between the supports must exceed both the largest normal example and a 20-pixel floor. Only the detached region is marked. These are engineered checks informed by test failures. Neither adds a new neural network.
+
+| Connector method | Structural Dice (%) | Mean per damaged photo (%) | Overlap out of 85 |
+|---|---:|---:|---:|
+| Previous | 83.42 / 83.18 | 35.34 / 35.34 | 34 / 34 |
+| Spacing alone | 85.19 / 85.00 | 36.42 / 36.42 | 35 / 35 |
+| Detached material alone | 84.47 / 84.25 | 37.05 / 37.05 | 35 / 35 |
+| Both | 86.23 / 86.07 | 38.13 / 38.12 | 36 / 36 |
+
+The deterministic review reproduced all three changes from the photos. It added coverage on 023 and 045 and reduced the prediction on 053 to 1,928 pixels with 1,781 correct. We applied the [same records](normal_parts_pair_spacing_results.json) to both previous runs, seeds 42 / 7. Connector logical Dice remained 94.28 / 94.26%. Combined Dice reached 93.87 / 93.85%. This clears the three pooled targets on connectors, though 49 of 85 damaged connectors still have zero overlap.
+
+Across all five products, 12 of 15 pooled thresholds now pass in both runs. Structural Dice reached 80.58 / 81.21% and combined Dice 89.03 / 88.41%. The new checks left all logical and healthy predictions unchanged. Only 154 / 149 of 432 damaged products have any correctly localized pixels. The three remaining pooled shortfalls are structural localization on juice bottles, screw bags and pushpins.
+
+Recompute the checks and [recount](normal_parts/pair_spacing_results.py) against both earlier runs using the same five roots.
+
+```bash
+python -m normal_parts.pair_spacing "${roots[@]}"
+python -m normal_parts.pair_spacing_results "${roots[@]}"
+```
