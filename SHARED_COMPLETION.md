@@ -1882,3 +1882,31 @@ python -m normal_parts.mobile_clear "${roots[@]}" > normal_parts_mobile_clear_re
 python -m normal_parts.mobile_clear_results "${roots[@]}"
 python -m unittest tests.test_mobile_clear
 ```
+
+## Learning the outer boundary around an unusual opening
+
+The earlier detector marked 2,860 pixels for a 1,381-pixel ring in photo 079. Empty space inside a component can be strong evidence of its size while belonging outside the defect mask. We looked for closed openings at several brightness thresholds and measured how consistently brightness increased across their inner edges.
+
+The [new model](normal_parts/mobile_aperture.py) estimates typical radii using the training median and four median absolute deviations. The upper threshold also exceeds every training and validation radius. For screw bags the resulting cutoffs were 10 and 18 pixels. At or below the lower cutoff we require stronger edge evidence than any small normal candidate. The network used 1,435 normal profiles between the cutoffs. No other category produced an eligible model.
+
+To estimate the outer boundary we first find the strongest average drop in brightness. A fixed circular boundary cuts across corners and teeth. We sampled 16 directions per normal profile and generated training targets from nearby local drops. A neural network learns to rank a 13-pixel window centered on the edge above its neighbors under random contrast changes. During inspection the network estimates the edge along 128 directions with smoothing across neighboring directions. If the median absolute departure from the circular estimate is zero, the final variant uses the circle.
+
+| Screw bag method | Structural Dice (%) | Mean per damaged photo (%) | Overlap out of 82 |
+|---|---:|---:|---:|
+| Previous | 82.02 / 82.00 | 73.39 / 72.95 | 77 / 75 |
+| Circular outer edge | 83.76 / 83.75 | 75.03 / 74.58 | 78 / 76 |
+| Add half a pixel to the radius | 83.88 / 83.87 | 75.13 / 74.68 | 78 / 76 |
+| Learned contour with half-pixel allowance | 84.43 / 84.36 | 75.53 / 75.05 | 78 / 76 |
+| Retain stable circles | 84.50 / 84.42 | 75.60 / 75.11 | 78 / 76 |
+
+Pairs give seeds 42 / 7. Eight masks changed. Photo 070 went from no prediction to 674 correct pixels out of 685 with 696 predicted. On 079 the prediction shrank to 1,247 pixels with 1,239 correct. On 075 the learned contour still marked 10,284 / 10,373 pixels for a 9,439-pixel object. On 066 the network recovered fewer true pixels than before but reduced the number of extra pixels.
+
+The [recount](normal_parts/mobile_aperture_results.py) combines new measurements with archived earlier counts. Across five products pooled structural Dice reached 85.942 / 85.922% and combined Dice reached 89.894 / 89.208%. Logical predictions stayed unchanged and no alarms appeared on 575 healthy photos. Two runs produced identical records. An independent sum matched both histories over 341 screw bag photos.
+
+The model assumes a closed, roughly circular opening and an outer boundary expressible as a distance in each direction. The search ranges, validation rules and contour selection are engineered with retrospective benchmark feedback. The standalone system still meets 14 of 15 pooled thresholds.
+
+```bash
+python -m normal_parts.mobile_aperture "${roots[@]}" > normal_parts_mobile_aperture_results.json
+python -m normal_parts.mobile_aperture_results "${roots[@]}"
+python -m unittest tests.test_mobile_aperture
+```
