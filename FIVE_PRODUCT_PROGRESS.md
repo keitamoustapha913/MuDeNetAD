@@ -1560,3 +1560,5 @@ The [spatial color check](SITE_CHROMA_FIELD.md) found the unusual material in br
 Applying the [two reviews together](SITE_CHROMA_FIELD.md#combining-the-two-reviews) gave 80.033% and 79.652% mean combined Dice across individual defective photos. Only one training start passed 80%. Structural misses fell to 17 and 18 of 432, with no additional healthy alarms. This is a separate paired replay.
 
 The [learned direction review](SITE_PROFILE_DIRECTION.md) corrected a case where both runs followed the same screw twice. It recovered 691 and 714 of 880 missing-tip pixels. The two replays now overlap 136 and 135 of 137 logical bag defects. A separate healthy direction comparison showed mixed results across seeds.
+
+The [competing component review](SITE_PROFILE_INTERFERENCE.md) temporarily hides neighboring compact parts before measuring uncertain endpoints. It recovered logical screw bags 027 and 098 at seed 7. That replay now overlaps all 137 logical bags. Seed 42 still misses 052 because matching observations across reflections collapsed three components into one.

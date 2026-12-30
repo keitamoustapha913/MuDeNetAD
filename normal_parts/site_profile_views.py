@@ -172,13 +172,15 @@ def compare(detector, pairs, ranker, validation, test, net, shape, *, aligned=No
         yield [None if item is None else item[1] for item in items], votes
 
 
-def combined(result, index, comparisons, shape, *, with_fallback=False):
+def combined(result, index, comparisons, shape, *, with_fallback=False, revisions=None):
     from . import site_template_completion as compact
 
     baseline = result[-1][:, index]
     choices = np.column_stack([baseline, np.ones_like(baseline)])
     existing = compact.masks((*result[:-1], choices), shape)
-    for (prior, region), (options, votes) in zip(existing, comparisons, strict=True):
+    for i, ((prior, region), (options, votes)) in enumerate(
+        zip(existing, comparisons, strict=True)
+    ):
         fallback = []
         if with_fallback:
             # Keep the independent elongated-part decision if a compact peak is rejected.
@@ -196,6 +198,8 @@ def combined(result, index, comparisons, shape, *, with_fallback=False):
                     warning if votes == len(FLIPS) else prior,
                 ]
             )
+        if revisions is not None and i in revisions and votes >= len(FLIPS) // 2:
+            masks[4] = revisions[i]
         yield masks + fallback
 
 
@@ -218,6 +222,7 @@ def evaluate(
     profile_inventory=False,
     pair_support=False,
     profile_direction=False,
+    profile_interference=False,
 ):
     ranker = fit(
         (
@@ -235,7 +240,28 @@ def evaluate(
     comparisons = compare(
         detector, pairs, ranker, validation, records, net, shape, aligned=aligned
     )
-    groups = combined(result, index, comparisons, shape, with_fallback=with_fallback)
+    revisions = None
+    if profile_interference:
+        from . import site_profile_interference
+
+        revisions = site_profile_interference.reconsider(
+            detector,
+            pairs,
+            aligned[0][1],
+            aligned[1][1],
+            test,
+            result,
+            net,
+            shape,
+        )
+    groups = combined(
+        result,
+        index,
+        comparisons,
+        shape,
+        with_fallback=with_fallback,
+        revisions=revisions,
+    )
     if not span_review:
         return groups
     from . import site_span_review

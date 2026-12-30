@@ -81,6 +81,7 @@ def profile_scores(
     profile_inventory=False,
     pair_support=False,
     profile_direction=False,
+    profile_interference=False,
 ):
     from . import site_profile_completion as profiles
 
@@ -133,6 +134,7 @@ def profile_scores(
                 profile_inventory=profile_inventory,
                 pair_support=pair_support,
                 profile_direction=profile_direction,
+                profile_interference=profile_interference,
                 attachment_identity=attachment_identity and review is not None,
                 blend_indices=trained[3]
                 if blended_parts and visible_group is not None
@@ -209,6 +211,7 @@ def template_scores(
     profile_inventory=False,
     pair_support=False,
     profile_direction=False,
+    profile_interference=False,
 ):
     from . import site_template_completion as template
 
@@ -241,6 +244,7 @@ def template_scores(
             profile_inventory=profile_inventory,
             pair_support=pair_support,
             profile_direction=profile_direction,
+            profile_interference=profile_interference,
             attachment_identity=attachment_identity,
         )
         if measured is not None:
@@ -611,9 +615,11 @@ def run(
     material_frame=False,
     misplaced_texture=False,
     profile_direction=False,
+    profile_interference=False,
 ):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
+    profile_direction = profile_direction or profile_interference
     misplaced_texture = misplaced_texture or profile_direction
     material_frame = material_frame or misplaced_texture
     material_mixture = material_mixture or material_frame
@@ -746,6 +752,7 @@ def run(
                 profile_inventory=profile_inventory,
                 pair_support=pair_support,
                 profile_direction=profile_direction,
+                profile_interference=profile_interference,
                 attachment_identity=attachment_identity,
             )
         routed.append(rows[:, [3, 4]] if alternative is None else alternative)
@@ -1085,6 +1092,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Learn directions for overlapping profiles from normal endpoint pairs",
     )
+    mode.add_argument(
+        "--profile-interference",
+        action="store_true",
+        help="Remeasure uncertain endpoints after hiding neighboring components",
+    )
     args = parser.parse_args()
     run(
         args.roots,
@@ -1137,4 +1149,5 @@ if __name__ == "__main__":
         args.material_frame,
         args.misplaced_texture,
         args.profile_direction,
+        args.profile_interference,
     )
