@@ -2138,3 +2138,16 @@ python -m normal_parts.detail_scale --archives .. "${roots[@]}" | cmp - normal_p
 python -m normal_parts.detail_scale_results "${roots[@]}"
 python -m unittest tests.test_detail_scale
 ```
+
+## Learning local color compatibility
+
+A center patch can differ from its neighbors because it lies on a normal boundary. We tested how much a simple [color difference](normal_parts/patch_difference.py) alone could recover. At each position we take the absolute difference between the center and the average of four surrounding colors, average across channels and smooth on a 3 × 3 grid. We measure neighbors two and six grid cells away. Each cell represents four pixels per side at evaluation scale.
+
+For each distance we divide the peak by the largest peak on healthy validation images. On earlier empty masks we try the larger ratio above one, keeping the connected region above 30% of its peak. This rule flagged 33 of 575 healthy products and touched just two additional defects. On connectors 030 and 036 it highlighted 126,944 and 147,488 pixels to capture 589 and 69 correct pixels respectively. The mean combined Dice gain was about 0.001 percentage points. Requiring a ratio above 1.5 eliminated all changes. The raw comparison is a control only.
+
+The [neural classifier](normal_parts/patch_conflict.py) uses the same sampling grid, validation procedure and outlines. Its inputs include location, a neighborhood average, the four nearby colors and the center color. We pair each healthy example with a copy whose center has a random brightness shift and independent color changes. A small network learns to distinguish these examples. The nearby model trains for 2,200 updates and the wider model for 1,400, so their differences cannot be attributed to distance alone. We use both configurations on every product.
+
+```bash
+python -m normal_parts.patch_difference "${roots[@]}" | cmp - normal_parts_patch_difference_results.jsonl
+python -m unittest tests.test_patch_conflict
+```
