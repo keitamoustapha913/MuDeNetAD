@@ -48,6 +48,16 @@ def fit_pairs(train, valid, prepared, seed):
     return predict
 
 
+@dataclass
+class CompactInventory:
+    resize: object
+    calibration: tuple
+    predict: object
+
+    def __call__(self, image):
+        return self.predict(image)
+
+
 def fit_mobile(train, valid, seed):
     spec = mobile.discover(np.stack([mobile.gray_image(im) for im in train[:64]]))
     if spec[0] < 0.6:
@@ -78,7 +88,7 @@ def fit_mobile(train, valid, seed):
         mask = mobile.masks(batch.shape[1:], points[0], probs[0], spec, cal)[1]
         return cv.resize(mask, image.shape[1::-1], interpolation=cv.INTER_NEAREST) > 0
 
-    return predict
+    return CompactInventory(resize, cal, predict)
 
 
 def fit_material(train, valid, seed):

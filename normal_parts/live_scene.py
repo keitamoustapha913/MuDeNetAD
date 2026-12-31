@@ -9,6 +9,7 @@ from .area_landmarks import thumbnail
 from .data import load_normals
 from .live_grid import Grid
 from .live_inventory import Inventory, learn
+from .live_mobile import MobileReview
 
 
 @dataclass
@@ -17,6 +18,7 @@ class Scene:
     shortage: object
     extent: tuple | None
     grid: Grid | None = None
+    mobile_review: MobileReview | None = None
 
     @classmethod
     def fit(cls, root, inventory, seed):
@@ -38,10 +40,12 @@ class Scene:
             _, logit, amount = score(thumbnail(image)[None])[0]
             if logit > high or (amount < empty and mask.sum() < mask.size / 2):
                 mask = np.ones_like(mask)
+        if self.mobile_review is not None:
+            mask = self.mobile_review.predict(image, mask)
         return self.grid.predict(image, mask) if self.grid is not None else mask
 
 
-def fit_scenes(roots, seed):
+def fit_scenes(roots, seed, *, recheck=True):
     roots = list(roots)
     inventories = learn(roots, seed)
     models = [
@@ -49,5 +53,12 @@ def fit_scenes(roots, seed):
         for root, inventory in zip(roots, inventories, strict=True)
     ]
     for root, scene in zip(roots, models, strict=True):
+        if recheck and scene.inventory.mobile is not None:
+            scene.mobile_review = MobileReview.fit(
+                load_normals(root / "train/good"),
+                load_normals(root / "validation/good"),
+                scene.inventory.mobile,
+                seed,
+            )
         scene.grid = Grid.learn(root, seed)
     return models

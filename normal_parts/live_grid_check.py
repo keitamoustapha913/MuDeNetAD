@@ -22,6 +22,26 @@ from .live_scene import fit_scenes
 from .multi_vacancy_results import annotations
 
 
+def recheck_mobile(rows, seed):
+    from . import mobile_recheck_results, mobile_spectrum_results
+
+    def load(stage):
+        with lzma.open(f"normal_parts_mobile_{stage}_results.json.xz") as f:
+            return json.load(f)[str(seed)]
+
+    counts = json.loads(Path("normal_parts_mobile_counts_results.json").read_text())[
+        str(seed)
+    ]
+    spectrum, recheck = load("spectrum"), load("recheck")
+    result = {}
+    for p, items in rows.items():
+        updated = mobile_spectrum_results.extend(items, spectrum[p])
+        result[p] = mobile_recheck_results.extend(
+            updated, recheck[p], spectrum[p], counts[p]
+        )
+    return result
+
+
 def apply_grid(rows, seed):
     for stage, module, seeded in (
         ("instances", instances, True),
@@ -66,16 +86,21 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", type=int, choices=(42, 7))
     parser.add_argument("roots", nargs="+", type=Path)
-    parser.add_argument("--grid-only", action="store_true")
+    options = parser.add_mutually_exclusive_group()
+    options.add_argument("--grid-only", action="store_true")
+    options.add_argument("--recheck", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     if args.grid_only:
         print(json.dumps(check_grid_only(args.roots, args.seed), allow_nan=False))
         raise SystemExit
-    scenes = fit_scenes(args.roots, args.seed)
+    scenes = fit_scenes(args.roots, args.seed, recheck=args.recheck)
     actual = {}
     for root, scene in zip(args.roots, scenes, strict=True):
         actual[root.name] = measure(root, scene)
-    expected = apply_grid(replay(annotations(args.roots), args.seed)[1], args.seed)
+    rows = replay(annotations(args.roots), args.seed)[1]
+    if args.recheck:
+        rows = recheck_mobile(rows, args.seed)
+    expected = apply_grid(rows, args.seed)
     print(json.dumps(compare(actual, expected, "grid"), allow_nan=False))

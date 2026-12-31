@@ -77,3 +77,30 @@ python -m normal_parts.live_grid_check --grid-only 42 "${roots[@]}"
 ```
 
 The other four collections still need additional stages. This run skips the intervening checks for moving objects, variants, connected parts and material damage, as well as the [later review](LIVE_REVIEW.md). The [historical five-product scores](FIVE_PRODUCT_PROGRESS.md) remain retrospective. Testing on the same images used during development cannot establish performance on unseen products.
+
+## Rechecking moving objects
+
+The default `fit_scenes` now also checks the texture of elongated parts and compares recentered compact parts with their nearest healthy examples. It learns the extent of the enclosure from normal photographs. If a partial object survives where an item appeared missing, the model can replace a broad warning with the local difference. Use `recheck=False` for the preceding table.
+
+Only screw bags qualified. The following values use masks from direct photo inference in both runs. The other four collections keep their predictions above.
+
+| Metric | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Screw bag logical Dice | 88.43% | 86.42% |
+| Screw bag structural Dice | 3.38% | 2.06% |
+| Screw bag combined Dice | 86.52% | 83.73% |
+| Logical photos touched | 59/137 | 60/137 |
+| Structural photos touched | 14/82 | 11/82 |
+| Mean combined Dice per defective bag | 26.63% | 25.26% |
+| All five pooled logical Dice | 80.17% | 79.59% |
+| All five pooled structural Dice | 41.49% | 42.74% |
+| All five pooled combined Dice | 77.04% | 76.50% |
+| All five mean combined Dice per defective photo | 33.18% | 33.54% |
+
+The broad enclosure predictions explain how pooled scores can improve while individual damage remains difficult. One fewer damaged bag had any overlap in each run, and the false alarm on healthy bag 012 persisted in run 7. Earlier classification of that bag produced five peaks. This recheck operates on three or four peaks, so it leaves that decision alone.
+
+To reproduce the new comparison, run the following command for each seed.
+
+```bash
+python -m normal_parts.live_grid_check --recheck 42 "${roots[@]}"
+```
