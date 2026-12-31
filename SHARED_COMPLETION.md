@@ -2583,3 +2583,31 @@ python -m normal_parts.path_student "${roots[@]}" --interruptions | cmp - normal
 python -m normal_parts.path_student_results "${roots[@]}"
 python -m unittest tests.test_path_student tests.test_straight_detail tests.test_paired_links
 ```
+
+## Discovering a path from color variation
+
+The neural tracker previously learned from centerlines supplied by the earlier thickness and brightness rules. We asked whether we could remove that dependency from both training and inspection. The [new experiment](normal_parts/path_palette.py) keeps the existing support finder. Between the two supports, the grid behind the product has similar colors across photographs. The connecting material changes color between examples.
+
+We count pixels of each color per column, grouping each channel into eight levels. We compare the current photograph with the average histogram from healthy training crops. Colors that occur more frequently in this photo receive more weight. A local average of that evidence supplies a first estimate of the path. We then estimate the typical color along it, measure how closely surrounding pixels match and use their weighted positions to refine the center. The median estimated width across the training set was ten pixels on the evaluation grid.
+
+The procedure produced approximate paths on all 360 healthy training photos and 60 validation photos. When we removed the training histogram and used color frequency alone, the dominant background prevented a usable estimate in all 60 validation photos. The two neural trackers differed from the new approximate paths by 0.26 / 0.31 pixels on average across validation photos. Those paths are training estimates, so this measures agreement with the estimates rather than independently annotated accuracy.
+
+We trained the centerline network and StripNet from scratch using the new paths. For a control we also used the color estimates directly during inspection. Each method calibrated its surface thresholds on healthy paths sampled by that method. The [recount](normal_parts/path_palette_results.py) starts both methods from the masks preceding the earlier wire surface experiments and preserves those earlier nonempty masks.
+
+| Connector method | Mean logical Dice (%) | Mean structural Dice (%) | Healthy alarms |
+|---|---:|---:|---:|
+| Previous neural tracker with old training labels | 84.78 / 84.99 | 61.90 / 61.91 | 0 / 0 |
+| Direct color estimates | 84.35 / 84.50 | 60.51 / 60.33 | 2 / 1 |
+| Neural tracker trained from color estimates | 84.59 / 84.85 | 62.14 / 61.87 | 0 / 0 |
+
+Pairs show seeds 42 and 7. The replacement removes the old centerline dependency with a small loss in mean logical Dice. Structural results were mixed. On connector 035, Dice improved from 54.34 / 78.22% to 73.12 / 85.68%. On 034 it fell from 71.24 / 69.54% to 66.29 / 64.61%. Both runs still overlapped 67 of 85 damaged photos. All 15 pooled thresholds passed, with no alarms on 575 healthy products.
+
+A second collection from cached images reproduced the recorded results byte for byte. With the old centerline function disabled, we trained the live predictor again and verified predicted area and overlap on all 312 connector photos per seed. We also independently recomputed the five-product metrics from saved counts.
+
+Only splicing connectors qualified. Product names and wire coordinates are absent from training. The algorithm still uses hand-designed support detection, color grouping and continuity assumptions. A uniformly colored product on a similar background might supply no useful contrast. Prior benchmark feedback informed the design, and the five-product metrics reuse earlier stage counts. This experiment does not establish blind generalization.
+
+```bash
+python -m normal_parts.path_palette "${roots[@]}" | cmp - normal_parts_path_palette_results.json
+python -m normal_parts.path_palette_results "${roots[@]}"
+python -m unittest tests.test_path_palette tests.test_path_student tests.test_straight_detail
+```
