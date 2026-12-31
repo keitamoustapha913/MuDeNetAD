@@ -93,10 +93,12 @@ def calibrate(classify, areas, valid):
     return proposals
 
 
-def fit_images(train, valid, seed=42, *, audit=False):
+def fit_images(train, valid, seed=42, *, audit=False, areas=None):
     if min(len(train), len(valid)) < 5:
         return None
-    areas = [a for a in change_regions.stable(train) if a[::4, ::4].any()]
+    if areas is None:
+        areas = change_regions.stable(train)
+    areas = [a for a in areas if a[::4, ::4].any()]
     if len(areas) < 2:
         return None
     proposals = calibrate(learn(train, areas, seed), areas, valid)

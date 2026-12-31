@@ -1482,3 +1482,22 @@ do
     python -m normal_parts.reflection_context_check --contrast --variants "$seed" "${roots[1]}"
 done
 ```
+
+## When a familiar material covers too much space
+
+The missed structural defect in breakfast box 037 contained dark pixels that also occur in healthy photographs. The unusual property was the size of the connected dark region. The material identity and extent checks now share the recurring regions discovered by the network trained on changes between healthy photographs.
+
+Inside each region we estimate the 0.5th, 1st, 2nd, 5th and 10th brightness percentiles on healthy training pixels. For each distinct brightness level, we record the largest connected area at or below it across healthy training and validation images. A new component must exceed those limits at two adjacent levels at the same location. We fill enclosed holes while staying inside the discovered region. The percentile choices, agreement rule and contour filling are engineered.
+
+Only breakfast boxes had multiple stable regions. A control that accepted a single level warned on healthy photo 014. Requiring agreement removed that warning. Of 14 proposals, 13 already had warnings, which we preserved. Photo 037 was the only new prediction. It covered 3,383 of 4,034 annotated pixels and included 3,408 extra pixels. Its Dice was 62.50%. The extra area remains a limitation.
+
+| Measure | Before (42 / 7) | After (42 / 7) |
+|---|---:|---:|
+| Breakfast structural photos with overlap | 77 / 77 | 78 / 78 |
+| Breakfast mean structural Dice (%) | 60.54 / 59.86 | 61.24 / 60.56 |
+| Five-product structural Dice (%) | 88.08 / 88.14 | 88.09 / 88.16 |
+| Defective photos with overlap out of 993 | 965 / 964 | 966 / 965 |
+
+The incremental audit matched 1,568 records at each seed, including all 575 healthy photos without warnings. All 15 pooled targets still passed at both seeds. The added stage itself uses a fixed region discovery procedure for both seeds. The improvement is one retrospective case.
+
+Run `python -m normal_parts.material_shade_check "${roots[@]}"` for both proposal sets or add `--without-shade` to the composition audit to disable the check.

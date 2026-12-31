@@ -6,6 +6,7 @@ import cv2 as cv
 import numpy as np
 
 from . import (
+    change_regions,
     conserved_types,
     interior_scales,
     live_shading,
@@ -14,6 +15,7 @@ from . import (
     material_outline_choice,
     material_regions,
     material_residual,
+    material_shade,
     pair_spacing,
     paired_instances,
     paired_links,
@@ -229,6 +231,7 @@ class Composition:
         intrusions=True,
         span_context=True,
         glints=True,
+        shade=True,
         learned_glints="contrast",
         gaps=True,
         landmarks=True,
@@ -371,9 +374,15 @@ class Composition:
                 check, shared = fitted
                 if check is not None:
                     checks.append(check)
+        areas = (
+            change_regions.stable(train)
+            if (origin or shade) and min(len(train), len(valid)) >= 5
+            else []
+        )
         if (
             origin
-            and (check := material_origin.fit_images(train, valid, seed)) is not None
+            and (check := material_origin.fit_images(train, valid, seed, areas=areas))
+            is not None
         ):
             checks.append(check)
         if cores:
@@ -404,6 +413,11 @@ class Composition:
             )
             if check is not None:
                 checks.append(check)
+        if (
+            shade
+            and (check := material_shade.fit(train, valid, areas=areas)) is not None
+        ):
+            checks.append(check)
         return cls(tuple(checks))
 
     def predict(self, image, prior):
