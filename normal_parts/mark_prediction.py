@@ -1,0 +1,124 @@
+"""Predict a hidden patch center and its uncertainty from healthy surfaces."""
+
+from dataclasses import dataclass
+
+import cv2 as cv
+import numpy as np
+import torch
+from torch import nn
+
+from .mark_contrast import proposals
+from .material_marks import discover
+
+
+def split(patches):
+    """Keep disjoint cells so no visible input contains a hidden center pixel."""
+    pixels = torch.from_numpy(np.stack(patches)).float().permute(0, 3, 1, 2) / 255
+    if pixels.shape[1:] != (3, 33, 21):
+        raise ValueError("Expected 33 by 21 color patches")
+    cells = nn.functional.avg_pool2d(pixels, 3)
+    core = torch.zeros(cells.shape[2:], dtype=torch.bool)
+    core[4:7, 2:5] = True
+    return cells[:, :, ~core].flatten(1), cells[:, :, core].flatten(1)
+
+
+@dataclass
+class Predictor:
+    net: nn.Module
+    input_mean: torch.Tensor
+    input_scale: torch.Tensor
+    target_mean: torch.Tensor
+    target_scale: torch.Tensor
+
+    @torch.no_grad()
+    def score(self, patches):
+        context, target = split(patches)
+        x = (context - self.input_mean) / self.input_scale
+        y = (target - self.target_mean) / self.target_scale
+        mean, log_var = self.net(x).chunk(2, dim=1)
+        error = (y - mean).square()
+        scaled = error * (-log_var.clamp(-6, 4)).exp()
+        return {
+            "error": error.mean(1).numpy(),
+            "scaled": scaled.mean(1).numpy(),
+        }
+
+
+@torch.random.fork_rng(devices=[])
+def fit(patches, seed, *, steps=1200):
+    if len(patches) < 2:
+        return None
+    torch.manual_seed(seed)
+    x, y = split(patches)
+    mx, sx = x.mean(0), x.std(0).clamp_min(0.01)
+    my, sy = y.mean(0), y.std(0).clamp_min(0.01)
+    x = (x - mx) / sx
+    y = (y - my) / sy
+    net = nn.Sequential(
+        nn.Linear(x.size(1), 128),
+        nn.SiLU(),
+        nn.Linear(128, 96),
+        nn.SiLU(),
+        nn.Linear(96, 2 * y.size(1)),
+    )
+    optimizer = torch.optim.AdamW(net.parameters(), lr=0.002)
+    for _ in range(steps):
+        ids = torch.randint(len(x), (128,))
+        mean, log_var = net(x[ids]).chunk(2, dim=1)
+        log_var = log_var.clamp(-6, 4)
+        loss = ((y[ids] - mean).square() * (-log_var).exp() + log_var).mean()
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+    return Predictor(net.eval(), mx, sx, my, sy)
+
+
+def second(scores):
+    """Require two distinct candidate centers to support a photo warning."""
+    return float(np.partition(scores, -2)[-2]) if len(scores) >= 2 else 0.0
+
+
+@dataclass
+class RepeatedError:
+    region: tuple
+    predictor: Predictor
+    limit: float
+    support: float
+
+    @classmethod
+    def fit(cls, train, valid, seed):
+        region = discover(train)
+        if region is None or not len(valid):
+            return None
+        patches = [p for im in train for _, p in proposals(im, region)]
+        model = fit(patches, seed)
+        if model is None:
+            return None
+        detector = cls(region, model, 0, 0)
+        peaks = [second(detector.scan(im)[1]) for im in valid]
+        if max(peaks) <= 0:
+            return None
+        detector.limit = max(peaks)
+        detector.support = float(np.quantile(peaks, 0.9))
+        return detector
+
+    def scan(self, image):
+        hits = proposals(image, self.region)
+        if not hits:
+            return [], np.empty(0)
+        return hits, self.predictor.score([p for _, p in hits])["scaled"]
+
+    def fill(self, image, prior):
+        if prior.any():
+            return prior
+        hits, scores = self.scan(image)
+        if second(scores) <= self.limit:
+            return prior
+        mask = np.zeros_like(prior, dtype="B")
+        for ((x, y, _), patch), score in zip(hits, scores, strict=True):
+            if score > self.support:
+                cv.circle(mask, (x, y), min(patch.shape[:2]) // 2, 1, -1)
+        return mask.astype(bool) & self.region[0]
+
+    def predict(self, image):
+        return self.fill(image, np.zeros(image.shape[:2], dtype=bool))

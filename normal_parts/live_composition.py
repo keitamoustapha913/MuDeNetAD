@@ -53,6 +53,7 @@ from .live_relationships import fit_materials, fit_partners
 from .live_review import Review
 from .live_surface import Surface
 from .live_texture import fit_texture
+from .mark_prediction import RepeatedError
 from .material_insert import Insert
 from .material_marks import Marks
 from .mixture_footprint import MixtureFootprints
@@ -240,6 +241,7 @@ class Composition:
         path_scratches=True,
         material_inserts=True,
         material_marks=True,
+        repeated_error=True,
         mark_mining=True,
         wide_marks=True,
         mark_outlines=True,
@@ -503,6 +505,10 @@ class Composition:
             )
             if footprints is not None:
                 checks.append(footprints.predict)
+        if repeated_error:
+            recovery = RepeatedError.fit(train, valid, seed)
+            if recovery is not None:
+                checks.append(recovery.fill)
         return cls(tuple(checks))
 
     def predict(self, image, prior):
