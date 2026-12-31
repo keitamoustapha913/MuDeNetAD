@@ -11,7 +11,17 @@ from normal_parts.live_evaluate import score
 
 
 def verify(base, report):
-    if set(report) == {"uniform", "hard"}:
+    if set(report) == {"limits", "positive", "total", "results"}:
+        expected = {"peak", "mass", "learned"}
+        if (
+            set(report["limits"]) != expected
+            or set(report["results"]) != expected
+            or not all(map(math.isfinite, report["limits"].values()))
+            or not 0 < report["positive"] < report["total"]
+        ):
+            raise ValueError("Invalid proposal comparison")
+        results = report["results"]
+    elif set(report) == {"uniform", "hard"}:
         for row in report.values():
             peaks = row["validation_peaks"]
             if not peaks or not all(map(math.isfinite, peaks)):
