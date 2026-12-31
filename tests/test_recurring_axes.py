@@ -45,3 +45,14 @@ class RecurringAxesTest(unittest.TestCase):
         self.assertIsNone(discover(a, np.zeros_like(b), 42))
         with self.assertRaises(ValueError):
             discover(a, b[:, :-1], 42)
+
+    def test_partial_highlight_is_not_a_divider(self):
+        x = [5, 27, 49, 71, 93, 115]
+        y = [7, 29, 51, 73]
+        a = panels(x, y, 0)
+        b = panels(x, y, 1)
+        b[:, 18, 30:90] = 255
+        axes = discover(a, b, 42, robust=True)
+        self.assertIsNotNone(axes)
+        for actual, expected in zip(axes, [x, y], strict=True):
+            np.testing.assert_array_equal(actual, expected)

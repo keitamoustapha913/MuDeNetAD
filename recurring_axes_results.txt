@@ -1,0 +1,20 @@
+pushpins original {"fixed": [[10, 69, 130, 189, 249, 309], [12, 68, 123, 178]], "periodic": [[10, 69, 130, 189, 249, 309], [12, 68, 123, 178]], "42": [[10, 69, 130, 189, 249, 309], [12, 68, 123, 178]], "gaps42": {"total": 310, "proposals": {"logical_anomalies/062": [939, 884, 1008], "logical_anomalies/063": [623, 511, 620], "logical_anomalies/064": [902, 826, 1008], "logical_anomalies/065": [881, 756, 990], "logical_anomalies/066": [988, 859, 1008], "logical_anomalies/067": [695, 493, 566], "logical_anomalies/068": [978, 814, 990], "logical_anomalies/069": [706, 590, 621], "logical_anomalies/076": [1820, 1338, 1554], "logical_anomalies/077": [1706, 1367, 1589], "logical_anomalies/078": [1952, 1744, 2016], "logical_anomalies/079": [2019, 1743, 1928], "logical_anomalies/080": [1255, 1112, 1230]}}, "7": [[10, 69, 130, 189, 249, 309], [12, 68, 123, 178]], "gaps7": {"total": 310, "proposals": {"logical_anomalies/062": [939, 887, 1008], "logical_anomalies/063": [623, 511, 633], "logical_anomalies/064": [902, 819, 1008], "logical_anomalies/065": [881, 768, 990], "logical_anomalies/066": [988, 861, 1008], "logical_anomalies/067": [695, 493, 562], "logical_anomalies/068": [978, 809, 990], "logical_anomalies/069": [706, 560, 631], "logical_anomalies/076": [1820, 1343, 1559], "logical_anomalies/077": [1706, 1422, 1589], "logical_anomalies/078": [1952, 1741, 2013], "logical_anomalies/079": [2019, 1745, 1926], "logical_anomalies/080": [1255, 1053, 1181]}}}
+pushpins dim {"fixed": [[10, 69, 130, 189, 249, 309], [12, 68, 123]], "periodic": [[10, 69, 130, 189, 249, 309], [12, 68, 123, 178]], "42": [[10, 69, 130, 189, 249, 309], [12, 68, 123, 178]], "7": [[10, 69, 130, 189, 249, 309], [12, 68, 123, 178]]}
+pushpins rotated {"fixed": [[12, 68, 123, 178], [10, 70, 130, 189, 250, 309]], "periodic": [[12, 68, 123, 178], [10, 70, 130, 189, 250, 309]], "42": [[12, 68, 123, 178], [10, 70, 130, 189, 250, 309]], "7": [[12, 68, 123, 178], [10, 70, 130, 189, 250, 309]]}
+pushpins quarter_size {"fixed": null, "periodic": [[2, 17, 32, 47, 62, 77], [3, 17, 30, 44]], "42": [[2, 17, 32, 47, 62, 77], [3, 17, 30, 44]], "7": [[2, 17, 32, 47, 62, 77], [3, 17, 30, 44]]}
+juice_bottle original {"fixed": null, "periodic": null, "42": null, "7": null}
+juice_bottle dim {"fixed": null, "periodic": null, "42": null, "7": null}
+juice_bottle rotated {"fixed": null, "periodic": null, "42": null, "7": null}
+juice_bottle quarter_size {"fixed": null, "periodic": null, "42": null, "7": null}
+breakfast_box original {"fixed": null, "periodic": null, "42": null, "7": null}
+breakfast_box dim {"fixed": null, "periodic": null, "42": null, "7": null}
+breakfast_box rotated {"fixed": null, "periodic": null, "42": null, "7": null}
+breakfast_box quarter_size {"fixed": null, "periodic": null, "42": null, "7": null}
+screw_bag original {"fixed": null, "periodic": null, "42": null, "7": null}
+screw_bag dim {"fixed": null, "periodic": null, "42": null, "7": null}
+screw_bag rotated {"fixed": null, "periodic": null, "42": null, "7": null}
+screw_bag quarter_size {"fixed": null, "periodic": null, "42": null, "7": null}
+splicing_connectors original {"fixed": null, "periodic": null, "42": null, "7": null}
+splicing_connectors dim {"fixed": null, "periodic": null, "42": null, "7": null}
+splicing_connectors rotated {"fixed": null, "periodic": null, "42": null, "7": null}
+splicing_connectors quarter_size {"fixed": null, "periodic": null, "42": null, "7": null}

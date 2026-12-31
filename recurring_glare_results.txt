@@ -1,0 +1,101 @@
+{
+  "reference": [
+    11,
+    68,
+    123,
+    177
+  ],
+  "trials_per_setting": 3,
+  "recovered": {
+    "1/0": {
+      "7": 3,
+      "42": 3,
+      "lower": 3,
+      "mean": 3,
+      "median": 3,
+      "robust42": 3,
+      "robust7": 3
+    },
+    "1/0.125": {
+      "7": 0,
+      "42": 0,
+      "lower": 3,
+      "mean": 0,
+      "median": 3,
+      "robust42": 3,
+      "robust7": 3
+    },
+    "1/0.25": {
+      "7": 0,
+      "42": 0,
+      "lower": 3,
+      "mean": 0,
+      "median": 3,
+      "robust42": 3,
+      "robust7": 3
+    },
+    "1/0.5": {
+      "7": 0,
+      "42": 0,
+      "lower": 3,
+      "mean": 0,
+      "median": 0,
+      "robust42": 3,
+      "robust7": 3
+    },
+    "1/1.0": {
+      "7": 0,
+      "42": 0,
+      "lower": 0,
+      "mean": 0,
+      "median": 0,
+      "robust42": 0,
+      "robust7": 0
+    },
+    "3/0": {
+      "7": 3,
+      "42": 3,
+      "lower": 3,
+      "mean": 3,
+      "median": 3,
+      "robust42": 3,
+      "robust7": 3
+    },
+    "3/0.125": {
+      "7": 0,
+      "42": 0,
+      "lower": 3,
+      "mean": 0,
+      "median": 3,
+      "robust42": 3,
+      "robust7": 3
+    },
+    "3/0.25": {
+      "7": 0,
+      "42": 0,
+      "lower": 3,
+      "mean": 0,
+      "median": 3,
+      "robust42": 3,
+      "robust7": 3
+    },
+    "3/0.5": {
+      "7": 0,
+      "42": 0,
+      "lower": 3,
+      "mean": 0,
+      "median": 0,
+      "robust42": 3,
+      "robust7": 3
+    },
+    "3/1.0": {
+      "7": 0,
+      "42": 0,
+      "lower": 0,
+      "mean": 0,
+      "median": 0,
+      "robust42": 0,
+      "robust7": 0
+    }
+  }
+}

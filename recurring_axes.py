@@ -42,7 +42,7 @@ def features(views):
 
 
 @torch.random.fork_rng(devices=[])
-def fit_axis(views, seed):
+def fit_axis(views, seed, *, robust=False):
     """Predict another scan line's brightness at the same coordinate."""
     torch.manual_seed(seed)
     x = features(views)
@@ -63,7 +63,12 @@ def fit_axis(views, seed):
     def estimate(images):
         with torch.no_grad():
             data = features(images)
-            response = net(data.flatten(-2)).squeeze(-1).mean((0, 1)).numpy()
+            responses = net(data.flatten(-2)).squeeze(-1)
+            if robust:
+                # A line should persist across scan lines, even in the lower tail.
+                response = responses.mean(0).quantile(0.25, dim=0).numpy()
+            else:
+                response = responses.mean((0, 1)).numpy()
             return periodic_peaks(response)
 
     return estimate
@@ -78,7 +83,7 @@ def refine(profile, axis):
     )
 
 
-def discover(train, valid, seed):
+def discover(train, valid, seed, *, robust=False):
     """Fit on healthy training data, validate separately and refine centers on the training mean."""
 
     def sample(images):
@@ -93,7 +98,7 @@ def discover(train, valid, seed):
         a, b = (
             (train, valid) if i == 0 else (train.swapaxes(1, 2), valid.swapaxes(1, 2))
         )
-        predict = fit_axis(a, seed)
+        predict = fit_axis(a, seed, robust=robust)
         axis = predict(a)
         check = predict(b)
         if (
@@ -103,7 +108,9 @@ def discover(train, valid, seed):
             or np.any(abs(axis - check) > np.diff(axis).min() / 2)
         ):
             return None
-        centers = refine(mean.mean(i), axis)
+        centers = refine(
+            np.quantile(mean, 0.25, axis=i) if robust else mean.mean(i), axis
+        )
         if np.any(np.abs(centers - axis) >= np.diff(axis).min() / 2):
             return None
         axes.append(centers)

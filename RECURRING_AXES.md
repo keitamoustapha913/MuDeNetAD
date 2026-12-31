@@ -19,3 +19,33 @@ python -B -m recurring_axes_check "${roots[@]}"
 ```
 
 The check compares the original fixed cutoffs, the spacing heuristic applied directly to mean brightness, and two neural fits. Each transformed condition repeats discovery on transformed normal images. A quarter-size image is one quarter as wide and one quarter as tall. The rotation is a quarter turn counterclockwise. These checks measure layout recovery only. The original view also feeds the learned axes directly to the [gap detector](DIVIDER_PRESENCE.md), bypassing the original grid selection and brightness alarm. The rest of the inspection system still uses the original grid routines.
+
+## Five collections and two starting seeds
+
+The [measurements](recurring_axes_results.txt) report the horizontal coordinates first and vertical coordinates second. Only the pushpin collection produced a grid. The other four collections yielded none for any method under any of the four conditions.
+
+| Tray condition | Original fixed cutoffs | Direct spacing check | Neural 42 and 7 |
+|---|---|---|---|
+| Original | 6 × 4 | 6 × 4 | 6 × 4 |
+| Half brightness | 6 × 3 | 6 × 4 | 6 × 4 |
+| Quarter turn | 4 × 6 | 4 × 6 | 4 × 6 |
+| Quarter size | No grid | 6 × 4 | 6 × 4 |
+
+Counts include the outer edges. The direct spacing check and both neural fits returned identical positions under each condition. This supports replacing the fixed thresholds. The experiment provides no evidence that the extra neural predictor improved these measurements.
+
+The experimental detector examined all 310 original test trays at both seeds. It outlined gaps on 13 trays. The annotation area, correct area and predicted area matched the previous presence experiment for each photograph, with mean Dice of 84.94% and 84.58% on those 13 trays. This measures the gap detector in isolation on a familiar benchmark. It does not update the five-product Dice scores.
+
+## When a bright streak looks like a divider
+
+Run `python -B -m recurring_glare "${roots[3]}"` for the [streak comparison](recurring_glare_results.txt). A bright patch can dominate an average even if it ends well before the opposite wall. The optional `robust=True` mode uses the 25th percentile across scan lines for both the predicted response and boundary refinement. A strong response must persist across most of the view.
+
+The [probe](recurring_glare.py) fits on 16 healthy trays, then inserts a white streak into the same position in 16 validation trays. It estimates row locations on that stack and compares them with the direct training estimate within two pixels. Each width and length has three placements, one between each consecutive pair of boundaries. These are repeated synthetic conditions on the same images. The probe isolates row estimation and refines on the edited stack. In ordinary discovery only training views refine the final centers.
+
+| Length across tray | Average, direct or neural | Median brightness | Lower quartile, direct or neural |
+|---|---:|---:|---:|
+| One eighth | 0/6 | 6/6 | 6/6 |
+| One quarter | 0/6 | 6/6 | 6/6 |
+| Half | 0/6 | 0/6 | 6/6 |
+| Full | 0/6 | 0/6 | 0/6 |
+
+Both one- and three-pixel thicknesses gave the same result. Both seeds recovered all 18 partial-streak layouts using the lower quartile. Direct brightness matched the neural predictor. All methods failed on the six full-width streaks. The aggregation change improved this synthetic check. On the full clean collection it shifted the first horizontal boundary from row 12 to 13 in both fits, so the clean gap results above apply only to the default mode.
