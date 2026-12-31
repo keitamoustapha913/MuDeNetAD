@@ -49,3 +49,5 @@ If the final mask on 080 is the reproduced color outline, the projected effect o
 | 7 | 91.57% | 91.71% | 88.80% | 89.61% |
 
 The change improves the outline of an already detected defect. It does not recover an entirely missed photograph.
+
+The [neural review experiment](MATERIAL_EVIDENCE.md) replaces the area and overlap conditions with learned texture evidence.

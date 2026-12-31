@@ -14,8 +14,8 @@ from normal_parts.logical_scan_check import count
 from normal_parts.role_vacancy_check import GROUPS
 
 
-def screen(root, seed, areas):
-    review = BoundaryReview.fit(
+def screen(root, seed, areas, reviewer=BoundaryReview):
+    review = reviewer.fit(
         load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
     )
     paths = {
@@ -50,11 +50,17 @@ def screen(root, seed, areas):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--learned", action="store_true")
     parser.add_argument("areas", type=Path)
     parser.add_argument("roots", nargs="+", type=Path)
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
+    reviewer = BoundaryReview
+    if args.learned:
+        from material_evidence import LearnedReview
+
+        reviewer = LearnedReview
     for seed, products in json.loads(args.areas.read_text()).items():
         if {p.name for p in args.roots} != products.keys():
             raise ValueError("Unexpected product set")
@@ -62,6 +68,6 @@ if __name__ == "__main__":
             print(
                 seed,
                 root.name,
-                json.dumps(screen(root, int(seed), products[root.name])),
+                json.dumps(screen(root, int(seed), products[root.name], reviewer)),
                 flush=True,
             )

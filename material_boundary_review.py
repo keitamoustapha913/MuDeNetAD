@@ -51,20 +51,20 @@ class BoundaryReview:
         return self.extend(image, prior)
 
 
-def reviewed_scene(scene, train, valid, seed):
+def reviewed_scene(scene, train, valid, seed, reviewer=BoundaryReview):
     """Return a scene with the review inside the aligned inspection frame."""
     from dataclasses import replace
 
     if scene.composition is None:
         raise ValueError("A fitted composition model is required")
-    review = BoundaryReview.fit(train, valid, seed)
+    review = reviewer.fit(train, valid, seed)
     if review is None:
         return scene
     checks = (*scene.composition.checks, review.predict)
     return replace(scene, composition=replace(scene.composition, checks=checks))
 
 
-def fit_reviewed_scenes(roots, seed):
+def fit_reviewed_scenes(roots, seed, reviewer=BoundaryReview):
     """Fit complete inspectors with no area archive or test inputs."""
     from normal_parts.data import load_normals
     from normal_parts.live_scene import fit_scenes
@@ -75,6 +75,7 @@ def fit_reviewed_scenes(roots, seed):
             load_normals(root / "train/good"),
             load_normals(root / "validation/good"),
             seed,
+            reviewer,
         )
 
 
@@ -90,6 +91,7 @@ if __name__ == "__main__":
     from normal_parts.live_inventory_check import measure
 
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--learned", action="store_true")
     parser.add_argument("seed", type=int)
     parser.add_argument("roots", nargs="+", type=Path)
     args = parser.parse_args()
@@ -97,7 +99,12 @@ if __name__ == "__main__":
         parser.error("Use distinct collection names")
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    models = fit_reviewed_scenes(args.roots, args.seed)
+    reviewer = BoundaryReview
+    if args.learned:
+        from material_evidence import LearnedReview
+
+        reviewer = LearnedReview
+    models = fit_reviewed_scenes(args.roots, args.seed, reviewer)
     rows = {
         root.name: measure(root, model)
         for root, model in zip(args.roots, models, strict=True)
