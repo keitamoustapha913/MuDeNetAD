@@ -15,16 +15,16 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Standalone experiment with learned components and engineered checks
 
-**Both training runs cleared all 15 pooled targets** in the [material boundary experiment](SHARED_COMPLETION.md#learning-the-boundary-between-materials). Each product exceeded 80% logical Dice, 85% structural Dice and 80% combined Dice. Pairs show primary seeds 42 and 7, with partners 13 and 91 for the local color check. The evaluation uses saved pixel counts from earlier stages and new measurements for the latest changes.
+**Both training runs cleared all 15 pooled targets** in the [aligned length experiment](SHARED_COMPLETION.md#checking-lengths-from-aligned-images). Each product exceeded 80% logical Dice, 85% structural Dice and 80% combined Dice. Pairs show primary seeds 42 and 7, with partners 13 and 91 for the local color check. The evaluation uses saved pixel counts from earlier stages and new measurements for the latest changes.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Mean structural Dice per damaged photo (%) |
 |---|---:|---:|---:|---:|
 | Juice bottle | 88.50 / 87.83 | 85.78 / 85.78 | 88.15 / 87.57 | 60.68 / 60.68 |
 | Breakfast box | 88.84 / 88.87 | 86.83 / 86.85 | 88.36 / 88.39 | 33.65 / 34.36 |
-| Screw bag | 90.12 / 88.15 | 85.19 / 85.52 | 90.02 / 88.10 | 75.80 / 76.27 |
+| Screw bag | 90.20 / 88.22 | 85.19 / 85.52 | 90.10 / 88.17 | 75.80 / 76.27 |
 | Pushpins | 94.16 / 94.23 | 85.16 / 85.36 | 94.02 / 94.09 | 80.65 / 80.89 |
 | Splicing connectors | 95.54 / 95.62 | 87.36 / 87.21 | 95.11 / 95.19 | 43.44 / 44.70 |
-| **All five** | **91.12 / 90.38** | **86.54 / 86.56** | **90.68 / 90.01** | **58.27 / 58.80** |
+| **All five** | **91.15 / 90.40** | **86.54 / 86.56** | **90.71 / 90.03** | **58.27 / 58.80** |
 
 A pale object might look normal on the tray but unusual in the cereal. The [patch experiment](SHARED_COMPLETION.md#remembering-where-colors-occur) learned which colors appeared near each position in healthy photos. It found some of the damage in ten more breakfast boxes, two more juice bottles and three more connectors. The same check made an incorrect prediction on one defective screw bag.
 
@@ -36,7 +36,7 @@ When a screw was shorter than either normal length, the detector used the other 
 
 We then replaced the duplicate-size rule with a network trained to predict a hidden length from the remaining pieces. It increased mean logical Dice per bag to 67.87 / 66.72% and localized 117 / 118 of 137 logical bags. Keeping the old rule alongside the network reached 120 / 120. The table follows the replacement to track how far learned decisions can take us. The shortened-part check at that stage still assumed two sizes.
 
-The latest network learns to predict how many pieces of each length are missing when several pieces are hidden. Using the usual locations of complete parts helped it ignore marks on the packaging. Both seeds recovered two more logical bags, raising mean logical Dice per bag to 69.65 / 68.50%. The new check still needs at least two recurring length classes. Only screw bags qualified.
+A second inventory network learns to predict how many pieces of each length are missing when several pieces are hidden. Using the usual locations of complete parts helped it ignore marks on the packaging. Both seeds recovered two more logical bags, raising mean logical Dice per bag to 69.65 / 68.50%. The new check still needs at least two recurring length classes. Only screw bags qualified.
 
 We measured fine texture in the original photos before shrinking them. This located four more damaged breakfast boxes and one more box with a logical problem. Measuring the same detail after shrinking recovered three of those four damaged boxes. Preserving resolution helped on one additional case.
 
@@ -46,9 +46,11 @@ A classifier learns which row a wire enters. From normal examples it learns whic
 
 The detector learned how much of a textured area is normally covered. Four breakfast boxes contained both expected ingredients but left unusually large parts of the tray exposed. Locating those gaps raised mean logical Dice per box from 71.76 / 71.82% to 75.91 / 75.96%.
 
-Five more boxes looked full but contained too much of one ingredient. Learning how far the boundary between ingredients normally moves raised mean logical Dice per breakfast box to 81.19 / 81.24%. The detector now overlaps 78 of 83 logical box defects. Across all 561 logical photos, giving every photo equal weight yields **80.68 / 80.29% mean logical Dice**. Screw bags remain below 80% on this measure.
+Five more boxes looked full but contained too much of one ingredient. Learning how far the boundary between ingredients normally moves raised mean logical Dice per breakfast box to 81.19 / 81.24%. The detector now overlaps 78 of 83 logical box defects.
 
-Pooled Dice gives large defects more influence. Across the five products, predictions touched 313 / 314 of 432 physical defects and 530 / 531 of 561 logical cases. Neither run flagged a healthy photo with the selected cutoff. Both runs missed 49 of 90 damaged breakfast boxes. For screw bags, 18 / 17 logical cases out of 137 had no overlap.
+A touching washer can make a short screw look longer. We trained a classifier on aligned pictures of normal parts to check the length estimated from the outline. It found seven / five previously missed bags. One earlier prediction became less precise in the second run. Mean logical Dice per bag rose to **73.23 / 71.48%**. Across all 561 logical photos, giving every photo equal weight yields **81.55 / 81.02% mean logical Dice**. Screw bags remain below 80% on this measure.
+
+Pooled Dice gives large defects more influence. Across the five products, predictions touched 313 / 314 of 432 physical defects and 537 / 536 of 561 logical cases. Neither run flagged a healthy photo with the selected cutoff. Both runs missed 49 of 90 damaged breakfast boxes. For screw bags, 11 / 12 logical cases out of 137 had no overlap.
 
 The narrowest pass was 85.1625% structural Dice on pushpins. The team used test errors to guide development. An independent evaluation is still needed. The standalone experiment includes hand-designed geometry and thresholds, and the longer-term goal of learning these decisions from normal images remains open.
 

@@ -2298,3 +2298,29 @@ python -m normal_parts.material_transition "${roots[@]}" | cmp - normal_parts_ma
 python -m normal_parts.material_transition_results "${roots[@]}"
 python -m unittest tests.test_material_transition
 ```
+
+## Checking lengths from aligned images
+
+In some missed bags a washer touches a screw. An outline can combine the two objects and suggest the wrong length. Requiring a stable outline at three contrast levels also discards real objects. We tested whether a [classifier trained on normal crops](normal_parts/length_alignment.py) could verify less stable outlines.
+
+We sample every third normal training photo. Only screw bags qualified. The two recurring lengths measured 113.55 and 165.29 pixels at the working resolution. The most common inventory contained one of each. We use its stable outlines to label crops, orienting them toward the brighter, wider end. A small convolutional network learns to distinguish the lengths. A separate network predicts each hidden length from the other observations.
+
+At inspection we accept outlines supported at two levels, require the learned number of items and check for a conflict with the hidden length predictions. We align each crop to median training examples by searching both directions, five angles and nine transverse positions. We reject duplicate centers closer than 32% of the shorter length. The classifier must agree with the outline classes. Its confidence multiplied by alignment similarity must exceed the maximum weakest-part score on healthy training and validation examples. We highlight the section between observed and expected endpoints.
+
+| Screw bag method | Mean logical Dice (%) | Logical photos touched out of 137 | Healthy alarms |
+|---|---:|---:|---:|
+| Previous | 69.65 / 68.50 | 119 / 120 | 0 / 0 |
+| Alignment alone on empty masks | 70.55 / 69.12 | 121 / 121 | 1 / 1 |
+| Median template agreement on empty masks | 70.55 / 69.12 | 121 / 121 | 0 / 0 |
+| Neural agreement on empty masks | 71.87 / 69.81 | 124 / 123 | 0 / 0 |
+| Neural agreement including small earlier masks | 73.23 / 71.48 | 126 / 125 | 0 / 0 |
+
+Pairs show seeds 42 and 7. Alignment alone flagged healthy bag 012 and lowered pooled structural Dice to 84.45 / 84.78%. The selected method allows replacement when the old mask covers less than two thirds of the proposed area. This cutoff was informed by benchmark errors. It recovered 008 and 023 in both runs, where earlier masks missed the defect entirely. At seed 7 it also improved 017 but reduced Dice on 019 from 50.46% to 45.54%. A correct inventory inferred from a misleading outline can still prevent the classifier from running.
+
+Two collections reproduced the saved measurements byte for byte. A separate replay of all four alternatives checked pooled scores against the [audit](normal_parts/length_alignment_results.py) using earlier saved counts. Only seven logical bag masks changed per seed. All 15 pooled targets still passed with no alarms on 575 healthy products. The other four products provide no evidence for transfer of this particular check. Independent testing remains necessary.
+
+```bash
+python -m normal_parts.length_alignment "${roots[@]}" | cmp - normal_parts_length_alignment_results.json
+python -m normal_parts.length_alignment_results "${roots[@]}"
+python -m unittest tests.test_length_alignment
+```
