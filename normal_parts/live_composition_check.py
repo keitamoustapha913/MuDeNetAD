@@ -286,7 +286,9 @@ def surplus_rows(rows, seed, *, confirm=True, constant=False):
     return result
 
 
-def overlay_rows(rows, *, breaks=None, interior=None, depth=None, origin=None, seed=42):
+def overlay_rows(
+    rows, *, breaks=None, interior=None, depth=None, origin=None, cores=None, seed=42
+):
     stages = [
         (name, mode)
         for name, mode in (
@@ -294,6 +296,7 @@ def overlay_rows(rows, *, breaks=None, interior=None, depth=None, origin=None, s
             ("interior_scales", interior),
             ("interior_depth", depth),
             ("material_origin", origin),
+            ("surface_core", cores),
         )
         if mode is not None
     ]
@@ -491,6 +494,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-relabel", action="store_true")
     parser.add_argument("--without-shorter", action="store_true")
     parser.add_argument("--without-origin", action="store_true")
+    parser.add_argument("--without-cores", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -525,6 +529,7 @@ if __name__ == "__main__":
         relabel=not args.without_relabel,
         shorter=not args.without_shorter,
         origin=not args.without_origin,
+        cores=not args.without_cores,
     )
     actual = {
         root.name: measure(root, model)
@@ -595,4 +600,6 @@ if __name__ == "__main__":
             expected = overlay_rows(expected, depth="clean")
     if not args.without_origin:
         expected = overlay_rows(expected, origin="triple", seed=args.seed)
+    if not args.without_cores:
+        expected = overlay_rows(expected, cores="bounded")
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

@@ -27,6 +27,7 @@ from . import (
     repeat_detail,
     repeated_subparts,
     surface_coherence,
+    surface_core,
     surface_film,
     texture_spread,
     variant_detail,
@@ -240,6 +241,7 @@ class Composition:
         relabel=True,
         shorter=True,
         origin=True,
+        cores=True,
         inventory=None,
     ):
         small, held = batch(thumbnail, train), batch(thumbnail, valid)
@@ -362,6 +364,8 @@ class Composition:
             origin
             and (check := material_origin.fit_images(train, valid, seed)) is not None
         ):
+            checks.append(check)
+        if cores and (check := surface_core.fit_images(train, valid)) is not None:
             checks.append(check)
         return cls(tuple(checks))
 
