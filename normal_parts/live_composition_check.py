@@ -593,6 +593,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-mark-outlines", action="store_true")
     parser.add_argument("--without-mark-revisit", action="store_true")
     parser.add_argument("--without-mixture-footprints", action="store_true")
+    parser.add_argument("--without-interior-confidence", action="store_true")
     parser.add_argument("--without-shared-coverage", action="store_true")
     parser.add_argument("--aligned-marks", action="store_true")
     parser.add_argument("--without-scratch-context", action="store_true")
@@ -653,6 +654,7 @@ if __name__ == "__main__":
         revisit_marks=not args.without_mark_revisit,
         mixture_footprints=not args.without_mixture_footprints,
         shared_coverage=not args.without_shared_coverage,
+        interior_confidence=not args.without_interior_confidence,
         aligned_marks=args.aligned_marks,
         scratch_context=not args.without_scratch_context,
         insert_context=not args.without_insert_context,
@@ -843,6 +845,10 @@ if __name__ == "__main__":
         expected = intrusion_rows(expected, read(report)[str(args.seed)])
     if not args.without_mixture_footprints:
         expected = footprint_rows(expected, read("mixture_footprint")[str(args.seed)])
+        if not args.without_interior_confidence:
+            expected = footprint_rows(
+                expected, read("mixture_confidence")[str(args.seed)]
+            )
         if not args.without_shared_coverage:
             expected = footprint_rows(
                 expected, read("mixture_occupancy")[str(args.seed)]

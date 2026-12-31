@@ -15,17 +15,30 @@ def coverage_floor(coverage):
     return max(0.5, float(q1 - 1.5 * (q3 - q1)))
 
 
+def interior_cutoff(scores):
+    """Halfway in log odds from the decision boundary to healthy interiors."""
+    if not scores:
+        return 0.5
+    mean = float(np.mean(scores))
+    if not 0.5 < mean < 1:
+        return 0.5
+    return float(np.sqrt(mean) / (np.sqrt(mean) + np.sqrt(1 - mean)))
+
+
 @dataclass
 class Footprint:
     part: np.ndarray
     field: object
     floor: float
     shared: tuple[object, float] | None = None
+    cutoff: float = 0.5
 
     def refine(self, image):
-        visible = (self.field(image) > 0.5) & self.part
+        scores = self.field(image)
+        visible = (scores > 0.5) & self.part
         if visible.sum() >= self.floor * self.part.sum():
-            return visible
+            confident = (scores > self.cutoff) & self.part
+            return confident if confident.any() else visible
         if self.shared is not None:
             field, floor = self.shared
             occupied = (field(image) > 0.5) & self.part
@@ -39,7 +52,7 @@ class MixtureFootprints:
     models: list
 
     @classmethod
-    def fit(cls, train, valid, seed, *, shared_coverage=True):
+    def fit(cls, train, valid, seed, *, shared_coverage=True, interior_confidence=True):
         if min(len(train), len(valid)) < 5:
             return None
         features = np.stack([material_regions.features(thumbnail(im)) for im in train])
@@ -58,8 +71,21 @@ class MixtureFootprints:
             field = material_extent.train(sample, part, seed, narrow=True)
             if field is None:
                 continue
-            coverage = [(field(im)[part] > 0.5).mean() for im in valid]
-            models.append(Footprint(part, field, coverage_floor(coverage)))
+            core = material_extent.distance(part) > 16
+            coverage, confidence = [], []
+            for im in valid:
+                scores = field(im)
+                coverage.append((scores[part] > 0.5).mean())
+                if interior_confidence and core.any():
+                    confidence.append(scores[core].mean())
+            models.append(
+                Footprint(
+                    part,
+                    field,
+                    coverage_floor(coverage),
+                    cutoff=interior_cutoff(confidence),
+                )
+            )
         if shared_coverage and models:
             # Fit one foreground field per connected group of adjacent materials.
             groups = {j: {j} for j in shared}

@@ -16,9 +16,22 @@ from .mixture_footprint import MixtureFootprints
 from .role_vacancy_check import GROUPS
 
 
-def audit(root, train, valid, seed, *, rotate=False, shared_coverage=True):
+def audit(
+    root,
+    train,
+    valid,
+    seed,
+    *,
+    rotate=False,
+    shared_coverage=True,
+    interior_confidence=True,
+):
     detector = MixtureFootprints.fit(
-        train, valid, seed, shared_coverage=shared_coverage
+        train,
+        valid,
+        seed,
+        shared_coverage=shared_coverage,
+        interior_confidence=interior_confidence,
     )
     if detector is None:
         return None
@@ -47,6 +60,7 @@ def audit(root, train, valid, seed, *, rotate=False, shared_coverage=True):
         records.append(
             {
                 "floor": model.floor,
+                "cutoff": model.cutoff,
                 "shared_floor": model.shared[1] if model.shared else None,
                 "area": int(model.part.sum()),
                 "candidates": candidates,
@@ -63,6 +77,7 @@ if __name__ == "__main__":
         action="store_true",
         help="Refit on rotated photos and reverse rotation for scoring",
     )
+    parser.add_argument("--without-interior-confidence", action="store_true")
     parser.add_argument("--without-shared-coverage", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
@@ -89,6 +104,7 @@ if __name__ == "__main__":
                             seed,
                             rotate=args.rotate,
                             shared_coverage=not args.without_shared_coverage,
+                            interior_confidence=not args.without_interior_confidence,
                         ),
                     ],
                     allow_nan=False,

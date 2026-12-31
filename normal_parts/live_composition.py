@@ -246,6 +246,7 @@ class Composition:
         revisit_marks=True,
         mixture_footprints=True,
         shared_coverage=True,
+        interior_confidence=True,
         aligned_marks=False,
         scratch_context=True,
         insert_context=True,
@@ -494,7 +495,11 @@ class Composition:
                 checks.append(marks.fill)
         if mixture_footprints:
             footprints = MixtureFootprints.fit(
-                train, valid, seed, shared_coverage=shared_coverage
+                train,
+                valid,
+                seed,
+                shared_coverage=shared_coverage,
+                interior_confidence=interior_confidence,
             )
             if footprints is not None:
                 checks.append(footprints.predict)

@@ -87,3 +87,24 @@ class MixtureFootprintTests(unittest.TestCase):
         model = mf.Footprint(self.part, self.field, 0.75, (shared, 0.9))
         np.testing.assert_array_equal(model.refine(None), self.part)
         shared.assert_not_called()
+
+    def test_confidence_uses_half_of_healthy_log_odds(self):
+        self.assertAlmostEqual(mf.interior_cutoff([0.85, 0.95]), 0.75)
+        for scores in ([], [0.2], [0.5], [1.0]):
+            self.assertEqual(mf.interior_cutoff(scores), 0.5)
+
+    def test_low_confidence_edges_count_for_presence_only(self):
+        scores = np.full(self.part.shape, 0.65)
+        scores[3:9] = 0.95
+        self.field.return_value = scores
+        shared = Mock()
+        model = mf.Footprint(self.part, self.field, 0.75, (shared, 0.9), cutoff=0.8)
+        np.testing.assert_array_equal(model.refine(None), self.part & (scores > 0.8))
+        shared.assert_not_called()
+
+    def test_no_confident_interior_preserves_visible_warning(self):
+        scores = np.full(self.part.shape, 0.65)
+        scores[:2] = 0.1
+        self.field.return_value = scores
+        model = mf.Footprint(self.part, self.field, 0.75, cutoff=0.8)
+        np.testing.assert_array_equal(model.refine(None), self.part & (scores > 0.5))
