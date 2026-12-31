@@ -16,6 +16,7 @@ from . import change_regions, surface_choice, surface_indent
 from .data import load_normals, read
 from .logical_scan_check import count
 from .role_vacancy_check import GROUPS
+from .surface_palette import Palette
 
 
 def describe(image, chromatic=False):
@@ -180,17 +181,18 @@ def inspector(root, seed):
     return combine(first, second, seed)
 
 
-def fit_images(train, valid, seed):
+def fit_images(train, valid, seed, *, refine=False):
     """Reuse the learned material for both scales of edge inspection."""
     mask = change_regions.select(train)
     if mask is None or min(mask.shape) < 96:
         return None
     broad = learn_region(train, valid, mask, (seed,), False, 42, 9)
     local = learn_region(train, valid, mask, (seed,), True, 42, 3)
-    return combine(broad, local, seed)
+    palette = Palette.fit(train, valid, mask) if refine else None
+    return combine(broad, local, seed, palette)
 
 
-def combine(first, second, seed):
+def combine(first, second, seed, palette=None):
     def inspect(im, previous):
         if previous.any():
             return previous
@@ -200,7 +202,8 @@ def combine(first, second, seed):
             value = predict(im).get(str(seed))
             return None if value is None else (value[0], limits[str(seed)], value[1])
 
-        return choose(previous, proposal(first), proposal(second))
+        result = choose(previous, proposal(first), proposal(second))
+        return result if palette is None else palette.refine(im, result)
 
     return inspect
 

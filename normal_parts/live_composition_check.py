@@ -405,6 +405,29 @@ def edge_rows(rows, seed):
     }
 
 
+def palette_rows(rows, seed, report):
+    if rows.keys() != report.keys():
+        raise ValueError("Unexpected palette collections")
+    for product, record in report.items():
+        if record is None:
+            continue
+        for key, (old, new) in record["changes"][str(seed)].items():
+            total, masks = rows[product][key]
+            # An earlier detector already claimed this image.
+            if masks[0][1]:
+                continue
+            if old != [total, *masks[-1]] or new[0] != total:
+                raise ValueError(f"{product}/{key}: edge outline mismatch")
+            if not (
+                0 < new[2] <= old[2]
+                and 0 <= new[1] <= min(old[1], new[2])
+                and old[1] - new[1] <= old[2] - new[2]
+            ):
+                raise ValueError("Invalid subset counts")
+            rows[product][key] = total, [masks[-1], new[1:]]
+    return rows
+
+
 def shading_rows(rows, seed):
     names = ("indent_plain", "indent_results", "indent_partners", f"agreement_{seed}")
     stages = [
@@ -569,6 +592,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-landmarks", action="store_true")
     parser.add_argument("--without-shading", action="store_true")
     parser.add_argument("--without-edge-detail", action="store_true")
+    parser.add_argument("--without-surface-palette", action="store_true")
     parser.add_argument("--without-material-outlines", action="store_true")
     parser.add_argument("--without-pose-counts", action="store_true")
     parser.add_argument("--without-exchanges", action="store_true")
@@ -629,6 +653,7 @@ if __name__ == "__main__":
         landmarks=not args.without_landmarks,
         shading=not args.without_shading,
         edge_detail=not args.without_edge_detail,
+        surface_palette=not args.without_surface_palette,
         material_outlines=not args.without_material_outlines,
         pose_counts=not args.without_pose_counts,
         exchanges=not args.without_exchanges,
@@ -678,6 +703,8 @@ if __name__ == "__main__":
         expected = shading_rows(expected, args.seed)
     if not args.without_edge_detail:
         expected = edge_rows(expected, args.seed)
+        if not args.without_surface_palette:
+            expected = palette_rows(expected, args.seed, read("surface_palette"))
     if not args.without_material_outlines:
         expected = material_outline_rows(expected, args.seed)
     if not args.without_pose_counts:

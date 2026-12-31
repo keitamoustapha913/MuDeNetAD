@@ -1922,3 +1922,38 @@ Among the remaining real misses, structural 049, 052, 069 and 074 first had a ce
 Extra real proposals on 031 at both seeds and 021 at seed 7 already had prior warnings. On 021 the new outline covered 431 of 499 true pixels with 445 predicted, whereas the existing prediction covered all 499 with 1,431 predicted. This is a potential refinement opportunity, though other proposals on already flagged photos have poor coverage. We kept the existing priority rule.
 
 Only breakfast boxes qualified. Fresh fits on previously empty breakfast inputs matched both incremental replays. All 15 pooled thresholds held with zero alarms on 575 healthy photos. The 973 / 972 overlapping defective images and final benchmark counts are unchanged. Other stages reuse archived measurements.
+
+## Refining the outline of a reflective insert
+
+Four missed surface cuts had a candidate in the correct region but received low scores. An exploratory classifier trained on curved synthetic shadows with a bright edge failed to separate those cuts from healthy seams at seeds 42 and 7. Tripling the field of view also failed and one healthy score exceeded the calibration maximum. Neither variant was deployed.
+
+A separate error was visible on breakfast structural 021. The edge detector covered the entire insert but included a large area of surrounding packaging. We retained its learned material selection and used healthy training pixels to count combinations of maximum channel intensity and channel spread. In a 15 × 15 neighborhood, the largest number of unseen combinations on healthy validation images was 18. We consider trimming only above that limit and only inside a new edge warning. Previously accepted masks bypass the check.
+
+We smooth log frequencies, split high and low frequencies within the warning using Otsu's method, then keep low-frequency components containing unseen pixels. A control on exact synthetic outlines exposed a failure. Trimming every eligible mask reduced their mean Dice from 100% to 89.29%. We now generate grayscale inserts of varying size, orientation and brightness on normal training photos, with known exact outlines. The smallest fraction retained by trimming a changed exact outline was 60.66%. We preserve the original unless the proposed fraction falls below that reference. With no calibration examples we leave the warning alone.
+
+Four additional standalone edge proposals on 014, 046, 048 and 070 would have lost substantial real damage. Earlier stages already supplied masks on those photos. To protect the individual detector we require higher brightness variation inside the proposed reflective insert than in the material being removed. This comparison and the neighborhood scale are engineered. Test inspection influenced these choices.
+
+| Structural 021 at seeds 42 / 7 | Before | After |
+|---|---:|---:|
+| Correct pixels out of 499 | 499 / 499 | 444 / 446 |
+| Predicted pixels | 1,341 / 1,431 | 466 / 469 |
+| Incorrectly included pixels | 842 / 932 | 22 / 23 |
+| Dice (%) | 54.24 / 51.71 | 92.02 / 92.15 |
+
+| Mean Dice on 62 synthetic validation edits (%) | Starting outline | Unrestricted trim | Final decision |
+|---|---:|---:|---:|
+| Exact | 100.00 | 89.29 | 100.00 |
+| Expanded by six pixels per side | 57.52 | 95.25 | 92.32 |
+
+The final decision improved 57 expanded outlines and preserved the other five. These controls supply a starting outline deliberately. They measure refinement independently from detection.
+
+| Incremental measurement at seeds 42 / 7 | Before | After |
+|---|---:|---:|
+| Breakfast structural mean Dice (%) | 64.78 / 64.03 | 65.20 / 64.48 |
+| Breakfast structural pooled Dice (%) | 89.21 / 89.24 | 89.24 / 89.26 |
+| Five-product structural mean Dice (%) | 74.41 / 74.27 | 74.50 / 74.36 |
+| Five-product structural pooled Dice (%) | 88.47 / 88.48 | 88.48 / 88.49 |
+
+The archived comparison used fresh edge fits, then reapplied the final decision to every changed candidate. A separate scan checked all breakfast photos above the healthy color density limit. Only breakfast boxes qualified, and only 021 changed at each seed. The five-product replay reused earlier measurements for other stages. All 15 pooled thresholds passed, with 973 / 972 of 993 defective photos overlapping and all 575 healthy photos clear. The gain comes from one retrospective case and includes a loss of 55 / 53 true pixels.
+
+Run `python -m normal_parts.surface_palette_check "${roots[@]}"` to fit the edge detectors and measure the final decision. The control means follow the column order above. Use `--without-surface-palette` in the live composition audit for the previous behavior.

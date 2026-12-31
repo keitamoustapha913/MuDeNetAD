@@ -255,6 +255,7 @@ class Composition:
         landmarks=True,
         shading=True,
         edge_detail=True,
+        surface_palette=True,
         material_outlines=True,
         pose_counts=True,
         exchanges=True,
@@ -323,7 +324,12 @@ class Composition:
             checks.append(check)
         if (
             edge_detail
-            and (check := surface_coherence.fit_images(train, valid, seed)) is not None
+            and (
+                check := surface_coherence.fit_images(
+                    train, valid, seed, refine=surface_palette
+                )
+            )
+            is not None
         ):
             checks.append(check)
         if material_outlines:
