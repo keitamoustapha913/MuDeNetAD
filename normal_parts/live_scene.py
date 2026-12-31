@@ -12,6 +12,7 @@ from .live_composition import Composition
 from .live_grid import Grid
 from .live_inventory import Inventory, learn
 from .live_mobile import MobileReview
+from .scene_lighting import Lighting
 
 
 @dataclass
@@ -22,6 +23,7 @@ class Scene:
     grid: Grid | None = None
     mobile_review: MobileReview | None = None
     composition: Composition | None = None
+    lighting: Lighting | None = None
 
     @classmethod
     def fit(cls, root, inventory, seed):
@@ -37,6 +39,8 @@ class Scene:
         )
 
     def predict(self, image):
+        if self.lighting is not None:
+            image = self.lighting(image)
         mask = self.shortage(image, self.inventory.predict(image))
         if self.extent is not None:
             (_, high, empty), score = self.extent
@@ -57,6 +61,7 @@ def fit_scenes(
     seed,
     *,
     recheck=True,
+    lighting=False,
     composition=True,
     decoder=True,
     lengths=True,
@@ -125,12 +130,16 @@ def fit_scenes(
                 seed,
             )
         scene.grid = Grid.learn(root, seed)
-        if composition:
+        if composition or lighting:
+            train = load_normals(root / "train/good")
             valid = load_normals(root / "validation/good")
+            if lighting:
+                scene.lighting = Lighting.fit(train, valid, seed)
+        if composition:
             if decoder and scene.inventory.layout is not None:
                 scene.inventory.layout = upgrade(scene.inventory.layout, valid, seed)
             scene.composition = Composition.fit(
-                load_normals(root / "train/good"),
+                train,
                 valid,
                 seed,
                 lengths=lengths,

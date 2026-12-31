@@ -2010,3 +2010,34 @@ The learned inventory was two components of each of two types. The test perturba
 On unmodified photos both seeds kept the original screw-bag view and rejected the other four inventories after neural calibration. The input to the accepted detector and its thresholds stayed the same. No Dice gain is claimed. Training the rejected candidates adds computation. The separate angular damage check still uses its original eligibility rule.
 
 Run `python -m normal_parts.mobile_selection_check "${roots[@]}"` for the five original collections. Repeat with `--gain 0.30 "${roots[2]}"` and `--gain 0.35 "${roots[2]}"` in place of the five roots for the stress tests.
+
+## When the lighting changes after training
+
+We fitted the compact inventory on ordinary healthy photos. Multiplying each test image by a random factor from 0.70 to 1.30 and clipping to eight bits caused large false warnings. At seeds 42 / 7 this stage alone flagged 8 / 9 of 122 healthy bags, up from 0 / 1. The perturbation is applied to the color image at the detector input. Training and validation use the original lighting.
+
+We learned a brightness reference for each cell of a 24 × 24 grid from normal training images. The first attempt concentrated nearly all the weight on one cell. The revised fit randomly hides about 90% of the grid, uses a penalty against concentrated weights and trains on artificial exposure changes applied before computing cell averages. The objective is to recover the known multiplier. At inference we use the weighted median of brightness ratios. A correction requires a shift beyond twice the largest healthy calibration deviation, agreement on direction across four quarters and a multiplier within the simulated training range. These safeguards are engineered. The method cannot restore detail lost to clipping.
+
+| Mean absolute multiplier error × 100 at seeds 42 / 7 | Uncorrected | Uniform with safeguards | Learned with safeguards | Original images changed |
+|---|---:|---:|---:|---:|
+| Juice bottle | 14.72 | 12.52 | 5.15 / 5.06 | 0 / 0 |
+| Breakfast box | 15.03 | 4.29 | 11.57 / 11.47 | 0 / 0 |
+| Screw bag | 14.69 | 7.71 | 3.32 / 3.35 | 0 / 0 |
+| Pushpins | 14.74 | 4.88 | 5.75 / 5.66 | 3 / 6 |
+| Splicing connectors | 14.74 | 10.04 | 7.64 / 6.21 | 0 / 0 |
+
+All 1,568 original photos and their altered copies were checked. The learned estimate before safeguards improved on uniform weighting for breakfast boxes (1.45 / 1.39 versus 2.53), but the conservative calibration blocked many helpful corrections. The affected original photos were structurally defective pushpin trays.
+
+### Compact inventory in isolation
+
+| Screw bags at seeds 42 / 7 | Original | Shifted | Uniform correction | Learned correction |
+|---|---:|---:|---:|---:|
+| Logical pooled Dice (%) | 59.91 / 64.60 | 56.67 / 56.38 | 59.25 / 62.22 | 59.87 / 63.41 |
+| Combined pooled Dice (%) | 55.68 / 60.82 | 52.32 / 51.13 | 56.26 / 57.13 | 56.27 / 59.17 |
+| Mean combined Dice per defective photo (%) | 17.83 / 18.64 | 19.13 / 18.51 | 18.47 / 18.21 | 18.68 / 18.44 |
+| Defective photos with overlap out of 219 | 59 / 61 | 70 / 75 | 61 / 65 | 61 / 61 |
+| Healthy warnings | 0 / 1 | 8 / 9 | 2 / 1 | 1 / 1 |
+| Photos with changed pixel counts versus original | 0 / 0 | 38 / 42 | 16 / 16 | 12 / 11 |
+
+The learned correction improved pooled logical Dice and reduced false alarms, but lost some overlap. Of the 13 / 17 cases losing overlap, 10 / 13 had previously triggered a broad 110,148-pixel warning. Some covered large real defects. Logical pixel precision rose from 68.45 / 62.73 to 87.93 / 88.08 percent, while recall fell from 48.35 / 51.20 to 45.39 / 49.54 percent. This isolated stage omits the other detectors and their later reviews. It cannot establish an improvement for the complete pipeline.
+
+Keep lighting correction experimental with `fit_scenes(roots, seed, lighting=True)`. The default remains off. Run `python -m normal_parts.scene_lighting_check "${roots[@]}"` for the first table, or `python -m normal_parts.scene_lighting_check --inventory "${roots[2]}"` for the second. Use `--full --seed 42` with all five roots for the full model comparison. Each metric array reports pooled Dice, mean Dice, overlapping photos and healthy warnings. Gain errors list the initial error, uniform and learned estimates, then both estimates after safeguards.
