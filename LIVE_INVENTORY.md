@@ -127,7 +127,7 @@ Run the full comparison through this stage with the same roots and environment a
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-lengths "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-lengths --without-surfaces "$seed" "${roots[@]}"
 done
 ```
 
@@ -159,6 +159,34 @@ No earlier overlapping prediction became a complete miss. The other four product
 | Healthy alarms | 0/575 | 1/575 |
 
 Use the same environment and collection order as above. The default `fit_scenes` includes the length checks. Use `lengths=False` for the preceding comparison.
+
+```bash
+for seed in 42 7
+do
+    python -m normal_parts.live_composition_check --without-surfaces "$seed" "${roots[@]}"
+done
+```
+
+## Separating exposed material from labels and loose parts
+
+A change in the liquid can leave both labels intact. On collections with stable appearance groups the model estimates which pixels vary across groups and removes the two matched label areas from a widespread color warning. On collections with a moving inventory it learns the appearance of occupied areas, then inspects what remains unexplained. A separate network practices distinguishing healthy colors from synthetic tints on every collection. It can add an outline when the earlier checks found nothing. Healthy validation photos set the limits for unusual color and residual area.
+
+We fitted these checks on healthy photographs and ran them on masks from the previously fitted detector after print detail and before the four length checks. Predicted areas and overlap counts matched the selected replay for all 1,568 photographs in both runs. The following comparison uses the same test photographs as the previous experiments. Each pair reports seeds 42 and 7.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Damaged photos with overlap |
+|---|---:|---:|---:|---:|
+| Juice bottle | 88.50 / 87.83 | 85.56 / 85.56 | 88.13 / 87.54 | 68 / 68 of 94 |
+| Breakfast box | 87.71 / 87.75 | 86.06 / 86.07 | 87.32 / 87.35 | 24 / 24 of 90 |
+| Screw bag | 89.18 / 87.17 | 63.76 / 65.99 | 88.72 / 86.82 | 54 / 51 of 82 |
+| Pushpins | 94.16 / 94.23 | 85.16 / 85.36 | 94.02 / 94.09 | 81 / 81 of 81 |
+| Splicing connectors | 94.28 / 94.26 | 86.92 / 86.75 | 93.90 / 93.88 | 39 / 40 of 85 |
+| All five | 90.31 / 89.53 | 84.73 / 84.85 | 89.78 / 89.10 | 266 / 264 of 432 |
+
+Both runs passed 14 of 15 pooled thresholds. The remaining gap was physical damage in screw bags. Mean combined Dice per defective photo rose to 66.45% / 66.10%. Logical overlap reached 524 / 523 of 561 photos. Healthy warnings stayed at zero / one of 575. The high pooled breakfast score still hides 66 complete physical misses in each run.
+
+The residue proposal on logical bag 060 displaced a length prediction that had covered only 14 of 7,368 annotated pixels. Running length checks first and protecting all existing masks in a count replay retained that slight overlap but reduced bag structural Dice to 59.86% / 62.10%. We kept the stronger structural result. The order and decision rules were selected retrospectively.
+
+Run the comparison from healthy photographs with the environment and roots above. Use `surfaces=False` in `fit_scenes` to omit the three checks.
 
 ```bash
 for seed in 42 7

@@ -34,7 +34,9 @@ class CompositionTests(unittest.TestCase):
             patch.object(composition, "fit_material", return_value=None),
             patch.object(composition, "fit_damage", return_value=None),
         ):
-            model = composition.Composition.fit(self.image[None], self.image[None], 42)
+            model = composition.Composition.fit(
+                self.image[None], self.image[None], 42, surfaces=False
+            )
         self.assertFalse(model.checks)
 
     def test_reverse_polarity_and_scale(self):

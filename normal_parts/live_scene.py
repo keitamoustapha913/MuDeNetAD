@@ -51,7 +51,9 @@ class Scene:
         return mask
 
 
-def fit_scenes(roots, seed, *, recheck=True, composition=True, lengths=True):
+def fit_scenes(
+    roots, seed, *, recheck=True, composition=True, lengths=True, surfaces=True
+):
     roots = list(roots)
     inventories = learn(roots, seed)
     models = [
@@ -73,5 +75,6 @@ def fit_scenes(roots, seed, *, recheck=True, composition=True, lengths=True):
                 load_normals(root / "validation/good"),
                 seed,
                 lengths=lengths,
+                surfaces=surfaces,
             )
     return models

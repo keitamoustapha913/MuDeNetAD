@@ -152,18 +152,23 @@ def propose(im, peaks, parts, prob, lengths, margin, threshold=0.5):
 
 def fit_geometry(root, *, radius_scale=4):
     paths = sorted(root.glob("train/good/*.png"))
-    sample = np.stack([mobile.gray(p) for p in paths[:64]])
+
+    def read(p):
+        return cv.cvtColor(mobile.read(p), cv.COLOR_BGR2GRAY)
+
+    return geometry(paths, mobile.gray, read, radius_scale=radius_scale)
+
+
+def geometry(paths, gray, read, *, radius_scale=4):
+    sample = np.stack([gray(p) for p in paths[:64]])
     spec = mobile.discover(sample)
     if spec[0] < 0.6 or spec[1] != 1:
         return None
-    train = np.stack([mobile.gray(p) for p in paths])
+    train = np.stack([gray(p) for p in paths])
     found = spectrum.discover(train, spec)
     if found is None:
         return None
     level, lengths, pairs = found
-
-    def read(p):
-        return cv.cvtColor(mobile.read(p), cv.COLOR_BGR2GRAY)
 
     raw = [read(p) for p in paths]
     margin = spectrum.margins(train, raw, spec, radius_scale=radius_scale)

@@ -13,6 +13,9 @@ from . import (
     length_completion_results,
     length_continuity_results,
     length_recovery_results,
+    mobile_surround_results,
+    tint_contrast_results,
+    variant_visibility_results,
 )
 from .live_inventory_check import compare, measure
 from .live_scene import fit_scenes
@@ -41,6 +44,20 @@ def historical(truth, seed):
         mixture_source.reset(token)
 
 
+def surface_rows(rows, seed):
+    for name, module in (
+        ("variant_visibility", variant_visibility_results),
+        ("mobile_surround", mobile_surround_results),
+        ("tint_contrast", tint_contrast_results),
+    ):
+        with lzma.open(f"normal_parts_{name}_results.json.xz") as f:
+            records = json.load(f)[str(seed)]
+        if records.keys() != rows.keys():
+            raise ValueError("Unexpected surface collections")
+        rows = {p: module.extend(items, records[p]) for p, items in rows.items()}
+    return rows
+
+
 def length_rows(rows, seed):
     completed = read("length_completion")
     recovered = read("length_recovery")
@@ -65,15 +82,23 @@ if __name__ == "__main__":
     parser.add_argument("seed", type=int, choices=(42, 7))
     parser.add_argument("roots", nargs="+", type=Path)
     parser.add_argument("--without-lengths", action="store_true")
+    parser.add_argument("--without-surfaces", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    scenes = fit_scenes(args.roots, args.seed, lengths=not args.without_lengths)
+    scenes = fit_scenes(
+        args.roots,
+        args.seed,
+        lengths=not args.without_lengths,
+        surfaces=not args.without_surfaces,
+    )
     actual = {
         root.name: measure(root, model)
         for root, model in zip(args.roots, scenes, strict=True)
     }
     expected = historical(annotations(args.roots), args.seed)
+    if not args.without_surfaces:
+        expected = surface_rows(expected, args.seed)
     if not args.without_lengths:
         expected = length_rows(expected, args.seed)
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))
