@@ -16,14 +16,16 @@ from .logical_scan_check import count
 from .pose_exchange import Revision, comparable
 
 
-def measure(root, *, offsets=True):
+def measure(root, *, offsets=True, calibrate=False):
     train = [ps.read(p) for p in sorted(root.glob("train/good/*.png"))[::3]]
     data = prepare_sample(train, paired=False)
     valid = [ps.read(p) for p in sorted(root.glob("validation/good/*.png"))]
     trained = ps.learn_prepared(data, valid)
     if trained is None:
         return None
-    detector = Revision.fit(data, trained, valid=valid if offsets else None)
+    detector = Revision.fit(
+        data, trained, valid=valid if offsets else None, calibrate=calibrate
+    )
     result = {}
     for group in ps.GROUPS:
         for path in sorted((root / "test" / group).glob("*.png")):
@@ -61,12 +63,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     parser.add_argument("--without-offsets", action="store_true")
+    parser.add_argument("--calibrate", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     print(
         json.dumps(
-            {r.name: measure(r, offsets=not args.without_offsets) for r in args.roots},
+            {
+                r.name: measure(
+                    r, offsets=not args.without_offsets, calibrate=args.calibrate
+                )
+                for r in args.roots
+            },
             separators=(",", ":"),
         )
     )

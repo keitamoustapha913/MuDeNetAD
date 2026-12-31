@@ -228,6 +228,7 @@ class Composition:
         pose_counts=True,
         exchanges=True,
         offsets=True,
+        calibrated_exchange=True,
         overlays=True,
         breaks=True,
         interiors=True,
@@ -299,7 +300,10 @@ class Composition:
                     checks.append(pose_shortfall.predictor(poses, seed))
                 if exchanges or surplus:
                     revision = pose_exchange.Revision.fit(
-                        data, poses, valid=valid if offsets else None
+                        data,
+                        poses,
+                        valid=valid if offsets else None,
+                        calibrate=calibrated_exchange and offsets,
                     )
                     if surplus:
                         shortage = poses[1] if pose_counts else None

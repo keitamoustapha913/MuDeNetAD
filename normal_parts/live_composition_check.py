@@ -333,8 +333,9 @@ def overlay_rows(rows, *, breaks=None, interior=None, depth=None, origin=None, s
     return result
 
 
-def exchange_rows(rows, seed, *, offsets=True):
-    records = read("pose_offsets" if offsets else "pose_exchange")
+def exchange_rows(rows, seed, *, offsets=True, calibrated=False):
+    source = "pose_confidence" if calibrated else "pose_offsets"
+    records = read(source if offsets else "pose_exchange")
     if rows.keys() != records.keys():
         raise ValueError("Unexpected exchange collections")
     return {
@@ -456,6 +457,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-pose-counts", action="store_true")
     parser.add_argument("--without-exchanges", action="store_true")
     parser.add_argument("--without-offsets", action="store_true")
+    parser.add_argument("--without-calibrated-exchange", action="store_true")
     parser.add_argument("--without-overlays", action="store_true")
     parser.add_argument("--without-breaks", action="store_true")
     parser.add_argument("--without-interiors", action="store_true")
@@ -488,6 +490,7 @@ if __name__ == "__main__":
         pose_counts=not args.without_pose_counts,
         exchanges=not args.without_exchanges,
         offsets=not args.without_offsets,
+        calibrated_exchange=not args.without_calibrated_exchange,
         overlays=not args.without_overlays,
         breaks=not args.without_breaks,
         interiors=not args.without_interiors,
@@ -533,7 +536,12 @@ if __name__ == "__main__":
     if not args.without_pose_counts:
         expected = pose_rows(expected, args.seed)
     if not args.without_exchanges:
-        expected = exchange_rows(expected, args.seed, offsets=not args.without_offsets)
+        expected = exchange_rows(
+            expected,
+            args.seed,
+            offsets=not args.without_offsets,
+            calibrated=not args.without_calibrated_exchange,
+        )
     if not args.without_surplus:
         if args.without_support:
             expected = surplus_rows(expected, args.seed)

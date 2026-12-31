@@ -116,3 +116,26 @@ class ExchangeTests(unittest.TestCase):
         ):
             self.assertEqual(model.candidates(None), {})
         self.assertIs(model.predict(None, self.blank, 42), self.blank)
+
+
+class ConfidenceTests(unittest.TestCase):
+    def setUp(self):
+        self.row = {s: observation((0, 0), strength=3) for s in pe.SEEDS}
+        self.row[42].extend(observation((1,), strength=-1))
+
+    def test_midpoint_requires_separated_healthy_scores(self):
+        self.assertEqual(pe.confidence_limits([self.row], 2), {42: 1.0})
+        uncertain = {s: observation((0, 1), strength=-2) for s in pe.SEEDS}
+        self.assertEqual(pe.confidence_limits([self.row, uncertain], 2), {})
+
+    def test_weak_unmatched_proposal_only_removed_from_swap_decision(self):
+        self.assertIsNone(pe.evidence((0, 1), self.row))
+        result = pe.reconcile(self.row, 2, {42: 1})
+        self.assertEqual(pe.evidence((0, 1), result), ((0, 1), 3))
+        self.assertEqual(len(self.row[42]), 3)
+
+    def test_preserve_confident_or_shared_surplus(self):
+        for limits in ({}, {42: -1}, {42: -2}):
+            self.assertIs(pe.reconcile(self.row, 2, limits), self.row)
+        self.row[7].extend(observation((1,), strength=-2))
+        self.assertIs(pe.reconcile(self.row, 2, {42: 1, 7: 1}), self.row)

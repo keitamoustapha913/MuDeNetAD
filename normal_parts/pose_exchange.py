@@ -139,29 +139,59 @@ def comparable(previous, proposed):
     return previous / 2 < proposed < 2 * previous
 
 
+def confidence_limits(healthy, n):
+    """Separate the weakest expected pose from spare proposals on normal images."""
+    limits = {}
+    for seed in SEEDS:
+        expected = [r[seed][n - 1][1] for r in healthy if len(r[seed]) >= n]
+        extras = [r[seed][n][1] for r in healthy if len(r[seed]) > n]
+        if extras and min(expected) > max(extras):
+            limits[seed] = (min(expected) + max(extras)) / 2
+    return limits
+
+
+def reconcile(row, n, limits):
+    """Ignore a weak unmatched proposal only for substitution reasoning."""
+    if sorted(len(row[s]) for s in SEEDS) != [n, n + 1]:
+        return row
+    seed = next(s for s in SEEDS if len(row[s]) > n)
+    if seed not in limits or row[seed][n][1] >= limits[seed]:
+        return row
+    return {**row, seed: row[seed][:n]}
+
+
 @dataclass
 class Revision:
     observe: object
     model: Exchange
     direction: Direction
     offset: pose_offsets.Offset | None = None
+    limits: dict | None = None
 
     @classmethod
-    def fit(cls, data, trained, *, valid=None):
+    def fit(cls, data, trained, *, valid=None, calibrate=False):
         observe, _, training, validation = trained
-        model = Exchange.fit(
-            observe.inventory, data[2], data[-1], training + validation
-        )
+        healthy = training + validation
+        limits = None
+        if calibrate:
+            n = len(observe.inventory)
+            limits = confidence_limits(healthy, n)
+            healthy = [reconcile(row, n, limits) for row in healthy]
+        model = Exchange.fit(observe.inventory, data[2], data[-1], healthy)
         offset = (
             None
             if valid is None
             else pose_offsets.Offset.learn(data, observe.inventory, valid, SEEDS)
         )
-        return cls(observe, model, Direction.fit(data, observe.inventory), offset)
+        return cls(
+            observe, model, Direction.fit(data, observe.inventory), offset, limits
+        )
 
     def candidates(self, image, *, row=None):
         if row is None:
             row = self.observe(image)
+        if self.limits:
+            row = reconcile(row, len(self.model.inventory), self.limits)
         decision = evidence(self.model.inventory, row)
         if decision is None or decision[1] <= self.model.limit:
             return {}
