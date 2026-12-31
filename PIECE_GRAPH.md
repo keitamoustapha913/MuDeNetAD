@@ -35,3 +35,26 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python -B -m piece_graph_check "$@" > /tmp/graph-rerun.txt
 python -B -m unittest tests.test_piece_graph
 ```
+
+## Holding the learned appearance class constant
+
+The second experiment draws donors from the target's class. It still samples half the donors near the target area rank. We also evaluate both training objectives on healthy validation records, comparing each genuine record with a shuffled one. For the unrestricted validation comparison, we randomly permute the donor records. For the matched comparison, we cycle donors within each class after shuffling. A tie receives half credit. A donor can come from the same photograph. A synthetic exchange is not necessarily a defect.
+
+The table reports the percentage of validation records where the neighbor network scored the substitution as more anomalous. The first column uses unrestricted training and unrestricted exchanges. The next two columns use identical same-class exchanges under different training objectives. The final column measures actual pooled logical Dice for individual pieces after matched training. Pairs are seeds 42 and 7.
+
+| Product | Unrestricted exchange | Matched exchange, unrestricted training | Matched exchange, matched training | Real logical Dice |
+|---|---:|---:|---:|---:|
+| Juice bottle | 97.95 / 98.12 | 91.01 / 91.71 | 92.56 / 93.21 | 0.08 / 0.89 |
+| Splicing connectors | 96.92 / 96.43 | 87.87 / 86.02 | 89.58 / 88.80 | 0.00 / 0.00 |
+| Breakfast box | 97.94 / 97.87 | 92.44 / 90.62 | 94.30 / 93.79 | 0.00 / 0.00 |
+| Screw bag | 96.82 / 96.63 | 89.94 / 89.08 | 92.26 / 91.70 | 0.00 / 0.00 |
+| Pushpins | 96.69 / 96.55 | 84.93 / 84.65 | 89.63 / 87.90 | 0.00 / 0.00 |
+
+Matched training improved the synthetic same-class comparison in all ten fits. It still produced less than 1% pooled logical Dice with the neighbor model on every collection. Geometry and within-piece variation can reveal a swap even when the class is unchanged. For example, a single-cell piece cannot have large internal variation. The [ranking diagnostic](PIECE_RANKING.md) also finds large errors even when the threshold is chosen separately for every defective photograph.
+
+The [matched measurements](piece_matched_results.txt) include the synthetic comparisons and real localization counts. The audit reconstructs all pooled and per-image scores and checks that class expansion preserves alarm decisions and contains at least the original hit and prediction counts.
+
+```sh
+python -B -m piece_graph_check --same-type "$@" > /tmp/graph-matched.txt
+python -B -m piece_graph_audit five_fresh_42.txt /tmp/graph-rerun.txt /tmp/graph-matched.txt
+```
