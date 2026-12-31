@@ -226,6 +226,7 @@ class Composition:
         final_review=True,
         learned_path=True,
         intrusions=True,
+        span_context=True,
         gaps=True,
         landmarks=True,
         shading=True,
@@ -387,6 +388,9 @@ class Composition:
             intrusion = Intrusion.fit(span_data, seed)
             if intrusion is not None:
                 checks.append(intrusion.fill)
+                if span_context:
+                    wider = Intrusion.fit(span_data, seed, context=True)
+                    checks.append(wider.fill)
         return cls(tuple(checks))
 
     def predict(self, image, prior):

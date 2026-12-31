@@ -1,0 +1,253 @@
+{
+  "7": {
+    "juice_bottle": null,
+    "breakfast_box": null,
+    "screw_bag": null,
+    "pushpins": null,
+    "splicing_connectors": {
+      "shifted": {
+        "(0, 15)": [
+          119,
+          119,
+          86.404
+        ],
+        "(12, 0)": [
+          119,
+          47,
+          15.308
+        ],
+        "(7, -11)": [
+          119,
+          91,
+          40.95
+        ]
+      },
+      "controls": {
+        "smooth": [
+          60,
+          60
+        ],
+        "texture": [
+          60,
+          60
+        ],
+        "copy": [
+          60,
+          60
+        ]
+      },
+      "width": 10,
+      "limit": 0.8152379393577576,
+      "proposals": {
+        "logical_anomalies/000": [
+          217,
+          189,
+          506
+        ],
+        "logical_anomalies/001": [
+          929,
+          234,
+          317
+        ],
+        "logical_anomalies/002": [
+          611,
+          53,
+          244
+        ],
+        "logical_anomalies/009": [
+          230,
+          9,
+          540
+        ],
+        "logical_anomalies/011": [
+          227,
+          39,
+          304
+        ],
+        "logical_anomalies/077": [
+          17386,
+          226,
+          263
+        ],
+        "structural_anomalies/002": [
+          257,
+          241,
+          317
+        ],
+        "structural_anomalies/035": [
+          457,
+          242,
+          309
+        ],
+        "structural_anomalies/039": [
+          193,
+          157,
+          357
+        ],
+        "structural_anomalies/041": [
+          145,
+          99,
+          336
+        ],
+        "structural_anomalies/046": [
+          2326,
+          744,
+          756
+        ],
+        "structural_anomalies/047": [
+          2219,
+          1093,
+          1114
+        ],
+        "structural_anomalies/048": [
+          3578,
+          3054,
+          3230
+        ],
+        "structural_anomalies/051": [
+          1390,
+          784,
+          1238
+        ],
+        "structural_anomalies/052": [
+          1402,
+          1143,
+          1619
+        ],
+        "structural_anomalies/053": [
+          1883,
+          230,
+          289
+        ],
+        "structural_anomalies/067": [
+          2849,
+          283,
+          390
+        ],
+        "structural_anomalies/068": [
+          3298,
+          2591,
+          3282
+        ],
+        "structural_anomalies/069": [
+          2969,
+          381,
+          495
+        ],
+        "structural_anomalies/070": [
+          4261,
+          3370,
+          4171
+        ],
+        "structural_anomalies/071": [
+          2758,
+          275,
+          422
+        ],
+        "structural_anomalies/072": [
+          3802,
+          3125,
+          4140
+        ]
+      }
+    }
+  },
+  "42": {
+    "juice_bottle": null,
+    "breakfast_box": null,
+    "screw_bag": null,
+    "pushpins": null,
+    "splicing_connectors": {
+      "shifted": {
+        "(0, 15)": [
+          119,
+          119,
+          88.822
+        ],
+        "(12, 0)": [
+          119,
+          70,
+          35.008
+        ],
+        "(7, -11)": [
+          119,
+          3,
+          0.89
+        ]
+      },
+      "controls": {
+        "smooth": [
+          60,
+          60
+        ],
+        "texture": [
+          60,
+          60
+        ],
+        "copy": [
+          60,
+          60
+        ]
+      },
+      "width": 10,
+      "limit": 0.8741770386695862,
+      "proposals": {
+        "structural_anomalies/002": [
+          257,
+          237,
+          415
+        ],
+        "structural_anomalies/034": [
+          362,
+          275,
+          743
+        ],
+        "structural_anomalies/046": [
+          2326,
+          1015,
+          1047
+        ],
+        "structural_anomalies/047": [
+          2219,
+          1258,
+          1400
+        ],
+        "structural_anomalies/048": [
+          3578,
+          2479,
+          2715
+        ],
+        "structural_anomalies/051": [
+          1390,
+          728,
+          1041
+        ],
+        "structural_anomalies/052": [
+          1402,
+          1081,
+          1254
+        ],
+        "structural_anomalies/067": [
+          2849,
+          324,
+          539
+        ],
+        "structural_anomalies/069": [
+          2969,
+          337,
+          456
+        ],
+        "structural_anomalies/070": [
+          4261,
+          3041,
+          3498
+        ],
+        "structural_anomalies/071": [
+          2758,
+          284,
+          472
+        ]
+      }
+    }
+  }
+}

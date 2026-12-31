@@ -7,7 +7,9 @@
       "deletions": 188,
       "previous": 10.1945151277301,
       "decoder": 10.20951379746624,
-      "changes": {}
+      "changes": {},
+      "shuffled": 15.192259729071921,
+      "linear_mass": 10.1945151277301
     },
     "breakfast_box": {
       "wins": 48,
@@ -65,7 +67,9 @@
             22315
           ]
         ]
-      }
+      },
+      "shuffled": 42.307945654746355,
+      "linear_mass": 25.91380180660758
     },
     "screw_bag": {
       "wins": 24,
@@ -74,7 +78,9 @@
       "deletions": 244,
       "previous": 73.81200316393938,
       "decoder": 76.40585840095936,
-      "changes": {}
+      "changes": {},
+      "shuffled": 80.83530221047424,
+      "linear_mass": 75.79877930306208
     },
     "pushpins": {
       "wins": 4,
@@ -83,7 +89,9 @@
       "deletions": 2070,
       "previous": 49.10633549516285,
       "decoder": 64.03572972814113,
-      "changes": {}
+      "changes": {},
+      "shuffled": 69.74620793166693,
+      "linear_mass": 49.49343501278685
     },
     "splicing_connectors": {
       "wins": 30,
@@ -92,7 +100,9 @@
       "deletions": 238,
       "previous": 23.182750748666596,
       "decoder": 23.69086130762777,
-      "changes": {}
+      "changes": {},
+      "shuffled": 26.92359923962122,
+      "linear_mass": 23.182750748666596
     }
   },
   "42": {
@@ -103,7 +113,9 @@
       "deletions": 188,
       "previous": 9.534213101251558,
       "decoder": 9.581728087572118,
-      "changes": {}
+      "changes": {},
+      "shuffled": 14.831146522725943,
+      "linear_mass": 9.534213101251558
     },
     "breakfast_box": {
       "wins": 40,
@@ -161,7 +173,9 @@
             21789
           ]
         ]
-      }
+      },
+      "shuffled": 42.27262285405878,
+      "linear_mass": 21.32547584304701
     },
     "screw_bag": {
       "wins": 22,
@@ -170,7 +184,9 @@
       "deletions": 244,
       "previous": 75.93350138955824,
       "decoder": 77.15756107280077,
-      "changes": {}
+      "changes": {},
+      "shuffled": 82.0587281576256,
+      "linear_mass": 76.90784156807639
     },
     "pushpins": {
       "wins": 2,
@@ -179,7 +195,9 @@
       "deletions": 2070,
       "previous": 39.135036996035275,
       "decoder": 59.74306460479297,
-      "changes": {}
+      "changes": {},
+      "shuffled": 59.62268189680734,
+      "linear_mass": 39.17504527036991
     },
     "splicing_connectors": {
       "wins": 35,
@@ -188,7 +206,9 @@
       "deletions": 238,
       "previous": 23.1775155698311,
       "decoder": 23.336788178521434,
-      "changes": {}
+      "changes": {},
+      "shuffled": 26.77124519088841,
+      "linear_mass": 23.1775155698311
     }
   }
 }

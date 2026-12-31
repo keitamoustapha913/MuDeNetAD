@@ -52,3 +52,26 @@ class SpanTests(unittest.TestCase):
         report["p"]["proposals"]["first"][0] = 11
         with self.assertRaises(ValueError):
             intrusion_rows(rows, report)
+
+    def test_context_is_deterministic_without_changing_global_state(self):
+        import torch
+
+        from normal_parts.span_intrusion import fit_noise
+
+        patch = np.random.default_rng(42).integers(256, size=(42, 56, 3), dtype="B")
+        state = torch.get_rng_state()
+
+        def trained():
+            return fit_noise([patch], 10, 42, context=True, copies=True, steps=2)(patch)
+
+        a = trained()
+        self.assertEqual(a.shape, patch.shape[:2])
+        np.testing.assert_array_equal(a, trained())
+        self.assertTrue(torch.equal(state, torch.get_rng_state()))
+
+    def test_shift_control_counts_empty_predictions(self):
+        from normal_parts.span_intrusion_check import shifted
+
+        detector = Intrusion(lambda p: np.zeros(p.shape[:2], "f"), 0, 10, 0.5)
+        rows = shifted(detector, [np.zeros((64, 64, 3), "B")])
+        self.assertEqual(list(rows.values()), [[1, 0, 0.0]] * 3)

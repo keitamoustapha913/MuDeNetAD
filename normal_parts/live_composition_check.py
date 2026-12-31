@@ -514,6 +514,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", type=int, choices=(42, 7))
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument("--without-span-context", action="store_true")
     parser.add_argument("--without-intrusions", action="store_true")
     parser.add_argument("--without-decoder", action="store_true")
     parser.add_argument("--without-lengths", action="store_true")
@@ -555,6 +556,7 @@ if __name__ == "__main__":
         args.seed,
         decoder=not args.without_decoder,
         intrusions=not args.without_intrusions,
+        span_context=not args.without_span_context,
         lengths=not args.without_lengths,
         surfaces=not args.without_surfaces,
         texture=not args.without_texture,
@@ -666,4 +668,6 @@ if __name__ == "__main__":
         expected = decoder_rows(expected, read("layout_decoder")[str(args.seed)])
     if not (args.without_intrusions or args.without_learned_path):
         expected = intrusion_rows(expected, read("span_intrusion")[str(args.seed)])
+        if not args.without_span_context:
+            expected = intrusion_rows(expected, read("span_context")[str(args.seed)])
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

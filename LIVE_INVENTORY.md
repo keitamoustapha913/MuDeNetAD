@@ -1343,3 +1343,49 @@ done
 ```
 
 Use `--without-intrusions` on the second command to compare the previous detector.
+
+### Follow-up on the masked position decoder
+
+We independently shuffled the displacements of each discovered position across healthy training photographs and refitted the decoder. On the 306 breakfast box deletions, error rose from 19.73 / 23.30 pixels to 42.27 / 42.31. Retaining the same least-occupied choice with linear regression gave 21.33 / 25.91. Both comparisons support the value of learning the joint displacements. Fresh fits of the subsequent grid and composition checks on breakfast boxes preserved the recorded overlap and predicted pixel counts of all four changed masks at both seeds. These checks used the decoder revision before the intrusion stages.
+
+## Recognizing breaks in an otherwise familiar pattern
+
+The intrusion network missed every validation rectangle copied from nearby material. A small patch inside such a region can look entirely healthy. The boundary and its wider surroundings can reveal a discontinuity.
+
+A second network now sees up to 35 by 35 pixels in the half-resolution crop, compared with 13 by 13 for the original detector. We paste material from another sample in the batch into 12 of every 16 training crops. The remaining four use the original noise corruption. Each model calibrates its own threshold on healthy crops. We run the wider check only if the previous output is empty.
+
+### Synthetic changes on separate healthy test photographs
+
+We shifted a 15 by 20 rectangle of original material on 119 photographs. The three experiments reuse the same photos and rectangle locations. Each cell reports seed 42 / seed 7. Mean Dice includes zeros. The original model had zero overlap in all three experiments.
+
+| Translation in crop pixels | Images with overlap | Mean Dice (%) |
+|---|---:|---:|
+| 15 right | 119 / 119 | 88.82 / 86.40 |
+| 12 down | 70 / 47 | 35.01 / 15.31 |
+| 7 down and 11 left | 3 / 91 | 0.89 / 40.95 |
+
+The translation uses a circular shift, so source pixels can wrap at the crop boundary. A periodic background can also make a shift nearly invisible. We used the entire rectangle as the target even when some pixels barely changed. The seed dependence on diagonal shifts is substantial.
+
+### What contributed to the improvement?
+
+We trained all four combinations for 700 updates. A validation hit requires the peak to clear the normal limit and fall inside the horizontally shifted rectangle. The 60 original validation photographs also set the limit.
+
+| Training corruption | Smaller network hits | Wider network hits |
+|---|---:|---:|
+| Noise only | 0 / 0 | 5 / 9 |
+| Copies and noise | 32 / 38 | 60 / 60 |
+
+Both changes contributed. The wider network also has extra layers and parameters, so this comparison cannot isolate receptive field size alone.
+
+The wider network proposed 11 / 22 real test masks, all on defective connector images with existing warnings. The five-product replay therefore changed no final benchmark predictions and retained 15 of 15 pooled targets per seed. The supported gain is on synthetic pattern interruptions. Neither the earlier aggregate Dice nor the synthetic results prove transfer to unseen products.
+
+Use the same roots as above. The default probe uses the original network. The context probe measures the wider network alone. The comparison command trains the four variants on qualifying collections. Add `--without-span-context` to the composition audit to disable the new check.
+
+```bash
+for seed in 42 7
+do
+    python -m normal_parts.span_intrusion_check "$seed" "${roots[@]}"
+    python -m normal_parts.span_intrusion_check --context "$seed" "${roots[@]}"
+    python -m normal_parts.span_intrusion_check --contrasts "$seed" "${roots[@]}"
+done
+```

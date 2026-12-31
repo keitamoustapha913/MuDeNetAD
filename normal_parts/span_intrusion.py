@@ -10,11 +10,11 @@ from torch import nn
 from .path_student import crop
 
 POSITIVE_WEIGHT = 5.0
-HALO = 6  # receptive radius of the three dilated convolutions
+HALO = 6  # Minimum margin for the pooled peak search.
 
 
 @torch.random.fork_rng(devices=[])
-def fit_noise(samples, width, seed):
+def fit_noise(samples, width, seed, *, context=False, copies=False, steps=450):
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     size = round(4 * width)
@@ -27,18 +27,24 @@ def fit_noise(samples, width, seed):
         torch.tensor(np.stack(pool), dtype=torch.float32).permute(0, 3, 1, 2) / 127.5
         - 1
     )
-    net = nn.Sequential(
-        nn.Conv2d(3, 12, 3, padding=1),
-        nn.SiLU(),
-        nn.Conv2d(12, 12, 3, dilation=2, padding=2),
-        nn.SiLU(),
-        nn.Conv2d(12, 8, 3, dilation=3, padding=3),
-        nn.SiLU(),
-        nn.Conv2d(8, 1, 1),
-    ).to(memory_format=torch.channels_last)
+    dilations = (1, 2, 4, 8, 2) if context else (1, 2, 3)
+    layers = []
+    channels = 3
+    for i, dilation in enumerate(dilations):
+        out = 8 if i == len(dilations) - 1 else 12
+        layers.extend(
+            [
+                nn.Conv2d(channels, out, 3, padding=dilation, dilation=dilation),
+                nn.SiLU(),
+            ]
+        )
+        channels = out
+    net = nn.Sequential(*layers, nn.Conv2d(channels, 1, 1)).to(
+        memory_format=torch.channels_last
+    )
     opt = torch.optim.AdamW(net.parameters(), lr=0.004)
     axis = torch.arange(size)[None, :]
-    for step in range(450):
+    for _ in range(steps):
         batch = views[torch.randint(len(views), (16,))]
         dx, dy = [
             ((axis - torch.rand(16, 1) * size) / (width * (0.2 + torch.rand(16, 1))))
@@ -52,6 +58,10 @@ def fit_noise(samples, width, seed):
             + torch.randn(16, 3, 1, 1) * 0.15
             + torch.randn(16, 1, size, size) * torch.rand(16, 1, 1, 1) * 0.4
         )
+        if copies:
+            # Preserve natural texture inside the corruption. Its placement
+            # relative to neighboring material is the cue to learn.
+            noise[:12] = batch[:12].roll(1, 0)
         mix = torch.where(mask, noise.clamp(-1, 1), batch)
         logits = net(mix)
         loss = nn.functional.binary_cross_entropy_with_logits(
@@ -104,7 +114,7 @@ class Intrusion:
     limit: float
 
     @classmethod
-    def fit(cls, data, seed):
+    def fit(cls, data, seed, *, context=False, copies=None, steps=None):
         if data is None:
             return None
         turns, images, _, tracks = data
@@ -116,7 +126,14 @@ class Intrusion:
         ]
         if any(min(p.shape[:2]) < max(4 * width, 2 * HALO + 1) for p in samples):
             return None
-        net = fit_noise(samples[: len(images["train"])], width, seed)
+        net = fit_noise(
+            samples[: len(images["train"])],
+            width,
+            seed,
+            context=context,
+            copies=context if copies is None else copies,
+            steps=(700 if context else 450) if steps is None else steps,
+        )
         limit = max(peak(net(p), width)[0] for p in samples)
         return cls(net, turns, width, limit)
 
