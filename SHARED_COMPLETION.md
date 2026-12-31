@@ -2747,3 +2747,42 @@ python -m normal_parts.change_regions_results "${roots[@]}"
 python -m normal_parts.change_support_results "${roots[@]}"
 python -m unittest tests.test_change_support tests.test_change_regions tests.test_surface_choice tests.test_native_surface tests.test_surface_slit tests.test_surface_indent tests.test_surface_agreement
 ```
+
+## Learning the ends of a connection from texture
+
+The wire surface detector previously needed two strongly colored regions before it could search for a wire. Its fixed color test failed on all 60 grayscale validation views. This is separate from the change-region experiment, which found only one competing area on connectors. We replaced the wire detector's orientation and cropping steps with a [classifier trained on normal photos](normal_parts/texture_supports.py).
+
+We first estimate local variation in grayscale brightness. Otsu thresholding of the smoothed variation produces provisional low-texture regions. We keep pairs of separated regions when the second largest is more than twice the size of any third. More than half the training photos must agree on one separation axis. The vote counts below are horizontal and vertical.
+
+| Product | Votes | Normal training images |
+|---|---:|---:|
+| Juice bottle | 0 / 0 | 335 |
+| Breakfast box | 24 / 0 | 351 |
+| Screw bag | 0 / 0 | 360 |
+| Pushpins | 13 / 1 | 372 |
+| Splicing connectors | 359 / 0 | 360 |
+
+Only connectors qualified. Each provisional pair supplies 512 positive and 512 background examples. We train a network on the local mean and standard deviation of brightness, then evaluate it on a grid of possible values for fast lookup. The two widest peaks in the column counts of confident pixels define the crop. We use a six-pixel margin on each side at half resolution. The previous color histogram procedure generates approximate wire paths inside these crops. We refit the centerline and surface networks from healthy examples.
+
+### Does the new crop depend on color or orientation?
+
+The [validation checks](normal_parts_texture_support_controls_results.json) found exactly the same new boundaries on color and grayscale inputs for all 60 photos in both runs. The previous method found 60 on color inputs and none on grayscale. Retraining after a quarter turn reversed the votes to 0 / 359. After undoing the rotation the average absolute boundary difference was 0.067 / 0.108 pixels at half resolution. The largest difference was one pixel. Agreement measures consistency. There are no independent boundary labels here. The grayscale experiment covers support detection only. The downstream path estimator still uses color.
+
+### Localization on 312 connector photos
+
+| Method | Mean logical Dice (%) | Mean structural Dice (%) | Damaged photos with overlap out of 85 | Healthy alarms out of 119 |
+|---|---:|---:|---:|---:|
+| Previous color supports | 84.588 / 84.852 | 62.144 / 61.870 | 67 / 67 | 0 / 0 |
+| Texture supports and direct path estimates | 84.135 / 84.266 | 61.233 / 60.991 | 68 / 68 | 2 / 1 |
+| Texture supports and learned tracker | 84.534 / 84.849 | 62.544 / 62.538 | 68 / 68 | 0 / 0 |
+
+Pairs show seeds 42 and 7. Both runs gained structural photo 054. They highlighted 123 / 135 pixels, including 54 of the 228 annotated pixels. Dice was 30.77 / 29.75% on this photo. Mean logical Dice fell slightly. The [recount](normal_parts/texture_supports_results.py) starts each replacement from masks preceding the earlier wire surface detectors. It preserves the separate breakfast box stage and reuses earlier counts on the remaining products. All 15 pooled thresholds passed in both runs.
+
+With the previous orientation, crop and support functions disabled, we independently fit the live predictor and passed all 312 test photos through it with empty incoming masks. The 51 nonempty results per seed matched the saved image identifiers, areas and overlaps. The remaining outputs were empty. The weak label generator, confidence cutoff, margins and two-support assumption remain engineered. Earlier logical checks still use color-based geometry. Benchmark feedback informed these experiments.
+
+```bash
+python -m normal_parts.texture_support_controls "${roots[@]}" | cmp - normal_parts_texture_support_controls_results.json
+python -m normal_parts.texture_supports "${roots[@]}" | cmp - normal_parts_texture_supports_results.json
+python -m normal_parts.texture_supports_results "${roots[@]}"
+python -m unittest tests.test_texture_supports tests.test_path_palette tests.test_path_student tests.test_straight_detail
+```

@@ -64,8 +64,9 @@ def discover(crop, prior):
     )
 
 
-def targets(images):
-    crops = {g: [student.crop(im) for im in images[g]] for g in ("train", "validation")}
+def targets(images, *, cropper=None):
+    cropper = student.crop if cropper is None else cropper
+    crops = {g: [cropper(im) for im in images[g]] for g in ("train", "validation")}
     if any(c is None for group in crops.values() for c in group):
         return None
     prior = palette(crops["train"])
@@ -90,16 +91,18 @@ def fit(images, labels, seed):
     return net, detector, width
 
 
-def controls(images, prior, labels):
+def controls(images, prior, labels, *, cropper=None):
+    cropper = student.crop if cropper is None else cropper
     errors = []
     for im, ref in zip(images["validation"], labels["validation"], strict=True):
-        patch = student.crop(im)
+        patch = cropper(im)
         raw = discover(patch, np.zeros_like(prior))
         errors.append(None if raw is None else float(abs(raw[1] - ref[1]).mean()))
     return errors
 
 
-def calibrate(images, labels, models):
+def calibrate(images, labels, models, *, cropper=None):
+    cropper = student.crop if cropper is None else cropper
     net, detector, width = models
     radius = max(1, round(width * 0.4))
     detector.limits = np.ones(4)
@@ -107,7 +110,7 @@ def calibrate(images, labels, models):
     errors = []
     for g in ("train", "validation"):
         for im, ref in zip(images[g], labels[g], strict=True):
-            start, patch = student.crop(im)
+            start, patch = cropper(im)
             y, score = student.evidence(net, patch, True, 0.65)
             floor = min(floor, float(score.min()))
             cols = np.arange(2 * len(y))
@@ -122,13 +125,14 @@ def calibrate(images, labels, models):
     return floor, errors
 
 
-def evaluate(root, turns, images, prior, labels, models):
+def evaluate(root, turns, images, prior, labels, models, *, cropper=None):
+    cropper = student.crop if cropper is None else cropper
     runs = {}
     for seed, model in models.items():
         net, detector, width = model
         radius = max(1, round(width * 0.4))
         direct = detector.limits.copy()
-        floor, errors = calibrate(images, labels, model)
+        floor, errors = calibrate(images, labels, model, cropper=cropper)
         limits = detector.limits.copy()
         rec = {
             "width": width,
@@ -140,7 +144,7 @@ def evaluate(root, turns, images, prior, labels, models):
         for g in GROUPS:
             files = sorted((root / "test" / g).glob("*.png"))
             for file, im in zip(files, images[g], strict=True):
-                crop = student.crop(im)
+                crop = cropper(im)
                 if crop is None:
                     continue
                 paths = [
@@ -176,7 +180,11 @@ def evaluate(root, turns, images, prior, labels, models):
                 ]
                 rec["images"][g + "/" + file.stem] = [int(truth.sum()), options]
         runs[str(seed)] = rec
-    return {"turns": turns, "runs": runs, "raw_errors": controls(images, prior, labels)}
+    return {
+        "turns": turns,
+        "runs": runs,
+        "raw_errors": controls(images, prior, labels, cropper=cropper),
+    }
 
 
 def normal_data(root):
