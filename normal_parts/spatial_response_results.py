@@ -8,6 +8,7 @@ from pathlib import Path
 from . import closed_edges_results as prior
 from .dense_paste_results import report
 from .logical_scan_results import summarize
+from .read_report import read_report
 from .spatial_response import JointPeak
 from .verified_pair_results import validate
 
@@ -165,9 +166,7 @@ def run(root, directory=None):
     data = (
         {s: merge(directory, s) for s in old}
         if directory
-        else json.loads(
-            (root / "normal_parts_spatial_response_results.json").read_text()
-        )
+        else read_report(root / "normal_parts_spatial_response_results.json.xz")
     )
     if data.keys() != old.keys() or any(
         v.keys() != old[s].keys() for s, v in data.items()

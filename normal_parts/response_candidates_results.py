@@ -82,7 +82,7 @@ def measure(products, base, seed):
 
 
 def run(root, directory=None):
-    old = json.loads((root / "normal_parts_spatial_response_results.json").read_text())
+    old = read_report(root / "normal_parts_spatial_response_results.json.xz")
     data = (
         {s: json.loads((directory / f"{s}.json").read_text()) for s in old}
         if directory

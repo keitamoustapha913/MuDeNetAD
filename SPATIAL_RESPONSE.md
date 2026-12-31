@@ -62,9 +62,9 @@ for seed in 42 7; do
     python -m normal_parts.spatial_response_check "$seed" "${roots[@]}" > "$out/trained/$seed.json"
     python -m normal_parts.spatial_response_check "$seed" "${roots[@]}" --random-weights > "$out/random/$seed.json"
 done
-python -m normal_parts.spatial_response_results "$out" | cmp - normal_parts_spatial_response_results.json
+python -m normal_parts.spatial_response_results "$out" | cmp - <(xz -dc normal_parts_spatial_response_results.json.xz)
 python -m normal_parts.spatial_response_results
 python -m unittest tests.test_spatial_response tests.test_dense_paste
 ```
 
-We retrained the shared network at both seeds. The original prediction records matched the earlier archive. Two passes using the same fitted weights reproduced all real and simulated test records and validation limits exactly. Random weights were initialized separately at each seed and repeated. The [archive](normal_parts_spatial_response_results.json) contains scores, pixel counts and validation peaks. Earlier full-detector decisions were replayed from counts.
+We retrained the shared network at both seeds. The original prediction records matched the earlier archive. Two passes using the same fitted weights reproduced all real and simulated test records and validation limits exactly. Random weights were initialized separately at each seed and repeated. The [archive](normal_parts_spatial_response_results.json.xz) contains scores, pixel counts and validation peaks. Earlier full-detector decisions were replayed from counts.
