@@ -781,6 +781,36 @@ python -m normal_parts.pose_transfer --adaptive --start 800
 python -m normal_parts.pose_support_check --adaptive "${roots[@]}"
 for seed in 42 7
 do
+    python -m normal_parts.live_composition_check --without-relabel "$seed" "${roots[@]}"
+done
+```
+
+## Rechecking a seemingly complete inventory
+
+A nearby part can make a short shaft appear long. In two missed bags both pose networks reported the expected lengths. The texture networks saw a shorter occupied interval. We now recheck apparently complete inventories when the existing prediction is empty. Both networks must have positive pose scores, confident support and agree on a single substitution. The usual exchange check also requires agreement about the projected regions.
+
+A healthy bag exposed a false alarm in the first version. For each original type and each network we now measure the largest advantage of an alternative length over the original length on complete healthy examples. A change must exceed that value and zero. The measured short-part margins were 0.08282 and 0.07304. Neither network preferred a shorter interval on healthy long parts.
+
+The raw check proposed five revisions. Calibration removed the healthy proposal. Two of the four remaining proposals concerned previously localized photos, including one proposal with zero correct pixels. Keeping existing predictions protected those cases. Only logical images 036 and 038 changed. At seed 42 the recovered masks covered 2,425 of 2,743 and 1,878 of 2,686 annotated pixels respectively.
+
+| Measure | Before (42 / 7) | After (42 / 7) |
+|---|---:|---:|
+| Logical bags with overlap out of 137 | 132 / 133 | 134 / 135 |
+| Mean logical Dice per bag (%) | 83.80 / 84.17 | 84.99 / 85.31 |
+| Mean combined Dice per bag (%) | 80.81 / 81.21 | 81.55 / 81.92 |
+| All defective photos with overlap out of 993 | 949 / 951 | 951 / 953 |
+| Mean combined Dice per defective photo (%) | 79.42 / 79.59 | 79.58 / 79.75 |
+
+Pooled logical bag Dice reached 91.83% / 90.79%. All structural scores stayed unchanged. The remaining logical bag misses include compact rings next to other objects. The present check only addresses length substitutions. The network estimates occupied length while the decision to revisit an empty prediction remains engineered.
+
+A fresh fit of this stage reproduced the candidate counts. Both incremental comparisons matched 1,568 records per seed, including the uncalibrated control. The calibrated version retained all 15 pooled targets and zero alarms on 575 healthy photos. This benchmark informed development. The comparisons do not constitute a fresh end-to-end retraining or a blind evaluation.
+
+The first command fits and measures this stage. The loop checks the whole pipeline. Use `--without-relabel` for the preceding version.
+
+```bash
+python -m normal_parts.pose_relabel_check "${roots[@]}"
+for seed in 42 7
+do
     python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
 done
 ```

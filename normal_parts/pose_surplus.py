@@ -8,6 +8,7 @@ import numpy as np
 
 from . import extent_sets, pose_support
 from .length_completion import groups
+from .pose_relabel import Relabel
 from .pose_shortfall import SEEDS, infer
 
 
@@ -57,6 +58,7 @@ class Surplus:
     widths: list
     limit: float
     support: pose_support.Support | None = None
+    relabel: Relabel | None = None
 
     @classmethod
     def fit(cls, revision, healthy):
@@ -99,6 +101,8 @@ class Surplus:
         proposal = self.candidates(image, row).get(seed)
         if proposal is not None and proposal.any():
             return proposal
+        if exchanges and self.relabel is not None and not prior.any():
+            return self.relabel.predict(image, row, prior, seed)
         if exchanges:
             return self.revision.predict(image, prior, seed, row=row)
         return prior

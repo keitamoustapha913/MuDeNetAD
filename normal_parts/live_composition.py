@@ -16,6 +16,7 @@ from . import (
     paired_links,
     path_palette,
     pose_exchange,
+    pose_relabel,
     pose_shortfall,
     pose_support,
     pose_surplus,
@@ -227,6 +228,7 @@ class Composition:
         surplus=True,
         support=True,
         adaptive=True,
+        relabel=True,
         inventory=None,
     ):
         small, held = batch(thumbnail, train), batch(thumbnail, valid)
@@ -304,6 +306,13 @@ class Composition:
                             surplus_model.support = fit_support(
                                 revision, data, valid, poses[3]
                             )
+                            if exchanges and adaptive and relabel:
+                                surplus_model.relabel = pose_relabel.Relabel.fit(
+                                    revision,
+                                    surplus_model.support,
+                                    list(data[0]) + list(valid),
+                                    poses[2] + poses[3],
+                                )
                         checks.append(
                             lambda image, prior: surplus_model.predict(
                                 image,

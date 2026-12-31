@@ -210,7 +210,12 @@ def review_rows(rows, seed):
 
 
 def support_rows(rows, seed, *, mode="erase"):
-    records = read("pose_adaptive" if mode == "adaptive" else "pose_support")
+    fill_only = mode in ("calibrated", "raw_relabel")
+    if fill_only:
+        records = read("pose_relabel")
+        mode = "raw" if mode == "raw_relabel" else mode
+    else:
+        records = read("pose_adaptive" if mode == "adaptive" else "pose_support")
     if records.keys() != rows.keys():
         raise ValueError("Unexpected support collections")
     result = {}
@@ -231,7 +236,7 @@ def support_rows(rows, seed, *, mode="erase"):
                 ):
                     raise ValueError("Invalid support counts")
             _, h, a = pair[str(seed)]
-            if a:
+            if a and (not fill_only or not masks[0][1]):
                 masks[1] = [h, a]
         result[product] = updated
     return result
@@ -421,6 +426,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-surplus", action="store_true")
     parser.add_argument("--without-support", action="store_true")
     parser.add_argument("--without-adaptive", action="store_true")
+    parser.add_argument("--without-relabel", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -447,6 +453,7 @@ if __name__ == "__main__":
         surplus=not args.without_surplus,
         support=not args.without_support,
         adaptive=not args.without_adaptive,
+        relabel=not args.without_relabel,
     )
     actual = {
         root.name: measure(root, model)
@@ -492,6 +499,10 @@ if __name__ == "__main__":
                 args.seed,
                 mode="erase" if args.without_adaptive else "adaptive",
             )
+            if not (
+                args.without_adaptive or args.without_relabel or args.without_exchanges
+            ):
+                expected = support_rows(expected, args.seed, mode="calibrated")
     if not args.without_overlays:
         expected = overlay_rows(expected)
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

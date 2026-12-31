@@ -77,6 +77,7 @@ def fit_scenes(
     surplus=True,
     support=True,
     adaptive=True,
+    relabel=True,
 ):
     roots = list(roots)
     inventories = learn(roots, seed)
@@ -118,6 +119,7 @@ def fit_scenes(
                 surplus=surplus,
                 support=support,
                 adaptive=adaptive,
+                relabel=relabel,
                 inventory=scene.inventory.mobile,
             )
     return models
