@@ -9,6 +9,7 @@ import cv2 as cv
 import torch
 
 from absence_neighbors import NeighborReview
+from divider_edges import EdgeReview
 from divider_motion import DividerReview
 from material_boundary_review import fit_reviewed_scenes
 from material_evidence import LearnedReview
@@ -22,12 +23,14 @@ class CompositionReview:
     absence: NeighborReview
     divider: DividerReview | None
 
+    divider_type = DividerReview
+
     @classmethod
     def fit(cls, train, valid, seed):
         return cls(
             LearnedReview.fit(train, valid, seed),
             NeighborReview.fit(train, valid, seed),
-            DividerReview.fit(train, valid, seed),
+            cls.divider_type.fit(train, valid, seed),
         )
 
     def predict(self, image, prior):
@@ -42,8 +45,17 @@ class CompositionReview:
         return result
 
 
+class EdgeCompositionReview(CompositionReview):
+    divider_type = EdgeReview
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--edges",
+        action="store_true",
+        help="Learn both divider edges from healthy profiles",
+    )
     parser.add_argument("seed", type=int)
     parser.add_argument("roots", nargs="+", type=Path)
     args = parser.parse_args()
@@ -51,7 +63,8 @@ if __name__ == "__main__":
         parser.error("Use distinct collection names")
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    models = fit_reviewed_scenes(args.roots, args.seed, CompositionReview)
+    reviewer = EdgeCompositionReview if args.edges else CompositionReview
+    models = fit_reviewed_scenes(args.roots, args.seed, reviewer)
     rows = {
         root.name: measure(root, model)
         for root, model in zip(args.roots, models, strict=True)
