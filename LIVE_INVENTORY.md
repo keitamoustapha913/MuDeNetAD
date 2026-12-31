@@ -1501,3 +1501,28 @@ Only breakfast boxes had multiple stable regions. A control that accepted a sing
 The incremental audit matched 1,568 records at each seed, including all 575 healthy photos without warnings. All 15 pooled targets still passed at both seeds. The added stage itself uses a fixed region discovery procedure for both seeds. The improvement is one retrospective case.
 
 Run `python -m normal_parts.material_shade_check "${roots[@]}"` for both proposal sets or add `--without-shade` to the composition audit to disable the check.
+
+## Several small patches of unusual color
+
+Breakfast box 028 contains separated dark patches. None exceeded the connected shade limits. A neural classifier trained with artificially darkened patches also produced strong responses on normal shadows. We examined whether color and spatial concentration together could distinguish this case.
+
+The new check reuses the recurring regions learned from healthy photographs. Within each region it measures all three pairwise differences between color channels. Adding equal brightness to every channel leaves these differences unchanged unless a channel clips. For each end of each distribution we learn brightness-independent color cutoffs at tail probabilities 0.1%, 0.5% and 1%. A color must exceed the healthy maximum both in total pixel count and in a local 17 by 17 window. We average qualifying pixel masks, smooth the votes and use Otsu's method to separate the strongest concentrations.
+
+| Check on breakfast boxes | Proposals | Healthy warnings | Actual pixels covered on 028 | Predicted pixels on 028 |
+|---|---:|---:|---:|---:|
+| Regional count alone | 60 | 2 | 1,708 | 1,931 |
+| Local concentration alone | 40 | 3 | 1,602 | 1,815 |
+| Both for the same color | 35 | 0 | 1,708 | 1,931 |
+
+Only breakfast boxes had multiple stable regions. We retained all 34 existing warnings. The one additional mask covered 1,708 of 2,078 annotated pixels, with 223 extra pixels and 85.21% Dice. This is a statistical decision on automatically discovered regions. The color features, tail probabilities, window sizes and agreement rule are engineered.
+
+| Incremental measure | Before (42 / 7) | After (42 / 7) |
+|---|---:|---:|
+| Breakfast structural images with overlap | 78 / 78 | 79 / 79 |
+| Breakfast mean structural Dice (%) | 61.24 / 60.56 | 62.18 / 61.50 |
+| Five-product pooled structural Dice (%) | 88.09 / 88.16 | 88.13 / 88.20 |
+| Defective images with overlap out of 993 | 966 / 965 | 967 / 966 |
+
+Both incremental replays matched all 1,568 records using fresh proposals on images with empty predictions. All 15 pooled targets passed at each seed, and all 575 healthy images stayed clear. The region selection is fixed across these seeds. Development included inspection of the missed example. Independent validation remains necessary.
+
+Run `python -m normal_parts.material_shade_check --chroma "${roots[@]}"` for the comparison or add `--without-chroma` to the composition audit to disable the new check.

@@ -11,6 +11,7 @@ from . import (
     interior_scales,
     live_shading,
     material_breaks,
+    material_chroma,
     material_origin,
     material_outline_choice,
     material_regions,
@@ -232,6 +233,7 @@ class Composition:
         span_context=True,
         glints=True,
         shade=True,
+        chroma=True,
         learned_glints="contrast",
         gaps=True,
         landmarks=True,
@@ -376,7 +378,7 @@ class Composition:
                     checks.append(check)
         areas = (
             change_regions.stable(train)
-            if (origin or shade) and min(len(train), len(valid)) >= 5
+            if (origin or shade or chroma) and min(len(train), len(valid)) >= 5
             else []
         )
         if (
@@ -416,6 +418,11 @@ class Composition:
         if (
             shade
             and (check := material_shade.fit(train, valid, areas=areas)) is not None
+        ):
+            checks.append(check)
+        if (
+            chroma
+            and (check := material_chroma.fit(train, valid, areas=areas)) is not None
         ):
             checks.append(check)
         return cls(tuple(checks))

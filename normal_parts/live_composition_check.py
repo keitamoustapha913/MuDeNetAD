@@ -516,6 +516,7 @@ if __name__ == "__main__":
     parser.add_argument("roots", nargs="+", type=Path)
     parser.add_argument("--without-span-context", action="store_true")
     parser.add_argument("--without-shade", action="store_true")
+    parser.add_argument("--without-chroma", action="store_true")
     reflection = parser.add_mutually_exclusive_group()
     reflection.add_argument("--without-glints", action="store_true")
     reflection.add_argument(
@@ -573,6 +574,7 @@ if __name__ == "__main__":
         span_context=not args.without_span_context,
         glints=not args.without_glints,
         shade=not args.without_shade,
+        chroma=not args.without_chroma,
         learned_glints=glint_method,
         lengths=not args.without_lengths,
         surfaces=not args.without_surfaces,
@@ -700,4 +702,6 @@ if __name__ == "__main__":
         expected = intrusion_rows(expected, glints)
     if not args.without_shade:
         expected = intrusion_rows(expected, read("material_shade"))
+    if not args.without_chroma:
+        expected = intrusion_rows(expected, read("material_chroma"))
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))
