@@ -99,6 +99,8 @@ In the [follow-up localization test](SHARED_SURFACE_TRANSFER.md#do-different-sea
 
 The [shared network’s internal features](SHARED_SURFACE_TRANSFER.md#what-does-the-network-know-before-its-final-decision) helped find two more damaged breakfast boxes. The new check learns which combinations of features are usual in each part of a healthy image. Mean structural Dice on breakfast boxes rose from 45.56 / 45.64% to 47.37 / 47.35%. Combining this check with the optional bottle recovery located part of 369 / 370 of 432 damaged products. Across all five products mean structural Dice reached 66.98 / 67.25% and pooled structural Dice reached 87.16 / 87.19%. No healthy photos triggered alarms and all 15 pooled targets passed. The two networks share the alarm decision and draw separate outlines. We selected the margin and agreement rule after reviewing benchmark errors.
 
+We also tested [setting the shared check’s limits from healthy photos](HEALTHY_SURFACE_LIMITS.md). Replacing its fixed 25% allowance with a broad response maximum and a measure of normal variation kept the two breakfast box recoveries. Used alone, this check located part of 94 defective products instead of 91. Earlier stages already located those three extra cases. The full sequence had identical per-photo pixel counts under both rules. This optional rule still uses engineered choices selected after reviewing benchmark results.
+
 The narrowest pass was 85.1625% structural Dice on pushpins. The team used test errors to guide development. An independent evaluation is still needed. The standalone experiment includes hand-designed geometry and thresholds, and the longer-term goal of learning these decisions from normal images remains open.
 
 ## Latest completed hybrid evaluation

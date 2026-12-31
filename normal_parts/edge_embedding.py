@@ -132,7 +132,7 @@ def consensus(predictors, seed):
     return predict
 
 
-def learn_all(roots, seed):
+def learn_all(roots, seed, *, healthy_limits=False):
     """Fit the shared networks once and apply the two optional stages in order."""
     from . import edge_search, shared_edges
 
@@ -140,7 +140,15 @@ def learn_all(roots, seed):
     discovered, models = shared_edges.fit(roots)
     predictors = {}
     for root in roots:
-        check = consensus({s: learn(root, m) for s, m in models.items()}, seed)
+        if healthy_limits:
+            from . import edge_reference
+
+            params, profile = edge_reference.reference(root, models)
+            check = edge_reference.inspector(
+                models, params, profile, seed, "broad_fence"
+            )
+        else:
+            check = consensus({s: learn(root, m) for s, m in models.items()}, seed)
         if not discovered[root]:
             predictors[root] = check
             continue
