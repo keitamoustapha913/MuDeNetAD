@@ -787,3 +787,5 @@ The seed 42 connector run reached checkpoint serialization and stopped because t
 When all preceding product checkpoints exist, run `python -B -m final_collection CHECKPOINT_DIRECTORY SEED ROOT1 ROOT2 ... ROOT5` in the same root order used for the live evaluation. This checks the original input manifest, reads verified earlier counts and training landmarks, then fits and measures the final collection with its original candidate scores. It rejects nonfinite coordinates, NaNs and positive infinity. It checks the input manifest again before printing the final counts and full report as JSON. It leaves every earlier checkpoint untouched. This handles the last collection only.
 
 A separate [partner outline study](PARTNER_OUTLINE.md) improved mean localization on 12 missing connector photographs with both neural and copy predictions. It remains outside the baseline.
+
+The [learned attachment depth experiment](ATTACHMENT_DEPTH.md) estimates where the missing partner belongs from healthy attachment rows. Mean Dice on the same 12 missing partners reached 91.57% and 91.68%. A separate combined inspector evaluation is in progress.
