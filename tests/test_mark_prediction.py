@@ -44,11 +44,11 @@ class PredictionTests(unittest.TestCase):
         prior = np.zeros_like(self.area)
         for scores in ([], [100], [100, 10, 0]):
             with patch.object(self.model, "scan", return_value=(self.hits, scores)):
-                self.assertIs(self.model.fill(None, prior), prior)
+                self.assertIs(self.model.fill(self.area, prior), prior)
 
     def test_warning_requires_second_peak_and_clips_to_material(self):
         with patch.object(self.model, "scan", return_value=(self.hits, [11, 4, 12])):
-            result = self.model.fill(None, np.zeros_like(self.area))
+            result = self.model.fill(self.area, np.zeros_like(self.area))
         self.assertTrue(result[20, 10] and result[20, 59])
         self.assertFalse(result[20, 30])
         self.assertFalse(result[~self.area].any())
@@ -62,7 +62,7 @@ class PredictionTests(unittest.TestCase):
                 mp.RepeatedError, "scan", side_effect=[([], [99, 2]), ([], [4, 80, 3])]
             ),
         ):
-            model = mp.RepeatedError.fit([None], [None, None], 42)
+            model = mp.RepeatedError.fit([None], [None, None], 42, align=False)
         self.assertEqual(model.limit, 4)
         self.assertAlmostEqual(model.support, 3.8)
 

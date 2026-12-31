@@ -8,6 +8,7 @@ import torch
 from torch import nn
 
 from .mark_contrast import proposals
+from .mark_frame import MarkFrame, rotate
 from .material_marks import discover
 
 
@@ -84,23 +85,32 @@ class RepeatedError:
     predictor: Predictor
     limit: float
     support: float
+    frame: MarkFrame | None = None
 
     @classmethod
-    def fit(cls, train, valid, seed):
+    def fit(cls, train, valid, seed, *, align=True):
+        if not len(train) or not len(valid):
+            return None
+        frame = MarkFrame.fit(train) if align else None
+        if frame is not None:
+            train = frame.training(train)
         region = discover(train)
-        if region is None or not len(valid):
+        if region is None:
             return None
         patches = [p for im in train for _, p in proposals(im, region)]
         model = fit(patches, seed)
         if model is None:
             return None
-        detector = cls(region, model, 0, 0)
-        peaks = [second(detector.scan(im)[1]) for im in valid]
+        detector = cls(region, model, 0, 0, frame)
+        peaks = [second(detector.scan(detector.align(im)[0])[1]) for im in valid]
         if max(peaks) <= 0:
             return None
         detector.limit = max(peaks)
         detector.support = float(np.quantile(peaks, 0.9))
         return detector
+
+    def align(self, image):
+        return self.frame.align(image) if self.frame is not None else (image, 0)
 
     def scan(self, image):
         hits = proposals(image, self.region)
@@ -111,14 +121,17 @@ class RepeatedError:
     def fill(self, image, prior):
         if prior.any():
             return prior
+        image, turns = self.align(image)
+        if image.shape[:2] != self.region[0].shape:
+            raise ValueError("Surface image dimensions differ from training")
         hits, scores = self.scan(image)
         if second(scores) <= self.limit:
             return prior
-        mask = np.zeros_like(prior, dtype="B")
+        mask = np.zeros_like(self.region[0], dtype="B")
         for ((x, y, _), patch), score in zip(hits, scores, strict=True):
             if score > self.support:
                 cv.circle(mask, (x, y), min(patch.shape[:2]) // 2, 1, -1)
-        return mask.astype(bool) & self.region[0]
+        return rotate(mask.astype(bool) & self.region[0], -turns)
 
     def predict(self, image):
         return self.fill(image, np.zeros(image.shape[:2], dtype=bool))
