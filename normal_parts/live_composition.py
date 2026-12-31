@@ -20,6 +20,7 @@ from . import (
     repeat_detail,
     repeated_subparts,
     surface_coherence,
+    surface_film,
     texture_spread,
     variant_detail,
     variant_extent,
@@ -220,6 +221,7 @@ class Composition:
         pose_counts=True,
         exchanges=True,
         offsets=True,
+        overlays=True,
         inventory=None,
     ):
         small, held = batch(thumbnail, train), batch(thumbnail, valid)
@@ -286,6 +288,8 @@ class Composition:
                     checks.append(
                         lambda image, prior: revision.predict(image, prior, seed)
                     )
+        if overlays and (check := surface_film.fit_images(train, valid)) is not None:
+            checks.append(check)
         return cls(tuple(checks))
 
     def predict(self, image, prior):

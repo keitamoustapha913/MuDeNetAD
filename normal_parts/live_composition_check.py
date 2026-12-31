@@ -209,6 +209,30 @@ def review_rows(rows, seed):
     return result
 
 
+def overlay_rows(rows):
+    records = read("surface_film")
+    if records.keys() != rows.keys():
+        raise ValueError("Unexpected overlay collections")
+    result = {}
+    for product, items in rows.items():
+        updated = {k: (n, [m[-1], m[-1]]) for k, (n, m) in items.items()}
+        for key, counts in (records[product] or {}).items():
+            if (
+                key not in updated
+                or len(counts) != 3
+                or any(type(i) is not int for i in counts)
+            ):
+                raise ValueError("Unexpected overlay candidate")
+            n, hits, area = counts
+            total, masks = updated[key]
+            if n != total or not 0 <= hits <= min(n, area) or not 0 < area <= 640**2:
+                raise ValueError("Invalid overlay counts")
+            if not masks[0][1]:
+                masks[1] = [hits, area]
+        result[product] = updated
+    return result
+
+
 def exchange_rows(rows, seed, *, offsets=True):
     records = read("pose_offsets" if offsets else "pose_exchange")
     if rows.keys() != records.keys():
@@ -332,6 +356,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-pose-counts", action="store_true")
     parser.add_argument("--without-exchanges", action="store_true")
     parser.add_argument("--without-offsets", action="store_true")
+    parser.add_argument("--without-overlays", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -354,6 +379,7 @@ if __name__ == "__main__":
         pose_counts=not args.without_pose_counts,
         exchanges=not args.without_exchanges,
         offsets=not args.without_offsets,
+        overlays=not args.without_overlays,
     )
     actual = {
         root.name: measure(root, model)
@@ -390,4 +416,6 @@ if __name__ == "__main__":
         expected = pose_rows(expected, args.seed)
     if not args.without_exchanges:
         expected = exchange_rows(expected, args.seed, offsets=not args.without_offsets)
+    if not args.without_overlays:
+        expected = overlay_rows(expected)
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))
