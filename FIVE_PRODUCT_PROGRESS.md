@@ -13,6 +13,23 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Damage at the edges of recurring parts
+
+The [local displacement experiment](PART_DISPLACEMENT.md) recovered nine damaged connectors in each run, taking structural coverage from 68 to 77 of 85. Mean structural Dice per damaged connector rose from 62.54% in both runs to 69.31% / 69.26%. Pooled structural Dice on connectors reached 88.87% / 88.72%. The other four products and all logical predictions stayed unchanged.
+
+| Five products | Run 42 | Run 7 |
+|---|---:|---:|
+| Logical photos with any overlap | 561/561 | 561/561 |
+| Structural photos with any overlap | 391/432 | 390/432 |
+| Pooled logical Dice | 92.19% | 91.73% |
+| Pooled structural Dice | 88.25% | 88.27% |
+| Pooled combined Dice | 91.80% | 91.39% |
+| Mean logical Dice per logical photo | 86.64% | 86.44% |
+| Mean structural Dice per damaged photo | 70.96% | 71.04% |
+| Mean combined Dice per defective photo | 79.82% | 79.74% |
+
+Both replays kept all 575 healthy photos clear and passed all 15 pooled thresholds. Overlap requires at least one correct pixel. Earlier stages used archived counts. Benchmark feedback informed this experiment.
+
 ## Checking pairs of mobile parts
 
 The [pair classifier](PAIR_COMPATIBILITY.md) recovered the remaining logical screw bag in run 7 with 84.23% Dice. Both runs now overlap all 561 logical defects, meaning at least one correct pixel on each photo. Only one prediction changed. All 15 pooled thresholds passed in both replays and all 575 healthy photos stayed clear. Earlier stages used archived counts. These results reflect development on this benchmark.
