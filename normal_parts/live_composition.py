@@ -54,6 +54,7 @@ from .live_review import Review
 from .live_surface import Surface
 from .live_texture import fit_texture
 from .material_insert import Insert
+from .material_marks import Marks
 from .mobile_counts import gray_image
 from .path_scratch import Scratch
 from .span_intrusion import Intrusion
@@ -237,6 +238,7 @@ class Composition:
         attachments=True,
         path_scratches=True,
         material_inserts=True,
+        material_marks=True,
         scratch_context=True,
         insert_context=True,
         trace_extent=True,
@@ -455,6 +457,10 @@ class Composition:
             insert = Insert.fit(train, valid, seed, learned=insert_context)
             if insert is not None:
                 checks.append(insert.fill)
+        if material_marks:
+            marks = Marks.fit(train, valid, seed)
+            if marks is not None:
+                checks.append(marks.fill)
         return cls(tuple(checks))
 
     def predict(self, image, prior):

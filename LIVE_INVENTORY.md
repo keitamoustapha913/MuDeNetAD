@@ -1779,3 +1779,35 @@ Only breakfast boxes qualified. The short contrast limit of 4.522 admitted healt
 Run `python -m normal_parts.material_insert_check "${roots[@]}"` for the archived comparison. Add `--thin` for the additional sensitivity check. Add `--without-insert-context` to either the insert or live composition audit to restore the previous search.
 
 Fresh fits on the previously empty breakfast predictions matched the incremental replay at both seeds. All 1,568 final records per seed were unchanged from the long search, with all 15 pooled targets retained and 575 healthy photos clear. Unchanged stages reuse prior measurements. The demonstrated gain is on simulated inserts only.
+
+## Separating paired surface marks from healthy seams
+
+Nine of the ten remaining breakfast structural misses at seed 42 lay in the same smooth material. On 034, ordinary boundaries between items had stronger raw intensity changes than the annotated marks. We instead choose the smoothest discovered material by mean horizontal pixel difference, then search for local drops in the difference between its highest and lowest mean color channels. This reduces sensitivity to brightness changes.
+
+A convolutional classifier trains on aligned high-contrast patches from healthy photos and artificial strokes on random patches of the same material. Training varies stroke width, length, angle, color and blur. Looking at individual scores failed. At seeds 42 / 7 the highest logit on 034 was 2.25 / 2.82, below healthy training maxima of 10.35 / 9.02.
+
+The two marks on 034 follow a common direction. We multiply the classifier outputs after applying sigmoid to each patch, requiring both axes to pass near the other center and the centers to be separated. The threshold is the larger of 0.5 and the maximum healthy training and validation pair score. Local color thresholding outlines the central connected region of each patch. Existing predictions take priority. The search scales, alignment condition and score floor remain engineered, and inspecting 034 influenced the design.
+
+| Pair score | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Maximum healthy training | 0.14 | 0.38 |
+| Maximum healthy validation | 0.02 | 0.01 |
+| Maximum healthy test | 0.30 | 0.04 |
+| Structural 034 | 0.66 | 0.54 |
+
+On 62 validation photos with two artificial aligned marks, 21 had correct overlap at each seed, with mean Dice of 28.22% / 28.46% including misses. Rotating one stroke by a quarter turn at the same locations gave zero recoveries. This is a narrow capability. A single scratch or a differently oriented pair can still go undetected.
+
+Two additional classifier fits at seeds 11 and 23 reused the extracted patches. Their scores on 034 were 0.744 and 0.643. Maximum scores across the 515 healthy photos were 0.095 and 0.312. These two checks assessed separation only.
+
+Only breakfast boxes qualified in the five-product audit. The proposed masks on already flagged photos often covered only a small fraction of the annotated area. On 034 both seeds covered 159 of 195 true pixels with 219 predicted, giving 76.81% Dice.
+
+Run `python -m normal_parts.material_marks_check "${roots[@]}"` for the proposals and edits. The live composition audit accepts `--without-material-marks` for the preceding revision.
+
+| Incremental measurement at seeds 42 / 7 | Before | After |
+|---|---:|---:|
+| Breakfast structural overlap out of 90 | 80 / 80 | 81 / 81 |
+| Breakfast mean structural Dice (%) | 63.92 / 63.17 | 64.78 / 64.03 |
+| Five-product overlap out of 993 | 972 / 971 | 973 / 972 |
+| Five-product mean combined Dice (%) | 81.53 / 81.56 | 81.61 / 81.64 |
+
+Separate fresh fits on previously empty breakfast predictions matched both 1,568-record replays. Only 034 changed. All 15 pooled thresholds passed at each seed and all 575 healthy photos stayed clear. The replay reused existing measurements for unchanged stages. One retrospective recovery cannot establish transfer.

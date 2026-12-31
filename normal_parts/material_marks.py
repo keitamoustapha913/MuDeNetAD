@@ -1,0 +1,218 @@
+"""Learn surface marks from normal seams and synthetic strokes."""
+
+from dataclasses import dataclass
+
+import cv2 as cv
+import numpy as np
+import torch
+from torch import nn
+
+from . import material_regions as regions
+from .material_insert import ratings, sample
+from .surface_coherence import region
+
+
+def discover(train):
+    features = np.stack([regions.features(regions.thumbnail(im)) for im in train])
+    labels = regions.discover(features)
+    if labels is None or labels.max() < 2:
+        return None
+    labels = cv.resize(
+        labels.astype("B"), train[0].shape[1::-1], interpolation=cv.INTER_NEAREST
+    )
+    grad = np.mean([cv.absdiff(im[:, 1:], im[:, :-1]) for im in train[::8]], axis=0)
+    strengths = []
+    for k in range(1, int(labels.max()) + 1):
+        mask = (labels[:, 1:] == k) & (labels[:, :-1] == k)
+        if mask.any():
+            strengths.append((grad[mask].mean(), k))
+    if not strengths:
+        return None
+    part = labels == min(strengths)[1]
+    color = np.mean([im[part].mean(0) for im in train[::8]], axis=0)
+    if color.max() == color.min():
+        return None
+    return part, int(color.argmax()), int(color.argmin())
+
+
+def scan(im, area, hi, lo):
+    fc = region(area)
+    part = area[fc]
+    z = im[fc][:, :, hi].astype("f") - im[fc][:, :, lo]
+    a = cv.blur(z, (3, 3))
+    # strongest troughs
+    d = cv.blur(a, (13, 13)) - a
+    d[~part] = -1
+    y, x = np.where((d == cv.dilate(d, np.ones((5, 5), "B"))) & (d > 0))
+    top = d[y, x].argsort()[-100:]
+    y, x = y[top], x[top]
+    a[~part] = 0
+    a = np.pad(a, 16)
+    phi = np.arange(16) * np.pi / 16
+    c, s = np.cos(phi), np.sin(phi)
+
+    def at(t, u):
+        return a[
+            y[:, None] + 16 + np.rint(t * s + u * c).astype(int),
+            x[:, None] + 16 + np.rint(t * c - u * s).astype(int),
+        ]
+
+    center = np.stack([at(t, 0) for t in range(-6, 7, 2)])
+    sides = np.stack([at(t, j) for j in [-6, 6] for t in range(-6, 7, 2)])
+    score = sides.mean(0) - center.mean(0) - sides.std(0) - center.std(0)
+    out = []
+    for i in score.max(1).argsort()[::-1][:12]:
+        j = score[i].argmax()
+        frame = (x[i] + fc[1].start, y[i] + fc[0].start, phi[j])
+        out.append((frame, sample(im, frame)[24:57]))
+    return out
+
+
+@torch.random.fork_rng(devices=[])
+def train_verify(train, negatives, part, seed):
+    torch.manual_seed(seed)
+    rng = np.random.default_rng(seed)
+    points = np.argwhere(part)
+    views = []
+    for im in train:
+        for y, x in points[rng.integers(len(points), size=6)]:
+            views.append(sample(im, (x, y, rng.uniform(0, np.pi)))[24:57])
+
+    def tensor(data):
+        return torch.from_numpy(np.stack(data)).permute(0, 3, 1, 2).float() / 255
+
+    x = tensor(views)
+    neg = tensor(negatives)
+    model = nn.Sequential(
+        nn.Conv2d(3, 8, 3, padding=1),
+        nn.BatchNorm2d(8),
+        nn.SiLU(),
+        nn.Conv2d(8, 12, 3, stride=2, padding=1),
+        nn.BatchNorm2d(12),
+        nn.SiLU(),
+        nn.Conv2d(12, 12, 3, stride=(2, 1), padding=1),
+        nn.SiLU(),
+        nn.AdaptiveAvgPool2d((3, 5)),
+        nn.Flatten(),
+        nn.Linear(180, 1),
+    ).to(memory_format=torch.channels_last)
+    opt = torch.optim.AdamW(model.parameters(), lr=0.004)
+    n = 32
+
+    def rand():
+        return torch.rand(n, 1, 1)
+
+    for step in range(500):
+        if step == 320:
+            opt.param_groups[0]["lr"] = 0.0008
+        images = x[torch.randint(len(x), (n,))]
+        normal = neg[torch.randint(len(neg), (n,))]
+        u = torch.arange(-16, 17)[None, :, None] + (rand() - 0.5) * 8
+        v = (
+            torch.arange(-10, 11)[None, None, :]
+            + (rand() - 0.5) * 2
+            + (rand() - 0.5) * 0.25 * u
+        )
+        mask = (
+            (abs(u) - (4 + rand() * 9)).clip(0) ** 2 + v**2 < (1.5 + rand() * 2.2) ** 2
+        ).float()
+        alpha = nn.functional.avg_pool2d(mask, 3, 1, 1)
+        blur = rand()
+        for _ in range(3):
+            alpha = alpha + blur * (nn.functional.avg_pool2d(alpha, 3, 1, 1) - alpha)
+        color = (0.10 + 0.32 * rand())[:, None] + torch.rand(n, 3, 1, 1) * 0.16
+        paint = color + 0.025 * torch.randn_like(images)
+        edited = images + (paint - images) * alpha[:, None]
+        logits = model(
+            torch.cat([normal, edited]).contiguous(memory_format=torch.channels_last)
+        )[:, 0]
+        loss = nn.functional.binary_cross_entropy_with_logits(
+            logits, torch.arange(2 * n).ge(n).float()
+        )
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    return model.eval()
+
+
+def restore(mask, frame, shape):
+    _, labels = cv.connectedComponents((mask > 0).astype("B"))
+    k = labels[16, 10]
+    if not k:
+        return np.zeros(shape, bool)
+    x, y, a = frame
+    c, s = np.cos(a), np.sin(a)
+    mapping = np.float32([[-s, c, x + 10 * s - 16 * c], [c, s, y - 10 * c - 16 * s]])
+    return (
+        cv.warpAffine(
+            (labels == k).astype("B"), mapping, shape[::-1], flags=cv.INTER_NEAREST
+        )
+        > 0
+    )
+
+
+def outline(patch, frame, shape, hi, lo):
+    z = patch[:, :, hi].astype("f") - patch[:, :, lo]
+    z = cv.GaussianBlur(z, (3, 3), 0)
+    _, mask = cv.threshold(
+        np.clip(z, 0, 255).astype("B"), 0, 1, cv.THRESH_OTSU | cv.THRESH_BINARY_INV
+    )
+    return restore(mask, frame, shape)
+
+
+def best_pair(hits, net):
+    if len(hits) < 2:
+        return 0.0, ()
+    frames, patches = zip(*hits)
+    z = ratings(net, patches)
+    confidence = np.exp(-np.logaddexp(-z, 0))
+    x, y, a = np.asarray(frames).T
+    dx = x[:, None] - x
+    dy = y[:, None] - y
+    # Allow lateral drift up to half the minimum center separation.
+    residual = abs(dx * np.sin(a[:, None]) - dy * np.cos(a[:, None]))
+    allowed = (np.hypot(dx, dy) > 16) & (residual < 8) & (residual.T < 8)
+    score = np.where(allowed, confidence[:, None] * confidence, 0.0)
+    i, j = np.unravel_index(score.argmax(), score.shape)
+    return float(score[i, j]), (hits[i], hits[j])
+
+
+@dataclass
+class Marks:
+    area: np.ndarray
+    hi: int
+    lo: int
+    net: nn.Module
+    limit: float
+
+    @classmethod
+    def fit(cls, train, valid, seed):
+        if min(len(train), len(valid)) < 5:
+            return None
+        found = discover(train)
+        if found is None:
+            return None
+        hits = [scan(im, *found) for im in train]
+        negatives = [p for group in hits for _, p in group]
+        if not negatives:
+            return None
+        net = train_verify(train, negatives, found[0], seed)
+        hits.extend(scan(im, *found) for im in valid)
+        limit = max(0.5, max(best_pair(group, net)[0] for group in hits))
+        return cls(*found, net, limit)
+
+    def propose(self, im):
+        hits = scan(im, self.area, self.hi, self.lo)
+        score, pair = best_pair(hits, self.net)
+        if score <= self.limit:
+            return None
+        masks = [outline(p, f, self.area.shape, self.hi, self.lo) for f, p in pair]
+        if not all(m.any() for m in masks):
+            return None
+        return (masks[0] | masks[1]) & self.area
+
+    def fill(self, im, prior):
+        if prior.any():
+            return prior
+        mask = self.propose(im)
+        return prior if mask is None else mask
