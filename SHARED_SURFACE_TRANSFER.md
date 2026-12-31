@@ -173,3 +173,51 @@ python -m unittest tests.test_edge_search tests.test_shared_edges tests.test_sur
 ```
 
 The [recount](normal_parts/edge_search_results.py) reads the tracked [raw](normal_parts_edge_search_results.json) and [adjusted](normal_parts_edge_search_adjusted.json) records. The [peak counts](normal_parts_edge_peak_results.json) list the photo count, eligible count, exact peak hits and hits clearing both maxima for each window.
+
+## What does the network know before its final decision?
+
+A network trained to recognize artificial edits compresses 64 measurements at each location into one answer. A real defect can make an unusual combination of those measurements even when its resemblance to an artificial cut is weak. Breakfast boxes had 40 / 38 correctly placed peaks in the adjusted expanded region at the larger window. Just 1 / 2 cleared both healthy maxima. That gap prompted a test of the representation before the final layer.
+
+The [local feature check](normal_parts/edge_embedding.py) uses the same shared weights across all five products. It learns a separate reference distribution for every 12 by 12 block of grid samples, about 36 by 36 input pixels. Each block uses every fifth healthy training photo, reserved before classifier fitting. The same procedure covers the whole image without a hand-drawn inspection region. Partial blocks repeat the nearest edge. We estimate the mean and covariance of the hidden features and add 1% of the average channel variance to the covariance diagonal. Mahalanobis distance measures how unusual a combination is given the local variation.
+
+We average distances over 3 by 3 and 9 by 9 windows. Each cutoff is the highest window response on healthy validation images. In the table, a hit means the strongest large-window point lies inside the damage. The right column also requires it to clear its large-window cutoff. Pairs use weights 42 / 7. These measurements precede any combination with the existing detector.
+
+| Product | Damaged photos | Peak hits | Peak hits above cutoff |
+|---|---:|---:|---:|
+| Juice bottle | 94 | 62 / 59 | 21 / 19 |
+| Breakfast box | 90 | 56 / 58 | 9 / 9 |
+| Screw bag | 82 | 20 / 25 | 2 / 5 |
+| Pushpins | 81 | 14 / 17 | 12 / 8 |
+| Splicing connectors | 85 | 33 / 37 | 10 / 7 |
+
+The earlier comparison uses a different search area and calibration procedure. The improvement in peak placement precedes calibration, but this experiment cannot isolate the cause of the improvement after thresholding.
+
+### Choosing when to add an outline
+
+We preserve every nonempty earlier prediction. For an empty prediction, we remove a reference distance of eight (the square root of the feature dimension) from the large-window map and keep the connected region around its peak. A narrow outline uses 60% of peak excess and a wide outline uses 30%.
+
+| Rule added to the surface edge baseline | Healthy alarms out of 575 | Damaged photos located out of 432 | Mean structural Dice (%) |
+|---|---:|---:|---:|
+| Earlier baseline | 0 / 0 | 366 / 367 | 66.47 / 66.78 |
+| Both windows, narrow | 15 / 4 | 368 / 369 | 66.73 / 67.00 |
+| Both windows, wide | 15 / 4 | 368 / 369 | 66.85 / 67.13 |
+| Both windows, wide, 25% extra large-window margin | 1 / 0 | 368 / 369 | 66.85 / 67.13 |
+| Require both networks to pass that rule | 0 / 0 | 368 / 369 | 66.85 / 67.13 |
+| Also run the earlier adjusted search first | 0 / 0 | 369 / 370 | 66.98 / 67.25 |
+
+We chose the 25% margin after observing healthy pushpin and screw bag errors. The two-network check removed a remaining healthy connector alarm. Both networks must raise an alarm on the same photo. Each draws its own outline. The two columns of results therefore share a decision and cannot establish independent replication. This conservative check alone located only 22 of 432 damaged products in each run.
+
+The two new breakfast box outlines were substantial. On photo 026 the predictions overlapped 1,548 / 1,362 of 2,293 defective pixels, with Dice of 80.42 / 74.22%. On 029 they overlapped 3,470 / 3,149 of 4,310, with Dice of 82.04 / 79.08%. We reran the local reference fit and live prediction on these two images for both models and reproduced the pixel counts. A separate seed 42 prototype fit on the same frozen network yielded the same breakfast box decisions and mask counts, with a maximum distance discrepancy below 0.00014.
+
+### Reproduction
+
+The [recount](normal_parts/edge_embedding_results.py) combines archived earlier counts with the [new measurements](normal_parts_edge_embedding_results.json). The archive includes validation limits, structural peak counts and every candidate above the large-window limit with narrow and wide pixel counts. The experiment reused the shared network weights and computed new hidden features from disk images. The full earlier chain was not retrained. The optional live entry point is `normal_parts.edge_embedding.learn_all(roots, seed)`. It returns one predictor per root accepting an image and a previous mask. The combined figures below use archived predictions for the earlier search.
+
+```bash
+roots=("$HOME/Downloads/juice_bottle" .artifacts/cross/{breakfast_box,screw_bag} .artifacts/five/{pushpins,splicing_connectors})
+python -B -m normal_parts.edge_embedding_results "${roots[@]}"
+python -B -m normal_parts.edge_embedding_results --fit "${roots[@]}"
+python -B -m unittest tests.test_edge_embedding tests.test_edge_search tests.test_shared_edges tests.test_surface_coherence tests.test_change_regions
+```
+
+With both additions pooled structural Dice reached 87.163 / 87.192% and combined Dice reached 91.008 / 90.336%. Logical predictions stayed unchanged. The two added boxes still leave 31 / 30 missed damaged boxes. This is a retrospective result with engineered windows and thresholds. Evaluating a frozen rule on new products remains necessary.
