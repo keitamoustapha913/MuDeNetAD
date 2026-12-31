@@ -108,8 +108,20 @@ def arc_check(model, edits):
     )
 
 
-def measure(root, seed, train, valid, aligned=False, mine=True, wide=True, arcs=False):
-    model = Marks.fit(train, valid, seed, aligned=aligned, mine=mine, wide=wide)
+def measure(
+    root,
+    seed,
+    train,
+    valid,
+    aligned=False,
+    mine=True,
+    wide=True,
+    arcs=False,
+    refine=False,
+):
+    model = Marks.fit(
+        train, valid, seed, aligned=aligned, mine=mine, wide=wide, refine=refine
+    )
     if model is None:
         return None
     proposals = {}
@@ -155,6 +167,8 @@ def measure(root, seed, train, valid, aligned=False, mine=True, wide=True, arcs=
         )
         if model.fallback is not None:
             result["extra_mined"] = controls(model, healthy, extended=True)
+    if model.refiner is not None:
+        result["outline_limit"] = model.refiner[1]
     if arcs:
         images = load_normals(root / "test" / "good")
         result["arcs"] = arc_check(model, arc_edits(model.area, images))
@@ -172,6 +186,7 @@ if __name__ == "__main__":
         action="store_true",
         help="Include curved synthetic marks on healthy test photos",
     )
+    parser.add_argument("--refine", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -190,5 +205,6 @@ if __name__ == "__main__":
                 not args.without_mark_mining,
                 not args.without_wide_marks,
                 args.arcs,
+                args.refine,
             )
     print(json.dumps(results, allow_nan=False))

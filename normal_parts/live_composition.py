@@ -241,6 +241,7 @@ class Composition:
         material_marks=True,
         mark_mining=True,
         wide_marks=True,
+        mark_outlines=True,
         aligned_marks=False,
         scratch_context=True,
         insert_context=True,
@@ -479,6 +480,10 @@ class Composition:
                 aligned=aligned_marks,
                 mine=mark_mining,
                 wide=wide_marks,
+                refine=mark_outlines
+                and wide_marks
+                and mark_mining
+                and not aligned_marks,
             )
             if marks is not None:
                 checks.append(marks.fill)

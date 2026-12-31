@@ -7,6 +7,7 @@ import numpy as np
 import torch
 from torch import nn
 
+from . import mark_outline
 from . import material_regions as regions
 from .material_insert import ratings, sample
 from .surface_coherence import region
@@ -202,7 +203,7 @@ def best_pair(hits, net):
     return float(score[i, j]), (hits[i], hits[j])
 
 
-def distinct_masks(hits, net, area, hi, lo):
+def distinct_masks(hits, net, area, hi, lo, *, accepted_hits=None):
     """Keep the highest-scoring outline when multiple views cover the same mark."""
     if not hits:
         return []
@@ -217,6 +218,8 @@ def distinct_masks(hits, net, area, hi, lo):
         if mask.any() and not (mask & occupied).any():
             occupied |= mask
             accepted.append((float(scores[i]), mask))
+            if accepted_hits is not None:
+                accepted_hits.append(hits[i])
     return accepted
 
 
@@ -232,11 +235,22 @@ def calibrate(groups, net, area, hi, lo):
     return tuple(limits)
 
 
-def excess(marks, limits):
+def excess(marks, limits, *, accepted_hits=None, refiner=None, area=None):
     """Return the largest unusually confident group of distinct marks."""
     for i in reversed(range(len(marks))):
         if i >= len(limits) or marks[i][0] > limits[i]:
-            return np.logical_or.reduce([mask for _, mask in marks[: i + 1]])
+            masks = [mask for _, mask in marks[: i + 1]]
+            if refiner is not None:
+                model, level = refiner
+                selected = accepted_hits[: i + 1]
+                fields = mark_outline.logits(model, [p for f, p in selected])
+                for j, ((frame, _), field) in enumerate(
+                    zip(selected, fields, strict=True)
+                ):
+                    refined = restore(field > level, frame, area.shape) & area
+                    if refined.any():
+                        masks[j] = refined
+            return np.logical_or.reduce(masks)
     return None
 
 
@@ -265,9 +279,12 @@ class Marks:
     fallback: tuple[nn.Module, tuple[float, ...]] | None = None
 
     candidates: int = BASE_CANDIDATES
+    refiner: tuple[nn.Module, float] | None = None
 
     @classmethod
-    def fit(cls, train, valid, seed, *, aligned=False, mine=True, wide=True):
+    def fit(
+        cls, train, valid, seed, *, aligned=False, mine=True, wide=True, refine=False
+    ):
         if min(len(train), len(valid)) < 5:
             return None
         found = discover(train)
@@ -295,7 +312,13 @@ class Marks:
                     specialist = ReflectedScores(specialist).eval()
                 fallback = (specialist, calibrate(groups, specialist, *found))
             return cls(
-                *found, net, None, calibrate(hits, net, *found), fallback, candidates
+                *found,
+                net,
+                None,
+                calibrate(hits, net, *found),
+                fallback,
+                candidates,
+                mark_outline.fit(train, valid, found[0], seed) if refine else None,
             )
         limit = max(0.5, max(best_pair(group, net)[0] for group in hits))
         return cls(*found, net, limit)
@@ -303,16 +326,24 @@ class Marks:
     def propose(self, im):
         hits = scan(im, self.area, self.hi, self.lo, candidates=self.candidates)
         if self.rank_limits is not None:
-            marks = distinct_masks(
-                hits[:BASE_CANDIDATES], self.net, self.area, self.hi, self.lo
-            )
-            mask = excess(marks, self.rank_limits)
+
+            def detect(group, net, limits):
+                accepted = []
+                marks = distinct_masks(
+                    group, net, self.area, self.hi, self.lo, accepted_hits=accepted
+                )
+                return excess(
+                    marks,
+                    limits,
+                    accepted_hits=accepted,
+                    refiner=self.refiner,
+                    area=self.area,
+                )
+
+            mask = detect(hits[:BASE_CANDIDATES], self.net, self.rank_limits)
             if mask is not None or self.fallback is None:
                 return mask
-            specialist, limits = self.fallback
-            return excess(
-                distinct_masks(hits, specialist, self.area, self.hi, self.lo), limits
-            )
+            return detect(hits, *self.fallback)
         score, pair = best_pair(hits, self.net)
         if score <= self.limit:
             return None
