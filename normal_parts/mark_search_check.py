@@ -10,6 +10,7 @@ import torch
 
 from localization_metrics import load_mask
 
+from . import mark_contrast
 from .data import load_normals, read
 from .mark_search import edits, proposals, ranked, rankfit, samples
 from .material_marks import WIDE_CANDIDATES, discover, ratings, scan
@@ -40,7 +41,8 @@ def totals(rows):
     )
 
 
-def audit(root):
+def audit(root, *, contrast=False):
+    search = mark_contrast.proposals if contrast else proposals
     train = load_normals(root / "train/good")
     region = discover(train)
     if region is None:
@@ -49,14 +51,25 @@ def audit(root):
     def pairs(images, seed):
         return edits(images, arc_edits(region[0], images, seed=seed))
 
-    bank = list(samples(region, pairs(train, 815)))
+    bank = list(samples(region, pairs(train, 815), search))
     if not bank:
         return None
     nets = {str(seed): rankfit(*zip(*bank), seed) for seed in (42, 7)}
     if any(net is None for net in nets.values()):
         return None
 
-    def measure(im, mask):
+    def measure(im, mask, *, calibrated=False):
+        if contrast:
+            hits = search(im, region)
+            result = {"contrast": counts(hits, mask)}
+            for k, net in nets.items():
+                ordered = ranked(net, hits)
+                result[k] = counts(ordered, mask)
+                if calibrated:
+                    score = ratings(net, [ordered[0][1]])[0] if ordered else -np.inf
+                    alarm = int(score > max(validation[k]))
+                    result[f"alarm_{k}"] = [alarm, alarm * result[k][0]]
+            return result
         groups = [
             scan(im, *region, candidates=WIDE_CANDIDATES, brightness=b)
             for b in (False, True)
@@ -66,7 +79,7 @@ def audit(root):
     def peaks(images):
         result = {k: [] for k in nets}
         for im in images:
-            patches = [p for _, p in proposals(im, region)]
+            patches = [p for _, p in search(im, region)]
             for k, net in nets.items():
                 result[k].append(
                     float(max(ratings(net, patches))) if patches else -np.inf
@@ -87,7 +100,7 @@ def audit(root):
     for path in sorted((root / "test" / group).glob("*.png")):
         im = read(path)
         mask = load_mask(root, group, path, im.shape[:2])
-        real[path.stem] = measure(im, mask)
+        real[path.stem] = measure(im, mask, calibrated=True)
     return {
         "patches": len(bank),
         "healthy": len(good),
@@ -102,7 +115,13 @@ def audit(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument("--contrast", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    print(json.dumps({root.name: audit(root) for root in args.roots}, allow_nan=False))
+    print(
+        json.dumps(
+            {root.name: audit(root, contrast=args.contrast) for root in args.roots},
+            allow_nan=False,
+        )
+    )

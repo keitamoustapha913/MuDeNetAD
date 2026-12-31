@@ -23,10 +23,10 @@ def edits(images, arcs):
         yield paint, shade, mask
 
 
-def samples(region, pairs):
+def samples(region, pairs, search=proposals):
     for paint, shade, mask in pairs:
         for image in (paint, shade):
-            for (x, y, _), patch in proposals(image, region):
+            for (x, y, _), patch in search(image, region):
                 yield patch, mask[y, x]
 
 
