@@ -13,6 +13,21 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Checking pairs of mobile parts
+
+The [pair classifier](PAIR_COMPATIBILITY.md) recovered the remaining logical screw bag in run 7 with 84.23% Dice. Both runs now overlap all 561 logical defects, meaning at least one correct pixel on each photo. Only one prediction changed. All 15 pooled thresholds passed in both replays and all 575 healthy photos stayed clear. Earlier stages used archived counts. These results reflect development on this benchmark.
+
+| Five products | Run 42 | Run 7 |
+|---|---:|---:|
+| Logical photos with any overlap | 561/561 | 561/561 |
+| Structural photos with any overlap | 382/432 | 381/432 |
+| Pooled logical Dice | 92.19% | 91.73% |
+| Pooled structural Dice | 88.17% | 88.19% |
+| Pooled combined Dice | 91.80% | 91.39% |
+| Mean logical Dice per logical photo | 86.64% | 86.44% |
+| Mean structural Dice per damaged photo | 69.63% | 69.71% |
+| Mean combined Dice per defective photo | 79.24% | 79.16% |
+
 ## Following overlapping connections
 
 The [learned material classifier](PATH_MATERIAL.md) recovered the last logical connector misses in both runs. Mean logical Dice on the 108 connector photos rose from 84.53% / 84.85% to 85.28% / 86.37%. Only connectors qualified. All 15 pooled thresholds passed in both replays, with zero alarms on 575 healthy photos. The remaining logical miss in run 7 is a screw bag. Structural predictions stayed unchanged.
