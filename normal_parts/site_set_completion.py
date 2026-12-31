@@ -10,11 +10,15 @@ from torch import nn
 
 def planes(image):
     small = cv.resize(image, (256, 192), interpolation=cv.INTER_AREA)
+    return small, channels(small)
+
+
+def channels(small):
     gray = cv.cvtColor(small, cv.COLOR_BGR2GRAY)
     closed = cv.morphologyEx(
         gray, cv.MORPH_CLOSE, cv.getStructuringElement(cv.MORPH_ELLIPSE, (5, 5))
     )
-    return small, (
+    return (
         gray,
         np.ptp(small, axis=2),
         cv.cvtColor(small, cv.COLOR_BGR2HSV)[:, :, 1],

@@ -13,6 +13,22 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Recognizing translucent changes on individual items
+
+The [film experiment](ITEM_FILM.md) improved four breakfast-box outlines. Previously missed box 013 reached 90.52% Dice. Box 036 reached 86.87% from zero in one run and 25.35% in the other. Box structural overlap reached 72 / 71 of 90 and mean structural Dice per damaged box reached 60.11% / 59.15%. Pooled box structural Dice reached 89.19% / 89.21% and combined Dice reached 89.47% / 89.54%.
+
+Both replays share the new film networks and use archived earlier counts. All other products and all logical results stayed unchanged. Both passed all 15 pooled thresholds with 575 healthy photos clear. The simulated film study also found that requiring a well-centered crop suppressed some true changes.
+
+| Five products | Run 42 | Run 7 |
+|---|---:|---:|
+| Logical overlap | 560/561 | 558/561 |
+| Structural overlap | 382/432 | 381/432 |
+| Pooled logical Dice | 92.19% | 91.72% |
+| Pooled structural Dice | 88.17% | 88.19% |
+| Pooled combined Dice | 91.80% | 91.38% |
+| Mean structural Dice per damaged photo | 69.63% | 69.71% |
+| Mean combined Dice per defective photo | 79.16% | 78.91% |
+
 ## Checking individual items for small surface defects
 
 The [item detail experiment](ITEM_DETAIL.md) located three more damaged breakfast boxes. Box structural overlap rose from 67 to 70 of 90. Mean Dice per damaged box increased from 55.46% / 54.81% to 57.01% / 56.33%. The two columns use the same pair of surface networks in opposite orders after the respective earlier runs. All 15 pooled thresholds passed, with no alarms on 575 healthy photos. The other four products were unchanged.

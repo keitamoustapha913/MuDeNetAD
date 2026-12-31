@@ -25,8 +25,9 @@ def resolved(shape, grid, radius):
     )
 
 
-def discover(train):
-    group = sets.discover(train)
+def discover(train, group=None):
+    if group is None:
+        group = sets.discover(train)
     cells = dep.depth.layout(group, train) if group is not None else None
     if cells is None:
         return

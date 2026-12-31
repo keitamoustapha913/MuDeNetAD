@@ -57,7 +57,7 @@ def combine(items, first, second):
     return {k: (n, v + [v[3] if v[3][1] else b[k][1][3]]) for k, (n, v) in a.items()}
 
 
-def report(truth, archive, seed):
+def product_rows(truth, archive, seed):
     records = archive[str(seed)]
     other = archive[str(next(s for s in SEEDS if s != seed))]
     if records.keys() != other.keys():
@@ -68,7 +68,11 @@ def report(truth, archive, seed):
         Path("normal_parts_material_outline_choice_results.json").read_text()
     )
     rows = prior.product_rows(truth, old, seed)
-    data = {p: combine(items, records[p], other[p]) for p, items in rows.items()}
+    return {p: combine(items, records[p], other[p]) for p, items in rows.items()}
+
+
+def report(truth, archive, seed):
+    data = product_rows(truth, archive, seed)
     changes = {
         p: {k: v for k, v in items.items() if any(opt != v[1][0] for opt in v[1][1:])}
         for p, items in data.items()
