@@ -28,6 +28,7 @@ from . import (
     repeated_subparts,
     surface_coherence,
     surface_core,
+    surface_depth,
     surface_film,
     texture_spread,
     variant_detail,
@@ -242,6 +243,7 @@ class Composition:
         shorter=True,
         origin=True,
         cores=True,
+        learned_cores=True,
         inventory=None,
     ):
         small, held = batch(thumbnail, train), batch(thumbnail, valid)
@@ -352,21 +354,29 @@ class Composition:
             checks.append(check)
         if breaks and (check := material_breaks.fit_images(train, valid)) is not None:
             checks.append(check)
-        if (
-            interiors
-            and (
-                check := interior_scales.fit_images(train, valid, learned=learned_depth)
-            )
-            is not None
-        ):
-            checks.append(check)
+        shared = None
+        if interiors:
+            fitted = interior_scales.fit_shared(train, valid, learned=learned_depth)
+            if fitted is not None:
+                check, shared = fitted
+                if check is not None:
+                    checks.append(check)
         if (
             origin
             and (check := material_origin.fit_images(train, valid, seed)) is not None
         ):
             checks.append(check)
-        if cores and (check := surface_core.fit_images(train, valid)) is not None:
-            checks.append(check)
+        if cores:
+            if not learned_cores:
+                check = surface_core.fit_images(train, valid)
+            elif shared is not None:
+                check = surface_depth.fit_shared(train, valid, *shared)
+            elif not interiors or not learned_depth:
+                check = surface_depth.fit_images(train, valid)
+            else:
+                check = None
+            if check is not None:
+                checks.append(check)
         return cls(tuple(checks))
 
     def predict(self, image, prior):

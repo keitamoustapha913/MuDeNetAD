@@ -45,6 +45,12 @@ def choose(joint, mode):
 
 
 def fit_images(train, valid, *, learned=False):
+    result = fit_shared(train, valid, learned=learned)
+    return None if result is None else result[0]
+
+
+def fit_shared(train, valid, *, learned):
+    """Expose the fitted gates for reuse by a second appearance model."""
     if len(train) < 5 or not len(valid):
         return None
     fitted = flow.fit_density(train)
@@ -59,14 +65,17 @@ def fit_images(train, valid, *, learned=False):
     if learned:
         from . import interior_depth
 
-        checks = []
-        for augment in (True, False):
-            gate = interior_depth.fit(train, valid, mask, limit, augment=augment)
-            check = detector(valid, mask, models, gate)
-            if check is not None:
-                checks.append(check)
-        return cascade(checks) if checks else None
-    return detector(valid, mask, models, reference_gate(part, limit))
+        gates = [
+            interior_depth.fit(train, valid, mask, limit, augment=augment)
+            for augment in (True, False)
+        ]
+        checks = [
+            check
+            for gate in gates
+            if (check := detector(valid, mask, models, gate)) is not None
+        ]
+        return (cascade(checks) if checks else None), (mask, gates)
+    return detector(valid, mask, models, reference_gate(part, limit)), None
 
 
 def cascade(checks):
@@ -85,7 +94,7 @@ def reference_gate(part, limit):
     return lambda im: (border > limit) & (flow.depth(im)[::3, ::3] > limit)
 
 
-def detector(valid, mask, models, gate):
+def detector(valid, mask, models, gate, *, features=flow.features, width=None):
     crop = flow.region(mask)
     part = mask[crop]
     inside = part[::3, ::3]
@@ -96,9 +105,11 @@ def detector(valid, mask, models, gate):
         selected = inside & gate(im)
         scores = np.zeros((len(models), *inside.shape), "f")
         if selected.any():
-            values = torch.from_numpy(flow.features(im)[selected])
+            values = torch.from_numpy(features(im)[selected])
             for layer, (net, mu, sd) in zip(scores, models, strict=True):
                 layer[selected] = net((values - mu) / sd).numpy()
+        if width is not None:
+            return np.stack([cv.blur(f, (width, width)) for f in scores])[None]
         return pool(scores, selected)
 
     limits = np.max([fields(im).max((2, 3)) for im in valid], axis=0)
@@ -109,7 +120,10 @@ def detector(valid, mask, models, gate):
         if prior.any():
             return prior
         joint = (fields(image) / limits[:, :, None, None]).min(1)
-        score = choose(joint, mode)
+        if width is None:
+            score = choose(joint, mode)
+        else:
+            score = joint[0] if joint[0].max() > 1 else None
         if score is None:
             return prior
         out = prior.copy()
