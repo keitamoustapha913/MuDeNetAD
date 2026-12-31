@@ -48,6 +48,7 @@ from .live_review import Review
 from .live_surface import Surface
 from .live_texture import fit_texture
 from .mobile_counts import gray_image
+from .span_intrusion import Intrusion
 
 
 def batch(transform, images):
@@ -224,6 +225,7 @@ class Composition:
         relationships=True,
         final_review=True,
         learned_path=True,
+        intrusions=True,
         gaps=True,
         landmarks=True,
         shading=True,
@@ -284,9 +286,8 @@ class Composition:
         if final_review:
             checks.append(Review.fit(train, valid, seeds=(seed,))[seed].fill)
         if learned_path:
-            path = path_palette.fit_path(
-                path_palette.prepare(train, valid), seed, gaps=gaps
-            )
+            span_data = path_palette.prepare(train, valid)
+            path = path_palette.fit_path(span_data, seed, gaps=gaps)
             if path is not None:
                 checks.append(path)
         if landmarks:
@@ -382,6 +383,10 @@ class Composition:
                 check = None
             if check is not None:
                 checks.append(check)
+        if learned_path and intrusions:
+            intrusion = Intrusion.fit(span_data, seed)
+            if intrusion is not None:
+                checks.append(intrusion.fill)
         return cls(tuple(checks))
 
     def predict(self, image, prior):

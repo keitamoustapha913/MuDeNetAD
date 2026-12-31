@@ -1306,3 +1306,40 @@ do
     python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
 done
 ```
+
+## Finding foreign material away from the connecting strip
+
+Structural connector photo 047 contains an extra component over the mesh. The previous output was empty at both seeds. The learned path check followed the existing strip, leaving a separate object away from that path unexplained. We now examine the entire span between the supports found by the normal path model.
+
+A small convolutional network learns to segment synthetic intrusions in healthy crops. Four crops per image supply the training pool. We overlay random ellipses with changing brightness, color and noise. The estimated strip width sets the scale of the crops, ellipses and pooling window. The network receives neither the product name nor the location of an actual defect.
+
+We require a local average score higher than the largest on all healthy training and validation crops. The pixel threshold of 5/6 compensates for weighting positive training pixels five times as strongly. We keep the connected region at the peak and only fill empty predictions. This last rule protects existing masks but cannot correct a misplaced warning.
+
+### Results and controls
+
+Only splicing connectors qualified for this check across the five collections. Fresh fits agreed with the prototype on all six / seven proposals at seeds 42 / 7. Only 047 had an empty previous mask. None of the proposals came from healthy or logical test images.
+
+| Measurement | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Correctly outlined pixels of 2,219 | 1,489 | 1,630 |
+| Predicted pixels | 2,306 | 2,494 |
+| Connector structural Dice before (%) | 88.86 | 88.70 |
+| Connector structural Dice after (%) | 89.04 | 88.91 |
+| Mean structural Dice per damaged connector after (%) | 69.68 | 69.41 |
+| Connector structural defects with overlap | 77/85 | 77/85 |
+| Structural defects with overlap across all five | 402/432 | 401/432 |
+| Pooled targets passed | 15/15 | 15/15 |
+
+For a separate texture check, we placed one 15 by 20 rectangle in each of 60 validation crops. A hit requires the strongest response to exceed the fixed threshold and land inside the rectangle. Both seeds found 60 smooth median-color rectangles. Independent random RGB noise gave 23 / 59 hits. Shifting nearby material horizontally by 15 pixels gave zero hits at either seed. The check is sensitive to texture and initialization. Validation photographs also contributed to threshold calibration.
+
+These results use incremental replay on 1,568 photographs per seed. The new network was fitted and evaluated on the images. Earlier predictions reuse previous measurements. The one recovered case motivated the experiment and cannot show how often this will work on unseen products.
+
+```bash
+for seed in 42 7
+do
+    python -m normal_parts.span_intrusion_check "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
+done
+```
+
+Use `--without-intrusions` on the second command to compare the previous detector.

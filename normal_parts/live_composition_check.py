@@ -486,6 +486,19 @@ def length_rows(rows, seed):
     return result
 
 
+def intrusion_rows(rows, report):
+    for name, record in report.items():
+        if record is None:
+            continue
+        for key, (total, hits, area) in record["proposals"].items():
+            n, masks = rows[name][key]
+            if n != total:
+                raise ValueError(f"{name}/{key}: span annotation mismatch")
+            if not masks[-1][1]:
+                rows[name][key] = n, [masks[-1], [hits, area]]
+    return rows
+
+
 def decoder_rows(rows, report):
     """Replay only vacancy masks that survived unchanged through later checks."""
     for name, record in report.items():
@@ -501,6 +514,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", type=int, choices=(42, 7))
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument("--without-intrusions", action="store_true")
     parser.add_argument("--without-decoder", action="store_true")
     parser.add_argument("--without-lengths", action="store_true")
     parser.add_argument("--without-surfaces", action="store_true")
@@ -540,6 +554,7 @@ if __name__ == "__main__":
         args.roots,
         args.seed,
         decoder=not args.without_decoder,
+        intrusions=not args.without_intrusions,
         lengths=not args.without_lengths,
         surfaces=not args.without_surfaces,
         texture=not args.without_texture,
@@ -649,4 +664,6 @@ if __name__ == "__main__":
             expected = overlay_rows(expected, learned_cores="clean")
     if not args.without_decoder:
         expected = decoder_rows(expected, read("layout_decoder")[str(args.seed)])
+    if not (args.without_intrusions or args.without_learned_path):
+        expected = intrusion_rows(expected, read("span_intrusion")[str(args.seed)])
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

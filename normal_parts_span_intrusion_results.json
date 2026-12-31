@@ -1,0 +1,119 @@
+{
+  "7": {
+    "juice_bottle": null,
+    "breakfast_box": null,
+    "screw_bag": null,
+    "pushpins": null,
+    "splicing_connectors": {
+      "width": 10,
+      "limit": 0.9413730502128601,
+      "proposals": {
+        "structural_anomalies/034": [
+          362,
+          192,
+          498
+        ],
+        "structural_anomalies/046": [
+          2326,
+          554,
+          800
+        ],
+        "structural_anomalies/047": [
+          2219,
+          1630,
+          2494
+        ],
+        "structural_anomalies/048": [
+          3578,
+          2719,
+          2802
+        ],
+        "structural_anomalies/067": [
+          2849,
+          2170,
+          4325
+        ],
+        "structural_anomalies/069": [
+          2969,
+          1922,
+          2534
+        ],
+        "structural_anomalies/071": [
+          2758,
+          1848,
+          2671
+        ]
+      },
+      "controls": {
+        "smooth": [
+          60,
+          60
+        ],
+        "texture": [
+          59,
+          60
+        ],
+        "copy": [
+          0,
+          60
+        ]
+      }
+    }
+  },
+  "42": {
+    "juice_bottle": null,
+    "breakfast_box": null,
+    "screw_bag": null,
+    "pushpins": null,
+    "splicing_connectors": {
+      "width": 10,
+      "limit": 0.9623095989227295,
+      "proposals": {
+        "structural_anomalies/046": [
+          2326,
+          579,
+          830
+        ],
+        "structural_anomalies/047": [
+          2219,
+          1489,
+          2306
+        ],
+        "structural_anomalies/048": [
+          3578,
+          2798,
+          2880
+        ],
+        "structural_anomalies/067": [
+          2849,
+          2202,
+          4412
+        ],
+        "structural_anomalies/069": [
+          2969,
+          2193,
+          2937
+        ],
+        "structural_anomalies/071": [
+          2758,
+          1980,
+          2942
+        ]
+      },
+      "controls": {
+        "smooth": [
+          60,
+          60
+        ],
+        "texture": [
+          23,
+          60
+        ],
+        "copy": [
+          0,
+          60
+        ]
+      }
+    }
+  }
+}
