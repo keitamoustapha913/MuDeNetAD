@@ -39,10 +39,13 @@ BASE_CANDIDATES = 12
 WIDE_CANDIDATES = 24
 
 
-def scan(im, area, hi, lo, *, candidates=BASE_CANDIDATES):
+def scan(im, area, hi, lo, *, candidates=BASE_CANDIDATES, brightness=False):
     fc = region(area)
     part = area[fc]
-    z = im[fc][:, :, hi].astype("f") - im[fc][:, :, lo]
+    if brightness:
+        z = cv.cvtColor(im[fc], cv.COLOR_BGR2GRAY).astype("f")
+    else:
+        z = im[fc][:, :, hi].astype("f") - im[fc][:, :, lo]
     a = cv.blur(z, (3, 3))
     # strongest troughs
     d = cv.blur(a, (13, 13)) - a

@@ -79,9 +79,9 @@ def controls(model, valid, *, extended=False):
     return results
 
 
-def arc_edits(area, images):
+def arc_edits(area, images, *, seed=815):
     """Use short curved marks to test a shape absent from stroke training."""
-    rng = np.random.default_rng(815)
+    rng = np.random.default_rng(seed)
     yx = np.argwhere(cv.erode(area.astype("B"), np.ones((51, 51), "B")))
     if not len(yx):
         return
