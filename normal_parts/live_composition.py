@@ -8,6 +8,7 @@ import numpy as np
 from . import (
     change_regions,
     conserved_types,
+    exposed_material,
     interior_scales,
     live_shading,
     material_breaks,
@@ -233,6 +234,7 @@ class Composition:
         span_context=True,
         glints=True,
         shade=True,
+        exposure=True,
         chroma=True,
         learned_glints="contrast",
         gaps=True,
@@ -415,11 +417,16 @@ class Composition:
             )
             if check is not None:
                 checks.append(check)
-        if (
-            shade
-            and (check := material_shade.fit(train, valid, areas=areas)) is not None
-        ):
-            checks.append(check)
+        if shade:
+            shading_model = material_shade.fit(train, valid, areas=areas)
+            if shading_model is not None:
+                checks.append(shading_model)
+                if exposure and shared is not None:
+                    correction = exposed_material.fit(
+                        train, valid, shared[0], shading_model, seed
+                    )
+                    if correction is not None:
+                        checks.append(correction)
         if (
             chroma
             and (check := material_chroma.fit(train, valid, areas=areas)) is not None

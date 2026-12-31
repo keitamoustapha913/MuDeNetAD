@@ -1526,3 +1526,53 @@ Only breakfast boxes had multiple stable regions. We retained all 34 existing wa
 Both incremental replays matched all 1,568 records using fresh proposals on images with empty predictions. All 15 pooled targets passed at each seed, and all 575 healthy images stayed clear. The region selection is fixed across these seeds. Development included inspection of the missed example. Independent validation remains necessary.
 
 Run `python -m normal_parts.material_shade_check --chroma "${roots[@]}"` for the comparison or add `--without-chroma` to the composition audit to disable the new check.
+
+## Predicting the extent of darkening between components
+
+A warning can touch the defect and still miss most of it. On breakfast box 030 the detector covered only 848 / 688 of 19,010 annotated pixels at seeds 42 / 7. The regional shade model suggested a much larger area. It included nearby fruit and the earlier policy preserved the small warning.
+
+Two convolutional networks now learn the boundaries of darkening from healthy photographs. The existing surface model selects the region. We identify the bright, less saturated material between components, downsample the crop and mask by four, then vary the brightness and color of that material. Four examples per batch receive this edit. Two remain unchanged. The networks have identical parameter counts and different receptive fields, 15 and 45 pixels on the reduced grid. Each trains for 600 updates.
+
+Both networks must mark more pixels than they did on any healthy validation image and each must touch the regional shade proposal. We use their union only when both the regional proposal and the union are larger than an existing nonempty warning. This replaces the earlier mask and may discard some earlier pixels. The decision uses area and agreement with the shade proposal, without checking overlap with the original warning.
+
+### Real structural photo 030
+
+| Method | Dice (%) at seed 42 | Dice (%) at seed 7 |
+|---|---:|---:|
+| Previous prediction | 8.54 | 6.87 |
+| Entire regional shade proposal | 56.36 | 56.36 |
+| Local network | 79.17 | 68.02 |
+| Wider network | 77.45 | 53.03 |
+| Combined outline | 83.94 | 73.77 |
+
+The combined masks covered 16,431 / 12,917 actual defect pixels out of 20,140 / 16,010 predicted pixels. The wide model alone exceeded its normal area limit on 13 / 4 healthy test images. The regional check prevented those false alarms.
+
+### Simulated changes on 102 healthy test photographs
+
+We generated a second set of changes at full resolution, with blurred edges. In the partial version a randomly oriented cut through the median position of the exposed pixels limits the edit to about half the area. We scored the raw segmentations against the generated masks before applying the warning requirements.
+
+| Mean Dice (%) at 42 / 7 | Local | Wider | Union |
+|---|---:|---:|---:|
+| Full exposure | 83.01 / 83.38 | 92.18 / 91.97 | 90.10 / 89.61 |
+| Partial exposure | 78.57 / 75.98 | 84.62 / 85.28 | 82.61 / 81.32 |
+
+The wider model performed best on the artificial changes. The union gave the best result on the single real correction that motivated this experiment. That difference and the seed sensitivity limit any conclusion about transfer.
+
+### Incremental five-product results
+
+| Measure | Before (42 / 7) | After (42 / 7) |
+|---|---:|---:|
+| Breakfast structural pooled Dice (%) | 88.73 / 88.85 | 89.20 / 89.23 |
+| Breakfast mean structural Dice (%) | 62.18 / 61.50 | 63.02 / 62.25 |
+| Five-product structural pooled Dice (%) | 88.13 / 88.20 | 88.42 / 88.43 |
+| Five-product combined pooled Dice (%) | 91.82 / 91.74 | 91.85 / 91.76 |
+
+Coverage remained 967 / 966 of 993 defective photos. Only breakfast boxes qualified for this check. Use `--without-exposure` in the composition audit to disable the correction.
+
+```bash
+for seed in 42 7
+do
+    python -m normal_parts.exposed_material_check "$seed" "${roots[@]}"
+    python -m normal_parts.exposed_material_check --heldout "$seed" "${roots[1]}"
+done
+```

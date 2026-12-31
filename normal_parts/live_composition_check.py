@@ -9,6 +9,7 @@ import cv2 as cv
 import torch
 
 from . import (
+    exposed_material,
     length_alignment_results,
     length_completion_results,
     length_continuity_results,
@@ -486,6 +487,22 @@ def length_rows(rows, seed):
     return result
 
 
+def exposure_rows(rows, report):
+    for name, record in report.items():
+        if record is None:
+            continue
+        for key, (region, (total, hits, area)) in record["proposals"].items():
+            n, masks = rows[name][key]
+            if n != total:
+                raise ValueError(f"{name}/{key}: darkening annotation mismatch")
+            previous = masks[-1][1]
+            if exposed_material.expand(previous, region) and exposed_material.expand(
+                previous, area
+            ):
+                rows[name][key] = n, [masks[-1], [hits, area]]
+    return rows
+
+
 def intrusion_rows(rows, report):
     for name, record in report.items():
         if record is None:
@@ -515,6 +532,7 @@ if __name__ == "__main__":
     parser.add_argument("seed", type=int, choices=(42, 7))
     parser.add_argument("roots", nargs="+", type=Path)
     parser.add_argument("--without-span-context", action="store_true")
+    parser.add_argument("--without-exposure", action="store_true")
     parser.add_argument("--without-shade", action="store_true")
     parser.add_argument("--without-chroma", action="store_true")
     reflection = parser.add_mutually_exclusive_group()
@@ -574,6 +592,7 @@ if __name__ == "__main__":
         span_context=not args.without_span_context,
         glints=not args.without_glints,
         shade=not args.without_shade,
+        exposure=not args.without_exposure,
         chroma=not args.without_chroma,
         learned_glints=glint_method,
         lengths=not args.without_lengths,
@@ -702,6 +721,12 @@ if __name__ == "__main__":
         expected = intrusion_rows(expected, glints)
     if not args.without_shade:
         expected = intrusion_rows(expected, read("material_shade"))
+        if not (
+            args.without_exposure
+            or args.without_interiors
+            or args.without_learned_depth
+        ):
+            expected = exposure_rows(expected, read("exposed_material")[str(args.seed)])
     if not args.without_chroma:
         expected = intrusion_rows(expected, read("material_chroma"))
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))
