@@ -105,3 +105,71 @@ python -m unittest tests.test_shared_edges tests.test_surface_coherence tests.te
 ```
 
 The collectors print JSON. The recount uses the tracked [pooled](normal_parts_shared_edges_results.json) and [excluded](normal_parts_shared_edges_excluded.json) observations. The default adds proposals only to empty prior masks. The replacement comparison removes the previous surface edge stage. Both comparisons reuse earlier pixel counts. The standalone comparison uses the real annotations and only the new classifier's observations.
+
+## Do different search regions improve localization?
+
+The earlier coverage experiment measured how many annotated pixels were available to inspect. The [localization experiment](normal_parts/edge_search.py) checks whether the same neural classifier recognizes damage in those locations. It uses every product and both optimizer seeds.
+
+We computed scores once per photo on a three-pixel grid anchored to the whole image. The earlier classifier evaluated separate crops, so we measured a fresh control on this common grid. Five alternatives share the same fitted weights, raw scores, grid origin and two smoothing windows.
+
+| Search region | How it was chosen |
+|---|---|
+| Current | Union of the earlier recurring regions |
+| Matched | Locations with the strongest occasional changes, using the exact original area |
+| Occasional | Threshold on the 95th percentile of color changes from normal photos |
+| Expanded | Union of current and occasional regions |
+| Full | Every location |
+
+Each alternative suppresses scores outside its region before and after averaging. We recalibrate each region on the same two held-out sets of healthy images. The matched area is measured in image pixels. Sampling every third pixel can produce a slightly different number of grid points in equally sized regions.
+
+We also tested a local adjustment. Some locations can repeatedly give a strong response in healthy photos. For each network we estimate the root mean square response in a three-cell neighborhood on the two healthy reference sets separately. We divide new scores by one plus the mean of those two estimates. During calibration each set uses the estimate from the opposite set so no image adjusts its own score.
+
+The [peak diagnostic](normal_parts/edge_peak.py) asks three questions about each damaged photo. Does the search region touch the damage? Does the strongest grid point fall inside the annotation? Does its score also exceed both healthy maxima? This exact point comparison is stricter than counting any overlap of a predicted outline. An outline can touch a defect even when its highest-scoring point falls just outside.
+
+### What changed on real defects?
+
+With the stable two-scale rule, the same-area change increased the number of damaged pushpin trays with overlap from zero to 12 / 8. Across all products the count rose from 30 / 23 to 41 / 30, with zero healthy alarms in all four comparisons. These runs make separate decisions for seeds 42 and 7. The result shows a real localization gain for the shared classifier alone. All those defects already had earlier predictions.
+
+The distinction between finding a region and recognizing damage matters. On 81 damaged pushpin trays the original regions touched the defect in 39 photos. The smaller averaging window's strongest point landed inside the damage on zero photos. With the same area selected by occasional changes, the region touched 70 defects, the peak hit 15 / 14 and it cleared both healthy maxima on 12 / 10. The shared classifier still often gives the highest score to a normal detail.
+
+The table below uses agreement between both classifiers. Each must exceed the healthy maxima at both scales on the same photo. The reported outlines use seed 42 / 7 respectively, so their alarm decisions are coupled. The denominators are 432 damaged products and 575 healthy products. No earlier masks are included.
+
+| Region and score | Damaged photos with overlap | Mean structural Dice (%) | Healthy alarms |
+|---|---:|---:|---:|
+| Current, raw | 26 / 26 | 3.84 / 4.03 | 1 |
+| Matched, raw | 34 / 34 | 4.57 / 4.64 | 1 |
+| Expanded, raw | 32 / 32 | 4.46 / 4.63 | 1 |
+| Current, adjusted | 38 / 38 | 5.50 / 5.36 | 0 |
+| Matched, adjusted | 47 / 47 | 6.05 / 5.92 | 2 |
+| Expanded, adjusted | 48 / 48 | 6.50 / 6.37 | 0 |
+| Full, adjusted | 38 / 38 | 5.24 / 5.63 | 0 |
+
+On the expanded region the local adjustment improved peak placement before any cutoff. For the larger window, the strongest point fell inside 156 / 151 defects, up from 112 / 108. Only 60 / 48 adjusted peaks exceeded both reference maxima at that scale. Both ranking and calibration therefore limit performance.
+
+### Effect on the five-product detector
+
+We selected the expanded, adjusted agreement rule for supplemental inspection after comparing the results above. It localized part of 21 bottles, one box, 13 screw bags, ten pushpin trays and three connectors by itself. Only bottle 073 had an empty incoming prediction in both runs. The new stage covered 480 / 498 of its 567 defective pixels, highlighting 1,179 / 1,305 pixels overall. This gave 54.98 / 53.21% Dice on that photo.
+
+| Five products | Previous | With supplementary check |
+|---|---:|---:|
+| Damaged photos with overlap | 366 / 367 | 367 / 368 |
+| Mean structural Dice per damaged photo (%) | 66.47 / 66.78 | 66.60 / 66.90 |
+| Pooled structural Dice (%) | 87.056 / 87.096 | 87.055 / 87.093 |
+| Healthy alarms | 0 / 0 | 0 / 0 |
+
+All 15 pooled thresholds passed for both outlines. Logical results were unchanged. The additional background reduced pooled structural Dice slightly. The previous benchmark remains the comparison baseline. This is a retrospective gain in coverage on one photo. It does not show generalization to an unseen product.
+
+The live entry point is `normal_parts.edge_search.learn(roots, seed)`. It fits one classifier pair across all normal collections and returns a function for each collection. Each function accepts an image and a previous mask. The function preserves nonempty masks. For the replay we reused archived counts from earlier stages. We exercised the mask decision on all 1,568 photos per seed using cached neural responses. We used placeholders of the saved areas for nonempty inputs and checked that they were returned unchanged. Recomputing the new bottle prediction directly from the image reproduced its areas and overlaps.
+
+A separate training and collection run for the unadjusted comparison matched all proposal identifiers, pixel counts and decisions. Small floating-point score differences were allowed up to 0.0001. The adjusted and peak comparisons used the same saved-in-memory responses as the first run. The two seed choices for the agreement check do not constitute independent replications.
+
+```bash
+python -m normal_parts.edge_search "${roots[@]}" > .artifacts/edge_search_check.json
+python -m normal_parts.edge_search_results "${roots[@]}" --verify .artifacts/edge_search_check.json
+python -m normal_parts.edge_search --adapt "${roots[@]}"
+python -m normal_parts.edge_search_results --adapt "${roots[@]}"
+python -m normal_parts.edge_peak "${roots[@]}"
+python -m unittest tests.test_edge_search tests.test_shared_edges tests.test_surface_coherence tests.test_change_regions
+```
+
+The [recount](normal_parts/edge_search_results.py) reads the tracked [raw](normal_parts_edge_search_results.json) and [adjusted](normal_parts_edge_search_adjusted.json) records. The [peak counts](normal_parts_edge_peak_results.json) list the photo count, eligible count, exact peak hits and hits clearing both maxima for each window.
