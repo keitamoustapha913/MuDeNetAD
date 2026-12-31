@@ -13,6 +13,20 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Checking individual items for small surface defects
+
+The [item detail experiment](ITEM_DETAIL.md) located three more damaged breakfast boxes. Box structural overlap rose from 67 to 70 of 90. Mean Dice per damaged box increased from 55.46% / 54.81% to 57.01% / 56.33%. The two columns use the same pair of surface networks in opposite orders after the respective earlier runs. All 15 pooled thresholds passed, with no alarms on 575 healthy photos. The other four products were unchanged.
+
+| Five products | Seed 42 first | Seed 7 first |
+|---|---:|---:|
+| Logical overlap | 560/561 | 558/561 |
+| Structural overlap | 380/432 | 380/432 |
+| Pooled logical Dice | 92.19% | 91.72% |
+| Pooled structural Dice | 87.68% | 87.71% |
+| Pooled combined Dice | 91.75% | 91.34% |
+| Mean structural Dice per damaged photo | 68.99% | 69.13% |
+| Mean combined Dice per defective photo | 78.88% | 78.66% |
+
 ## Learning when to expand an outline
 
 The [outline selection experiment](MATERIAL_OUTLINE_CHOICE.md) replaces a fixed area cutoff in the local texture inspector. On 248 simulated edits it raised mean Dice from 50.44% to 54.68% / 54.48%. Keeping the rough outline every time scored 54.09%. Both learned selectors preserved the real-image counts below. Only two real images needed this choice, and inspection of one informed the training simulation.

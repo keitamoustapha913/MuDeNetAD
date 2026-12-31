@@ -37,14 +37,18 @@ def compare(items, original, record, seed):
     return result
 
 
-def report(truth, records, seed):
+def product_rows(truth, records, seed):
     old = baseline.previous.read("material_patch")
     if records.keys() != truth.keys() or old.keys() != truth.keys():
         raise ValueError("Unexpected product set")
     inputs = baseline.previous.replay(
         truth, seed, baseline.previous.read("mixture_shortage")[str(seed)], 2
     )
-    rows = {p: compare(items, old[p], records[p], seed) for p, items in inputs.items()}
+    return {p: compare(items, old[p], records[p], seed) for p, items in inputs.items()}
+
+
+def report(truth, records, seed):
+    rows = product_rows(truth, records, seed)
     changes = {
         p: {k: v for k, v in items.items() if any(opt != v[1][0] for opt in v[1][1:])}
         for p, items in rows.items()
