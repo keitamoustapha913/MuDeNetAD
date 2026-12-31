@@ -8,12 +8,14 @@ import numpy as np
 from . import (
     conserved_types,
     live_shading,
+    material_outline_choice,
     material_regions,
     material_residual,
     pair_spacing,
     paired_instances,
     paired_links,
     path_palette,
+    pose_shortfall,
     repeat_detail,
     repeated_subparts,
     surface_coherence,
@@ -212,6 +214,8 @@ class Composition:
         landmarks=True,
         shading=True,
         edge_detail=True,
+        material_outlines=True,
+        pose_counts=True,
         inventory=None,
     ):
         small, held = batch(thumbnail, train), batch(thumbnail, valid)
@@ -261,6 +265,14 @@ class Composition:
             and (check := surface_coherence.fit_images(train, valid, seed)) is not None
         ):
             checks.append(check)
+        if material_outlines:
+            models = material_outline_choice.fit_images(train, valid, (seed,))
+            if models is not None:
+                checks.append(models[seed])
+        if pose_counts:
+            poses = pose_shortfall.fit_images(train, valid)
+            if poses is not None:
+                checks.append(pose_shortfall.predictor(poses, seed))
         return cls(tuple(checks))
 
     def predict(self, image, prior):

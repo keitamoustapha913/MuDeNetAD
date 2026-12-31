@@ -127,7 +127,7 @@ Run the full comparison through this stage with the same roots and environment a
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture --without-lengths --without-surfaces "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture --without-lengths --without-surfaces "$seed" "${roots[@]}"
 done
 ```
 
@@ -163,7 +163,7 @@ Use the same environment and collection order as above. The default `fit_scenes`
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture --without-surfaces "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture --without-surfaces "$seed" "${roots[@]}"
 done
 ```
 
@@ -191,7 +191,7 @@ Run the comparison from healthy photographs with the environment and roots above
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture "$seed" "${roots[@]}"
 done
 ```
 
@@ -216,7 +216,7 @@ To reproduce the comparison use the same environment and collection order. Pass 
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial "$seed" "${roots[@]}"
 done
 ```
 
@@ -240,7 +240,7 @@ Use the same environment and collection order. Set `radial=False` in `fit_scenes
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines "$seed" "${roots[@]}"
 done
 ```
 
@@ -270,7 +270,7 @@ To run the additional comparison against saved experiments use the following loo
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context "$seed" "${roots[@]}"
 done
 ```
 
@@ -307,8 +307,8 @@ To compare the two stages use the same collection order and environment. The fir
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships "$seed" "${roots[@]}"
-    python -m normal_parts.live_composition_check --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review "$seed" "${roots[@]}"
 done
 ```
 
@@ -368,7 +368,7 @@ Use the same roots and environment as above to audit the full pipeline. For revi
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-edge-detail --without-shading "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-pose-counts --without-material-outlines --without-edge-detail --without-shading "$seed" "${roots[@]}"
 done
 ```
 
@@ -385,7 +385,7 @@ The selection exercise uses seed 42. The shading models use seeds 42 and 13 or 7
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-edge-detail "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-pose-counts --without-material-outlines --without-edge-detail "$seed" "${roots[@]}"
     python -m normal_parts.live_evaluate "$seed" "${roots[@]}"
 done
 ```
@@ -435,9 +435,60 @@ The earlier stage through outline refinement passed fresh training and count ver
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-pose-counts --without-material-outlines "$seed" "${roots[@]}"
     python -m normal_parts.live_evaluate "$seed" "${roots[@]}"
 done
 ```
 
 Both freshly fitted edge checks reproduced the archived counts on all 275 breakfast-box photographs. Combined with earlier measurements, both incremental audits matched all 1,568 count triples. All 15 pooled thresholds passed and all 575 healthy photos stayed clear. The predictions touched 937 / 940 of 993 defective photos, with mean combined Dice of 77.59% / 77.61%. This is a retrospective stage comparison. It does not show generalization to a new collection.
+
+## Learning how far a material change extends
+
+An outline can cover too much of the surrounding material or just a small part of a defect. The earlier control that inspected a second material with the shading detector also produced one false alarm in its second run. We kept it disabled.
+
+The material model learns normal color and texture distributions inside recurring regions. When a patch exceeds the strongest healthy validation response, it considers two outlines. The first follows the strongest response. The second grows into neighboring pixels with similar appearance. A network learns to predict the difference in Dice between these choices from their size, contrast, boundary and overlap. Training uses healthy images with synthetic edits, including examples in which the initial response covers only part of the inserted change.
+
+For example, the fixed area rule selected 23,304 pixels for a 1,043-pixel defect. The network selected 1,664 pixels instead and raised Dice from 8.4% to 50.9%. On another photo the initial response covered just 1,728 of 13,863 defective pixels. Including partial responses in training helped the network choose a larger outline, raising Dice from 22.2% to 85.2%. Some masks are still too large. A 1,032-pixel defect received a 9,664-pixel prediction.
+
+| Method on breakfast boxes | Structural overlap out of 90 | Mean structural Dice (%) | Pooled structural Dice (%) |
+|---|---:|---:|---:|
+| Previous edge stage | 58 / 62 | 46.65 / 48.07 | 87.27 / 87.35 |
+| Fixed area rule | 66 / 68 | 51.79 / 52.54 | 87.20 / 87.41 |
+| Learned choice with ordinary edits | 66 / 68 | 51.64 / 52.39 | 87.52 / 87.74 |
+| Learned choice including partial responses | 66 / 68 | 52.27 / 53.02 | 87.83 / 88.04 |
+
+The extra coverage comes from proposing changes in local texture. The learned choice improves the outline after a proposal exists. The comparison rows use archived controls. Fresh fits of the last row matched all 275 box count triples in each run. Both used the same two density models and the same synthetic edits. The outline selector used seed 42 or 7.
+
+## Checking for a missing movable part
+
+The earlier length model asks whether a set of detected lengths is consistent. If it sees only one item where two are expected, it can lack enough evidence to evaluate a pair. The new check searches across orientations using templates learned from recurring lengths. Neural classifiers learn which candidate positions correspond to objects in healthy photographs. The check compares the count with the lowest observed healthy count for each classifier. It requires both classifiers to report a shortage before highlighting the area where missing parts could have appeared.
+
+Each classifier alone raised one alarm on a different healthy bag. Agreement avoided both alarms. This is a shared two-model check in both runs. It assumes two recurring length classes with one of each in the most frequent normal inventory. It cannot yet learn arbitrary inventories. A large predicted search area for an absent object is specific to the benchmark annotation convention.
+
+Both checks only fill empty masks. To bypass either one use `material_outlines=False` or `pose_counts=False` in `fit_scenes`. The first command below audits the material check alone after edge inspection. The second includes both additions.
+
+```bash
+for seed in 42 7
+do
+    python -m normal_parts.live_composition_check --without-pose-counts "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
+done
+```
+
+### Verification across five collections
+
+Fresh pose training reproduced the archived counts on the sampled training photos, healthy validation photos and all 341 bag test photos, including the candidate overlap and area counts. Some stand-alone shortage predictions covered a large area for small defects. Preserving earlier outlines prevented those replacements in this comparison. Both incremental runs matched all 1,568 selected count triples. They kept all 575 healthy photographs clear and passed all 15 pooled thresholds.
+
+| Measurement | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Bag logical overlap before | 129 of 137 | 129 of 137 |
+| Bag logical overlap after | 130 of 137 | 131 of 137 |
+| Bag pooled logical Dice before (%) | 90.23 | 88.27 |
+| Bag pooled logical Dice after (%) | 91.11 | 90.02 |
+| All products pooled logical Dice (%) | 91.62 | 91.18 |
+| All products pooled structural Dice (%) | 87.55 | 87.67 |
+| All products pooled combined Dice (%) | 91.22 | 90.84 |
+| Mean combined Dice per defective photo (%) | 78.19 | 78.24 |
+| Defective photos with any overlap | 946 of 993 | 948 of 993 |
+
+The two additional checks were fitted separately from earlier stages. The results are retrospective. Independent end-to-end retraining and evaluation on unseen products remain separate tests.

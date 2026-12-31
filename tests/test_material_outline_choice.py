@@ -72,3 +72,28 @@ class ChoiceTests(unittest.TestCase):
         record["test"]["x"][0][1] = np.nan
         with self.assertRaisesRegex(ValueError, "invalid"):
             compare(items, old, record, 42)
+
+    def test_share_synthetic_examples_and_preserve_existing_warning(self):
+        ordinary = [(0, 0, None, [0, 0, 0])]
+        partial = [(1, 0, None, [0, 0, 0])]
+        with (
+            patch.object(model.patch, "learn_images", return_value=self.parts),
+            patch.object(model, "examples", return_value=ordinary) as edit,
+            patch.object(model, "partial_examples", return_value=partial) as inside,
+            patch.object(model, "fit", side_effect=[42, 7]) as learn,
+            patch.object(model.patch, "proposals") as proposals,
+        ):
+            models = model.fit_images([self.image], [self.image], (42, 7))
+            prior = np.ones(self.image.shape[:2], bool)
+            self.assertIs(models[7](self.image, prior), prior)
+            proposals.assert_not_called()
+        edit.assert_called_once()
+        inside.assert_called_once()
+        self.assertEqual(
+            [c.args for c in learn.call_args_list],
+            [(ordinary + partial, s) for s in (42, 7)],
+        )
+
+    def test_skip_when_no_materials_recur(self):
+        with patch.object(model.patch, "learn_images", return_value=None):
+            self.assertIsNone(model.fit_images([], [], (42,)))

@@ -136,6 +136,19 @@ def inspector(root, seed):
         ordinary, partial = training(root, parts)
         model = fit(ordinary + partial, seed)
 
+    return predictor(parts, model)
+
+
+def fit_images(train, valid, seeds):
+    """Share discovered materials and synthetic outline pairs across seeds."""
+    parts = patch.learn_images(train, valid)
+    if not parts:
+        return None
+    rows = examples(train, parts, 42, 2) + partial_examples(train, parts, 42)
+    return {seed: predictor(parts, fit(rows, seed)) for seed in seeds}
+
+
+def predictor(parts, model):
     def predict(image, previous):
         if previous.any() or model is None:
             return previous

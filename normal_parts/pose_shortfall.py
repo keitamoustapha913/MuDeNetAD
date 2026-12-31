@@ -12,6 +12,7 @@ from localization_metrics import load_mask
 
 from . import pose_inventory as pose
 from .data import read
+from .length_continuity import prepare_sample
 from .logical_scan_check import count
 from .role_vacancy_check import GROUPS
 
@@ -73,7 +74,15 @@ def infer(observations, reference, image, previous, seed):
 
 
 def learn(root):
-    data = pose.prepare(root)
+    valid = (read(p) for p in sorted(root.glob("validation/good/*.png")))
+    return learn_prepared(pose.prepare(root), valid)
+
+
+def fit_images(train, valid):
+    return learn_prepared(prepare_sample(list(train[::3])), valid)
+
+
+def learn_prepared(data, valid):
     if data is None:
         return None
     images, rows, sizes, _, reference, span = data
@@ -96,7 +105,7 @@ def learn(root):
         return detect(view(image))
 
     training = [detect(v) for v in views]
-    validation = [observe(read(p)) for p in sorted(root.glob("validation/good/*.png"))]
+    validation = [observe(image) for image in valid]
     fitted = fit_counts(training, validation, sizes, span, images[0].shape[:2])
     if fitted is None:
         return None
@@ -104,8 +113,10 @@ def learn(root):
 
 
 def inspector(root, seed):
-    trained = learn(root)
+    return predictor(learn(root), seed)
 
+
+def predictor(trained, seed):
     def predict(image, previous):
         if trained is None or previous.any():
             return previous

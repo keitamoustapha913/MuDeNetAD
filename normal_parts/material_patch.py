@@ -50,6 +50,11 @@ def response(values, region, models):
 def learn(root):
     paths = sorted((root / "train/good").glob("*.png"))
     train = [read(p) for p in paths]
+    valid = (read(p) for p in sorted((root / "validation/good").glob("*.png")))
+    return learn_images(train, valid)
+
+
+def learn_images(train, valid):
     labels = regions.discover(
         np.stack([regions.features(regions.thumbnail(im)) for im in train])
     )
@@ -59,7 +64,7 @@ def learn(root):
     grid = cv.resize(
         labels.astype("B"), bank.shape[1:3][::-1], interpolation=cv.INTER_NEAREST
     )
-    val = [features(read(p)) for p in sorted((root / "validation/good").glob("*.png"))]
+    val = [features(im) for im in valid]
     parts = []
     for j in range(1, labels.max() + 1):
         region = grid == j

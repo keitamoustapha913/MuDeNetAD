@@ -62,3 +62,17 @@ class PoseShortfall(unittest.TestCase):
     def test_ineligible_products_keep_previous(self):
         items = {"x": (12, [[4, 7]])}
         self.assertEqual(results.compare(items, None, 42)["x"][1], [[4, 7]] * 5)
+
+    def test_live_predictor_checks_agreement_only_on_empty_masks(self):
+        def observe(image):
+            self.assertIs(image, self.image)
+            return {42: [], 7: []}
+
+        inspect = ps.predictor((observe, self.fit, [], []), 7)
+        prior = ~self.blank
+        self.assertIs(inspect(None, prior), prior)
+        self.assertTrue(inspect(self.image, self.blank)[12, 12])
+
+    def test_no_stable_sizes_means_no_inspection(self):
+        self.assertIsNone(ps.learn_prepared(None, []))
+        self.assertIs(ps.predictor(None, 42)(self.image, self.blank), self.blank)

@@ -49,6 +49,8 @@ class CompositionTests(unittest.TestCase):
                 landmarks=False,
                 shading=False,
                 edge_detail=False,
+                material_outlines=False,
+                pose_counts=False,
             )
         self.assertFalse(model.checks)
 
@@ -138,3 +140,17 @@ class CompositionTests(unittest.TestCase):
             self.assertRaisesRegex(ValueError, "edge collections"),
         ):
             audit.edge_rows({"p": {}}, 42)
+
+    def test_material_outline_audit_requires_the_same_collections(self):
+        with (
+            patch.object(audit, "read", side_effect=[{"p": None}, {}]),
+            self.assertRaisesRegex(ValueError, "material outline collections"),
+        ):
+            audit.material_outline_rows({"p": {}}, 7)
+
+    def test_pose_audit_rejects_missing_product(self):
+        with (
+            patch.object(audit, "read", return_value={}),
+            self.assertRaisesRegex(ValueError, "pose collections"),
+        ):
+            audit.pose_rows({"p": {}}, 42)

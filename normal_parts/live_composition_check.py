@@ -13,6 +13,7 @@ from . import (
     length_completion_results,
     length_continuity_results,
     length_recovery_results,
+    material_outline_choice_results,
     material_transition_results,
     mobile_aperture_results,
     mobile_balance_results,
@@ -27,6 +28,7 @@ from . import (
     patch_address_results,
     patch_conflict_results,
     path_palette_results,
+    pose_shortfall_results,
     repeat_detail_results,
     row_partner_results,
     surface_agreement_results,
@@ -206,6 +208,27 @@ def review_rows(rows, seed):
     return result
 
 
+def pose_rows(rows, seed):
+    records = read("pose_shortfall")
+    if rows.keys() != records.keys():
+        raise ValueError("Unexpected pose collections")
+    return {
+        p: pose_shortfall_results.compare(items, records[p], seed)
+        for p, items in rows.items()
+    }
+
+
+def material_outline_rows(rows, seed):
+    original = read("material_patch")
+    learned = read("material_outline_choice")
+    if rows.keys() != original.keys() or rows.keys() != learned.keys():
+        raise ValueError("Unexpected material outline collections")
+    return {
+        p: material_outline_choice_results.compare(items, original[p], learned[p], seed)
+        for p, items in rows.items()
+    }
+
+
 def edge_rows(rows, seed):
     broad = read("surface_coherence")
     local = read("surface_chromatic")
@@ -294,6 +317,8 @@ if __name__ == "__main__":
     parser.add_argument("--without-landmarks", action="store_true")
     parser.add_argument("--without-shading", action="store_true")
     parser.add_argument("--without-edge-detail", action="store_true")
+    parser.add_argument("--without-material-outlines", action="store_true")
+    parser.add_argument("--without-pose-counts", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -312,6 +337,8 @@ if __name__ == "__main__":
         landmarks=not args.without_landmarks,
         shading=not args.without_shading,
         edge_detail=not args.without_edge_detail,
+        material_outlines=not args.without_material_outlines,
+        pose_counts=not args.without_pose_counts,
     )
     actual = {
         root.name: measure(root, model)
@@ -342,4 +369,8 @@ if __name__ == "__main__":
         expected = shading_rows(expected, args.seed)
     if not args.without_edge_detail:
         expected = edge_rows(expected, args.seed)
+    if not args.without_material_outlines:
+        expected = material_outline_rows(expected, args.seed)
+    if not args.without_pose_counts:
+        expected = pose_rows(expected, args.seed)
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))
