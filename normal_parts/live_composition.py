@@ -239,6 +239,7 @@ class Composition:
         path_scratches=True,
         material_inserts=True,
         material_marks=True,
+        aligned_marks=False,
         scratch_context=True,
         insert_context=True,
         trace_extent=True,
@@ -458,7 +459,7 @@ class Composition:
             if insert is not None:
                 checks.append(insert.fill)
         if material_marks:
-            marks = Marks.fit(train, valid, seed)
+            marks = Marks.fit(train, valid, seed, aligned=aligned_marks)
             if marks is not None:
                 checks.append(marks.fill)
         return cls(tuple(checks))

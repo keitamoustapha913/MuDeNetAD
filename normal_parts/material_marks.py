@@ -177,16 +177,55 @@ def best_pair(hits, net):
     return float(score[i, j]), (hits[i], hits[j])
 
 
+def distinct_masks(hits, net, area, hi, lo):
+    """Keep the highest-scoring outline when multiple views cover the same mark."""
+    if not hits:
+        return []
+    scores = ratings(net, [p for _, p in hits])
+    occupied = np.zeros_like(area)
+    accepted = []
+    for i in np.argsort(-scores):
+        if scores[i] <= 0:
+            break
+        frame, patch = hits[i]
+        mask = outline(patch, frame, area.shape, hi, lo) & area
+        if mask.any() and not (mask & occupied).any():
+            occupied |= mask
+            accepted.append((float(scores[i]), mask))
+    return accepted
+
+
+def calibrate(groups, net, area, hi, lo):
+    # Different ranks have very different healthy score ranges.
+    limits = []
+    for hits in groups:
+        for i, (score, _) in enumerate(distinct_masks(hits, net, area, hi, lo)):
+            if i == len(limits):
+                limits.append(score)
+            else:
+                limits[i] = max(limits[i], score)
+    return tuple(limits)
+
+
+def excess(marks, limits):
+    """Return the largest unusually confident group of distinct marks."""
+    for i in reversed(range(len(marks))):
+        if i >= len(limits) or marks[i][0] > limits[i]:
+            return np.logical_or.reduce([mask for _, mask in marks[: i + 1]])
+    return None
+
+
 @dataclass
 class Marks:
     area: np.ndarray
     hi: int
     lo: int
     net: nn.Module
-    limit: float
+    limit: float | None
+    rank_limits: tuple[float, ...] | None = None
 
     @classmethod
-    def fit(cls, train, valid, seed):
+    def fit(cls, train, valid, seed, *, aligned=False):
         if min(len(train), len(valid)) < 5:
             return None
         found = discover(train)
@@ -198,11 +237,16 @@ class Marks:
             return None
         net = train_verify(train, negatives, found[0], seed)
         hits.extend(scan(im, *found) for im in valid)
+        if not aligned:
+            return cls(*found, net, None, calibrate(hits, net, *found))
         limit = max(0.5, max(best_pair(group, net)[0] for group in hits))
         return cls(*found, net, limit)
 
     def propose(self, im):
         hits = scan(im, self.area, self.hi, self.lo)
+        if self.rank_limits is not None:
+            marks = distinct_masks(hits, self.net, self.area, self.hi, self.lo)
+            return excess(marks, self.rank_limits)
         score, pair = best_pair(hits, self.net)
         if score <= self.limit:
             return None

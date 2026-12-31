@@ -1811,3 +1811,41 @@ Run `python -m normal_parts.material_marks_check "${roots[@]}"` for the proposal
 | Five-product mean combined Dice (%) | 81.53 / 81.56 | 81.61 / 81.64 |
 
 Separate fresh fits on previously empty breakfast predictions matched both 1,568-record replays. Only 034 changed. All 15 pooled thresholds passed at each seed and all 575 healthy photos stayed clear. The replay reused existing measurements for unchanged stages. One retrospective recovery cannot establish transfer.
+
+## Learning how many surface marks are unusual
+
+The aligned pair rule missed every perpendicular edit despite training the classifier on rotated views. The final decision forced two centers to be more than 16 pixels apart and within 8 pixels of each other's axes. Removing only the angle check still leaves a fixed separation and requires exactly two candidates for the selected outline.
+
+The new default scores each proposed patch independently. Overlapping positive outlines count once, with the highest score taking priority. Calibration sorts distinct positive scores in each healthy image and stores the largest observed score at each rank. If the third mark exceeds the normal third score, for example, the top three are jointly unusual. We return the largest such group. An extra mark beyond the maximum healthy count also qualifies. No pair angle or center distance enters this decision. The classifier, positive logit cutoff, candidate search and local outlining method are unchanged.
+
+A first version learned only the largest count and the peak individual score. It recovered 034 at seeds 42 and 7 but failed at 11 and 23 because some normal images also contained two distinct positive outlines. Calibrating each rank separately preserved the evidence in the second score.
+
+| Seed | Highest healthy first score | Highest healthy second score | Second score on 034 |
+|---|---:|---:|---:|
+| 42 | 10.348 | No positive second | 0.980 |
+| 7 | 9.015 | No positive second | 0.292 |
+| 11 | 12.037 | 1.253 | 1.470 |
+| 23 | 10.852 | 0.262 | 1.035 |
+
+The four fits reused extracted training patches. Each ranked detector covered 159 of 195 true pixels with 219 predicted on 034 and left all 102 healthy breakfast test photos clear. Seeds 11 and 23 were exploratory checks, not full five-product evaluations.
+
+| Validation edits at seeds 42 / 7 | Aligned rule | Learned limits |
+|---|---:|---:|
+| Aligned hits out of 62 | 21 / 21 | 29 / 32 |
+| Aligned mean Dice (%) | 28.22 / 28.46 | 36.94 / 40.36 |
+| Perpendicular hits out of 62 | 0 / 0 | 30 / 32 |
+| Perpendicular mean Dice (%) | 0 / 0 | 37.81 / 40.05 |
+
+A hit here requires some correct overlap. The following comparison also checks whether the prediction touched every inserted stroke. Both decisions use identical trained weights and edits of the 102 healthy breakfast test photos. Each stroke has its own random orientation. These synthetic checks use photos examined during development.
+
+| Randomly oriented edits at 42 / 7 | Old hits | Ranked hits | Old all strokes touched | Ranked all strokes touched |
+|---|---:|---:|---:|---:|
+| One | 0 / 0 | 7 / 9 | 0 / 0 | 7 / 9 |
+| Two | 2 / 2 | 34 / 36 | 2 / 2 | 28 / 26 |
+| Three | 12 / 10 | 55 / 54 | 1 / 1 | 23 / 23 |
+
+For three strokes, mean Dice rose from 7.32% / 6.33% to 36.84% / 37.03%. Single marks remain difficult. A high score on one normal seam can set a very conservative first threshold. The next experiment tests whether showing those difficult examples more frequently during classifier training helps.
+
+Run `python -m normal_parts.material_marks_check "${roots[@]}"` for the ranked comparison. The extra edit records give sample count, hits, mean Dice in percent and number touching every stroke in that order. Use `--aligned-marks` with that command or the live composition audit to restore the previous decision.
+
+Fresh fits on empty breakfast predictions matched the two incremental five-product replays. The only recovery relative to disabling the marks stage was still 034. Final masks on the benchmark retained the same measured counts as the aligned rule, with 973 / 972 of 993 defective photos overlapping, 575 healthy photos clear and all 15 pooled thresholds met. Other stages reused earlier measurements. Proposals on already flagged examples can be very poor, including 10 correct pixels out of 624 predicted on structural 006 at seed 7. Preserving previous warnings matters.

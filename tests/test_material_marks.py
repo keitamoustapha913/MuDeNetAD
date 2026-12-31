@@ -3,7 +3,16 @@ from unittest.mock import patch
 
 import numpy as np
 
-from normal_parts.material_marks import Marks, best_pair, outline, restore, scan
+from normal_parts.material_marks import (
+    Marks,
+    best_pair,
+    calibrate,
+    distinct_masks,
+    excess,
+    outline,
+    restore,
+    scan,
+)
 
 
 class MarkTests(unittest.TestCase):
@@ -51,3 +60,39 @@ class MarkTests(unittest.TestCase):
             self.assertIs(m.fill(im, area), area)
             pair.assert_not_called()
             self.assertIsNone(m.propose(im))
+
+    def test_overlapping_views_cannot_inflate_the_learned_count(self):
+        area = np.ones((80, 80), bool)
+        patch_image = np.zeros((33, 21, 3), "B")
+        patch_image[:, :, 2] = 180
+        patch_image[11:22, 8:13, 2] = 40
+        hits = [
+            ((25, 35, 0), patch_image),
+            ((27, 35, 0), patch_image),
+            ((40, 35, np.pi / 2), patch_image),
+        ]
+        with patch(
+            "normal_parts.material_marks.ratings",
+            return_value=np.array([2.0, 3.0, 1.0]),
+        ):
+            marks = distinct_masks(hits, None, area, 2, 0)
+            self.assertEqual([z for z, _ in marks], [3.0, 1.0])
+            self.assertEqual(calibrate([[], hits], None, area, 2, 0), (3.0, 1.0))
+            mask = excess(marks, (4.0,))
+            self.assertTrue(mask[35, 27] and mask[35, 40])
+            self.assertIsNone(excess(marks, (3.0, 1.0)))
+
+    def test_single_high_score_and_excess_count(self):
+        a, b, c = np.eye(3, dtype=bool)
+        marks = [(5.0, a), (2.0, b), (1.0, c)]
+        np.testing.assert_equal(excess(marks, (4.0, 3.0, 1.0)), a)
+        np.testing.assert_equal(excess(marks, (6.0, 3.0)), a | b | c)
+        np.testing.assert_equal(excess(marks, (6.0, 1.5, 1.0)), a | b)
+        self.assertIsNone(excess([], ()))
+
+    def test_no_positive_classifier_scores(self):
+        area = np.ones((80, 80), bool)
+        with patch(
+            "normal_parts.material_marks.ratings", return_value=np.array([0.0, -1.0])
+        ):
+            self.assertEqual(calibrate([[(None, None)] * 2], None, area, 2, 0), ())
