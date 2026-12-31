@@ -111,3 +111,20 @@ python -B -m paired_audit paired_fresh_7.txt five_fresh_42.txt
 ```
 
 The seed 7 export matched the saved 1,568 rows byte for byte. The audit uses the seed 42 reference for image keys and annotated areas. The two base fits differ in 347 pixel-count triples across seeds. Within the seed 7 run the integrated variant improved 24 outlines and reduced Dice on four. The audit compares counts, so it cannot detect differences between masks with identical triples.
+
+## Full five-product comparison at seed 42
+
+The last 275 breakfast box photos completed the [second paired export](paired_fresh_42.txt). All 1,568 baseline triples matched the independent seed 42 baseline. Relative to their own baselines, the two runs improved the same 24 logical outlines and worsened the same four. Each retained all 15 pooled targets. Neither changed any physical outline.
+
+| Localization | Base pooled Dice | Integrated pooled Dice | Base mean per image | Integrated mean per image |
+|---|---:|---:|---:|---:|
+| Logical | 92.62% | 92.78% | 87.50% | 88.22% |
+| Structural | 88.58% | 88.58% | 74.92% | 74.92% |
+| Combined | 92.22% | 92.36% | 82.03% | 82.44% |
+
+All 575 healthy products stayed clear. The predictions overlapped every logical defect and 414 of 432 physical defects. Seed 7 had one additional physical miss on screw bags. Both fits use the same test data, so agreement shows consistency across initialization on this benchmark.
+
+```bash
+python -B -m paired_export .artifacts/five/live-both-42 42 "${roots[@]}" | cmp - paired_fresh_42.txt
+python -B -m paired_audit paired_fresh_42.txt five_fresh_42.txt
+```

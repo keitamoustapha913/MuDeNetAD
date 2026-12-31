@@ -13,6 +13,15 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Integrated inspector across both training runs
+
+The [second full evaluation](PAIRED_LIVE.md#full-five-product-comparison-at-seed-42) confirmed all 15 pooled targets. The two fits improved the same 24 logical outlines and worsened the same four relative to their own baselines. Both kept all 575 healthy photos clear and overlapped every logical defect. Physical damage remains the main weakness. The [shared patch classifier](PEAK_DISCRIMINATOR.md) recovered one defect at the expense of false alarms and is excluded here.
+
+| Training seed | Logical Dice | Structural Dice | Combined Dice | Structural misses |
+|---|---:|---:|---:|---:|
+| 42 | 92.78% | 88.58% | 92.36% | 18/432 |
+| 7 | 92.68% | 88.60% | 92.28% | 19/432 |
+
 ## Integrated inspector at seed 7
 
 The [completed comparison](PAIRED_LIVE.md#full-five-product-comparison-at-seed-7) checks the learned material, divider and attachment changes together. The final column counts damaged photos where the inspector missed the marked area entirely.
