@@ -35,3 +35,20 @@ class EvaluationTests(unittest.TestCase):
         del self.rows["structural_anomalies/0"]
         with self.assertRaises(ValueError):
             report({"a": self.rows})
+
+    def test_separate_empty_and_misplaced_masks_from_partial_overlap(self):
+        self.rows["logical_anomalies/1"] = [1, 0, 0]
+        self.rows["logical_anomalies/2"] = [3, 0, 2]
+        self.rows["good/1"] = [0, 0, 3]
+        scores = report({"a": self.rows})["all"]["logical_anomalies"]
+        self.assertEqual(scores["empty_predictions"], 1)
+        self.assertEqual(scores["misplaced_predictions"], 1)
+        self.assertEqual(scores["median_missed_area"], 2)
+        self.assertEqual(scores["median_located_area"], 10)
+        self.assertAlmostEqual(scores["missed_area_percent"], 400 / 14)
+
+    def test_empty_area_groups_have_no_median(self):
+        self.rows["logical_anomalies/0"] = [10, 0, 0]
+        scores = report({"a": self.rows})["all"]
+        self.assertIsNone(scores["logical_anomalies"]["median_located_area"])
+        self.assertIsNone(scores["structural_anomalies"]["median_missed_area"])

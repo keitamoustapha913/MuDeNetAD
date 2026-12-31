@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+from statistics import median
 
 import cv2 as cv
 import torch
@@ -17,6 +18,8 @@ def score(records, group):
     goal = TARGETS[group]
     actual = predicted = hits = healthy = alarms = 0
     individual = []
+    missed, located = [], []
+    empty = 0
     for key, (n, h, a) in records.items():
         category = key.split("/")[0]
         if category not in ("good", "logical_anomalies", "structural_anomalies"):
@@ -28,6 +31,8 @@ def score(records, group):
             alarms += int(a > 0)
         elif group == "combined" or group == category:
             individual.append(200 * h / (n + a))
+            (located if h else missed).append(n)
+            empty += int(a == 0)
         else:
             continue
         actual += n
@@ -41,7 +46,12 @@ def score(records, group):
         "pooled": 200 * hits / (actual + predicted),
         "mean": sum(individual) / len(individual),
         "count": len(individual),
-        "overlap": sum(d > 0 for d in individual),
+        "overlap": len(located),
+        "empty_predictions": empty,
+        "misplaced_predictions": len(missed) - empty,
+        "median_missed_area": median(missed) if missed else None,
+        "median_located_area": median(located) if located else None,
+        "missed_area_percent": 100 * sum(missed) / actual,
         "healthy": healthy,
         "healthy_alarms": alarms,
         "precision": 100 * hits / predicted if predicted else 0.0,
