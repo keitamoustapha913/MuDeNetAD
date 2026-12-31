@@ -1617,3 +1617,28 @@ Only splicing connectors qualified. At both seeds, a fresh fit applied to previo
 All 575 healthy test images remained clear and all 15 pooled thresholds passed in both replays. Test failures influenced the design, including the choice of color veto. These retrospective results need independent confirmation. The matching rule and fallback policy are still engineered.
 
 Run `python -m normal_parts.attachment_site_check "${roots[@]}"` for both seeds. Use `--without-attachments` in the composition audit to disable the check.
+
+## Extending an empty-site prediction along the path
+
+The interior window accounted for just 248 of 2,249 annotated pixels on connector 025. The displaced wire and its expected route outside the support made up most of the defect.
+
+We measured the distance between healthy paths and their occupied rows at each distance from the support. A path starting beyond the largest observed displacement must return inside the training 90th percentile before the midpoint for us to extend its outline. We follow the observed color toward the tip and estimate the missing route from the occupied row to that reunion point. For a short gap we stop at the visible tip. These decisions are engineered. The displacement ranges, typical width and path shape come from healthy images.
+
+For the shape estimate we sampled healthy path sections in both directions. Least squares predicts the displacement at 21 relative positions from the displacement at the end. On 1,482 overlapping sections from 60 healthy validation images, mean absolute error against the tracked positions was 2.492 pixels for a constant row, 0.520 for linear interpolation and 0.495 for the fitted profile. These are correlated measurements against estimated paths. The small gain over interpolation cannot explain the full change from outlining the exterior.
+
+| Structural case | Window alone | Window and exterior | Overlap / predicted pixels |
+|---|---:|---:|---:|
+| 024 | 50.96% | 66.73% | 338 / 620 |
+| 025 | 18.11% | 78.77% | 1,731 / 2,146 |
+
+Both seeds gave these counts. The extension covered 1,596 more annotated pixels and added 190 incorrect pixels. Only splicing connectors qualified. The existing empty-prediction requirement preserved earlier warnings, including on 039 where the proposed extension had no correct overlap.
+
+| Incremental result at seeds 42 / 7 | Window alone | Window and exterior |
+|---|---:|---:|
+| Connector mean structural Dice (%) | 70.49 / 70.22 | 71.39 / 71.12 |
+| Connector pooled structural Dice (%) | 89.06 / 88.92 | 89.37 / 89.24 |
+| Five-product mean combined Dice (%) | 81.20 / 81.22 | 81.28 / 81.30 |
+
+Fresh attachment fits on previously empty connector predictions matched the proposal replay with earlier measurements retained for the other stages. All 15 pooled thresholds passed at each seed, all 575 healthy images stayed clear and six structural connector defects remained missed. Development used these two benchmark examples. Independent testing remains open.
+
+Run `python -m normal_parts.attachment_site_check "${roots[@]}"` for the extended proposals. Add `--geometry-only` for the validation comparison or `--window-only` for the earlier proposals. Use `--without-trace-extent` in the composition audit to keep only the interior prediction.

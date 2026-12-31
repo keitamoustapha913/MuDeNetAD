@@ -544,6 +544,7 @@ if __name__ == "__main__":
         "--edge-glints", action="store_true", help="Use fixed edge exclusion"
     )
     parser.add_argument("--without-intrusions", action="store_true")
+    parser.add_argument("--without-trace-extent", action="store_true")
     parser.add_argument("--without-attachments", action="store_true")
     parser.add_argument("--without-decoder", action="store_true")
     parser.add_argument("--without-lengths", action="store_true")
@@ -591,6 +592,7 @@ if __name__ == "__main__":
         decoder=not args.without_decoder,
         intrusions=not args.without_intrusions,
         attachments=not args.without_attachments,
+        trace_extent=not args.without_trace_extent,
         span_context=not args.without_span_context,
         glints=not args.without_glints,
         shade=not args.without_shade,
@@ -732,5 +734,10 @@ if __name__ == "__main__":
     if not args.without_chroma:
         expected = intrusion_rows(expected, read("material_chroma"))
     if not (args.without_attachments or args.without_learned_path):
-        expected = intrusion_rows(expected, read("attachment")[str(args.seed)])
+        expected = intrusion_rows(
+            expected,
+            read("attachment" if args.without_trace_extent else "attachment_trace")[
+                str(args.seed)
+            ],
+        )
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

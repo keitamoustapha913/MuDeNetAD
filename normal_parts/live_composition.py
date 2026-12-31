@@ -233,6 +233,7 @@ class Composition:
         learned_path=True,
         intrusions=True,
         attachments=True,
+        trace_extent=True,
         span_context=True,
         glints=True,
         shade=True,
@@ -437,6 +438,8 @@ class Composition:
         if learned_path and attachments:
             model = Attachment.fit(span_data, seed)
             if model is not None:
+                if not trace_extent:
+                    model.trace = None
                 checks.append(model.fill)
         return cls(tuple(checks))
 

@@ -7,6 +7,7 @@ import numpy as np
 import torch
 from torch import nn
 
+from .attachment_trace import Trace
 from .paired_links import support_bounds, thumbnail
 
 
@@ -172,6 +173,7 @@ class Attachment:
     net: tuple[nn.Module, ...]
     limit: float
     color: nn.Module
+    trace: Trace | None = None
 
     @torch.no_grad()
     def scores(self, patches):
@@ -229,6 +231,7 @@ class Attachment:
             net,
             limit,
             learn(groups, seed, normalize=False),
+            Trace.fit(data, train, groups, pitch, width),
         )
 
     def propose(self, image):
@@ -250,6 +253,8 @@ class Attachment:
         mask = np.zeros(view.shape[:2], bool)
         side = mask[:, ::-1] if j else mask
         side[max(0, top) : max(0, top + h), left : left + w] = True
+        if self.trace is not None:
+            self.trace.extend(view, side, j, edge, center + crops[j][0][i], self.width)
         return np.rot90(mask, -self.turns)
 
     def fill(self, image, prior):
