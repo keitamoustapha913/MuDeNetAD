@@ -13,6 +13,7 @@ from . import (
     length_completion_results,
     length_continuity_results,
     length_recovery_results,
+    material_origin,
     material_outline_choice_results,
     material_transition_results,
     mobile_aperture_results,
@@ -284,13 +285,14 @@ def surplus_rows(rows, seed, *, confirm=True, constant=False):
     return result
 
 
-def overlay_rows(rows, *, breaks=None, interior=None, depth=None):
+def overlay_rows(rows, *, breaks=None, interior=None, depth=None, origin=None, seed=42):
     stages = [
         (name, mode)
         for name, mode in (
             ("material_breaks", breaks),
             ("interior_scales", interior),
             ("interior_depth", depth),
+            ("material_origin", origin),
         )
         if mode is not None
     ]
@@ -298,6 +300,8 @@ def overlay_rows(rows, *, breaks=None, interior=None, depth=None):
         raise ValueError("Select one overlay stage at a time")
     source, mode = stages[0] if stages else ("surface_film", None)
     records = read(source)
+    if origin is not None:
+        records = records[str(seed)]
     if mode is not None:
         records = {
             name: None if value is None else value[mode]
@@ -319,7 +323,11 @@ def overlay_rows(rows, *, breaks=None, interior=None, depth=None):
             total, masks = updated[key]
             if n != total or not 0 <= hits <= min(n, area) or not 0 < area <= 640**2:
                 raise ValueError("Invalid overlay counts")
-            if not masks[0][1]:
+            if (
+                material_origin.expand(masks[0][1], area)
+                if origin is not None
+                else not masks[0][1]
+            ):
                 masks[1] = [hits, area]
         result[product] = updated
     return result
@@ -457,6 +465,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-adaptive", action="store_true")
     parser.add_argument("--without-relabel", action="store_true")
     parser.add_argument("--without-shorter", action="store_true")
+    parser.add_argument("--without-origin", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -488,6 +497,7 @@ if __name__ == "__main__":
         adaptive=not args.without_adaptive,
         relabel=not args.without_relabel,
         shorter=not args.without_shorter,
+        origin=not args.without_origin,
     )
     actual = {
         root.name: measure(root, model)
@@ -549,4 +559,6 @@ if __name__ == "__main__":
         else:
             expected = overlay_rows(expected, depth="paired")
             expected = overlay_rows(expected, depth="clean")
+    if not args.without_origin:
+        expected = overlay_rows(expected, origin="triple", seed=args.seed)
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

@@ -10,6 +10,7 @@ from . import (
     interior_scales,
     live_shading,
     material_breaks,
+    material_origin,
     material_outline_choice,
     material_regions,
     material_residual,
@@ -236,6 +237,7 @@ class Composition:
         adaptive=True,
         relabel=True,
         shorter=True,
+        origin=True,
         inventory=None,
     ):
         small, held = batch(thumbnail, train), batch(thumbnail, valid)
@@ -347,6 +349,11 @@ class Composition:
                 check := interior_scales.fit_images(train, valid, learned=learned_depth)
             )
             is not None
+        ):
+            checks.append(check)
+        if (
+            origin
+            and (check := material_origin.fit_images(train, valid, seed)) is not None
         ):
             checks.append(check)
         return cls(tuple(checks))
