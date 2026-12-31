@@ -126,6 +126,34 @@ def mask(shape, proposal, outer):
     return (dist >= radius) & (dist <= outer)
 
 
+def fit_normal(train, validation, spec, seed):
+    crops = np.stack(
+        [
+            cv.getRectSubPix(im, (29, 29), tuple(map(float, xy)))
+            for im in train
+            for xy in candidates(im, spec)
+        ]
+    )
+    templates = crops.mean(0).astype("f"), np.mean([gradient(i) for i in crops], 0)
+    profile = polar(templates[0]).mean((0, 2)).numpy()
+    bright = np.flatnonzero(profile > (profile.max() + profile[0]) / 2)
+    if not len(bright):
+        return None
+
+    outer = int(bright.max()) + 1
+    normal = measure(train, templates)
+    val = measure(validation, templates)
+    model = network(crops, normal[1], seed)
+    tr, va = scores(model, normal), scores(model, val)
+    thresholds = [float(max(tr[:, 0].max(), va[:, 0].max())), 0.0, 0.0]
+    for batch, values in ((normal, tr), (val, va)):
+        for (peak, r), row in zip(batch[0], values, strict=True):
+            if peak[3] * r > 9:
+                for j in (1, 2):
+                    thresholds[j] = max(thresholds[j], float(row[j]))
+    return templates, outer, model, thresholds
+
+
 def collect(root, seed, cache=None):
     def load(g, limit=None):
         if cache is not None:
@@ -146,31 +174,10 @@ def collect(root, seed, cache=None):
             ims = np.stack([cv.resize(im, None, fx=scale, fy=scale) for im in ims])
         return ims if spec[1] == 1 else 255 - ims
 
-    train = normalize("train")
-    crops = np.stack(
-        [
-            cv.getRectSubPix(im, (29, 29), tuple(map(float, xy)))
-            for im in train
-            for xy in candidates(im, spec)
-        ]
-    )
-    templates = crops.mean(0).astype("f"), np.mean([gradient(i) for i in crops], 0)
-    profile = polar(templates[0]).mean((0, 2)).numpy()
-    bright = np.flatnonzero(profile > (profile.max() + profile[0]) / 2)
-    if not len(bright):
+    learned = fit_normal(normalize("train"), normalize("val"), spec, seed)
+    if learned is None:
         return None
-
-    outer = int(bright.max()) + 1
-    normal = measure(train, templates)
-    val = measure(normalize("val"), templates)
-    model = network(crops, normal[1], seed)
-    tr, va = scores(model, normal), scores(model, val)
-    thresholds = [float(max(tr[:, 0].max(), va[:, 0].max())), 0.0, 0.0]
-    for batch, values in ((normal, tr), (val, va)):
-        for (peak, r), row in zip(batch[0], values, strict=True):
-            if peak[3] * r > 9:
-                for j in (1, 2):
-                    thresholds[j] = max(thresholds[j], float(row[j]))
+    templates, outer, model, thresholds = learned
     records = {}
     for g in GROUPS:
         images = normalize(g)

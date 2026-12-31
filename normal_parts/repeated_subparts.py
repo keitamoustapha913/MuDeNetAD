@@ -162,6 +162,34 @@ def infer(net, views, params, limit):
     return opts[0] if len(opts) == 1 else None
 
 
+def fit_normal(normals, validation, seed):
+    cut = float(np.percentile(normals.max(-1), 40))
+
+    def parts(im):
+        boxes = rectangles(im, cut)
+        return [align(im, b, j) for j, b in enumerate(boxes)] if len(boxes) == 2 else []
+
+    train_views = [v for im in normals for v in parts(im)]
+    if not train_views:
+        return None
+    params = layout(train_views)
+    if params is None:
+        return None
+
+    def rows(views):
+        return [z for v in views if (z := profiles(v, params)) is not None]
+
+    training = rows(train_views)
+    if not training:
+        return None
+    net = fit(training, seed)
+    valid = rows([v for im in validation for v in parts(im)])
+    limit = 0.9 * float(
+        min(z[:, z.shape[1] // 2 :].mean(1).min() for z in training + valid)
+    )
+    return net, parts, params, limit
+
+
 def collect(root, seed, train=None, images=None):
     def paths(g):
         folder = root / {"train": "train/good", "val": "validation/good"}.get(
@@ -188,31 +216,10 @@ def collect(root, seed, train=None, images=None):
             ]
         )
 
-    normals = load("train")
-    cut = float(np.percentile(normals.max(-1), 40))
-
-    def parts(im):
-        boxes = rectangles(im, cut)
-        return [align(im, b, j) for j, b in enumerate(boxes)] if len(boxes) == 2 else []
-
-    train_views = [v for im in normals for v in parts(im)]
-    if not train_views:
+    learned = fit_normal(load("train"), load("val"), seed)
+    if learned is None:
         return None
-    params = layout(train_views)
-    if params is None:
-        return None
-
-    def rows(views):
-        return [z for v in views if (z := profiles(v, params)) is not None]
-
-    training = rows(train_views)
-    if not training:
-        return None
-    net = fit(training, seed)
-    valid = rows([v for im in load("val") for v in parts(im)])
-    limit = 0.9 * float(
-        min(z[:, z.shape[1] // 2 :].mean(1).min() for z in training + valid)
-    )
+    net, parts, params, limit = learned
     records = {}
     for g in GROUPS:
         for path, im in zip(paths(g), load(g), strict=True):

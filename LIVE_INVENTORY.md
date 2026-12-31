@@ -80,7 +80,7 @@ The other four collections still need additional stages. This run skips the inte
 
 ## Rechecking moving objects
 
-The default `fit_scenes` now also checks the texture of elongated parts and compares recentered compact parts with their nearest healthy examples. It learns the extent of the enclosure from normal photographs. If a partial object survives where an item appeared missing, the model can replace a broad warning with the local difference. Use `recheck=False` for the preceding table.
+The mobile review in `fit_scenes` checks the texture of elongated parts and compares recentered compact parts with their nearest healthy examples. It learns the extent of the enclosure from normal photographs. If a partial object survives where an item appeared missing, the model can replace a broad warning with the local difference. Use `recheck=False, composition=False` for the preceding table and `composition=False` for the mobile recheck alone.
 
 Only screw bags qualified. The following values use masks from direct photo inference in both runs. The other four collections keep their predictions above.
 
@@ -103,4 +103,30 @@ To reproduce the new comparison, run the following command for each seed.
 
 ```bash
 python -m normal_parts.live_grid_check --recheck 42 "${roots[@]}"
+```
+
+## Learning variants, linked parts and damage
+
+The default model now includes the composition checks below. Healthy images determine which checks qualify. Color clusters and recurring texture positions identified the bottle variants. Repeated pairs supported attachment prediction and a grayscale segmentation network on connectors. Texture changes across adjacent regions and counts of recurring appearances helped on breakfast boxes. Angular damage, abnormal sizes and enclosure tears improved screw bag localization.
+
+The new checks used the fitted upstream models from the preceding experiments. Both seeds produced fresh masks, with every photograph matching the historical pixel counts through the print detail stage. These measurements do not establish blind generalization. The selectors, thresholds and rules for replacing earlier warnings still include manual choices.
+
+| Product | Logical Dice 42 / 7 | Structural Dice 42 / 7 | Combined Dice 42 / 7 | Structural photos touched 42 / 7 |
+|---|---:|---:|---:|---:|
+| Juice bottle | 88.50% / 87.83% | 81.94% / 81.94% | 87.64% / 87.07% | 66 / 66 of 94 |
+| Breakfast box | 87.71% / 87.75% | 85.62% / 85.62% | 87.21% / 87.25% | 19 / 19 of 90 |
+| Screw bag | 88.43% / 86.42% | 54.89% / 55.69% | 87.87% / 85.94% | 38 / 33 of 82 |
+| Pushpins | 94.16% / 94.23% | 85.16% / 85.36% | 94.02% / 94.09% | 81 / 81 of 81 |
+| Splicing connectors | 94.28% / 94.26% | 86.23% / 86.07% | 93.87% / 93.85% | 36 / 36 of 85 |
+| **All** | **90.06% / 89.29%** | **83.22% / 83.28%** | **89.41% / 88.73%** | **240 / 235 of 432** |
+
+Compared with mobile review alone, the system touched 301 / 292 additional defective photographs in total. Mean combined Dice per defective photo rose to 59.57% / 59.22%. The single healthy alarm on screw bag 012 persisted in run 7. Mean structural Dice on breakfast boxes remained at 18.70% despite a pooled 85.62%. Large damaged regions contribute far more pixels than small chips.
+
+Run the full comparison through this stage with the same roots and environment as above.
+
+```bash
+for seed in 42 7
+do
+    python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
+done
 ```

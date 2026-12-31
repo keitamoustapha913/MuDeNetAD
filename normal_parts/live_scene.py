@@ -7,6 +7,7 @@ import numpy as np
 from . import mixture_shortage, scene_extent
 from .area_landmarks import thumbnail
 from .data import load_normals
+from .live_composition import Composition
 from .live_grid import Grid
 from .live_inventory import Inventory, learn
 from .live_mobile import MobileReview
@@ -19,6 +20,7 @@ class Scene:
     extent: tuple | None
     grid: Grid | None = None
     mobile_review: MobileReview | None = None
+    composition: Composition | None = None
 
     @classmethod
     def fit(cls, root, inventory, seed):
@@ -42,10 +44,14 @@ class Scene:
                 mask = np.ones_like(mask)
         if self.mobile_review is not None:
             mask = self.mobile_review.predict(image, mask)
-        return self.grid.predict(image, mask) if self.grid is not None else mask
+        if self.grid is not None:
+            mask = self.grid.predict(image, mask)
+        if self.composition is not None:
+            mask = self.composition.predict(image, mask)
+        return mask
 
 
-def fit_scenes(roots, seed, *, recheck=True):
+def fit_scenes(roots, seed, *, recheck=True, composition=True):
     roots = list(roots)
     inventories = learn(roots, seed)
     models = [
@@ -61,4 +67,10 @@ def fit_scenes(roots, seed, *, recheck=True):
                 seed,
             )
         scene.grid = Grid.learn(root, seed)
+        if composition:
+            scene.composition = Composition.fit(
+                load_normals(root / "train/good"),
+                load_normals(root / "validation/good"),
+                seed,
+            )
     return models

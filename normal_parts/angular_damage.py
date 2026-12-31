@@ -119,6 +119,31 @@ def segment(shape, center, z, radii):
     return (r >= radii[0]) & (r <= radii[1]) & ((z[idx] > 0) | (np.mean(z > 0) > 0.5))
 
 
+def fit_normal(train, validation, spec, seed):
+    n = spec[4]
+    crops = np.stack(
+        [
+            cv.getRectSubPix(im, (29, 29), tuple(map(float, xy)))
+            for im in train
+            for xy in candidates(im, spec)
+        ]
+    )
+    templates = crops.mean(0).astype("f"), np.mean([gradient(i) for i in crops], 0)
+    profile = polar(templates[0]).mean((0, 2)).numpy()
+    bright = np.flatnonzero(profile > (profile.max() + profile[0]) / 2)
+    if not len(bright):
+        return None
+    radii = [int(bright.min()), int(bright.max()) + 1]
+    peaks, x = sample(train, templates, n)
+    limit = float(np.median(peaks[:, -1, 2]))
+    if limit <= 0.45:
+        return None
+    model = fit(x, seed)
+    val, _ = response(model, sample(validation, templates, n), limit)
+    threshold = 1.1 * max(0.0, float(val.max()))
+    return templates, radii, limit, model, threshold
+
+
 def collect(root, seed, cache=None):
     def load(g, limit=None):
         if cache is not None:
@@ -140,27 +165,10 @@ def collect(root, seed, cache=None):
             ims = np.stack([cv.resize(im, None, fx=scale, fy=scale) for im in ims])
         return ims if spec[1] == 1 else 255 - ims
 
-    train = normalize("train")
-    crops = np.stack(
-        [
-            cv.getRectSubPix(im, (29, 29), tuple(map(float, xy)))
-            for im in train
-            for xy in candidates(im, spec)
-        ]
-    )
-    templates = crops.mean(0).astype("f"), np.mean([gradient(i) for i in crops], 0)
-    profile = polar(templates[0]).mean((0, 2)).numpy()
-    bright = np.flatnonzero(profile > (profile.max() + profile[0]) / 2)
-    if not len(bright):
+    learned = fit_normal(normalize("train"), normalize("val"), spec, seed)
+    if learned is None:
         return None
-    radii = [int(bright.min()), int(bright.max()) + 1]
-    peaks, x = sample(train, templates, n)
-    limit = float(np.median(peaks[:, -1, 2]))
-    if limit <= 0.45:
-        return None
-    model = fit(x, seed)
-    val, _ = response(model, sample(normalize("val"), templates, n), limit)
-    threshold = 1.1 * max(0.0, float(val.max()))
+    templates, radii, limit, model, threshold = learned
     records = {}
     for g in GROUPS:
         images = normalize(g)

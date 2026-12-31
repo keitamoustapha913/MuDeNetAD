@@ -150,6 +150,30 @@ def infer(row, ref):
     return changed[0], changed[0]
 
 
+def fit_normal(normals, validation, seed):
+    cut = float(np.percentile(normals.max(-1), 40))
+    labels = [boxes(im, cut) for im in normals]
+    if any(len(row) != 2 for row in labels):
+        return None
+    targets = [row[0][2] | row[1][2] for row in labels]
+    net = fit(normals, targets, seed)
+
+    def views(ims, labels):
+        return [
+            (measure(im, b), measure(im, instances(p)))
+            for im, b, p in zip(ims, labels, predict(net, ims), strict=True)
+        ]
+
+    valid = validation
+    calibration = views(normals, labels) + views(
+        valid, [boxes(im, cut) for im in valid]
+    )
+    refs = [reference([r[j] for r in calibration]) for j in range(2)]
+    if None in refs:
+        return None
+    return cut, refs, views
+
+
 def collect(root, seed, train=None, images=None):
     def paths(g):
         folder = root / {"train": "train/good", "val": "validation/good"}.get(
@@ -176,27 +200,10 @@ def collect(root, seed, train=None, images=None):
             ]
         )
 
-    normals = load("train")
-    cut = float(np.percentile(normals.max(-1), 40))
-    labels = [boxes(im, cut) for im in normals]
-    if any(len(row) != 2 for row in labels):
+    learned = fit_normal(load("train"), load("val"), seed)
+    if learned is None:
         return None
-    targets = [row[0][2] | row[1][2] for row in labels]
-    net = fit(normals, targets, seed)
-
-    def views(ims, labels):
-        return [
-            (measure(im, b), measure(im, instances(p)))
-            for im, b, p in zip(ims, labels, predict(net, ims), strict=True)
-        ]
-
-    valid = load("val")
-    calibration = views(normals, labels) + views(
-        valid, [boxes(im, cut) for im in valid]
-    )
-    refs = [reference([r[j] for r in calibration]) for j in range(2)]
-    if None in refs:
-        return None
+    cut, refs, views = learned
     records = {}
     for g in GROUPS:
         ims = load(g)

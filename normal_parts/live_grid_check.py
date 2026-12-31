@@ -95,7 +95,7 @@ if __name__ == "__main__":
     if args.grid_only:
         print(json.dumps(check_grid_only(args.roots, args.seed), allow_nan=False))
         raise SystemExit
-    scenes = fit_scenes(args.roots, args.seed, recheck=args.recheck)
+    scenes = fit_scenes(args.roots, args.seed, recheck=args.recheck, composition=False)
     actual = {}
     for root, scene in zip(args.roots, scenes, strict=True):
         actual[root.name] = measure(root, scene)

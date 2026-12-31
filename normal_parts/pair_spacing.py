@@ -71,6 +71,37 @@ def localize(obs, limits):
     return None
 
 
+def fit_normal(normals, validation):
+    cut = float(np.percentile(normals.max(-1), 40))
+
+    def parts(im):
+        boxes = rectangles(im, cut)
+        return [align(im, b, j) for j, b in enumerate(boxes)] if len(boxes) == 2 else []
+
+    train_views = [v for im in normals for v in parts(im)]
+    if not train_views:
+        return None
+    params = layout(train_views)
+    if params is None:
+        return None
+
+    readings = [v for view in train_views if (v := profiles(view, params)) is not None]
+    if not readings:
+        return None
+    limit = 0.9 * float(min(z[:, z.shape[1] // 2 :].mean(1).min() for z in readings))
+    limits = [0, 20]
+    for batch in (normals, validation):
+        for im in batch:
+            obs = observations(im, cut, params, limit)
+            if obs is None:
+                continue
+            _, gaps, extra = obs
+            limits[0] = max(limits[0], max(gaps))
+            if extra is not None:
+                limits[1] = max(limits[1], int(extra.sum()))
+    return cut, params, limit, limits
+
+
 def collect(root, train=None, images=None):
     def paths(g):
         folder = root / {"train": "train/good", "val": "validation/good"}.get(
@@ -97,34 +128,10 @@ def collect(root, train=None, images=None):
             ]
         )
 
-    normals = load("train")
-    cut = float(np.percentile(normals.max(-1), 40))
-
-    def parts(im):
-        boxes = rectangles(im, cut)
-        return [align(im, b, j) for j, b in enumerate(boxes)] if len(boxes) == 2 else []
-
-    train_views = [v for im in normals for v in parts(im)]
-    if not train_views:
+    learned = fit_normal(load("train"), load("val"))
+    if learned is None:
         return None
-    params = layout(train_views)
-    if params is None:
-        return None
-
-    readings = [v for view in train_views if (v := profiles(view, params)) is not None]
-    if not readings:
-        return None
-    limit = 0.9 * float(min(z[:, z.shape[1] // 2 :].mean(1).min() for z in readings))
-    limits = [0, 20]
-    for batch in (normals, load("val")):
-        for im in batch:
-            obs = observations(im, cut, params, limit)
-            if obs is None:
-                continue
-            _, gaps, extra = obs
-            limits[0] = max(limits[0], max(gaps))
-            if extra is not None:
-                limits[1] = max(limits[1], int(extra.sum()))
+    cut, params, limit, limits = learned
     records = {}
     for g in GROUPS:
         for path, im in zip(paths(g), load(g), strict=True):

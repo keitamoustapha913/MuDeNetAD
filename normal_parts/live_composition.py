@@ -1,0 +1,205 @@
+"""Fit normal variants, paired components and material relationships on image batches."""
+
+from dataclasses import dataclass
+
+import cv2 as cv
+import numpy as np
+
+from . import (
+    conserved_types,
+    material_regions,
+    material_residual,
+    pair_spacing,
+    paired_instances,
+    paired_links,
+    repeated_subparts,
+    texture_spread,
+    variant_detail,
+    variant_extent,
+    variant_positions,
+)
+from .area_landmarks import thumbnail
+from .live_damage import fit_damage
+from .live_grid import restore, shrink
+from .mobile_counts import gray_image
+
+
+def batch(transform, images):
+    return np.stack([transform(im) for im in images])
+
+
+def fit_variants(train, valid, small, held, found, seed):
+    _, ids, turns, layout, widths = found
+
+    def compact(images):
+        return np.ascontiguousarray(np.rot90(images, turns, (1, 2)))
+
+    def gray(im):
+        return np.ascontiguousarray(np.rot90(gray_image(im), turns))
+
+    def color(im):
+        upright = np.rot90(im, turns)
+        scale = 320 / upright.shape[0]
+        return cv.resize(upright, None, fx=scale, fy=scale, interpolation=cv.INTER_AREA)
+
+    p = variant_extent.profile(compact(small), ids, layout, seed)
+    q = variant_extent.identity(compact(small), ids, layout, seed)
+    check = compact(held)
+    levels, conflicts = variant_extent.measurements(p(check), q(check), layout)
+    low, normal, high = map(int, np.percentile(levels, [0, 50, 100]))
+    position_train = batch(gray, train)
+    positions = variant_positions.fit(
+        position_train,
+        batch(gray, valid),
+        ids,
+        layout,
+        position_train.shape[1] / max(small.shape[1:3]),
+        seed,
+    )
+    x, y = batch(color, train), batch(color, valid)
+    residual = material_residual.fit(x, y, ids, layout, widths, seed)
+    detail = variant_detail.fit(x, y, ids, layout)
+
+    def predict(im, mask):
+        def project(m):
+            return restore(np.rot90(m, -turns), im.shape[:2])
+
+        if not conflicts.any():
+            view = compact(thumbnail(im)[None])
+            level, flag = variant_extent.measurements(p(view), q(view), layout)
+            if flag[0] or not low <= level[0] <= high:
+                visible = variant_extent.masks(
+                    view[0], layout, widths, normal, level[0], flag[0]
+                )[-1]
+                if visible.any():
+                    mask = project(visible)
+        if positions is not None and not mask.any():
+            mask = project(positions[0](gray(im))[-1])
+        oriented = color(im)
+        if residual is not None and (hit := residual[0](oriented)) is not None:
+            local, _, candidate = hit
+            bound = round(residual[2] ** 2 * mask.size / candidate.size)
+            if (local and mask.sum() < bound) or (not local and not mask.any()):
+                mask = project(candidate)
+        if detail is not None and (hit := detail[0](oriented)) is not None:
+            mask = project(hit[-1])
+        return mask
+
+    return predict
+
+
+def fit_pairs(train, valid, turn, seed):
+    def observation(im):
+        raw = np.rot90(im, turn)
+        view = cv.resize(
+            raw,
+            (320, round(320 * raw.shape[0] / raw.shape[1])),
+            interpolation=cv.INTER_AREA,
+        )
+        return paired_links.measure(view, np.rot90(thumbnail(im), turn))
+
+    def crop(im):
+        return cv.resize(np.rot90(im, turn), (320, 160), interpolation=cv.INTER_AREA)
+
+    links = paired_links.fit(
+        list(map(observation, train)), list(map(observation, valid)), seed
+    )
+    x, y = batch(crop, train), batch(crop, valid)
+    paired = paired_instances.fit_normal(x, y, seed)
+    repeated = repeated_subparts.fit_normal(x, y, seed)
+    spacing = pair_spacing.fit_normal(x, y)
+
+    def predict(im, mask):
+        def project(m):
+            return restore(np.rot90(m, -turn), im.shape[:2])
+
+        if links is not None and not mask.any():
+            link = links[0](observation(im))
+            if link is not None:
+                mask = project(link[1])
+        view = crop(im)
+        if paired is not None:
+            cut, refs, views = paired
+            direct, learned = views(view[None], [paired_instances.boxes(view, cut)])[0]
+            box = paired_instances.infer(direct, refs[0])[1]
+            segment = paired_instances.infer(learned, refs[1])[1]
+            if box.any() and segment.any():
+                mask = project(segment)
+        if repeated is not None:
+            net, parts, params, limit = repeated
+            hit = repeated_subparts.infer(net, parts(view), params, limit)
+            if hit is not None:
+                score, opts = hit
+                mask = project(opts[int(score > 0.95)])
+        if spacing is not None:
+            cut, params, limit, limits = spacing
+            hit = pair_spacing.localize(
+                pair_spacing.observations(view, cut, params, limit), limits
+            )
+            if hit is not None:
+                mask = project(hit[1])
+        return mask
+
+    return predict
+
+
+def fit_material(train, valid, small, held, seed):
+    features = batch(material_regions.features, small)
+    counts = None
+    if material_regions.discover(features[:24]) is not None:
+        counts = conserved_types.model(small, held, seed)
+    labels = material_regions.discover(features)
+    spread = None
+    if labels is not None and len(texture_spread.adjacent(labels)) == 1:
+
+        def texture(im):
+            return texture_spread.texture(shrink(im), labels.shape)
+
+        spread = texture_spread.fit_normal(
+            batch(texture, train), batch(texture, valid), labels, seed
+        )
+    if counts is None and spread is None:
+        return None
+
+    def predict(im, mask):
+        if counts is not None and not mask.any():
+            mask = restore(counts[0](thumbnail(im))[-1], mask.shape)
+        if spread is not None:
+            _, predict_texture, extent, limits, single, _, interior = spread
+            probs = extent(predict_texture(texture(im)[None]))[0]
+            j = int(probs[2] > probs[1])
+            if probs[j + 1] > limits[j]:
+                candidate = restore(interior if j else single, mask.shape)
+                if not mask.any() or (j and mask.sum() < candidate.sum()):
+                    mask = candidate
+        return mask
+
+    return predict
+
+
+@dataclass
+class Composition:
+    checks: tuple
+
+    @classmethod
+    def fit(cls, train, valid, seed):
+        small, held = batch(thumbnail, train), batch(thumbnail, valid)
+        checks = []
+        variant = variant_extent.discover(small, seed)
+        if variant is not None:
+            checks.append(fit_variants(train, valid, small, held, variant, seed))
+        orientation = paired_links.orientation(small)
+        if orientation is not None:
+            checks.append(fit_pairs(train, valid, orientation[0], seed))
+        materials = fit_material(train, valid, small, held, seed)
+        if materials is not None:
+            checks.append(materials)
+        damage = fit_damage(train, valid, seed)
+        if damage is not None:
+            checks.append(damage)
+        return cls(tuple(checks))
+
+    def predict(self, image, prior):
+        for check in self.checks:
+            prior = check(image, prior)
+        return prior

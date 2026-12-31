@@ -137,18 +137,7 @@ def propose(sample, margin, high, clf, limits):
     return scores.max(0).tolist(), masks
 
 
-def collect(root, seed, cache=None):
-    def load(g, limit=None):
-        if cache is not None:
-            return cache[g][:limit]
-        folder = root / {"train": "train/good", "val": "validation/good"}.get(
-            g, "test/" + g
-        )
-        return np.stack([gray(p) for p in sorted(folder.glob("*.png"))[:limit]])
-
-    if not eligible(load("train", 32)):
-        return None
-    train = load("train")
+def fit_normal(train, validation, seed):
     cut = float(np.percentile(np.concatenate([border(im) for im in train]), 95))
     normal = [observe(im, cut) for im in train]
     if any(v is None for v in normal):
@@ -167,9 +156,27 @@ def collect(root, seed, cache=None):
     clf = fit(normal, neg, seed, margin, high)
     if clf is None:
         return None
-    val = [observe(im, cut) for im in load("val")]
+    val = [observe(im, cut) for im in validation]
     healthy = np.stack(neg + rows([s for s in val if s is not None]))
     limits = [float(healthy[:, 3].max()), float(clf(healthy).max()) + 0.1]
+    return cut, margin, high, clf, limits
+
+
+def collect(root, seed, cache=None):
+    def load(g, limit=None):
+        if cache is not None:
+            return cache[g][:limit]
+        folder = root / {"train": "train/good", "val": "validation/good"}.get(
+            g, "test/" + g
+        )
+        return np.stack([gray(p) for p in sorted(folder.glob("*.png"))[:limit]])
+
+    if not eligible(load("train", 32)):
+        return None
+    learned = fit_normal(load("train"), load("val"), seed)
+    if learned is None:
+        return None
+    cut, margin, high, clf, limits = learned
     records = {}
     for g in GROUPS:
         paths = sorted((root / "test" / g).glob("*.png"))
