@@ -66,6 +66,26 @@ class PredictionTests(unittest.TestCase):
         self.assertEqual(model.limit, 4)
         self.assertAlmostEqual(model.support, 3.8)
 
+    def test_isolated_support_tracks_patch_direction(self):
+        hits = [((20, 20, 0), self.patch), ((60, 20, np.pi / 2), self.patch)]
+        mask = mp.footprint(self.area.shape, hits)
+        self.assertTrue(mask[20, 35] and mask[35, 60])
+        self.assertFalse(mask[35, 20] or mask[20, 75])
+        self.assertFalse(mp.footprint(self.area.shape, [], mode="disk").any())
+
+    def test_touching_detections_keep_disks_in_any_order(self):
+        hits = self.hits[:2]
+        expected = mp.footprint(self.area.shape, hits, mode="disk")
+        for order in (hits, hits[::-1]):
+            np.testing.assert_array_equal(
+                mp.footprint(self.area.shape, order), expected
+            )
+
+    def test_below_threshold_neighbor_cannot_shorten_support(self):
+        with patch.object(self.model, "scan", return_value=(self.hits, [11, 4, 12])):
+            result = self.model.fill(self.area, np.zeros_like(self.area))
+        self.assertTrue(result[20, 25])
+
     def test_rotation_restores_coordinate_frame(self):
         model = Mock()
         model.predict.side_effect = lambda image: image[:, :, 0] > 0

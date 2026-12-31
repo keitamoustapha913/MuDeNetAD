@@ -79,6 +79,25 @@ def second(scores):
     return float(np.partition(scores, -2)[-2]) if len(scores) >= 2 else 0.0
 
 
+def footprint(shape, hits, *, mode="aligned"):
+    """Extend solitary detections along the long axis of the sampled patch."""
+    mask = np.zeros(shape, dtype="B")
+    radii = [min(patch.shape[:2]) // 2 for _, patch in hits]
+    for i, ((x, y, angle), patch) in enumerate(hits):
+        r = radii[i]
+        overlap = any(
+            i != j and (x - a) ** 2 + (y - b) ** 2 <= (r + radii[j]) ** 2
+            for j, ((a, b, _), _) in enumerate(hits)
+        )
+        if mode == "disk" or (mode != "all" and overlap):
+            cv.circle(mask, (x, y), r, 1, -1)
+        else:
+            long = max(patch.shape[:2]) // 2
+            degrees = np.degrees(angle) + (90 if mode == "cross" else 0)
+            cv.ellipse(mask, (x, y), (long, r), float(degrees), 0, 360, 1, -1)
+    return mask.astype(bool)
+
+
 @dataclass
 class RepeatedError:
     region: tuple
@@ -86,6 +105,7 @@ class RepeatedError:
     limit: float
     support: float
     frame: MarkFrame | None = None
+    footprint_mode: str = "aligned"
 
     @classmethod
     def fit(cls, train, valid, seed, *, align=True):
@@ -127,11 +147,12 @@ class RepeatedError:
         hits, scores = self.scan(image)
         if second(scores) <= self.limit:
             return prior
-        mask = np.zeros_like(self.region[0], dtype="B")
-        for ((x, y, _), patch), score in zip(hits, scores, strict=True):
-            if score > self.support:
-                cv.circle(mask, (x, y), min(patch.shape[:2]) // 2, 1, -1)
-        return rotate(mask.astype(bool) & self.region[0], -turns)
+        selected = [
+            hit for hit, score in zip(hits, scores, strict=True) if score > self.support
+        ]
+        area = self.region[0]
+        mask = footprint(area.shape, selected, mode=self.footprint_mode)
+        return rotate(mask & area, -turns)
 
     def predict(self, image):
         return self.fill(image, np.zeros(image.shape[:2], dtype=bool))

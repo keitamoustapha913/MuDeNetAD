@@ -69,7 +69,15 @@ def compare_masks(model, images):
 
 
 def audit(
-    root, seed, *, rotate=0, control=False, align=True, test_turns=0, compare=False
+    root,
+    seed,
+    *,
+    rotate=0,
+    control=False,
+    align=True,
+    test_turns=0,
+    compare=False,
+    footprint="aligned",
 ):
     def photos(split):
         images = load_normals(root / split / "good")
@@ -82,6 +90,7 @@ def audit(
     model = RepeatedError.fit(photos("train"), photos("validation"), seed, align=align)
     if model is None:
         return None
+    model.footprint_mode = footprint
     if compare:
         return {
             g: compare_masks(
@@ -121,6 +130,9 @@ if __name__ == "__main__":
     parser.add_argument("--without-alignment", action="store_true")
     mode.add_argument("--control", action="store_true")
     mode.add_argument("--compare-masks", action="store_true")
+    parser.add_argument(
+        "--footprint", choices=("aligned", "disk", "cross", "all"), default="aligned"
+    )
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -138,6 +150,7 @@ if __name__ == "__main__":
                             control=args.control,
                             test_turns=args.test_turns,
                             compare=args.compare_masks,
+                            footprint=args.footprint,
                             align=not args.without_alignment,
                         ),
                     ],
