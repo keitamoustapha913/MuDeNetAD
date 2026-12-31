@@ -66,8 +66,15 @@ def features(im, mask):
     ).transpose(2, 0, 1)
 
 
+class MaskOnly(nn.Module):
+    def forward(self, x):
+        out = x.clone()
+        out[:, :3] = 0
+        return out
+
+
 @torch.random.fork_rng(devices=[])
-def train(patches, seed, steps=400):
+def train(patches, seed, steps=400, *, geometry_only=False):
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     layers = []
@@ -76,6 +83,8 @@ def train(patches, seed, steps=400):
             [nn.Conv2d(4 if i == 0 else 12, 12, 3, padding=d, dilation=d), nn.SiLU()]
         )
     net = nn.Sequential(*layers, nn.Conv2d(12, 1, 1))
+    if geometry_only:
+        net = nn.Sequential(MaskOnly(), net)
     optimizer = torch.optim.AdamW(net.parameters(), lr=0.004)
     for _ in range(steps):
         batch = [simulate(patches[i], rng) for i in rng.integers(len(patches), size=12)]

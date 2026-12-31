@@ -38,3 +38,24 @@ Each run used the same 455 partial prompts and 145 complete prompts across five 
 | Complete | 7 | 100 | 97.14 | 98.39 | 100 |
 
 The 0.5 threshold beat simple widening on partial prompts in all five collections for both seeds, with some unnecessary growth on complete prompts. The 0.9 threshold gave no improvement at seed 7. These simulations reuse a single family of shapes, so geometry alone may explain part of the gain. The network remains outside the integrated inspector.
+
+## Does the network need the image?
+
+The [control experiment](completion_control.py) repeats training with all three color channels set to zero during both fitting and evaluation. The binary prompt stays intact. The visual fit repeats the earlier run. The [audit](completion_control_audit.py) checks that the visual ellipse summaries match the earlier saved measurements and that both models receive matching baseline scores. Each collection also contributes 120 simulated bent strokes on healthy validation patches. A vertical cut removes the right end. This checks a different shape and corruption mechanism. Every collection reuses the same stroke parameters. Neither simulation measures performance on real damage.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+for seed in 42 7; do
+  python -B -m completion_control "$seed" "${roots[@]}"
+done | python -B -m completion_control_audit
+```
+
+The [four runs](completion_controls.txt) give these mean Dice percentages at the 0.5 cutoff. Each pair lists seed 42 followed by seed 7.
+
+| Prompt | Unchanged | Widen | Mask alone | Mask and image |
+|---|---:|---:|---:|---:|
+| Partial ellipse | 70.66 | 73.71 | 71.89 / 71.34 | 84.71 / 84.54 |
+| Complete ellipse | 100 | 97.14 | 99.53 / 99.54 | 98.23 / 98.39 |
+| Partial bent stroke | 71.30 | 65.85 | 66.55 / 68.56 | 81.66 / 81.20 |
+
+The visual model reproduced all saved ellipse summaries at their recorded precision. On bent strokes, access to the photograph improved mean Dice over the mask alone by 15.11 and 12.64 points. The mask-only model damaged fewer complete ellipses on average. The narrow strokes expose a risk of uniform expansion, which adds pixels along both sides when the missing region is at one end. The image model has only learned from synthetic color changes and clean partial masks. Incorrect starting pixels still cannot be removed.

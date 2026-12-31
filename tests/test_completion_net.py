@@ -62,3 +62,13 @@ class CompletionTests(unittest.TestCase):
             compare(data, lines)
         with self.assertRaisesRegex(ValueError, "replacement"):
             compare(["p", 42, {"good/0": choices}], lines)
+
+    def test_blind_control_removes_only_appearance(self):
+        from completion_net import MaskOnly
+
+        x = torch.arange(80).reshape(1, 4, 4, 5)
+        copy = x.clone()
+        out = MaskOnly()(x)
+        self.assertTrue(torch.equal(x, copy))
+        self.assertFalse(out[:, :3].any())
+        self.assertTrue(torch.equal(out[:, 3], x[:, 3]))
