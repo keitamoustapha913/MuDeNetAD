@@ -40,7 +40,7 @@ def verify(base, report):
     return result
 
 
-def check(reference, *files):
+def check(reference, *files, verifier=verify):
     groups = {}
     lines = reference.read_text().splitlines()
     expected = json.loads(lines[0])["products"]
@@ -60,7 +60,7 @@ def check(reference, *files):
         reports = list(map(json.loads, file.read_text().splitlines()))
         if len(reports) != len(expected) or set(dict(reports)) != set(expected):
             raise ValueError("Incomplete or duplicate reports")
-        result[str(file)] = {name: verify(groups[name], run) for name, run in reports}
+        result[str(file)] = {name: verifier(groups[name], run) for name, run in reports}
     return result
 
 
