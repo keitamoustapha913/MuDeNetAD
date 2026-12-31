@@ -57,15 +57,11 @@ class RegisterTest(unittest.TestCase):
         from registration_support import Support
 
         ref = [signals(self.image)]
-        values = Support.from_profiles(ref, 10).inputs(
-            signals(translate(self.image, (4, -3)))
-        )
+        query = signals(translate(self.image, (4, -3)))
+        values = Support.from_profiles(ref, 10).inputs(query)
         self.assertEqual(values.shape, (2, 21, 30))
         np.testing.assert_array_equal(
-            values[..., :10],
-            Matcher.from_profiles(ref, 10).inputs(
-                signals(translate(self.image, (4, -3)))
-            ),
+            values[..., :10], Matcher.from_profiles(ref, 10).inputs(query)
         )
         for block in np.split(values, 3, axis=-1):
             np.testing.assert_array_equal(block.mean(-1).argmax(-1) - 10, [4, -3])

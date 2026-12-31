@@ -64,3 +64,23 @@ The [full results](registration_support_results.txt) include per-collection erro
 python -B -m registration_support "${roots[@]}"
 python -B -m registration_summary registration_support_results.txt
 ```
+
+## Learning how far to search
+
+A fixed 32-pixel search can lose track of a product that already sits off center. We formed a reference from 48 evenly sampled good training photographs per collection. We shifted a separate 48 good training photographs by random integer offsets from −24 to 24 pixels on each axis (seed 42). For each axis, we measured which of 12 brightness, color and texture profiles best recovered those changes. The adaptive version also considered search radii of 5%, 10%, 15%, 20% and 25% of the axis length, with a minimum of 25 pixels. Ties favor lower spread on the originals, then smaller windows. The median original offset defines the origin.
+
+We tested all 305 good validation photographs. A success means the estimated change was within two pixels on both axes. The first pair of translations was (12, −12) and (−20, 20). The second was (9, 17) and (−15, −7).
+
+| Approach | First 610 | Second 610 |
+|---|---:|---:|
+| Fixed 32, equal weights | 553 | 573 |
+| Fixed 32, selected profile | 578 | 596 |
+| 18% radius, equal weights | 565 | 571 |
+| 18% radius, neural pair scoring, seed 42 | 558 | 572 |
+| 18% radius, neural pair scoring, seed 7 | 556 | 566 |
+| 18% radius, selected profile | 604 | 609 |
+| Selected radius and profile | 605 | 610 |
+
+The adaptive method missed three box shifts and two connector shifts in the first set. The neural model learned to reward pairs of positions consistent with the training shift. Direct profile selection performed better. Connector validation informed the exploratory choice of 18% and the squared color feature. These simulations measure relative movement. A consistent error in absolute position can cancel out. We have no evidence yet of a gain in real defect Dice from this experiment. The default detector is unchanged.
+
+Run `python -B -m relative_pose_check` and `python -B -m pose_selection_check` with the five dataset directories as positional arguments. See [comparison records](relative_pose_results.txt) and [adaptive records](pose_selection_results.txt).
