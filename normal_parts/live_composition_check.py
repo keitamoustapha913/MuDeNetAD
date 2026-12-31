@@ -13,6 +13,7 @@ from . import (
     length_completion_results,
     length_continuity_results,
     length_recovery_results,
+    material_transition_results,
     mobile_aperture_results,
     mobile_balance_results,
     mobile_chroma_results,
@@ -23,7 +24,12 @@ from . import (
     mobile_rim_results,
     mobile_support_results,
     mobile_surround_results,
+    patch_address_results,
+    patch_conflict_results,
+    row_partner_results,
     texture_dominance_results,
+    texture_expectation_results,
+    texture_occupancy_results,
     tint_contrast_results,
     variant_visibility_results,
 )
@@ -146,6 +152,40 @@ def finish_rows(rows, seed):
     return result
 
 
+def context_rows(rows, seed):
+    colors = read("patch_address")
+    textures = read("texture_expectation")
+    conflicts = patch_conflict_results.load_records(
+        Path("normal_parts_patch_conflict_results.jsonl")
+    )
+    partners = patch_conflict_results.load_records(
+        Path("normal_parts_patch_conflict_extra.jsonl")
+    )
+    if any(r.keys() != rows.keys() for r in (colors, textures, conflicts, partners)):
+        raise ValueError("Unexpected patch collections")
+    result = {}
+    for product, items in rows.items():
+        items = patch_address_results.compare(items, colors[product])
+        items = texture_expectation_results.compare(items, textures[product], seed)
+        result[product] = patch_conflict_results.compare(
+            items, conflicts[product], seed, partners[product]
+        )
+    return result
+
+
+def relationship_rows(rows, seed):
+    for name, module in (
+        ("row_partner", row_partner_results),
+        ("texture_occupancy", texture_occupancy_results),
+        ("material_transition", material_transition_results),
+    ):
+        records = read(name)
+        if records.keys() != rows.keys():
+            raise ValueError("Unexpected relationship collections")
+        rows = {p: module.compare(items, records[p], seed) for p, items in rows.items()}
+    return rows
+
+
 def length_rows(rows, seed):
     completed = read("length_completion")
     recovered = read("length_recovery")
@@ -174,6 +214,8 @@ if __name__ == "__main__":
     parser.add_argument("--without-texture", action="store_true")
     parser.add_argument("--without-radial", action="store_true")
     parser.add_argument("--without-outlines", action="store_true")
+    parser.add_argument("--without-context", action="store_true")
+    parser.add_argument("--without-relationships", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -185,6 +227,8 @@ if __name__ == "__main__":
         texture=not args.without_texture,
         radial=not args.without_radial,
         outlines=not args.without_outlines,
+        context=not args.without_context,
+        relationships=not args.without_relationships,
     )
     actual = {
         root.name: measure(root, model)
@@ -201,4 +245,8 @@ if __name__ == "__main__":
         expected = finish_rows(expected, args.seed)
     if not args.without_lengths:
         expected = length_rows(expected, args.seed)
+    if not args.without_context:
+        expected = context_rows(expected, args.seed)
+    if not args.without_relationships:
+        expected = relationship_rows(expected, args.seed)
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

@@ -127,7 +127,7 @@ Run the full comparison through this stage with the same roots and environment a
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-outlines --without-radial --without-texture --without-lengths --without-surfaces "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-relationships --without-context --without-outlines --without-radial --without-texture --without-lengths --without-surfaces "$seed" "${roots[@]}"
 done
 ```
 
@@ -163,7 +163,7 @@ Use the same environment and collection order as above. The default `fit_scenes`
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-outlines --without-radial --without-texture --without-surfaces "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-relationships --without-context --without-outlines --without-radial --without-texture --without-surfaces "$seed" "${roots[@]}"
 done
 ```
 
@@ -171,7 +171,7 @@ done
 
 A change in the liquid can leave both labels intact. On collections with stable appearance groups the model estimates which pixels vary across groups and removes the two matched label areas from a widespread color warning. On collections with a moving inventory it learns the appearance of occupied areas, then inspects what remains unexplained. A separate network practices distinguishing healthy colors from synthetic tints on every collection. It can add an outline when the earlier checks found nothing. Healthy validation photos set the limits for unusual color and residual area.
 
-We fitted these checks on healthy photographs and ran them on masks from the previously fitted detector after print detail and before the four length checks. Predicted areas and overlap counts matched the selected replay for all 1,568 photographs in both runs. The following comparison uses the same test photographs as the previous experiments. Each pair reports seeds 42 and 7.
+We fitted these checks on healthy photographs and ran them on masks from the previously fitted detector after print detail and before the four length checks. Predicted areas and overlap counts matched the selected replay for all 1,568 photographs in both runs. Two subsequent clean fits also reproduced these counts. The following comparison uses the same test photographs as the previous experiments. Each pair reports seeds 42 and 7.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Damaged photos with overlap |
 |---|---:|---:|---:|---:|
@@ -191,7 +191,7 @@ Run the comparison from healthy photographs with the environment and roots above
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-outlines --without-radial --without-texture "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-relationships --without-context --without-outlines --without-radial --without-texture "$seed" "${roots[@]}"
 done
 ```
 
@@ -216,7 +216,7 @@ To reproduce the comparison use the same environment and collection order. Pass 
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-outlines --without-radial "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-relationships --without-context --without-outlines --without-radial "$seed" "${roots[@]}"
 done
 ```
 
@@ -240,7 +240,7 @@ Use the same environment and collection order. Set `radial=False` in `fit_scenes
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-outlines "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-relationships --without-context --without-outlines "$seed" "${roots[@]}"
 done
 ```
 
@@ -270,7 +270,7 @@ To run the additional comparison against saved experiments use the following loo
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-relationships --without-context "$seed" "${roots[@]}"
 done
 ```
 
@@ -290,3 +290,54 @@ The direct score report counted 15 of 15 pooled thresholds above target for each
 Screw-bag structural Dice rose by 5.02 / 5.34 percentage points. Mean Dice per damaged bag rose to 75.80% / 76.27%. Logical Dice on bags fell slightly in both runs. No previously overlapping case was completely lost. Both runs left all 575 healthy photographs clear.
 
 The weakest margins were 0.16 points on pushpins and 0.19 points on screw bags. Across all products, 526 / 525 of 561 logical cases had any correct overlap. Mean combined Dice per defective photo was 69.20% / 68.98%. Both runs missed 141 damaged photos entirely. Breakfast boxes accounted for 66 of those misses and connectors accounted for 45 / 44. These two groups warrant the next investigation.
+
+## Learning color, texture and relationships from healthy photographs
+
+A color can look ordinary across a whole product and still be unusual at a particular location. We remember the color and location of healthy patches. A neural network also predicts how rough the surface should look given the local color and position. Finally, two independently initialized networks at each of two distances learn to recognize a changed center color from its surroundings. They practice on synthetic color changes. Both networks must exceed 1.5 times their respective healthy validation maxima at the same distance. The context checks run only on previously empty predictions.
+
+The relationship checks tackle two different problems.
+
+- When paired rows recur, the model learns which attachment positions were paired in healthy examples. It estimates the range of normal paths between them. A confident mismatch can revise an existing outline.
+- A texture classifier learns from recurring regions. We check how much of a learned region is vacant and where the boundary between two materials falls. These checks require an empty prediction.
+
+The pipeline runs these checks after length recovery on the same 640-pixel grid. It skips the historical native-resolution detail experiment. The order and confidence rules are engineering decisions. The network that predicts local color uses training seed 13 to confirm seed 42 and seed 91 to confirm seed 7.
+
+To compare the two stages use the same collection order and environment. The first command includes context only and the second includes both additions. Set `context=False` or `relationships=False` in `fit_scenes` to omit the corresponding checks.
+
+```bash
+for seed in 42 7
+do
+    python -m normal_parts.live_composition_check --without-relationships "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
+done
+```
+
+### Contribution of local context
+
+The context stage added 23 / 24 nonempty predictions. Every one touched an annotated defect. All earlier nonempty counts stayed unchanged. The two training seeds are 42 / 7 throughout. The first two intermediate rows use the saved count controls. We fitted the full context stage on healthy photos, ran it on the photographs with empty live predictions and checked all 1,568 counts per seed against the selected replay.
+
+| Stage | Logical overlap out of 561 | Physical overlap out of 432 | Mean combined Dice per defective photo (%) |
+|---|---:|---:|---:|
+| Previous outlines | 526 / 525 | 291 / 291 | 69.20 / 68.98 |
+| Add color and position | 527 / 526 | 306 / 306 | 70.23 / 70.01 |
+| Add learned roughness | 527 / 526 | 308 / 307 | 70.29 / 70.07 |
+| Add verified neighborhood conflicts | 531 / 530 | 309 / 310 | 70.50 / 70.40 |
+
+Both runs recovered 14 breakfast boxes and two bottles. The remaining seven / eight new predictions were on connectors. The average Dice of the new connector warnings was only 43.35% / 45.62%. An overlap can still be a poor outline.
+
+### Contribution of learned relationships
+
+Nine breakfast boxes and one connector gained logical overlap in each run. Each of these ten new outlines exceeded 83% Dice. Of the 23 / 24 existing connector predictions that changed, 20 / 21 improved. Three became less accurate in each run. The largest declines were 1.83 / 2.09 percentage points. No previously overlapping case was lost entirely.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical overlap | Physical overlap |
+|---|---:|---:|---:|---:|---:|
+| Juice bottle | 88.50 / 87.83 | 85.78 / 85.78 | 88.15 / 87.57 | 142 / 142 of 142 | 70 / 70 of 94 |
+| Breakfast box | 89.49 / 89.52 | 86.73 / 86.75 | 88.84 / 88.87 | 79 / 79 of 83 | 37 / 37 of 90 |
+| Screw bag | 90.23 / 88.25 | 85.19 / 85.52 | 90.13 / 88.20 | 129 / 128 of 137 | 78 / 77 of 82 |
+| Pushpins | 94.16 / 94.23 | 85.16 / 85.36 | 94.02 / 94.09 | 91 / 91 of 91 | 81 / 81 of 81 |
+| Splicing connectors | 95.54 / 95.62 | 87.36 / 87.21 | 95.11 / 95.19 | 100 / 100 of 108 | 43 / 45 of 85 |
+| All five | 91.29 / 90.54 | 86.48 / 86.50 | 90.83 / 90.16 | 541 / 540 of 561 | 309 / 310 of 432 |
+
+Both incremental runs matched the selected replay counts across all 1,568 photographs. The direct evaluator passed all 15 pooled thresholds with zero alarms on 575 healthy products. Mean logical Dice per defective photo was 82.21% / 81.67%. Mean structural Dice was 57.82% / 58.35%. Mean combined Dice was 71.60% / 71.52%.
+
+The largest gap remains small physical defects. All 53 missed breakfast boxes and 42 / 40 missed connectors had empty predictions. This makes them candidates for further checks that leave existing outlines alone. These results use earlier fitted stages on a familiar benchmark. Fresh fits and blind evaluation answer separate questions about reproducibility and generalization.

@@ -19,11 +19,13 @@ from . import (
     variant_positions,
 )
 from .area_landmarks import thumbnail
+from .live_context import Context
 from .live_damage import fit_damage
 from .live_grid import restore, shrink
 from .live_lengths import Lengths
 from .live_outline import fit_outline
 from .live_radial import fit_radial
+from .live_relationships import fit_materials, fit_partners
 from .live_surface import Surface
 from .live_texture import fit_texture
 from .mobile_counts import gray_image
@@ -198,6 +200,8 @@ class Composition:
         texture=True,
         radial=True,
         outlines=True,
+        context=True,
+        relationships=True,
         inventory=None,
     ):
         small, held = batch(thumbnail, train), batch(thumbnail, valid)
@@ -224,6 +228,12 @@ class Composition:
             checks.append(fit_outline(train, valid, seed))
         if lengths and (length_model := Lengths.fit(train, valid, seed)) is not None:
             checks.append(length_model.predict)
+        if context:
+            checks.append(Context.fit(train, valid, seed).predict)
+        if relationships:
+            for fit in (fit_partners, fit_materials):
+                if (check := fit(train, valid, seed)) is not None:
+                    checks.append(check)
         return cls(tuple(checks))
 
     def predict(self, image, prior):

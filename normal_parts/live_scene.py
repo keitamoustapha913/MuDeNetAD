@@ -62,6 +62,8 @@ def fit_scenes(
     texture=True,
     radial=True,
     outlines=True,
+    context=True,
+    relationships=True,
 ):
     roots = list(roots)
     inventories = learn(roots, seed)
@@ -88,6 +90,8 @@ def fit_scenes(
                 texture=texture,
                 radial=radial,
                 outlines=outlines,
+                context=context,
+                relationships=relationships,
                 inventory=scene.inventory.mobile,
             )
     return models

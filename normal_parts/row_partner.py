@@ -194,16 +194,17 @@ def collect(root):
     return evaluate(root, turn, rate, train, load)
 
 
-def evaluate(
-    root,
+def fit_normal(
     turn,
     rate,
     train,
     load,
+    held,
     *,
     association_fn=association,
     runner_up=None,
     tail=0.01,
+    seeds=(42, 7),
 ):
     cut = float(np.percentile(np.stack([im.max(2) for im, _, _ in train]), 40))
 
@@ -238,10 +239,8 @@ def evaluate(
         pts = parts(im, vs, params)
         return (pts, o, shape, vs) if pts else None
 
-    valid = [
-        e[0] for p in sorted(root.glob("validation/good/*.png")) if (e := example(p))
-    ]
-    nets = {str(s): fit(samples, observations, s) for s in (42, 7)}
+    valid = [e[0] for p in held if (e := example(p))]
+    nets = {str(s): fit(samples, observations, s) for s in seeds}
     sizes = np.array([len(p[0][0]) for p in samples])
     indices = np.array(
         [targets(p, o)[0] for p, o in zip(samples, observations, strict=True)]
@@ -282,6 +281,55 @@ def evaluate(
                 runner_up(predict(net, p)) for p in samples + valid
             )
             records[seed]["second"] = {}
+    return (
+        example,
+        nets,
+        mapping,
+        interval,
+        params,
+        spread,
+        thickness,
+        grouped,
+        regressors,
+        records,
+    )
+
+
+def evaluate(
+    root,
+    turn,
+    rate,
+    train,
+    load,
+    *,
+    association_fn=association,
+    runner_up=None,
+    tail=0.01,
+):
+    fitted = fit_normal(
+        turn,
+        rate,
+        train,
+        load,
+        sorted(root.glob("validation/good/*.png")),
+        association_fn=association_fn,
+        runner_up=runner_up,
+        tail=tail,
+    )
+    if fitted is None:
+        return None
+    (
+        example,
+        nets,
+        mapping,
+        interval,
+        params,
+        spread,
+        thickness,
+        grouped,
+        regressors,
+        records,
+    ) = fitted
     for group in GROUPS:
         for path in sorted((root / "test" / group).glob("*.png")):
             e = example(path)
