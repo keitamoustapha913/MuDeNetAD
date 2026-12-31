@@ -29,3 +29,24 @@ python -B -m divider_presence_check "${roots[@]}"
 python -B -m divider_gain_check "${roots[3]}"
 python -B -m divider_presence 42 "${roots[@]}"
 ```
+
+## Full scene measurements on pushpins
+
+The [targeted evaluation](divider_live.py) fits healthy landmarks for all five collections, then fits the full scene for the requested collection. It replaces the fixed divider alarm and outline with the learned presence and edge models. The other scene stages still run. The comparison uses the [previously reconstructed baseline](FIVE_PRODUCT_PROGRESS.md) and fresh measurements with the replacement. It excludes the separate grid discovery experiment.
+
+| Seed 42 on 310 photos | Previous replay | Fresh replacement |
+|---|---:|---:|
+| Pooled logical Dice | 94.16% | 94.29% |
+| Mean logical Dice on 91 logical photos | 87.06% | 89.35% |
+| Pooled structural Dice | 85.16% | 85.16% |
+| Pooled combined Dice | 94.02% | 94.15% |
+| Mean combined Dice on 172 defective photos | 84.04% | 85.25% |
+
+The [per-photo measurements](divider_live_42.txt) contain the key, annotated area, previous overlap and predicted area, then fresh overlap and predicted area. All 138 healthy trays stayed clear. Counts changed only on 13 logical photos. Eleven outlines improved. Photo 064 went from 34.26% to 86.49%. Two outlines worsened. Photo 063 went from 82.90% to 82.22% and photo 067 from 87.75% to 78.19%. The outcome is retrospective and covers one product.
+
+Use the same ordered roots as above. The first command summarizes the archive. The second refits the new model and checks every fresh count against it. Index 3 chooses the collection for measurement only.
+
+```bash
+python -B -m divider_live 42
+python -B -m divider_live 42 --index 3 --verify "${roots[@]}"
+```
