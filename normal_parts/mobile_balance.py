@@ -1,4 +1,4 @@
-"""Verify moving parts by radial evidence and learn balanced identities."""
+"""Verify moving parts by radial evidence and learn recurring type counts."""
 
 import argparse
 import json
@@ -82,7 +82,7 @@ def features(x):
 
 
 @torch.random.fork_rng(devices=[])
-def fit_identity(x, seed):
+def fit_identity(x, seed, *, balanced=True):
     torch.manual_seed(seed)
     x = torch.tensor(x)
     net = torch.nn.Sequential(
@@ -94,8 +94,11 @@ def fit_identity(x, seed):
     opt = torch.optim.AdamW(net.parameters(), lr=0.004)
     for _ in range(400):
         z = net(x).squeeze(-1)
-        # Balance each set while discouraging the all-zero solution.
-        loss = z.sum(1).square().mean() - z.var()
+        # A stable sum allows any recurring mix. Reward distinct part scores
+        # so the constant solution cannot win by having zero variance.
+        total = z.sum(1)
+        error = total.square().mean() if balanced else total.var(unbiased=False)
+        loss = error - z.var()
         opt.zero_grad()
         loss.backward()
         opt.step()
@@ -125,17 +128,34 @@ def identity(net, code):
     return net(torch.tensor(code)).squeeze(-1).numpy()
 
 
+def learn_mix(train, val, seed):
+    k = train.shape[1]
+    best = None
+    # Retain the equal-count hypothesis on ties for reproducibility.
+    for balanced in [True, False] if k % 2 == 0 else [False]:
+        net = fit_identity(train, seed, balanced=balanced)
+        freq = np.bincount((identity(net, train) > 0).sum(1), minlength=k + 1)
+        positive = k // 2 if balanced else int(freq.argmax())
+        if not 0 < positive < k or freq[positive] <= len(train) / 2:
+            continue
+        labels = identity(net, val)
+        agreement = float(((labels > 0).sum(1) == positive).mean())
+        if agreement >= 0.95 and (best is None or agreement > best[0]):
+            best = agreement, net, [k - positive, positive], labels
+    return best
+
+
 def fit(train, val, k, seed):
-    if k % 2:
+    if len(train) < 2:
         return None
+    code = features(train)[:, :k]
+    mix = learn_mix(code, features(val)[:, :k], seed)
+    if mix is None:
+        return None
+    agreement, t, expected, labels = mix
     p = fit_presence(train, k, seed)
-    t = fit_identity(features(train)[:, :k], seed)
     q = presence(p, val)
-    labels = identity(t, features(val))[:, :k]
-    agreement = float(((labels > 0).sum(1) == k // 2).mean())
-    if agreement < 0.95:
-        return None
-    types = identity(t, features(train))[:, :k] > 0
+    types = identity(t, code) > 0
     bands = [band(train[:, :k][types == v].mean((0, 2))) for v in (False, True)]
     if None in bands:
         return None
@@ -147,6 +167,7 @@ def fit(train, val, k, seed):
         t,
         {
             "agreement": agreement,
+            "expected": expected,
             "bands": bands,
             "power": limit * 1.25,
             "confidence": float(np.quantile(abs(labels).min(1), 0.1)),
@@ -166,15 +187,16 @@ def inspect(im, pts, x, prob, labels, energy, k, limits, margin):
         bounds = band(x[j].mean(1))
         if bounds:
             return "texture", ring(im.shape, 2 * pts[j, :2], bounds)
-    if active.sum() == k + 1 and min(found) == k // 2:
+    delta = found - limits.get("expected", [k // 2, k // 2])
+    if active.sum() == k + 1 and delta.min() == 0:
         mask = empty.copy()
-        for j in np.flatnonzero(active & (types == found.argmax())):
+        for j in np.flatnonzero(active & (types == delta.argmax())):
             mask |= ring(im.shape, 2 * pts[j, :2], limits["bands"][int(types[j])])
         return "extra", mask
     if active.sum() == k:
-        if min(found) < k // 2 and abs(labels[active]).min() > limits["confidence"]:
+        if delta.min() < 0 and abs(labels[active]).min() > limits["confidence"]:
             return "conflict", accessible(im, margin)
-        if min(found) == k // 2 and prob[active].min() > limits["normal"]:
+        if not delta.any() and prob[active].min() > limits["normal"]:
             return "normal", empty
     return "uncertain", empty
 

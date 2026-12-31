@@ -86,3 +86,28 @@ class BalanceTests(unittest.TestCase):
                 {"images": {"a": ["normal", 2, 0, 1]}, "limits": {"agreement": 1}},
                 {"images": {}},
             )
+
+    def test_extra_of_minority_type(self):
+        self.limits["expected"] = [3, 1]
+        mode, mask = self.run_model([1] * 5 + [0], [-1, -1, -1, 1, 1, -1])
+        self.assertEqual(mode, "extra")
+        self.assertFalse(mask[30, 44])
+        self.assertTrue(mask[70, 44])
+        self.assertEqual(
+            self.run_model([1] * 4 + [0, 0], [-1, -1, -1, 1, 1, -1])[0], "normal"
+        )
+        self.assertEqual(
+            self.run_model([1] * 4 + [0, 0], [-1, -1, 1, 1, 1, -1])[0], "conflict"
+        )
+
+    def test_unequal_discovery(self):
+        from normal_parts.inventory_mix_check import assemble
+        from normal_parts.mobile_balance import learn_mix
+
+        rng = np.random.default_rng(12)
+        pool = np.array([[[-1, 1], [1, -1]]], dtype="f")
+        rows = assemble(pool, np.array([[0, 1]]), (1, 2), rng, 40)
+        np.testing.assert_array_equal(rows.sum(-1), 0)
+        model = learn_mix(rows[:30], rows[30:], 42)
+        self.assertEqual(sorted(model[2]), [1, 2])
+        self.assertIsNone(learn_mix(rows[:30], np.ones_like(rows[30:]), 42))

@@ -1220,3 +1220,27 @@ do
     python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
 done
 ```
+
+## Learning unequal inventories from normal groups
+
+The radial identity network used to push the sum of its signed part scores toward zero. That favored equal quantities and excluded odd totals. A second training objective now minimizes variation of the sum between healthy groups while rewarding differences between individual parts. We learn the most frequent positive count from training. Both types must occur in that mix and a majority of groups must match. Healthy validation agreement must reach 95%. For even totals the equal-count model also competes and wins ties. A surplus is measured relative to each type's expected count, so even the less common type can be in surplus.
+
+Run the simulation with one CPU thread per numerical library.
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m normal_parts.inventory_mix_check .artifacts/cross/screw_bag
+```
+
+The existing equal-count model fitted on real healthy training bags supplies approximate labels for constructing simulated groups. We shuffle whole descriptors and hide the labels from the learner. We draw 360 training groups from training photographs. The first 30 validation photographs supply 30 calibration groups. The other 30 supply 100 healthy groups and 100 groups with one part replaced by the other type per scenario. Sampling uses replacement. The scenarios share source photographs and are development checks.
+
+| Simulated mix | Old calibration matches out of 30 | New healthy accepted out of 100 | New replacements detected out of 100 |
+|---|---:|---:|---:|
+| 1 to 3 | 4 | 100 | 100 |
+| 3 to 1 | 0 | 100 | 100 |
+| 2 to 3 | Odd total excluded | 100 | 100 |
+| 1 to 2 | Odd total excluded | 100 | 100 |
+| 2 to 2 | 30 | 100 | 100 |
+
+Both seeds (42 and 7) produced these results. Learned type names can swap. Only the equal control cleared the old calibration gate. This measures count reasoning given extracted features. It cannot establish localization on real unequal inventories. The radial model still assumes two types, and the separate upstream patch classifier still assumes balanced counts.
+
+On real screw bags the radial check learned two of each type. Fresh fits reproduced the archived limits and every recorded decision and pixel count (199 and 193 records respectively). The other four collections failed the unchanged radial entry criteria. This change expands the supported inventory patterns without a measured benchmark Dice gain.
