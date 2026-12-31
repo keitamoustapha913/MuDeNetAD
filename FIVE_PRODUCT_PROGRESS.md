@@ -13,6 +13,22 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Moving pixels to improve rough outlines
+
+A [shared outline network](ROUGH_REFINEMENT.md) learned from artificial damage on healthy images. When its training excluded breakfast boxes, it improved three of the four real box warnings from the learned depth stage. Mean Dice on those four rose from 59.38% / 59.13% to 61.35% / 61.60%. Only the refiner excluded this category. The earlier detector still used healthy boxes. The shared model trained on all five products also improved those four on average, with smaller gains.
+
+| Standalone pipeline with transferred outlines | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Mean structural Dice per damaged box | 50.09% | 50.08% |
+| Pooled box structural Dice | 87.61% | 87.65% |
+| Mean structural Dice per damaged product | 67.54% | 67.82% |
+| Mean combined Dice per defective product | 78.08% | 77.92% |
+| Pooled logical Dice | 92.06% | 91.59% |
+| Pooled structural Dice | 87.19% | 87.22% |
+| Pooled combined Dice | 91.59% | 91.17% |
+
+All 15 pooled thresholds passed in both replays. The count of damaged products with overlap stayed at 373 / 374 of 432. All 575 healthy products remained clear. The four real examples share refinement networks across both runs. Earlier stages used archived counts. A separate simulation on 640 patches showed no clear improvement on splicing connectors.
+
 ## Learning the search area from healthy colors
 
 The [learned interior experiment](REGION_DEPTH.md) replaces the saturation check and fixed margin in the previous experiment. Only breakfast boxes qualified. The new method located damage on one additional box in each run, with slightly lower Dice for the three previous recoveries. Pooled structural Dice on boxes fell by about 0.01 percentage points in each run. All 15 pooled thresholds still passed. Logical predictions and the four other products were unchanged.
