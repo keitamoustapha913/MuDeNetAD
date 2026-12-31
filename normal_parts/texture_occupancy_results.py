@@ -2,6 +2,8 @@
 
 import argparse
 import json
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 
 from .material_regions_results import summarize_rows
@@ -42,8 +44,23 @@ def compare(base, record, seed):
     return rows
 
 
+_partners = ContextVar("partner_records", default=None)
+
+
+@contextmanager
+def using_partners(records):
+    """Replay the downstream chain with alternate row predictions in this context."""
+    token = _partners.set(records)
+    try:
+        yield
+    finally:
+        _partners.reset(token)
+
+
 def occupancy_rows(truth, seed, records):
-    prior = json.loads(Path("normal_parts_row_partner_results.json").read_text())
+    prior = _partners.get()
+    if prior is None:
+        prior = json.loads(Path("normal_parts_row_partner_results.json").read_text())
     if records.keys() != truth.keys():
         raise ValueError("Product set changed")
     for p, base in partner_rows(truth, seed, prior):

@@ -2786,3 +2786,32 @@ python -m normal_parts.texture_supports "${roots[@]}" | cmp - normal_parts_textu
 python -m normal_parts.texture_supports_results "${roots[@]}"
 python -m unittest tests.test_texture_supports tests.test_path_palette tests.test_path_student tests.test_straight_detail
 ```
+
+## Learning which openings a wire connects
+
+The earlier wire surface experiment still relied on fixed color cutoffs when deciding which openings belonged together. The [attachment experiment](normal_parts/texture_partner.py) uses a network trained on normal brightness and texture to locate the two supports. It estimates the wire from colors that are unusually common in one photograph relative to the training set. The estimated ends teach a classifier to recognize occupied openings. A link needs a strict majority of examples in both directions. Only connectors qualified among the five products.
+
+On tilted supports the middle of a row and its inner edge sit at different heights. Using the middle gave two inconsistent pairs in 360 normal photos. Projecting each row to the inner edge removed both conflicts and retained ten learned pairs. The center control also proposed a large correction on a damaged connector, pushing pooled structural Dice below 85%.
+
+One photograph had two wires. A single connection could not explain it. We recorded the second strongest opening score at each end. If either exceeds the maximum secondary score on normal training and validation photos, the [replay](normal_parts/texture_partner_results.py) keeps the incoming prediction. Only logical photo 049 triggered this safeguard in either run. Its identity plays no role in the decision.
+
+| Connector check | Mean logical Dice (%) | Pooled logical Dice (%) | Pooled structural Dice (%) |
+|---|---:|---:|---:|
+| Previous color measurements | 84.534 / 84.849 | 95.549 / 95.638 | 88.097 / 87.927 |
+| Center | 83.697 / 83.820 | 95.100 / 95.084 | 84.946 / 84.662 |
+| Inner edge | 83.876 / 84.180 | 95.214 / 95.299 | 88.097 / 87.927 |
+| Inner edge with secondary score check | 84.313 / 84.611 | 95.416 / 95.495 | 88.097 / 87.927 |
+| Same check with 95% bend range instead of 98% | 84.305 / 84.612 | 95.428 / 95.511 | 88.097 / 87.927 |
+
+Pairs show attachment and bend seeds 42 / 7 with the support classifier held at seed 42. Changing that classifier to seed 7 too gave 84.601% mean and 95.490% pooled logical Dice for seed 7 with the secondary score check and 98% range. Repeating the default connector collection with the previous orientation, measurement and support boundary functions disabled reproduced every saved value.
+
+The two guarded alternatives passed all 15 pooled thresholds at both seeds with no healthy alarms. The 98% version reached 91.394 / 90.645% pooled logical, 87.041 / 87.045% structural and 90.974 / 90.299% combined across all products. Both versions preserved the baseline photo coverage. Both lost precision on some outlines. We retain the previous baseline. The new boundaries typically extended one half-resolution pixel farther into each support in training. Narrowing the bend range did little to correct this.
+
+This retrospective comparison replaces one stage and replays downstream decisions using saved counts. It still uses aligned rectangles, a fixed grid, limits on row counts and a single-wire assumption. The independent support seed check covers connectors only.
+
+```bash
+python -m normal_parts.texture_partner "${roots[@]}" | cmp - normal_parts_texture_partner_results.json
+python -m normal_parts.texture_partner_results "${roots[@]}"
+python -m normal_parts.texture_partner_results "${roots[@]}" --report <(python -m normal_parts.texture_partner --support-seed 7 "${roots[@]}")
+python -m unittest tests.test_texture_partner tests.test_row_partner tests.test_texture_occupancy tests.test_texture_supports
+```

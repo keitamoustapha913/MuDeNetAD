@@ -191,6 +191,20 @@ def collect(root):
         return im, measure(im, np.rot90(thumbnail(image), turn)), image.shape[:2]
 
     train = [load(p) for p in paths]
+    return evaluate(root, turn, rate, train, load)
+
+
+def evaluate(
+    root,
+    turn,
+    rate,
+    train,
+    load,
+    *,
+    association_fn=association,
+    runner_up=None,
+    tail=0.01,
+):
     cut = float(np.percentile(np.stack([im.max(2) for im, _, _ in train]), 40))
 
     def views(im):
@@ -205,7 +219,7 @@ def collect(root):
         parts(im, v, params) for (im, _, _), v in zip(train, aligned, strict=True)
     ]
     observations = [o for _, o, _ in train]
-    mapping = association(samples, observations)
+    mapping = association_fn(samples, observations)
     if not mapping:
         return None
     deviations = np.stack(
@@ -237,7 +251,8 @@ def collect(root):
         for n in np.unique(sizes)
     }
     regressors = {
-        s: path_quantiles.fit(sizes, indices, deviations, int(s)) for s in nets
+        s: path_quantiles.fit(sizes, indices, deviations, int(s), tail=tail)
+        for s in nets
     }
     records = {
         "rate": rate,
@@ -262,6 +277,11 @@ def collect(root):
             "outlines": {},
             "conditional": {},
         }
+        if runner_up is not None:
+            records[seed]["second_limit"] = max(
+                runner_up(predict(net, p)) for p in samples + valid
+            )
+            records[seed]["second"] = {}
     for group in GROUPS:
         for path in sorted((root / "test" / group).glob("*.png")):
             e = example(path)
@@ -269,9 +289,12 @@ def collect(root):
                 continue
             pts, o, shape, vs = e
             for seed, net in nets.items():
-                r = conflict(predict(net, pts), mapping)
+                scores = predict(net, pts)
+                r = conflict(scores, mapping)
                 if not r or r[0] <= records[seed]["limit"]:
                     continue
+                if runner_up is not None:
+                    records[seed]["second"][group + "/" + path.stem] = runner_up(scores)
                 masks = []
                 extra = (
                     ports(vs, pts, r[1], interval, params[0])

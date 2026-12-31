@@ -6,7 +6,7 @@ from torch import nn
 
 
 @torch.random.fork_rng(devices=[])
-def fit(count, index, values, seed, steps=700):
+def fit(count, index, values, seed, steps=700, *, tail=0.01):
     # Reflect the entire observation, including its signed displacement.
     count, index, values = (
         np.tile(count, 2),
@@ -22,7 +22,9 @@ def fit(count, index, values, seed, steps=700):
         nn.Linear(2, 32), nn.SiLU(), nn.Linear(32, 32), nn.SiLU(), nn.Linear(32, 34)
     )
     opt = torch.optim.AdamW(net.parameters(), lr=0.01)
-    q = torch.tensor([0.01, 0.99])[None, :, None]
+    if not 0 < tail < 0.5:
+        raise ValueError("Invalid quantile tail")
+    q = torch.tensor([tail, 1 - tail], dtype=torch.float32)[None, :, None]
     for _ in range(steps):
         err = y[:, None] - net(x).reshape(-1, 2, 17)
         loss = torch.maximum(q * err, (q - 1) * err).mean()
