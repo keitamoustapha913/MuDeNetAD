@@ -65,7 +65,7 @@ def compare(base, record, test, seed):
     return out
 
 
-def report(truth, records, seed):
+def product_rows(truth, records, seed):
     archives = [
         json.loads(Path(f"normal_parts_pose_{name}_results.json").read_text())
         for name in ("pair", "trace", "period")
@@ -80,7 +80,13 @@ def report(truth, records, seed):
         before = depth.previous.compare(items, *(d[p] for d in archives), seed)
         prior = depth.compare(before, original[p], regions[p], seed)
         rows.append((p, compare(prior, regions[p], records[p]["test"], seed)))
-    return summarize_rows(rows, ("pooled_training", "transfer", "blurred"))
+    return rows
+
+
+def report(truth, records, seed):
+    return summarize_rows(
+        product_rows(truth, records, seed), ("pooled_training", "transfer", "blurred")
+    )
 
 
 if __name__ == "__main__":

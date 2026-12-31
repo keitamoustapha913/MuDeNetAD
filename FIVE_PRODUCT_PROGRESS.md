@@ -13,6 +13,24 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Inspecting the second material region
+
+The [additional texture check](REMAINING_REGIONS.md) examines regions that lost the earlier surface comparison. It learns a separate texture model and color distribution for each. Only breakfast boxes qualified. The detector found a thin strand and an unexpected food piece in the cereal region. One run had already partially located the strand. Both runs now locate 65 of 90 damaged boxes. All nine changed box outlines improved in both runs.
+
+| Standalone pipeline with the additional region | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Mean structural Dice per damaged box | 53.68% | 53.03% |
+| Pooled box structural Dice | 87.90% | 87.94% |
+| Damaged products with overlap | 375/432 | 375/432 |
+| Mean structural Dice per damaged product | 68.29% | 68.44% |
+| Mean combined Dice per defective product | 78.41% | 78.19% |
+| Pooled logical Dice | 92.06% | 91.59% |
+| Pooled structural Dice | 87.37% | 87.40% |
+| Pooled combined Dice | 91.60% | 91.19% |
+| Healthy alarms | 0/575 | 0/575 |
+
+All 15 pooled thresholds passed in both replays. The new stage shares models between runs. Its area protection and restriction to competing surfaces were chosen after inspecting benchmark outcomes. Extending it to single regions raised five healthy alarms. Earlier stages used archived counts.
+
 ## Moving pixels to improve rough outlines
 
 A [shared outline network](ROUGH_REFINEMENT.md) learned from artificial damage on healthy images. When its training excluded breakfast boxes, it improved three of the four real box warnings from the learned depth stage. Mean Dice on those four rose from 59.38% / 59.13% to 61.35% / 61.60%. Only the refiner excluded this category. The earlier detector still used healthy boxes. The shared model trained on all five products also improved those four on average, with smaller gains.
