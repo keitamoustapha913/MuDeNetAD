@@ -12,6 +12,8 @@ from . import (
     pair_spacing,
     paired_instances,
     paired_links,
+    path_palette,
+    repeat_detail,
     repeated_subparts,
     texture_spread,
     variant_detail,
@@ -26,6 +28,7 @@ from .live_lengths import Lengths
 from .live_outline import fit_outline
 from .live_radial import fit_radial
 from .live_relationships import fit_materials, fit_partners
+from .live_review import Review
 from .live_surface import Surface
 from .live_texture import fit_texture
 from .mobile_counts import gray_image
@@ -202,6 +205,9 @@ class Composition:
         outlines=True,
         context=True,
         relationships=True,
+        final_review=True,
+        learned_path=True,
+        landmarks=True,
         inventory=None,
     ):
         small, held = batch(thumbnail, train), batch(thumbnail, valid)
@@ -234,6 +240,16 @@ class Composition:
             for fit in (fit_partners, fit_materials):
                 if (check := fit(train, valid, seed)) is not None:
                     checks.append(check)
+        if final_review:
+            checks.append(Review.fit(train, valid, seeds=(seed,))[seed].fill)
+        if learned_path:
+            path = path_palette.fit_path(path_palette.prepare(train, valid), seed)
+            if path is not None:
+                checks.append(path)
+        if landmarks:
+            detail = repeat_detail.fit_images(train, valid, seed)
+            if detail is not None:
+                checks.append(detail)
         return cls(tuple(checks))
 
     def predict(self, image, prior):

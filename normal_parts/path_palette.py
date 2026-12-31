@@ -189,15 +189,18 @@ def evaluate(root, turns, images, prior, labels, models, *, cropper=None):
 
 def normal_data(root):
     train = [read(p) for p in sorted(root.glob("train/good/*.png"))]
+    valid = [read(p) for p in sorted(root.glob("validation/good/*.png"))]
+    return prepare(train, valid)
+
+
+def prepare(train, valid):
     found = orientation(np.stack([thumbnail(im) for im in train]))
     if found is None:
         return None
     turns, _ = found
     images = {
         "train": [np.rot90(im, turns) for im in train],
-        "validation": [
-            np.rot90(read(p), turns) for p in sorted(root.glob("validation/good/*.png"))
-        ],
+        "validation": [np.rot90(im, turns) for im in valid],
     }
     result = targets(images)
     if result is None:
@@ -208,7 +211,10 @@ def normal_data(root):
 
 def learn(root, seed):
     """Fit on healthy folders only. Input masks must precede all path stages."""
-    data = normal_data(root)
+    return fit_path(normal_data(root), seed)
+
+
+def fit_path(data, seed):
     if data is None:
         return None
     turns, images, _, labels = data

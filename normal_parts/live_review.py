@@ -30,7 +30,7 @@ class Review:
     calibration: np.ndarray
 
     @classmethod
-    def fit(cls, train, valid):
+    def fit(cls, train, valid, *, seeds=SEEDS):
         if (
             train.ndim != 4
             or train.shape[3] != 3
@@ -43,14 +43,15 @@ class Review:
             raise ValueError(
                 "Expected matching, nonempty batches of uint8 BGR photographs"
             )
-        pairs = pair_compatibility.Inspector.fit(train, valid)
-        parts = part_displacement.Inspector.fit(train, valid)
-        panels = panel_displacement.Inspector.fit(train, valid)
+        seeds = tuple(seeds)
+        pairs = pair_compatibility.Inspector.fit(train, valid, seeds=seeds)
+        parts = part_displacement.Inspector.fit(train, valid, seeds=seeds)
+        panels = panel_displacement.Inspector.fit(train, valid, seeds=seeds)
         banks = list(item_indent.banks(train, valid))
         dents = item_indent.fit(banks)
         peels = item_peel.fit(banks)
         models = {}
-        for seed in SEEDS:
+        for seed in seeds:
             path = MaterialPath.learn(train, valid, seed)
             edge = Recess.learn(train, valid, seed)
             calibration = (
@@ -75,6 +76,10 @@ class Review:
         return cls.fit(
             load_normals(root / "train/good"), load_normals(root / "validation/good")
         )
+
+    def fill(self, image, prior):
+        """Keep all earlier warnings when used as the last composition check."""
+        return prior if prior.any() else self.predict(image, prior)
 
     def predict(self, image, prior=None):
         if image.shape != (*self.shape, 3) or image.dtype != np.uint8:

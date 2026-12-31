@@ -95,13 +95,13 @@ class Inspector:
         return cls._fit(ed.prepare(root), images("train"), images("validation"))
 
     @classmethod
-    def fit(cls, train, valid):
+    def fit(cls, train, valid, *, seeds=SEEDS):
         from .length_continuity import prepare_sample
 
-        return cls._fit(prepare_sample(list(train[::3])), train, valid)
+        return cls._fit(prepare_sample(list(train[::3])), train, valid, seeds=seeds)
 
     @classmethod
-    def _fit(cls, data, train, valid):
+    def _fit(cls, data, train, valid, *, seeds=SEEDS):
         if data is None:
             return {}
         images, rows, sizes, sets, reference, span = data
@@ -110,7 +110,7 @@ class Inspector:
         if training is None or bank is None:
             return {}
         models = {}
-        for seed in SEEDS:
+        for seed in seeds:
             learned = ed.learn(sets, len(sizes), seed)
             if learned is None or learned[1] != 2:
                 return {}

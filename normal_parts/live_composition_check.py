@@ -26,6 +26,8 @@ from . import (
     mobile_surround_results,
     patch_address_results,
     patch_conflict_results,
+    path_palette_results,
+    repeat_detail_results,
     row_partner_results,
     texture_dominance_results,
     texture_expectation_results,
@@ -34,6 +36,7 @@ from . import (
     variant_visibility_results,
 )
 from .live_inventory_check import compare, measure
+from .live_review_check import expected as review_expected
 from .live_scene import fit_scenes
 from .material_regions_results import region_rows
 from .mixture_shortage_results import read, replace
@@ -186,6 +189,44 @@ def relationship_rows(rows, seed):
     return rows
 
 
+def review_rows(rows, seed):
+    result = {}
+    for product, records in rows.items():
+        truth = {key: n for key, (n, _) in records.items()}
+        proposals = review_expected(product, truth, seed)
+        if proposals.keys() != records.keys():
+            raise ValueError("Unexpected review photographs")
+        result[product] = {
+            key: (n, [masks[-1], masks[-1] if masks[-1][1] else proposals[key][1][-1]])
+            for key, (n, masks) in records.items()
+        }
+    return result
+
+
+def landmark_rows(rows, seed):
+    records = read("repeat_detail")
+    if records.keys() != rows.keys():
+        raise ValueError("Unexpected landmark collections")
+    return {
+        product: repeat_detail_results.compare(items, records[product], seed)
+        for product, items in rows.items()
+    }
+
+
+def path_rows(rows, seed):
+    records = read("path_palette")
+    if records.keys() != rows.keys():
+        raise ValueError("Unexpected path collections")
+    result = {}
+    for product, items in rows.items():
+        # The original comparison starts at the first column before tracing.
+        base = {key: (n, [masks[-1]]) for key, (n, masks) in items.items()}
+        result[product] = path_palette_results.compare(
+            base, base, records[product], seed
+        )
+    return result
+
+
 def length_rows(rows, seed):
     completed = read("length_completion")
     recovered = read("length_recovery")
@@ -216,6 +257,9 @@ if __name__ == "__main__":
     parser.add_argument("--without-outlines", action="store_true")
     parser.add_argument("--without-context", action="store_true")
     parser.add_argument("--without-relationships", action="store_true")
+    parser.add_argument("--without-review", action="store_true")
+    parser.add_argument("--without-learned-path", action="store_true")
+    parser.add_argument("--without-landmarks", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -229,6 +273,9 @@ if __name__ == "__main__":
         outlines=not args.without_outlines,
         context=not args.without_context,
         relationships=not args.without_relationships,
+        final_review=not args.without_review,
+        learned_path=not args.without_learned_path,
+        landmarks=not args.without_landmarks,
     )
     actual = {
         root.name: measure(root, model)
@@ -249,4 +296,10 @@ if __name__ == "__main__":
         expected = context_rows(expected, args.seed)
     if not args.without_relationships:
         expected = relationship_rows(expected, args.seed)
+    if not args.without_review:
+        expected = review_rows(expected, args.seed)
+    if not args.without_learned_path:
+        expected = path_rows(expected, args.seed)
+    if not args.without_landmarks:
+        expected = landmark_rows(expected, args.seed)
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

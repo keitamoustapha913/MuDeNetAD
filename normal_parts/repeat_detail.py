@@ -173,9 +173,12 @@ def learn(bank, mu, sd, region, seed, *, soft=True):
 
 
 def fit(root, landmark, seeds):
-    raw = [
-        extract(gray(p), landmark) for p in sorted((root / "train/good").glob("*.png"))
-    ]
+    images = (gray(p) for p in sorted((root / "train/good").glob("*.png")))
+    return fit_grayscale(images, landmark, seeds)
+
+
+def fit_grayscale(images, landmark, seeds):
+    raw = [extract(image, landmark) for image in images]
     points = np.array([xy for _, xy, _ in raw])
     if points.std(0).max() < 2:
         return None
@@ -252,6 +255,29 @@ def localize(im, prior, measure, limits, floor, idx):
     if select(peaks, limits, score, floor, idx)[-1] is None:
         return prior
     return project(outlines(fields[0], 2)[0], xy, matrix, im.shape)
+
+
+def fit_images(train, valid, seed):
+    """Align recurring landmarks and calibrate a single detector on healthy images."""
+
+    def luminance(image):
+        return cv.cvtColor(image, cv.COLOR_BGR2GRAY)
+
+    subset = train[:: max(1, len(train) // 40)]
+    landmark = discover(np.stack([luminance(im) for im in subset]))
+    if landmark is None:
+        return None
+    measure = fit_grayscale(map(luminance, train), landmark, (seed,))
+    if measure is None:
+        return None
+    calibration = [measure(luminance(im)) for im in valid]
+    limits = np.max([[z.max() for z in row[0]] for row in calibration], 0)
+    floor = min(row[3] for row in calibration)
+
+    def predict(image, prior):
+        return localize(luminance(image), prior, measure, limits, floor, 1)
+
+    return predict
 
 
 def collect(root):

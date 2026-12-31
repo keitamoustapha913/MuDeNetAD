@@ -78,3 +78,37 @@ class ReviewTests(unittest.TestCase):
             for actual in ({}, {k: [4, 3, 5], "good/001": [0, 0, 1]}):
                 with self.assertRaisesRegex(ValueError, "mismatches"):
                     audit.compare({"p": {k: 4}}, {"p": {"42": actual}}, 42)
+
+    def test_fill_preserves_prior_even_when_edge_would_replace(self):
+        with patch.object(
+            live.edge_agreement, "predict", return_value=~self.mask
+        ) as edge:
+            self.assertIs(self.model.fill(self.image, self.mask), self.mask)
+            edge.assert_not_called()
+            self.assertTrue(
+                np.array_equal(
+                    self.model.fill(self.image, np.zeros_like(self.mask)), ~self.mask
+                )
+            )
+            edge.assert_called_once()
+
+    def test_requested_seed_reaches_each_inspector(self):
+        images = self.image[None]
+        with (
+            patch.object(
+                live.pair_compatibility.Inspector, "fit", return_value={}
+            ) as pairs,
+            patch.object(
+                live.part_displacement.Inspector, "fit", return_value={}
+            ) as parts,
+            patch.object(
+                live.panel_displacement.Inspector, "fit", return_value={}
+            ) as panels,
+            patch.object(live.item_indent, "banks", return_value=[]),
+            patch.object(live.MaterialPath, "learn", return_value=None),
+            patch.object(live.Recess, "learn", return_value=None),
+        ):
+            models = live.Review.fit(images, images, seeds=(13,))
+            self.assertEqual(list(models), [13])
+            for inspector in (pairs, parts, panels):
+                self.assertEqual(inspector.call_args.kwargs["seeds"], (13,))

@@ -162,7 +162,7 @@ class Inspector:
         return cls.fit(train, val)
 
     @classmethod
-    def fit(cls, train, val):
+    def fit(cls, train, val, *, seeds=SEEDS):
         b = Bridge.learn(train, val, 42)
         if b is None:
             return {}
@@ -174,7 +174,7 @@ class Inspector:
         if not groups:
             return {}
         models = {}
-        for seed in SEEDS:
+        for seed in seeds:
             m = cls()
             m.bridge, m.registration, m.groups = b, reg, groups
             m.net = fit(groups, seed)

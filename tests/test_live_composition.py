@@ -44,6 +44,9 @@ class CompositionTests(unittest.TestCase):
                 outlines=False,
                 context=False,
                 relationships=False,
+                final_review=False,
+                learned_path=False,
+                landmarks=False,
             )
         self.assertFalse(model.checks)
 
@@ -81,3 +84,33 @@ class CompositionTests(unittest.TestCase):
         ):
             audit.historical({}, 42)
         self.assertIs(audit.mixture_source.get(), previous)
+
+    def test_review_only_fills_empty_predictions(self):
+        previous = {"p": {"filled": (8, [[4, 9]]), "miss": (6, [[0, 0]])}}
+        updates = {"filled": (8, [[7, 7]]), "miss": (6, [[3, 5]])}
+        with patch.object(audit, "review_expected", return_value=updates):
+            rows = audit.review_rows(previous, 42)["p"]
+        self.assertEqual(rows["filled"][1][-1], [4, 9])
+        self.assertEqual(rows["miss"][1][-1], [3, 5])
+
+    def test_path_uses_latest_outline_when_review_filled_a_miss(self):
+        previous = {
+            "p": {"filled": (8, [[0, 0], [4, 9]]), "miss": (6, [[3, 5], [0, 0]])}
+        }
+        with patch.object(audit, "read", return_value={"p": None}):
+            rows = audit.path_rows(previous, 42)["p"]
+        self.assertEqual(rows["filled"][1][-1], [4, 9])
+        self.assertEqual(rows["miss"][1][-1], [0, 0])
+
+    def test_landmark_absence_preserves_latest_prediction(self):
+        previous = {"p": {"filled": (8, [[0, 0], [4, 9]])}}
+        with patch.object(audit, "read", return_value={"p": None}):
+            rows = audit.landmark_rows(previous, 42)["p"]
+        self.assertEqual(rows["filled"][1][-1], [4, 9])
+
+    def test_landmark_audit_requires_matching_collections(self):
+        with (
+            patch.object(audit, "read", return_value={}),
+            self.assertRaisesRegex(ValueError, "landmark collections"),
+        ):
+            audit.landmark_rows({"p": {}}, 7)

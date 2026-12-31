@@ -166,7 +166,7 @@ class Inspector:
         return cls.fit(train, valid, motion_seed)
 
     @classmethod
-    def fit(cls, train, valid, motion_seed=42):
+    def fit(cls, train, valid, motion_seed=42, *, seeds=pd.SEEDS):
         layout = Layout.learn(train, valid, motion_seed)
         if layout is None:
             return {}
@@ -182,7 +182,7 @@ class Inspector:
             stats[key] = envelope(samples[: len(bank)], samples)
         limit = max(v[2] for v in stats.values())
         models = {}
-        for seed in pd.SEEDS:
+        for seed in seeds:
             model = cls()
             model.layout, model.stats, model.groups, model.limit = (
                 layout,

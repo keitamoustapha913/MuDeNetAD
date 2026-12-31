@@ -127,7 +127,7 @@ Run the full comparison through this stage with the same roots and environment a
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-relationships --without-context --without-outlines --without-radial --without-texture --without-lengths --without-surfaces "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture --without-lengths --without-surfaces "$seed" "${roots[@]}"
 done
 ```
 
@@ -163,7 +163,7 @@ Use the same environment and collection order as above. The default `fit_scenes`
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-relationships --without-context --without-outlines --without-radial --without-texture --without-surfaces "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture --without-surfaces "$seed" "${roots[@]}"
 done
 ```
 
@@ -191,7 +191,7 @@ Run the comparison from healthy photographs with the environment and roots above
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-relationships --without-context --without-outlines --without-radial --without-texture "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture "$seed" "${roots[@]}"
 done
 ```
 
@@ -216,7 +216,7 @@ To reproduce the comparison use the same environment and collection order. Pass 
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-relationships --without-context --without-outlines --without-radial "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial "$seed" "${roots[@]}"
 done
 ```
 
@@ -240,7 +240,7 @@ Use the same environment and collection order. Set `radial=False` in `fit_scenes
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-relationships --without-context --without-outlines "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines "$seed" "${roots[@]}"
 done
 ```
 
@@ -270,7 +270,7 @@ To run the additional comparison against saved experiments use the following loo
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-relationships --without-context "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-landmarks --without-learned-path --without-review --without-relationships --without-context "$seed" "${roots[@]}"
 done
 ```
 
@@ -307,8 +307,8 @@ To compare the two stages use the same collection order and environment. The fir
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-relationships "$seed" "${roots[@]}"
-    python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-landmarks --without-learned-path --without-review --without-relationships "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-landmarks --without-learned-path --without-review "$seed" "${roots[@]}"
 done
 ```
 
@@ -341,3 +341,33 @@ Nine breakfast boxes and one connector gained logical overlap in each run. Each 
 Both incremental runs matched the selected replay counts across all 1,568 photographs. The direct evaluator passed all 15 pooled thresholds with zero alarms on 575 healthy products. Mean logical Dice per defective photo was 82.21% / 81.67%. Mean structural Dice was 57.82% / 58.35%. Mean combined Dice was 71.60% / 71.52%.
 
 The largest gap remains small physical defects. All 53 missed breakfast boxes and 42 / 40 missed connectors had empty predictions. This makes them candidates for further checks that leave existing outlines alone. These results use earlier fitted stages on a familiar benchmark. Fresh fits and blind evaluation answer separate questions about reproducibility and generalization.
+
+## A second look at photographs with empty predictions
+
+Large defects dominated pooled Dice. The previous detector missed 53 damaged breakfast boxes and 42 / 40 damaged connectors entirely. It returned an empty mask in every one of those cases. We added three checks that leave every existing nonempty prediction intact.
+
+1. Review the compatibility and position of parts, dents, peeling, edges and material paths. This raised physical overlap from 309 / 310 to 342 / 344 of 432 and logical overlap from 541 / 540 to 543 / 544 of 561.
+2. Learn to follow a thin path using color examples from healthy photographs. In the archived comparison a hand-designed tracing method touched 74 / 72 damaged connectors. The learned path touched 76 / 76 and achieved higher mean structural Dice at 68.91% / 68.59% versus 68.05% / 67.21%. Combining both methods gave slightly higher pooled structural Dice at 88.93% / 88.74% with the same coverage. We kept the learned method alone to avoid the extra tracing rules.
+3. Align a recurring high-contrast feature before inspecting fine detail. Require agreement between a statistical comparison and a network trained on synthetic changes. This recovered eight additional damaged bottles in each run.
+
+The table reports seeds 42 / 7. We combined measurements from separately fitted checks on real photographs with earlier counts, using only the first nonempty prediction. We verified all 1,568 resulting pixel-count triples per seed against the selected replay. This incremental check does not establish a fresh end-to-end retraining result. The earlier stage through radial checks also passed a fresh fit and count comparison for both seeds.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical overlap | Physical overlap |
+|---|---:|---:|---:|---:|---:|
+| Juice bottle | 88.50 / 87.83 | 86.90 / 86.84 | 88.30 / 87.70 | 142 / 142 of 142 | 91 / 91 of 94 |
+| Breakfast box | 89.49 / 89.52 | 86.95 / 86.99 | 88.89 / 88.92 | 79 / 79 of 83 | 48 / 49 of 90 |
+| Screw bag | 90.23 / 88.27 | 85.19 / 85.52 | 90.13 / 88.22 | 129 / 129 of 137 | 78 / 77 of 82 |
+| Pushpins | 94.16 / 94.23 | 85.16 / 85.36 | 94.02 / 94.09 | 91 / 91 of 91 | 81 / 81 of 81 |
+| Splicing connectors | 95.56 / 95.65 | 88.86 / 88.70 | 95.20 / 95.28 | 108 / 108 of 108 | 76 / 76 of 85 |
+| All five | 91.30 / 90.56 | 87.01 / 87.03 | 90.88 / 90.22 | 549 / 549 of 561 | 374 / 374 of 432 |
+
+Both runs passed all 15 pooled thresholds and left all 575 healthy photos clear. Any overlap counts even one correct pixel. Giving each defective photograph equal weight, mean combined Dice rose from 71.60% / 71.52% to 76.73% / 76.63%. Mean structural Dice reached 68.22% / 68.39%. Breakfast boxes still account for 42 / 41 of the 58 physical misses and average only 39.32% / 40.11% structural Dice.
+
+Use the same roots and environment as above to audit the full pipeline. For review alone add `--without-learned-path --without-landmarks`. Omit just `--without-landmarks` to include the path stage. These stages share some fixed ensemble members across seeds. All measurements are retrospective. The choice of checks and their order still depend on human engineering.
+
+```bash
+for seed in 42 7
+do
+    python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
+done
+```
