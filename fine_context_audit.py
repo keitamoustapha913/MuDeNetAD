@@ -1,0 +1,80 @@
+"""Audit fine masks and replay a fallback only for empty baseline predictions."""
+
+import json
+import lzma
+import math
+import sys
+from pathlib import Path
+
+from dense_region_audit import audit
+from normal_parts.live_evaluate import score
+
+
+def verify(base, report):
+    if set(report) == {"uniform", "hard"}:
+        for row in report.values():
+            peaks = row["validation_peaks"]
+            if not peaks or not all(map(math.isfinite, peaks)):
+                raise ValueError("Invalid healthy peaks")
+        results = report
+    elif (
+        set(report) == {"limit", "results"}
+        and math.isfinite(report["limit"])
+        and set(report["results"]) == {"3", "6", "12"}
+    ):
+        results = report["results"]
+    else:
+        raise ValueError("Incomplete comparison")
+    out = {}
+    for width, row in results.items():
+        audit(base, row)
+        updates = {k: v for k, v in row["alerts"].items() if base[k][2] == 0}
+        out[width] = {
+            "empty_updates": updates,
+            "structural": score({**base, **updates}, "structural_anomalies"),
+        }
+    return out
+
+
+def evaluate(reference, paired, first, second):
+    groups = {42: {}, 7: {}}
+    with reference.open() as stream:
+        summary = json.loads(next(stream))
+        if summary["seed"] != 42:
+            raise ValueError("Wrong baseline")
+        for line in stream:
+            product, key, a, h, p = line.split()
+            rows = groups[42].setdefault(product, {})
+            if key in rows:
+                raise ValueError("Duplicate reference")
+            rows[key] = list(map(int, (a, h, p)))
+    for line in paired.read_text().splitlines():
+        product, key, a, h, p, _, _ = line.split()
+        rows = groups[7].setdefault(product, {})
+        if key in rows or int(a) != groups[42][product][key][0]:
+            raise ValueError("Inconsistent paired reference")
+        rows[key] = list(map(int, (a, h, p)))
+    expected = set(summary["products"])
+    for seed, products in groups.items():
+        if set(products) != expected:
+            raise ValueError("Missing product")
+        for name, rows in products.items():
+            if rows.keys() != groups[42][name].keys():
+                raise ValueError("Missing paired image")
+            if (
+                seed == 42
+                and score(rows, "combined") != summary["products"][name]["combined"]
+            ):
+                raise ValueError("Reference mismatch")
+    output = {}
+    for seed, file in [(42, first), (7, second)]:
+        with lzma.open(file, "rt") if file.suffix == ".xz" else file.open() as handle:
+            reports = list(map(json.loads, handle))
+        if len(reports) != len(expected) or set(dict(reports)) != expected:
+            raise ValueError("Incomplete results")
+        output[seed] = {name: verify(groups[seed][name], r) for name, r in reports}
+    return output
+
+
+if __name__ == "__main__":
+    print(json.dumps(evaluate(*map(Path, sys.argv[1:])), allow_nan=False))
