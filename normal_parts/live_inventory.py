@@ -8,7 +8,7 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 from scipy.spatial.distance import cdist
 
-from . import live_layout, mobile_break, mobile_selection
+from . import live_layout, mobile_break, mobile_selection, relationship_selection
 from . import material_regions as material
 from . import mobile_counts as mobile
 from . import role_histogram_pairs as pairs
@@ -26,11 +26,26 @@ def fit_pairs(train, valid, prepared, seed):
     x = pairs.features(images, rows["train"][:, :-1, :2], radius, centers)
     val = pairs.features(held, rows["val"][:, :-1, :2], radius, centers)
     net = pairs.fit(x, seed)
-    selected = pairs.roles(pairs.gains(x, val, net))
+    gain = pairs.gains(x, val, net)
+    records = relationship_selection.evaluate(gain, net(val), val, seed)
+    selected = relationship_selection.select(records)
+    return pair_detector(detector, centers, radius, images, held, x, val, net, selected)
+
+
+def pair_detector(detector, centers, radius, images, held, x, val, net, selected):
+    """Mark both local endpoints or the appearance support of a contextual link."""
     if not len(selected):
         return None
-    limits = pairs.losses(net, val)
-    supports = {r: pairs.support(images, held, x[:, r], val[:, r]) for r in selected}
+    # Match the batch shape used at inference. Different matrix kernels
+    # can otherwise put an identical validation example above its maximum.
+    limits = np.concatenate([pairs.losses(net, row[None]) for row in val])
+    context = x.shape[1] - 1
+    supports = {
+        r: pairs.support(images, held, x[:, r], val[:, r])
+        for r, j in selected
+        if j == context
+    }
+    empty = np.zeros(images.shape[1:3], bool)
 
     def predict(image):
         small = thumbnail(image)
@@ -39,8 +54,11 @@ def fit_pairs(train, valid, prepared, seed):
         values = pairs.regions(small, ordered, radius)[None]
         loss = pairs.losses(net, values)
         mask = np.zeros(image.shape[:2], bool)
-        for r, support in supports.items():
-            if pairs.alarms(x, val, values, r, limits, loss)[0, 1]:
+        for i, j in selected:
+            if not pairs.alarms(x, val, values, i, limits, loss, j)[0, 1]:
+                continue
+            for r in (i,) if j == context else (i, j):
+                support = supports[i] if j == context else empty
                 center = ordered[r] * np.array(small.shape[1::-1]) / mask.shape[::-1]
                 mask |= pairs.outline(support, center, radius, mask.shape)[-1]
         return mask

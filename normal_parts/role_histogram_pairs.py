@@ -110,20 +110,20 @@ def support(train, val, keys, queries):
     return (error < 0.5 * var) & (var > 0.005)
 
 
-def distances(train, x, r):
-    a = x[:, [r, -1]]
-    b = train[:, [r, -1]]
+def distances(train, x, r, target=-1):
+    a = x[:, [r, target]]
+    b = train[:, [r, target]]
     separate = np.stack([cdist(a[:, j], b[:, j]).min(1) for j in (0, 1)], 1)
     joint = cdist(a.reshape(len(a), -1), b.reshape(len(b), -1)).min(1)
     return separate, joint
 
 
-def alarms(train, val, x, r, val_loss, test_loss):
-    separate, joint = distances(train, x, r)
-    ref, base = distances(train, val, r)
+def alarms(train, val, x, r, val_loss, test_loss, target=-1):
+    separate, joint = distances(train, x, r, target)
+    ref, base = distances(train, val, r, target)
     plausible = (separate <= ref.max(0)).all(1)
     high = test_loss > val_loss.max(0)
-    incompatible = high[:, r, -1] & high[:, -1, r]
+    incompatible = high[:, r, target] & high[:, target, r]
     return np.column_stack([plausible & (joint > base.max()), plausible & incompatible])
 
 
