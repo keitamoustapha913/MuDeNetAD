@@ -61,7 +61,7 @@ def corrupt(patch, other, rng):
     ), support
 
 
-def learn(train, mask, seed, steps=700):
+def learn(train, mask, seed, steps=700, *, damage=corrupt):
     rng = np.random.default_rng(seed)
     n = 80
     y, x = np.where(mask)
@@ -83,7 +83,7 @@ def learn(train, mask, seed, steps=700):
                 target = np.zeros((n, n), "f")
                 if j % 3:
                     a, b = rng.integers(0, np.array(mask.shape) - n + 1)
-                    patch, target = corrupt(patch, train[k, a : a + n, b : b + n], rng)
+                    patch, target = damage(patch, train[k, a : a + n, b : b + n], rng)
                 batch.append(features(patch))
                 targets.append(target)
             pred = net(torch.from_numpy(np.stack(batch)))

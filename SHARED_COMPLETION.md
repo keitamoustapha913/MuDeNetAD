@@ -2435,3 +2435,35 @@ python -m normal_parts.pose_inventory "${roots[@]}" | cmp - normal_parts_pose_in
 python -m normal_parts.pose_inventory_results "${roots[@]}"
 python -m unittest tests.test_pose_inventory
 ```
+
+## Learning surface damage from shading
+
+Both runs left 49 of 90 damaged breakfast boxes blank. Several missed defects looked like cuts or dents on fruit. Changing only the material or color in training can miss the shadows and highlights that indicate a change in shape.
+
+The [surface experiment](normal_parts/surface_indent.py) chooses the smoothest of at least two recurring material regions by measuring fine detail in healthy images. Only breakfast boxes qualified. The control trains a small convolutional network on artificial color, brightness and material changes. The new training mix replaces three quarters of those edits in expectation with uneven depressions under random lighting. The known shape supplies a training mask. Both methods also see unchanged patches.
+
+For each model we average four rotated views and compare peaks at three scales with maxima on healthy validation images. We evaluate the network alone and with a hand-designed texture score. The strongest relative excess selects the center. A connected region above zero in the 15-pixel averaged map gives the tight outline after dilation. We also audited a wider cutoff of −1.5.
+
+| Breakfast box method, tight outlines | Mean structural Dice (%) | Damaged photos with overlap out of 90 | Healthy alarms |
+|---|---:|---:|---:|
+| Previous | 33.65 / 34.36 | 41 / 41 | 0 / 0 |
+| Ordinary edits alone | 36.95 / 35.86 | 46 / 43 | 5 / 2 |
+| Simulated shading alone | 34.19 / 35.18 | 42 / 42 | 0 / 0 |
+| Ordinary edits plus texture | 39.46 / 35.74 | 48 / 43 | 0 / 0 |
+| Simulated shading plus texture | 39.67 / 39.81 | 49 / 48 | 0 / 3 |
+| Two shading models agree on photo | 37.58 / 38.45 | 46 / 46 | 0 / 0 |
+| Agreement with ordinary model as fallback | **40.20 / 39.00** | **49 / 47** | **0 / 0** |
+
+The [comparison](normal_parts/surface_indent_results.py) keeps every nonempty earlier mask. For empty masks, two shading models with texture must both propose a nonempty tight outline. We use the first outline if they agree on the photo and otherwise take the ordinary model's texture-assisted prediction. Seeds 42 and 7 use partners 13 and 91 respectively. We chose the combination after seeing test alarms and differences in coverage. These are retrospective measurements. Shading alone recovered just one damaged photo per seed. The results depend heavily on the engineered texture check.
+
+On damaged box 044 at seed 7 the primary outline covered 461 pixels and missed the defect entirely, even though its partner covered 1,363 of 1,420 defective pixels. Agreement on a photo does not establish agreement on location. The wider primary outline would have recovered all 1,420 pixels but covered 3,882 pixels in total.
+
+The final method also found two / three more logical boxes. Across all five products the two runs reached 59.64 / 59.77% mean structural Dice per damaged photo. All 15 pooled thresholds passed, with no alarms on 575 healthy photos. We repeated the primary shading collection byte for byte and independently recomputed pooled and per-photo Dice from saved counts for every control. Earlier stages used their existing archives. The partner and ordinary runs were collected once each.
+
+```bash
+python -m normal_parts.surface_indent "${roots[@]}" | cmp - normal_parts_surface_indent_results.json
+python -m normal_parts.surface_indent "${roots[@]}" --plain | cmp - normal_parts_surface_indent_plain.json
+python -m normal_parts.surface_indent "${roots[@]}" --seeds 13 91 | cmp - normal_parts_surface_indent_partners.json
+python -m normal_parts.surface_indent_results "${roots[@]}"
+python -m unittest tests.test_surface_indent
+```
