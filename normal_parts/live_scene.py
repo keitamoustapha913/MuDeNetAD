@@ -74,6 +74,7 @@ def fit_scenes(
     exchanges=True,
     offsets=True,
     overlays=True,
+    surplus=True,
 ):
     roots = list(roots)
     inventories = learn(roots, seed)
@@ -112,6 +113,7 @@ def fit_scenes(
                 exchanges=exchanges,
                 offsets=offsets,
                 overlays=overlays,
+                surplus=surplus,
                 inventory=scene.inventory.mobile,
             )
     return models

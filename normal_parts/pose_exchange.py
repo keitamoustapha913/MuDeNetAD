@@ -159,8 +159,9 @@ class Revision:
         )
         return cls(observe, model, Direction.fit(data, observe.inventory), offset)
 
-    def candidates(self, image):
-        row = self.observe(image)
+    def candidates(self, image, *, row=None):
+        if row is None:
+            row = self.observe(image)
         decision = evidence(self.model.inventory, row)
         if decision is None or decision[1] <= self.model.limit:
             return {}
@@ -174,10 +175,10 @@ class Revision:
         blank = np.zeros(image.shape[:2], bool)
         return {s: self.model.predict(refined, blank, s, spatial=False) for s in SEEDS}
 
-    def predict(self, image, prior, seed):
+    def predict(self, image, prior, seed, *, row=None):
         if not prior.any():
             return prior
-        mask = self.candidates(image).get(seed)
+        mask = self.candidates(image, row=row).get(seed)
         if mask is None or not comparable(prior.sum(), mask.sum()):
             return prior
         return mask

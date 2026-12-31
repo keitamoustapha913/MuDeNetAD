@@ -19,7 +19,7 @@ def render(seed, lengths):
     return scene(seed, lengths)[0]
 
 
-def scene(seed, lengths, replacement=None):
+def scene(seed, lengths, replacement=None, *, mark=None):
     if len(lengths) > 4:
         raise ValueError("At most four synthetic components")
     rng = np.random.default_rng(seed)
@@ -48,7 +48,45 @@ def scene(seed, lengths, replacement=None):
                 (tuple(map(float, center + v * off)), (w, h), float(np.rad2deg(angle)))
             )
             cv.fillConvexPoly(im, np.rint(corners).astype("i"), (col,) * 3)
+            if length == mark:
+                cv.fillConvexPoly(truth, np.rint(corners).astype("i"), 1)
     return im, truth.astype(bool)
+
+
+def surplus_probe(lengths):
+    from .pose_exchange import Revision
+    from .pose_surplus import Surplus
+
+    train = [render(i, lengths) for i in range(32)]
+    valid = [render(100 + i, lengths) for i in range(10)]
+    data = prepare_sample(train, paired=False)
+    trained = ps.learn_prepared(data, valid)
+    if trained is None:
+        raise ValueError("Could not learn synthetic inventory")
+    revision = Revision.fit(data, trained, valid=valid)
+    detector = Surplus.fit(revision, trained[2] + trained[3])
+    for extra in [None, *sorted(set(lengths))]:
+        trials = []
+        for i in range(20):
+            parts = tuple(lengths) if extra is None else (*lengths, extra)
+            image, truth = scene(400 + i, parts, mark=extra)
+            row = revision.observe(image)
+            methods = {}
+            for name, options in [
+                ("raw", {"confirm": False}),
+                ("constant", {"constant": True}),
+                ("profile", {}),
+            ]:
+                proposals = detector.candidates(image, row, **options)
+                methods[name] = proposals or dict.fromkeys(
+                    ps.SEEDS, np.zeros_like(truth)
+                )
+            trials.append((methods, truth))
+        yield {
+            "inventory": revision.observe.inventory,
+            "extra": extra,
+            "scores": summarize(trials),
+        }
 
 
 def exchange_probe(lengths):
@@ -154,7 +192,13 @@ if __name__ == "__main__":
     torch.set_num_threads(1)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path)
+    parser.add_argument("--surplus", action="store_true")
     args = parser.parse_args()
+    if args.surplus:
+        for lengths in [(102, 102), (100, 130, 159)]:
+            for row in surplus_probe(lengths):
+                print(json.dumps(row), flush=True)
+        raise SystemExit
     if args.root:
         for row in measure_collection(args.root):
             print(json.dumps(row), flush=True)

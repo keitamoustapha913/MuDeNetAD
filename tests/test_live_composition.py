@@ -53,6 +53,7 @@ class CompositionTests(unittest.TestCase):
                 pose_counts=False,
                 exchanges=False,
                 overlays=False,
+                surplus=False,
             )
         self.assertFalse(model.checks)
 

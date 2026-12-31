@@ -209,6 +209,39 @@ def review_rows(rows, seed):
     return result
 
 
+def surplus_rows(rows, seed, *, confirm=True, constant=False):
+    records = read("pose_surplus")
+    if records.keys() != rows.keys():
+        raise ValueError("Unexpected surplus collections")
+    result = {}
+    for product, items in rows.items():
+        updated = {k: (n, [m[-1], m[-1]]) for k, (n, m) in items.items()}
+        for key, (confirmed, by_seed) in (records[product] or {}).items():
+            if (
+                key not in updated
+                or type(confirmed) is not bool
+                or by_seed.keys() != {"42", "7"}
+            ):
+                raise ValueError("Unexpected surplus proposal")
+            total, masks = updated[key]
+            for variants in by_seed.values():
+                if len(variants) != 2:
+                    raise ValueError("Missing surplus control")
+                for n, h, a in variants:
+                    if (
+                        any(type(x) is not int for x in (n, h, a))
+                        or n != total
+                        or not 0 <= h <= min(n, a)
+                        or not 0 <= a <= 640**2
+                    ):
+                        raise ValueError("Invalid surplus counts")
+            _, h, a = by_seed[str(seed)][0 if constant else 1]
+            if a and (confirmed or not confirm):
+                masks[1] = [h, a]
+        result[product] = updated
+    return result
+
+
 def overlay_rows(rows):
     records = read("surface_film")
     if records.keys() != rows.keys():
@@ -357,6 +390,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-exchanges", action="store_true")
     parser.add_argument("--without-offsets", action="store_true")
     parser.add_argument("--without-overlays", action="store_true")
+    parser.add_argument("--without-surplus", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -380,6 +414,7 @@ if __name__ == "__main__":
         exchanges=not args.without_exchanges,
         offsets=not args.without_offsets,
         overlays=not args.without_overlays,
+        surplus=not args.without_surplus,
     )
     actual = {
         root.name: measure(root, model)
@@ -416,6 +451,8 @@ if __name__ == "__main__":
         expected = pose_rows(expected, args.seed)
     if not args.without_exchanges:
         expected = exchange_rows(expected, args.seed, offsets=not args.without_offsets)
+    if not args.without_surplus:
+        expected = surplus_rows(expected, args.seed)
     if not args.without_overlays:
         expected = overlay_rows(expected)
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

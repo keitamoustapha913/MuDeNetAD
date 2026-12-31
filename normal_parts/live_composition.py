@@ -17,6 +17,7 @@ from . import (
     path_palette,
     pose_exchange,
     pose_shortfall,
+    pose_surplus,
     repeat_detail,
     repeated_subparts,
     surface_coherence,
@@ -222,6 +223,7 @@ class Composition:
         exchanges=True,
         offsets=True,
         overlays=True,
+        surplus=True,
         inventory=None,
     ):
         small, held = batch(thumbnail, train), batch(thumbnail, valid)
@@ -275,19 +277,34 @@ class Composition:
             models = material_outline_choice.fit_images(train, valid, (seed,))
             if models is not None:
                 checks.append(models[seed])
-        if pose_counts or exchanges:
+        if pose_counts or exchanges or surplus:
             data = prepare_sample(list(train[::3]), paired=False)
             poses = pose_shortfall.learn_prepared(data, valid)
             if poses is not None:
-                if pose_counts:
+                if pose_counts and not surplus:
                     checks.append(pose_shortfall.predictor(poses, seed))
-                if exchanges:
+                if exchanges or surplus:
                     revision = pose_exchange.Revision.fit(
                         data, poses, valid=valid if offsets else None
                     )
-                    checks.append(
-                        lambda image, prior: revision.predict(image, prior, seed)
-                    )
+                    if surplus:
+                        shortage = poses[1] if pose_counts else None
+                        surplus_model = pose_surplus.Surplus.fit(
+                            revision, poses[2] + poses[3]
+                        )
+                        checks.append(
+                            lambda image, prior: surplus_model.predict(
+                                image,
+                                prior,
+                                seed,
+                                exchanges=exchanges,
+                                shortage=shortage,
+                            )
+                        )
+                    else:
+                        checks.append(
+                            lambda image, prior: revision.predict(image, prior, seed)
+                        )
         if overlays and (check := surface_film.fit_images(train, valid)) is not None:
             checks.append(check)
         return cls(tuple(checks))
