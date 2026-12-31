@@ -29,3 +29,20 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python -B -m peak_discriminator_check "${roots[@]}" | cmp - peak_discriminator_results.txt
 python -B -m peak_discriminator_audit peak_discriminator_results.txt paired_fresh_7.txt
 ```
+
+## Withholding the target product from network training
+
+For each product we trained both networks afresh on the other four products. The target still supplies normal position statistics and calibration data. This tests transfer of the patch classifier alone. We also expanded calibration to include each target training image scored against the remaining normal training images. The two changes together prevent a causal comparison with the previous experiment. The position control uses the same expanded calibration.
+
+| Score | Healthy alerts | Additional physical overlaps | Structural pooled Dice at seeds 42 / 7 | Targets passed at each seed |
+|---|---:|---:|---:|---:|
+| Integrated inspector | 0 | 0 | 88.58% / 88.60% | 15 |
+| Position | 2 | 0 | 88.50% / 88.52% | 14 |
+| Either network separately or the smaller score | 3 | 0 | 88.45% / 88.47% | 14 |
+
+All three neural variants flagged the same healthy bottle, tray and connector. The position control flagged only the tray and connector. The stricter position threshold also lost connector 044. Training on synthetic color changes at extreme positions did not supply a transferable way to distinguish these examples. The next comparison should examine whether the candidate has an intact counterpart elsewhere on the product.
+
+```bash
+python -B -m peak_transfer "${roots[@]}" | cmp - peak_transfer_exact.txt
+python -B -m peak_discriminator_audit peak_transfer_exact.txt paired_fresh_42.txt paired_fresh_7.txt
+```
