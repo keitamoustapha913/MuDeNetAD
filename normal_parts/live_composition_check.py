@@ -47,6 +47,7 @@ from . import (
 from .live_inventory_check import compare, measure
 from .live_review_check import expected as review_expected
 from .live_scene import fit_scenes
+from .mark_prediction_check import Rotated
 from .material_regions_results import region_rows
 from .mixture_shortage_results import read, replace
 from .multi_vacancy_results import annotations
@@ -569,6 +570,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", type=int, choices=(42, 7))
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument("--without-orientation", action="store_true")
+    parser.add_argument(
+        "--test-turns",
+        type=int,
+        choices=(0, 1, 2, 3),
+        default=0,
+        help="Turn held-out inputs and undo the turn before scoring",
+    )
     parser.add_argument("--without-span-context", action="store_true")
     parser.add_argument("--without-exposure", action="store_true")
     parser.add_argument("--without-shade", action="store_true")
@@ -643,6 +652,7 @@ if __name__ == "__main__":
     scenes = fit_scenes(
         args.roots,
         args.seed,
+        orientation=not args.without_orientation,
         decoder=not args.without_decoder,
         intrusions=not args.without_intrusions,
         attachments=not args.without_attachments,
@@ -702,7 +712,9 @@ if __name__ == "__main__":
         learned_cores=not args.without_learned_cores,
     )
     actual = {
-        root.name: measure(root, model)
+        root.name: measure(
+            root, Rotated(model, args.test_turns) if args.test_turns else model
+        )
         for root, model in zip(args.roots, scenes, strict=True)
     }
     expected = historical(annotations(args.roots), args.seed)

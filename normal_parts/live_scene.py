@@ -12,7 +12,9 @@ from .live_composition import Composition
 from .live_grid import Grid
 from .live_inventory import Inventory, learn
 from .live_mobile import MobileReview
+from .mark_frame import rotate
 from .scene_lighting import Lighting
+from .scene_orientation import SceneOrientation
 
 
 @dataclass
@@ -24,6 +26,7 @@ class Scene:
     mobile_review: MobileReview | None = None
     composition: Composition | None = None
     lighting: Lighting | None = None
+    orientation: SceneOrientation | None = None
 
     @classmethod
     def fit(cls, root, inventory, seed):
@@ -39,6 +42,9 @@ class Scene:
         )
 
     def predict(self, image):
+        turns = 0
+        if self.orientation is not None:
+            image, turns = self.orientation.align(image)
         if self.lighting is not None:
             image = self.lighting(image)
         mask = self.shortage(image, self.inventory.predict(image))
@@ -53,7 +59,7 @@ class Scene:
             mask = self.grid.predict(image, mask)
         if self.composition is not None:
             mask = self.composition.predict(image, mask)
-        return mask
+        return rotate(mask, -turns)
 
 
 def fit_scenes(
@@ -62,6 +68,7 @@ def fit_scenes(
     *,
     recheck=True,
     lighting=False,
+    orientation=True,
     composition=True,
     decoder=True,
     lengths=True,
@@ -138,8 +145,11 @@ def fit_scenes(
                 seed,
             )
         scene.grid = Grid.learn(root, seed)
-        if composition or lighting:
+        if composition or lighting or orientation:
             train = load_normals(root / "train/good")
+        if orientation:
+            scene.orientation = SceneOrientation.fit(train)
+        if composition or lighting:
             valid = load_normals(root / "validation/good")
             if lighting:
                 scene.lighting = (
