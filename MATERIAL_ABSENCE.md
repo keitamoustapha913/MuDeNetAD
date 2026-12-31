@@ -62,3 +62,5 @@ do
     python -B -m material_absence --remnants "$seed" "${roots[@]}"
 done
 ```
+
+The [neighborhood comparison](ABSENCE_NEIGHBORS.md) investigates the loss of sensitivity to complete pushpin removals.

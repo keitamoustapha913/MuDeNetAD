@@ -160,6 +160,20 @@ def fit_scenes_with_absence(roots, seed, reviewer=MaterialAbsence):
     return fit_reviewed_scenes(roots, seed, reviewer)
 
 
+def review_options(parser):
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--remnants", action="store_true")
+    mode.add_argument("--neighbors", action="store_true")
+
+
+def review_type(args):
+    if args.neighbors:
+        from absence_neighbors import NeighborReview
+
+        return NeighborReview
+    return RemnantReview if args.remnants else MaterialAbsence
+
+
 if __name__ == "__main__":
     import argparse
     import json
@@ -169,7 +183,7 @@ if __name__ == "__main__":
     from normal_parts.live_inventory_check import measure
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--remnants", action="store_true")
+    review_options(parser)
     parser.add_argument("seed", type=int)
     parser.add_argument("roots", nargs="+", type=Path)
     args = parser.parse_args()
@@ -177,9 +191,7 @@ if __name__ == "__main__":
         parser.error("Use distinct collection names")
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    models = fit_scenes_with_absence(
-        args.roots, args.seed, RemnantReview if args.remnants else MaterialAbsence
-    )
+    models = fit_scenes_with_absence(args.roots, args.seed, review_type(args))
     rows = {
         root.name: measure(root, model)
         for root, model in zip(args.roots, models, strict=True)

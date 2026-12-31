@@ -8,7 +8,7 @@ import cv2 as cv
 import torch
 
 from localization_metrics import load_mask
-from material_absence import MaterialAbsence, RemnantReview
+from material_absence import MaterialAbsence, review_options, review_type
 from normal_parts import live_layout
 from normal_parts import multi_vacancy as multi
 from normal_parts.data import load_normals, read
@@ -81,11 +81,11 @@ def screen(root, areas, refit=False, reviewer=MaterialAbsence):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--remnants", action="store_true")
+    review_options(parser)
     parser.add_argument("roots", nargs="+", type=Path)
     parser.add_argument("--refit", action="store_true")
     args = parser.parse_args()
-    reviewer = RemnantReview if args.remnants else MaterialAbsence
+    reviewer = review_type(args)
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     records = json.loads(Path("material_boundary_areas.json").read_text())

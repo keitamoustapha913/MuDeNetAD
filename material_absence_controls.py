@@ -8,21 +8,26 @@ import cv2 as cv
 import numpy as np
 import torch
 
-from material_absence import MaterialAbsence, RemnantReview, chroma, thumbnail
+from material_absence import (
+    chroma,
+    review_options,
+    review_type,
+    thumbnail,
+)
 from normal_parts.data import load_normals
 
 FRACTIONS = (0, 0.125, 0.25, 0.5, 1)
 
 
-def controls(model, valid):
+def controls(model, valid, *, rows=False):
     fields = np.stack([chroma(thumbnail(image)) for image in valid])
     if not model.parts:
         return []
     background = ~np.logical_or.reduce([mask for mask, _ in model.parts])
-    rng = np.random.default_rng(2026)
+    rng = np.random.default_rng(2027 if rows else 2026)
     result = []
     for mask, score in model.parts:
-        # Draw from a different validation image and preserve contiguous columns
+        # Draw from a different validation image and preserve contiguous rows or columns
         # of the original material, alternating which side remains visible.
         source = np.roll(fields[:, background], 1, axis=0)
         if not source.shape[1]:
@@ -30,7 +35,7 @@ def controls(model, valid):
         foreign = np.take_along_axis(
             source, rng.integers(source.shape[1], size=fields[:, mask].shape), axis=1
         )
-        order = np.argsort(np.where(mask)[1], kind="stable")
+        order = np.argsort(np.where(mask)[0 if rows else 1], kind="stable")
         rank = np.argsort(order)
         keep = np.where(
             np.arange(len(valid))[:, None] % 2 == 0, rank, len(rank) - 1 - rank
@@ -48,10 +53,11 @@ def controls(model, valid):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--remnants", action="store_true")
+    review_options(parser)
+    parser.add_argument("--rows", action="store_true")
     parser.add_argument("roots", nargs="+", type=Path)
     args = parser.parse_args()
-    reviewer = RemnantReview if args.remnants else MaterialAbsence
+    reviewer = review_type(args)
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     for root in args.roots:
@@ -59,5 +65,10 @@ if __name__ == "__main__":
         valid = load_normals(root / "validation/good")
         for seed in (42, 7):
             model = reviewer.fit(train, valid, seed)
-            print(root.name, seed, json.dumps(controls(model, valid)), flush=True)
+            print(
+                root.name,
+                seed,
+                json.dumps(controls(model, valid, rows=args.rows)),
+                flush=True,
+            )
         del train, valid
