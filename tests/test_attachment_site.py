@@ -12,9 +12,15 @@ from normal_parts.attachment import (
     sites,
     spacing,
 )
+from normal_parts.attachment_partner import Partners
 
 
 class AttachmentTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        pairs = [(np.zeros(2), i, None) for i in [0, 0, 1, 1]]
+        cls.mapping = Partners.fit(pairs, pairs, 42)
+
     def test_one_model_can_veto_an_absence(self):
         patches = np.zeros((2, 10, 12, 3), "B")
 
@@ -27,29 +33,29 @@ class AttachmentTest(unittest.TestCase):
         partner = np.array([4.0, -5.0])
         scores = logits((absent, ambiguous), patches)
         np.testing.assert_equal(scores, [-2, -7])
-        self.assertIsNone(missing([scores, partner], -3))
+        self.assertIsNone(missing([scores, partner], -3, self.mapping))
 
     def test_color_only_veto_does_not_invent_a_partner(self):
         def raw(x):
             return torch.tensor([[2.0], [-1.0]])
 
-        model = Attachment(0, 4, 13, (10, 3, 11, 6), None, -3, raw)
+        model = Attachment(0, 4, 13, (10, 3, 11, 6), None, -3, raw, self.mapping)
         patches = np.zeros((2, 10, 12, 3), "B")
         with patch(
             "normal_parts.attachment.logits", return_value=np.array([-5.0, -6.0])
         ):
             values = model.scores(patches)
         np.testing.assert_equal(values, [0, -6])
-        self.assertIsNone(missing([values, np.array([4.0, -5.0])], -3))
-        self.assertIsNone(missing([np.array([-7.0, -6.0]), values], -3))
+        self.assertIsNone(missing([values, np.array([4.0, -5.0])], -3, self.mapping))
+        self.assertIsNone(missing([np.array([-7.0, -6.0]), values], -3, self.mapping))
 
     def test_requires_unambiguous_partner_and_below_floor(self):
         a, b, c = np.array([-5.0, -4.0]), np.array([3.0, -4.0]), np.array([2.0, 1.0])
-        self.assertEqual(missing([a, b], -3), (0, 0))
-        self.assertEqual(missing([b[::-1], a], -3), (1, 1))
+        self.assertEqual(missing([a, b], -3, self.mapping), (0, 0))
+        self.assertEqual(missing([b[::-1], a], -3, self.mapping), (1, 1))
         for partner in (c, a, b[:1]):
-            self.assertIsNone(missing([a, partner], -3))
-        self.assertIsNone(missing([a, b], -4))
+            self.assertIsNone(missing([a, partner], -3, self.mapping))
+        self.assertIsNone(missing([a, b], -4, self.mapping))
         self.assertIsNone(Attachment.fit(None, 42))
 
     def test_learn_spacing_and_color_covariance(self):
@@ -69,7 +75,7 @@ class AttachmentTest(unittest.TestCase):
     def test_rotated_reflected_position_and_prior(self):
         image = np.zeros((160, 81, 3), "B")
         side = (np.zeros((81, 32, 3), "B"), 26, 40, 58)
-        model = Attachment(1, 4, 13, (10, 3, 11, 6), None, -3, None)
+        model = Attachment(1, 4, 13, (10, 3, 11, 6), None, -3, None, self.mapping)
         prior = np.zeros(image.shape[:2], bool)
         with (
             patch("normal_parts.attachment.sides", return_value=[side, side]),

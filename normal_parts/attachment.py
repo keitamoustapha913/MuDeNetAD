@@ -7,6 +7,7 @@ import numpy as np
 import torch
 from torch import nn
 
+from .attachment_partner import Partners
 from .attachment_trace import Trace
 from .paired_links import support_bounds, thumbnail
 
@@ -154,13 +155,13 @@ def logits(net, patches):
     return torch.stack([model(x)[:, 0] for model in net]).amax(0).numpy()
 
 
-def missing(pair, limit):
-    if len(pair[0]) != len(pair[1]):
-        return None
+def missing(pair, limit, partners):
     for j in (0, 1):
         partner = pair[1 - j]
         if pair[j].max() < min(limit, 0) and (partner > 0).sum() == 1:
-            return j, int(partner.argmax())
+            key = (j, len(pair[j]), len(partner), int(partner.argmax()))
+            row = partners.predict(key)
+            return None if row is None else (j, row)
     return None
 
 
@@ -173,6 +174,7 @@ class Attachment:
     net: tuple[nn.Module, ...]
     limit: float
     color: nn.Module
+    partners: Partners
     trace: Trace | None = None
 
     @torch.no_grad()
@@ -201,19 +203,9 @@ class Attachment:
         groups, checks = training(train, pitch), training(valid, pitch)
         if not groups or not checks:
             return None
-        for group in (groups, checks):
-            if (
-                np.mean(
-                    [
-                        len(a) == len(b) and i == j
-                        for (a, i, _), (b, j, _) in zip(
-                            group[::2], group[1::2], strict=True
-                        )
-                    ]
-                )
-                < 0.95
-            ):
-                return None
+        partners = Partners.fit(groups, checks, seed)
+        if partners is None:
+            return None
         window = footprint(groups)
         if window is None:
             return None
@@ -231,6 +223,7 @@ class Attachment:
             net,
             limit,
             learn(groups, seed, normalize=False),
+            partners,
             Trace.fit(data, train, groups, pitch, width),
         )
 
@@ -242,7 +235,9 @@ class Attachment:
         crops = [sites(side, self.pitch) for side in pair]
         if any(c is None for c in crops):
             return None
-        prediction = missing([self.scores(c[1]) for c in crops], self.limit)
+        prediction = missing(
+            [self.scores(c[1]) for c in crops], self.limit, self.partners
+        )
         if prediction is None:
             return None
         j, i = prediction

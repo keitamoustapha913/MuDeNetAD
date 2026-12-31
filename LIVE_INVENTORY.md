@@ -1642,3 +1642,22 @@ Both seeds gave these counts. The extension covered 1,596 more annotated pixels 
 Fresh attachment fits on previously empty connector predictions matched the proposal replay with earlier measurements retained for the other stages. All 15 pooled thresholds passed at each seed, all 575 healthy images stayed clear and six structural connector defects remained missed. Development used these two benchmark examples. Independent testing remains open.
 
 Run `python -m normal_parts.attachment_site_check "${roots[@]}"` for the extended proposals. Add `--geometry-only` for the validation comparison or `--window-only` for the earlier proposals. Use `--without-trace-extent` in the composition audit to keep only the interior prediction.
+
+## Learning which rows correspond across supports
+
+The previous empty-site check copied the occupied row number from the opposite support and required equal row counts. Every healthy training pair in the connector collection followed that rule. The benchmark alone could therefore conceal a hard-coded relationship.
+
+We now hide each endpoint in turn. A small embedding network receives the hidden side, both row counts and the occupied index on the visible side. It predicts the hidden row using provisional labels from healthy path endpoints. It can learn either direction separately and supports unequal row counts. Predictions are restricted to observed combinations. The training agreement and validation acceptance thresholds remain engineered at 95%.
+
+For a separate control, we split the 360 healthy training photos into 288 for fitting and 72 for checking whether to enable the predictor. We scored the 120 ends of the 60 validation photos separately. We shifted the row indices and corresponding patches cyclically by one on the second support and repeated the experiment.
+
+| Correct row predictions out of 120 | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Original indexing | 120 | 120 |
+| Copy the visible index after shifting | 0 | 0 |
+| Keep the original trained network after shifting | 0 | 0 |
+| Refit on shifted pairs | 120 | 120 |
+
+Randomly shuffling partners within each row count preserved marginal frequencies and caused both fits to be rejected. These controls supply the visible row label directly. They test the learned association separately from patch recognition. The shift is a change of indexing, with no evidence of transfer to unfamiliar physical products.
+
+Fresh attachment fits across all five collections matched the entire previous proposal report at both seeds, including simulated removal controls. There is no measured benchmark Dice change. The improvement is removal of the fixed same-row assumption. Run `python -m normal_parts.attachment_partner_check "${roots[4]}"` for the indexing control.

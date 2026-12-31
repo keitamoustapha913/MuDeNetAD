@@ -23,10 +23,11 @@ def controls(model, data):
         altered = scores.copy()
         altered[i] = scores[(i + 1) % len(scores)]
         partner = model.scores(groups[k ^ 1][0])
-        removed += int(missing([altered, partner], model.limit) == (0, i))
-        shuffled += int(
-            missing([altered, rng.permutation(partner)], model.limit) == (0, i)
-        )
+
+        pair = [altered, partner] if k % 2 == 0 else [partner, altered]
+        removed += int(missing(pair, model.limit, model.partners) == (k % 2, i))
+        pair[1 - k % 2] = rng.permutation(partner)
+        shuffled += int(missing(pair, model.limit, model.partners) == (k % 2, i))
     return {
         "sites": len(groups),
         "correct": correct,
