@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Selecting the extra check from healthy validation photos
+
+The [outline validation experiment](OUTLINE_UTILITY.md) replaces the requirement for competing surfaces with a test of whether color improves simulated defect outlines. Across 39,040 edits, only breakfast boxes showed a positive average change. Both halves of the simulation seeds selected the same region. A fresh fit reproduced the previous selected records exactly. All five product scores below are unchanged, with all 15 pooled thresholds passing and zero healthy alarms. Leaving out simulated patch transfers caused two healthy alarms. The choice of edits remains an important limitation.
+
 ## Inspecting the second material region
 
 The [additional texture check](REMAINING_REGIONS.md) examines regions that lost the earlier surface comparison. It learns a separate texture model and color distribution for each. Only breakfast boxes qualified. The detector found a thin strand and an unexpected food piece in the cereal region. One run had already partially located the strand. Both runs now locate 65 of 90 damaged boxes. All nine changed box outlines improved in both runs.

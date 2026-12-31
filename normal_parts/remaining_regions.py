@@ -117,7 +117,10 @@ def local(previous, rough, color):
 
 
 def inspector(root):
-    trained = learn(root)
+    return predictor(learn(root))
+
+
+def predictor(trained):
 
     def predict(image, previous):
         proposal = proposals(image, trained)
@@ -132,7 +135,10 @@ def inspector(root):
 
 
 def record(root, *, include_single=False):
-    trained = learn(root, include_single=include_single)
+    return collect(root, learn(root, include_single=include_single))
+
+
+def collect(root, trained):
     if not trained:
         return None
     test = {}
