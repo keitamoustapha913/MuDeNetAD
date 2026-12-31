@@ -13,7 +13,11 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
-## Latest inventory review
+## Combined inventory reviews
+
+The [paired replay of both reviews](ROLE_TERRITORY.md#combined-replay) improved 50 logical outlines and worsened one in each run. Pooled combined Dice reached 93.33% and 93.24% at seeds 42 and 7. The new breakfast box review estimates the space occupied by items of an overrepresented type. The bag review estimates where an absent item might fit. Neither changed any healthy or physical mask in replay. The results below isolate earlier versions.
+
+## Travel review on screw bags
 
 The [relative position experiment](TRAVEL_SUPPORT.md#extending-the-observed-range-to-nearby-edges) estimates where parts can move from intact examples. On each replay it improved 47 of 48 broad screw-bag warnings. Bag 113 regressed. The overall logical, structural and combined scores respectively were 93.76%, 88.58% and 93.23% for seed 42 and 93.66%, 88.60% and 93.15% for seed 7. Both retained all 15 pooled targets. The physical misses remain unchanged. The optional review uses the earlier inspector's warning area and re-estimates the outline from the image. These comparisons use the existing development benchmark.
 
