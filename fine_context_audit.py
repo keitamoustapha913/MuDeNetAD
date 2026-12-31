@@ -10,6 +10,23 @@ from dense_region_audit import audit
 from normal_parts.live_evaluate import score
 
 
+def check_growth(results):
+    for small, large in [
+        ("tight", "positive"),
+        ("positive", "standard"),
+        ("tight", "bounded"),
+        ("bounded", "wide"),
+        ("positive", "wide"),
+    ]:
+        left, right = results[small]["alerts"], results[large]["alerts"]
+        if left.keys() != right.keys():
+            raise ValueError("Growth changed the seed photo set")
+        for key, (_, hits, area) in left.items():
+            _, more, total = right[key]
+            if hits > more or area - hits > total - more:
+                raise ValueError("Region counts violate containment")
+
+
 def verify(base, report):
     if set(report) == {"limits", "positive", "total", "results"}:
         expected = {"peak", "mass", "learned"}
@@ -21,6 +38,15 @@ def verify(base, report):
         ):
             raise ValueError("Invalid proposal comparison")
         results = report["results"]
+    elif set(report) == {"limits", "results"}:
+        expected = {"raw", "neighbors", "edges"}
+        if (
+            set(report["limits"]) != expected
+            or set(report["results"]) != expected
+            or not all(map(math.isfinite, report["limits"].values()))
+        ):
+            raise ValueError("Invalid refinement comparison")
+        results = report["results"]
     elif set(report) == {"uniform", "hard"}:
         for row in report.values():
             peaks = row["validation_peaks"]
@@ -30,11 +56,14 @@ def verify(base, report):
     elif (
         set(report) == {"limit", "results"}
         and math.isfinite(report["limit"])
-        and set(report["results"]) == {"3", "6", "12"}
+        and set(report["results"])
+        in ({"3", "6", "12"}, {"standard", "positive", "wide", "bounded", "tight"})
     ):
         results = report["results"]
     else:
         raise ValueError("Incomplete comparison")
+    if "bounded" in results:
+        check_growth(results)
     out = {}
     for width, row in results.items():
         audit(base, row)
