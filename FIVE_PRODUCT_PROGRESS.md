@@ -13,6 +13,25 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Latest five-product replay
+
+Each pair shows seed 42 first and seed 7 second. Dice measures how closely the highlighted area matches the annotated defect. A perfect outline scores 100%. Pooled Dice adds up pixels across photographs, so large defects have more influence.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Physical defects with zero overlap |
+|---|---:|---:|---:|---:|
+| Juice bottle | 88.50 / 87.83 | 86.90 / 86.84 | 88.30 / 87.70 | 3 / 3 |
+| Breakfast box | 91.54 / 91.57 | 89.40 / 89.44 | 91.00 / 91.05 | 7 / 7 |
+| Screw bag | 92.85 / 92.79 | 85.19 / 85.52 | 92.70 / 92.65 | 4 / 5 |
+| Pushpins | 94.16 / 94.23 | 85.16 / 85.36 | 94.02 / 94.09 | 0 / 0 |
+| Splicing connectors | 95.57 / 95.66 | 89.38 / 89.25 | 95.24 / 95.32 | 4 / 4 |
+| **All products** | **92.62 / 92.52** | **88.58 / 88.60** | **92.22 / 92.13** | **18 / 19** |
+
+Both replays passed all 15 pooled targets. All 575 good photographs stayed clear and every one of the 561 logical cases had some overlap. Even a single correct pixel counts as overlap. On breakfast box logical image 080, the detector covered only 1,806 of 17,754 annotated pixels in both runs.
+
+Giving each damaged photograph equal weight puts structural Dice at 74.92% and 74.79%. Breakfast boxes remain the hardest by that measure at 67.22% and 66.51%. The [surface coverage check](MARK_SUPPORT.md) reduced misplaced suggestions without changing final Dice.
+
+These are retrospective results reconstructed from saved stage measurements through commit 540c6b4. Development used feedback from test errors. Fresh end-to-end verification is pending. The entries below describe earlier stages.
+
 ## Reconstructing damaged rims
 
 The [edge reconstruction check](EDGE_AGREEMENT.md) recovered a missed chip and corrected a partial outline in both runs. Structural overlap on breakfast boxes reached 76 of 90. Mean structural Dice per damaged box rose from 62.08% / 61.84% to 63.66% / 63.43%. No other photograph changed.
