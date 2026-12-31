@@ -27,3 +27,16 @@ The runner verifies the input and code signature and checksums completed records
 ## First completed comparison
 
 At seed 7, all 310 baseline pushpin triples matched the prior replay. The three material-only columns preserved every baseline mask. The combined inspector changed 13 logical masks, improving 11 and reducing Dice on 063 and 067. Logical pooled Dice rose from 94.23% to 94.36%, and the mean across 91 logical photographs rose from 87.41% to 89.65%. Structural pooled Dice stayed at 85.36%. All 138 healthy trays stayed clear. The [changed-mask records](paired_live_pushpins_7.txt) show each key followed by baseline and combined triples in annotated, overlapping and predicted pixel order. Other products remain under evaluation.
+
+## Connectors at seed 42
+
+The integrated run reproduced all 312 [baseline triples](five_fresh_42.txt). Only the combined column changed, on the 12 missing-part photographs 035–046. All 12 triples matched the isolated [learned depth proposals](attachment_depth_results.txt). Ten outlines improved. Photos 038 and 046 regressed. Mean Dice on the 12 affected images rose from 82.45% to 91.57%.
+
+| Connector metric | Base | Combined inspector |
+|---|---:|---:|
+| Logical pooled Dice | 95.57% | 95.83% |
+| Logical mean per image | 86.87% | 87.89% |
+| Structural pooled Dice | 89.38% | 89.38% |
+| Combined pooled Dice | 95.24% | 95.48% |
+
+All 119 healthy images remained clear. Four of 85 physical defects still had no overlap. The live comparison confirms the isolated gain on this collection and seed only. To reproduce it, pass the five roots in bottle, breakfast, bag, pushpin and connector order to `python -B -m paired_live .artifacts/five/live-both-42 42` and append `--indices 4`.
