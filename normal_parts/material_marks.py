@@ -280,10 +280,20 @@ class Marks:
 
     candidates: int = BASE_CANDIDATES
     refiner: tuple[nn.Module, float] | None = None
+    revisit: bool = False
 
     @classmethod
     def fit(
-        cls, train, valid, seed, *, aligned=False, mine=True, wide=True, refine=False
+        cls,
+        train,
+        valid,
+        seed,
+        *,
+        aligned=False,
+        mine=True,
+        wide=True,
+        refine=False,
+        revisit=False,
     ):
         if min(len(train), len(valid)) < 5:
             return None
@@ -319,9 +329,25 @@ class Marks:
                 fallback,
                 candidates,
                 mark_outline.fit(train, valid, found[0], seed) if refine else None,
+                revisit and refine and expand,
             )
         limit = max(0.5, max(best_pair(group, net)[0] for group in hits))
         return cls(*found, net, limit)
+
+    def revisit_candidates(self, hits, mask):
+        """Reconsider positive views only after the calibrated decision."""
+        if mask is None or not hits or self.refiner is None or self.fallback is None:
+            return mask
+        scores = ratings(self.fallback[0], [patch for _, patch in hits])
+        positive = [hit for hit, score in zip(hits, scores, strict=True) if score > 0]
+        if not positive:
+            return mask
+        net, level = self.refiner
+        fields = mark_outline.logits(net, [patch for _, patch in positive])
+        combined = mask.copy()
+        for (frame, _), field in zip(positive, fields, strict=True):
+            combined |= restore(field > level, frame, self.area.shape) & self.area
+        return combined
 
     def propose(self, im):
         hits = scan(im, self.area, self.hi, self.lo, candidates=self.candidates)
@@ -341,9 +367,9 @@ class Marks:
                 )
 
             mask = detect(hits[:BASE_CANDIDATES], self.net, self.rank_limits)
-            if mask is not None or self.fallback is None:
-                return mask
-            return detect(hits, *self.fallback)
+            if mask is None and self.fallback is not None:
+                mask = detect(hits, *self.fallback)
+            return self.revisit_candidates(hits, mask) if self.revisit else mask
         score, pair = best_pair(hits, self.net)
         if score <= self.limit:
             return None

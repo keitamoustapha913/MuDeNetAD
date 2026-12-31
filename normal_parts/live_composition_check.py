@@ -577,6 +577,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-mark-mining", action="store_true")
     parser.add_argument("--without-wide-marks", action="store_true")
     parser.add_argument("--without-mark-outlines", action="store_true")
+    parser.add_argument("--without-mark-revisit", action="store_true")
     parser.add_argument("--aligned-marks", action="store_true")
     parser.add_argument("--without-scratch-context", action="store_true")
     parser.add_argument("--without-decoder", action="store_true")
@@ -633,6 +634,7 @@ if __name__ == "__main__":
         mark_mining=not args.without_mark_mining,
         wide_marks=not args.without_wide_marks,
         mark_outlines=not args.without_mark_outlines,
+        revisit_marks=not args.without_mark_revisit,
         aligned_marks=args.aligned_marks,
         scratch_context=not args.without_scratch_context,
         insert_context=not args.without_insert_context,
@@ -816,7 +818,9 @@ if __name__ == "__main__":
             report = "mark_mining"
         elif args.without_mark_outlines:
             report = "wide_marks"
-        else:
+        elif args.without_mark_revisit:
             report = "mark_outline"
+        else:
+            report = "mark_revisit"
         expected = intrusion_rows(expected, read(report)[str(args.seed)])
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

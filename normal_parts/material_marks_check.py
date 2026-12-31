@@ -118,9 +118,17 @@ def measure(
     wide=True,
     arcs=False,
     refine=False,
+    revisit=False,
 ):
     model = Marks.fit(
-        train, valid, seed, aligned=aligned, mine=mine, wide=wide, refine=refine
+        train,
+        valid,
+        seed,
+        aligned=aligned,
+        mine=mine,
+        wide=wide,
+        refine=refine,
+        revisit=revisit,
     )
     if model is None:
         return None
@@ -187,6 +195,11 @@ if __name__ == "__main__":
         help="Include curved synthetic marks on healthy test photos",
     )
     parser.add_argument("--refine", action="store_true")
+    parser.add_argument(
+        "--revisit",
+        action="store_true",
+        help="Refine and reconsider positive candidates after an alarm",
+    )
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -205,6 +218,7 @@ if __name__ == "__main__":
                 not args.without_mark_mining,
                 not args.without_wide_marks,
                 args.arcs,
-                args.refine,
+                args.refine or args.revisit,
+                args.revisit,
             )
     print(json.dumps(results, allow_nan=False))

@@ -242,6 +242,7 @@ class Composition:
         mark_mining=True,
         wide_marks=True,
         mark_outlines=True,
+        revisit_marks=True,
         aligned_marks=False,
         scratch_context=True,
         insert_context=True,
@@ -480,6 +481,7 @@ class Composition:
                 aligned=aligned_marks,
                 mine=mark_mining,
                 wide=wide_marks,
+                revisit=revisit_marks,
                 refine=mark_outlines
                 and wide_marks
                 and mark_mining
