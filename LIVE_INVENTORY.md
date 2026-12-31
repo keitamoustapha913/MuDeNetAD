@@ -1849,3 +1849,37 @@ For three strokes, mean Dice rose from 7.32% / 6.33% to 36.84% / 37.03%. Single 
 Run `python -m normal_parts.material_marks_check "${roots[@]}"` for the ranked comparison. The extra edit records give sample count, hits, mean Dice in percent and number touching every stroke in that order. Use `--aligned-marks` with that command or the live composition audit to restore the previous decision.
 
 Fresh fits on empty breakfast predictions matched the two incremental five-product replays. The only recovery relative to disabling the marks stage was still 034. Final masks on the benchmark retained the same measured counts as the aligned rule, with 973 / 972 of 993 defective photos overlapping, 575 healthy photos clear and all 15 pooled thresholds met. Other stages reused earlier measurements. Proposals on already flagged examples can be very poor, including 10 correct pixels out of 624 predicted on structural 006 at seed 7. Preserving previous warnings matters.
+
+## Learning from the strongest false candidates
+
+A single healthy seam could produce a higher classifier score than almost any isolated artificial mark. Lowering the threshold would also admit these healthy patches. We trained a second copy of the same network with more frequent exposure to the normal examples it found most confusing.
+
+After 200 updates, every 50 steps we rank all training candidates with the current classifier in evaluation mode. The highest-scoring 2% supply eight of the 32 negative examples per update. The other negatives are still sampled uniformly. Validation photos only enter calibration. Both classifiers use independent limits estimated from the same healthy images. The second runs on the same extracted patches only when the first produces no mask.
+
+| Seed | Original highest healthy score | After extra sampling | Single hits out of 102 with fallback | Mean Dice (%) |
+|---|---:|---:|---:|---:|
+| 42 | 10.348 | 3.895 | 56 | 43.73 |
+| 7 | 9.015 | 1.904 | 61 | 47.98 |
+| 11 | 12.037 | 1.951 | 54 | 41.70 |
+| 23 | 10.852 | 3.453 | 55 | 42.87 |
+
+These isolated marks were simulated on healthy breakfast test photos. The earlier ranked classifier found 7 / 9 at seeds 42 / 7. A change in the raw score scale alone would not demonstrate improvement. The simulated edits compare actual outlined pixels after recalibration, including zero scores for misses. These photos have informed development.
+
+Replacing the original classifier outright reduced coverage on structural 034 at seed 7 from 159 to 84 of 195 true pixels and missed the defect at seeds 11 and 23. Giving existing masks priority preserved the 159 correct pixels at all four seeds. All 102 unedited breakfast test photos stayed clear. The extra seeds reused candidate patches and only assessed this category.
+
+The candidate search itself is a limitation. Of the 102 isolated edits, 65 had a candidate center inside the stroke among the first 12 candidates, compared with 90 among the first 24. Recalibrating a wider search without retraining introduced three healthy warnings at seed 7. Candidate coverage alone is insufficient to justify a wider search.
+
+Retraining on 24 candidates and recalibrating raised isolated hits to 83 / 82, with zero / one healthy alarm at seeds 42 / 7. We retained the original 12 candidates. This comparison is exploratory and the wider search is outside the default audit.
+
+| Simulated hits at 42 / 7 | Ranked alone | With fallback |
+|---|---:|---:|
+| Aligned pairs out of 62 | 29 / 32 | 47 / 47 |
+| Perpendicular pairs out of 62 | 30 / 32 | 48 / 49 |
+| Randomly oriented pairs out of 102 | 34 / 36 | 75 / 77 |
+| Randomly oriented triples out of 102 | 55 / 54 | 71 / 76 |
+
+The number touching every stroke in a group stayed unchanged at 28 / 26 for random pairs and 23 / 23 for triples. The gain is mainly partial coverage of additional groups.
+
+Run `python -m normal_parts.material_marks_check "${roots[@]}"` for the main two seeds. The report compares `extra_count_rule` with `extra_mined` on identical edits. Both the marks and live composition audits accept `--without-mark-mining` to disable the fallback.
+
+The archived proposals and baseline edits matched the previous report at both seeds. Only breakfast boxes qualified. Fresh fits on previously empty breakfast inputs matched the incremental five-product replay. Both seeds preserved all 15 pooled thresholds, zero warnings on 575 healthy photos and overlap on 973 / 972 of 993 defective photos. Unchanged stages reuse earlier measurements. Real benchmark performance did not improve.

@@ -79,8 +79,8 @@ def controls(model, valid, *, extended=False):
     return results
 
 
-def measure(root, seed, train, valid, aligned=False):
-    model = Marks.fit(train, valid, seed, aligned=aligned)
+def measure(root, seed, train, valid, aligned=False, mine=True):
+    model = Marks.fit(train, valid, seed, aligned=aligned, mine=mine)
     if model is None:
         return None
     proposals = {}
@@ -105,6 +105,8 @@ def measure(root, seed, train, valid, aligned=False):
 
     if not aligned:
         result["rank_limits"] = model.rank_limits
+        if model.fallback is not None:
+            result["mined_limits"] = model.fallback[1]
         # Compare the same trained weights on identical photo edits.
         previous = max(
             0.5,
@@ -117,7 +119,11 @@ def measure(root, seed, train, valid, aligned=False):
         baseline = replace(model, rank_limits=None, limit=previous)
         healthy = load_normals(root / "test" / "good")
         result["extra_aligned_rule"] = controls(baseline, healthy, extended=True)
-        result["extra_count_rule"] = controls(model, healthy, extended=True)
+        result["extra_count_rule"] = controls(
+            replace(model, fallback=None), healthy, extended=True
+        )
+        if model.fallback is not None:
+            result["extra_mined"] = controls(model, healthy, extended=True)
     return result
 
 
@@ -125,6 +131,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
     parser.add_argument("--aligned-marks", action="store_true")
+    parser.add_argument("--without-mark-mining", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -134,5 +141,12 @@ if __name__ == "__main__":
             load_normals(root / g / "good") for g in ("train", "validation")
         ]
         for seed, record in results.items():
-            record[root.name] = measure(root, seed, train, valid, args.aligned_marks)
+            record[root.name] = measure(
+                root,
+                seed,
+                train,
+                valid,
+                args.aligned_marks,
+                not args.without_mark_mining,
+            )
     print(json.dumps(results, allow_nan=False))

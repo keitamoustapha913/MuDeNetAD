@@ -68,8 +68,20 @@ def scan(im, area, hi, lo):
     return out
 
 
+@torch.no_grad()
+def hard_examples(model, negatives):
+    """Rank healthy patches without updating normalization statistics."""
+    training = model.training
+    model.eval()
+    try:
+        scores = torch.cat([model(x)[:, 0] for x in negatives.split(128)])
+        return scores.topk(max(1, len(scores) // 50)).indices
+    finally:
+        model.train(training)
+
+
 @torch.random.fork_rng(devices=[])
-def train_verify(train, negatives, part, seed):
+def train_verify(train, negatives, part, seed, *, mine=False):
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     points = np.argwhere(part)
@@ -107,6 +119,12 @@ def train_verify(train, negatives, part, seed):
             opt.param_groups[0]["lr"] = 0.0008
         images = x[torch.randint(len(x), (n,))]
         normal = neg[torch.randint(len(neg), (n,))]
+        # After warmup, sample a quarter of the negative batch from
+        # the two percent most often mistaken for synthetic damage.
+        if mine and step >= 200:
+            if step % 50 == 0:
+                hard = hard_examples(model, neg)
+            normal[: n // 4] = neg[hard[torch.randint(len(hard), (n // 4,))]]
         u = torch.arange(-16, 17)[None, :, None] + (rand() - 0.5) * 8
         v = (
             torch.arange(-10, 11)[None, None, :]
@@ -224,8 +242,10 @@ class Marks:
     limit: float | None
     rank_limits: tuple[float, ...] | None = None
 
+    fallback: tuple[nn.Module, tuple[float, ...]] | None = None
+
     @classmethod
-    def fit(cls, train, valid, seed, *, aligned=False):
+    def fit(cls, train, valid, seed, *, aligned=False, mine=True):
         if min(len(train), len(valid)) < 5:
             return None
         found = discover(train)
@@ -238,7 +258,11 @@ class Marks:
         net = train_verify(train, negatives, found[0], seed)
         hits.extend(scan(im, *found) for im in valid)
         if not aligned:
-            return cls(*found, net, None, calibrate(hits, net, *found))
+            fallback = None
+            if mine:
+                specialist = train_verify(train, negatives, found[0], seed, mine=True)
+                fallback = (specialist, calibrate(hits, specialist, *found))
+            return cls(*found, net, None, calibrate(hits, net, *found), fallback)
         limit = max(0.5, max(best_pair(group, net)[0] for group in hits))
         return cls(*found, net, limit)
 
@@ -246,7 +270,13 @@ class Marks:
         hits = scan(im, self.area, self.hi, self.lo)
         if self.rank_limits is not None:
             marks = distinct_masks(hits, self.net, self.area, self.hi, self.lo)
-            return excess(marks, self.rank_limits)
+            mask = excess(marks, self.rank_limits)
+            if mask is not None or self.fallback is None:
+                return mask
+            specialist, limits = self.fallback
+            return excess(
+                distinct_masks(hits, specialist, self.area, self.hi, self.lo), limits
+            )
         score, pair = best_pair(hits, self.net)
         if score <= self.limit:
             return None

@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import patch
 
 import numpy as np
+import torch
 
 from normal_parts.material_marks import (
     Marks,
@@ -9,6 +10,7 @@ from normal_parts.material_marks import (
     calibrate,
     distinct_masks,
     excess,
+    hard_examples,
     outline,
     restore,
     scan,
@@ -96,3 +98,34 @@ class MarkTests(unittest.TestCase):
             "normal_parts.material_marks.ratings", return_value=np.array([0.0, -1.0])
         ):
             self.assertEqual(calibrate([[(None, None)] * 2], None, area, 2, 0), ())
+
+    def test_hard_examples_rank_globally_without_changing_normalization(self):
+        net = torch.nn.Sequential(torch.nn.BatchNorm1d(1))
+        data = torch.arange(150, dtype=torch.float32).reshape(-1, 1)
+        for training in [True, False]:
+            net.train(training)
+            self.assertEqual(hard_examples(net, data).tolist(), [149, 148, 147])
+            self.assertEqual(net.training, training)
+            self.assertEqual(net[0].num_batches_tracked.item(), 0)
+            self.assertEqual(hard_examples(net, data[:1]).tolist(), [0])
+
+    def test_mined_fallback_preserves_ranked_masks(self):
+        area = np.ones((80, 80), bool)
+        im = np.zeros((80, 80, 3), "B")
+        first, second = np.eye(2, dtype=bool)
+        model = Marks(area, 2, 0, None, None, (4.0,), fallback=(None, (1.0,)))
+        with patch(
+            "normal_parts.material_marks.distinct_masks", return_value=[(5.0, first)]
+        ) as detect:
+            np.testing.assert_equal(model.propose(im), first)
+            detect.assert_called_once()
+        with patch(
+            "normal_parts.material_marks.distinct_masks",
+            side_effect=[[(4.0, first)], [(2.0, second)]],
+        ):
+            np.testing.assert_equal(model.propose(im), second)
+        with patch(
+            "normal_parts.material_marks.distinct_masks",
+            side_effect=[[], [(1.0, second)]],
+        ):
+            self.assertIsNone(model.propose(im))
