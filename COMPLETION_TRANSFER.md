@@ -37,3 +37,28 @@ Each pair lists seeds 42 and 7. These means weight the 432 photographs equally.
 The model often expands a correct outline. It worsened 310 and 335 intact masks at the 0.5 threshold. Raising the threshold to 0.9 preserved all intact masks at seed 7 but also removed every gain in mean Dice for that seed. Simple dilation won on the core task and hurt on both directional cuts. The [synthetic gains](COMPLETION_NET.md) overstate the improvement on real directional cuts.
 
 The seed 7 model scored 73.58 on core prompts even when the network saw a healthy image. The shape of the supplied region alone can make growth useful in this test. The next comparison supplies the same prompt on the original healthy crop during training, with no extension as the desired answer.
+
+## Pairing simulated defects with their healthy originals
+
+For every painted training crop we add an unmodified copy with the same prompt. On this copy the target outside the prompt is always zero. The [training code](completion_net.py) preserves the same positive draws, initialization and optimizer step count. Doubling the batch changes the balance between extension and restraint. No real annotations enter training.
+
+The [paired measurements](completion_paired_results.txt) below use the original 0.5 cutoff on the same 432 cases. Each pair shows seeds 42 and 7.
+
+| Starting region | Earlier network | Paired training | Paired training on a healthy photo |
+|---|---:|---:|---:|
+| Core | 73.08 / 74.66 | 69.06 / 69.46 | 67.14 / 67.08 |
+| First | 68.14 / 68.43 | 68.09 / 67.96 | 66.16 / 66.03 |
+| Last | 68.36 / 66.71 | 68.07 / 68.07 | 66.59 / 66.29 |
+| Intact | 86.48 / 86.57 | 98.65 / 98.24 | 97.99 / 97.84 |
+
+Incorrect expansion of intact masks fell from 310 to 87 cases and from 335 to 113. Core completion lost 4.02 and 5.19 percentage points. The directional results stayed above the supplied baseline but showed no consistent advantage over the earlier network. The paired model learned to grow less readily. Whether that tradeoff helps automatic inspection depends on how often the initial warning is already correct. A real inspection must also account for inaccurate starting pixels and logical warnings.
+
+```bash
+for seed in 42 7; do
+  python -B -m completion_paired "$seed" "${roots[@]}"
+done | cmp - completion_paired_results.txt
+python3 -B -m completion_pair_audit
+python3 -B -m unittest tests.test_completion_pair_audit
+```
+
+The [audit](completion_pair_audit.py) recomputes weighted means and counts from product summaries and checks that the starting and dilation scores match. To compare the paired model on actual predictions, pass `--healthy-pairs` to the [archive evaluation](COMPLETION_NET.md#reproduction).

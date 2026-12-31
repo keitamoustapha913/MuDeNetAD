@@ -70,10 +70,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("seed", type=int)
     parser.add_argument("roots", nargs=5, type=Path)
+    parser.add_argument("--healthy-pairs", action="store_true")
     parser.add_argument("--archives", nargs="+", type=Path)
     args = parser.parse_args()
     patches = examples(args.roots, "train", args.seed, 64)
-    net = train(patches, args.seed)
+    net = train(patches, args.seed, healthy_pairs=args.healthy_pairs)
     if args.archives:
         for path in args.archives:
             print(
