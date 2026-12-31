@@ -62,3 +62,9 @@ python -B -m vacant_controls "${roots[2]}" | cmp - vacant_controls_results.txt
 python -B -m vacant_controls_audit vacant_area_results.txt vacant_controls_results.txt
 python -B -m unittest tests.test_vacant_area tests.test_vacant_controls
 ```
+
+## Completed full-inspector verification
+
+Both [fresh screw-bag runs](vacant_area_live_results.txt) completed successfully. Each refitted the integrated inspector and the occupancy model, then inspected all 341 photographs. The reviewer required pixel-for-pixel equality with the incoming enclosure mask before changing it. The original counts matched the paired checkpoint on every photo. The live comparison found exactly the 47 changed images at seed 42 and 46 at seed 7 predicted by the replay, with identical annotated, overlapping and predicted pixel counts. The remaining 294 and 295 masks respectively were unchanged pixel for pixel during the live comparison.
+
+The exported rows contain the product, seed, total number inspected and changed count triples. They verify the earlier **vacancy** method. The later [relative travel method](TRAVEL_SUPPORT.md) and its forecast variants use a different broad-warning decision. These live runs do not establish end-to-end equivalence for those variants.
