@@ -87,6 +87,8 @@ We trained a small network to recognize both ends from brightness and texture. I
 
 The [experimental connection check](SHARED_COMPLETION.md#learning-which-openings-a-wire-connects) also used learned boundaries to decide which openings a wire connects. Allowing for tilt removed two disagreements in normal training photos. Checking for a second wire prevented one incorrect replacement. The new version located the same cases but reduced mean logical Dice per connector by 0.22 / 0.24 percentage points. The tables retain the earlier results.
 
+The [follow-up experiment](SHARED_COMPLETION.md#learning-the-visible-span-and-usual-bend-of-a-connection) learned where the wire becomes visible and how it usually bends. That reduced the remaining gap to the baseline to 0.08 / 0.05 percentage points in mean logical Dice per connector. The corrections improved 16 / 17 outlines and made eight less accurate in each run.
+
 Pooled Dice gives large defects more influence. Across the five products, predictions touched 363 / 362 of 432 physical defects and 552 / 550 of 561 logical cases. Neither run flagged a healthy photo with the selected cutoff. The runs missed 36 / 37 of 90 damaged breakfast boxes. For screw bags, 6 / 7 logical cases out of 137 had no overlap.
 
 The narrowest pass was 85.1625% structural Dice on pushpins. The team used test errors to guide development. An independent evaluation is still needed. The standalone experiment includes hand-designed geometry and thresholds, and the longer-term goal of learning these decisions from normal images remains open.

@@ -2815,3 +2815,31 @@ python -m normal_parts.texture_partner_results "${roots[@]}"
 python -m normal_parts.texture_partner_results "${roots[@]}" --report <(python -m normal_parts.texture_partner --support-seed 7 "${roots[@]}")
 python -m unittest tests.test_texture_partner tests.test_row_partner tests.test_texture_occupancy tests.test_texture_supports
 ```
+
+## Learning the visible span and usual bend of a connection
+
+The [live predictor](normal_parts/path_frame.py) addresses two sources of excess area in the texture-based attachment outlines. At the two estimated endpoints, only 638 of 5,820 predicted wire pixels overlapped the annotation across the 24 proposed corrections at seed 42. The first column at each end was often inside the housing. We averaged the aligned color contrast profiles of the normal supports. The strongest inward drop was 25.5 grid pixels from the center. Each support's orientation maps that learned boundary back into the image. We clip the path between the two edges and keep the opening predictions separately.
+
+The second issue came from reflecting every training wire around a straight line. The average bend in 360 normal photos reached 2.28 grid pixels in one direction. We trained the quantile network on deviations from this average and added the average back at inference. This preserves the typical curve while augmenting the variation around it.
+
+### Connector logical localization
+
+| Method | Mean Dice per photo (%) | Pooled Dice (%) |
+|---|---:|---:|
+| Previous color baseline | 84.534 / 84.849 | 95.549 / 95.638 |
+| Learned attachments with secondary score check | 84.313 / 84.611 | 95.416 / 95.495 |
+| Clip to learned edges | 84.403 / 84.705 | 95.472 / 95.555 |
+| Preserve the mean bend | 84.368 / 84.711 | 95.451 / 95.553 |
+| Both changes | 84.454 / 84.802 | 95.504 / 95.610 |
+
+Pairs show seeds 42 / 7 with the support classifier fixed at seed 42. On the 24 / 25 proposed corrections, both changes together removed 14,038 / 17,686 false positive pixels and lost 5,122 / 6,182 true positive pixels relative to the learned attachment control. Dice improved on 16 / 17 photos and fell on eight in each run. Edge clipping alone improved 22 / 23 photos and hurt two per run. Coverage stayed unchanged. Retain the previous color baseline for accuracy.
+
+The predictor takes an image and returns candidate masks before reading any test annotations. It abstains on ambiguous attachments. A repeat with the earlier color measurement, orientation and support boundary functions disabled reproduced all connector records. Regenerating the previous attachment archive also matched byte for byte. The [replay](normal_parts/path_frame_results.py) checks product eligibility, proposal identities and the unmodified control counts against that archive before applying alternatives to later decisions.
+
+Only connectors qualified. The five-product recount with both changes passed all 15 pooled thresholds at both seeds with no healthy alarms. Logical, structural and combined pooled Dice reached 91.411 / 90.666%, 87.041 / 87.045% and 90.989 / 90.318%. These retrospective measurements reuse saved counts from other stages. They do not establish blind generalization. The fixed grid, aligned support extraction, row limits and opening shape remain engineered.
+
+```bash
+python -m normal_parts.path_frame "${roots[@]}" | cmp - normal_parts_path_frame_results.json
+python -m normal_parts.path_frame_results "${roots[@]}"
+python -m unittest tests.test_path_frame tests.test_texture_partner tests.test_row_partner tests.test_texture_supports tests.test_texture_occupancy
+```

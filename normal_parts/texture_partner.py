@@ -60,7 +60,7 @@ def observation(crop, path, views, project=True):
     return np.array(ends), [(pos, None)], strip
 
 
-def collect(root, support_seed=42):
+def prepare(root, support_seed):
     images = [read(p) for p in sorted(root.glob("train/good/*.png"))]
     votes, lookup = texture_supports.train(images, support_seed)
     if lookup is None:
@@ -96,6 +96,21 @@ def collect(root, support_seed=42):
     if not params:
         return None
     samples = [rp.parts(im, vs, params) for im, _, _, vs in examples]
+    return (
+        turn,
+        max(votes) / len(images),
+        examples,
+        params,
+        samples,
+        lambda im: extract(im, crop(im)),
+    )
+
+
+def collect(root, support_seed=42):
+    data = prepare(root, support_seed)
+    if data is None:
+        return None
+    turn, rate, examples, _, samples, extract = data
     records = {}
     for mode, project, tail in (
         ("center", False, 0.01),
@@ -118,13 +133,13 @@ def collect(root, support_seed=42):
         def load(file, project=project):
             orig = read(file)
             im = np.rot90(orig, turn)
-            small, c, path, vs = extract(im, crop(im))
+            small, c, path, vs = extract(im)
             return small, observation(c, path, vs, project), orig.shape[:2]
 
         result = rp.evaluate(
             root,
             turn,
-            max(votes) / len(images),
+            rate,
             train,
             load,
             association_fn=association,
