@@ -209,6 +209,34 @@ def review_rows(rows, seed):
     return result
 
 
+def support_rows(rows, seed, *, mode="erase"):
+    records = read("pose_support")
+    if records.keys() != rows.keys():
+        raise ValueError("Unexpected support collections")
+    result = {}
+    for product, items in rows.items():
+        updated = {k: (n, [m[-1], m[-1]]) for k, (n, m) in items.items()}
+        record = records[product]
+        candidates = {} if record is None else record[mode]["images"]
+        for key, pair in candidates.items():
+            if key not in updated or pair.keys() != {"42", "7"}:
+                raise ValueError("Unexpected support proposal")
+            total, masks = updated[key]
+            for n, h, a in pair.values():
+                if (
+                    any(type(x) is not int for x in (n, h, a))
+                    or n != total
+                    or not 0 <= h <= min(n, a)
+                    or not 0 <= a <= 640**2
+                ):
+                    raise ValueError("Invalid support counts")
+            _, h, a = pair[str(seed)]
+            if a:
+                masks[1] = [h, a]
+        result[product] = updated
+    return result
+
+
 def surplus_rows(rows, seed, *, confirm=True, constant=False):
     records = read("pose_surplus")
     if records.keys() != rows.keys():
@@ -391,6 +419,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-offsets", action="store_true")
     parser.add_argument("--without-overlays", action="store_true")
     parser.add_argument("--without-surplus", action="store_true")
+    parser.add_argument("--without-support", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -415,6 +444,7 @@ if __name__ == "__main__":
         offsets=not args.without_offsets,
         overlays=not args.without_overlays,
         surplus=not args.without_surplus,
+        support=not args.without_support,
     )
     actual = {
         root.name: measure(root, model)
@@ -452,7 +482,8 @@ if __name__ == "__main__":
     if not args.without_exchanges:
         expected = exchange_rows(expected, args.seed, offsets=not args.without_offsets)
     if not args.without_surplus:
-        expected = surplus_rows(expected, args.seed)
+        review = surplus_rows if args.without_support else support_rows
+        expected = review(expected, args.seed)
     if not args.without_overlays:
         expected = overlay_rows(expected)
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

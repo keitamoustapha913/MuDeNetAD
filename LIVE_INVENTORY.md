@@ -687,6 +687,63 @@ python -m normal_parts.pose_transfer --surplus
 python -m normal_parts.pose_surplus_check "${roots[@]}"
 for seed in 42 7
 do
+    python -m normal_parts.live_composition_check --without-support "$seed" "${roots[@]}"
+done
+```
+
+## Learning to check the surface of an extra part
+
+The contour check protected a physically damaged photograph but also rejected four logical cases. In three, neighboring objects complicated the outline. In the fourth, both pose classifiers assigned a short part to the long class. On a structural case a smooth rod had a similar outline to a normal threaded component. This exposed two separate problems with trusting silhouette counts.
+
+We trained one-dimensional convolutional networks on narrow strips along automatically estimated part axes. Each position sees 17 samples across the part. Repeated healthy contours supply provisional lengths. We reverse direction, perturb the angle and shift the starting point to create a training task where the network must find which positions really belong to a part. We compare its probabilities with each learned length using soft Dice, then recount the types. Both networks must still agree on a single surplus with no shortage.
+
+A control using raw brightness accepted the smooth rod. We instead removed a moving average to emphasize local texture. We also added paired negatives by smoothing each strip along its length and labeling it empty. This is a deliberately engineered training exercise. Smooth material may be perfectly normal on other products.
+
+### Validation on normal bags
+
+The detector used 2,684 training views and 1,326 validation views before adding negatives. Several views came from the same photograph. The scores below compare the predicted interval with the provisional contour interval, so they do not measure localization against real defect annotations. Each cell gives seeds 42 / 7.
+
+| Training input | Mean soft Dice on clean views (%) | Mean predicted support on smoothed views (%) |
+|---|---:|---:|
+| Raw intensities | 92.39 / 92.95 | 64.00 / 63.51 |
+| Local texture | 93.34 / 93.38 | 8.59 / 5.59 |
+| Local texture with smoothed negatives | 92.60 / 92.85 | 1.90 / 1.15 |
+
+The added negatives slightly reduced agreement on clean views. They made the model much less likely to accept a smooth surface. We choose a cutoff that minimizes mistakes separating the original and smoothed validation intervals. On bags, the two cutoffs were 0.3074 and 0.2873. The smooth rod scored at most 0.272 in the first network. On logical photo 056 both networks preferred the short interval, correcting their earlier classification.
+
+### Real photographs and controlled additions
+
+The three neural controls below use the same estimated axes and learned width profiles. Raw and texture-only controls require at least the lowest agreement observed on a complete validation inventory. The final model uses the paired cutoff above. Using the earlier cutoff with the final network gave identical decisions on real bags.
+
+| Confirmation method | Mean logical bag Dice (%) | Pooled structural bag Dice (%) |
+|---|---:|---:|
+| Previous contour counts | 82.64 / 83.06 | 85.19 / 85.52 |
+| Raw intensities | 82.88 / 83.20 | 83.36 / 83.49 |
+| Local texture | 83.56 / 83.95 | 85.19 / 85.52 |
+| Local texture with smoothed negatives | 83.80 / 84.17 | 85.19 / 85.52 |
+
+The final network accepted 12 logical revisions, including the previous eight. All four additional revisions improved at each seed. Mean combined Dice per defective bag reached 80.81% / 81.21%. Across all five products the incremental audit matched 1,568 count triples per seed, retained all 15 pooled targets and left 575 healthy photos clear. Overall pooled Dice was 91.44% / 91.08% and mean Dice per defective image was 79.42% / 79.59%. Overlap remained 949 / 951 of 993. This is an improvement in outline accuracy on a familiar benchmark. All three archived proposal sets were independently recounted. A separate fit of the paired calibration reproduced all 12 selected records.
+
+The synthetic probe exposed a regression on smooth parts. It used the same two inventories and scene seeds as the earlier surplus check. Each run left all 40 complete scenes clear.
+
+| Method | Overlap out of 80 additions | Mean Dice including misses (%) |
+|---|---:|---:|
+| Previous contour counts | 80 | 87.16 / 87.01 |
+| Texture with smoothed negatives and minimum validation score | 72 | 78.43 / 78.28 |
+| Texture with smoothed negatives and paired calibration | 74 | 80.61 / 80.46 |
+
+The paired method found all 20 additions to the collection of identical parts. It missed two of 20 for each length in the three-length collection. For example, among the shortest additions the medium part in scenes 413 and 419 failed the first network's confidence check. The second network assigned it to the longest class. Uniform surfaces remain a limitation.
+
+The learned check replaces contour confirmation for surplus proposals when healthy examples support training and calibration. Otherwise the earlier contour check remains available. The initial candidate search, count logic and final outline projection remain engineered. The test failures informed the training task. Blind evaluation on unfamiliar products is still needed.
+
+Use `support=False` in `fit_scenes` for the preceding method. The first two commands reproduce the synthetic controls. The third emits the archive with validation scores and proposal counts. The loop checks the full pipeline.
+
+```bash
+python -m normal_parts.pose_transfer --support-floor
+python -m normal_parts.pose_transfer --support
+python -m normal_parts.pose_support_check "${roots[@]}"
+for seed in 42 7
+do
     python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
 done
 ```

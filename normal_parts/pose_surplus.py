@@ -6,7 +6,7 @@ from dataclasses import dataclass
 import cv2 as cv
 import numpy as np
 
-from . import extent_sets
+from . import extent_sets, pose_support
 from .length_completion import groups
 from .pose_shortfall import SEEDS, infer
 
@@ -56,6 +56,7 @@ class Surplus:
     expected: Counter
     widths: list
     limit: float
+    support: pose_support.Support | None = None
 
     @classmethod
     def fit(cls, revision, healthy):
@@ -72,19 +73,22 @@ class Surplus:
             return {}
         extra, _ = result
         model = self.revision.model
-        if confirm:
+        if confirm and self.support is None:
             contours = extent_sets.proposals(image, min_ratio=1.65)
             counts = Counter(k for k, _ in groups(contours, model.sizes))
             if counts[extra] != self.expected[extra] + 1:
                 return {}
-        aligned = self.revision.direction.orient(image, row)
+        aligned = pose_support.aligned(self.revision, image, row)
+        if confirm and self.support is not None:
+            aligned = self.support.classify(image, aligned, model.sizes, model.span)
+            if aligned is None or (revised := evidence(self.expected, aligned)) is None:
+                return {}
+            extra = revised[0]
         widths = self.widths
         if constant:
             widths = [np.full_like(w, model.span) for w in widths]
         masks = {}
         for s, poses in aligned.items():
-            if self.revision.offset is not None:
-                poses = self.revision.offset.correct(poses)
             masks[s] = render(image.shape[:2], poses, extra, model.sizes, widths)
         return masks
 

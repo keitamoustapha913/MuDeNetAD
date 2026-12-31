@@ -17,6 +17,7 @@ from . import (
     path_palette,
     pose_exchange,
     pose_shortfall,
+    pose_support,
     pose_surplus,
     repeat_detail,
     repeated_subparts,
@@ -224,6 +225,7 @@ class Composition:
         offsets=True,
         overlays=True,
         surplus=True,
+        support=True,
         inventory=None,
     ):
         small, held = batch(thumbnail, train), batch(thumbnail, valid)
@@ -292,6 +294,10 @@ class Composition:
                         surplus_model = pose_surplus.Surplus.fit(
                             revision, poses[2] + poses[3]
                         )
+                        if support:
+                            surplus_model.support = pose_support.Support.learn(
+                                revision, data, valid, poses[3]
+                            )
                         checks.append(
                             lambda image, prior: surplus_model.predict(
                                 image,

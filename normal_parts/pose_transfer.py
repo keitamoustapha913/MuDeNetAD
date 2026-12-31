@@ -53,8 +53,9 @@ def scene(seed, lengths, replacement=None, *, mark=None):
     return im, truth.astype(bool)
 
 
-def surplus_probe(lengths):
+def surplus_probe(lengths, *, support=False, paired=True):
     from .pose_exchange import Revision
+    from .pose_support import Support
     from .pose_surplus import Surplus
 
     train = [render(i, lengths) for i in range(32)]
@@ -65,6 +66,12 @@ def surplus_probe(lengths):
         raise ValueError("Could not learn synthetic inventory")
     revision = Revision.fit(data, trained, valid=valid)
     detector = Surplus.fit(revision, trained[2] + trained[3])
+    if support:
+        detector.support = Support.learn(
+            revision, data, valid, trained[3], paired=paired
+        )
+        if detector.support is None:
+            raise ValueError("No validation support")
     for extra in [None, *sorted(set(lengths))]:
         trials = []
         for i in range(20):
@@ -193,10 +200,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path)
     parser.add_argument("--surplus", action="store_true")
+    parser.add_argument("--support", action="store_true")
+    parser.add_argument("--support-floor", action="store_true")
     args = parser.parse_args()
-    if args.surplus:
+    if args.surplus or args.support or args.support_floor:
         for lengths in [(102, 102), (100, 130, 159)]:
-            for row in surplus_probe(lengths):
+            for row in surplus_probe(
+                lengths,
+                support=args.support or args.support_floor,
+                paired=not args.support_floor,
+            ):
                 print(json.dumps(row), flush=True)
         raise SystemExit
     if args.root:
