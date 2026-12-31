@@ -7,6 +7,7 @@ import numpy as np
 
 from . import (
     conserved_types,
+    live_shading,
     material_regions,
     material_residual,
     pair_spacing,
@@ -208,6 +209,7 @@ class Composition:
         final_review=True,
         learned_path=True,
         landmarks=True,
+        shading=True,
         inventory=None,
     ):
         small, held = batch(thumbnail, train), batch(thumbnail, valid)
@@ -250,6 +252,8 @@ class Composition:
             detail = repeat_detail.fit_images(train, valid, seed)
             if detail is not None:
                 checks.append(detail)
+        if shading and (check := live_shading.fit(train, valid, seed)) is not None:
+            checks.append(check)
         return cls(tuple(checks))
 
     def predict(self, image, prior):

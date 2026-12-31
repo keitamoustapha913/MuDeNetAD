@@ -29,6 +29,8 @@ from . import (
     path_palette_results,
     repeat_detail_results,
     row_partner_results,
+    surface_agreement_results,
+    surface_indent_results,
     texture_dominance_results,
     texture_expectation_results,
     texture_occupancy_results,
@@ -203,6 +205,24 @@ def review_rows(rows, seed):
     return result
 
 
+def shading_rows(rows, seed):
+    names = ("indent_plain", "indent_results", "indent_partners", f"agreement_{seed}")
+    stages = [
+        json.loads(Path(f"normal_parts_surface_{name}.json").read_text())
+        for name in names
+    ]
+    if any(record.keys() != rows.keys() for record in stages):
+        raise ValueError("Unexpected shading collections")
+    result = {}
+    for product, items in rows.items():
+        plain, indent, partners, agreement = (record[product] for record in stages)
+        if (agreement is None) != (plain is None):
+            raise ValueError("Inconsistent surface selection")
+        earlier = surface_indent_results.compare(items, plain, indent, partners, seed)
+        result[product] = surface_agreement_results.compare(earlier, agreement)
+    return result
+
+
 def landmark_rows(rows, seed):
     records = read("repeat_detail")
     if records.keys() != rows.keys():
@@ -260,6 +280,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-review", action="store_true")
     parser.add_argument("--without-learned-path", action="store_true")
     parser.add_argument("--without-landmarks", action="store_true")
+    parser.add_argument("--without-shading", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -276,6 +297,7 @@ if __name__ == "__main__":
         final_review=not args.without_review,
         learned_path=not args.without_learned_path,
         landmarks=not args.without_landmarks,
+        shading=not args.without_shading,
     )
     actual = {
         root.name: measure(root, model)
@@ -302,4 +324,6 @@ if __name__ == "__main__":
         expected = path_rows(expected, args.seed)
     if not args.without_landmarks:
         expected = landmark_rows(expected, args.seed)
+    if not args.without_shading:
+        expected = shading_rows(expected, args.seed)
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

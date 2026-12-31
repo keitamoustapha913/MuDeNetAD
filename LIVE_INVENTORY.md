@@ -127,7 +127,7 @@ Run the full comparison through this stage with the same roots and environment a
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture --without-lengths --without-surfaces "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture --without-lengths --without-surfaces "$seed" "${roots[@]}"
 done
 ```
 
@@ -163,7 +163,7 @@ Use the same environment and collection order as above. The default `fit_scenes`
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture --without-surfaces "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture --without-surfaces "$seed" "${roots[@]}"
 done
 ```
 
@@ -191,7 +191,7 @@ Run the comparison from healthy photographs with the environment and roots above
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture "$seed" "${roots[@]}"
 done
 ```
 
@@ -216,7 +216,7 @@ To reproduce the comparison use the same environment and collection order. Pass 
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial "$seed" "${roots[@]}"
 done
 ```
 
@@ -240,7 +240,7 @@ Use the same environment and collection order. Set `radial=False` in `fit_scenes
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines "$seed" "${roots[@]}"
 done
 ```
 
@@ -270,7 +270,7 @@ To run the additional comparison against saved experiments use the following loo
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-landmarks --without-learned-path --without-review --without-relationships --without-context "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context "$seed" "${roots[@]}"
 done
 ```
 
@@ -307,8 +307,8 @@ To compare the two stages use the same collection order and environment. The fir
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-landmarks --without-learned-path --without-review --without-relationships "$seed" "${roots[@]}"
-    python -m normal_parts.live_composition_check --without-landmarks --without-learned-path --without-review "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-shading --without-landmarks --without-learned-path --without-review --without-relationships "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-shading --without-landmarks --without-learned-path --without-review "$seed" "${roots[@]}"
 done
 ```
 
@@ -368,6 +368,41 @@ Use the same roots and environment as above to audit the full pipeline. For revi
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-shading "$seed" "${roots[@]}"
 done
 ```
+
+## Learning to recognize damage on recurring materials
+
+The detector returned no pixels for 42 / 41 of 90 damaged boxes. Their median annotated areas were 1,360.5 / 1,420 pixels versus 5,009.5 / 4,439 for cases with overlap. They accounted for only 7.85% / 7.78% of annotated structural pixels. The direct evaluator now distinguishes empty masks from nonempty masks that missed the defect entirely. Its area statistics count annotated pixels on the evaluation grid using one area per photo.
+
+We grouped missed photos by which automatically discovered material contained a majority of the defective pixels. Thirty misses in each run fell in the region the synthetic training exercise selected. Another 10 / 9 fell in the other region. Neither region had a majority in the remaining two photos per seed. The test masks were used for this diagnosis only.
+
+The new check selects a recurring region by comparing how reliably a classifier recognizes artificial edits in held-out healthy patches. Training on synthetic dents adds realistic changes in shading along an edge. Two networks learn independently. The detector averages their responses, adds local texture and compares the strongest responses at three scales with healthy validation peaks. A model trained with ordinary synthetic changes supplies a fallback when this gives no outline. Existing predictions always take priority.
+
+The selection exercise uses seed 42. The shading models use seeds 42 and 13 or 7 and 91. The scoring rules and order are still engineered. To disable this check use `shading=False` in `fit_scenes`. The two commands below compare freshly measured counts with archived experiments and evaluate directly without archived predictions, respectively.
+
+```bash
+for seed in 42 7
+do
+    python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
+    python -m normal_parts.live_evaluate "$seed" "${roots[@]}"
+done
+```
+
+### Incremental comparison
+
+The seed 42 model trained from healthy box photographs matched the archived count triples on all 275 box photographs before fusion. Applying these predictions only to empty masks matched the selected replay over 1,568 photographs. The seed 7 column below uses the archived shading comparison while its independent fit runs. The benchmark informed development.
+
+| Measurement | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Box logical overlap | 83 of 83 | 83 of 83 |
+| Box structural overlap | 54 of 90 | 55 of 90 |
+| Box pooled logical Dice (%) | 89.60 | 89.69 |
+| Box pooled structural Dice (%) | 87.25 | 87.30 |
+| Box mean structural Dice (%) | 44.13 | 44.97 |
+| All products with any overlap | 933 of 993 | 933 of 993 |
+| Mean combined Dice per photo (%) | 77.36 | 77.33 |
+| Healthy alarms | 0 of 575 | 0 of 575 |
+
+Both comparisons added four logical and six physical cases and passed all 15 pooled thresholds. The remaining 36 / 35 missed damaged boxes include 24 in the selected material. Extending inspection to the other region alone cannot resolve most of those misses.

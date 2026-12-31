@@ -47,6 +47,7 @@ class CompositionTests(unittest.TestCase):
                 final_review=False,
                 learned_path=False,
                 landmarks=False,
+                shading=False,
             )
         self.assertFalse(model.checks)
 
@@ -114,3 +115,18 @@ class CompositionTests(unittest.TestCase):
             self.assertRaisesRegex(ValueError, "landmark collections"),
         ):
             audit.landmark_rows({"p": {}}, 7)
+
+    def test_shading_rejects_different_material_selection(self):
+        with (
+            patch.object(
+                audit.Path, "read_text", side_effect=['{"p":null}'] * 3 + ['{"p":{}}']
+            ),
+            self.assertRaisesRegex(ValueError, "surface selection"),
+        ):
+            audit.shading_rows({"p": {}}, 7)
+
+    def test_shading_keeps_previous_mask_on_ineligible_collection(self):
+        previous = {"p": {"a": (8, [[0, 0], [4, 9]])}}
+        with patch.object(audit.Path, "read_text", return_value='{"p":null}'):
+            rows = audit.shading_rows(previous, 42)
+        self.assertEqual(rows["p"]["a"][1][-1], [4, 9])
