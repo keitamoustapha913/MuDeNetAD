@@ -28,6 +28,8 @@ The [pair experiment](POSE_PAIR.md) found two bags where a nearby object made a 
 
 Both models vote on the same alarms. All 15 pooled thresholds passed, with no change in structural predictions and no alarms on 575 healthy products. The check still relies on an engineered test for a continuous bright strip. The result uses previous saved counts and benchmark feedback. A new fit reproduced the pair archive exactly.
 
+We then [replaced the bright-strip decision with a learned score](POSE_TRACE.md). The network learned from provisional short and long examples. When the sampled intensities were inverted and the network was retrained, it kept the same joint decisions. The full pipeline retained the pixel counts above. Used alone, this optional neural check located 33 logical bags compared with 37 for the brightness rule. Earlier stages already covered the four differences. The contrast experiment held the original component positions fixed.
+
 ## Missing-part experiment
 
 The [new count check](POSE_SHORTFALL.md) learned how many separate elongated parts the pose networks can reliably find in healthy examples. Both models found only one in screw bag 085. The new stage used the area where those parts usually move to outline the missing part’s possible location. It also recovered 081 in the run that previously missed it. Both versions now locate 132 of 137 logical bags. Only screw bags qualified for this check.

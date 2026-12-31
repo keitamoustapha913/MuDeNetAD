@@ -47,8 +47,8 @@ def prefix(gray, proposal, sizes, reference, net):
     ]
 
 
-def support(gray, proposal, sizes):
-    """Measure the weakest stretch along the best plausible long axis."""
+def traces(gray, proposal, sizes):
+    """Sample possible long axes around a proposed pose."""
     kind, _, origin, axis, _ = proposal
     center = origin + axis * sizes[kind] / 2
     t, u, v = np.mgrid[-4:5, -2:3, -5:6].reshape(3, -1)
@@ -63,7 +63,12 @@ def support(gray, proposal, sizes):
         start[:, None]
         + ax[:, None] * np.linspace(0.025, 0.975, 60)[None, :, None] * sizes[-1]
     )
-    stripe = cv.remap(gray, grid.astype("f"), None, cv.INTER_LINEAR).astype("f")
+    return cv.remap(gray, grid.astype("f"), None, cv.INTER_LINEAR)
+
+
+def support(gray, proposal, sizes):
+    """Measure the weakest stretch along the best plausible long axis."""
+    stripe = traces(gray, proposal, sizes).astype("f")
     smooth = cv.blur(stripe, (5, 1))
     return float(smooth.min(1).max())
 
@@ -76,6 +81,14 @@ def evidence(gray, observations, sizes):
     }
 
 
+def outlines(gray, poses, sizes, reference, span, net):
+    choices = [prefix(gray, q, sizes, reference, net) for q in poses[:2]]
+    return [
+        render(parts, sizes, [0, 0], [1, 1], span, gray.shape)
+        for parts in zip(*choices, strict=True)
+    ]
+
+
 def proposals(gray, observations, params):
     sizes, reference, span, nets, limits = params
     values = evidence(gray, observations, sizes)
@@ -83,13 +96,7 @@ def proposals(gray, observations, params):
     for s, value in values.items():
         if value >= limits[s]:
             continue
-        choices = [
-            prefix(gray, q, sizes, reference, nets[s]) for q in observations[s][:2]
-        ]
-        masks[s] = [
-            render(parts, sizes, [0, 0], [1, 1], span, gray.shape)
-            for parts in zip(*choices, strict=True)
-        ]
+        masks[s] = outlines(gray, observations[s], sizes, reference, span, nets[s])
     return values, masks
 
 
