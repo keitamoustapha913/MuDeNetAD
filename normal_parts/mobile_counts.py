@@ -310,8 +310,12 @@ def masks(shape, points, prob, spec, calibration):
 
 
 def gray(path):
+    return gray_image(read(path))
+
+
+def gray_image(image):
     return cv.cvtColor(
-        cv.resize(read(path), None, fx=0.5, fy=0.5, interpolation=cv.INTER_AREA),
+        cv.resize(image, None, fx=0.5, fy=0.5, interpolation=cv.INTER_AREA),
         cv.COLOR_BGR2GRAY,
     )
 

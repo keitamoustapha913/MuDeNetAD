@@ -152,16 +152,7 @@ def masks_for(P, M, shape):
     ]
 
 
-def collect(root, seed, train=None, images=None):
-    loader = grid_loader(root, train, images)
-    if loader is None:
-        return None
-    paths, load = loader
-    normal = load("train")
-    grid = normal_grid(normal)
-    if grid is None:
-        return None
-    xy, _, model = grid
+def fit_extension(normal, val, xy, model, seed):
     geo = geometry(model)
     if geo is None:
         return None
@@ -173,10 +164,27 @@ def collect(root, seed, train=None, images=None):
         [5.0]
         + [
             v[0]
-            for group in (batch, samples(load("val"), xy, geo))
+            for group in (batch, samples(val, xy, geo))
             for v in score_batch(group, net).values()
         ]
     )
+    return geo, net, limit, len(batch[1])
+
+
+def collect(root, seed, train=None, images=None):
+    loader = grid_loader(root, train, images)
+    if loader is None:
+        return None
+    paths, load = loader
+    normal = load("train")
+    grid = normal_grid(normal)
+    if grid is None:
+        return None
+    xy, _, model = grid
+    fitted = fit_extension(normal, load("val"), xy, model, seed)
+    if fitted is None:
+        return None
+    geo, net, limit, examples = fitted
     records = {}
     for g in GROUPS:
         files = paths(g)
@@ -202,7 +210,7 @@ def collect(root, seed, train=None, images=None):
                 int(truth.sum()),
                 [count(m, truth)[1:] for m in masks],
             ]
-    return {"limit": limit, "examples": len(batch[1]), "images": records}
+    return {"limit": limit, "examples": examples, "images": records}
 
 
 if __name__ == "__main__":

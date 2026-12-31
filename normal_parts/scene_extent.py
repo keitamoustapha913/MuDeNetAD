@@ -88,7 +88,7 @@ def fit(x, y, seed):
     return predict
 
 
-def detect(train, val, tests, seed):
+def learn(train, val, seed):
     geo = geometry(train)
     if geo is None:
         return None
@@ -112,6 +112,14 @@ def detect(train, val, tests, seed):
     low = healthy[:, 0].min() * 0.75
     high = max(0.0, healthy[:, 1].max())
     empty = healthy[:, 2].min() * 0.1
+    return [float(low), float(high), float(empty)], scores
+
+
+def detect(train, val, tests, seed):
+    fitted = learn(train, val, seed)
+    if fitted is None:
+        return None
+    (low, high, empty), scores = fitted
     alarms = {}
     for g, batch in tests.items():
         for i, (r, logit, amount) in enumerate(scores(batch)):

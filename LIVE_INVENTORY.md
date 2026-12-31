@@ -1,0 +1,79 @@
+# Rebuilding the five-product detector from photographs
+
+The historical benchmark combines many experiments by reading saved counts. A count can tell us how much a prediction overlapped a defect. It cannot tell us where to draw the next prediction. The new image pipeline learns from healthy training and validation photographs and returns a boolean mask on a 640-pixel long edge. Only the audit reads saved predictions and annotations.
+
+## What the inspector learns
+
+1. A landmark detector searches for recurring parts. A network trained on layouts from the other collections predicts a single hidden landmark. Healthy validation photos calibrate how much to trust it. A separate network practices reconstructing multiple missing parts from partial layouts.
+2. When there is no missing-part warning, the inspector checks whether a part agrees with its surroundings. On the bottle collection, it learned that a small region and its surroundings predict one another.
+3. For moving objects, it learns typical counts and checks for surviving fragments before treating a shortage as a missing object. A different network learns which materials belong in recurring regions.
+4. Two more checks look for a depleted material within a region and an unusually compact or empty arrangement across the photograph. The latter can mark the entire frame. Large masks strongly influence pooled Dice.
+5. The repeated array checks look for a regular lattice in the mean healthy image. On these five collections only the pushpin tray qualified. The detector learns normal occupancy, aligns repeated shapes and uses synthetic breaks to predict missing material. It also checks thin extensions, unfamiliar colors, fragment boundaries and bent paths.
+
+The source order matters for training the transferred scorer. No product names or annotated coordinates enter the prediction rules. The rules for selecting and combining these models are still engineered. All five collections have contributed to development.
+
+## Reproduction
+
+From the repository root in the vision environment, use the following order.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+roots=(~/Downloads/juice_bottle .artifacts/cross/{breakfast_box,screw_bag} .artifacts/five/{pushpins,splicing_connectors})
+for seed in 42 7
+do
+    python -m normal_parts.live_inventory_check "$seed" "${roots[@]}"
+    python -m normal_parts.live_grid_check "$seed" "${roots[@]}"
+done
+```
+
+The first command measures the inventory and whole-scene stages. The second runs the repeated array checks directly after those stages. The audit compares the number of annotated pixels, predicted pixels and correct pixels on every photograph, including empty outputs. Each predicted mask passes through a lossless PNG round trip. Matching counts do not guarantee identical contours.
+
+To inspect a new photo from a collection, fit once and keep the returned models. The following example takes the five roots in the order above and an image from the fourth collection. The index selects the fitted model for the same camera and product.
+
+```python
+import sys
+from pathlib import Path
+import cv2 as cv
+import torch
+from normal_parts.data import read
+from normal_parts.live_scene import fit_scenes
+
+cv.setNumThreads(1)
+torch.set_num_threads(1)
+roots = list(map(Path, sys.argv[1:6]))
+models = fit_scenes(roots, seed=42)
+mask = models[3].predict(read(Path(sys.argv[6])))
+```
+
+## Fresh results from 1,568 photographs
+
+The table shows pooled combined Dice and the number of defective photographs with any overlap. Each pair lists seeds 42 and 7. These are measurements from the newly connected subset of the experiments.
+
+| Stage | Combined Dice | Defects touched out of 993 |
+|---|---:|---:|
+| Inventory and material coverage | 51.40% / 53.68% | 209 / 220 |
+| Also check mixtures and whole scenes | 65.46% / 67.59% | 245 / 257 |
+| Also check repeated arrays | 67.25% / 69.14% | 380 / 389 |
+
+| Collection after these checks | Logical Dice | Structural Dice | Combined Dice |
+|---|---:|---:|---:|
+| Juice bottle | 44.44% / 44.52% | 0.10% / 0.00% | 39.79% / 40.30% |
+| Breakfast box | 79.67% / 80.74% | 60.16% / 60.16% | 75.53% / 76.41% |
+| Screw bag | 59.91% / 64.60% | 1.80% / 2.00% | 55.68% / 60.82% |
+| Pushpins | 94.16% / 94.23% | 85.16% / 85.36% | 94.02% / 94.09% |
+| Splicing connectors | 79.05% / 78.99% | 5.45% / 39.23% | 76.53% / 77.32% |
+| **All** | **70.70% / 72.23%** | **36.39% / 40.30%** | **67.25% / 69.14%** |
+
+The three stages matched the corresponding replay counts on every photograph. Run 42 left all 575 healthy images clear. Run 7 marked 4,952 pixels on healthy screw bag 012. Its detector accepted a fifth object with score 1.987 against a cutoff of 1.931. Requiring all extra objects to exceed the highest spare peak in the healthy calibration data would remove that alarm. The archived control also loses five overlapping logical warnings on screw bags in run 7. The live model retains the original rule pending stronger evidence.
+
+## How much of the pushpin result is reproducible?
+
+The initial layout model learned 15 positions. It touched only 37 / 40 of 172 defective trays. The repeated array checks reached all 91 logical and 81 structural cases in both runs. The 138 healthy trays stayed clear. Starting with an empty mask also reproduced every pushpin count in the final edge-agreement replay. Mean structural Dice per damaged photo was 80.65% / 80.89%, so some outlines still need work.
+
+To check the repeated array model independently, run the following command for each seed. It tries every collection, evaluates eligible ones without a prior mask and compares them with both the isolated stages and the final replay.
+
+```bash
+python -m normal_parts.live_grid_check --grid-only 42 "${roots[@]}"
+```
+
+The other four collections still need additional stages. This run skips the intervening checks for moving objects, variants, connected parts and material damage, as well as the [later review](LIVE_REVIEW.md). The [historical five-product scores](FIVE_PRODUCT_PROGRESS.md) remain retrospective. Testing on the same images used during development cannot establish performance on unseen products.

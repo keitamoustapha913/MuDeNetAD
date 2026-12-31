@@ -135,16 +135,7 @@ def draw(path, M, axis, shape):
     return masks
 
 
-def collect(root, train=None, images=None):
-    loader = grid_loader(root, train, images)
-    if loader is None:
-        return None
-    paths, load = loader
-    normal = load("train")
-    grid = normal_grid(normal)
-    if grid is None:
-        return None
-    xy, _, model = grid
+def fit_path(normal, val, xy, model):
     geo = geometry(model)
     if geo is None:
         return None
@@ -159,46 +150,67 @@ def collect(root, train=None, images=None):
     if weights is None:
         return None
     limits = np.zeros(2)
-    for data in (batch, observe(load("val"))):
+    for data in (batch, observe(val)):
         if data is not None:
             a, b, _ = scores(data, weights)
             limits = np.maximum(limits, [1.5 * a.max(), 2 * b.max()])
     limits = np.maximum(limits, [1.0, 1.0])
+    return geo, weights, limits
+
+
+def proposals(ims, xy, model, fitted):
+    geo, weights, limits = fitted
+    selected = {}
+    data = measure(ims, xy, geo, model[0])
+    if data is None:
+        return selected
+    rows, traces = data[:2]
+    a, b, axis = scores(data, weights)
+    ratios = np.maximum(a / limits[0], b / limits[1])
+    for k in np.argsort(ratios)[::-1]:
+        if ratios[k] <= 1:
+            break
+        i, _, M = rows[k]
+        if i in selected or abs(traces[k, 0]) > 3:
+            continue
+        im = ims[i]
+        start, center, length, *_ = geo
+        x, y = M[:, :2] @ [center - start, round(0.75 * length)] + M[:, 2]
+        cell = next(
+            (c for c in sections(im, xy)[0] if c[0] <= x < c[2] and c[1] <= y < c[3]),
+            None,
+        )
+        if cell is None:
+            continue
+        l, t, r, bot = cell
+        if (np.ptp(im[t:bot, l:r], 2) > 65).sum() > 1.5 * model[0].sum():
+            continue
+        opts = draw(traces[k], M, axis[k], tuple(2 * n for n in im.shape[:2]))
+        selected[i] = a[k], b[k], opts
+    return selected
+
+
+def collect(root, train=None, images=None):
+    loader = grid_loader(root, train, images)
+    if loader is None:
+        return None
+    paths, load = loader
+    normal = load("train")
+    grid = normal_grid(normal)
+    if grid is None:
+        return None
+    xy, _, model = grid
+    fitted = fit_path(normal, load("val"), xy, model)
+    if fitted is None:
+        return None
+    limits = fitted[-1]
     records = {}
     for g in GROUPS:
         files = paths(g)
         ims = load(g)
-        data = observe(ims)
-        if data is None:
-            continue
-        rows, traces = data[:2]
-        a, b, axis = scores(data, weights)
-        ratios = np.maximum(a / limits[0], b / limits[1])
-        for k in np.argsort(ratios)[::-1]:
-            if ratios[k] <= 1:
-                break
-            i, _, M = rows[k]
+        for i, (offset, curve, opts) in proposals(ims, xy, model, fitted).items():
             path = files[i]
             key = g + "/" + path.stem
-            if key in records or abs(traces[k, 0]) > 3:
-                continue
-            im = ims[i]
-            start, center, length, *_ = geo
-            x, y = M[:, :2] @ [center - start, round(0.75 * length)] + M[:, 2]
-            cell = next(
-                (
-                    c
-                    for c in sections(im, xy)[0]
-                    if c[0] <= x < c[2] and c[1] <= y < c[3]
-                ),
-                None,
-            )
-            if cell is None:
-                continue
-            l, t, r, bot = cell
-            if (np.ptp(im[t:bot, l:r], 2) > 65).sum() > 1.5 * model[0].sum():
-                continue
-            opts = draw(traces[k], M, axis[k], tuple(2 * n for n in im.shape[:2]))
             shape = read(path).shape[:2]
             truth = (
                 np.zeros(shape, bool)
@@ -211,8 +223,8 @@ def collect(root, train=None, images=None):
                 for m in opts
             ]
             records[key] = [
-                float(a[k]),
-                float(b[k]),
+                float(offset),
+                float(curve),
                 int(truth.sum()),
                 [count(m, truth)[1:] for m in masks],
             ]

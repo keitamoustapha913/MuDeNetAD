@@ -1,0 +1,53 @@
+"""Combine shortages within learned regions with changes to the whole layout."""
+
+from dataclasses import dataclass
+
+import numpy as np
+
+from . import mixture_shortage, scene_extent
+from .area_landmarks import thumbnail
+from .data import load_normals
+from .live_grid import Grid
+from .live_inventory import Inventory, learn
+
+
+@dataclass
+class Scene:
+    inventory: Inventory
+    shortage: object
+    extent: tuple | None
+    grid: Grid | None = None
+
+    @classmethod
+    def fit(cls, root, inventory, seed):
+        def images(split):
+            return np.stack(
+                [thumbnail(im) for im in load_normals(root / split / "good")]
+            )
+
+        return cls(
+            inventory,
+            mixture_shortage.inspector(root, seed),
+            scene_extent.learn(images("train"), images("validation"), seed),
+        )
+
+    def predict(self, image):
+        mask = self.shortage(image, self.inventory.predict(image))
+        if self.extent is not None:
+            (_, high, empty), score = self.extent
+            _, logit, amount = score(thumbnail(image)[None])[0]
+            if logit > high or (amount < empty and mask.sum() < mask.size / 2):
+                mask = np.ones_like(mask)
+        return self.grid.predict(image, mask) if self.grid is not None else mask
+
+
+def fit_scenes(roots, seed):
+    roots = list(roots)
+    inventories = learn(roots, seed)
+    models = [
+        Scene.fit(root, inventory, seed)
+        for root, inventory in zip(roots, inventories, strict=True)
+    ]
+    for root, scene in zip(roots, models, strict=True):
+        scene.grid = Grid.learn(root, seed)
+    return models
