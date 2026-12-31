@@ -2843,3 +2843,36 @@ python -m normal_parts.path_frame "${roots[@]}" | cmp - normal_parts_path_frame_
 python -m normal_parts.path_frame_results "${roots[@]}"
 python -m unittest tests.test_path_frame tests.test_texture_partner tests.test_row_partner tests.test_texture_supports tests.test_texture_occupancy
 ```
+
+## Learning how edges change around local damage
+
+The previous stage completely missed 36 / 37 of 90 damaged breakfast boxes. Several defects were cuts or dents on fruit. A smooth curve and a split can contain similar colors. At the two sides of a split the brightness can rise and fall sharply along the same axis. Averaging the signed gradients alone can hide this pattern.
+
+The [new experiment](normal_parts/surface_coherence.py) measures both the agreement of gradient directions and the agreement of their axes, so opposing edges can still contribute. Four neighborhood sizes supply color, contrast, edge strength and alignment. The local variant adds separate color channel changes and differences between those changes. The region selector uses the same normal-image procedure on all five products. Only breakfast boxes qualified.
+
+We drew 1,536 normal samples per training image. We also took 2,600 patches of 96 by 96 pixels from healthy examples and simulated splits and uneven shading. A classifier learns to distinguish samples on edited areas from healthy samples. Both optimizer seeds use the same synthetic examples generated with seed 42. Each model sees only healthy source images during fitting and calibration.
+
+The broad score averages positive responses across nine grid cells per side. The local color score uses three. We compare their peaks to the respective maximum on 62 healthy validation images. In the second run, healthy test image 053 exceeded the broad limit by 1.15%. After seeing this failure we added a 5% margin to the broad check. If it abstains, the local check can still act. Both leave any existing nonempty mask untouched. The wide outline takes the connected region around the peak above 30% of its score, the tight one uses 60%. Both are restricted to the selected region.
+
+| Breakfast box check | Mean structural Dice (%) | Pooled structural Dice (%) | Damaged photos with overlap out of 90 | Healthy alarms out of 102 |
+|---|---:|---:|---:|---:|
+| Previous | 43.64 / 43.31 | 87.355 / 87.353 | 54 / 53 | 0 / 0 |
+| Broad alone without margin | 44.85 / 44.98 | 87.371 / 87.369 | 56 / 57 | 0 / 1 |
+| Local color alone | 45.15 / 44.95 | 87.396 / 87.431 | 56 / 56 | 0 / 0 |
+| Both with margin, tight | 44.86 / 45.25 | 87.376 / 87.459 | 57 / 58 | 0 / 0 |
+| Both with margin, wide | 45.56 / 45.64 | 87.380 / 87.435 | 57 / 58 | 0 / 0 |
+
+Pairs show seeds 42 / 7. We retained the wider outline for its higher mean per damaged image. Both runs recovered photos 019, 045 and 056. Seed 7 also recovered 030 and 036. On 030 the detector overlapped only 1,795 of 19,010 defective pixels. An overlap alone can still leave much of the defect unexplained.
+
+The [recount](normal_parts/surface_coherence_results.py) starts from the texture support baseline, retaining the earlier color-based connection check. It uses saved counts for earlier stages. Both runs passed all 15 pooled thresholds, left logical scores unchanged and flagged none of the 575 healthy test images. Across 432 damaged products, mean structural Dice increased from 66.07 / 66.29% to 66.47 / 66.78%. Training the two surface checks again gave the same proposal identifiers, areas and overlaps. Raw peak scores differed by up to 0.000014. The verifier allows 0.0001 absolute score drift and requires exact decisions and counts.
+
+We also fitted the live inspector again and checked all 275 breakfast box photos at each seed. On previously empty predictions the returned mask areas and overlaps matched the recount. For nonempty predictions we used placeholder masks of the saved areas and verified that the inspector returned them unchanged.
+
+These are retrospective results. Benchmark feedback informed the window sizes, margin and choice of outline. The two variants differ in both their input features and their window sizes, so the comparison cannot isolate the effect of color alone.
+
+```bash
+python -m normal_parts.surface_coherence "${roots[@]}" --verify normal_parts_surface_coherence_results.json
+python -m normal_parts.surface_coherence "${roots[@]}" --chromatic --window 3 --verify normal_parts_surface_chromatic_results.json
+python -m normal_parts.surface_coherence_results "${roots[@]}"
+python -m unittest tests.test_surface_coherence tests.test_change_regions tests.test_change_support tests.test_texture_supports
+```
