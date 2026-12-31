@@ -12,7 +12,7 @@ import torch
 from localization_metrics import load_mask
 
 from .data import load_normals, read
-from .mark_context import SurfaceContext, rings
+from .mark_context import SurfaceContext, rings, supported
 from .mark_contrast import proposals
 from .mark_frame import MarkFrame
 from .material_marks import discover
@@ -50,7 +50,30 @@ def evaluate(scores, groups, inside, focus):
     return results
 
 
-def audit(root, focus, seeds=SEEDS):
+def coverage(scores, groups, inside, complete):
+    """Count photos with a correct or misplaced center separately for each fit."""
+    good = groups == "good"
+    defects = ~good
+
+    def count(eligible):
+        selected = (scores > 1) & eligible
+        out = {
+            "centers": int((eligible & inside).sum()),
+            "reachable": 0,
+            "correct": 0,
+            "misplaced": 0,
+        }
+        for name in np.unique(groups[defects]):
+            photo = groups == name
+            out["reachable"] += int((photo & eligible & inside).any())
+            out["correct"] += int(selected[:, photo & inside].any(1).sum())
+            out["misplaced"] += int(selected[:, photo & ~inside].any(1).sum())
+        return out
+
+    return {"all": count(np.ones_like(complete)), "supported": count(complete)}
+
+
+def audit(root, focus, seeds=SEEDS, *, support=False):
     train = load_normals(root / "train/good")
     frame = MarkFrame.fit(train)
     train = frame.training(train)
@@ -65,13 +88,15 @@ def audit(root, focus, seeds=SEEDS):
     valid = profiles(
         frame.align(im)[0] for im in load_normals(root / "validation/good")
     )
-    samples, groups, inside = [], [], []
+    samples, groups, inside, complete = [], [], [], []
     for group in ("good", "structural_anomalies"):
         for path in sorted((root / "test" / group).glob("*.png")):
             image = read(path)
             aligned, turns = frame.align(image)
             hits = proposals(aligned, region)
             samples.append(rings(aligned, hits))
+            if support:
+                complete.extend(supported(region[0], hit) for hit in hits)
             if group == "good":
                 groups.extend([group] * len(hits))
                 inside.extend([False] * len(hits))
@@ -86,20 +111,28 @@ def audit(root, focus, seeds=SEEDS):
         if model is None:
             raise ValueError(f"No calibrated model at seed {seed}")
         scores.append(model.scores(features) / model.limit)
+    if support:
+        return coverage(
+            np.stack(scores), np.array(groups), np.array(inside), np.array(complete)
+        )
     return evaluate(np.stack(scores), np.array(groups), np.array(inside), focus)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    parser.add_argument("focus")
-    parser.add_argument("--additional", action="store_true")
+    parser.add_argument("focus", nargs="?")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--additional", action="store_true")
+    mode.add_argument("--support", action="store_true")
     args = parser.parse_args()
+    if not args.support and not args.focus:
+        parser.error("Provide a focus image for the seed study")
     cv.setNumThreads(1)
     torch.set_num_threads(1)
+    seeds = (
+        SEEDS + ADDITIONAL if args.support else ADDITIONAL if args.additional else SEEDS
+    )
     print(
-        json.dumps(
-            audit(args.root, args.focus, ADDITIONAL if args.additional else SEEDS),
-            indent=2,
-        )
+        json.dumps(audit(args.root, args.focus, seeds, support=args.support), indent=2)
     )

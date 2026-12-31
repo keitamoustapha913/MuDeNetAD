@@ -45,7 +45,7 @@ Use the environment and ordered roots in [the five-product setup](LIVE_INVENTORY
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.mark_context_check "$seed" "${roots[@]}" --single
+    python -m normal_parts.mark_context_check "$seed" "${roots[@]}" --single --allow-partial
     python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
 done
 python -m unittest tests.test_mark_context tests.test_mark_prediction

@@ -36,8 +36,8 @@ python -m normal_parts.mark_context_stability "${roots[1]}" 061
 python -m normal_parts.mark_context_stability "${roots[1]}" 061 --additional
 for seed in 42 7
 do
-    python -m normal_parts.mark_context_check "$seed" "${roots[1]}" --single
-    python -m normal_parts.mark_context_check "$seed" "${roots[1]}"
+    python -m normal_parts.mark_context_check "$seed" "${roots[1]}" --single --allow-partial
+    python -m normal_parts.mark_context_check "$seed" "${roots[1]}" --allow-partial
 done
 python -m unittest tests.test_mark_context
 ```

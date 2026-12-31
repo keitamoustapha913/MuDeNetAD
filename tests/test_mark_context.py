@@ -5,7 +5,7 @@ import numpy as np
 import torch
 
 from normal_parts import mark_context as mc
-from normal_parts.mark_context_stability import evaluate
+from normal_parts.mark_context_stability import coverage, evaluate
 from normal_parts.mark_prediction import RepeatedError
 
 
@@ -66,12 +66,37 @@ class SurfaceContextTests(unittest.TestCase):
         model = mc.SurfaceContext(None, None, None, 2)
         self.area[:, 64:] = False
         with patch.object(model, "scores", return_value=np.array([3])):
-            result = model.mask(self.image, [self.hit], self.area)
+            self.assertFalse(model.mask(self.image, [self.hit], self.area).any())
+            result = model.mask(self.image, [self.hit], self.area, allow_partial=True)
         self.assertEqual(result.sum(), 72)
         self.assertFalse(result[~self.area].any())
         self.assertFalse(mc.outline(self.image, self.hit, np.full(3, 200))[40, 69])
         with patch.object(model, "scores", return_value=np.array([2])):
-            self.assertFalse(model.mask(self.image, [self.hit], self.area).any())
+            self.assertFalse(
+                model.mask(self.image, [self.hit], np.ones_like(self.area)).any()
+            )
+
+    def test_support_uses_disk_including_the_circumference(self):
+        self.area[30, 50] = False
+        self.assertTrue(mc.supported(self.area, self.hit))
+        self.area[40, 50] = False
+        self.assertFalse(mc.supported(self.area, self.hit))
+        self.assertFalse(mc.supported(self.area, ((9, 40, 0), self.hit[1])))
+
+    def test_coverage_counts_both_correct_and_misplaced_on_one_photo(self):
+        stats = coverage(
+            np.array([[2, 2, 2, 2]]),
+            np.array(["good", "a", "a", "a"]),
+            np.array([False, True, True, False]),
+            np.array([True, True, False, False]),
+        )
+        self.assertEqual(
+            stats["all"], {"centers": 2, "reachable": 1, "correct": 1, "misplaced": 1}
+        )
+        self.assertEqual(
+            stats["supported"],
+            {"centers": 1, "reachable": 1, "correct": 1, "misplaced": 0},
+        )
 
     def test_context_only_reviews_empty_masks_after_weak_peak(self):
         context = Mock()

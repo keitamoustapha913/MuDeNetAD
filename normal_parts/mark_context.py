@@ -52,6 +52,18 @@ def contrast(features):
     return np.linalg.norm(delta, axis=1) / (1 + variation)
 
 
+def supported(area, hit):
+    """Can the full potential output disk be inspected on this material?"""
+    (x, y, _), patch = hit
+    r = min(patch.shape[:2]) // 2
+    h, w = area.shape
+    if x < r or y < r or x + r >= w or y + r >= h:
+        return False
+    dy, dx = np.ogrid[-r : r + 1, -r : r + 1]
+    crop = area[y - r : y + r + 1, x - r : x + r + 1]
+    return bool(crop[dy * dy + dx * dx <= r * r].all())
+
+
 def outline(image, hit, background):
     (x, y, _), patch = hit
     radius = min(patch.shape[:2]) // 2
@@ -68,12 +80,13 @@ def outline(image, hit, background):
 
 
 class SurfaceMask:
-    def mask(self, image, hits, area):
+    def mask(self, image, hits, area, *, allow_partial=False):
         result = np.zeros_like(area, dtype=bool)
         if hits:
             f = rings(image, hits)
             for i in np.flatnonzero(self.accept(f)):
-                result |= outline(image, hits[i], backdrop(f)[i])
+                if allow_partial or supported(area, hits[i]):
+                    result |= outline(image, hits[i], backdrop(f)[i])
         return result & area
 
 

@@ -17,6 +17,7 @@ A change means any difference in either coordinate, including floating point rou
 ## Results
 
 The [measurements](normal_parts_source_order_results.json) use saved landmark detections. The original position errors matched the previously recorded fresh [decoder study](normal_parts_layout_decoder_results.json) on all ten product and seed pairs to within one millionth of a pixel.
+Fresh refits from photographs reproduced the complete source-order report exactly at seeds 42 and 7.
 
 | Input | Seed 42 changes before | Seed 7 changes before | Changes after, both seeds |
 |---|---:|---:|---:|
