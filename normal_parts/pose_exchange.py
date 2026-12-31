@@ -7,7 +7,7 @@ import cv2 as cv
 import numpy as np
 
 from . import endpoint_direction as endpoint
-from . import extent_sets
+from . import extent_sets, pose_offsets
 from . import length_alignment as alignment
 from .length_alignment import render
 from .length_completion import groups
@@ -144,14 +144,20 @@ class Revision:
     observe: object
     model: Exchange
     direction: Direction
+    offset: pose_offsets.Offset | None = None
 
     @classmethod
-    def fit(cls, data, trained):
+    def fit(cls, data, trained, *, valid=None):
         observe, _, training, validation = trained
         model = Exchange.fit(
             observe.inventory, data[2], data[-1], training + validation
         )
-        return cls(observe, model, Direction.fit(data, observe.inventory))
+        offset = (
+            None
+            if valid is None
+            else pose_offsets.Offset.learn(data, observe.inventory, valid, SEEDS)
+        )
+        return cls(observe, model, Direction.fit(data, observe.inventory), offset)
 
     def candidates(self, image):
         row = self.observe(image)
@@ -163,6 +169,8 @@ class Revision:
         if labels != sorted(q[0] for q in row[SEEDS[0]]):
             return {}
         refined = self.direction.orient(image, row)
+        if self.offset is not None:
+            refined = {s: self.offset.correct(r) for s, r in refined.items()}
         blank = np.zeros(image.shape[:2], bool)
         return {s: self.model.predict(refined, blank, s, spatial=False) for s in SEEDS}
 

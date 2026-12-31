@@ -219,6 +219,7 @@ class Composition:
         material_outlines=True,
         pose_counts=True,
         exchanges=True,
+        offsets=True,
         inventory=None,
     ):
         small, held = batch(thumbnail, train), batch(thumbnail, valid)
@@ -279,7 +280,9 @@ class Composition:
                 if pose_counts:
                     checks.append(pose_shortfall.predictor(poses, seed))
                 if exchanges:
-                    revision = pose_exchange.Revision.fit(data, poses)
+                    revision = pose_exchange.Revision.fit(
+                        data, poses, valid=valid if offsets else None
+                    )
                     checks.append(
                         lambda image, prior: revision.predict(image, prior, seed)
                     )

@@ -559,11 +559,42 @@ Run the synthetic experiment, the standalone photo controls and the independent 
 ```bash
 python -m normal_parts.pose_transfer
 python -m normal_parts.pose_transfer --root "${roots[2]}"
+python -m normal_parts.pose_exchange_check --without-offsets "${roots[@]}"
+for seed in 42 7
+do
+    python -m normal_parts.live_composition_check --without-offsets "$seed" "${roots[@]}"
+done
+```
+
+Two fits reproduced all 35 proposed count triples per seed on the bag collection. The area comparison retained 34 revisions and rejected a small proposed replacement for a whole-region warning. Both incremental audits matched all 1,568 selected count triples. Overall pooled logical Dice was 91.68% / 91.26% and pooled combined Dice was 91.28% / 90.91%. The archived counts are used by the audit only.
+
+## Correcting the starting point of a substitution outline
+
+The previous stage could recognize the right length change while placing its ends a few pixels away from the part. We tested replacing the estimated centers with visible contour centers. Mean Dice on the 35 proposals fell by 1.76 / 2.78 points for seeds 42 / 7. A contour can include neighboring objects.
+
+We instead take aligned views of healthy objects with a consistent inventory. We move and rotate the view by known random amounts and train a small convolutional network to predict those offsets. The reference poses come from recurring contours, so they can be imperfect. Two networks with fixed initializations share the same 6,304 training examples. Each evaluation seed uses their average.
+
+On 3,136 synthetic perturbations of separate healthy validation views, mean absolute error along the part fell from 0.1720 to 0.0455 in units of the learned span (about 4.07 to 1.08 pixels). This measures recovery of injected shifts. It does not measure error against manually annotated endpoints. Without suitable examples or a reduction in validation error, the previous pose is retained.
+
+Applying predicted shifts and rotations together caused individual losses over 13 Dice points in development. We kept only the shift along the part, preserving the original direction. This choice used benchmark feedback. The comparison below is against the previous endpoint method on the same photographs.
+
+| Measurement | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Improved / worsened outlines | 25 / 9 | 24 / 10 |
+| Largest loss in Dice points | 1.63 | 1.51 |
+| Mean logical bag Dice before (%) | 79.14 | 79.61 |
+| Mean logical bag Dice after (%) | 79.32 | 79.84 |
+| Pooled logical bag Dice after (%) | 91.30 | 90.27 |
+| Mean combined Dice per defective photo across all products (%) | 78.71 | 78.91 |
+
+The separate proposal fit reproduced all 35 records per seed. The incremental audit with earlier fitted stages matched 1,568 count triples per seed, passed all 15 pooled thresholds and left all 575 healthy images clear. Overlap remained 946 / 948 of 993. The correction only moves existing outlines.
+
+The first command regenerates the count archive on standard output. The loop checks the full image pipeline against the selected counts. Add --without-offsets to either command for the previous method.
+
+```bash
 python -m normal_parts.pose_exchange_check "${roots[@]}"
 for seed in 42 7
 do
     python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
 done
 ```
-
-Two fits reproduced all 35 proposed count triples per seed on the bag collection. The area comparison retained 34 revisions and rejected a small proposed replacement for a whole-region warning. Both incremental audits matched all 1,568 selected count triples. Overall pooled logical Dice was 91.68% / 91.26% and pooled combined Dice was 91.28% / 90.91%. The archived counts are used by the audit only.

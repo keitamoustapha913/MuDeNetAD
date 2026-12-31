@@ -72,6 +72,7 @@ def fit_scenes(
     material_outlines=True,
     pose_counts=True,
     exchanges=True,
+    offsets=True,
 ):
     roots = list(roots)
     inventories = learn(roots, seed)
@@ -108,6 +109,7 @@ def fit_scenes(
                 material_outlines=material_outlines,
                 pose_counts=pose_counts,
                 exchanges=exchanges,
+                offsets=offsets,
                 inventory=scene.inventory.mobile,
             )
     return models

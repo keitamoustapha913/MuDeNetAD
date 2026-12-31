@@ -209,8 +209,8 @@ def review_rows(rows, seed):
     return result
 
 
-def exchange_rows(rows, seed):
-    records = read("pose_exchange")
+def exchange_rows(rows, seed, *, offsets=True):
+    records = read("pose_offsets" if offsets else "pose_exchange")
     if rows.keys() != records.keys():
         raise ValueError("Unexpected exchange collections")
     return {
@@ -331,6 +331,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-material-outlines", action="store_true")
     parser.add_argument("--without-pose-counts", action="store_true")
     parser.add_argument("--without-exchanges", action="store_true")
+    parser.add_argument("--without-offsets", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -352,6 +353,7 @@ if __name__ == "__main__":
         material_outlines=not args.without_material_outlines,
         pose_counts=not args.without_pose_counts,
         exchanges=not args.without_exchanges,
+        offsets=not args.without_offsets,
     )
     actual = {
         root.name: measure(root, model)
@@ -387,5 +389,5 @@ if __name__ == "__main__":
     if not args.without_pose_counts:
         expected = pose_rows(expected, args.seed)
     if not args.without_exchanges:
-        expected = exchange_rows(expected, args.seed)
+        expected = exchange_rows(expected, args.seed, offsets=not args.without_offsets)
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))
