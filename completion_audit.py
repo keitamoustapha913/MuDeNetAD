@@ -7,9 +7,9 @@ from pathlib import Path
 from normal_parts.live_evaluate import report
 
 
-def compare(data, lines):
+def compare(data, lines, *, extra=()):
     product, _, updates = data
-    methods = ("prior", "dilate", "half", "strict")
+    methods = ("prior", "dilate", "half", "strict", *extra)
     tables = {k: {} for k in methods}
     effects = {k: {} for k in methods}
     seen = set()

@@ -114,13 +114,18 @@ def train(patches, seed, steps=400, *, geometry_only=False, healthy_pairs=False)
 
 
 @torch.no_grad()
-def proposals(net, image, prior):
+def proposals(net, image, prior, *, references=()):
+    keys = ("dilate", "half", "strict")
+    if len(references):
+        keys += ("median", "maximum")
+        if any(im.shape != image.shape for im in references):
+            raise ValueError("Mismatched healthy grid")
     if not prior.any():
-        return {key: prior for key in ("dilate", "half", "strict")}
+        return {key: prior for key in keys}
     x, y, w, h = cv.boundingRect(prior.astype("B"))
     side = max(16, round(np.sqrt(prior.sum()) * 3.5))
     if max(w, h) > side or side > min(image.shape[:2]):
-        return {key: prior for key in ("dilate", "half", "strict")}
+        return {key: prior for key in keys}
     x = max(0, min(image.shape[1] - side, x + (w - side) // 2))
     y = max(0, min(image.shape[0] - side, y + (h - side) // 2))
     box = np.s_[y : y + side, x : x + side]
@@ -130,14 +135,27 @@ def proposals(net, image, prior):
         > 0.25
     )
     if not mask.any():
-        return {key: prior for key in ("dilate", "half", "strict")}
+        return {key: prior for key in keys}
     prob = net(torch.from_numpy(features(im, mask))[None])[0, 0].sigmoid().numpy()
     enlarged = cv.resize(prob, (side, side))
     out = {}
     radius = max(1, round(side / SIDE))
     kernel = cv.getStructuringElement(cv.MORPH_ELLIPSE, (2 * radius + 1,) * 2)
     out["dilate"] = cv.dilate(prior.astype("B"), kernel).astype(bool)
-    for key, t in (("half", 0.5), ("strict", 0.9)):
+    limits = {"half": 0.5, "strict": 0.9}
+    if len(references):
+        crops = [
+            cv.resize(ref[box], (SIDE, SIDE), interpolation=cv.INTER_AREA)
+            for ref in references
+        ]
+        batch = torch.from_numpy(np.stack([features(c, mask) for c in crops]))
+        reference_scores = net(batch)[:, 0].sigmoid().numpy()
+        fields = np.stack(
+            [cv.resize(score, (side, side)) for score in reference_scores]
+        )
+        limits["median"] = np.maximum(0.5, np.median(fields, axis=0))
+        limits["maximum"] = np.maximum(0.5, fields.max(axis=0))
+    for key, t in limits.items():
         _, labels = cv.connectedComponents(np.uint8(prior[box] | (enlarged > t)))
         result = prior.copy()
         result[box] = np.isin(labels, np.unique(labels[prior[box]]))

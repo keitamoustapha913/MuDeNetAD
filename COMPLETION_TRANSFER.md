@@ -62,3 +62,31 @@ python3 -B -m unittest tests.test_completion_pair_audit
 ```
 
 The [audit](completion_pair_audit.py) recomputes weighted means and counts from product summaries and checks that the starting and dilation scores match. To compare the paired model on actual predictions, pass `--healthy-pairs` to the [archive evaluation](COMPLETION_NET.md#reproduction).
+
+## Comparing the same prompt on seven healthy photographs
+
+A fixed threshold can allow growth even when a healthy photograph gives a similar response. The [reference experiment](completion_reference.py) keeps the original network and evaluates the same prompt at the same coordinates on seven evenly spaced validation photographs. A proposed pixel must exceed both 0.5 and the median or maximum of those seven responses at that location. We then keep only additions connected to the supplied region. This assumes corresponding locations have comparable surroundings, which can fail when parts move.
+
+The [results](completion_reference_results.txt) list the supplied score, original network, median and maximum, followed by gain and loss counts for the three network treatments. Both fits reproduced the original prompt and network means in each collection to five decimals. Each pair below gives seed 42 followed by seed 7.
+
+| Starting region | Original at 0.5 | Median | Maximum |
+|---|---:|---:|---:|
+| Core | 73.08 / 74.66 | 72.34 / 72.78 | 70.14 / 69.83 |
+| First | 68.14 / 68.43 | 68.57 / 68.63 | 68.73 / 67.87 |
+| Last | 68.36 / 66.71 | 68.72 / 67.32 | 68.78 / 67.13 |
+| Intact | 86.48 / 86.57 | 89.45 / 89.11 | 94.80 / 93.98 |
+
+The median improved all four directional means and reduced the number of directional regressions against the supplied masks. It lost 0.74 and 1.88 points on core prompts. The maximum protected intact masks better but still worsened 237 and 273. Paired training preserved intact outlines more often. This evidence does not justify adding a universal expansion step to inspection.
+
+```bash
+for seed in 42 7; do
+  python -B -m completion_reference "$seed" "${roots[@]}"
+done | cmp - completion_reference_results.txt
+python -B -m unittest tests.test_completion_reference tests.test_completion_compare
+```
+
+The [automatic comparison](completion_compare.py) uses verified archives from the [original inspector](COMPLETION_NET.md#reproduction). It measures the original warnings, dilation, both fixed thresholds, both healthy references and paired training on the same images. Each output row includes the collection, seed, number of warnings changed by any method, and per-method pooled and mean Dice with counts of losses and gains by split. Empty predictions stay empty.
+
+```bash
+python -B -m completion_compare 42 "${roots[@]}" --archives .artifacts/five/completion-42-{4,1}.xz
+```
