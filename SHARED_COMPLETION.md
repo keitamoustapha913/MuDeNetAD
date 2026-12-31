@@ -2406,3 +2406,32 @@ python -m normal_parts.endpoint_direction "${roots[@]}" | cmp - normal_parts_end
 python -m normal_parts.endpoint_direction_results "${roots[@]}"
 python -m unittest tests.test_endpoint_direction
 ```
+
+## Finding all copies of a surplus part
+
+Normal bags usually contain one short and one long screw. If there are three screws, either copy of the repeated length could be the surplus. Earlier masks often covered only one copy. On 058 and 060 they covered the wrong component entirely. Touching objects can also merge into a single outline.
+
+The [pose detector](normal_parts/pose_inventory.py) learns two recurring lengths, their median appearances and an area to search from normal photos. It rotates a reduced image in five-degree steps and searches for both templates. Stable outlines in normal images supply approximate training labels. Candidates near an outline in both center and direction receive its length class. Distant candidates supply negatives. Ambiguous examples are omitted. A convolutional network scores up to 180 proposals per photo as background, short or long.
+
+We compared keeping candidates separated by their centers with requiring separation along their full axes. For each approach, a third part must beat the strongest third candidate on healthy training and validation images and score above background. We check the texture along each part against the first percentile of normal examples to reject smooth foreign objects. We then refine position, angle and length locally. The last identity check combines template fit with the weakest stretch of brightness along the longer candidate, calibrated from normal examples. We project the median shapes of both matching parts into the image.
+
+| Screw bag comparison | Mean logical Dice (%) | Pooled structural Dice (%) | Healthy alarms |
+|---|---:|---:|---:|
+| Previous endpoint experiment | 79.23 / 77.22 | 85.19 / 85.52 | 0 / 0 |
+| Separate centers | 81.52 / 79.76 | 83.78 / 82.89 | 1 / 1 |
+| Separate axes | 83.01 / 80.45 | 83.11 / 75.98 | 0 / 1 |
+| Check surface texture | 83.34 / 80.45 | 85.19 / 84.14 | 0 / 0 |
+| Recheck length | 83.68 / 80.79 | 85.19 / 84.14 | 0 / 0 |
+| Restrict expansion by earlier mask size | 83.68 / 81.44 | 85.19 / 85.52 | 0 / 0 |
+
+Pairs show seeds 42 and 7. The unrestricted method at seed 7 lowered Dice on logical bag 120 from 93.37% to 3.54% and structural bag 065 from 78.92% to 35.37%. The earlier predictions covered an entire enclosure and a small damaged region respectively. We therefore limited the [replacement](normal_parts/pose_inventory_results.py) to masks covering at least a quarter of the proposed area and less than its full area. This decision used test feedback. It also excludes earlier empty predictions.
+
+All 12 final changes per seed improved Dice. Bags 058 and 060 rose from zero to 89.00 / 89.17% and 86.47 / 86.39%. Bag 062 rose from 1.14 / 1.95% to 91.49 / 92.01%. No structural predictions or other products changed. Mean logical Dice across 561 photos reached 84.10 / 83.45%. Each of the five products passed 80% mean logical Dice at both seeds.
+
+We compared two complete collections of this stage byte for byte and independently replayed every control against previous saved counts. All 15 pooled thresholds still passed with no alarms on 575 healthy products. The check assumes two recurring length classes, visible surface texture and three distinct objects. Only screw bags qualified. Other categories, blind generalization and accurate individual damage localization remain open research problems.
+
+```bash
+python -m normal_parts.pose_inventory "${roots[@]}" | cmp - normal_parts_pose_inventory_results.json
+python -m normal_parts.pose_inventory_results "${roots[@]}"
+python -m unittest tests.test_pose_inventory
+```

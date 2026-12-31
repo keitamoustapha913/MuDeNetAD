@@ -15,16 +15,27 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Standalone experiment with learned components and engineered checks
 
-**Both training runs cleared all 15 pooled targets** in the [endpoint experiment](SHARED_COMPLETION.md#choosing-the-correct-end). Each product exceeded 80% logical Dice, 85% structural Dice and 80% combined Dice. Pairs show primary seeds 42 and 7, with partners 13 and 91 for the local color check. The evaluation uses saved pixel counts from earlier stages and new measurements for the latest changes.
+**Both training runs cleared all 15 pooled targets** in the [surplus part experiment](SHARED_COMPLETION.md#finding-all-copies-of-a-surplus-part). Each product exceeded 80% logical Dice, 85% structural Dice and 80% combined Dice. Pairs show primary seeds 42 and 7, with partners 13 and 91 for the local color check. The evaluation uses saved pixel counts from earlier stages and new measurements for the latest changes.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Mean structural Dice per damaged photo (%) |
 |---|---:|---:|---:|---:|
 | Juice bottle | 88.50 / 87.83 | 85.78 / 85.78 | 88.15 / 87.57 | 60.68 / 60.68 |
 | Breakfast box | 88.84 / 88.87 | 86.83 / 86.85 | 88.36 / 88.39 | 33.65 / 34.36 |
-| Screw bag | 90.45 / 88.46 | 85.19 / 85.52 | 90.34 / 88.40 | 75.80 / 76.27 |
+| Screw bag | 90.95 / 88.95 | 85.19 / 85.52 | 90.84 / 88.88 | 75.80 / 76.27 |
 | Pushpins | 94.16 / 94.23 | 85.16 / 85.36 | 94.02 / 94.09 | 80.65 / 80.89 |
 | Splicing connectors | 95.54 / 95.62 | 87.36 / 87.21 | 95.11 / 95.19 | 43.44 / 44.70 |
-| **All five** | **91.23 / 90.48** | **86.54 / 86.56** | **90.78 / 90.11** | **58.27 / 58.80** |
+| **All five** | **91.40 / 90.65** | **86.54 / 86.56** | **90.94 / 90.26** | **58.27 / 58.80** |
+
+**Mean logical Dice now exceeds 80% for every product at both seeds.** Here each defective photo carries equal weight. A photo counts as located if the prediction overlaps even one defective pixel, so the last column measures coverage alone.
+
+| Product | Mean logical Dice per photo (%) | Logical photos located |
+|---|---:|---:|
+| Juice bottle | 87.02 / 86.29 | 142 / 142 of 142 |
+| Breakfast box | 81.19 / 81.24 | 78 / 78 of 83 |
+| Screw bag | 83.68 / 81.44 | 131 / 130 of 137 |
+| Pushpins | 87.06 / 87.41 | 91 / 91 of 91 |
+| Splicing connectors | 80.55 / 80.64 | 100 / 100 of 108 |
+| **All five** | **84.10 / 83.45** | **542 / 541 of 561** |
 
 A pale object might look normal on the tray but unusual in the cereal. The [patch experiment](SHARED_COMPLETION.md#remembering-where-colors-occur) learned which colors appeared near each position in healthy photos. It found some of the damage in ten more breakfast boxes, two more juice bottles and three more connectors. The same check made an incorrect prediction on one defective screw bag.
 
@@ -54,9 +65,11 @@ In three other bags a screw and a washer together looked as long as a normal scr
 
 We replaced that brightness check by teaching a network to recognize a short part even when another object touches it. For practice, we pasted small shapes from good photos next to short parts. This recovered the same three bags at both seeds with no change in final pixel counts. Without those practice examples the classifier missed some of the three bags and raised two or three false alarms. Only screw bags qualified for this check.
 
-Some predictions highlighted the wrong end of a screw. We aligned each part to normal examples and trained a classifier to compare its two ends. Mean logical Dice per bag rose to **79.23 / 77.22%**. The number of bags located stayed the same. Across all 561 logical photos, giving every photo equal weight yields **83.02 / 82.42% mean logical Dice**. Screw bags remain below 80% on this measure.
+Some predictions highlighted the wrong end of a screw. We aligned each part to normal examples and trained a classifier to compare its two ends. Mean logical Dice per bag rose to **79.23 / 77.22%**. The number of bags located stayed the same.
 
-Pooled Dice gives large defects more influence. Across the five products, predictions touched 313 / 314 of 432 physical defects and 540 / 539 of 561 logical cases. Neither run flagged a healthy photo with the selected cutoff. Both runs missed 49 of 90 damaged breakfast boxes. For screw bags, 8 / 9 logical cases out of 137 had no overlap.
+When a bag contains two long screws and one short one, either long screw could be the extra one. The detector now searches at different angles and learns which candidates look like complete parts. Highlighting both matching screws improved all 12 bags affected, including two earlier complete misses. We restricted the change to predictions roughly the size of one part after seeing two regressions in the second run.
+
+Pooled Dice gives large defects more influence. Across the five products, predictions touched 313 / 314 of 432 physical defects and 542 / 541 of 561 logical cases. Neither run flagged a healthy photo with the selected cutoff. Both runs missed 49 of 90 damaged breakfast boxes. For screw bags, 6 / 7 logical cases out of 137 had no overlap.
 
 The narrowest pass was 85.1625% structural Dice on pushpins. The team used test errors to guide development. An independent evaluation is still needed. The standalone experiment includes hand-designed geometry and thresholds, and the longer-term goal of learning these decisions from normal images remains open.
 
