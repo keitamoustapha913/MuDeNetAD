@@ -13,12 +13,17 @@ from . import (
     length_completion_results,
     length_continuity_results,
     length_recovery_results,
+    mobile_aperture_results,
     mobile_balance_results,
     mobile_chroma_results,
+    mobile_clear_results,
+    mobile_expand_results,
+    mobile_reflect_results,
     mobile_ridge_results,
     mobile_rim_results,
     mobile_support_results,
     mobile_surround_results,
+    texture_dominance_results,
     tint_contrast_results,
     variant_visibility_results,
 )
@@ -113,6 +118,34 @@ def radial_rows(rows, seed):
     return result
 
 
+def finish_rows(rows, seed):
+    support = read("mobile_support")[str(seed)]
+    expansion = read("mobile_expand")
+    dominance = read("texture_dominance")
+    clear = read("mobile_clear")
+    aperture = read("mobile_aperture")
+    reflect = read("mobile_reflect")
+    if any(
+        r.keys() != rows.keys()
+        for r in (support, expansion, dominance, clear, aperture, reflect)
+    ):
+        raise ValueError("Unexpected outline collections")
+
+    def select(row):
+        return None if row is None else row[str(seed)]
+
+    result = {}
+    for product, items in rows.items():
+        items = mobile_expand_results.extend(
+            items, select(expansion[product]), support[product]
+        )
+        items = texture_dominance_results.extend(items, dominance[product])
+        items = mobile_clear_results.extend(items, select(clear[product]))
+        items = mobile_aperture_results.extend(items, aperture[product], seed)
+        result[product] = mobile_reflect_results.extend(items, reflect[product])
+    return result
+
+
 def length_rows(rows, seed):
     completed = read("length_completion")
     recovered = read("length_recovery")
@@ -140,6 +173,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-surfaces", action="store_true")
     parser.add_argument("--without-texture", action="store_true")
     parser.add_argument("--without-radial", action="store_true")
+    parser.add_argument("--without-outlines", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -150,6 +184,7 @@ if __name__ == "__main__":
         surfaces=not args.without_surfaces,
         texture=not args.without_texture,
         radial=not args.without_radial,
+        outlines=not args.without_outlines,
     )
     actual = {
         root.name: measure(root, model)
@@ -162,6 +197,8 @@ if __name__ == "__main__":
         expected = texture_rows(expected, args.seed)
     if not args.without_radial:
         expected = radial_rows(expected, args.seed)
+    if not args.without_outlines:
+        expected = finish_rows(expected, args.seed)
     if not args.without_lengths:
         expected = length_rows(expected, args.seed)
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

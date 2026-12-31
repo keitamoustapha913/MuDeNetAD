@@ -22,6 +22,7 @@ from .area_landmarks import thumbnail
 from .live_damage import fit_damage
 from .live_grid import restore, shrink
 from .live_lengths import Lengths
+from .live_outline import fit_outline
 from .live_radial import fit_radial
 from .live_surface import Surface
 from .live_texture import fit_texture
@@ -196,6 +197,7 @@ class Composition:
         surfaces=True,
         texture=True,
         radial=True,
+        outlines=True,
         inventory=None,
     ):
         small, held = batch(thumbnail, train), batch(thumbnail, valid)
@@ -218,6 +220,8 @@ class Composition:
             checks.append(review)
         if radial and (review := fit_radial(train, valid, seed, inventory)) is not None:
             checks.append(review)
+        if outlines:
+            checks.append(fit_outline(train, valid, seed))
         if lengths and (length_model := Lengths.fit(train, valid, seed)) is not None:
             checks.append(length_model.predict)
         return cls(tuple(checks))

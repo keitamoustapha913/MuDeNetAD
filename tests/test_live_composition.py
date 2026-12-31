@@ -41,6 +41,7 @@ class CompositionTests(unittest.TestCase):
                 surfaces=False,
                 texture=False,
                 radial=False,
+                outlines=False,
             )
         self.assertFalse(model.checks)
 

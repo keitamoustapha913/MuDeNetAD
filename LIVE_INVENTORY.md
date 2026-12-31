@@ -127,7 +127,7 @@ Run the full comparison through this stage with the same roots and environment a
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-radial --without-texture --without-lengths --without-surfaces "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-outlines --without-radial --without-texture --without-lengths --without-surfaces "$seed" "${roots[@]}"
 done
 ```
 
@@ -163,7 +163,7 @@ Use the same environment and collection order as above. The default `fit_scenes`
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-radial --without-texture --without-surfaces "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-outlines --without-radial --without-texture --without-surfaces "$seed" "${roots[@]}"
 done
 ```
 
@@ -191,7 +191,7 @@ Run the comparison from healthy photographs with the environment and roots above
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-radial --without-texture "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-outlines --without-radial --without-texture "$seed" "${roots[@]}"
 done
 ```
 
@@ -216,7 +216,7 @@ To reproduce the comparison use the same environment and collection order. Pass 
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-radial "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-outlines --without-radial "$seed" "${roots[@]}"
 done
 ```
 
@@ -240,6 +240,53 @@ Use the same environment and collection order. Set `radial=False` in `fit_scenes
 ```bash
 for seed in 42 7
 do
+    python -m normal_parts.live_composition_check --without-outlines "$seed" "${roots[@]}"
+done
+```
+
+## Measuring the detector without archived predictions
+
+Run this from the repository root with the five roots in the order listed above.
+
+```bash
+for seed in 42 7
+do
+    python -m normal_parts.live_evaluate "$seed" "${roots[@]}"
+done
+```
+
+This command fits the current detector on healthy training and validation photographs and scores its binary predictions against test annotations. It does not read saved experiments. The JSON report gives the number of passed targets, the pixel counts behind each score and the number of damaged photographs with any overlap. Precision, recall, IoU, pooled Dice and mean Dice are percentages. Each product has three strict pooled thresholds. The aggregate across products is informational.
+
+Healthy false alarms add predicted pixels to each relevant pool. Each healthy photo enters the combined pool once. Mean Dice gives each defective photo equal weight. A single correctly highlighted pixel counts toward overlap, so that count alone cannot show whether a defect was outlined well.
+
+## Refining incomplete outlines
+
+The previous inspector could highlight just the core of an unfamiliar object or outline a much larger area around a damaged opening. We train a network to recover missing parts of healthy foreground shapes from deliberately incomplete masks. We also compare the ends of elongated objects with normal examples and learn contours around openings. A cross-section check adjusts the width of thin reflective shapes. All collections get a check for interruptions in normally consistent color patterns.
+
+The inspector chooses these checks from healthy image statistics. Several decisions still use hand-selected rules, including how close the old and new mask areas must be and how much evidence a reflection needs. We calibrated these decisions retrospectively on the same benchmark. The scores do not establish performance on unseen products.
+
+To run the additional comparison against saved experiments use the following loop. Set `outlines=False` in `fit_scenes` to omit the refinements.
+
+```bash
+for seed in 42 7
+do
     python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
 done
 ```
+
+### Five-product comparison with outline refinements
+
+The direct score report counted 15 of 15 pooled thresholds above target for each seed. We fitted the new models on healthy photos, used the live masks from previously fitted stages, then ran the length checks. A separate comparison matched the predicted area and correct overlap for every one of the 1,568 photographs in both runs. These are incremental measurements. Fresh end-to-end fits are a separate verification step.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Physical overlap |
+|---|---:|---:|---:|---:|
+| Juice bottle | 88.50 / 87.83 | 85.56 / 85.56 | 88.13 / 87.54 | 68 / 68 of 94 |
+| Breakfast box | 87.71 / 87.75 | 86.06 / 86.07 | 87.32 / 87.35 | 24 / 24 of 90 |
+| Screw bag | 90.23 / 88.25 | 85.19 / 85.52 | 90.13 / 88.20 | 78 / 77 of 82 |
+| Pushpins | 94.16 / 94.23 | 85.16 / 85.36 | 94.02 / 94.09 | 81 / 81 of 81 |
+| Splicing connectors | 94.29 / 94.27 | 86.94 / 86.76 | 93.91 / 93.88 | 40 / 41 of 85 |
+| All five | 90.67 / 89.90 | 85.99 / 85.99 | 90.22 / 89.52 | 291 / 291 of 432 |
+
+Screw-bag structural Dice rose by 5.02 / 5.34 percentage points. Mean Dice per damaged bag rose to 75.80% / 76.27%. Logical Dice on bags fell slightly in both runs. No previously overlapping case was completely lost. Both runs left all 575 healthy photographs clear.
+
+The weakest margins were 0.16 points on pushpins and 0.19 points on screw bags. Across all products, 526 / 525 of 561 logical cases had any correct overlap. Mean combined Dice per defective photo was 69.20% / 68.98%. Both runs missed 141 damaged photos entirely. Breakfast boxes accounted for 66 of those misses and connectors accounted for 45 / 44. These two groups warrant the next investigation.
