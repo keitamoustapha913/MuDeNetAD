@@ -40,3 +40,7 @@ The integrated run reproduced all 312 [baseline triples](five_fresh_42.txt). Onl
 | Combined pooled Dice | 95.24% | 95.48% |
 
 All 119 healthy images remained clear. Four of 85 physical defects still had no overlap. The live comparison confirms the isolated gain on this collection and seed only. To reproduce it, pass the five roots in bottle, breakfast, bag, pushpin and connector order to `python -B -m paired_live .artifacts/five/live-both-42 42` and append `--indices 4`.
+
+## Juice bottles at seed 7
+
+All 330 baseline pixel triples matched the replay. None of the four experimental columns changed a bottle mask. Pooled Dice stayed at 87.83% logical, 86.84% structural and 87.70% combined. All 94 good bottles remained clear and three of 94 damaged bottles had zero overlap. To repeat the comparison, use seed 7 with the five ordered roots and `--indices 0`.

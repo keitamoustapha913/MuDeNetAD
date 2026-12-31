@@ -31,7 +31,7 @@ Both replays passed all 15 pooled targets. All 575 good photographs stayed clear
 
 Giving each damaged photograph equal weight puts structural Dice at 74.92% and 74.79%. Breakfast boxes remain the hardest by that measure at 67.22% and 66.51%. The [surface coverage check](MARK_SUPPORT.md) reduced misplaced suggestions without changing final Dice.
 
-These are retrospective results reconstructed from saved stage measurements through commit 540c6b4. Development used feedback from test errors. Fresh evaluation at seed 42 reproduced all three pixel counts on all 1,568 photographs. At seed 7 the 330 bottles and 275 boxes matched. Other seed 7 comparisons are pending. Matching counts do not guarantee identical pixel locations.
+These are retrospective results reconstructed from saved stage measurements through commit 540c6b4. Development used feedback from test errors. Fresh evaluation at seed 42 reproduced all three pixel counts on all 1,568 photographs. At seed 7 the 330 bottles, 275 boxes and 310 pushpin trays matched. Other seed 7 comparisons are pending. Matching counts do not guarantee identical pixel locations.
 
 The separate [learned divider experiment](DIVIDER_PRESENCE.md#full-scene-measurements-on-pushpins) improved mean logical Dice on trays from 87.06% to 89.35% at seed 42 and from 87.41% to 89.65% at seed 7. A [paired material review](MATERIAL_PAIR.md#fresh-breakfast-box-measurements) raised pooled logical Dice on breakfast boxes to 92.00% and 92.03%. The five-product table excludes both experiments. The entries below describe earlier stages.
 
@@ -46,6 +46,20 @@ The [fresh measurements](five_fresh_42.txt) contain a JSON report on the first l
 | Combined | 92.22% | 82.03% | 975/993 |
 
 All 15 per-product pooled targets passed. There were 17 empty predictions on damaged photographs and one prediction entirely outside the marked damage. No healthy image triggered an alert. The matching scores establish reproducibility on the development data. They do not measure performance on new products. These measurements exclude the optional material, separator and attachment experiments.
+
+## How well did the inspector outline a typical defect?
+
+Imagine a large spill and a tiny scratch. When we pool pixels, the spill can dominate the score. Here each defective photo gets one vote. The last column counts physical defects where the predicted outline touched the damage at least once. Even a very poor outline can pass that check.
+
+| Product at seed 42 | Mean logical Dice | Mean structural Dice | Mean combined Dice | Physical defects touched |
+|---|---:|---:|---:|---:|
+| Juice bottle | 87.02% | 77.96% | 83.41% | 91/94 |
+| Breakfast box | 88.54% | 67.22% | 77.45% | 83/90 |
+| Screw bag | 88.13% | 75.80% | 83.52% | 78/82 |
+| Pushpins | 87.06% | 80.65% | 84.04% | 81/81 |
+| Splicing connectors | 86.87% | 73.41% | 80.94% | 81/85 |
+
+All five products cleared 80% mean logical Dice. None cleared 85% mean structural Dice. Breakfast boxes had the most complete misses and the lowest average quality on physical damage. These per-photo checks supplement the pooled targets.
 
 ## Reconstructing damaged rims
 
