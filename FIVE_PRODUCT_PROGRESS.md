@@ -31,9 +31,21 @@ Both replays passed all 15 pooled targets. All 575 good photographs stayed clear
 
 Giving each damaged photograph equal weight puts structural Dice at 74.92% and 74.79%. Breakfast boxes remain the hardest by that measure at 67.22% and 66.51%. The [surface coverage check](MARK_SUPPORT.md) reduced misplaced suggestions without changing final Dice.
 
-These are retrospective results reconstructed from saved stage measurements through commit 540c6b4. Development used feedback from test errors. Fresh evaluation matched every recorded annotation count, overlap and prediction area for all 330 bottles and 275 boxes at both seeds. It also matched all 341 bags and 310 pushpin trays at seed 42. The remaining comparisons are pending. Matching counts do not guarantee identical pixel locations.
+These are retrospective results reconstructed from saved stage measurements through commit 540c6b4. Development used feedback from test errors. Fresh evaluation at seed 42 reproduced all three pixel counts on all 1,568 photographs. At seed 7 the 330 bottles and 275 boxes matched. Other seed 7 comparisons are pending. Matching counts do not guarantee identical pixel locations.
 
 The separate [learned divider experiment](DIVIDER_PRESENCE.md#full-scene-measurements-on-pushpins) improved mean logical Dice on trays from 87.06% to 89.35% at seed 42 and from 87.41% to 89.65% at seed 7. A [paired material review](MATERIAL_PAIR.md#fresh-breakfast-box-measurements) raised pooled logical Dice on breakfast boxes to 92.00% and 92.03%. The five-product table excludes both experiments. The entries below describe earlier stages.
+
+## Fresh five-product baseline at seed 42
+
+The [fresh measurements](five_fresh_42.txt) contain a JSON report on the first line followed by one line per photograph. The columns are collection, split/image, annotated area, overlapping area and predicted area in pixels. For a pooled score, sum each area across the chosen anomaly split and healthy images. Divide twice the overlap by the sum of annotated and predicted areas. Use both anomaly splits together with healthy images for the combined result.
+
+| Localization | Pooled Dice | Mean Dice per defective photo | Photos with overlap |
+|---|---:|---:|---:|
+| Logical | 92.62% | 87.50% | 561/561 |
+| Structural | 88.58% | 74.92% | 414/432 |
+| Combined | 92.22% | 82.03% | 975/993 |
+
+All 15 per-product pooled targets passed. There were 17 empty predictions on damaged photographs and one prediction entirely outside the marked damage. No healthy image triggered an alert. The matching scores establish reproducibility on the development data. They do not measure performance on new products. These measurements exclude the optional material, separator and attachment experiments.
 
 ## Reconstructing damaged rims
 
