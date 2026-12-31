@@ -26,16 +26,27 @@ All 60 high-agreement box trials across the two audit runs exceeded 85% Dice. No
 | 001 | 0% | 86.46% | 87.43% |
 | 002 | 36.49% | 92.26% | 92.21% |
 
-On 002, the two estimates agreed by 97.66% and 97.01%. The new masks included 22 and 15 extra pixels respectively. The same two proposals would have been accepted by an unconditional replacement rule on this benchmark. The gains demonstrate the value of the reconstructed edges. They do not establish that the agreement check improves real predictions over unconditional replacement. A separate defect could still be overwritten because the check only asks whether the previous mask is empty. The simulation design and selection rules were informed by benchmark observations. See the [five-product results](FIVE_PRODUCT_PROGRESS.md#reconstructing-damaged-rims).
+On 002, the two estimates agreed by 97.66% and 97.01%. The new masks included 22 and 15 extra pixels respectively. The same two proposals would have been accepted by an unconditional replacement rule on this benchmark. The gains demonstrate the value of the reconstructed edges. They do not establish that the agreement check improves real predictions over unconditional replacement. The initial implementation replaced the entire previous mask on acceptance. That could erase an unrelated warning elsewhere in the image. The simulation design and selection rules were informed by benchmark observations. See the [five-product results](FIVE_PRODUCT_PROGRESS.md#reconstructing-damaged-rims).
+
+## Preserving separate defects
+
+The updated detector divides the earlier prediction into connected regions, including diagonal connections. It replaces a region only when at least one of its pixels belongs to both rim estimates. Other regions stay in the output alongside the new neural outline. A narrow connection between two defects can still merge them into one region and put the second defect at risk.
+
+Only 002 had an existing prediction where the replacement check passed. Its earlier mask came from fine texture measured before resizing. We streamed the original archive, rebuilt the detail baseline from healthy photos and regenerated that prediction. It contained one region of 992 pixels with 403 correct pixels, matching the previous counts. In both runs, 321 of those pixels belonged to both rim estimates. The new rule retained the two corrected outlines exactly. We decoded the archived masks and verified the original, median, learned and final counts against the annotation.
+
+To test a second warning, we added a separate nine-by-nine square to the previous prediction at 72 positions per run. All 144 trials kept the square and corrected the rim. Whole-mask replacement would have lost all 144 squares. This tests how the system combines existing predictions. It does not evaluate detection of new defects in the photograph. Five-product scores remained unchanged.
+
+The [spatial archive generator](normal_parts/edge_prior.py) handles the guarded native-detail source used here. If a future replacement involves a different earlier detector, the replay requires its spatial record too. It rejects missing records instead of assuming replacement from area alone.
 
 ## Reproduction
 
-Run in the vision environment from the repository root.
+Run in the vision environment from the repository root. The spatial check reads the original breakfast box archive from the parent directory.
 
 ```bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 roots=(~/Downloads/juice_bottle .artifacts/cross/{breakfast_box,screw_bag} .artifacts/five/{pushpins,splicing_connectors})
 python -m normal_parts.edge_agreement "${roots[@]}" | cmp - normal_parts_edge_agreement_results.json
+python -m normal_parts.edge_prior --archives .. "${roots[@]}" | cmp - normal_parts_edge_prior_results.json
 python -m normal_parts.edge_agreement_results "${roots[@]}"
 python -m unittest tests.test_edge_agreement tests.test_site_recess
 ```

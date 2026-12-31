@@ -47,7 +47,7 @@ def outlines(field, size):
         ).astype(bool)
 
 
-def evaluate(root, features, size):
+def calibration(features):
     def smooth(path):
         return cv.blur(features[path].astype("f"), (3, 3))
 
@@ -59,6 +59,11 @@ def evaluate(root, features, size):
         return (smooth(p) - mean) / scale
 
     limit = max(float(score(p).max()) for p in features if p.parts[0] != "test")
+    return score, limit
+
+
+def evaluate(root, features, size):
+    score, limit = calibration(features)
     images = {}
     for p in sorted(features):
         if p.parts[0] != "test":

@@ -1,10 +1,13 @@
+import json
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
 
 from normal_parts import edge_agreement as edge
 from normal_parts.edge_agreement_results import combine
+from normal_parts.edge_prior import pack, recount, unpack
 
 
 class EdgeAgreementTests(unittest.TestCase):
@@ -42,10 +45,62 @@ class EdgeAgreementTests(unittest.TestCase):
                     "validation": [[limit, 0.9, 0.95]],
                     "proposals": {"k": [[4, 4, 4], [4, 3, 3], score]},
                 }
-                counts = combine(items, record)["k"][1][-1]
+                spatial = {}
+                if prior.any() and score >= limit:
+                    with self.assertRaises(ValueError):
+                        combine(items, record)
+                    spatial["k"] = pack(prior, median, learned, live, learned)
+                counts = combine(items, record, spatial)["k"][1][-1]
                 self.assertEqual(counts, [(live & learned).sum(), live.sum()])
                 expected = old if prior.any() and limit > score else learned
                 np.testing.assert_array_equal(live, expected)
+
+    def test_separate_damage_retained(self):
+        old = np.zeros((20, 30), bool)
+        old[:5, 10:20] = True
+        old[12:16, 14:18] = True
+        learned = np.zeros_like(old)
+        learned[:3, 8:22] = True
+        expected = learned.copy()
+        expected[12:16, 14:18] = True
+        before = old.copy()
+        result = edge.merge(old, learned, learned)
+        np.testing.assert_array_equal(result, expected)
+        np.testing.assert_array_equal(old, before)
+        record = pack(old, learned, learned, result, expected)
+        self.assertEqual(recount(record, *record["counts"][:3], 1), [58, 58])
+        record["counts"][-1][2] -= 1
+        with self.assertRaises(ValueError):
+            recount(record, *record["counts"][:3], 1)
+
+    def test_contact_must_be_shared(self):
+        old = np.zeros((10, 20), bool)
+        old[:3, :3] = True
+        old[6:9, 10:14] = True
+        median = np.zeros_like(old)
+        median[:3, 2:10] = True
+        learned = np.zeros_like(old)
+        learned[:3, 3:11] = True
+        np.testing.assert_array_equal(edge.merge(old, median, learned), old | learned)
+
+    def test_secondary_marks_on_reconstructed_masks(self):
+        path = (
+            Path(__file__).resolve().parents[1] / "normal_parts_edge_prior_results.json"
+        )
+        records = json.loads(path.read_text())
+        for seed in ("42", "7"):
+            record = records["breakfast_box"][seed]["structural_anomalies/002"]
+            prior, median, learned = unpack(record)
+            self.assertEqual((prior & median & learned).sum(), 321)
+            np.testing.assert_array_equal(edge.merge(prior, median, learned), learned)
+            for y in range(32, 481, 64):
+                for x in range(32, 545, 64):
+                    mark = np.zeros_like(prior)
+                    mark[y - 4 : y + 5, x - 4 : x + 5] = True
+                    self.assertFalse((mark & (prior | median | learned)).any())
+                    np.testing.assert_array_equal(
+                        edge.merge(mark | prior, median, learned), mark | learned
+                    )
 
     def test_reject_invalid_archive(self):
         items = {"k": (3, [[0, 0]])}

@@ -8,12 +8,15 @@ import numpy as np
 
 from . import item_peel_results as prior
 from .edge_agreement import accept, replacement_limit, threshold
+from .edge_prior import recount
 from .material_regions_results import summarize_rows
 from .multi_vacancy_results import annotations
 from .pose_shortfall import SEEDS
 
 
-def combine(items, record):
+def combine(items, record, spatial=None):
+    spatial = {} if spatial is None else spatial
+    used = set()
     proposals = {}
     if record is not None:
         calibration = np.asarray(record["validation"])
@@ -49,8 +52,16 @@ def combine(items, record):
             ):
                 raise ValueError("Impossible agreement")
             if accept(old[1] > 0, score, limit):
-                new = learned[1:]
+                if old[1]:
+                    if key not in spatial:
+                        raise ValueError("Missing prior mask for edge replacement")
+                    new = recount(spatial[key], [n, *old], median, learned, score)
+                    used.add(key)
+                else:
+                    new = learned[1:]
         result[key] = n, [old, new]
+    if used != spatial.keys():
+        raise ValueError("Unexpected spatial record")
     return result
 
 
@@ -62,7 +73,17 @@ def product_rows(truth, records, seed):
     inputs = prior.product_rows(
         truth, json.loads(Path("normal_parts_item_peel_results.json").read_text()), seed
     )
-    return {p: combine(items, records[p][str(seed)]) for p, items in inputs.items()}
+    spatial = json.loads(Path("normal_parts_edge_prior_results.json").read_text())
+    if not spatial.keys() <= truth.keys():
+        raise ValueError("Unknown spatial collection")
+    return {
+        p: combine(
+            items,
+            records[p][str(seed)],
+            spatial[p][str(seed)] if p in spatial else None,
+        )
+        for p, items in inputs.items()
+    }
 
 
 if __name__ == "__main__":

@@ -57,13 +57,22 @@ def accept(nonempty, similarity, limit):
     return not nonempty or (limit is not None and similarity >= limit)
 
 
+def merge(prior, median, learned):
+    """Replace only prior components touching the shared evidence for an edge gap."""
+    if not prior.any():
+        return learned
+    _, labels = cv.connectedComponents(prior.astype("B"))
+    touched = np.unique(labels[median & learned & prior])
+    return learned | (prior & ~np.isin(labels, touched))
+
+
 def predict(model, image, prior, calibration):
     if model is None or not len(calibration):
         return prior
     limit = replacement_limit(calibration)
     median, learned = views(model, image)
     if learned.any() and accept(prior.any(), agreement(median, learned), limit):
-        return learned
+        return merge(prior, median, learned)
     return prior
 
 
