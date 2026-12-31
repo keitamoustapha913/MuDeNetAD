@@ -211,7 +211,10 @@ def review_rows(rows, seed):
 
 def support_rows(rows, seed, *, mode="erase"):
     fill_only = mode in ("calibrated", "raw_relabel")
-    if fill_only:
+    shortened = mode in ("original", "aligned", "unchecked")
+    if shortened:
+        records = read("pose_shorter")
+    elif fill_only:
         records = read("pose_relabel")
         mode = "raw" if mode == "raw_relabel" else mode
     else:
@@ -222,7 +225,9 @@ def support_rows(rows, seed, *, mode="erase"):
     for product, items in rows.items():
         updated = {k: (n, [m[-1], m[-1]]) for k, (n, m) in items.items()}
         record = records[product]
-        candidates = {} if record is None else record[mode]["images"]
+        candidates = {} if record is None else record[mode]
+        if candidates and not shortened:
+            candidates = candidates["images"]
         for key, pair in candidates.items():
             if key not in updated or pair.keys() != {"42", "7"}:
                 raise ValueError("Unexpected support proposal")
@@ -236,6 +241,10 @@ def support_rows(rows, seed, *, mode="erase"):
                 ):
                     raise ValueError("Invalid support counts")
             _, h, a = pair[str(seed)]
+            if shortened:
+                prior = masks[0][1]
+                if not (prior * 2 < a or prior > record["budget"]):
+                    continue
             if a and (not fill_only or not masks[0][1]):
                 masks[1] = [h, a]
         result[product] = updated
@@ -447,6 +456,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-support", action="store_true")
     parser.add_argument("--without-adaptive", action="store_true")
     parser.add_argument("--without-relabel", action="store_true")
+    parser.add_argument("--without-shorter", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -477,6 +487,7 @@ if __name__ == "__main__":
         support=not args.without_support,
         adaptive=not args.without_adaptive,
         relabel=not args.without_relabel,
+        shorter=not args.without_shorter,
     )
     actual = {
         root.name: measure(root, model)
@@ -526,6 +537,8 @@ if __name__ == "__main__":
                 args.without_adaptive or args.without_relabel or args.without_exchanges
             ):
                 expected = support_rows(expected, args.seed, mode="calibrated")
+                if not args.without_shorter:
+                    expected = support_rows(expected, args.seed, mode="aligned")
     if not args.without_overlays:
         expected = overlay_rows(expected)
     if not args.without_breaks:

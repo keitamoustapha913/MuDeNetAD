@@ -19,6 +19,7 @@ from . import (
     path_palette,
     pose_exchange,
     pose_relabel,
+    pose_shorter,
     pose_shortfall,
     pose_support,
     pose_surplus,
@@ -234,6 +235,7 @@ class Composition:
         support=True,
         adaptive=True,
         relabel=True,
+        shorter=True,
         inventory=None,
     ):
         small, held = batch(thumbnail, train), batch(thumbnail, valid)
@@ -318,6 +320,10 @@ class Composition:
                                     list(data[0]) + list(valid),
                                     poses[2] + poses[3],
                                 )
+                                if shorter:
+                                    surplus_model.shorter = pose_shorter.Shorter.fit(
+                                        revision, surplus_model.support, valid, poses[3]
+                                    )
                         checks.append(
                             lambda image, prior: surplus_model.predict(
                                 image,

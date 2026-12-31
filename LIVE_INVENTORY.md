@@ -811,7 +811,7 @@ The first command fits and measures this stage. The loop checks the whole pipeli
 python -m normal_parts.pose_relabel_check "${roots[@]}"
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-interiors --without-breaks "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-shorter --without-interiors --without-breaks "$seed" "${roots[@]}"
 done
 ```
 
@@ -839,7 +839,7 @@ Reproduce the stage archive with the first command. The loop checks the whole pi
 python -m normal_parts.material_breaks_check "${roots[@]}"
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-interiors "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-shorter --without-interiors "$seed" "${roots[@]}"
 done
 ```
 
@@ -873,7 +873,7 @@ python -m normal_parts.interior_flow "${roots[@]}"
 python -m normal_parts.interior_scales_check "${roots[@]}"
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-learned-depth "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-shorter --without-learned-depth "$seed" "${roots[@]}"
 done
 ```
 
@@ -909,6 +909,54 @@ The first command measures the real proposals and circular edits. The second swi
 ```bash
 python -m normal_parts.interior_depth_check "${roots[@]}"
 python -m normal_parts.interior_depth_check --rectangles "${roots[@]}"
+for seed in 42 7
+do
+    python -m normal_parts.live_composition_check --without-shorter "$seed" "${roots[@]}"
+done
+```
+
+## Measuring a part shorter than any healthy example
+
+The largest single pixel error at seed 42 came from logical screw bag 108. A whole-bag prediction marked 159,645 pixels for a 4,501-pixel annotation. Two short screws were touching nearby hardware. Fitting an entire normal template can pull the estimated direction toward another part when the expected end is absent.
+
+We now align the shared end of the healthy templates and let the existing neural networks estimate how far the visible part extends. At each possible endpoint we measure expected agreement with a continuous occupied interval. We choose the endpoint with the highest agreement. This allows lengths outside the learned classes. Isolated bright returns beyond the end need not extend the interval.
+
+Both pose networks must see the expected number of parts. Healthy validation photos set the lower limit for the shortest agreed length at 106 pixels and the minimum mean occupancy along a visible part at 0.7478. We match intact parts to the expected inventory by minimizing total absolute length error. Each shortened part can account for any remaining length, so we outline the longest plausible extension. This can overestimate damage in an ambiguous group.
+
+Both proposals must overlap by more than half the larger area. A proposal can replace an earlier mask only if that mask covers less than half the proposal or exceeds the estimated total area of the expected elongated parts. The shared-end search, assignment, overlap and replacement rules are engineered. No product name or image identifier enters the decision.
+
+### Which checks mattered?
+
+| Screw bag method | Logical overlap out of 137 | Mean logical Dice (%) | Pooled logical Dice (%) | Healthy alarms |
+|---|---:|---:|---:|---:|
+| Previous | 134 / 135 | 84.99 / 85.31 | 91.83 / 90.79 | 0 / 0 |
+| Original axes with recalibrated limits | 135 / 135 | 85.60 / 85.76 | 92.74 / 92.67 | 5 / 5 |
+| Shared end without occupancy check | 137 / 137 | 85.64 / 86.25 | 90.95 / 90.88 | 0 / 0 |
+| Shared end with occupancy check | 137 / 137 | 86.96 / 87.57 | 92.78 / 92.72 | 0 / 0 |
+
+Without occupancy verification the model mistook weak traces in photos 070 and 075 for surviving short parts. It replaced useful whole-bag predictions with tiny regions. Verification preserved those predictions. On 108 the final masks covered 3,055 / 3,060 correct pixels out of 4,188 / 4,174 predicted. This is a more precise outline and sacrifices some recall.
+
+### Five-product incremental audit
+
+Both seeds reached some correct overlap on all 561 logical cases. A single correct pixel qualifies. Logical Dice measures the accuracy of the whole outline. Ten logical photos at seed 42 and nine at seed 7 still scored below 50% Dice. The weakest outlines were on connectors and breakfast boxes.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Mean combined Dice per defective photo (%) |
+|---|---:|---:|---:|---:|
+| Juice bottles | 88.50 / 87.83 | 86.90 / 86.84 | 88.30 / 87.70 | 83.41 / 82.84 |
+| Breakfast boxes | 89.60 / 89.69 | 88.09 / 88.30 | 89.24 / 89.35 | 70.54 / 70.90 |
+| Screw bags | 92.78 / 92.72 | 85.19 / 85.52 | 92.63 / 92.58 | 82.78 / 83.34 |
+| Pushpins | 94.16 / 94.23 | 85.16 / 85.36 | 94.02 / 94.09 | 84.04 / 84.34 |
+| Splicing connectors | 95.56 / 95.65 | 88.86 / 88.70 | 95.20 / 95.28 | 78.54 / 78.70 |
+| All five | 92.18 / 92.09 | 87.71 / 87.83 | 91.75 / 91.68 | 80.19 / 80.33 |
+
+All 15 pooled targets passed at both seeds. The final check kept all 575 healthy photos clear. Each run reached 959 of 993 defective photos. All 34 misses involved physical damage. The mean is just above 80% across the five collections, with breakfast boxes and connectors still below 80% individually. This retrospective comparison uses previous measurements for unchanged stages. Benchmark failures influenced the investigation. Independent blind evaluation remains necessary.
+
+A fresh fit of the changed stage across all five collections reproduced all 26 original-axis, 25 unchecked and 23 verified proposal records. For each of the three variants we matched 1,568 incremental pixel-count records per seed. The new stage applied only to screw bags. This comparison does not represent a new full retraining of every stage.
+
+The first command measures the three proposal sets. The loop checks the whole pipeline. Use `--without-shorter` for the preceding version.
+
+```bash
+python -m normal_parts.pose_shorter_check "${roots[@]}"
 for seed in 42 7
 do
     python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
