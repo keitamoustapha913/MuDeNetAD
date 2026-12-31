@@ -1986,3 +1986,27 @@ One exact reflective outline worsened at each seed. The simple baseline scored b
 Only breakfast qualified across five collections. We used freshly fitted shading proposals from all 275 breakfast test photos and replayed the other stages from archived measurements. Only 031 changed in the final predictions. All 15 pooled thresholds held with 973 / 972 of 993 defective photos overlapping and no alarms on 575 healthy photos. This corrects one outline and recovers no missed photos.
 
 Run `python -m normal_parts.surface_border_check "${roots[@]}"` to rebuild the comparison. Use `--without-border-refinement` in the live composition audit for the previous behavior.
+
+## Can a neural inventory survive changes in exposure?
+
+The moving inventory used to stop if a thresholded shape count agreed on fewer than 60% of the first 64 normal photos. Multiplying each grayscale training and validation photo by a random gain between 0.70 and 1.30 exposed a problem. The counter still proposed four components on screw bags but only 35 of 64 images agreed. The old rule discarded the proposal before the network saw it.
+
+We removed this cutoff from the live compact inventory. A convolutional detector now has to separate the last expected component from the strongest extra response. We require its training threshold to sit between the 95th percentile of extra responses and the 5th percentile of last expected responses on healthy validation images. The existing neural type classifier also checks inventory consistency.
+
+We compared correcting exposure with leaving the original proposal alone. Independently repeating discovery after correction selected just two objects in both stress tests. Keeping the original count and rescaling a radius of seven to six gave only 55 / 53 correct totals on 60 validation photos at 30% gain variation. We now compare a native-resolution candidate when the classifier's radius of six lies in the discovered size range. This candidate matches the median brightness to the training reference and learns the intensity cutoff with the most consistent count. It must beat the original agreement. This preprocessing choice and the size range are engineered. The network decides whether the resulting detections support an inventory.
+
+| Healthy screw bags at seeds 42 / 7 | ±30% gain | ±35% gain |
+|---|---:|---:|
+| Initial count agreement out of 64 | 35 | 34 |
+| Corrected count agreement out of 64 | 45 | 47 |
+| Neural count on validation out of 60 | 59 / 59 | 59 / 59 |
+| Raw shape count on healthy test out of 122 | 61 | 62 |
+| Corrected shape count on healthy test out of 122 | 89 | 90 |
+| Neural count on healthy test out of 122 | 121 / 120 | 121 / 120 |
+| Neural count and type totals on healthy test out of 122 | 117 / 119 | 118 / 117 |
+
+The learned inventory was two components of each of two types. The test perturbations use a separate random stream. The totals compare predictions with the learned normal inventory. They do not measure center accuracy or defect localization. This stress test changes grayscale intensity after downsampling. It uses previously studied products and the two strengths share the same random draws.
+
+On unmodified photos both seeds kept the original screw-bag view and rejected the other four inventories after neural calibration. The input to the accepted detector and its thresholds stayed the same. No Dice gain is claimed. Training the rejected candidates adds computation. The separate angular damage check still uses its original eligibility rule.
+
+Run `python -m normal_parts.mobile_selection_check "${roots[@]}"` for the five original collections. Repeat with `--gain 0.30 "${roots[2]}"` and `--gain 0.35 "${roots[2]}"` in place of the five roots for the stress tests.

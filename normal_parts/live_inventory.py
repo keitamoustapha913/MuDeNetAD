@@ -8,7 +8,7 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 from scipy.spatial.distance import cdist
 
-from . import live_layout, mobile_break
+from . import live_layout, mobile_break, mobile_selection
 from . import material_regions as material
 from . import mobile_counts as mobile
 from . import role_histogram_pairs as pairs
@@ -59,19 +59,15 @@ class CompactInventory:
 
 
 def fit_mobile(train, valid, seed):
-    spec = mobile.discover(np.stack([mobile.gray_image(im) for im in train[:64]]))
-    if spec[0] < 0.6:
+    sample = np.stack([mobile.gray_image(im) for im in train[:64]])
+    view = mobile_selection.choose(sample, mobile.discover(sample))
+    if view is None:
         return None
-    scale = 6 / spec[3]
-
-    def resize(image):
-        gray = mobile.gray_image(image)
-        return gray if scale == 1 else cv.resize(gray, None, fx=scale, fy=scale)
-
-    spec = (*spec[:3], 6.0, *spec[4:])
+    resize = view.resize
+    spec = (*view.spec[:3], 6.0, *view.spec[4:])
     images = np.stack([resize(im) for im in train])
     held = np.stack([resize(im) for im in valid])
-    cal = mobile.calibrate(images, held, spec, seed)
+    cal = mobile_selection.calibrate(images, held, view, seed)
     if cal is None:
         return None
     repair = mobile_break.learn(images, held, spec, cal, seed)
