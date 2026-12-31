@@ -235,6 +235,7 @@ class Composition:
         intrusions=True,
         attachments=True,
         path_scratches=True,
+        scratch_context=True,
         trace_extent=True,
         span_context=True,
         glints=True,
@@ -444,7 +445,7 @@ class Composition:
                     model.trace = None
                 checks.append(model.fill)
         if learned_path and path_scratches:
-            scratch = Scratch.fit(span_data, seed)
+            scratch = Scratch.fit(span_data, seed, learned=scratch_context)
             if scratch is not None:
                 checks.append(scratch.fill)
         return cls(tuple(checks))

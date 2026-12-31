@@ -22,13 +22,19 @@ def fields(patch):
     return np.stack([loss, loss - np.median(loss, axis=1, keepdims=True)], 0)
 
 
-def peak(values):
+@torch.no_grad()
+def peak(values, network=None):
     width = values.shape[-1]
     margin = width * 2
     if values.shape[1] <= 2 * margin:
         return None
     radius = width // 4
-    local = cv.blur(values[1], (1, 2 * radius + 1))
+    response = (
+        values[1]
+        if network is None
+        else network(torch.from_numpy(values[None]))[0, 0].numpy()
+    )
+    local = cv.blur(response, (1, 2 * radius + 1))
     core = local[margin:-margin, radius : width - radius]
     y, x = np.unravel_index(core.argmax(), core.shape)
     return float(core[y, x]), (int(y + margin), int(x + radius))
@@ -110,9 +116,10 @@ class Scratch:
     radius: int
     limit: float
     net: nn.Module
+    context: nn.Module | None = None
 
     @classmethod
-    def fit(cls, data, seed):
+    def fit(cls, data, seed, *, learned=True):
         if data is None:
             return None
         radius = round(0.4 * float(np.median([t[2] for t in data[3]["train"]])))
@@ -127,8 +134,9 @@ class Scratch:
             )
         ):
             return None
-        limit = max(peak(v)[0] for v in normal + valid)
-        return cls(data[0], data[2], radius, limit, train(normal, seed))
+        context = train_context(seed, normal) if learned else None
+        limit = max(peak(v, context)[0] for v in normal + valid)
+        return cls(data[0], data[2], radius, limit, train(normal, seed), context)
 
     def propose(self, image):
         view = np.rot90(image, self.turns)
@@ -138,7 +146,7 @@ class Scratch:
         values = fields(paths.surface.sample(view, track, self.radius))
         if values is None:
             return None
-        result = peak(values)
+        result = peak(values, self.context)
         if result is None or result[0] <= self.limit:
             return None
         active = outline(self.net, values, result[1])
@@ -151,3 +159,40 @@ class Scratch:
             return prior
         mask = self.propose(image)
         return prior if mask is None else mask
+
+
+@torch.random.fork_rng(devices=[])
+def train_context(seed, trainvals, steps=600):
+    torch.manual_seed(seed)
+    net = nn.Sequential(
+        nn.Conv2d(2, 12, 3, padding=1),
+        nn.BatchNorm2d(12),
+        nn.SiLU(),
+        nn.Conv2d(12, 16, 3, padding=(2, 1), dilation=(2, 1)),
+        nn.BatchNorm2d(16),
+        nn.SiLU(),
+        nn.Conv2d(16, 16, 3, padding=(4, 1), dilation=(4, 1)),
+        nn.BatchNorm2d(16),
+        nn.SiLU(),
+        nn.Conv2d(16, 12, 3, padding=(2, 1), dilation=(2, 1)),
+        nn.SiLU(),
+        nn.Conv2d(12, 1, 1),
+    )
+    net = net.to(memory_format=torch.channels_last)
+    opt = torch.optim.AdamW(net.parameters(), lr=0.004)
+    rng = np.random.default_rng(seed)
+    for step in range(steps):
+        if step == steps * 4 // 5:
+            opt.param_groups[0]["lr"] = 0.0008
+        batch = []
+        for i in rng.integers(len(trainvals), size=32):
+            start = rng.integers(trainvals[i].shape[1] - 47)
+            batch.append(trainvals[i][:, start : start + 48])
+        x, mask = corrupt(torch.tensor(np.stack(batch)))
+        loss = nn.functional.binary_cross_entropy_with_logits(
+            net(x)[:, 0], mask, pos_weight=torch.tensor(3.0)
+        )
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    return net.eval()

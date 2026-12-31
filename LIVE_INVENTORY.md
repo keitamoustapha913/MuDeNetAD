@@ -1697,3 +1697,31 @@ Only connectors qualified. New proposals can be inaccurate on already flagged ca
 | Mean combined Dice (%) | 81.28 / 81.30 | 81.45 / 81.47 |
 
 The replays retained all 15 pooled thresholds and zero warnings on 575 healthy images. The two real examples guided development and both concern similar materials. Independent validation remains necessary. Run `python -m normal_parts.path_scratch_check "${roots[@]}"` for the proposals and controls. Use `--without-path-scratches` to disable this stage in the composition audit.
+
+## Learning a warning score for faint scratches
+
+The earlier local segmenter drew good outlines on simulated faint marks when the warning threshold was bypassed. With that threshold enabled, only three of 60 faint edits produced overlapping predictions. The initial warning score used color loss at a point and its immediate neighbors.
+
+We trained a second segmentation network on the same artificial changes to normal strips. Dilated convolutions let each prediction use 19 positions along the path and nine across it. We smooth the learned scores over a short interval and calibrate their maximum on intact training and validation strips. The local network still draws the outline. In the two real scratch cases, using the wider network alone to draw the outline lost correct pixels at both seeds. The peak search area, smoothing and calibration policy remain engineered.
+
+### Comparing the warning methods
+
+The first comparison repeats the earlier feature edits on 60 normal validation strips. The second edits full photos by blending a slanted patch toward gray, then estimates the path again. The same edits go through both warning methods with the same local segmenter. A localization requires overlap, and a miss contributes zero to mean photo Dice. These measurements concern this stage in isolation.
+
+| Localizations at seeds 42 / 7 | Fixed contrast | Learned context |
+|---|---:|---:|
+| Faint strip edits out of 60 | 3 / 3 | 50 / 54 |
+| Strong strip edits out of 60 | 59 / 59 | 59 / 59 |
+| Faint photo edits out of 119 | 1 / 1 | 114 / 114 |
+| Strong photo edits out of 119 | 115 / 115 | 119 / 118 |
+
+| Mean Dice on edited photos (%) at 42 / 7 | Fixed contrast | Learned context |
+|---|---:|---:|
+| Faint | 0.51 / 0.51 | 81.79 / 80.05 |
+| Strong | 78.38 / 79.44 | 80.84 / 81.43 |
+
+These photo edits used all 119 healthy connector test images. They are simulated color changes related to the training task. They do not establish improved performance on real damage. Both methods used thresholds from healthy training and validation images only.
+
+The wider network proposed 40 / 33 masks on the original connector benchmark including some inaccurate proposals on already flagged images. All 119 intact connector test photos stayed clear. The empty-prediction rule retained the same two real scratch outlines. With the viewing direction adjusted, rotating the two photos by each quarter turn also preserved those masks after reversing rotation.
+
+Use `python -m normal_parts.path_scratch_check "${roots[@]}"` for the new comparison and `--contrast-only` for the previous report. The live composition audit accepts `--without-scratch-context` to restore the earlier warning score.

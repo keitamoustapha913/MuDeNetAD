@@ -50,3 +50,31 @@ class ScratchTests(unittest.TestCase):
         prior = np.eye(10, dtype=bool)
         with patch.object(model, "propose", side_effect=AssertionError):
             self.assertIs(model.fill(None, prior), prior)
+
+    def test_learned_peak_supersedes_fixed_color_peak(self):
+        values = np.zeros((2, 80, 9), "f")
+        values[1, 25:34, 4] = 2
+        values[0, 50:60, 5] = 3
+        previous, pt = peak(values)
+        learned, new = peak(values, torch.nn.Identity())
+        self.assertEqual((previous, learned), (2.0, 3.0))
+        self.assertTrue(25 <= pt[0] < 34 and pt[1] == 4)
+        self.assertTrue(50 <= new[0] < 60 and new[1] == 5)
+
+    def test_context_calibration_and_original_frame(self):
+        view = np.zeros((30, 90, 3), "B")
+        track = (np.arange(80), np.full(80, 15.0), 10)
+        values = np.zeros((2, 80, 9), "f")
+        values[0, 40:51, 4] = 2
+        model = Scratch(1, None, 4, 2.0, torch.nn.Identity(), torch.nn.Identity())
+        with (
+            patch("normal_parts.path_scratch.paths.student.crop", return_value=None),
+            patch("normal_parts.path_scratch.paths.discover", return_value=track),
+            patch("normal_parts.path_scratch.fields", return_value=values),
+        ):
+            self.assertIsNone(model.propose(np.rot90(view, -1)))
+            model.limit = 1.0
+            mask = model.propose(np.rot90(view, -1))
+        self.assertEqual(mask.shape, (90, 30))
+        self.assertTrue(np.rot90(mask)[15, 40:51].all())
+        self.assertEqual(mask.sum(), 11)
