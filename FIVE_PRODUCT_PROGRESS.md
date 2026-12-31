@@ -13,6 +13,30 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Combining missing positions with inventory checks
+
+The [optional inspector](partial_inventory.py) uses one fitted layout for two questions. When some items are missing, it estimates which positions are empty and excludes visible items from the [area occupied in training](ROLE_SHORTAGE.md). When the expected number is present, it checks for conflicting identities. Products without a qualifying layout can use the [travel forecast](TRAVEL_FORECAST.md). The design still uses engineered rules to choose these checks.
+
+The [count replay](partial_inventory_audit.py) checked that no photograph received two replacements. Of 57 logical warnings, 55 improved in each run. Screw bag 113 and breakfast box 062 worsened. The other 1,511 records retained their original counts, including every physical and healthy photograph.
+
+| Seed | Logical Dice | Structural Dice | Combined Dice | Mean combined Dice per defective photo |
+|---|---:|---:|---:|---:|
+| 42 | 93.92% | 88.58% | 93.38% | 82.68% |
+| 7 | 93.81% | 88.60% | 93.29% | 82.72% |
+
+Both passed all 15 pooled targets. The historical footprint option was chosen after reviewing benchmark results. Restricting the estimate to the compartment instead gave 93.36% and 93.28% combined. These are retrospective comparisons of saved counts. No improvement in physical localization follows from these changes.
+
+Use the [five directories](LIVE_INVENTORY.md) and [paired checkpoints](PAIRED_LIVE.md) for reproduction. The last command checks the combined review on all 275 breakfast box photos for each seed.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -B -m partial_inventory_audit role_territory_results.txt travel_forecast_results.txt role_shortage_results.txt
+python -B -m unittest tests.test_partial_inventory tests.test_role_shortage tests.test_role_territory tests.test_inventory_review
+for seed in 42 7; do
+  python -B -m partial_inventory_live ".artifacts/five/live-both-$seed" "$seed" 1 "${roots[@]}"
+done
+```
+
 ## Combined inventory reviews
 
 The [paired replay of both reviews](ROLE_TERRITORY.md#combined-replay) improved 50 logical outlines and worsened one in each run. Pooled combined Dice reached 93.33% and 93.24% at seeds 42 and 7. The new breakfast box review estimates the space occupied by items of an overrepresented type. The bag review estimates where an absent item might fit. Neither changed any healthy or physical mask in replay. The results below isolate earlier versions.
