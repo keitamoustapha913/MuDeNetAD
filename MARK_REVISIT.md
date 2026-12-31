@@ -8,6 +8,20 @@ Once the original detector raises a warning, the wider neural classifier reviews
 
 Running the outline network directly on a larger unaligned neighborhood produced considerable background clutter. On breakfast structural 034 at seed 42 it expanded the prediction from 165 to 510 pixels, only 173 of which overlapped the actual damage. The network was trained on small patches aligned with a mark. The new method keeps the aligned views.
 
+## Repeating the original check
+
+In the [earlier simulation](MARK_OUTLINE.md), three marks had centers on one line, 20 pixels apart. Each column gives the results for seeds 42 and 7 over the same 102 healthy test photos. The count requires touching all three separate connected components.
+
+| Measure | Before | After |
+|---|---:|---:|
+| Triples with all three marks touched | 32 / 33 | 64 / 65 |
+| Triple mean Dice (%) | 74.18 / 75.27 | 81.79 / 82.30 |
+| Pair mean Dice (%) | 78.83 / 77.37 | 79.27 / 79.56 |
+| Single mean Dice (%) | 74.71 / 67.38 | 74.42 / 66.81 |
+| Curved mean Dice (%) | 73.70 / 69.85 | 75.41 / 73.02 |
+
+The small decline on isolated straight strokes shows the cost of allowing additional pixels. We therefore also varied the spacing and measured how much of each stroke was recovered.
+
 ## Measuring individual marks
 
 In a separate simulation we added one to three strokes to each of 102 healthy breakfast test photographs. We varied their lengths, widths, directions, positions, color and blur. Later strokes have independent directions and distances from the first. Each stroke has its own mask, including where strokes touch. We measure how often at least half the pixels of **each** stroke are covered. Shared pixels count toward both strokes. Mean Dice uses the union and includes missed photos as zero.
