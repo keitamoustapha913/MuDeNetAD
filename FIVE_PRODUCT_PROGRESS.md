@@ -13,6 +13,19 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Recognizing unusual patches in mixed materials
+
+The [local texture experiment](MATERIAL_PATCH.md) recovered two previously missed physical defects in breakfast boxes. Box structural overlap rose from 65 to 67 of 90. Box structural Dice reached 88.36% / 88.40% and combined Dice reached 89.28% / 89.34%. All other products and all logical results below stayed unchanged. Both earlier runs use the same new ensemble. All 15 pooled targets passed with 575 healthy photos clear.
+
+| Five products | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Physical damage with overlap | 377/432 | 377/432 |
+| Pooled logical Dice | 92.19% | 91.72% |
+| Pooled structural Dice | 87.66% | 87.69% |
+| Pooled combined Dice | 91.75% | 91.33% |
+| Mean structural Dice per damaged photo | 68.66% | 68.81% |
+| Mean combined Dice per defective photo | 78.74% | 78.52% |
+
 ## Learning when a mixture has too little of one material
 
 The [single early mixture check](MIXTURE_DEPLETION.md#replacing-both-mixture-decisions-with-a-single-early-check) removes the fixed half-minimum cutoff and the second mixture pass in an alternative replay. It preserved every final overlap and predicted area below in both runs. Requiring agreement between two checks remains a design choice.
