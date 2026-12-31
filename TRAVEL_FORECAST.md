@@ -50,3 +50,14 @@ for seed in 42 7; do
   python -B -m forecast_live ".artifacts/five/live-both-$seed" "$seed" 2 "${roots[@]}"
 done
 ```
+
+## Fresh verification on all screw bags
+
+Both [fresh runs](forecast_live_results.txt) completed on all 341 photographs. The [live comparison](forecast_live.py) refit the integrated inspector at seeds 42 and 7. It checked the annotated, overlapping and predicted pixel counts before review for every photo against its paired checkpoint. The changed image keys and all 48 resulting count triples per run matched the reachable-edge replay. Each record contains the product, seed, photograph count and changed triples by key.
+
+| Seed | Original logical Dice | Reviewed logical Dice | Improved | Worsened |
+|---|---:|---:|---:|---:|
+| 42 | 92.85% | 95.82% | 47 | 1 |
+| 7 | 92.79% | 95.75% | 47 | 1 |
+
+Only logical warnings changed. Image 113 regressed both times. On every reviewed image the raw forecast, constant distance, adjusted forecast and nearby-edge rule produced equal masks pixel by pixel after occupied regions were removed. The improvement is reproducible on this benchmark and the simpler control achieved it too. The fresh runs verify this review on screw bags only. The five-product combined figures above remain count replays.
