@@ -159,6 +159,10 @@ class Inspector:
     @classmethod
     def learn(cls, root):
         train, val = [load_normals(root / g / "good") for g in ("train", "validation")]
+        return cls.fit(train, val)
+
+    @classmethod
+    def fit(cls, train, val):
         b = Bridge.learn(train, val, 42)
         if b is None:
             return {}

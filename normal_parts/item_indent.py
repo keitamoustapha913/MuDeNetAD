@@ -53,12 +53,20 @@ def field(nets, bank, n):
 
 def learn(root):
     train = load_normals(root / "train/good")
-    models = []
+    return fit(banks(train, load_normals(root / "validation/good")))
+
+
+def banks(train, valid):
     for cell, params in items.discover(train):
         bank, frames = items.crops(train, cell, params)
-        val, vframes = items.crops(load_normals(root / "validation/good"), cell, params)
-        if not (np.isfinite(frames).all() and np.isfinite(vframes).all()):
-            continue
+        val, vframes = items.crops(valid, cell, params)
+        if np.isfinite(frames).all() and np.isfinite(vframes).all():
+            yield cell, params, bank, val
+
+
+def fit(groups):
+    models = []
+    for cell, params, bank, val in groups:
         nets = [items.dep.injury.fit(bank, s, corrupt=indent) for s in SEEDS]
         scores = field(nets, val, params[0])
         limit = max(items.dep.injury.strongest(row)[0] for row in scores)

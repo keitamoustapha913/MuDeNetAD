@@ -163,6 +163,10 @@ class Inspector:
     def learn(cls, root, motion_seed=42):
         train = pd.load_normals(root / "train/good")
         valid = pd.load_normals(root / "validation/good")
+        return cls.fit(train, valid, motion_seed)
+
+    @classmethod
+    def fit(cls, train, valid, motion_seed=42):
         layout = Layout.learn(train, valid, motion_seed)
         if layout is None:
             return {}

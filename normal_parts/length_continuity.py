@@ -72,6 +72,10 @@ def calibrate(values):
 
 def prepare(root):
     images = [read(p) for p in sorted(root.glob("train/good/*.png"))[::3]]
+    return prepare_sample(images)
+
+
+def prepare_sample(images):
     sizes = discover_sizes([ext.proposals(im) for im in images])
     if sizes is None or len(sizes) != 2:
         return None

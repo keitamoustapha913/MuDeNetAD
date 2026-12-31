@@ -88,7 +88,20 @@ def observe(im, rows, sizes, reference):
 class Inspector:
     @classmethod
     def learn(cls, root):
-        data = ed.prepare(root)
+        def images(split):
+            for path in sorted((root / split / "good").glob("*.png")):
+                yield read(path)
+
+        return cls._fit(ed.prepare(root), images("train"), images("validation"))
+
+    @classmethod
+    def fit(cls, train, valid):
+        from .length_continuity import prepare_sample
+
+        return cls._fit(prepare_sample(list(train[::3])), train, valid)
+
+    @classmethod
+    def _fit(cls, data, train, valid):
         if data is None:
             return {}
         images, rows, sizes, sets, reference, span = data
@@ -108,9 +121,8 @@ class Inspector:
             models[seed] = model
         samples = [[], []]
         hard = []
-        for split in ("train", "validation"):
-            for path in sorted((root / split / "good").glob("*.png")):
-                im = read(path)
+        for split, batch in (("train", train), ("validation", valid)):
+            for im in batch:
                 row = observe(
                     im, ed.ext.proposals(im, min_ratio=1.65), sizes, reference
                 )

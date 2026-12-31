@@ -62,14 +62,12 @@ def calibrate(nets, bank, seed=42):
 
 def learn(root):
     train = indent.load_normals(root / "train/good")
+    return fit(indent.banks(train, indent.load_normals(root / "validation/good")))
+
+
+def fit(groups):
     models = []
-    for cell, params in indent.items.discover(train):
-        bank, frames = indent.items.crops(train, cell, params)
-        val, vframes = indent.items.crops(
-            indent.load_normals(root / "validation/good"), cell, params
-        )
-        if not (np.isfinite(frames).all() and np.isfinite(vframes).all()):
-            continue
+    for cell, params, bank, val in groups:
         nets = [surface.injury.fit(bank, s, corrupt=peel) for s in indent.SEEDS]
         limits = [
             max(
