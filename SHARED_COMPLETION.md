@@ -2324,3 +2324,34 @@ python -m normal_parts.length_alignment "${roots[@]}" | cmp - normal_parts_lengt
 python -m normal_parts.length_alignment_results "${roots[@]}"
 python -m unittest tests.test_length_alignment
 ```
+
+## When two touching parts look like one
+
+A short screw touching a washer can have a long outline. The previous classifier only ran when the outlines already suggested the wrong inventory. On logical bags 024, 028 and 032 the detector accepted the apparent short and long pair.
+
+The [continuity check](normal_parts/length_continuity.py) compares median crops of the two normal lengths. Pixels where the longer example exceeds the shorter by more than 70% of the peak difference define the part of the crop to inspect. This gave rows 7–9 and columns 38–52. We measure the brightest pixel across those rows in each column, average the weakest third of columns and subtract this value from the mean brightness on the two flanks. A hollow object at the end of the shorter part can produce a dark center with bright sides.
+
+The check assumes two recurring lengths with one instance of each in the usual inventory. Only screw bags qualified. Both masked inventory models had to predict the longer length when shown the shorter one. The continuity measurement itself is shared across seeds and uses an engineered contrast rule. We keep the strongest aligned crop of each length, reject overlapping centers and fill only empty masks. When the longer outline looks interrupted we mark the disputed section of both parts since either could need replacement.
+
+| Screw bag comparison | Mean logical Dice (%) | Pooled structural Dice (%) | Healthy alarms |
+|---|---:|---:|---:|
+| Previous | 73.23 / 71.48 | 85.19 / 85.52 | 0 / 0 |
+| Maximum normal score | 75.03 / 73.28 | 83.69 / 84.02 | 2 / 2 |
+| Margin with exactly two candidates | 74.48 / 72.73 | 85.19 / 85.52 | 0 / 0 |
+| Margin with strongest candidate per length | 75.03 / 73.28 | 85.19 / 85.52 | 0 / 0 |
+
+Among 167 eligible normal training and validation observations the maximum score was 9.07. Adding one median absolute deviation raised the cutoff to 24.23. This choice followed inspection of benchmark errors. It excluded healthy bags 008 and 104. Allowing extra candidates recovered 024, which had three outlines. The earlier mask on 056 prevented a poor replacement that would have hit only 165 of 6,987 annotated pixels.
+
+| Bag | Correct pixels | Predicted pixels | Annotated pixels | Dice (%) |
+|---|---:|---:|---:|---:|
+| 024 | 1,963 | 2,589 | 2,598 | 75.69 |
+| 028 | 2,265 | 2,541 | 2,633 | 87.55 |
+| 032 | 2,253 | 2,526 | 2,870 | 83.51 |
+
+Only these three predictions changed at each seed. The new stage was collected twice and compared byte for byte. A separate recount of all alternatives against prior saved pixel counts verified the [report](normal_parts/length_continuity_results.py). Both runs retained all 15 pooled passes and zero alarms on 575 healthy products. Eight / nine logical bags still had no overlap. The method depends on visible contrast and successful alignment. Transfer to unseen products remains untested.
+
+```bash
+python -m normal_parts.length_continuity "${roots[@]}" | cmp - normal_parts_length_continuity_results.json
+python -m normal_parts.length_continuity_results "${roots[@]}"
+python -m unittest tests.test_length_continuity
+```
