@@ -2355,3 +2355,29 @@ python -m normal_parts.length_continuity "${roots[@]}" | cmp - normal_parts_leng
 python -m normal_parts.length_continuity_results "${roots[@]}"
 python -m unittest tests.test_length_continuity
 ```
+
+## Learning from simulated contact
+
+The previous continuity rule relied on a dark center and brighter sides. We tested whether [a small convolutional network](normal_parts/contact_learning.py) could make this decision from normal examples. The [comparison](normal_parts/contact_learning_results.py) starts each learned method from the alignment stage, before the continuity rule. The rule appears only as a reference column.
+
+Only screw bags qualified. We found 112 aligned training pairs and 55 validation pairs. The outline classes supply provisional short and long labels. We extracted 1,510 compact crops from normal training photos by looking for outlines roughly as wide and tall as the gap between the two lengths. Multiple contrast levels can supply views of the same object. No washer labels were supplied.
+
+Half of the short training examples receive a randomly chosen crop near the short part's endpoint. The original short label stays unchanged. The network sees a window around the disputed section and learns to distinguish these examples from long parts. Each run uses the maximum short-minus-long score on the apparent long parts of the 167 healthy pairs as its cutoff. If the classifier calls both parts short, the masked inventory model predicts the expected replacement lengths. The two seeds make independent decisions. As before, we fill only empty predictions.
+
+| Screw bag method | Mean logical Dice (%) | Pooled structural Dice (%) | Healthy alarms |
+|---|---:|---:|---:|
+| Alignment alone | 73.23 / 71.48 | 85.19 / 85.52 | 0 / 0 |
+| Neural classifier without pasted crops | 73.23 / 72.73 | 82.98 / 84.04 | 3 / 2 |
+| Paste shuffled pixels | 75.03 / 73.28 | 84.45 / 84.79 | 1 / 1 |
+| Paste intact crops | 75.03 / 73.28 | 85.19 / 85.52 | 0 / 0 |
+| Earlier continuity rule | 75.03 / 73.28 | 85.19 / 85.52 | 0 / 0 |
+
+Pairs show seeds 42 and 7. The controls share initialization, batch sampling and noise. Both paste conditions recovered bags 024, 028 and 032. Preserving spatial structure avoided a false alarm on healthy bag 094 at both seeds. This difference rests on one healthy photo. The intact model also proposed a wrong region on 097 at seed 42 and a poor one on 056 at seed 7. Earlier nonempty predictions prevented both replacements.
+
+The new collection reproduced byte for byte, as did the earlier continuity collection after sharing its preparation step. An independent replay checked pooled scores for every control. The selected method matched the previous final overlap and predicted area for each of 1,568 images at each seed, retaining all 15 pooled passes and zero alarms on 575 healthy products. Equal counts do not prove identical mask geometry. This replaces one engineered decision without increasing the previous score. Candidate selection, the two-length assumption, alignment, augmentation and mask construction remain engineered. The experiment used feedback from benchmark errors and needs independent evaluation.
+
+```bash
+python -m normal_parts.contact_learning "${roots[@]}" | cmp - normal_parts_contact_learning_results.json
+python -m normal_parts.contact_learning_results "${roots[@]}"
+python -m unittest tests.test_contact_learning tests.test_length_continuity
+```

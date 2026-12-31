@@ -70,7 +70,7 @@ def calibrate(values):
     return [float(max(values)), float(max(values) + spread)]
 
 
-def collect(root):
+def prepare(root):
     images = [read(p) for p in sorted(root.glob("train/good/*.png"))[::3]]
     sizes = discover_sizes([ext.proposals(im) for im in images])
     if sizes is None or len(sizes) != 2:
@@ -84,14 +84,22 @@ def collect(root):
     if bank is None:
         return None
     reference = np.stack([np.median(b, axis=0) for b in bank]).astype("f")
-    region = support(reference)
-    if region is None:
-        return None
     _, span = width(
         [ext.crops(im, r, sizes.min()) for im, r in zip(images, rows, strict=True)],
         sizes,
     )
     if not 0 < span < min(sizes):
+        return None
+    return images, rows, sizes, sets, reference, span
+
+
+def collect(root):
+    data = prepare(root)
+    if data is None:
+        return None
+    images, rows, sizes, sets, reference, span = data
+    region = support(reference)
+    if region is None:
         return None
     labels = [0, 0]
     x, _ = contexts(labels, len(sizes))
