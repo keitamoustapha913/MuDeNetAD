@@ -2381,3 +2381,28 @@ python -m normal_parts.contact_learning "${roots[@]}" | cmp - normal_parts_conta
 python -m normal_parts.contact_learning_results "${roots[@]}"
 python -m unittest tests.test_contact_learning tests.test_length_continuity
 ```
+
+## Choosing the correct end
+
+When two screws have the same length, the detector highlights the extra or missing section of each. It sometimes fixed the tip in place and changed the head end. A mask could therefore be the right size but overlap only one of the two expected sections. For example, logical bag 037 scored 26.7% Dice.
+
+The [endpoint experiment](normal_parts/endpoint_direction.py) ranks nearby positions, angles and directions by normalized correlation with median normal examples. It selects two distinct objects jointly so the strongest overlapping candidates cannot both win. The inventory network predicts the expected lengths. To distinguish the two ends we train a small convolutional classifier on opposite views of normal parts. Brighter off-axis pixels near one end supply approximate labels for the wider attachment. For each of the 60 strongest alignments per candidate we add one tenth of the difference between the two predicted attachment probabilities to the correlation.
+
+The [audit](normal_parts/endpoint_direction_results.py) replays the earlier length completion and alignment decisions to identify eligible masks. It only refines those predictions when the new outlines agree on a repeated length. The previous mask remains when no distinct pair qualifies. No per-image annotations enter the selection.
+
+| Screw bag method | Mean logical Dice (%) | Pooled logical Dice (%) |
+|---|---:|---:|
+| Previous | 75.03 / 73.28 | 90.24 / 88.26 |
+| Normalized correlation | 78.78 / 76.91 | 90.42 / 88.44 |
+| Correlation and first end | 79.22 / 77.04 | 90.45 / 88.45 |
+| Correlation and both ends | 79.23 / 77.22 | 90.45 / 88.46 |
+
+Pairs show seeds 42 and 7. Most of the gain came from alignment. The neural comparison added 0.45 / 0.31 percentage points over correlation alone. Bag 037 rose to 78.7% at both seeds. Bag 040 fell from 59.5% to 37.2%. Four / six comparisons lost Dice, including 023 at seed 7. Across 561 logical photos the mean rose from 81.99 / 81.46% to 83.02 / 82.42%. The logical overlap count remained 129 / 128 of 137 bags. All structural predictions and all four other categories remained unchanged.
+
+Two collections reproduced the saved measurements byte for byte. A separate recount identified the source masks by accepted scores and predicted areas and checked pooled scores for each alternative. Both seeds retained all 15 pooled passes and zero alarms on 575 healthy products. The alignment search and wider-end training heuristic are engineered. Test errors informed the selection of methods, and independent validation remains open.
+
+```bash
+python -m normal_parts.endpoint_direction "${roots[@]}" | cmp - normal_parts_endpoint_direction_results.json
+python -m normal_parts.endpoint_direction_results "${roots[@]}"
+python -m unittest tests.test_endpoint_direction
+```
