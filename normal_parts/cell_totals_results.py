@@ -101,7 +101,7 @@ def run(root, archive):
     data = (
         {s: json.loads((archive / f"{s}.json").read_text()) for s in ("42", "7")}
         if collect
-        else json.loads(archive.read_text())
+        else read_report(archive)
     )
     if data.keys() != {"42", "7"} or any(v.keys() != old.keys() for v in data.values()):
         raise ValueError("Missing seed or product")
@@ -127,7 +127,7 @@ if __name__ == "__main__":
         "archive",
         nargs="?",
         type=Path,
-        default=Path("normal_parts_cell_totals_results.json"),
+        default=Path("normal_parts_cell_totals_results.json.xz"),
     )
     print(
         json.dumps(

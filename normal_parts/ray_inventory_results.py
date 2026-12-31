@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 
 from .logical_scan_results import summarize
+from .read_report import read_report
 from .verified_pair_results import validate
 
 METHODS = ("fixed", "shuffled", "learned")
@@ -71,7 +72,7 @@ def measure(record, method, prior=None):
 
 def run(root, archive):
     compact = json.loads((root / "normal_parts_set_balance_results.json").read_text())
-    old = json.loads((root / "normal_parts_cell_totals_results.json").read_text())
+    old = read_report(root / "normal_parts_cell_totals_results.json.xz")
     collect = archive.is_dir()
     data = (
         {s: json.loads((archive / f"{s}.json").read_text()) for s in old}

@@ -65,9 +65,9 @@ out=$(mktemp -d)
 for seed in 42 7; do
     python -m normal_parts.cell_totals_check "$seed" "${roots[@]}" > "$out/$seed.json"
 done
-python -m normal_parts.cell_totals_results "$out" | cmp - normal_parts_cell_totals_results.json
+python -m normal_parts.cell_totals_results "$out" | cmp - <(xz -dc normal_parts_cell_totals_results.json.xz)
 python -m normal_parts.cell_totals_results
 python -m unittest tests.test_cell_totals tests.test_partition_context tests.test_context_pool tests.test_context_repair tests.test_distant_prediction tests.test_grid_context tests.test_set_context
 ```
 
-The [collector](normal_parts/cell_totals_check.py) saves scores and pixel counts for each image in the [archive](normal_parts_cell_totals_results.json).
+The [collector](normal_parts/cell_totals_check.py) saves scores and pixel counts for each image in the [archive](normal_parts_cell_totals_results.json.xz).
