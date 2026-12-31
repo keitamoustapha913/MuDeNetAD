@@ -1,4 +1,4 @@
-"""Learn local surface changes in the smoothest recurring material region."""
+"""Learn local surface changes in a recurring material region."""
 
 import cv2 as cv
 import numpy as np
@@ -7,9 +7,16 @@ from torch.nn import functional as F
 
 from .discontinuity import SurfaceNet
 from .materials import compartments
+from .surface_choice import select
 
 
-def region(train):
+def region(train, seed=42):
+    """Select by held-out synthetic damage recognition across candidate materials."""
+    return select(train, seed)
+
+
+def smoothest(train):
+    """Historical selection control for the surface choice experiment."""
     _, parts = compartments(train)
     if len(parts) < 2:
         return None

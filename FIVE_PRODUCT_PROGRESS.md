@@ -26,6 +26,8 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 95.55 / 95.64 | 88.09 / 87.90 | 95.16 / 95.24 | 62.14 / 61.87 |
 | **All five** | **91.42 / 90.67** | **87.02 / 87.00** | **91.00 / 90.32** | **65.96 / 66.14** |
 
+The [new surface selector](SHARED_COMPLETION.md#learning-which-surface-to-inspect) tries artificial cuts in candidate regions and learns where it can distinguish damage from healthy material. It followed the same breakfast box material when we mirrored the images. Both runs selected exactly the same pixels as the previous smoothness rule on the original photos. The table therefore retains the previous measurements. The rules that propose candidate regions still depend on color saturation and area.
+
 **Mean logical Dice now exceeds 80% for every product at both seeds.** Here each defective photo carries equal weight. A photo counts as located if the prediction overlaps even one defective pixel, so the last column measures coverage alone.
 
 | Product | Mean logical Dice per photo (%) | Logical photos located |

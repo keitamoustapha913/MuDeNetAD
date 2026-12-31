@@ -2664,3 +2664,39 @@ python -m normal_parts.native_surface_results --archive "$out" "${roots[@]}"
 python -m normal_parts.native_surface_results "${roots[@]}"
 python -m unittest tests.test_native_surface tests.test_surface_slit tests.test_surface_indent tests.test_surface_agreement tests.test_detail_scale
 ```
+
+## Learning which surface to inspect
+
+The earlier selector always preferred the smoothest recurring material. A regular pattern can be easy to predict even when its pixels vary sharply. We replaced the smoothness ranking in [the shared region selector](normal_parts/blemish.py) with a [classifier trained on artificial edits](normal_parts/surface_choice.py). The historical ranking remains available for comparison.
+
+The existing saturation and connected component rules propose candidate regions from the healthy training set. The classifier holds out every fifth training image. It samples up to 320 crops per candidate from the other images, adds synthetic curved splits and compares 16 sampled positions per crop before and after the edit. We exclude sampled positions outside the candidate. A single network learns from all candidates using local colors and differences at three scales. It receives no product names or position inputs.
+
+On up to 256 fresh crops per candidate from the reserved images we measure the fraction of clean and edited samples independently classified correctly, giving each class equal weight. The highest accuracy wins. We abstain on a tie, at chance or below, or with fewer than two candidates. The original paired comparison was too easy, with at least 254 of 256 edits ranked above their own clean counterparts in both regions. The independent classification task also penalizes healthy samples scored as damaged.
+
+| Breakfast box view | Seed | Left accuracy | Right accuracy | Selected side | Pixels differing from old mask after alignment |
+|---|---:|---:|---:|---|---:|
+| Original | 42 | 92.32% | 89.47% | Left | 0 |
+| Original | 7 | 92.53% | 89.17% | Left | 0 |
+| Mirrored | 42 | 89.60% | 92.22% | Right | 0 |
+| Mirrored | 7 | 88.98% | 91.88% | Right | 0 |
+
+The [five-product observations](normal_parts_surface_choice_results.json) include randomly initialized controls. Those scored between 38.35% and 50.16%. Only breakfast boxes offered two candidates. Juice bottles and screw bags each offered one. Pushpins and connectors offered none. With the old ranking disabled, we independently fit the live selector at both seeds. It matched the previous 81,872-pixel breakfast box mask exactly and abstained on the other four products. The shared selector defaults to seed 42. The second seed checks sensitivity. We retain the previous downstream counts because these inputs are identical. We did not retrain all downstream models for this change.
+
+### Does the selector always prefer smooth regions?
+
+In a [controlled swap](normal_parts/surface_swap.py), we supplied two candidate halves of equal size in 40 artificial images. One held diagonal stripes with varying phase and brightness. The other held smoother random noise. We then exchanged their positions and retrained. The old rule prefers the lower local variation of the noise. The learned selector chose the stripes in all four comparisons.
+
+| Stripe position | Seed | Accuracy on stripes | Accuracy on noise |
+|---|---:|---:|---:|
+| Left | 42 | 91.80% | 88.24% |
+| Left | 7 | 95.64% | 89.94% |
+| Right | 42 | 92.64% | 85.50% |
+| Right | 7 | 93.98% | 90.47% |
+
+These [scores](normal_parts_surface_swap_results.json) measure synthetic edit recognition. The candidate halves are supplied for this control. The experiment demonstrates that the learned ranking can differ from smoothness. It does not show higher real defect Dice or generalization to a new product. Candidate generation, the artificial edit distribution and choosing a single region remain engineered. The test benchmark informed the choice of damage simulation.
+
+```bash
+python -m normal_parts.surface_choice "${roots[@]}" | cmp - normal_parts_surface_choice_results.json
+python -m normal_parts.surface_swap | cmp - normal_parts_surface_swap_results.json
+python -m unittest tests.test_surface_choice tests.test_blemish tests.test_rind tests.test_rupture tests.test_site_glaze tests.test_native_surface tests.test_surface_slit tests.test_surface_indent tests.test_surface_agreement
+```
