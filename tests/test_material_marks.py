@@ -6,6 +6,7 @@ import torch
 
 from normal_parts.material_marks import (
     Marks,
+    ReflectedScores,
     best_pair,
     calibrate,
     distinct_masks,
@@ -129,3 +130,81 @@ class MarkTests(unittest.TestCase):
             side_effect=[[], [(1.0, second)]],
         ):
             self.assertIsNone(model.propose(im))
+
+    def test_reflections_make_scores_invariant_to_local_axes(self):
+        class Corner(torch.nn.Module):
+            def forward(self, x):
+                return x[:, :, 0, 0]
+
+        net = ReflectedScores(Corner())
+        x = torch.arange(48, dtype=torch.float32).reshape(2, 1, 4, 6)
+        for dims in [(2,), (3,), (2, 3)]:
+            torch.testing.assert_close(net(x.flip(dims)), net(x))
+        torch.testing.assert_close(net(x), torch.tensor([[11.5], [35.5]]))
+
+    def test_wide_search_preserves_first_classifier_inputs(self):
+        image = np.zeros((80, 80, 3), "B")
+        area = np.ones((80, 80), bool)
+        model = Marks(
+            area, 2, 0, None, None, (4.0,), fallback=(None, (2.0,)), candidates=24
+        )
+        hits = list(range(24))
+        with (
+            patch("normal_parts.material_marks.scan", return_value=hits),
+            patch(
+                "normal_parts.material_marks.distinct_masks", return_value=[]
+            ) as detect,
+        ):
+            self.assertIsNone(model.propose(image))
+            self.assertEqual(
+                [c.args[0] for c in detect.call_args_list], [hits[:12], hits]
+            )
+
+    def test_validation_patches_only_used_for_calibration(self):
+        train = list(range(5))
+        valid = list(range(5, 10))
+        found = (np.ones((80, 80), bool), 2, 0)
+
+        def candidates_for(im, *args, candidates):
+            return [(None, im)] * candidates
+
+        with (
+            patch("normal_parts.material_marks.discover", return_value=found),
+            patch("normal_parts.material_marks.scan", side_effect=candidates_for),
+            patch(
+                "normal_parts.material_marks.train_verify",
+                return_value=torch.nn.Identity(),
+            ) as train_net,
+            patch(
+                "normal_parts.material_marks.calibrate", return_value=()
+            ) as calibrate_net,
+        ):
+            model = Marks.fit(train, valid, 42)
+            self.assertIsInstance(model.fallback[0], ReflectedScores)
+            for call, size in zip(train_net.call_args_list, [12, 24], strict=True):
+                self.assertEqual(call.args[1], [i for i in train for _ in range(size)])
+            for call in calibrate_net.call_args_list:
+                self.assertEqual([g[0][1] for g in call.args[0]], train + valid)
+
+    def test_curved_edits_reproducible_and_misses_count_as_zero(self):
+        from normal_parts.material_marks_check import arc_check, arc_edits
+
+        area = np.zeros((100, 100), bool)
+        area[10:90, 10:90] = True
+        image = np.full((100, 100, 3), 200, "B")
+        inputs = [image, image]
+        edits = list(arc_edits(area, inputs))
+        self.assertEqual(len(edits), 2)
+        for (im, truth), (duplicate, mask) in zip(
+            edits, arc_edits(area, inputs), strict=True
+        ):
+            np.testing.assert_equal(im, duplicate)
+            np.testing.assert_equal(truth, mask)
+            self.assertTrue(truth.any())
+            self.assertFalse(truth[~area].any())
+        with patch.object(
+            Marks, "propose", side_effect=[edits[0][1].astype(bool), None]
+        ):
+            self.assertEqual(
+                arc_check(Marks(area, 2, 0, None, 1.0), edits), [2, 1, 50.0]
+            )

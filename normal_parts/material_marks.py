@@ -35,7 +35,11 @@ def discover(train):
     return part, int(color.argmax()), int(color.argmin())
 
 
-def scan(im, area, hi, lo):
+BASE_CANDIDATES = 12
+WIDE_CANDIDATES = 24
+
+
+def scan(im, area, hi, lo, *, candidates=BASE_CANDIDATES):
     fc = region(area)
     part = area[fc]
     z = im[fc][:, :, hi].astype("f") - im[fc][:, :, lo]
@@ -61,7 +65,7 @@ def scan(im, area, hi, lo):
     sides = np.stack([at(t, j) for j in [-6, 6] for t in range(-6, 7, 2)])
     score = sides.mean(0) - center.mean(0) - sides.std(0) - center.std(0)
     out = []
-    for i in score.max(1).argsort()[::-1][:12]:
+    for i in score.max(1).argsort()[::-1][:candidates]:
         j = score[i].argmax()
         frame = (x[i] + fc[1].start, y[i] + fc[0].start, phi[j])
         out.append((frame, sample(im, frame)[24:57]))
@@ -233,6 +237,19 @@ def excess(marks, limits):
     return None
 
 
+class ReflectedScores(nn.Module):
+    """Average over both directions of each axis in the local patch frame."""
+
+    def __init__(self, net):
+        super().__init__()
+        self.net = net
+
+    def forward(self, x):
+        return torch.stack(
+            [self.net(view) for view in (x, x.flip(2), x.flip(3), x.flip((2, 3)))]
+        ).mean(0)
+
+
 @dataclass
 class Marks:
     area: np.ndarray
@@ -244,32 +261,48 @@ class Marks:
 
     fallback: tuple[nn.Module, tuple[float, ...]] | None = None
 
+    candidates: int = BASE_CANDIDATES
+
     @classmethod
-    def fit(cls, train, valid, seed, *, aligned=False, mine=True):
+    def fit(cls, train, valid, seed, *, aligned=False, mine=True, wide=True):
         if min(len(train), len(valid)) < 5:
             return None
         found = discover(train)
         if found is None:
             return None
-        hits = [scan(im, *found) for im in train]
-        negatives = [p for group in hits for _, p in group]
+        # Keep the original ranking model and its training distribution fixed.
+        expand = wide and mine and not aligned
+        candidates = WIDE_CANDIDATES if expand else BASE_CANDIDATES
+        groups = [
+            scan(im, *found, candidates=candidates)
+            for batch in (train, valid)
+            for im in batch
+        ]
+        hits = [group[:BASE_CANDIDATES] for group in groups]
+        negatives = [p for group in hits[: len(train)] for _, p in group]
         if not negatives:
             return None
         net = train_verify(train, negatives, found[0], seed)
-        hits.extend(scan(im, *found) for im in valid)
         if not aligned:
             fallback = None
             if mine:
-                specialist = train_verify(train, negatives, found[0], seed, mine=True)
-                fallback = (specialist, calibrate(hits, specialist, *found))
-            return cls(*found, net, None, calibrate(hits, net, *found), fallback)
+                patches = [p for group in groups[: len(train)] for _, p in group]
+                specialist = train_verify(train, patches, found[0], seed, mine=True)
+                if expand:
+                    specialist = ReflectedScores(specialist).eval()
+                fallback = (specialist, calibrate(groups, specialist, *found))
+            return cls(
+                *found, net, None, calibrate(hits, net, *found), fallback, candidates
+            )
         limit = max(0.5, max(best_pair(group, net)[0] for group in hits))
         return cls(*found, net, limit)
 
     def propose(self, im):
-        hits = scan(im, self.area, self.hi, self.lo)
+        hits = scan(im, self.area, self.hi, self.lo, candidates=self.candidates)
         if self.rank_limits is not None:
-            marks = distinct_masks(hits, self.net, self.area, self.hi, self.lo)
+            marks = distinct_masks(
+                hits[:BASE_CANDIDATES], self.net, self.area, self.hi, self.lo
+            )
             mask = excess(marks, self.rank_limits)
             if mask is not None or self.fallback is None:
                 return mask

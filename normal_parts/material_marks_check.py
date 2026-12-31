@@ -13,7 +13,7 @@ from localization_metrics import load_mask
 
 from .data import load_normals, read
 from .logical_scan_check import count
-from .material_marks import Marks, best_pair, scan
+from .material_marks import BASE_CANDIDATES, Marks, best_pair, scan
 from .role_vacancy_check import GROUPS
 
 
@@ -79,8 +79,37 @@ def controls(model, valid, *, extended=False):
     return results
 
 
-def measure(root, seed, train, valid, aligned=False, mine=True):
-    model = Marks.fit(train, valid, seed, aligned=aligned, mine=mine)
+def arc_edits(area, images):
+    """Use short curved marks to test a shape absent from stroke training."""
+    rng = np.random.default_rng(815)
+    yx = np.argwhere(cv.erode(area.astype("B"), np.ones((51, 51), "B")))
+    if not len(yx):
+        return
+    for im in images:
+        center = yx[rng.integers(len(yx))][::-1]
+        path = cv.ellipse2Poly(
+            tuple(center), (12, 12), int(rng.integers(360)), 0, 90, 5
+        )
+        t = np.zeros(area.shape, "B")
+        cv.polylines(t, [path], False, 1, 3)
+        a = cv.GaussianBlur(t.astype("f"), (7, 7), 1.0)[..., None]
+        yield np.rint(im * (1 - a) + rng.uniform(40, 100) * a).astype("B"), t
+
+
+def arc_check(model, edits):
+    scores = []
+    for im, t in edits:
+        p = model.propose(im)
+        scores.append(0 if p is None else 200 * (p & t).sum() / (p.sum() + t.sum()))
+    return (
+        [len(scores), int(np.count_nonzero(scores)), float(np.mean(scores))]
+        if scores
+        else None
+    )
+
+
+def measure(root, seed, train, valid, aligned=False, mine=True, wide=True, arcs=False):
+    model = Marks.fit(train, valid, seed, aligned=aligned, mine=mine, wide=wide)
     if model is None:
         return None
     proposals = {}
@@ -116,7 +145,9 @@ def measure(root, seed, train, valid, aligned=False, mine=True):
                 for im in group
             ),
         )
-        baseline = replace(model, rank_limits=None, limit=previous)
+        baseline = replace(
+            model, rank_limits=None, limit=previous, candidates=BASE_CANDIDATES
+        )
         healthy = load_normals(root / "test" / "good")
         result["extra_aligned_rule"] = controls(baseline, healthy, extended=True)
         result["extra_count_rule"] = controls(
@@ -124,6 +155,9 @@ def measure(root, seed, train, valid, aligned=False, mine=True):
         )
         if model.fallback is not None:
             result["extra_mined"] = controls(model, healthy, extended=True)
+    if arcs:
+        images = load_normals(root / "test" / "good")
+        result["arcs"] = arc_check(model, arc_edits(model.area, images))
     return result
 
 
@@ -132,6 +166,12 @@ if __name__ == "__main__":
     parser.add_argument("roots", nargs="+", type=Path)
     parser.add_argument("--aligned-marks", action="store_true")
     parser.add_argument("--without-mark-mining", action="store_true")
+    parser.add_argument("--without-wide-marks", action="store_true")
+    parser.add_argument(
+        "--arcs",
+        action="store_true",
+        help="Include curved synthetic marks on healthy test photos",
+    )
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -148,5 +188,7 @@ if __name__ == "__main__":
                 valid,
                 args.aligned_marks,
                 not args.without_mark_mining,
+                not args.without_wide_marks,
+                args.arcs,
             )
     print(json.dumps(results, allow_nan=False))

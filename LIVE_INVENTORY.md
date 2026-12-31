@@ -1883,3 +1883,42 @@ The number touching every stroke in a group stayed unchanged at 28 / 26 for rand
 Run `python -m normal_parts.material_marks_check "${roots[@]}"` for the main two seeds. The report compares `extra_count_rule` with `extra_mined` on identical edits. Both the marks and live composition audits accept `--without-mark-mining` to disable the fallback.
 
 The archived proposals and baseline edits matched the previous report at both seeds. Only breakfast boxes qualified. Fresh fits on previously empty breakfast inputs matched the incremental five-product replay. Both seeds preserved all 15 pooled thresholds, zero warnings on 575 healthy photos and overlap on 973 / 972 of 993 defective photos. Unchanged stages reuse earlier measurements. Real benchmark performance did not improve.
+
+## Widening the search with reflection averaging
+
+The earlier search kept 12 candidates and placed a center inside only 65 of 102 simulated single marks. Keeping 24 raised candidate coverage to 90. We retained the first classifier's original 12 candidates for training, calibration and prediction. The classifier trained on difficult negatives now sees the larger set at all three stages. Both classifiers continue to train exclusively on normal photos and generated edits.
+
+The wider classifier alone flagged a shadow beside fruit on healthy test photo 000 at seed 7. Its score was 2.003, above the 1.501 healthy limit. Reversing the patch along either local axis or both produced scores of 1.377, 0.077 and −0.219. Local direction should have little bearing on whether a mark is present. We therefore average all four logits and recalibrate on healthy training and validation photos with the same operation. This enforces reflection symmetry on the fallback score. The full pipeline still includes a directional search and an unchanged primary classifier.
+
+| Isolated edits out of 102 | Narrow | Wide without averaging | Wide with averaging |
+|---|---:|---:|---:|
+| Seed 42 | 56 | 83 | 84 |
+| Seed 7 | 61 | 82 | 74 |
+| Seed 11 | 54 | 84 | 84 |
+| Seed 23 | 55 | 63 | 68 |
+
+The unaveraged wide version had one healthy alarm at seed 7. With reflection averaging, all 102 healthy breakfast photos stayed clear at all four seeds. All four models retained the 159 correct pixels out of 219 predicted on structural 034. Only seeds 42 and 7 enter the five-product replay. The other fits reused extracted candidates.
+
+We then tested a different shape. We drew a quarter circle with a 12-pixel radius at a random angle in each healthy breakfast test photo. The network trained with straight strokes. All 102 curved edits per seed used identical pixels across methods and misses count as zero.
+
+| Seed | Narrow hits | Wide hits with averaging | Narrow mean Dice (%) | Wide mean Dice (%) |
+|---|---:|---:|---:|---:|
+| 42 | 50 | 86 | 38.00 | 63.91 |
+| 7 | 58 | 81 | 46.33 | 63.22 |
+| 11 | 53 | 87 | 42.25 | 66.52 |
+| 23 | 49 | 80 | 38.98 | 62.66 |
+
+Run `python -m normal_parts.material_marks_check "${roots[@]}"` for the default report and add `--arcs` for the curve check. Use `--without-wide-marks` with that command or the live composition audit for the previous 12-candidate fallback. The simulations use familiar images. The healthy false alarm informed the design, so these checks are retrospective.
+
+Among the remaining real misses, structural 049, 052, 069 and 074 first had a center inside the annotation at ranks 13, 19, 15 and 21 respectively. All four fallback networks gave negative scores to every correctly centered patch on those four photos. Structural 055, 061, 063 and 066 had no center inside their annotation among the first 24. This separates two failure modes. More proposals alone cannot explain the missed defects that already reached the classifier. Testing synthetic changes that better represent surface cuts is a priority.
+
+| Simulated coverage at seeds 42 / 7 | Narrow | Wide with averaging |
+|---|---:|---:|
+| Aligned hits out of 62 | 47 / 47 | 60 / 60 |
+| Perpendicular hits out of 62 | 48 / 49 | 61 / 61 |
+| Random pairs touching both out of 102 | 28 / 26 | 74 / 64 |
+| Random triples touching all three out of 102 | 23 / 23 | 39 / 41 |
+
+Extra real proposals on 031 at both seeds and 021 at seed 7 already had prior warnings. On 021 the new outline covered 431 of 499 true pixels with 445 predicted, whereas the existing prediction covered all 499 with 1,431 predicted. This is a potential refinement opportunity, though other proposals on already flagged photos have poor coverage. We kept the existing priority rule.
+
+Only breakfast boxes qualified. Fresh fits on previously empty breakfast inputs matched both incremental replays. All 15 pooled thresholds held with zero alarms on 575 healthy photos. The 973 / 972 overlapping defective images and final benchmark counts are unchanged. Other stages reuse archived measurements.

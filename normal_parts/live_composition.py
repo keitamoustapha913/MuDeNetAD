@@ -240,6 +240,7 @@ class Composition:
         material_inserts=True,
         material_marks=True,
         mark_mining=True,
+        wide_marks=True,
         aligned_marks=False,
         scratch_context=True,
         insert_context=True,
@@ -461,7 +462,12 @@ class Composition:
                 checks.append(insert.fill)
         if material_marks:
             marks = Marks.fit(
-                train, valid, seed, aligned=aligned_marks, mine=mark_mining
+                train,
+                valid,
+                seed,
+                aligned=aligned_marks,
+                mine=mark_mining,
+                wide=wide_marks,
             )
             if marks is not None:
                 checks.append(marks.fill)
