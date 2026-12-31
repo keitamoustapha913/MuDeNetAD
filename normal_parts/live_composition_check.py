@@ -405,19 +405,20 @@ def edge_rows(rows, seed):
     }
 
 
-def palette_rows(rows, seed, report):
+def palette_rows(rows, seed, report, previous=None):
     if rows.keys() != report.keys():
-        raise ValueError("Unexpected palette collections")
+        raise ValueError("Unexpected outline collections")
     for product, record in report.items():
         if record is None:
             continue
         for key, (old, new) in record["changes"][str(seed)].items():
             total, masks = rows[product][key]
             # An earlier detector already claimed this image.
-            if masks[0][1]:
+            prior = masks[0] if previous is None else previous[product][key][1][-1]
+            if prior[1]:
                 continue
             if old != [total, *masks[-1]] or new[0] != total:
-                raise ValueError(f"{product}/{key}: edge outline mismatch")
+                raise ValueError(f"{product}/{key}: surface outline mismatch")
             if not (
                 0 < new[2] <= old[2]
                 and 0 <= new[1] <= min(old[1], new[2])
@@ -590,6 +591,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-gaps", action="store_true")
     parser.add_argument("--without-learned-path", action="store_true")
     parser.add_argument("--without-landmarks", action="store_true")
+    parser.add_argument("--without-border-refinement", action="store_true")
     parser.add_argument("--without-shading", action="store_true")
     parser.add_argument("--without-edge-detail", action="store_true")
     parser.add_argument("--without-surface-palette", action="store_true")
@@ -652,6 +654,7 @@ if __name__ == "__main__":
         gaps=not args.without_gaps,
         landmarks=not args.without_landmarks,
         shading=not args.without_shading,
+        border_refinement=not args.without_border_refinement,
         edge_detail=not args.without_edge_detail,
         surface_palette=not args.without_surface_palette,
         material_outlines=not args.without_material_outlines,
@@ -700,7 +703,12 @@ if __name__ == "__main__":
     if not args.without_landmarks:
         expected = landmark_rows(expected, args.seed)
     if not args.without_shading:
-        expected = shading_rows(expected, args.seed)
+        previous = expected
+        expected = shading_rows(previous, args.seed)
+        if not args.without_border_refinement:
+            expected = palette_rows(
+                expected, args.seed, read("surface_border"), previous
+            )
     if not args.without_edge_detail:
         expected = edge_rows(expected, args.seed)
         if not args.without_surface_palette:

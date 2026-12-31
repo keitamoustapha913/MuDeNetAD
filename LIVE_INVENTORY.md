@@ -1957,3 +1957,32 @@ The final decision improved 57 expanded outlines and preserved the other five. T
 The archived comparison used fresh edge fits, then reapplied the final decision to every changed candidate. A separate scan checked all breakfast photos above the healthy color density limit. Only breakfast boxes qualified, and only 021 changed at each seed. The five-product replay reused earlier measurements for other stages. All 15 pooled thresholds passed, with 973 / 972 of 993 defective photos overlapping and all 575 healthy photos clear. The gain comes from one retrospective case and includes a loss of 55 / 53 true pixels.
 
 Run `python -m normal_parts.surface_palette_check "${roots[@]}"` to fit the edge detectors and measure the final decision. The control means follow the column order above. Use `--without-surface-palette` in the live composition audit for the previous behavior.
+
+## Learning the outline from the surrounding material
+
+The shading detector included 910 / 1,104 healthy pixels around a thin insert on breakfast structural 031 at seeds 42 / 7. Color varied much less just outside its prediction. We trained a small network to compare each pixel and its neighbors with that outer band. On healthy training patches we drew 1,024 plain and 1,024 reflective inserts, expanded the masks and taught the network which pixels to keep. Both seeds use the same synthetic bank. The inserted shapes, feature scales and choice of experiment were informed by retrospective inspection.
+
+Only new shading warnings qualify. We require more variation relative to the surrounding band than on all sampled unedited patches. Training on expanded masks alone could shrink correct reflective outlines. We therefore also learn a threshold on the median contrast along the inner boundary that minimizes balanced error between exact and expanded synthetic outlines. Empty outputs fall back to the original.
+
+We generated 248 edits of each kind on healthy validation images. The table includes only cases above the variation threshold. The simple baseline keeps pixels more than two units of background variation from the mean. All methods start with the supplied outline.
+
+| Mean Dice (%) at seeds 42 / 7 | Cases | Starting | Simple | Learned |
+|---|---:|---:|---:|---:|
+| Expanded plain | 32 | 52.95 | 90.52 | 94.36 / 94.23 |
+| Expanded reflective | 43 | 60.21 | 90.07 | 91.98 / 91.98 |
+| Exact plain | 1 | 100 | 100 | 100 / 100 |
+| Exact reflective | 54 | 100 | 92.01 | 99.25 / 99.24 |
+
+One exact reflective outline worsened at each seed. The simple baseline scored better on 031 itself (93.09 / 92.62). We chose the network for better synthetic performance. A standalone proposal on 072 at seed 7 would lose 398 true pixels. An earlier detector already owns that prediction and the final output stays unchanged.
+
+| Incremental comparison at seeds 42 / 7 | Before | After |
+|---|---:|---:|
+| Structural 031 correct pixels out of 675 | 673 / 675 | 516 / 523 |
+| Structural 031 predicted pixels | 1,583 / 1,779 | 520 / 528 |
+| Structural 031 Dice (%) | 59.61 / 55.01 | 86.36 / 86.95 |
+| Breakfast structural mean Dice (%) | 65.20 / 64.48 | 65.49 / 64.83 |
+| Five-product structural mean Dice (%) | 74.50 / 74.36 | 74.56 / 74.44 |
+
+Only breakfast qualified across five collections. We used freshly fitted shading proposals from all 275 breakfast test photos and replayed the other stages from archived measurements. Only 031 changed in the final predictions. All 15 pooled thresholds held with 973 / 972 of 993 defective photos overlapping and no alarms on 575 healthy photos. This corrects one outline and recovers no missed photos.
+
+Run `python -m normal_parts.surface_border_check "${roots[@]}"` to rebuild the comparison. Use `--without-border-refinement` in the live composition audit for the previous behavior.

@@ -254,6 +254,7 @@ class Composition:
         gaps=True,
         landmarks=True,
         shading=True,
+        border_refinement=True,
         edge_detail=True,
         surface_palette=True,
         material_outlines=True,
@@ -320,7 +321,11 @@ class Composition:
             detail = repeat_detail.fit_images(train, valid, seed)
             if detail is not None:
                 checks.append(detail)
-        if shading and (check := live_shading.fit(train, valid, seed)) is not None:
+        if (
+            shading
+            and (check := live_shading.fit(train, valid, seed, border_refinement))
+            is not None
+        ):
             checks.append(check)
         if (
             edge_detail
