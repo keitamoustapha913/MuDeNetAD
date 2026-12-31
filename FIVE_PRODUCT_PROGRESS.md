@@ -13,6 +13,23 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Small pits on individual items
+
+The [indentation exercise](ITEM_INDENT.md) recovered three damaged breakfast boxes in both replays. Box structural overlap rose to 75 / 74 of 90 and mean structural Dice per damaged box reached 62.08% / 61.13%. Only breakfast boxes qualified. The two replays share the same new pair of networks and reuse earlier counts.
+
+| Five products | Run 42 | Run 7 |
+|---|---:|---:|
+| Logical photos with any overlap | 561/561 | 561/561 |
+| Structural photos with any overlap | 394/432 | 393/432 |
+| Pooled logical Dice | 92.19% | 91.73% |
+| Pooled structural Dice | 88.27% | 88.29% |
+| Pooled combined Dice | 91.81% | 91.40% |
+| Mean logical Dice per logical photo | 86.64% | 86.44% |
+| Mean structural Dice per damaged photo | 71.37% | 71.45% |
+| Mean combined Dice per defective photo | 79.9973% | 79.9155% |
+
+All 15 pooled thresholds passed in both replays. Mean combined Dice per defective photograph remains below 80% in both. All 575 healthy test photos stayed clear. The new inspector exceeded its validation threshold on three training photos, and removing the strongest validation example would flag one healthy test photo. The benchmark informed development. Overlap requires at least one correct pixel.
+
 ## Damage at the edges of recurring parts
 
 The [local displacement experiment](PART_DISPLACEMENT.md) recovered nine damaged connectors in each run, taking structural coverage from 68 to 77 of 85. Mean structural Dice per damaged connector rose from 62.54% in both runs to 69.31% / 69.26%. Pooled structural Dice on connectors reached 88.87% / 88.72%. The other four products and all logical predictions stayed unchanged.
