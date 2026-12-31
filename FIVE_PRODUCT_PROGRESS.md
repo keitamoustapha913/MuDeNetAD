@@ -13,6 +13,23 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Moving labels
+
+The [moving label experiment](PANEL_DISPLACEMENT.md) lines up recurring panels before checking for damage. It recovered eight missed bottles in run 42 and seven in run 7. Both runs now cover 91 of 94 damaged bottles. Only bottles qualified for the extra check.
+
+The first three scores pool pixels across photos. The last score gives each defective photo equal weight. Each pair shows run 42 followed by run 7. All scores are percentages.
+
+| Product | Logical Dice | Structural Dice | Combined Dice | Mean combined per photo |
+|---|---:|---:|---:|---:|
+| Juice bottle | 88.50 / 87.83 | 86.82 / 86.77 | 88.28 / 87.69 | 83.25 / 82.67 |
+| Breakfast box | 89.56 / 89.64 | 89.22 / 89.24 | 89.48 / 89.54 | 72.98 / 72.86 |
+| Screw bag | 92.83 / 91.67 | 85.19 / 85.52 | 92.68 / 91.55 | 83.52 / 82.67 |
+| Pushpins | 94.16 / 94.23 | 85.16 / 85.36 | 94.02 / 94.09 | 84.04 / 84.34 |
+| Splicing connectors | 95.55 / 95.65 | 88.87 / 88.72 | 95.19 / 95.28 | 78.25 / 78.83 |
+| **All products** | **92.19 / 91.73** | **88.38 / 88.40** | **91.82 / 91.41** | **80.68 / 80.51** |
+
+All 15 pooled thresholds passed in both replays. Both touched at least one correct pixel on all 561 logical cases and left all 575 healthy photos clear. Structural overlap reached 402 / 400 of 432. Mean structural Dice per damaged photo was 72.95% / 72.81%. Breakfast boxes accounted for 15 / 16 misses and connectors for eight in each run. Benchmark feedback informed the design, including a false alarm on a healthy tray. Earlier stages use archived counts.
+
 ## Checking whether a dent response is expected
 
 The [context experiment](INDENT_CONTEXT.md) estimates how strongly healthy material would trigger the surface network. It keeps the three newly recovered breakfast boxes when the cutoff includes both training and validation scores and five-fold checks of the context model. The weakest recovery narrowly clears the cutoff. Changing the fold count can lose one or two recoveries. On 186 simulated dents, acceptance fell from 180 to 174. This remains an alternative to the earlier detector. The five-product results below are unchanged.
