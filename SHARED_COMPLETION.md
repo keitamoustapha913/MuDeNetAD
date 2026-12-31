@@ -2524,3 +2524,33 @@ python -m normal_parts.repeat_detail "${roots[@]}" | cmp - normal_parts_repeat_d
 python -m normal_parts.repeat_detail_results "${roots[@]}"
 python -m unittest tests.test_repeat_detail
 ```
+
+## Following a curved connection
+
+Before this experiment, the system left 42 / 40 damaged connector photos blank. Several missed defects were small cuts or marks along a wire. Its position changes from photo to photo, and the line between its ends can pass through the patterned background.
+
+The [path tracker](normal_parts/straight_detail.py) reuses the search for two separated supports in normal photos. It estimates the typical thickness of the colored or bright material between them. Columns near that thickness supply centers. We interpolate through gaps, smooth the path and sample a nine-pixel-wide strip on the 640-pixel grid. Only connectors qualified. All 360 training and 60 validation photos supplied paths.
+
+We trained the existing [StripNet](normal_parts/strip.py) from scratch on these strips. It sees the typical cross-section of the current strip, local differences from that profile and distance from the ends. During training we introduce small patches of color and noise. We learn separate peak limits near the ends and in the middle from healthy training and validation photos. A connected area with positive scores must contain a peak above the corresponding limit. We project the area back to the photo and only fill empty earlier predictions.
+
+For a control, we trained and evaluated the same network with the same strip width along a straight line joining the two estimated ends. We also compared expanding the predicted area by zero, one or three pixels on each side.
+
+| Method | Mean structural Dice per connector (%) | Damaged photos with overlap out of 85 |
+|---|---:|---:|
+| Previous | 43.44 / 44.70 | 43 / 45 |
+| Straight line, one pixel expansion | 45.44 / 46.73 | 45 / 48 |
+| Follow curve, no expansion | 59.98 / 59.90 | 65 / 63 |
+| Follow curve, three pixels | 58.73 / 57.80 | 65 / 63 |
+| Follow curve, one pixel | **61.29 / 60.49** | **65 / 63** |
+
+The selected method also located seven more logical cases per seed, reaching 107 of 108. Mean logical Dice per connector rose to 85.08 / 85.34%. This measures overlap with the visible violation. It does not show that the classifier understands why the connection is wrong. No earlier nonempty mask changed. Neither run flagged any of the 575 healthy products.
+
+The path tracker could follow only 63 of 85 structurally damaged connectors. Defects on the supports and paths with little visible material remain difficult. On structural photo 051 at seed 42 the new mask achieved only 9.85% Dice. The tracking rules are engineered, and inspecting benchmark misses and comparing expansion widths influenced development.
+
+A separate run from cached images reproduced the calibration limits and pixel counts of both models per seed for the eligible product. We checked eligibility across all five products and independently recomputed pooled and per-image scores for every control from saved counts. All 15 pooled thresholds passed at both seeds. Earlier stages used their existing archives. This remains a retrospective evaluation.
+
+```bash
+python -m normal_parts.straight_detail "${roots[@]}" | cmp - normal_parts_straight_detail_results.json
+python -m normal_parts.straight_detail_results "${roots[@]}"
+python -m unittest tests.test_straight_detail
+```
