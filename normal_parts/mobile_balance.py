@@ -181,14 +181,20 @@ def inspect(im, pts, x, prob, labels, energy, k, limits, margin):
 
 def radial_samples(root, *, with_centers=False):
     paths = sorted(root.glob("train/good/*.png"))
+    held = sorted(root.glob("validation/good/*.png"))
+
+    def full(p):
+        return cv.cvtColor(read(p), cv.COLOR_BGR2GRAY)
+
+    return radial_views(paths, held, gray, full, with_centers=with_centers)
+
+
+def radial_views(paths, held, gray, full, *, with_centers=False):
     spec = discover(np.stack([gray(p) for p in paths[:64]]))
     if spec[0] < 0.6 or spec[1] != 1:
         return None
     k = spec[4]
     small = np.stack([gray(p) for p in paths])
-
-    def full(p):
-        return cv.cvtColor(read(p), cv.COLOR_BGR2GRAY)
 
     raw = [full(p) for p in paths]
     margin = margins(small, raw, spec)
@@ -216,7 +222,6 @@ def radial_samples(root, *, with_centers=False):
         return pts, data
 
     train = sample(small, raw)
-    held = sorted(root.glob("validation/good/*.png"))
     val = sample(map(gray, held), map(full, held))
     if not with_centers:
         train, val = train[1], val[1]

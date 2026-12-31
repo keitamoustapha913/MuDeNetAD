@@ -13,7 +13,10 @@ from . import (
     length_completion_results,
     length_continuity_results,
     length_recovery_results,
+    mobile_balance_results,
+    mobile_chroma_results,
     mobile_ridge_results,
+    mobile_rim_results,
     mobile_support_results,
     mobile_surround_results,
     tint_contrast_results,
@@ -81,6 +84,35 @@ def texture_rows(rows, seed):
     return result
 
 
+def radial_rows(rows, seed):
+    chroma = read("mobile_chroma")
+    counts = read("mobile_counts")[str(seed)]
+    balance = read("mobile_balance")
+    coating = read("mobile_coating")
+    rim = read("mobile_rim")
+    faint = read("mobile_faint")
+    novelty = read("mobile_novelty")
+    archives = (chroma, counts, balance, coating, rim, faint, novelty)
+    if any(r.keys() != rows.keys() for r in archives):
+        raise ValueError("Unexpected radial collections")
+    result = {}
+    for product, items in rows.items():
+
+        def select(records, product=product):
+            row = records[product]
+            return None if row is None else row[str(seed)]
+
+        items = mobile_chroma_results.extend(items, chroma[product], seed)
+        items = mobile_balance_results.extend(items, select(balance), counts[product])
+        items = mobile_chroma_results.extend(
+            items, coating[product], seed, convex=False
+        )
+        items = mobile_rim_results.extend(items, select(rim))
+        items = mobile_ridge_results.extend(items, faint[product])
+        result[product] = mobile_ridge_results.extend(items, novelty[product])
+    return result
+
+
 def length_rows(rows, seed):
     completed = read("length_completion")
     recovered = read("length_recovery")
@@ -107,6 +139,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-lengths", action="store_true")
     parser.add_argument("--without-surfaces", action="store_true")
     parser.add_argument("--without-texture", action="store_true")
+    parser.add_argument("--without-radial", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -116,6 +149,7 @@ if __name__ == "__main__":
         lengths=not args.without_lengths,
         surfaces=not args.without_surfaces,
         texture=not args.without_texture,
+        radial=not args.without_radial,
     )
     actual = {
         root.name: measure(root, model)
@@ -126,6 +160,8 @@ if __name__ == "__main__":
         expected = surface_rows(expected, args.seed)
     if not args.without_texture:
         expected = texture_rows(expected, args.seed)
+    if not args.without_radial:
+        expected = radial_rows(expected, args.seed)
     if not args.without_lengths:
         expected = length_rows(expected, args.seed)
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

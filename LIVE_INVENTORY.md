@@ -127,7 +127,7 @@ Run the full comparison through this stage with the same roots and environment a
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-texture --without-lengths --without-surfaces "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-radial --without-texture --without-lengths --without-surfaces "$seed" "${roots[@]}"
 done
 ```
 
@@ -135,7 +135,7 @@ done
 
 Only the screw bags showed two reliable length groups. Their typical lengths were 113.55 and 165.29 pixels on the working grid. The model learns to predict one length from the other visible objects, reconstruct missing counts after hiding parts and check the alignment and continuity of candidate shapes. It can extend a partial warning when a learned alignment score exceeds its healthy cutoff and the new area is more than 1.5 times the previous area.
 
-We applied the four length checks directly after the composition stage above. This order skips other intervening experiments in the historical sequence. Both runs matched the count audit for this selection. The new checks used the live models already fitted on healthy photos. A complete run with fresh fitting can be launched with the commands below.
+We applied the four length checks directly after the composition stage above. This order skips other intervening experiments in the historical sequence. Both runs matched the count audit for this selection. The new checks used the live models already fitted on healthy photos. Fresh fitting also matched the selected counts for both seeds across all 1,568 photographs.
 
 | Screw bag measurement | Before 42 / 7 | With length checks 42 / 7 |
 |---|---:|---:|
@@ -163,7 +163,7 @@ Use the same environment and collection order as above. The default `fit_scenes`
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-texture --without-surfaces "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-radial --without-texture --without-surfaces "$seed" "${roots[@]}"
 done
 ```
 
@@ -191,7 +191,7 @@ Run the comparison from healthy photographs with the environment and roots above
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-texture "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-radial --without-texture "$seed" "${roots[@]}"
 done
 ```
 
@@ -212,6 +212,30 @@ These checks share the moving inventory geometry with a narrower margin. Only th
 Across all five products, pooled structural Dice reached 85.25% / 85.26%. Screw bags still fell short of the individual 85% goal. Overall pooled Dice reached 89.82% / 89.14%, while mean Dice per defective photo was 67.25% / 66.78%. The same healthy alarm remained in seed 7. These checks use engineered eligibility and replacement rules. They have been evaluated on the familiar development benchmark.
 
 To reproduce the comparison use the same environment and collection order. Pass `texture=False` to `fit_scenes` to omit these checks.
+
+```bash
+for seed in 42 7
+do
+    python -m normal_parts.live_composition_check --without-radial "$seed" "${roots[@]}"
+done
+```
+
+## Checking the center and rim of moving parts
+
+A circular part with a damaged edge can look like an extra object. A broad inventory warning can then cover far more than the damage. We sampled brightness along rays from each candidate center. Networks trained on healthy examples learn to recognize a component, distinguish two types and predict missing arcs. The count review runs only when the two types are evenly represented in at least 95% of validation photos. A normal count can clear an earlier surplus warning only when the predicted pixels still match the original component mask.
+
+The inspector also checks aligned elongated parts for unusual colors, coatings and faint texture. The rules for combining these predictions and the assumption of two balanced groups are engineered. Only screw bags qualified on this benchmark. Both seeds matched the selected counts on all 1,568 photographs using previously fitted masks and a fresh compact inventory. No existing overlap was lost entirely.
+
+| Screw bag measurement | Before 42 / 7 | After 42 / 7 |
+|---|---:|---:|
+| Logical Dice (%) | 89.18 / 87.18 | 90.25 / 88.29 |
+| Structural Dice (%) | 73.36 / 73.66 | 80.17 / 80.18 |
+| Combined Dice (%) | 88.87 / 86.95 | 90.06 / 88.13 |
+| Mean structural Dice per damaged photo (%) | 57.83 / 54.76 | 70.46 / 70.16 |
+| Damaged photos with overlap out of 82 | 65 / 59 | 75 / 73 |
+| Healthy alarms out of 122 | 0 / 1 | 0 / 0 |
+
+Use the same environment and collection order. Set `radial=False` in `fit_scenes` to omit the checks.
 
 ```bash
 for seed in 42 7

@@ -35,10 +35,10 @@ def strip(im, p, d, w):
     return cv.remap(im, grid.astype("f"), None, cv.INTER_LINEAR)
 
 
-def reference(paths, pairs, lengths):
+def reference(paths, pairs, lengths, load=read):
     samples = []
     for i, parts in pairs.items():
-        im = read(paths[i])
+        im = load(paths[i])
         for (x, y, _, _, angle), w in zip(parts, lengths, strict=True):
             d = np.array([np.cos(np.deg2rad(angle)), np.sin(np.deg2rad(angle))])
             samples.append(strip(im, np.array([2 * x, 2 * y]), d, w))
