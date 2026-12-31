@@ -37,3 +37,24 @@ python -B -m moving_patches_check --bands "$@"
 python -B -m moving_order_check "$1"
 python -B -m unittest tests.test_moving_patches
 ```
+
+## Can the number of visible parts change?
+
+The fixed set always supplied four matches, even when some came from the background. The [visibility model](moving_presence.py) considers twice the discovered count. It learns from the appearance of the strongest matches versus the runners-up on normal training photos. It accepts a threshold only if one cutoff reproduces the discovered total throughout healthy validation. We test this on the two products where discovery returned a patch.
+
+The [unfiltered model](moving_presence_results.txt) declined both products. On validation bag 043 a candidate in the gap between nearby parts received a high score. We then let the highest scoring match suppress alternatives closer than the estimated patch diameter. This is a geometric prior and can suppress genuine neighbors. We retain the original neural type classifier and its strict validation check. Missing items activate the union of observed training positions expanded by the patch radius. Extra items and exchanges activate disks on overrepresented types.
+
+| Screw bag method | Logical Dice | Mean logical Dice | Overlap | Healthy alarms |
+|---|---:|---:|---:|---:|
+| Fixed count at both seeds | 2.02% | 2.49% | 31/137 | 1/122 |
+| Variable count at seed 42 | 27.92% | 12.47% | 49/137 | 2/122 |
+| Variable count at seed 7 | 27.93% | 12.47% | 49/137 | 1/122 |
+
+Both bottle fits still declined after suppression. On bags both runs issued 13 shortage, 12 surplus and 24 exchange alerts on logical photographs. Exchange masks reached just 58,611 of 3,347,450 annotated pixels in those 24 photographs. On physical defects, 13 shortage alarms painted 1,373,957 pixels with only 8,909 correct. A damaged item can lose the visual evidence the network needs to recognize it. Treating every weak match as absence would erase much of the benefit of the main inspector.
+
+The [per-alert records](moving_separate_results.txt) contain the reason, annotated area, overlap and predicted area. Structural photographs are recorded to expose collateral effects and excluded from logical Dice. The conditions below use the same two roots and the same seeds.
+
+```sh
+python -B -m moving_presence_check "$BAGS" "$BOTTLES"
+python -B -m moving_presence_check --separate "$BAGS" "$BOTTLES"
+```

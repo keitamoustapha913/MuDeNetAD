@@ -1,0 +1,2 @@
+["screw_bag", {"count": 4, "region": 105689, "42": null, "7": null}]
+["juice_bottle", {"count": 6, "region": 63179, "42": null, "7": null}]
