@@ -1,0 +1,2 @@
+[42, [42, 7], 2.3002371788024902, 275, {"logical_anomalies/001": [186914, 1835, 1835], "logical_anomalies/002": [186742, 3236, 3236], "structural_anomalies/071": [550, 247, 296]}]
+[7, [13, 97], 3.170699119567871, 275, {"logical_anomalies/001": [186914, 1835, 1835], "structural_anomalies/053": [3070, 720, 2751], "structural_anomalies/071": [550, 247, 296]}]
