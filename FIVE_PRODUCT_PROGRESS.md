@@ -779,3 +779,11 @@ We counted a complete miss when the warning and annotation shared no pixels. Eac
 Breakfast boxes account for most complete physical misses. Before adding item color we tried filling empty predictions with cached [item context](SITE_ITEM_CONTEXT.md) votes from the earlier detector. This exploratory comparison is excluded from the headline scores. Mean structural Dice increased to 38.485 / 36.371% and misses fell to 35 / 39 without extra healthy alarms, but pooled structural Dice slipped to 85.781 / 85.747%. On damaged box 056 just 12 predicted pixels overlapped the annotation in each run. Further work needs to distinguish an actual cut from nearby irregular texture.
 
 The [paired evaluation](MATERIAL_PAIR.md) tests both learned material reviews on the same scene predictions. Its results are excluded from the baseline tables.
+
+## Completing an evaluation with unavailable landmark scores
+
+The seed 42 connector run reached checkpoint serialization and stopped because ten candidate scores were negative infinity. The landmark detector uses that value when too few local maxima are available. The final collection has no later consumer for its transfer landmarks.
+
+When all preceding product checkpoints exist, run `python -B -m final_collection CHECKPOINT_DIRECTORY SEED ROOT1 ROOT2 ... ROOT5` in the same root order used for the live evaluation. This checks the original input manifest, reads verified earlier counts and training landmarks, then fits and measures the final collection with its original candidate scores. It rejects nonfinite coordinates, NaNs and positive infinity. It checks the input manifest again before printing the final counts and full report as JSON. It leaves every earlier checkpoint untouched. This handles the last collection only.
+
+A separate [partner outline study](PARTNER_OUTLINE.md) improved mean localization on 12 missing connector photographs with both neural and copy predictions. It remains outside the baseline.
