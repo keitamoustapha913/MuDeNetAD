@@ -275,12 +275,20 @@ def surplus_rows(rows, seed, *, confirm=True, constant=False):
     return result
 
 
-def overlay_rows(rows, *, breaks=None, interior=None):
-    if interior is not None and breaks is not None:
+def overlay_rows(rows, *, breaks=None, interior=None, depth=None):
+    stages = [
+        (name, mode)
+        for name, mode in (
+            ("material_breaks", breaks),
+            ("interior_scales", interior),
+            ("interior_depth", depth),
+        )
+        if mode is not None
+    ]
+    if len(stages) > 1:
         raise ValueError("Select one overlay stage at a time")
-    source = "surface_film" if breaks is None else "material_breaks"
-    records = read("interior_scales" if interior is not None else source)
-    mode = interior if interior is not None else breaks
+    source, mode = stages[0] if stages else ("surface_film", None)
+    records = read(source)
     if mode is not None:
         records = {
             name: None if value is None else value[mode]
@@ -434,6 +442,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-overlays", action="store_true")
     parser.add_argument("--without-breaks", action="store_true")
     parser.add_argument("--without-interiors", action="store_true")
+    parser.add_argument("--without-learned-depth", action="store_true")
     parser.add_argument("--without-surplus", action="store_true")
     parser.add_argument("--without-support", action="store_true")
     parser.add_argument("--without-adaptive", action="store_true")
@@ -463,6 +472,7 @@ if __name__ == "__main__":
         overlays=not args.without_overlays,
         breaks=not args.without_breaks,
         interiors=not args.without_interiors,
+        learned_depth=not args.without_learned_depth,
         surplus=not args.without_surplus,
         support=not args.without_support,
         adaptive=not args.without_adaptive,
@@ -521,5 +531,9 @@ if __name__ == "__main__":
     if not args.without_breaks:
         expected = overlay_rows(expected, breaks="local")
     if not args.without_interiors:
-        expected = overlay_rows(expected, interior="joint")
+        if args.without_learned_depth:
+            expected = overlay_rows(expected, interior="joint")
+        else:
+            expected = overlay_rows(expected, depth="paired")
+            expected = overlay_rows(expected, depth="clean")
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

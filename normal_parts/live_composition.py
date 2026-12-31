@@ -229,6 +229,7 @@ class Composition:
         overlays=True,
         breaks=True,
         interiors=True,
+        learned_depth=True,
         surplus=True,
         support=True,
         adaptive=True,
@@ -336,7 +337,10 @@ class Composition:
             checks.append(check)
         if (
             interiors
-            and (check := interior_scales.fit_images(train, valid)) is not None
+            and (
+                check := interior_scales.fit_images(train, valid, learned=learned_depth)
+            )
+            is not None
         ):
             checks.append(check)
         return cls(tuple(checks))

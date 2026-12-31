@@ -44,7 +44,7 @@ def choose(joint, mode):
     return fine
 
 
-def fit_images(train, valid):
+def fit_images(train, valid, *, learned=False):
     if len(train) < 5 or not len(valid):
         return None
     fitted = flow.fit_density(train)
@@ -54,15 +54,46 @@ def fit_images(train, valid):
     crop = flow.region(mask)
     part = mask[crop]
     limit = margin((im[crop] for im in train), part)
-    if limit is None:
+    if limit is None or limit <= 0:
         return None
-    inside = part[::3, ::3]
+    if learned:
+        from . import interior_depth
+
+        checks = []
+        for augment in (True, False):
+            gate = interior_depth.fit(train, valid, mask, limit, augment=augment)
+            check = detector(valid, mask, models, gate)
+            if check is not None:
+                checks.append(check)
+        return cascade(checks) if checks else None
+    return detector(valid, mask, models, reference_gate(part, limit))
+
+
+def cascade(checks):
+    def predict(image, prior):
+        for check in checks:
+            if prior.any():
+                break
+            prior = check(image, prior)
+        return prior
+
+    return predict
+
+
+def reference_gate(part, limit):
     border = flow.border_distance(part)[::3, ::3]
+    return lambda im: (border > limit) & (flow.depth(im)[::3, ::3] > limit)
+
+
+def detector(valid, mask, models, gate):
+    crop = flow.region(mask)
+    part = mask[crop]
+    inside = part[::3, ::3]
 
     @torch.no_grad()
     def fields(image):
         im = image[crop]
-        selected = inside & (border > limit) & (flow.depth(im)[::3, ::3] > limit)
+        selected = inside & gate(im)
         scores = np.zeros((len(models), *inside.shape), "f")
         if selected.any():
             values = torch.from_numpy(flow.features(im)[selected])

@@ -873,6 +873,44 @@ python -m normal_parts.interior_flow "${roots[@]}"
 python -m normal_parts.interior_scales_check "${roots[@]}"
 for seed in 42 7
 do
+    python -m normal_parts.live_composition_check --without-learned-depth "$seed" "${roots[@]}"
+done
+```
+
+## Learning which surface pixels to inspect
+
+The earlier interior check estimated distance from a color boundary in each new image. A pale mark inside an object can create a false boundary. That can exclude the very pixels we want to inspect. On 102 healthy test photographs with a simulated circular area of color loss, the old rule excluded every edited grid point that originally qualified for inspection.
+
+We now use the earlier distance calculation to generate training targets from healthy photographs. A small neural network predicts that distance relative to the typical interior margin from neighborhood color averages and variation at four scales. Each healthy view is paired with a copy containing randomly placed grayscale circles. Both receive the original distance targets. A second network trains only on the unmodified views. Each learns from the same sampled positions.
+
+At inference, both networks use the surrounding appearance. The previous saturation threshold and distance transform are no longer needed to decide where to inspect a new photograph. We add the 90th percentile of positive-direction prediction errors on healthy validation images to the normalized cutoff, with a floor of zero on the correction. The paired network goes first. We consult the clean network only if the paired version leaves an empty mask. This order, the neighborhood sizes, the synthetic edits and the initial targets are still engineered. Both pipeline runs share the same two depth predictors trained with seed 42.
+
+### Controlled color loss
+
+We edited one region per healthy test box, centered at a randomly selected point inside the original eligible surface. The circle experiment removed all color in a radius of 10 to 24 pixels. A second experiment removed 75% of the color in rotated rectangles. The training edits used circles only. These are isolated interior checks on familiar backgrounds. Scores include misses and measure overlap with the simulated edits.
+
+| Inspection method | Circles with overlap / 102 | Mean Dice (%) | Rectangles with overlap / 102 | Mean Dice (%) |
+|---|---:|---:|---:|---:|
+| Previous distance rule | 0 | 0.00 | 33 | 13.60 |
+| Clean training | 6 | 1.62 | 25 | 7.59 |
+| Paired training | 101 | 65.43 | 99 | 50.43 |
+| Paired then clean | 101 | 65.43 | 99 | 50.43 |
+
+### Real photographs
+
+Paired training alone lost one previously recovered injury, 065. The clean fallback recovered it. On 057 the previous rule identified 1,093 correct pixels out of 1,413 predicted. Paired training identified 1,081 out of 1,404. Mean structural Dice per damaged box declined by about 0.006 percentage points at each seed. The improvement in the simulated tests has yet to translate into better localization on real photographs.
+
+A fresh fit of this stage reproduced all three sets of real proposals and all circular controls. A separate recount matched the rectangle controls. The archive stores circular counts under `stress` and the second experiment under `rectangles`. Each row contains the photo key, original and retained eligible grid counts within the edit, edited pixel count, correct pixel count and predicted pixel count.
+
+Only breakfast boxes selected this stage. All four incremental comparisons matched 1,568 real-photo records per seed. The paired then clean version preserved overlap on 956 / 957 of 993 defective photos, all 15 pooled passes and zero alarms on 575 healthy photos. These retrospective results use earlier measurements for unchanged stages. Blind evaluation and a fresh full fit of the latest version remain outstanding.
+
+The first command measures the real proposals and circular edits. The second switches to rectangles. The loop checks the whole pipeline. Use `--without-learned-depth` for the preceding rule.
+
+```bash
+python -m normal_parts.interior_depth_check "${roots[@]}"
+python -m normal_parts.interior_depth_check --rectangles "${roots[@]}"
+for seed in 42 7
+do
     python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
 done
 ```
