@@ -13,6 +13,26 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Finding small defects inside a learned region
+
+The [interior texture check](INTERIOR_FLOW.md) located damage in three more breakfast boxes in both runs. It learns normal color and texture together and avoids treating the edge of a cropped photograph as the middle of a fruit. Only breakfast boxes qualified. The two runs share this check and use earlier saved counts. All 15 pooled thresholds still pass. Logical results and the other four products are unchanged.
+
+| Standalone result | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Damaged boxes with overlap | 62/90 | 63/90 |
+| Mean structural Dice per damaged box | 49.46% | 49.45% |
+| Pooled box structural Dice | 87.61% | 87.65% |
+| Pooled box combined Dice | 88.59% | 88.66% |
+| Damaged products with overlap | 372/432 | 373/432 |
+| Mean structural Dice per damaged product | 67.41% | 67.69% |
+| Mean combined Dice per defective product | 78.02% | 77.86% |
+| Pooled logical Dice | 92.06% | 91.59% |
+| Pooled structural Dice | 87.19% | 87.22% |
+| Pooled combined Dice | 91.59% | 91.17% |
+| Healthy alarms | 0/575 | 0/575 |
+
+The remaining 28 / 27 missed damaged boxes are still the largest source of physical misses. The search rules reflect benchmark feedback.
+
 ## Learning when a repeating pattern ends early
 
 The [thread pattern check](POSE_PERIOD.md) recovered two logical screw bags in each run. A neighboring part can make a short screw look longer. The new network learned from artificially shortened patterns in healthy photos. Only screw bags qualified. All 15 pooled targets passed in both runs. Pairs show seeds 42 and 7 in the standalone experiment.
