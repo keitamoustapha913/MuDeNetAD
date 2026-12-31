@@ -7,6 +7,7 @@ from pathlib import Path
 
 from . import closed_edges_results as prior
 from .logical_scan_results import summarize
+from .read_report import read_report
 from .verified_pair_results import validate
 
 
@@ -84,7 +85,7 @@ def combine(products):
 
 
 def run(root, directory=None):
-    old = json.loads((root / "normal_parts_outline_pairs_results.json").read_text())
+    old = read_report(root / "normal_parts_outline_pairs_results.json.xz")
     data = (
         {
             variant: {
@@ -94,7 +95,7 @@ def run(root, directory=None):
             for variant in ("shared", "held")
         }
         if directory
-        else json.loads((root / "normal_parts_dense_paste_results.json").read_text())
+        else read_report(root / "normal_parts_dense_paste_results.json.xz")
     )
     if set(data) != {"shared", "held"}:
         raise ValueError("Missing comparisons")

@@ -160,9 +160,7 @@ def merge(directory, seed):
 
 
 def run(root, directory=None):
-    old = json.loads((root / "normal_parts_dense_paste_results.json").read_text())[
-        "shared"
-    ]
+    old = read_report(root / "normal_parts_dense_paste_results.json.xz")["shared"]
     data = (
         {s: merge(directory, s) for s in old}
         if directory

@@ -50,7 +50,7 @@ The threshold comparisons were prompted by benchmark errors. Results are retrosp
 
 ## Reproduce
 
-Run from the repository root in the five-product environment. The model uses the previous synthetic training schedule and product order. The [collector](normal_parts/spatial_response_check.py) also accepts a locally trained state dictionary via `--checkpoint`. The [audit](normal_parts/spatial_response_results.py) compares original scores and pixel counts with the earlier [dense study](normal_parts_dense_paste_results.json), verifies calibration maxima and checks that input scores and counts agree across trained and random fits.
+Run from the repository root in the five-product environment. The model uses the previous synthetic training schedule and product order. The [collector](normal_parts/spatial_response_check.py) also accepts a locally trained state dictionary via `--checkpoint`. The [audit](normal_parts/spatial_response_results.py) compares original scores and pixel counts with the earlier [dense study](normal_parts_dense_paste_results.json.xz), verifies calibration maxima and checks that input scores and counts agree across trained and random fits.
 
 ```bash
 set -eo pipefail

@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from .outline_pairs import OutlineRanker, training
+from .read_report import read_report
 from .verified_pair_results import validate
 
 
@@ -156,7 +157,7 @@ def run(root, directory=None):
     data = (
         {name: json.loads((directory / f"{name}.json").read_text()) for name in old}
         if directory
-        else json.loads((root / "normal_parts_outline_pairs_results.json").read_text())
+        else read_report(root / "normal_parts_outline_pairs_results.json.xz")
     )
     if old.keys() != data.keys():
         raise ValueError("Incomplete coverage")

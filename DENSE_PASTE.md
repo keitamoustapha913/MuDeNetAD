@@ -69,9 +69,9 @@ for seed in 42 7; do
     python -m normal_parts.dense_paste_check "$seed" "${roots[@]}" > "$out/shared/$seed.json"
     python -m normal_parts.dense_paste_check "$seed" "${roots[@]}" --held breakfast_box > "$out/held/$seed.json"
 done
-python -m normal_parts.dense_paste_results "$out" | cmp - normal_parts_dense_paste_results.json
+python -m normal_parts.dense_paste_results "$out" | cmp - <(xz -dc normal_parts_dense_paste_results.json.xz)
 python -m normal_parts.dense_paste_results
 python -m unittest tests.test_dense_paste
 ```
 
-Two independent shared fits at each seed reproduced the normal limits, real image records and original paste records exactly. Only the second run included the restored surroundings. The held-product fits ran once per seed. The [archive](normal_parts_dense_paste_results.json) stores pixel counts and scores. The earlier full pipeline was replayed from counts. This experiment used benchmark feedback and does not establish blind generalization.
+Two independent shared fits at each seed reproduced the normal limits, real image records and original paste records exactly. Only the second run included the restored surroundings. The held-product fits ran once per seed. The [archive](normal_parts_dense_paste_results.json.xz) stores pixel counts and scores. The earlier full pipeline was replayed from counts. This experiment used benchmark feedback and does not establish blind generalization.

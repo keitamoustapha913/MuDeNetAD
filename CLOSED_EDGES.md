@@ -90,14 +90,14 @@ Replaying the earlier empty-mask condition left only breakfast-box image 019 eli
 
 ### Reproduce the comparison
 
-Use the environment and roots array above. The [collector](normal_parts/outline_pairs_check.py) saves counts and measurements for each proposal. A preliminary nearest-neighbor search can discard an outline only if it finds an actual normal example within the raw limit. All survivors undergo both exact distance checks. Ties preserve the original contour order. A separate exact-search run reproduced all training, validation and real test records for every product. It did not include the additional synthetic stress split. The [audit](normal_parts/outline_pairs_results.py) checks the earlier strongest and enclosing mask controls for every real image, plus consistency of the paired area measurements. Two runs from the original photos produced byte-identical [archives](normal_parts_outline_pairs_results.json).
+Use the environment and roots array above. The [collector](normal_parts/outline_pairs_check.py) saves counts and measurements for each proposal. A preliminary nearest-neighbor search can discard an outline only if it finds an actual normal example within the raw limit. All survivors undergo both exact distance checks. Ties preserve the original contour order. A separate exact-search run reproduced all training, validation and real test records for every product. It did not include the additional synthetic stress split. The [audit](normal_parts/outline_pairs_results.py) checks the earlier strongest and enclosing mask controls for every real image, plus consistency of the paired area measurements. Two runs from the original photos produced byte-identical [archives](normal_parts_outline_pairs_results.json.xz).
 
 ```bash
 out=$(mktemp -d)
 for root in "${roots[@]}"; do
     python -m normal_parts.outline_pairs_check "$root" > "$out/${root##*/}.json"
 done
-python -m normal_parts.outline_pairs_results "$out" | cmp - normal_parts_outline_pairs_results.json
+python -m normal_parts.outline_pairs_results "$out" | cmp - <(xz -dc normal_parts_outline_pairs_results.json.xz)
 python -m normal_parts.outline_pairs_results
 python -m unittest tests.test_outline_pairs tests.test_closed_edges
 ```
