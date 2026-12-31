@@ -48,7 +48,7 @@ def orientation(train):
     return (k, float(rates[k])) if rates[k] >= 0.95 else None
 
 
-def measure(im, small):
+def support_bounds(im, small):
     p = pair(small)
     if p is None:
         return None
@@ -75,6 +75,15 @@ def measure(im, small):
     x0, x1 = ends[:, 0].round().astype(int)
     if x1 - x0 < 32:
         return None
+    return ends
+
+
+def measure(im, small):
+    ends = support_bounds(im, small)
+    if ends is None:
+        return None
+    x0, x1 = ends[:, 0].round().astype(int)
+    v = np.ptp(im, axis=2)
     bright = cv.morphologyEx(
         (im.min(2) > 220).astype("uint8"), cv.MORPH_OPEN, np.ones((1, 9), "uint8")
     )

@@ -2554,3 +2554,32 @@ python -m normal_parts.straight_detail "${roots[@]}" | cmp - normal_parts_straig
 python -m normal_parts.straight_detail_results "${roots[@]}"
 python -m unittest tests.test_straight_detail
 ```
+
+## Learning to follow a connection
+
+The earlier centerline rules could trace only 63 of 85 damaged connectors. They rejected some damaged wires because too few columns had the expected thickness. We used those rules on healthy examples to teach a [convolutional network](normal_parts/path_student.py) to predict the center of the connection in each column. The tracker sees a crop between two detected supports. It learns from six patches per healthy training photo. We sometimes shift short runs of columns vertically so that the network has to use surrounding evidence.
+
+The old centerline still supplies training targets, reference paths for healthy validation photos and training strips for the surface detector. At inspection time we use only the engineered support bounds and the neural centerline. The [audit](normal_parts/path_student_results.py) starts each variant from predictions made before the prior curved tracker, so learned variants receive no fallback from its predictions. We keep the surface weights and recalibrate surface thresholds for each tracking method on healthy images.
+
+The plain model drifted at the ends. Reflecting the crop at both ends reduced mean endpoint disagreement with the healthy reference from 6.50 / 4.24 pixels to 0.56 / 0.74. We also sharpened the row probabilities with temperature 0.65. When a wire was broken, a diffuse distribution sometimes placed the path near the center of the entire image. We now interpolate between confident predictions when the highest row probability is below the minimum seen in healthy training and validation images. This leaves all calibration paths unchanged. With fewer than two reliable columns we abstain.
+
+| Connector tracker | Mean logical Dice (%) | Mean structural Dice (%) | Damaged photos with overlap |
+|---|---:|---:|---:|
+| Previous rules | 85.08 / 85.34 | 61.29 / 60.49 | 65 / 63 |
+| Neural centerline | 83.77 / 84.02 | 58.88 / 59.66 | 63 / 64 |
+| Reflect crop edges | 83.78 / 84.02 | 60.77 / 61.11 | 67 / 67 |
+| Sharpen row probabilities | 84.12 / 84.07 | 61.57 / 61.25 | 67 / 67 |
+| Bridge uncertain columns | 84.78 / 84.99 | 61.90 / 61.91 | 67 / 67 |
+
+Pairs show seeds 42 and 7. The learned path recovered structural photos 010 and 028 at both seeds. On logical photo 003, bridging raised Dice from 27.31 / 30.36% to 84.37 / 90.13%. Logical photo 001 still fell from 18.34 / 25.94% with the old rules to 9.81 / 0%. The progress table follows the replacement to measure how much reasoning we can transfer to the network. All 15 pooled thresholds and all five mean logical thresholds still passed with no alarms on 575 healthy photos. Only connectors qualified.
+
+For a separate test, we shifted a ten-column section of each healthy validation crop by 15 rows at half resolution. Before confidence bridging, models trained without disruptions disagreed with the clean reference by 28.22 / 29.17 pixels on average inside those sections on the evaluation grid. Practicing with disruptions reduced the error to 6.81 / 5.37 pixels and helped on all 60 validation photos in each run. These are synthetic shifts with the same displacement used in training. The reference comes from the earlier tracker. This experiment measures agreement with that reference, not accuracy against human centerline annotations.
+
+A second collection reproduced the archived counts and calibration values byte for byte. We also repeated the interruption check, compared all 732 connector crops before and after separating support detection, and independently recounted pooled and per-image scores from archived counts. We inspected test failures during development, so this is a retrospective benchmark. Earlier stages used their existing archives. Independent generalization and automatic discovery of the supports remain open.
+
+```bash
+python -m normal_parts.path_student "${roots[@]}" | cmp - normal_parts_path_student_results.json
+python -m normal_parts.path_student "${roots[@]}" --interruptions | cmp - normal_parts_path_student_interruptions.json
+python -m normal_parts.path_student_results "${roots[@]}"
+python -m unittest tests.test_path_student tests.test_straight_detail tests.test_paired_links
+```
