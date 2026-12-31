@@ -515,6 +515,7 @@ if __name__ == "__main__":
     parser.add_argument("seed", type=int, choices=(42, 7))
     parser.add_argument("roots", nargs="+", type=Path)
     parser.add_argument("--without-span-context", action="store_true")
+    parser.add_argument("--without-glints", action="store_true")
     parser.add_argument("--without-intrusions", action="store_true")
     parser.add_argument("--without-decoder", action="store_true")
     parser.add_argument("--without-lengths", action="store_true")
@@ -557,6 +558,7 @@ if __name__ == "__main__":
         decoder=not args.without_decoder,
         intrusions=not args.without_intrusions,
         span_context=not args.without_span_context,
+        glints=not args.without_glints,
         lengths=not args.without_lengths,
         surfaces=not args.without_surfaces,
         texture=not args.without_texture,
@@ -670,4 +672,8 @@ if __name__ == "__main__":
         expected = intrusion_rows(expected, read("span_intrusion")[str(args.seed)])
         if not args.without_span_context:
             expected = intrusion_rows(expected, read("span_context")[str(args.seed)])
+    if not (
+        args.without_glints or args.without_interiors or args.without_learned_depth
+    ):
+        expected = intrusion_rows(expected, read("surface_glint"))
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

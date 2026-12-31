@@ -1389,3 +1389,36 @@ do
     python -m normal_parts.span_intrusion_check --contrasts "$seed" "${roots[@]}"
 done
 ```
+
+## Finding reflections between components
+
+Two breakfast-box photographs (006 and 015 in the structural set) had empty predictions. The annotated regions were on the exposed tray between pieces of fruit. The learned interior check excluded both regions. A separate network trained on synthetic cuts also failed to recover the missed scratches reliably. We left that prototype out.
+
+The new check reuses the region selected from healthy images by the existing surface classifier. Only breakfast boxes qualified among the five collections. Within that region we cluster normal pixels by brightness and saturation to estimate the exposed material. We measure local brightness peaks away from material boundaries. The strongest response across training and validation photographs sets the limit. Each connected area with a peak above the limit gets a mask, provided the earlier detector returned an empty mask.
+
+### Why exclude material boundaries?
+
+We calibrated both versions separately. Allowing edges produced 18 proposals, including six on healthy images. None overlapped a defect. Excluding edges produced six proposals, all overlapping structural defects. Four already had predictions. Keeping the earlier masks matters because on photo 014 the new proposal covered only 169 actual defect pixels, compared with 2,703 previously.
+
+| Newly located photo | Actual pixels | Predicted pixels | Overlap | Dice |
+|---|---:|---:|---:|---:|
+| 006 | 14,560 | 18,349 | 12,085 | 73.44% |
+| 015 | 6,383 | 8,955 | 6,201 | 80.86% |
+
+### Incremental evaluation
+
+Each cell gives seed 42 / seed 7. The proposal stage uses the existing fixed region-selection seed for both runs. We verified all 1,568 replay records per seed against the earlier counts updated with fresh predictions for the new stage.
+
+| Measure | Before | After |
+|---|---:|---:|
+| Breakfast structural overlap | 75 / 75 | 77 / 77 |
+| Breakfast pooled structural Dice (%) | 88.22 / 88.34 | 88.65 / 88.77 |
+| Breakfast mean structural Dice (%) | 58.83 / 58.15 | 60.54 / 59.86 |
+| Five-product structural Dice (%) | 87.81 / 87.88 | 88.08 / 88.14 |
+| Five-product combined Dice (%) | 91.79 / 91.71 | 91.82 / 91.73 |
+| Defective images with overlap out of 993 | 963 / 962 | 965 / 964 |
+| Healthy alarms out of 575 | 0 / 0 | 0 / 0 |
+
+All 15 pooled targets still passed at each seed. The edge exclusion and connected-area rules are engineered. We inspected benchmark failures during development, so independent generalization remains open. These results do not establish that the model recognizes the physical cause of the reflection.
+
+Run `python -m normal_parts.surface_glint_check "${roots[@]}"` for the two proposal sets. Use `--without-glints` in the composition audit to reproduce the earlier path.

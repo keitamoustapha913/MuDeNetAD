@@ -30,6 +30,7 @@ from . import (
     surface_core,
     surface_depth,
     surface_film,
+    surface_glint,
     texture_spread,
     variant_detail,
     variant_extent,
@@ -227,6 +228,7 @@ class Composition:
         learned_path=True,
         intrusions=True,
         span_context=True,
+        glints=True,
         gaps=True,
         landmarks=True,
         shading=True,
@@ -391,6 +393,10 @@ class Composition:
                 if span_context:
                     wider = Intrusion.fit(span_data, seed, context=True)
                     checks.append(wider.fill)
+        if glints and shared is not None:
+            check = surface_glint.fit(train, valid, shared[0])
+            if check is not None:
+                checks.append(check)
         return cls(tuple(checks))
 
     def predict(self, image, prior):
