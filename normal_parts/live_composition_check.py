@@ -547,6 +547,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-trace-extent", action="store_true")
     parser.add_argument("--without-attachments", action="store_true")
     parser.add_argument("--without-path-scratches", action="store_true")
+    parser.add_argument("--without-material-inserts", action="store_true")
     parser.add_argument("--without-scratch-context", action="store_true")
     parser.add_argument("--without-decoder", action="store_true")
     parser.add_argument("--without-lengths", action="store_true")
@@ -595,6 +596,7 @@ if __name__ == "__main__":
         intrusions=not args.without_intrusions,
         attachments=not args.without_attachments,
         path_scratches=not args.without_path_scratches,
+        material_inserts=not args.without_material_inserts,
         scratch_context=not args.without_scratch_context,
         trace_extent=not args.without_trace_extent,
         span_context=not args.without_span_context,
@@ -751,4 +753,6 @@ if __name__ == "__main__":
                 str(args.seed)
             ],
         )
+    if not args.without_material_inserts:
+        expected = intrusion_rows(expected, read("material_insert")[str(args.seed)])
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

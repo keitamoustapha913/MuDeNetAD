@@ -1725,3 +1725,30 @@ These photo edits used all 119 healthy connector test images. They are simulated
 The wider network proposed 40 / 33 masks on the original connector benchmark including some inaccurate proposals on already flagged images. All 119 intact connector test photos stayed clear. The empty-prediction rule retained the same two real scratch outlines. With the viewing direction adjusted, rotating the two photos by each quarter turn also preserved those masks after reversing rotation.
 
 Use `python -m normal_parts.path_scratch_check "${roots[@]}"` for the new comparison and `--contrast-only` for the previous report. The live composition audit accepts `--without-scratch-context` to restore the earlier warning score.
+
+## Straight inserts in textured material
+
+Breakfast-box structural 005 contains a thin object that resembles the shadows between cereal pieces. An initial convolutional segmenter trained on artificial lines at half resolution gave negative logits across the annotated object. A directional search at full resolution found a long dark run with relatively constant intensity and brighter material on both sides.
+
+Pooling different materials hid this signal. The candidate scored 5.185. In the broader region including nuts, a healthy example among the first 12 training images scored 5.895. Using the material regions discovered from saturation and texture, we select the material and channel with the largest mean absolute difference between neighboring columns. The maximum healthy score there was 2.852 across 351 training and 62 validation images.
+
+We search 72 directions using dark pixels at five positions, measure contrast and variation along the candidate, then rotate the patch into a common frame. A neural segmenter trains on artificial strips of varying length, width, position, angle and tone in normal patches. We project the connected prediction at the center back to the photo. The directional search, texture criterion and scale remain engineered.
+
+| Validation inserts | Localized out of 62 at both seeds | Mean Dice (%) at 42 / 7 |
+|---|---:|---:|
+| 40-pixel centerline | 9 | 12.79 / 12.74 |
+| 60-pixel centerline | 56 | 81.77 / 82.31 |
+
+The controls use blurred strokes placed at random angles inside the selected material. Misses count as zero. The 48-pixel search span penalizes short inserts. A 32-pixel span with its own healthy limit triggered two false alarms on healthy test images, so we retained the longer span.
+
+| Incremental result at 42 / 7 | Before | After |
+|---|---:|---:|
+| Dice on 005 (%) | 0 / 0 | 81.18 / 83.62 |
+| Breakfast mean structural Dice (%) | 63.02 / 62.25 | 63.92 / 63.17 |
+| Breakfast structural overlap out of 90 | 79 / 79 | 80 / 80 |
+| Five-product overlap out of 993 | 971 / 970 | 972 / 971 |
+| Five-product mean combined Dice (%) | 81.45 / 81.47 | 81.53 / 81.56 |
+
+Only breakfast boxes qualified. The two outlines covered 248 / 263 of 283 true pixels with 328 / 346 predicted pixels. Some other proposals had zero correct pixels, including 058. We only fill empty predictions. Fresh fits on previously empty breakfast images matched the incremental replay using earlier measurements for unchanged stages. Only 005 changed. Both seeds retained all 15 pooled thresholds and zero warnings on 575 healthy images. One development case cannot establish generalization.
+
+Run `python -m normal_parts.material_insert_check "${roots[@]}"` for the proposals and simulated edits. Use `--without-material-inserts` in the composition audit to disable the stage.

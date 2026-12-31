@@ -53,6 +53,7 @@ from .live_relationships import fit_materials, fit_partners
 from .live_review import Review
 from .live_surface import Surface
 from .live_texture import fit_texture
+from .material_insert import Insert
 from .mobile_counts import gray_image
 from .path_scratch import Scratch
 from .span_intrusion import Intrusion
@@ -235,6 +236,7 @@ class Composition:
         intrusions=True,
         attachments=True,
         path_scratches=True,
+        material_inserts=True,
         scratch_context=True,
         trace_extent=True,
         span_context=True,
@@ -448,6 +450,10 @@ class Composition:
             scratch = Scratch.fit(span_data, seed, learned=scratch_context)
             if scratch is not None:
                 checks.append(scratch.fill)
+        if material_inserts:
+            insert = Insert.fit(train, valid, seed)
+            if insert is not None:
+                checks.append(insert.fill)
         return cls(tuple(checks))
 
     def predict(self, image, prior):
