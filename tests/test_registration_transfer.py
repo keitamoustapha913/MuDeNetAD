@@ -52,3 +52,49 @@ class RegisterTest(unittest.TestCase):
         net = learn(samples[:80], y[:80], 7)
         self.assertTrue(torch.equal(state, torch.get_rng_state()))
         np.testing.assert_array_equal(offsets(net, samples[80:]), y[80:] - 4)
+
+    def test_support_variants_keep_axis_order(self):
+        from registration_support import Support
+
+        ref = [signals(self.image)]
+        values = Support.from_profiles(ref, 10).inputs(
+            signals(translate(self.image, (4, -3)))
+        )
+        self.assertEqual(values.shape, (2, 21, 30))
+        np.testing.assert_array_equal(
+            values[..., :10],
+            Matcher.from_profiles(ref, 10).inputs(
+                signals(translate(self.image, (4, -3)))
+            ),
+        )
+        for block in np.split(values, 3, axis=-1):
+            np.testing.assert_array_equal(block.mean(-1).argmax(-1) - 10, [4, -3])
+
+    def test_summary_is_weighted_by_photo_count(self):
+        import json
+        from unittest.mock import Mock
+
+        from registration_summary import summarize
+
+        def row(name, pairs, error):
+            stats = {
+                "pairs": pairs,
+                "within_two": 1,
+                "relative_mae": error,
+                "absolute_mae": 2 * error,
+            }
+            group = {model: stats for model in ["equal", "42", "7"]}
+            return (
+                name
+                + " "
+                + json.dumps(
+                    {mode: group for mode in ["center", "reverse", "full", "joint"]}
+                )
+            )
+
+        file = Mock()
+        file.read_text.return_value = row("a", 2, 4) + "\n" + row("b", 6, 0)
+        self.assertEqual(summarize(file)["joint 7"], (2, 8, 1.0, 2.0))
+        file.read_text.return_value = row("a", 2, 4) + "\n" + row("a", 2, 4)
+        with self.assertRaises(ValueError):
+            summarize(file)

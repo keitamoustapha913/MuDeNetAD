@@ -40,3 +40,27 @@ The [experiment](shared_registration_check.py) translates each of 305 validation
 | Total | 354 | 419 | 426 | 408 | 610 |
 
 Mean absolute movement error per axis was 3.46 pixels for brightness, 1.88 for equal weights and 2.09 / 2.17 for learned scores. The learned rule exceeded equal weighting in successful trials only at seed 42. The first implementation compares the central portion of each image against the healthy reference. The substantial errors on connectors and bags motivate testing whether that choice discards useful outer boundaries. The shared network is experimental and did not generate the tray results above.
+
+## What information did the central crop lose?
+
+The [comparison](registration_support.py) repeats the same five held-out runs with different parts of each one-dimensional signature. The original method fixes the middle of the incoming image and slides it along the healthy reference. This drops 64 pixels at each end of the incoming signature. Reversing the comparison fixes the middle of the healthy reference instead. We remove 32 pixels at each end of that reference and search the incoming view for the same window. We also try full-length correlation and all three sets of features together.
+
+The table reports translated pairs within two pixels on both axes out of 610. Each error is the average absolute error in measuring the added movement, in pixels per axis. The first number uses equal feature weights, followed by neural seeds 42 and 7.
+
+| Comparison | Successful pairs | Mean error |
+|---|---:|---:|
+| Central incoming image | 419 / 426 / 408 | 1.88 / 2.09 / 2.17 |
+| Central healthy reference | **552 / 541 / 547** | **0.63 / 0.94 / 0.85** |
+| Full length | 396 / 382 / 383 | 1.93 / 3.34 / 3.11 |
+| All features together | 546 / 334 / 348 | 0.93 / 3.64 / 3.19 |
+
+The largest gains were on bags, where the neural scores rose from 59 / 47 to 112 / 115 out of 120. Boxes reached 124 / 124 in both fits. On connectors only 67 / 70 of 120 shifts passed. The reverse comparison changes the anchor and the length of the window together. This experiment cannot distinguish their contributions. Full-length correlation had lower absolute position error with equal weights but tracked changes less reliably. Training rolls profiles while validation replicates border pixels, which can affect methods using the outer edges.
+
+Equal weights still gave the best overall movement estimate. This check measures translation transfer on healthy images. It does not establish that the models can locate defects in a new product. None of these alternatives changes the default inspector.
+
+The [full results](registration_support_results.txt) include per-collection errors. The summary outputs the successful count, trial count, movement error and absolute position error in that order.
+
+```bash
+python -B -m registration_support "${roots[@]}"
+python -B -m registration_summary registration_support_results.txt
+```

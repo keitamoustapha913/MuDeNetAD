@@ -13,12 +13,12 @@ from normal_parts.role_camera_check import translate
 from shared_registration import Matcher, learn, offsets, signals
 
 
-def data(root):
+def data(root, matcher_type=Matcher):
     paths = sorted((root / "train/good").glob("*.png"))
     profiles = [
         signals(read(paths[i])) for i in np.linspace(0, len(paths) - 1, 48, dtype=int)
     ]
-    matcher = Matcher.from_profiles(profiles)
+    matcher = matcher_type.from_profiles(profiles)
     train = []
     labels = []
     rng = np.random.default_rng(42)
