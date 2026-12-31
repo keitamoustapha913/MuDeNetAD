@@ -61,13 +61,13 @@ These are standalone, retrospective results. The fixed grid and linear predictio
 
 ## Reproduction
 
-The [collector](normal_parts/distant_prediction_check.py) fits both seeds. The [audit](normal_parts/distant_prediction_results.py) checks image coverage and target areas against the previous study and recomputes the metrics from [per-image records](normal_parts_distant_prediction_results.json). Two complete runs produced byte-identical records.
+The [collector](normal_parts/distant_prediction_check.py) fits both seeds. The [audit](normal_parts/distant_prediction_results.py) checks image coverage and target areas against the previous study and recomputes the metrics from [per-image records](normal_parts_distant_prediction_results.json.xz). Two complete runs produced byte-identical records.
 
 ```bash
 set -eo pipefail
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 roots=("$HOME/Downloads/juice_bottle" .artifacts/cross/{breakfast_box,screw_bag} .artifacts/five/{pushpins,splicing_connectors})
-python -m normal_parts.distant_prediction_check "${roots[@]}" | cmp - normal_parts_distant_prediction_results.json
+python -m normal_parts.distant_prediction_check "${roots[@]}" | cmp - <(xz -dc normal_parts_distant_prediction_results.json.xz)
 python -m normal_parts.distant_prediction_results
 python -m unittest tests.test_distant_prediction tests.test_grid_context tests.test_set_context tests.test_response_decoder
 ```

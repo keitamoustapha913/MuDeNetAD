@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 
 from .logical_scan_results import summarize
+from .read_report import read_report
 from .set_context_check import auc
 from .verified_pair_results import validate
 
@@ -76,7 +77,7 @@ def run(root, archive):
     ref = json.loads((root / "normal_parts_response_decoder_results.json").read_text())[
         "42"
     ]
-    data = json.loads(archive.read_text())
+    data = read_report(archive)
     if data.keys() != ref.keys():
         raise ValueError("Different products")
     for name, r in data.items():
@@ -119,6 +120,6 @@ if __name__ == "__main__":
         "archive",
         nargs="?",
         type=Path,
-        default=Path("normal_parts_distant_prediction_results.json"),
+        default=Path("normal_parts_distant_prediction_results.json.xz"),
     )
     print(json.dumps(run(Path("."), parser.parse_args().archive), allow_nan=False))

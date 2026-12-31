@@ -81,9 +81,7 @@ def paired(rows, baseline, method):
 
 def run(root, archive):
     data = read_report(archive)
-    old = json.loads(
-        (root / "normal_parts_distant_prediction_results.json").read_text()
-    )
+    old = read_report(root / "normal_parts_distant_prediction_results.json.xz")
     if data.keys() != old.keys():
         raise ValueError("Different product sets")
     for name, r in data.items():
