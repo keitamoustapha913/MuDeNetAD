@@ -801,3 +801,5 @@ When all preceding product checkpoints exist, run `python -B -m final_collection
 A separate [partner outline study](PARTNER_OUTLINE.md) improved mean localization on 12 missing connector photographs with both neural and copy predictions. It remains outside the baseline.
 
 The [learned attachment depth experiment](ATTACHMENT_DEPTH.md) estimates where the missing partner belongs from healthy attachment rows. Mean Dice on the same 12 missing partners reached 91.57% and 91.68%. A separate combined inspector evaluation is in progress.
+
+An [inventory-based surface experiment](INVENTORY_SURFACE.md) placed its best candidate inside four of the seven missed breakfast-box defects. None cleared the healthy validation threshold. It remains a ranking experiment and leaves all baseline measurements unchanged.
