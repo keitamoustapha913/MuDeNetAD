@@ -49,3 +49,21 @@ The [probe](recurring_glare.py) fits on 16 healthy trays, then inserts a white s
 | Full | 0/6 | 0/6 | 0/6 |
 
 Both one- and three-pixel thicknesses gave the same result. Both seeds recovered all 18 partial-streak layouts using the lower quartile. Direct brightness matched the neural predictor. All methods failed on the six full-width streaks. The aggregation change improved this synthetic check. On the full clean collection it shifted the first horizontal boundary from row 12 to 13 in both fits, so the clean gap results above apply only to the default mode.
+
+## Separating a complete streak from a wall
+
+One full-width streak can produce two peaks in the network output because adjacent patches overlap. In one probe the streak produced peaks at 92 and 95, both stronger than the last wall. Discarding just the strongest peak was insufficient.
+
+The optional [clutter check](axis_clutter.py) first tries the original periodic selection. On failure it suppresses competing peaks inside the five-pixel input width, then tries omitting one peak from each candidate set. It restricts refinement to a quarter of the shortest observed interval. Removing a peak risks finding apparent walls in ordinary texture, so `discover(train, valid, seed, clutter=True)` also requires a compatible estimate from the direct brightness profile on both splits.
+
+The [probe](axis_clutter_check.py) uses the same healthy photos and two-pixel tolerance as the earlier streak comparison. Each row describes conditions on the same stack of 16 validation trays. Run `python -B -m axis_clutter_check "${roots[3]}"`. The [counts](axis_clutter_results.txt) give successes and trials. Each neural pair shows seed 42 followed by seed 7.
+
+| Condition | Direct | Omit one peak | Merge nearby peaks then omit one | Also require direct agreement |
+|---|---:|---:|---:|---:|
+| Partial streaks, 18 | 18 | 18 / 18 | 18 / 18 | 18 / 18 |
+| Full streaks at midpoint, 6 | 6 | 0 / 3 | 6 / 6 | 6 / 6 |
+| Full streaks at one or two thirds, 6 | 6 | 6 / 6 | 6 / 6 | 6 / 6 |
+| Full streaks with five-pixel circular shift, 6 | 4 | 0 / 0 | 6 / 3 | 4 / 2 |
+| Correctly declined after one wall erased, 4 | 4 | 4 / 4 | 2 / 1 | 4 / 4 |
+
+The earlier lower-quartile rule recovered none of the six midpoint streaks. The new direct and confirmed methods recovered all six. Confirmation prevented false layouts on the four erased views but lost some shifted layouts. These synthetic probes influenced the design. Direct brightness alone remains competitive. This option is separate from the live tray measurement.

@@ -42,7 +42,7 @@ def features(views):
 
 
 @torch.random.fork_rng(devices=[])
-def fit_axis(views, seed, *, robust=False):
+def fit_axis(views, seed, *, robust=False, selector=periodic_peaks):
     """Predict another scan line's brightness at the same coordinate."""
     torch.manual_seed(seed)
     x = features(views)
@@ -69,7 +69,7 @@ def fit_axis(views, seed, *, robust=False):
                 response = responses.mean(0).quantile(0.25, dim=0).numpy()
             else:
                 response = responses.mean((0, 1)).numpy()
-            return periodic_peaks(response)
+            return selector(response)
 
     return estimate
 
@@ -83,7 +83,7 @@ def refine(profile, axis):
     )
 
 
-def discover(train, valid, seed, *, robust=False):
+def discover(train, valid, seed, *, robust=False, clutter=False):
     """Fit on healthy training data, validate separately and refine centers on the training mean."""
 
     def sample(images):
@@ -91,6 +91,11 @@ def discover(train, valid, seed, *, robust=False):
 
     if not len(train) or not len(valid) or train.shape[1:] != valid.shape[1:]:
         raise ValueError("Expected matching, nonempty training and validation images")
+    selector, locate = periodic_peaks, refine
+    if clutter:
+        from axis_clutter import confirm, patch_consensus, refine_local
+
+        selector, locate, robust = patch_consensus, refine_local, True
     mean = train.mean(0).min(2)
     train, valid = sample(train), sample(valid)
     axes = []
@@ -98,9 +103,12 @@ def discover(train, valid, seed, *, robust=False):
         a, b = (
             (train, valid) if i == 0 else (train.swapaxes(1, 2), valid.swapaxes(1, 2))
         )
-        predict = fit_axis(a, seed, robust=robust)
+        predict = fit_axis(a, seed, robust=robust, selector=selector)
         axis = predict(a)
         check = predict(b)
+        if clutter:
+            axis = confirm(axis, np.quantile(a.mean(0).min(2), 0.25, axis=0))
+            check = confirm(check, np.quantile(b.mean(0).min(2), 0.25, axis=0))
         if (
             axis is None
             or check is None
@@ -108,7 +116,7 @@ def discover(train, valid, seed, *, robust=False):
             or np.any(abs(axis - check) > np.diff(axis).min() / 2)
         ):
             return None
-        centers = refine(
+        centers = locate(
             np.quantile(mean, 0.25, axis=i) if robust else mean.mean(i), axis
         )
         if np.any(np.abs(centers - axis) >= np.diff(axis).min() / 2):
