@@ -109,10 +109,12 @@ class Occupancy:
         self.model = Completion.fit(a, seed)
         data = self.transform(valid)
         self.diagnostics = {}
-        self.cutoffs = {}
+        mean_errors = discrepancy(data, self.model.mean.numpy())
+        self.cutoffs = {"mean": calibrate(mean_errors)}
         for name, pred in self.expected(data).items():
             err = discrepancy(data, pred)
-            self.cutoffs[name] = calibrate(err)
+            if name != "mean":
+                self.cutoffs[name] = calibrate(err)
             self.diagnostics[name] = [
                 float(err.mean()),
                 float(discrepancy(data, np.roll(pred, 1, axis=0)).mean()),

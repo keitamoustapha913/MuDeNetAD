@@ -92,3 +92,7 @@ The separate outline recovery experiments are excluded. This comparison checks r
 The fresh run matched all 310 seed 42 baseline triples. Only the integrated inspector changed masks, on the same 13 logical photographs as seed 7. Eleven improved and two regressed (063 and 067). Logical pooled Dice rose from 94.16% to 94.29%, mean logical Dice from 87.06% to 89.35% and combined pooled Dice from 94.02% to 94.15%. Structural Dice held at 85.16% and all 138 healthy trays stayed clear.
 
 The [changed counts](paired_live_pushpins_42.txt) give baseline and integrated triples in annotated, overlapping and predicted order. Repeat with seed 42 and `--indices 3`. Both seeds evaluated the same photographs.
+
+## Juice bottles at seed 42
+
+The fresh run matched all 330 baseline triples. No experimental column changed any bottle mask at either seed. Pooled Dice at seed 42 remained 88.50% logical, 86.90% structural and 88.30% combined. All 94 healthy photos stayed clear. Three of the 94 damaged photos had zero overlap. Repeat with seed 42 and `--indices 0`.

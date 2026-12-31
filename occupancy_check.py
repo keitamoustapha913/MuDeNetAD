@@ -1,13 +1,14 @@
 """Measure masked inventory prediction against a healthy average."""
 
+import argparse
 import json
-import sys
 from pathlib import Path
 
 import cv2 as cv
 import numpy as np
 import torch
 
+from adjacent_inventory import AdjacentOccupancy
 from dense_compatibility import cells
 from localization_metrics import load_mask
 from moving_groups import Appearance
@@ -19,7 +20,7 @@ from profile_vote import resize
 from stable_appearance import StableAppearance
 
 
-def check(root, encoder=Appearance):
+def check(root, encoder=Appearance, model_type=Occupancy):
     def load(paths):
         return np.stack([cells(read(p)) for p in paths])
 
@@ -31,7 +32,7 @@ def check(root, encoder=Appearance):
     predictions = {}
     trials = {}
     for seed in [42, 7]:
-        model = Occupancy(train, valid, seed, encoder=encoder)
+        model = model_type(train, valid, seed, encoder=encoder)
         predictions[str(seed)] = model.predict(test)
         trials[str(seed)] = model.diagnostics
     rows = {k: {m: {} for m in methods} for k, methods in predictions.items()}
@@ -63,12 +64,16 @@ def check(root, encoder=Appearance):
 if __name__ == "__main__":
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    stable = sys.argv[1:2] == ["--stable"]
-    for root in map(Path, sys.argv[2:] if stable else sys.argv[1:]):
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stable", action="store_true")
+    parser.add_argument("--adjacent", action="store_true")
+    parser.add_argument("roots", type=Path, nargs="+")
+    args = parser.parse_args()
+    encoder = StableAppearance if args.stable else Appearance
+    model_type = AdjacentOccupancy if args.adjacent else Occupancy
+    for root in args.roots:
         print(
-            json.dumps(
-                [root.name, check(root, StableAppearance if stable else Appearance)],
-                allow_nan=False,
-            ),
+            json.dumps([root.name, check(root, encoder, model_type)], allow_nan=False),
             flush=True,
         )
