@@ -7,6 +7,7 @@ import numpy as np
 from . import mixture_shortage, scene_extent
 from .area_landmarks import thumbnail
 from .data import load_normals
+from .layout_decoder import upgrade
 from .live_composition import Composition
 from .live_grid import Grid
 from .live_inventory import Inventory, learn
@@ -57,6 +58,7 @@ def fit_scenes(
     *,
     recheck=True,
     composition=True,
+    decoder=True,
     lengths=True,
     surfaces=True,
     texture=True,
@@ -105,9 +107,12 @@ def fit_scenes(
             )
         scene.grid = Grid.learn(root, seed)
         if composition:
+            valid = load_normals(root / "validation/good")
+            if decoder and scene.inventory.layout is not None:
+                scene.inventory.layout = upgrade(scene.inventory.layout, valid, seed)
             scene.composition = Composition.fit(
                 load_normals(root / "train/good"),
-                load_normals(root / "validation/good"),
+                valid,
                 seed,
                 lengths=lengths,
                 surfaces=surfaces,

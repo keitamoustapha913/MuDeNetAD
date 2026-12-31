@@ -30,7 +30,7 @@ class RoleEvidence:
         ].numpy()
 
 
-def evidence(memory, visible):
+def associations(memory, visible):
     centers = torch.tensor(memory.centers, dtype=torch.float32)
     scale = torch.tensor(memory.scale, dtype=torch.float32)
     k = len(centers)
@@ -45,6 +45,12 @@ def evidence(memory, visible):
     affinity = (-0.5 * distance).softmax(-1)
     mass = affinity.sum(1)
     offsets = (affinity[..., None] * delta).sum(1) / mass.clamp_min(1)[..., None]
+    return centers, scale, distance, affinity, mass, offsets
+
+
+def evidence(memory, visible):
+    centers, scale, distance, affinity, mass, offsets = associations(memory, visible)
+    k = len(centers)
     layouts = memory.layouts
     estimates = []
     for j in range(k):

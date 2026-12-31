@@ -1,0 +1,194 @@
+{
+  "7": {
+    "juice_bottle": {
+      "wins": 32,
+      "validation": 54,
+      "enabled": false,
+      "deletions": 188,
+      "previous": 10.1945151277301,
+      "decoder": 10.20951379746624,
+      "changes": {}
+    },
+    "breakfast_box": {
+      "wins": 48,
+      "validation": 62,
+      "enabled": true,
+      "deletions": 306,
+      "previous": 26.177576351704545,
+      "decoder": 23.299167166093405,
+      "changes": {
+        "logical_anomalies/059": [
+          [
+            18380,
+            15401,
+            17756
+          ],
+          [
+            18380,
+            15532,
+            17998
+          ]
+        ],
+        "logical_anomalies/060": [
+          [
+            22340,
+            14968,
+            17454
+          ],
+          [
+            22340,
+            15289,
+            17858
+          ]
+        ],
+        "logical_anomalies/062": [
+          [
+            17543,
+            15202,
+            17868
+          ],
+          [
+            17543,
+            15638,
+            18581
+          ]
+        ],
+        "logical_anomalies/069": [
+          [
+            38425,
+            22906,
+            22906
+          ],
+          [
+            38425,
+            22315,
+            22315
+          ]
+        ]
+      }
+    },
+    "screw_bag": {
+      "wins": 24,
+      "validation": 60,
+      "enabled": false,
+      "deletions": 244,
+      "previous": 73.81200316393938,
+      "decoder": 76.40585840095936,
+      "changes": {}
+    },
+    "pushpins": {
+      "wins": 4,
+      "validation": 69,
+      "enabled": false,
+      "deletions": 2070,
+      "previous": 49.10633549516285,
+      "decoder": 64.03572972814113,
+      "changes": {}
+    },
+    "splicing_connectors": {
+      "wins": 30,
+      "validation": 60,
+      "enabled": false,
+      "deletions": 238,
+      "previous": 23.182750748666596,
+      "decoder": 23.69086130762777,
+      "changes": {}
+    }
+  },
+  "42": {
+    "juice_bottle": {
+      "wins": 30,
+      "validation": 54,
+      "enabled": false,
+      "deletions": 188,
+      "previous": 9.534213101251558,
+      "decoder": 9.581728087572118,
+      "changes": {}
+    },
+    "breakfast_box": {
+      "wins": 40,
+      "validation": 62,
+      "enabled": true,
+      "deletions": 306,
+      "previous": 21.603722938899164,
+      "decoder": 19.731176930107868,
+      "changes": {
+        "logical_anomalies/059": [
+          [
+            18380,
+            15367,
+            17939
+          ],
+          [
+            18380,
+            15504,
+            18102
+          ]
+        ],
+        "logical_anomalies/060": [
+          [
+            22340,
+            14711,
+            17117
+          ],
+          [
+            22340,
+            15668,
+            18180
+          ]
+        ],
+        "logical_anomalies/062": [
+          [
+            17543,
+            15259,
+            18155
+          ],
+          [
+            17543,
+            15391,
+            18435
+          ]
+        ],
+        "logical_anomalies/069": [
+          [
+            38425,
+            21979,
+            21979
+          ],
+          [
+            38425,
+            21789,
+            21789
+          ]
+        ]
+      }
+    },
+    "screw_bag": {
+      "wins": 22,
+      "validation": 60,
+      "enabled": false,
+      "deletions": 244,
+      "previous": 75.93350138955824,
+      "decoder": 77.15756107280077,
+      "changes": {}
+    },
+    "pushpins": {
+      "wins": 2,
+      "validation": 69,
+      "enabled": false,
+      "deletions": 2070,
+      "previous": 39.135036996035275,
+      "decoder": 59.74306460479297,
+      "changes": {}
+    },
+    "splicing_connectors": {
+      "wins": 35,
+      "validation": 60,
+      "enabled": false,
+      "deletions": 238,
+      "previous": 23.1775155698311,
+      "decoder": 23.336788178521434,
+      "changes": {}
+    }
+  }
+}

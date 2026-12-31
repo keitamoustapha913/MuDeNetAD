@@ -486,10 +486,22 @@ def length_rows(rows, seed):
     return result
 
 
+def decoder_rows(rows, report):
+    """Replay only vacancy masks that survived unchanged through later checks."""
+    for name, record in report.items():
+        for key, (old, new) in record["changes"].items():
+            n, masks = rows[name][key]
+            if old != [n, *masks[-1]] or new[0] != n:
+                raise ValueError(f"{name}/{key}: vacancy history mismatch")
+            rows[name][key] = n, [masks[-1], new[1:]]
+    return rows
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", type=int, choices=(42, 7))
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument("--without-decoder", action="store_true")
     parser.add_argument("--without-lengths", action="store_true")
     parser.add_argument("--without-surfaces", action="store_true")
     parser.add_argument("--without-texture", action="store_true")
@@ -527,6 +539,7 @@ if __name__ == "__main__":
     scenes = fit_scenes(
         args.roots,
         args.seed,
+        decoder=not args.without_decoder,
         lengths=not args.without_lengths,
         surfaces=not args.without_surfaces,
         texture=not args.without_texture,
@@ -634,4 +647,6 @@ if __name__ == "__main__":
         else:
             expected = overlay_rows(expected, learned_cores="paired")
             expected = overlay_rows(expected, learned_cores="clean")
+    if not args.without_decoder:
+        expected = decoder_rows(expected, read("layout_decoder")[str(args.seed)])
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

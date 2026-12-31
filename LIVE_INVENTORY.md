@@ -1272,3 +1272,37 @@ We reuse the preceding simulation design with whole image patches. A fixed detec
 Both seeds produced the same totals. On the four unequal scenarios the best equal-count candidate matched at most 16 of 30 calibration groups. For 3 to 1 at seed 42 the best raw unequal candidate reached 14 of 30. A different initialization also failed the gate. Contrast normalization reached 30 of 30, with the type labels reversed. We reran that failed scenario after adding normalization. The other nine fits succeeded on the unchanged raw path. This is a retrospective simulation using approximate labels and shared source images. It does not test discovery or localization of real unequal inventories.
 
 On real screw bags the balanced fit still passed at 59 of 60 validation images for each seed. The patch detector reproduced all 61 and 63 archived warning records including pixel counts. The other four archived discovery scores are below the unchanged 60% entry threshold. No five-product Dice improvement is claimed.
+
+## Predicting a hidden part from nonlinear movements
+
+The transferred occupancy network estimates which position is empty. Its candidate positions use linear regression on movements of visible parts. On normal breakfast boxes, nearby training layouts suggested that those movements contained information the regression missed. We tested a small neural network that learns a separate output for each automatically discovered position.
+
+During training we hide each position in turn. We set its two standardized displacements to zero and supervise only that position's output. A 32-unit hidden layer learns from the remaining displacements with smooth L1 loss. At inference we associate the visible detections with the learned positions and decode the least occupied one. The training algorithm is shared. Each collection learns its own weights and number of positions.
+
+We average squared error across the deletions from each healthy validation photograph. The new decoder must reduce average error by more than one standard error of the paired differences and win a one-sided sign test at 0.05, counting ties as losses. These are development criteria chosen after examining validation behavior. They provide no independent significance claim. When selected, we recalibrate the vacancy threshold on healthy validation photographs.
+
+### Healthy photographs reserved for evaluation
+
+Each entry gives root mean squared distance in pixels for seed 42 / seed 7. We compare predictions against hidden detections, which can differ from actual component centers. The validation rule selected the decoder only on breakfast boxes, winning 40 / 48 of 62 validation photographs. The screw bag model has no active spatial vacancy check, so its comparison is diagnostic.
+
+| Collection | Hidden detections | Previous | Neural decoder |
+|---|---:|---:|---:|
+| Juice bottle | 188 | 9.53 / 10.19 | 9.58 / 10.21 |
+| Breakfast box | 306 | 21.60 / 26.18 | 19.73 / 23.30 |
+| Screw bag | 244 | 75.93 / 73.81 | 77.16 / 76.41 |
+| Pushpins | 2,070 | 39.14 / 49.11 | 59.74 / 64.04 |
+| Splicing connectors | 238 | 23.18 / 23.18 | 23.34 / 23.69 |
+
+### Impact on logical localization
+
+Four breakfast box vacancy outlines changed at each seed, all on logical defects. In the incremental five-product replay, mean logical Dice per defective breakfast box changed from 86.1675% to 86.2014% and from 86.4421% to 86.4480%. Pooled logical Dice changed from 89.6696% to 89.6792% and from 89.7077% to 89.7067%. The positional improvement is much clearer than the change in overlap. All 15 pooled thresholds still pass in the replay. The replay compares 1,568 records at each seed, reuses unchanged measurements and assumes the four new masks survive subsequent checks. The full composition command checks that assumption by evaluating fresh predictions.
+
+Use the same five roots in the order at the start of this file. The first command compares the proposed and earlier landmark predictors and measures changed vacancy masks. The second runs the whole detector. Add `--without-decoder` to the second command to reproduce the earlier behavior.
+
+```bash
+for seed in 42 7
+do
+    python -m normal_parts.layout_decoder_check "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
+done
+```
