@@ -15,6 +15,7 @@ from . import (
     paired_instances,
     paired_links,
     path_palette,
+    pose_exchange,
     pose_shortfall,
     repeat_detail,
     repeated_subparts,
@@ -25,6 +26,7 @@ from . import (
     variant_positions,
 )
 from .area_landmarks import thumbnail
+from .length_continuity import prepare_sample
 from .live_context import Context
 from .live_damage import fit_damage
 from .live_grid import restore, shrink
@@ -216,6 +218,7 @@ class Composition:
         edge_detail=True,
         material_outlines=True,
         pose_counts=True,
+        exchanges=True,
         inventory=None,
     ):
         small, held = batch(thumbnail, train), batch(thumbnail, valid)
@@ -269,10 +272,17 @@ class Composition:
             models = material_outline_choice.fit_images(train, valid, (seed,))
             if models is not None:
                 checks.append(models[seed])
-        if pose_counts:
-            poses = pose_shortfall.fit_images(train, valid)
+        if pose_counts or exchanges:
+            data = prepare_sample(list(train[::3]), paired=False)
+            poses = pose_shortfall.learn_prepared(data, valid)
             if poses is not None:
-                checks.append(pose_shortfall.predictor(poses, seed))
+                if pose_counts:
+                    checks.append(pose_shortfall.predictor(poses, seed))
+                if exchanges:
+                    revision = pose_exchange.Revision.fit(data, poses)
+                    checks.append(
+                        lambda image, prior: revision.predict(image, prior, seed)
+                    )
         return cls(tuple(checks))
 
     def predict(self, image, prior):

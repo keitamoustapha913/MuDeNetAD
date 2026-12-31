@@ -20,11 +20,11 @@ from .logical_scan_check import count
 from .role_vacancy_check import GROUPS
 
 
-def examples(images, rows, sizes):
+def examples(images, rows, sizes, *, inventory=(0, 1)):
     xs, ys = [], []
     for im, r in zip(images, rows, strict=True):
         items = groups(r, sizes)
-        if sorted(k for k, _ in items) != [0, 1]:
+        if tuple(sorted(k for k, _ in items)) != inventory:
             continue
         gray = cv.cvtColor(im, cv.COLOR_BGR2GRAY)
         for _, ids in items:
@@ -77,12 +77,16 @@ def correlation(patches, reference, ratio):
 
 
 @torch.no_grad()
-def rank(patches, similarity, ratio, net):
+def rank(patches, similarity, ratio, net, *, opposite=None):
     ids = np.argsort(similarity)[-60:]
     last = round((0.20 + ratio) * 59 / 1.75)
-    x = np.concatenate(
-        [patches[ids, :, :18], patches[ids, ::-1, last - 17 : last + 1][:, :, ::-1]]
-    )
+    if last >= patches.shape[-1]:
+        if opposite is None:
+            raise ValueError("Opposite endpoint outside the sampled patch")
+        back = opposite[ids, :, :18]
+    else:
+        back = patches[ids, ::-1, last - 17 : last + 1][:, :, ::-1]
+    x = np.concatenate([patches[ids, :, :18], back])
     prob = (
         net(torch.tensor(x[:, None], dtype=torch.float32) / 128 - 1)
         .sigmoid()

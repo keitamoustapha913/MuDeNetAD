@@ -51,6 +51,7 @@ class CompositionTests(unittest.TestCase):
                 edge_detail=False,
                 material_outlines=False,
                 pose_counts=False,
+                exchanges=False,
             )
         self.assertFalse(model.checks)
 

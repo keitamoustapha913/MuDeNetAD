@@ -28,6 +28,7 @@ from . import (
     patch_address_results,
     patch_conflict_results,
     path_palette_results,
+    pose_exchange_check,
     pose_shortfall_results,
     repeat_detail_results,
     row_partner_results,
@@ -208,6 +209,16 @@ def review_rows(rows, seed):
     return result
 
 
+def exchange_rows(rows, seed):
+    records = read("pose_exchange")
+    if rows.keys() != records.keys():
+        raise ValueError("Unexpected exchange collections")
+    return {
+        p: pose_exchange_check.compare(items, records[p], seed)
+        for p, items in rows.items()
+    }
+
+
 def pose_rows(rows, seed):
     records = read("pose_shortfall")
     if rows.keys() != records.keys():
@@ -319,6 +330,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-edge-detail", action="store_true")
     parser.add_argument("--without-material-outlines", action="store_true")
     parser.add_argument("--without-pose-counts", action="store_true")
+    parser.add_argument("--without-exchanges", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -339,6 +351,7 @@ if __name__ == "__main__":
         edge_detail=not args.without_edge_detail,
         material_outlines=not args.without_material_outlines,
         pose_counts=not args.without_pose_counts,
+        exchanges=not args.without_exchanges,
     )
     actual = {
         root.name: measure(root, model)
@@ -373,4 +386,6 @@ if __name__ == "__main__":
         expected = material_outline_rows(expected, args.seed)
     if not args.without_pose_counts:
         expected = pose_rows(expected, args.seed)
+    if not args.without_exchanges:
+        expected = exchange_rows(expected, args.seed)
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))
