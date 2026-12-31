@@ -13,6 +13,25 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Learning the search area from healthy colors
+
+The [learned interior experiment](REGION_DEPTH.md) replaces the saturation check and fixed margin in the previous experiment. Only breakfast boxes qualified. The new method located damage on one additional box in each run, with slightly lower Dice for the three previous recoveries. Pooled structural Dice on boxes fell by about 0.01 percentage points in each run. All 15 pooled thresholds still passed. Logical predictions and the four other products were unchanged.
+
+| Standalone result | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Damaged boxes with overlap | 63/90 | 64/90 |
+| Mean structural Dice per damaged box | 50.00% | 49.97% |
+| Pooled box structural Dice | 87.60% | 87.64% |
+| Damaged products with overlap | 373/432 | 374/432 |
+| Mean structural Dice per damaged product | 67.53% | 67.80% |
+| Mean combined Dice per defective product | 78.07% | 77.91% |
+| Pooled logical Dice | 92.06% | 91.59% |
+| Pooled structural Dice | 87.19% | 87.22% |
+| Pooled combined Dice | 91.59% | 91.17% |
+| Healthy alarms | 0/575 | 0/575 |
+
+These results use archived earlier counts and test-informed design choices. The two region classifiers share the same pair of density models.
+
 ## Finding small defects inside a learned region
 
 The [interior texture check](INTERIOR_FLOW.md) located damage in three more breakfast boxes in both runs. It learns normal color and texture together and avoids treating the edge of a cropped photograph as the middle of a fruit. Only breakfast boxes qualified. The two runs share this check and use earlier saved counts. All 15 pooled thresholds still pass. Logical results and the other four products are unchanged.
