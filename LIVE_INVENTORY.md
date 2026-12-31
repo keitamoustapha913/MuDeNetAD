@@ -1448,3 +1448,37 @@ do
     python -m normal_parts.reflection_context_check --wide --synthetic "$seed" "${roots[1]}"
 done
 ```
+
+## Learning how much local contrast is normal near edges
+
+A reflection can brighten both a pixel and the ring used to predict its brightness. The earlier predictor then has little error to flag. The new network estimates expected local contrast and uncertainty from the darkest and most saturated values in three neighborhoods. The target is a pixel's brightness minus its Gaussian-smoothed brightness. Healthy examples teach the model how large a deviation is plausible near a boundary. This replaces the fixed exclusion of an entire band along every edge.
+
+### Center hits out of 102 healthy photographs per condition
+
+The first row repeats the previous synthetic experiment. The remaining rows change placement seed from 42 to 17 and vary the ellipse axes and added brightness. Each cell for the neural model reports training seeds 42 / 7. As before, the two distance ranges are measured in pixels from the boundary of the exposed material.
+
+| Ellipse half axes, added brightness | Edge rule, 2–4 | Learned contrast, 2–4 | Edge rule, 10–20 | Learned contrast, 10–20 |
+|---|---:|---:|---:|---:|
+| 2 by 7, +40 | 64 | 99 / 95 | 102 | 102 / 102 |
+| 1 by 10, +55 | 88 | 100 / 99 | 102 | 102 / 102 |
+| 3 by 4, +30 | 54 | 87 / 72 | 102 | 102 / 102 |
+| 2 by 7, +24 | 60 | 76 / 61 | 102 | 102 / 101 |
+
+At seeds 13 and 83 the first condition gave 100 / 99 near the boundary and 102 / 102 farther inside. The previous narrow ring predictor found 21 / 24 near the boundary and 3 / 3 farther inside at seeds 42 and 7. The input features and prediction target both changed, so the comparison does not isolate a single cause.
+
+### Real photographs and controls
+
+Only the breakfast-box collection qualified. The new check proposed 12 / 9 masks and no healthy warnings. Removing uncertainty scaling and recalibrating lost both recoveries and triggered a false alarm on healthy photo 075 at both seeds. Predictions on already flagged images can be poor, so we continue to preserve existing warnings. Fresh fits at all four seeds produced the same overlap and area counts on 006 and 015. The two five-product replays matched all 1,568 previous records each and retained all 15 pooled targets. There is no measured improvement in real benchmark Dice from replacing the edge rule.
+
+The learned contrast model is now the default. The synthetic results support this choice for reflections near edges. The faintest example shows seed sensitivity, and this experiment still uses engineered material selection, feature scales and outline extraction. A fresh end-to-end evaluation and independent generalization are separate checks.
+
+Use `--edge-glints` or `--learned-glints` in the composition audit for the fixed edge or earlier ring versions respectively.
+
+```bash
+for seed in 42 7
+do
+    python -m normal_parts.reflection_context_check --contrast "$seed" "${roots[@]}"
+    python -m normal_parts.reflection_context_check --contrast --synthetic "$seed" "${roots[1]}"
+    python -m normal_parts.reflection_context_check --contrast --variants "$seed" "${roots[1]}"
+done
+```

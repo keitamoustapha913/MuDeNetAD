@@ -1,4 +1,4 @@
-"""Predict normal brightness and uncertainty from rings excluding the center."""
+"""Learn normal brightness deviations and uncertainty from surrounding material."""
 
 import cv2 as cv
 import numpy as np
@@ -19,11 +19,21 @@ def context(pair, *, wide=False):
     return np.dstack(features)
 
 
-def examples(image, inside, bounds, *, wide=False):
+def examples(image, inside, bounds, *, wide=False, contrast=False):
     pair = channels(image)
     gray, sat = cv.split(pair)
     exposed = (gray >= bounds[0]) & (sat <= bounds[1]) & inside
-    return context(pair, wide=wide), gray.astype("f"), exposed
+    gray = gray.astype("f")
+    if contrast:
+        # A bright reflection can raise a whole ring's mean and maximum.
+        # Estimate expected contrast from darker, more saturated neighbors.
+        features = []
+        for width in (5, 9, 17):
+            kernel = np.ones((width, width), "B")
+            features.extend((cv.erode(gray, kernel), cv.dilate(sat, kernel)))
+        return np.dstack(features), gray - cv.GaussianBlur(gray, (0, 0), 2), exposed
+    features = context(pair, wide=wide)
+    return features, gray - features[:, :, 0], exposed
 
 
 def train_model(samples, seed, steps):
@@ -32,8 +42,7 @@ def train_model(samples, seed, steps):
     mu = features.mean(0)
     sd = features.std(0).clamp_min(1)
     x = (features - mu) / sd
-    # The first feature is mean brightness on the smallest ring.
-    y = rows[:, -1] - features[:, 0]
+    y = rows[:, -1]
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(seed)
         net = nn.Sequential(
@@ -56,11 +65,11 @@ def train_model(samples, seed, steps):
     return net, mu, sd
 
 
-def learn(train, crop, inside, bounds, seed, *, wide=False, steps=1600):
+def learn(train, crop, inside, bounds, seed, *, wide=False, contrast=False, steps=1600):
     rng = np.random.default_rng(seed)
     samples = []
     for im in train:
-        x, g, m = examples(im[crop], inside, bounds, wide=wide)
+        x, g, m = examples(im[crop], inside, bounds, wide=wide, contrast=contrast)
         y, u = np.where(m)
         if not len(y):
             continue
@@ -72,9 +81,9 @@ def learn(train, crop, inside, bounds, seed, *, wide=False, steps=1600):
 
     @torch.no_grad()
     def score(im, *, control=False):
-        a, g, m = examples(im[crop], inside, bounds, wide=wide)
+        a, g, m = examples(im[crop], inside, bounds, wide=wide, contrast=contrast)
         bias, scale = net((torch.from_numpy(a[m]) - mu) / sd).unbind(1)
-        residual = (g[m] - a[m, 0] - bias.numpy()).clip(0)
+        residual = (g[m] - bias.numpy()).clip(0)
         z = np.zeros_like(g)
         z[m] = residual / (nn.functional.softplus(scale) + 0.5).numpy()
         result = cv.blur(z, (5, 5)), m

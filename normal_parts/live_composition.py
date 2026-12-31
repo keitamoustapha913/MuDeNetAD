@@ -229,7 +229,7 @@ class Composition:
         intrusions=True,
         span_context=True,
         glints=True,
-        learned_glints=False,
+        learned_glints="contrast",
         gaps=True,
         landmarks=True,
         shading=True,
@@ -396,7 +396,11 @@ class Composition:
                     checks.append(wider.fill)
         if glints and shared is not None:
             check = surface_glint.fit(
-                train, valid, shared[0], seed=seed if learned_glints else None
+                train,
+                valid,
+                shared[0],
+                seed=seed if learned_glints else None,
+                contrast=learned_glints == "contrast",
             )
             if check is not None:
                 checks.append(check)

@@ -72,7 +72,7 @@ def fit_scenes(
     intrusions=True,
     span_context=True,
     glints=True,
-    learned_glints=False,
+    learned_glints="contrast",
     gaps=True,
     landmarks=True,
     shading=True,

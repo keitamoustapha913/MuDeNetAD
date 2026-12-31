@@ -48,3 +48,36 @@ class ReflectionTests(unittest.TestCase):
         z, m = first(np.zeros_like(changed))
         self.assertFalse(m.any())
         self.assertFalse(z.any())
+
+    def test_isolated_glint_changes_contrast_without_raising_dark_context(self):
+        features, target, _ = reflection.examples(
+            self.image, self.inside, self.bounds, contrast=True
+        )
+        self.image[20, 20] = 230
+        other, bright, _ = reflection.examples(
+            self.image, self.inside, self.bounds, contrast=True
+        )
+        np.testing.assert_array_equal(features[20, 20], other[20, 20])
+        self.assertAlmostEqual(float(target[20, 20]), 0, places=3)
+        self.assertGreater(bright[20, 20], 50)
+        self.assertEqual(other.shape[-1], 6)
+
+    def test_contrast_uses_dark_neighbors_and_saturation(self):
+        features, _, _ = reflection.examples(
+            self.image, self.inside, self.bounds, contrast=True
+        )
+        self.assertLess(features[20, 11, 0], features[20, 20, 0])
+        self.assertGreater(features[20, 11, 1], features[20, 20, 1])
+        self.assertEqual(features[20, 15, 0], features[20, 20, 0])
+        self.assertLess(features[20, 15, 4], features[20, 20, 4])
+
+    def test_contrast_control_scores_same_material(self):
+        model = reflection.learn(
+            [self.image], self.crop, self.inside, self.bounds, 7, contrast=True, steps=6
+        )
+        self.image[20, 20] = 255
+        (z, m), (raw, allowed) = model(self.image, control=True)
+        self.assertTrue(np.isfinite(z).all())
+        self.assertGreater(raw[20, 20], 0)
+        np.testing.assert_array_equal(m, allowed)
+        np.testing.assert_array_equal(z, model(self.image)[0])

@@ -16,10 +16,12 @@ from .logical_scan_check import count
 from .role_vacancy_check import GROUPS
 
 
-def inserts(train, valid, mask, images, neural):
+def inserts(
+    train, valid, mask, images, neural, *, axes=(2, 7), brightness=40, placement=42
+):
     crop, inside, bounds = surface_glint.prepare(train, valid, mask)
     edge = surface_glint.fit(train, valid, mask)
-    rng = np.random.default_rng(42)
+    rng = np.random.default_rng(placement)
     results = []
     for im in images:
         g, s = cv.split(surface_glint.channels(im[crop]))
@@ -32,7 +34,14 @@ def inserts(train, valid, mask, images, neural):
             y, x = coords[rng.integers(len(coords))]
             spot = np.zeros_like(g)
             cv.ellipse(
-                spot, (int(x), int(y)), (2, 7), int(rng.integers(180)), 0, 360, 40, -1
+                spot,
+                (int(x), int(y)),
+                axes,
+                int(rng.integers(180)),
+                0,
+                360,
+                brightness,
+                -1,
             )
             spot = cv.GaussianBlur(spot, (5, 5), 0.8)
             edited = im.copy()
@@ -55,7 +64,7 @@ def inserts(train, valid, mask, images, neural):
     }
 
 
-def measure(root, seed, *, synthetic=False, wide=False):
+def measure(root, seed, *, synthetic=False, wide=False, contrast=False, variants=False):
     train = load_normals(root / "train/good")
     regions = change_regions.stable(train)
     i, _, _ = surface_choice.choose(train, regions, 42)
@@ -66,7 +75,9 @@ def measure(root, seed, *, synthetic=False, wide=False):
     if prepared is None:
         return None
     crop, inside, bounds = prepared
-    score = reflection_context.learn(train, crop, inside, bounds, seed, wide=wide)
+    score = reflection_context.learn(
+        train, crop, inside, bounds, seed, wide=wide, contrast=contrast
+    )
     if score is None:
         return None
     thresholds = np.max(
@@ -77,7 +88,7 @@ def measure(root, seed, *, synthetic=False, wide=False):
         ],
         0,
     )
-    if synthetic:
+    if synthetic or variants:
 
         def predict(image, blank):
             z, m = score(image)
@@ -87,6 +98,21 @@ def measure(root, seed, *, synthetic=False, wide=False):
             return output
 
         images = (read(path) for path in sorted((root / "test/good").glob("*.png")))
+        if variants:
+            photos = list(images)
+            return {
+                f"{a}x{b}-{value}": inserts(
+                    train,
+                    valid,
+                    regions[i],
+                    photos,
+                    predict,
+                    axes=(a, b),
+                    brightness=value,
+                    placement=17,
+                )
+                for a, b, value in ((1, 10, 55), (3, 4, 30), (2, 7, 24))
+            }
         return inserts(train, valid, regions[i], images, predict)
     result = {"proposals": {}, "unscaled": {}}
     for group in GROUPS:
@@ -115,14 +141,24 @@ if __name__ == "__main__":
     parser.add_argument("seed", type=int)
     parser.add_argument("roots", nargs="+", type=Path)
     parser.add_argument("--synthetic", action="store_true")
-    parser.add_argument("--wide", action="store_true")
+    parser.add_argument("--variants", action="store_true")
+    method = parser.add_mutually_exclusive_group()
+    method.add_argument("--wide", action="store_true")
+    method.add_argument("--contrast", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     print(
         json.dumps(
             {
-                r.name: measure(r, args.seed, synthetic=args.synthetic, wide=args.wide)
+                r.name: measure(
+                    r,
+                    args.seed,
+                    synthetic=args.synthetic,
+                    wide=args.wide,
+                    contrast=args.contrast,
+                    variants=args.variants,
+                )
                 for r in args.roots
             },
             separators=(",", ":"),

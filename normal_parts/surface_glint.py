@@ -74,7 +74,7 @@ def prepare(train, valid, mask):
     return crop, inside, bounds
 
 
-def fit(train, valid, mask, *, guard=True, seed=None):
+def fit(train, valid, mask, *, guard=True, seed=None, contrast=False):
     prepared = prepare(train, valid, mask)
     if prepared is None:
         return None
@@ -86,7 +86,7 @@ def fit(train, valid, mask, *, guard=True, seed=None):
     if seed is not None:
         from .reflection_context import learn
 
-        score = learn(train, crop, inside, bounds, seed)
+        score = learn(train, crop, inside, bounds, seed, contrast=contrast)
         if score is None:
             return None
     threshold = max(score(im)[0].max() for batch in (train, valid) for im in batch)
