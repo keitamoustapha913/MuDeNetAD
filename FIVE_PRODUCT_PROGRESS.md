@@ -775,3 +775,5 @@ We counted a complete miss when the warning and annotation shared no pixels. Eac
 | Splicing connectors | 55.63 / 56.21 | 13 / 13 of 85 |
 
 Breakfast boxes account for most complete physical misses. Before adding item color we tried filling empty predictions with cached [item context](SITE_ITEM_CONTEXT.md) votes from the earlier detector. This exploratory comparison is excluded from the headline scores. Mean structural Dice increased to 38.485 / 36.371% and misses fell to 35 / 39 without extra healthy alarms, but pooled structural Dice slipped to 85.781 / 85.747%. On damaged box 056 just 12 predicted pixels overlapped the annotation in each run. Further work needs to distinguish an actual cut from nearby irregular texture.
+
+The [paired evaluation](MATERIAL_PAIR.md) tests both learned material reviews on the same scene predictions. Its projected changes are excluded from the baseline tables.
