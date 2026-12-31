@@ -17,7 +17,7 @@ from paired_live import checked, identity, source
 from vacant_area import Vacancy, train
 
 
-def verify(folder, seed, roots, i):
+def verify(folder, seed, roots, i, *, review_factory=None):
     roots = [r.resolve() for r in roots]
     tag, products = identity(roots, seed)
     if (folder / "identity").read_bytes() != tag:
@@ -42,8 +42,8 @@ def verify(folder, seed, roots, i):
     scene = live_resume.fit_one(roots, prepared, seed, i)
     model = Inspector.fit(scene, root, seed)
     del prepared
-    print("Fitting vacancy model", file=sys.stderr, flush=True)
-    reviewer = fit_review(root, seed)
+    print("Fitting review model", file=sys.stderr, flush=True)
+    reviewer = (review_factory or fit_review)(root, seed)
     print("Inspecting", root.name, file=sys.stderr, flush=True)
     changes = {}
     for key in products[i]["keys"]:
