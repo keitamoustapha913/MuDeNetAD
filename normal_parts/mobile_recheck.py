@@ -118,7 +118,9 @@ def fragment_scores(net, images, props, extent):
     return scores.max(1), q[np.arange(len(ix)), ix]
 
 
-def learn(train, val, points, held, k, classes, extent, seed):
+def learn(
+    train, val, points, held, k, classes, extent, seed, expected=None, normalize=False
+):
     patches = mobile.patches(train, points[:, :k]).flatten(0, 1).numpy()
     mean = patches.mean(0)
     kernel = np.mean([np.rot90(mean, j) for j in range(4)], 0)
@@ -140,9 +142,10 @@ def learn(train, val, points, held, k, classes, extent, seed):
 
     a = align(train, points)[1]
     b = align(val, held)[1]
-    classifier = mobile.train_types(a, k, classes, seed)
+    classifier = mobile.train_types(a, k, classes, seed, expected, normalize=normalize)
     penalty = 2 * max(
-        map(mobile.penalty, np.concatenate([classifier(a), classifier(b)]))
+        mobile.penalty(row, expected)
+        for row in np.concatenate([classifier(a), classifier(b)])
     )
     yy, xx = np.mgrid[-12:13, -12:13]
     core = xx**2 + yy**2 <= 9**2
@@ -158,7 +161,7 @@ def learn(train, val, points, held, k, classes, extent, seed):
         props = proposals(images, peaks, k - 1)
         scores, xy = fragment_scores(net, images, props, extent)
         aligned, patches = align(images, peaks)
-        penalties = list(map(mobile.penalty, classifier(patches)))
+        penalties = [mobile.penalty(row, expected) for row in classifier(patches)]
         for i, im in enumerate(images):
             centers = np.vstack([aligned[i, :, :2], xy[i]])
             x = mobile.patches(im[None], centers[None])[0]
@@ -234,6 +237,8 @@ def collect(root, seed, cache=None, known=None):
         info["classes"],
         extent,
         seed,
+        info.get("expected"),
+        info.get("normalize", False),
     )
     records = {}
     for g in GROUPS:

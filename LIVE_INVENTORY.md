@@ -1244,3 +1244,31 @@ The existing equal-count model fitted on real healthy training bags supplies app
 Both seeds (42 and 7) produced these results. Learned type names can swap. Only the equal control cleared the old calibration gate. This measures count reasoning given extracted features. It cannot establish localization on real unequal inventories. The radial model still assumes two types, and the separate upstream patch classifier still assumes balanced counts.
 
 On real screw bags the radial check learned two of each type. Fresh fits reproduced the archived limits and every recorded decision and pixel count (199 and 193 records respectively). The other four collections failed the unchanged radial entry criteria. This change expands the supported inventory patterns without a measured benchmark Dice gain.
+
+## Extending unequal counts to the patch classifier
+
+The earlier radial change left a separate assumption in the compact object detector. Its convolutional classifier assigned equal numbers of 25 by 25 crops to each type. It could never represent three of one type and one of another.
+
+The patch model now trains with one assignment slot for each expected instance. It first tries the previous equal-count hypotheses. If none reproduces the inventory on at least 90% of healthy validation groups, it tries unequal two-type inventories, nearest to equal first. Each candidate learns its own visual distinction without receiving individual labels. At validation the network classifies each part independently, so assigning everything to one type fails. We try both label orders. If raw patches fail, we subtract each patch mean and divide by its standard deviation with a floor of 0.01, then repeat the unequal search. The search stops at the first qualifying unequal split and abstains if all fail.
+
+The learned quantities determine the cost of reconciling predictions with a healthy group, which parts are outlined in a surplus and the training assignments for the second classifier after recentering. Existing balanced calibrations remain readable. The search still favors equal counts, assumes fixed quantities and only considers unequal mixes of two types.
+
+### Patch simulation
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m normal_parts.patch_mix_check .artifacts/cross/screw_bag
+```
+
+We reuse the preceding simulation design with whole image patches. A fixed detector and balanced classifier trained with seed 42 on real healthy bags supply the simulator's crops and approximate identities. Each new learner receives shuffled groups without those identities. We calibrate the substitution threshold at twice the largest healthy training or calibration penalty. Seed changes affect the new classifier. The crop pool stays fixed. Evaluation samples reuse crops from the last 30 validation photographs. A substitution changes one type while preserving the total.
+
+| Simulated mix | Healthy accepted out of 100 | Substitutions detected out of 100 |
+|---|---:|---:|
+| 1 to 3 | 100 | 100 |
+| 3 to 1 | 99 | 100 |
+| 2 to 3 | 100 | 100 |
+| 1 to 2 | 100 | 100 |
+| 2 to 2 | 97 | 100 |
+
+Both seeds produced the same totals. On the four unequal scenarios the best equal-count candidate matched at most 16 of 30 calibration groups. For 3 to 1 at seed 42 the best raw unequal candidate reached 14 of 30. A different initialization also failed the gate. Contrast normalization reached 30 of 30, with the type labels reversed. We reran that failed scenario after adding normalization. The other nine fits succeeded on the unchanged raw path. This is a retrospective simulation using approximate labels and shared source images. It does not test discovery or localization of real unequal inventories.
+
+On real screw bags the balanced fit still passed at 59 of 60 validation images for each seed. The patch detector reproduced all 61 and 63 archived warning records including pixel counts. The other four archived discovery scores are below the unchanged 60% entry threshold. No five-product Dice improvement is claimed.

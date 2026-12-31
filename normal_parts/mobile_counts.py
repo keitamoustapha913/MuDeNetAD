@@ -184,8 +184,36 @@ def patches(images, points):
     )
 
 
+def slots_for(k, classes, expected=None):
+    if expected is None:
+        if k % classes:
+            raise ValueError("Balanced type counts require a divisor of the inventory")
+        expected = [k // classes] * classes
+    counts = np.asarray(expected)
+    if (
+        counts.shape != (classes,)
+        or counts.dtype.kind not in "iu"
+        or counts.min() < 1
+        or counts.sum() != k
+    ):
+        raise ValueError(
+            "Expected one positive count per type summing to the inventory"
+        )
+    return np.repeat(np.arange(classes), counts)
+
+
 @torch.random.fork_rng(devices=[])
-def train_types(crops, k, classes, seed):
+def train_types(crops, k, classes, seed, expected=None, *, normalize=False):
+    def transform(x):
+        if not normalize:
+            return x
+        dims = (-1, -2)
+        return (x - x.mean(dims, keepdim=True)) / x.std(dims, keepdim=True).clamp_min(
+            0.01
+        )
+
+    crops = transform(crops)
+    slots = slots_for(k, classes, expected)
     torch.manual_seed(seed)
     net = nn.Sequential(
         nn.Conv2d(1, 8, 5, 2),
@@ -199,8 +227,8 @@ def train_types(crops, k, classes, seed):
     for j in range(500):
         x = crops[torch.randint(len(crops), (48,)), :k].reshape(-1, 1, 25, 25)
         z = net(torch.rot90(x, j % 4, (2, 3))).reshape(-1, k, classes)
-        ranks = z.detach().numpy().repeat(k // classes, axis=2)
-        ids = np.stack([linear_sum_assignment(-a)[1] for a in ranks]) // (k // classes)
+        ranks = z.detach().numpy()[:, :, slots]
+        ids = slots[np.stack([linear_sum_assignment(-a)[1] for a in ranks])]
         loss = nn.functional.cross_entropy(z.flatten(0, 1), torch.tensor(ids).flatten())
         opt.zero_grad()
         loss.backward()
@@ -208,7 +236,7 @@ def train_types(crops, k, classes, seed):
 
     @torch.no_grad()
     def pred(c):
-        x = c.reshape(-1, 1, 25, 25)
+        x = transform(c).reshape(-1, 1, 25, 25)
         return (
             torch.stack([net(torch.rot90(x, j, (2, 3))) for j in range(4)])
             .mean(0)
@@ -220,13 +248,47 @@ def train_types(crops, k, classes, seed):
     return pred
 
 
-def penalty(probs):
+def penalty(probs, expected=None):
     k, classes = probs.shape
-    if k % classes:
-        raise ValueError("Balanced type counts require a divisor of the inventory")
+    slots = slots_for(k, classes, expected)
     log = np.log(probs.clip(1e-8))
-    ids = linear_sum_assignment(-log.repeat(k // classes, 1))[1] // (k // classes)
+    ids = slots[linear_sum_assignment(-log[:, slots])[1]]
     return float((log.max(1) - log[np.arange(k), ids]).sum())
+
+
+def fit_types(crops, check, k, seed):
+    """Select a repeatable inventory from unconstrained healthy predictions."""
+    scores = {}
+    best = None
+
+    def trial(expected, key, normalize=False):
+        nc = len(expected)
+        model = train_types(crops, k, nc, seed, expected, normalize=normalize)
+        p = model(check[:, :k])
+        counts = np.eye(nc)[p.argmax(2)].sum(1)
+        scores[key] = float(np.mean((counts == expected).all(1)))
+        return scores[key], expected, model, p
+
+    for nc in range(2, k + 1):
+        if k % nc == 0:
+            candidate = trial([k // nc] * nc, nc)
+            if best is None or candidate[0] > best[0]:
+                best = candidate
+    if best is not None and best[0] >= 0.9:
+        return scores, *best[1:], False
+    # Try both label orders because neural initialization can favor either.
+    # Brightness can dominate small appearance differences. If raw crops
+    # fail validation, repeat the search with local contrast normalization.
+    for normalize in (False, True):
+        for left in sorted(range(1, k), key=lambda n: abs(k - 2 * n)):
+            if left * 2 == k:
+                continue
+            expected = [left, k - left]
+            key = f"{left}+{k - left}" + (" normalized" if normalize else "")
+            score, _, model, p = trial(expected, key, normalize)
+            if score >= 0.9:
+                return scores, expected, model, p, normalize
+    return None
 
 
 def calibrate(images, val, spec, seed):
@@ -243,22 +305,12 @@ def calibrate(images, val, spec, seed):
     limit = (low + high) / 2
     crops = patches(images, train)
     check = patches(val, held)
-    scores = {}
-    best = None
-    for nc in range(2, k + 1):
-        if k % nc:
-            continue
-        model = train_types(crops, k, nc, seed)
-        p = model(check[:, :k])
-        counts = np.eye(nc)[p.argmax(2)].sum(1)
-        scores[nc] = float(np.mean((counts == k // nc).all(1)))
-        if best is None or scores[nc] > scores[best[0]]:
-            best = nc, model, p
-    nc, model, p = best
-    if scores[nc] < 0.9:
+    fit = fit_types(crops, check, k, seed)
+    if fit is None:
         return None
+    scores, expected, model, p, normalize = fit
     checks = np.concatenate([p, model(crops[:, :k])])
-    cutoff = 2 * max(map(penalty, checks))
+    cutoff = 2 * max(penalty(row, expected) for row in checks)
     extra = max(held[:, k, 2].max(), train[:, k, 2].max())
     lo, hi = np.percentile(train[:, :k, :2].reshape(-1, 2), [0.5, 99.5], axis=0)
     # Estimate the usable surround from the range of normal center positions.
@@ -266,7 +318,9 @@ def calibrate(images, val, spec, seed):
     extent = np.stack([lo - pad, hi + pad])
     summary = {
         "counts": scores,
-        "classes": nc,
+        "classes": len(expected),
+        "expected": expected,
+        "normalize": normalize,
         "penalty": cutoff,
         "threshold": float(limit),
         "train_exact": int(((train[:, :, 2] > limit).sum(1) == k).sum()),
@@ -278,6 +332,7 @@ def calibrate(images, val, spec, seed):
 def masks(shape, points, prob, spec, calibration):
     _, _, info, extent, extra, low = calibration
     k = spec[4]
+    expected = info.get("expected", [k // info["classes"]] * info["classes"])
     threshold = info["threshold"]
     n = int((points[:, 2] > threshold).sum())
     region = np.zeros(shape, "B")
@@ -288,7 +343,7 @@ def masks(shape, points, prob, spec, calibration):
         counts = np.bincount(types, minlength=info["classes"])
         for point, label in zip(points[:n], types, strict=True):
             for j in range(2):
-                if not j or counts[label] > k // info["classes"]:
+                if not j or counts[label] > expected[label]:
                     cv.circle(
                         circles[j],
                         tuple(np.int32(point[:2])),
@@ -304,7 +359,7 @@ def masks(shape, points, prob, spec, calibration):
     empty = np.zeros_like(region)
     if n < k:
         return region, region, empty
-    if penalty(prob[:k]) > info["penalty"]:
+    if penalty(prob[:k], expected) > info["penalty"]:
         return empty, region, region if points[k - 1, 2] > low else empty
     return empty, empty, empty
 

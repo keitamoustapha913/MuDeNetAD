@@ -57,6 +57,8 @@ class MobileReview:
             cal[2]["classes"],
             cal[3],
             seed,
+            cal[2].get("expected"),
+            cal[2].get("normalize", False),
         )
         return cls(resize, cal, spec[4], verifier, margin, net, modes[-1], spec[3], low)
 
