@@ -13,7 +13,22 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
-## Latest missing-part experiment
+## Latest check for two short parts
+
+The [pair experiment](POSE_PAIR.md) found two bags where a nearby object made a short screw look long. A third recovery at seed 42 overlapped only part of the damage. The network that identifies the starting end improved the outline on bag 036 from 47.39 / 42.00% Dice to 89.30 / 83.34%. Only screw bags met the discovery requirements.
+
+| Five-product result after the pair check | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Logical bags with some overlap | 135/137 | 134/137 |
+| Logical photos with some overlap | 556/561 | 554/561 |
+| Mean logical Dice per photo | 85.65% | 85.24% |
+| Pooled logical Dice | 91.73% | 91.27% |
+| Pooled structural Dice | 87.16% | 87.19% |
+| Pooled combined Dice | 91.29% | 90.88% |
+
+Both models vote on the same alarms. All 15 pooled thresholds passed, with no change in structural predictions and no alarms on 575 healthy products. The check still relies on an engineered test for a continuous bright strip. The result uses previous saved counts and benchmark feedback. A new fit reproduced the pair archive exactly.
+
+## Missing-part experiment
 
 The [new count check](POSE_SHORTFALL.md) learned how many separate elongated parts the pose networks can reliably find in healthy examples. Both models found only one in screw bag 085. The new stage used the area where those parts usually move to outline the missing part’s possible location. It also recovered 081 in the run that previously missed it. Both versions now locate 132 of 137 logical bags. Only screw bags qualified for this check.
 
