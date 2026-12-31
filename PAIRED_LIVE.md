@@ -100,3 +100,14 @@ The fresh run matched all 330 baseline triples. No experimental column changed a
 ## Screw bags at seed 42
 
 The fresh run matched all 341 baseline triples. All four experimental columns preserved every bag mask at both seeds. At seed 42 the pooled scores were 92.85% logical, 85.19% structural and 92.70% combined. All 122 healthy bags stayed clear, all 137 logical defects had overlap and four of 82 damaged bags had zero overlap. Repeat with seed 42 and `--indices 2`.
+
+## Verifying the paired exports
+
+Use the original five root directories in bottle, breakfast, bag, tray and connector order. The exporter checks the input signature, checkpoint checksums, image order and correspondence between changed counts and changed masks. It writes the base and integrated pixel counts in the format described above.
+
+```bash
+python -B -m paired_export .artifacts/five/live-both-7 7 "${roots[@]}" | cmp - paired_fresh_7.txt
+python -B -m paired_audit paired_fresh_7.txt five_fresh_42.txt
+```
+
+The seed 7 export matched the saved 1,568 rows byte for byte. The audit uses the seed 42 reference for image keys and annotated areas. The two base fits differ in 347 pixel-count triples across seeds. Within the seed 7 run the integrated variant improved 24 outlines and reduced Dice on four. The audit compares counts, so it cannot detect differences between masks with identical triples.
