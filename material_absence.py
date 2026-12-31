@@ -27,8 +27,45 @@ def describe(values):
     return np.quantile(values, np.arange(1, 10) / 10, axis=-1).T.astype("f")
 
 
+def connected_samples(rng, region, foreground, empty):
+    # Clip each footprint with a random half-plane. Sample on a log scale
+    # so small remnants are represented throughout training.
+    angles = rng.uniform(0, 2 * np.pi, len(empty))
+    axes = np.stack([np.cos(angles), np.sin(angles)], axis=1)
+    projection = axes @ np.asarray(np.where(region))
+    ranks = np.argsort(np.argsort(projection, axis=1), axis=1)
+    fraction = np.exp(rng.uniform(np.log(1 / 16), 0, (len(empty), 1)))
+    return np.where(ranks < fraction * empty.shape[1], foreground, empty)
+
+
+def spatial_summary(values, region):
+    # Pool neighborhood evidence only inside this material footprint.
+    def smooth(x):
+        return cv.blur(x, (5, 5), borderType=cv.BORDER_CONSTANT)
+
+    weight = smooth(region.astype("f"))[region]
+    grids = np.zeros((len(values), *region.shape), "f")
+    grids[:, region] = values
+    local = np.stack([smooth(grid)[region] for grid in grids]) / weight
+    return np.column_stack(
+        [describe(values), np.quantile(local, [0.9, 0.95, 0.99], axis=1).T]
+    ).astype("f")
+
+
+class AbsenceLogit(nn.Module):
+    """Stronger foreground evidence cannot increase the absence score."""
+
+    def __init__(self, size):
+        super().__init__()
+        self.weights = nn.Parameter(torch.zeros(size))
+        self.bias = nn.Parameter(torch.zeros(1))
+
+    def forward(self, x):
+        return self.bias - x @ nn.functional.softplus(self.weights)
+
+
 @torch.random.fork_rng(devices=[])
-def learn(fields, region, background, seed):
+def learn(fields, region, background, seed, *, remnants=False):
     rng = np.random.default_rng(seed)
     torch.manual_seed(seed)
     # Pair a background sample with partial to full coverage from the same view.
@@ -38,13 +75,24 @@ def learn(fields, region, background, seed):
     empty = np.take_along_axis(
         bg, rng.integers(bg.shape[1], size=foreground.shape), axis=1
     )
-    amount = rng.uniform(0.25, 1, (len(fields), 1))
-    occupied = np.where(rng.random((len(fields), size)) < amount, foreground, empty)
-    data = torch.from_numpy(describe(np.concatenate([empty, occupied])))
+    if remnants:
+        occupied = connected_samples(rng, region, foreground, empty)
+
+        def features(values):
+            return spatial_summary(values, region)
+    else:
+        amount = rng.uniform(0.25, 1, (len(fields), 1))
+        occupied = np.where(rng.random((len(fields), size)) < amount, foreground, empty)
+        features = describe
+    data = torch.from_numpy(features(np.concatenate([empty, occupied])))
     y = torch.arange(len(data)) < len(fields)
     mean = data.mean(0)
     scale = data.std(0).clamp_min(1e-5)
-    net = nn.Sequential(nn.Linear(data.shape[1], 16), nn.SiLU(), nn.Linear(16, 1))
+    net = (
+        AbsenceLogit(data.shape[1])
+        if remnants
+        else nn.Sequential(nn.Linear(data.shape[1], 16), nn.SiLU(), nn.Linear(16, 1))
+    )
     opt = torch.optim.AdamW(net.parameters(), lr=0.02)
     for _ in range(200):
         loss = nn.functional.binary_cross_entropy_with_logits(
@@ -56,7 +104,7 @@ def learn(fields, region, background, seed):
 
     @torch.no_grad()
     def score(samples):
-        x = torch.from_numpy(describe(samples[:, region]))
+        x = torch.from_numpy(features(samples[:, region]))
         return net((x - mean) / scale).flatten().numpy()
 
     return score
@@ -65,6 +113,7 @@ def learn(fields, region, background, seed):
 @dataclass
 class MaterialAbsence:
     parts: list
+    remnants = False
 
     @classmethod
     def fit(cls, train, valid, seed):
@@ -72,7 +121,7 @@ class MaterialAbsence:
         held = np.stack([chroma(thumbnail(im)) for im in valid])
         parts = []
         for region, bg in regions(fields):
-            score = learn(fields, region, bg, seed)
+            score = learn(fields, region, bg, seed, remnants=cls.remnants)
             if score(held).max() < 0 and score(fields).max() < 0:
                 parts.append((region, score))
         return cls(parts)
@@ -100,11 +149,15 @@ class MaterialAbsence:
         return result
 
 
-def fit_scenes_with_absence(roots, seed):
+class RemnantReview(MaterialAbsence):
+    remnants = True
+
+
+def fit_scenes_with_absence(roots, seed, reviewer=MaterialAbsence):
     """Apply the absence review in the aligned camera frame."""
     from material_boundary_review import fit_reviewed_scenes
 
-    return fit_reviewed_scenes(roots, seed, MaterialAbsence)
+    return fit_reviewed_scenes(roots, seed, reviewer)
 
 
 if __name__ == "__main__":
@@ -116,6 +169,7 @@ if __name__ == "__main__":
     from normal_parts.live_inventory_check import measure
 
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--remnants", action="store_true")
     parser.add_argument("seed", type=int)
     parser.add_argument("roots", nargs="+", type=Path)
     args = parser.parse_args()
@@ -123,7 +177,9 @@ if __name__ == "__main__":
         parser.error("Use distinct collection names")
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    models = fit_scenes_with_absence(args.roots, args.seed)
+    models = fit_scenes_with_absence(
+        args.roots, args.seed, RemnantReview if args.remnants else MaterialAbsence
+    )
     rows = {
         root.name: measure(root, model)
         for root, model in zip(args.roots, models, strict=True)

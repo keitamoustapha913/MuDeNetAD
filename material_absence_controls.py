@@ -8,7 +8,7 @@ import cv2 as cv
 import numpy as np
 import torch
 
-from material_absence import MaterialAbsence, chroma, thumbnail
+from material_absence import MaterialAbsence, RemnantReview, chroma, thumbnail
 from normal_parts.data import load_normals
 
 FRACTIONS = (0, 0.125, 0.25, 0.5, 1)
@@ -48,14 +48,16 @@ def controls(model, valid):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--remnants", action="store_true")
     parser.add_argument("roots", nargs="+", type=Path)
     args = parser.parse_args()
+    reviewer = RemnantReview if args.remnants else MaterialAbsence
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     for root in args.roots:
         train = load_normals(root / "train/good")
         valid = load_normals(root / "validation/good")
         for seed in (42, 7):
-            model = MaterialAbsence.fit(train, valid, seed)
+            model = reviewer.fit(train, valid, seed)
             print(root.name, seed, json.dumps(controls(model, valid)), flush=True)
         del train, valid

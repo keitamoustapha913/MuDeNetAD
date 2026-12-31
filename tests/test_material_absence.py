@@ -4,8 +4,9 @@ from unittest.mock import Mock
 import numpy as np
 import torch
 
-from material_absence import MaterialAbsence
+from material_absence import AbsenceLogit, MaterialAbsence, RemnantReview
 from material_absence_check import screen
+from material_absence_controls import controls
 
 
 class AbsenceTests(unittest.TestCase):
@@ -50,6 +51,32 @@ class AbsenceTests(unittest.TestCase):
             np.testing.assert_array_equal(
                 model.predict(self.empty, self.prior), self.prior | a | b
             )
+
+    def test_monotonicity(self):
+        net = AbsenceLogit(12)
+        x = torch.randn(32, 12)
+        with torch.no_grad():
+            net.weights.copy_(torch.linspace(-3, 3, 12))
+            for stronger in x + torch.eye(12)[:, None, :]:
+                self.assertTrue(torch.all(net(stronger) <= net(x)))
+
+    def test_connected_remnant_controls(self):
+        for seed in (42, 7):
+            model = RemnantReview.fit(self.images, self.images[:8], seed)
+            result = controls(model, self.images[:8])
+            self.assertEqual(len(result), 1)
+            alarms = result[0]["alarms"]
+            self.assertEqual(alarms["0"], 8)
+            self.assertEqual(alarms["0.125"], 0)
+            self.assertEqual(alarms["1"], 0)
+
+    def test_remnants_ignore_pixels_outside_footprint(self):
+        model = RemnantReview.fit(self.images, self.images[:8], 42)
+        image = self.empty.copy()
+        image[:, 44:, 2] = 255
+        np.testing.assert_array_equal(
+            model.predict(self.empty, self.prior), model.predict(image, self.prior)
+        )
 
     def test_screen_refuses_missing_photographs(self):
         from pathlib import Path

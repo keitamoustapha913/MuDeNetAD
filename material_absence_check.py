@@ -8,7 +8,7 @@ import cv2 as cv
 import torch
 
 from localization_metrics import load_mask
-from material_absence import MaterialAbsence
+from material_absence import MaterialAbsence, RemnantReview
 from normal_parts import live_layout
 from normal_parts import multi_vacancy as multi
 from normal_parts.data import load_normals, read
@@ -43,7 +43,7 @@ def vacancy_check(root, seed):
     return predict
 
 
-def screen(root, areas, refit=False):
+def screen(root, areas, refit=False, reviewer=MaterialAbsence):
     paths = {
         group + "/" + p.stem: p
         for group in GROUPS
@@ -53,7 +53,7 @@ def screen(root, areas, refit=False):
         raise ValueError("Incomplete photograph set")
     train = load_normals(root / "train/good")
     valid = load_normals(root / "validation/good")
-    models = {s: MaterialAbsence.fit(train, valid, int(s)) for s in areas}
+    models = {s: reviewer.fit(train, valid, int(s)) for s in areas}
     del train, valid
     checks = {}
     result = {s: {} for s in areas}
@@ -81,12 +81,16 @@ def screen(root, areas, refit=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--remnants", action="store_true")
     parser.add_argument("roots", nargs="+", type=Path)
     parser.add_argument("--refit", action="store_true")
     args = parser.parse_args()
+    reviewer = RemnantReview if args.remnants else MaterialAbsence
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     records = json.loads(Path("material_boundary_areas.json").read_text())
     for root in args.roots:
         areas = {s: products[root.name] for s, products in records.items()}
-        print(root.name, json.dumps(screen(root, areas, args.refit)), flush=True)
+        print(
+            root.name, json.dumps(screen(root, areas, args.refit, reviewer)), flush=True
+        )
