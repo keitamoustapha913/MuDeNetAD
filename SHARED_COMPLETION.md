@@ -2262,3 +2262,39 @@ python -m normal_parts.texture_occupancy "${roots[@]}" | cmp - normal_parts_text
 python -m normal_parts.texture_occupancy_results "${roots[@]}"
 python -m unittest tests.test_texture_occupancy
 ```
+
+## Learning the boundary between materials
+
+Logical breakfast boxes 071, 073, 074, 076 and 077 contained both materials. Together they filled the compartment, so the occupancy test accepted them. One material extended farther into the other than in the healthy examples.
+
+The [transition detector](normal_parts/material_transition.py) reuses the recurring textured region. Inside its eroded outline, it compares horizontal and vertical cuts in the average texture of normal training images. It chooses the direction with the strongest separation and orients the rougher side first. A product qualifies if the individual cuts span at most 30% of the region's interior extent and every split has more than half the median separation strength. Bottles and breakfast boxes qualified. The other three categories retained their previous masks.
+
+Each normal photo supplies its own estimated split. We use these rough labels to train a small neural network to classify patches by local texture at two scales without giving it their position. For a new photo we choose the cut that best agrees with the resulting probabilities. We compare this with directly splitting the texture measurements. Both methods flag cuts more than two grid cells beyond the training and validation extremes. The final mask spans the observed boundary to the nearer end of the training distribution, estimated by the first or 99th percentile. We only fill empty predictions.
+
+| Breakfast box logical masks | Pooled Dice (%) | Mean per photo (%) |
+|---|---:|---:|
+| Previous | 88.13 / 88.17 | 75.91 / 75.96 |
+| Direct texture to median | 88.41 / 88.45 | 79.97 / 80.02 |
+| Direct texture to normal range | 88.81 / 88.85 | 81.06 / 81.11 |
+| Neural classifier to median | 88.43 / 88.47 | 80.04 / 80.09 |
+| Neural classifier to normal range | 88.84 / 88.87 | 81.19 / 81.24 |
+
+The direct and neural methods recovered the same five images. Most of the gain came from estimating how much variation is normal. Marking the entire distance to the median included pixels that were consistent with healthy boxes. The neural classifier added about 0.14 percentage points of mean logical Dice over the direct method using the same range rule.
+
+| Logical photo | Correct pixels | Predicted pixels | Annotated pixels | Dice (%) |
+|---|---:|---:|---:|---:|
+| 071 | 17,891 | 20,316 | 20,558 | 87.54 |
+| 073 | 13,304 | 14,444 | 14,663 | 91.41 |
+| 074 | 12,828 | 14,172 | 15,389 | 86.79 |
+| 076 | 10,058 | 11,372 | 11,632 | 87.45 |
+| 077 | 9,603 | 11,372 | 11,104 | 85.45 |
+
+Both seeds produced the same counts on these cases. No other final masks changed. Across all 561 logical cases, mean Dice rose from 79.89 / 79.51% to 80.68 / 80.29%. This aggregate does not imply a pass for each category. Screw bags remain below 80% mean logical Dice. Structural predictions did not change.
+
+Two complete collections of this stage produced identical records. A separate recount checked every alternative in the [report](normal_parts/material_transition_results.py) against the earlier saved measurements. The selected method retained all 15 pooled passes and zero alarms on the 575 healthy products. Synthetic tests include rotating the layout in quarter turns and moving the boundary outside its training range. The method assumes one mostly straight transition along an image axis. Test feedback informed the design, including the outline comparison.
+
+```bash
+python -m normal_parts.material_transition "${roots[@]}" | cmp - normal_parts_material_transition_results.json
+python -m normal_parts.material_transition_results "${roots[@]}"
+python -m unittest tests.test_material_transition
+```
