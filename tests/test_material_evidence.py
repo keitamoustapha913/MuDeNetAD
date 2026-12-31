@@ -5,10 +5,20 @@ import numpy as np
 import torch
 
 from material_evidence import LearnedReview, MaterialEvidence, examples, train_gate
-from material_evidence_check import probes
+from material_evidence_check import probes, summarize
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_gain_counts_non_candidates(self):
+        report = summarize([[5, 10, 30], [10, 25, 15]], 5)
+        self.assertEqual(report["mean_joint"], [7.5, 17.5, 22.5])
+        self.assertEqual(report["mean_gain_all"], 2)
+        self.assertEqual((report["improved"], report["worse"]), (1, 1))
+        self.assertIsNone(summarize([], 0)["mean_gain_all"])
+        self.assertEqual(summarize([], 2)["mean_gain_all"], 0)
+        with self.assertRaises(ValueError):
+            summarize([[0, 1, 2]], 0)
+
     def test_decision_reverses_with_direction_and_texture(self):
         view = np.zeros((40, 20), np.uint8)
         view[20:] = 20

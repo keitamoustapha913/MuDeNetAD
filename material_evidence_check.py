@@ -62,6 +62,27 @@ def audit(train, valid, seed):
     }
 
 
+def summarize(scores, probes):
+    """Report conditional scores and include zero change on all other probes."""
+    if not 0 <= len(scores) <= probes:
+        raise ValueError("Invalid probe count")
+    if not scores:
+        return {
+            "mean_joint": None,
+            "improved": 0,
+            "worse": 0,
+            "mean_gain_all": 0.0 if probes else None,
+        }
+    values = np.asarray(scores)
+    delta = values[:, 2] - values[:, 1]
+    return {
+        "mean_joint": values.mean(axis=0).tolist(),
+        "improved": int((delta > 0).sum()),
+        "worse": int((delta < 0).sum()),
+        "mean_gain_all": float(delta.sum() / probes),
+    }
+
+
 def automatic(train, valid, seed):
     """Compare actual color and transition proposals on synthetic changes."""
     model = LearnedReview.fit(train, valid, seed)
@@ -90,7 +111,7 @@ def automatic(train, valid, seed):
                     for mask in (patch, rule, learned)
                 ]
             )
-    return {**counts, "joint_dice": scores}
+    return {**counts, **summarize(scores, counts["probes"]), "joint_dice": scores}
 
 
 if __name__ == "__main__":
