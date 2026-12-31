@@ -1576,3 +1576,44 @@ do
     python -m normal_parts.exposed_material_check --heldout "$seed" "${roots[1]}"
 done
 ```
+
+## Learning where a path continues inside a support
+
+A visible wire can end close enough to its socket for exterior gap detection to stay silent. In two missed connector photos the wire color was also absent from the inspection window inside the housing. We used the exterior path to teach a classifier about the interior.
+
+1. Estimate the spacing of repeated rows from vertical shifts of healthy support patches. Use the row nearest each exterior endpoint as a provisional occupied site.
+2. Require the two sides to have matching row counts and occupied indices in at least 95% of both training and validation pairs. This matching assumption is engineered.
+3. Contrast the occupied patch with other rows on its side. Find the largest connected region where that difference varies with the exterior path color. At a 640-pixel long edge the estimated spacing was 31 pixels and the learned window measured 35 by 14 pixels.
+4. Normalize each patch by its own channel means and deviations. Train three classifiers with consecutive seeds on the provisional row labels. Require every score on the suspect side to fall below zero and the weakest healthy side score across all classifiers. The opposite side must have exactly one positive row across their combined scores.
+5. Let a fourth classifier inspect the original color values. A positive prediction blocks an absence warning. It cannot select the partner row.
+6. Mark the corresponding window only if the previous prediction is empty. A damaged site can also have weak evidence of occupancy, so replacing existing outlines risks losing accurate damage predictions.
+
+A single normalized classifier recovered both cases but flagged healthy photo 025 at seed 42 and 048 at seed 7. Calibrating after taking the maximum over classifiers still produced two and one healthy warnings respectively. We then calibrated against the weakest individual classifier on healthy images.
+
+This reduced the healthy warnings to one at seed 42 and zero at seed 7. On healthy 025, normalization alone gave the suspect side a maximum score of −5.87 with the first seed 42 classifier. The same architecture trained on original colors gave +0.81. This motivated the color veto. Training on original colors alone also missed structural 025 at both seeds when calibrated against healthy minima.
+
+### Checking the role of the opposite side
+
+We simulated empty supports on the validation set by replacing the occupied site's score with that of a neighboring empty site. Because the network scores each patch separately this is equivalent to substituting a patch after row extraction. This control does not measure robustness of the original path or support detection. We also shuffled the opposite support's scores to check whether their ordering matters.
+
+| Validation result out of 120 support ends | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Highest scoring row agreed with exterior label | 119 | 119 |
+| Correct missing row after simulated removal | 100 | 112 |
+| Correct missing row with shuffled partner | 31 | 34 |
+
+### Incremental five-product comparison
+
+Only splicing connectors qualified. At both seeds, a fresh fit applied to previously empty connector predictions matched the archived proposal replay across all 1,568 records. Unchanged stages reuse prior measurements. Only structural 024 and 025 changed. On 024 the predicted window overlapped 225 of 393 true pixels, giving 50.96% Dice. On 025 it overlapped 248 of 2,249, giving 18.11% Dice. Both predictions contained 490 pixels. The second outline misses much of the exterior defect. Proposal 039 had zero overlap and was discarded because a prior warning already existed.
+
+| Measure at seeds 42 / 7 | Before | After |
+|---|---:|---:|
+| Connector structural photos with overlap out of 85 | 77 / 77 | 79 / 79 |
+| Connector mean structural Dice (%) | 69.68 / 69.41 | 70.49 / 70.22 |
+| Connector pooled structural Dice (%) | 89.04 / 88.91 | 89.06 / 88.92 |
+| Five-product defective photos with overlap out of 993 | 967 / 966 | 969 / 968 |
+| Five-product mean combined Dice (%) | 81.13 / 81.15 | 81.20 / 81.22 |
+
+All 575 healthy test images remained clear and all 15 pooled thresholds passed in both replays. Test failures influenced the design, including the choice of color veto. These retrospective results need independent confirmation. The matching rule and fallback policy are still engineered.
+
+Run `python -m normal_parts.attachment_site_check "${roots[@]}"` for both seeds. Use `--without-attachments` in the composition audit to disable the check.

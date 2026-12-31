@@ -41,6 +41,7 @@ from . import (
     variant_positions,
 )
 from .area_landmarks import thumbnail
+from .attachment import Attachment
 from .length_continuity import prepare_sample
 from .live_context import Context
 from .live_damage import fit_damage
@@ -231,6 +232,7 @@ class Composition:
         final_review=True,
         learned_path=True,
         intrusions=True,
+        attachments=True,
         span_context=True,
         glints=True,
         shade=True,
@@ -432,6 +434,10 @@ class Composition:
             and (check := material_chroma.fit(train, valid, areas=areas)) is not None
         ):
             checks.append(check)
+        if learned_path and attachments:
+            model = Attachment.fit(span_data, seed)
+            if model is not None:
+                checks.append(model.fill)
         return cls(tuple(checks))
 
     def predict(self, image, prior):
