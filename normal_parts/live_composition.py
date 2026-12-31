@@ -8,6 +8,7 @@ import numpy as np
 from . import (
     conserved_types,
     live_shading,
+    material_breaks,
     material_outline_choice,
     material_regions,
     material_residual,
@@ -225,6 +226,7 @@ class Composition:
         exchanges=True,
         offsets=True,
         overlays=True,
+        breaks=True,
         surplus=True,
         support=True,
         adaptive=True,
@@ -327,6 +329,8 @@ class Composition:
                             lambda image, prior: revision.predict(image, prior, seed)
                         )
         if overlays and (check := surface_film.fit_images(train, valid)) is not None:
+            checks.append(check)
+        if breaks and (check := material_breaks.fit_images(train, valid)) is not None:
             checks.append(check)
         return cls(tuple(checks))
 

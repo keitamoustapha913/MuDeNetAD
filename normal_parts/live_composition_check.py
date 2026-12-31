@@ -275,8 +275,13 @@ def surplus_rows(rows, seed, *, confirm=True, constant=False):
     return result
 
 
-def overlay_rows(rows):
-    records = read("surface_film")
+def overlay_rows(rows, *, breaks=None):
+    records = read("surface_film" if breaks is None else "material_breaks")
+    if breaks is not None:
+        records = {
+            name: None if value is None else value[breaks]
+            for name, value in records.items()
+        }
     if records.keys() != rows.keys():
         raise ValueError("Unexpected overlay collections")
     result = {}
@@ -423,6 +428,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-exchanges", action="store_true")
     parser.add_argument("--without-offsets", action="store_true")
     parser.add_argument("--without-overlays", action="store_true")
+    parser.add_argument("--without-breaks", action="store_true")
     parser.add_argument("--without-surplus", action="store_true")
     parser.add_argument("--without-support", action="store_true")
     parser.add_argument("--without-adaptive", action="store_true")
@@ -450,6 +456,7 @@ if __name__ == "__main__":
         exchanges=not args.without_exchanges,
         offsets=not args.without_offsets,
         overlays=not args.without_overlays,
+        breaks=not args.without_breaks,
         surplus=not args.without_surplus,
         support=not args.without_support,
         adaptive=not args.without_adaptive,
@@ -505,4 +512,6 @@ if __name__ == "__main__":
                 expected = support_rows(expected, args.seed, mode="calibrated")
     if not args.without_overlays:
         expected = overlay_rows(expected)
+    if not args.without_breaks:
+        expected = overlay_rows(expected, breaks="local")
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))
