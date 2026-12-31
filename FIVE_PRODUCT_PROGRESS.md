@@ -13,6 +13,21 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Learning when a mixture has too little of one material
+
+The [new mixture check](MIXTURE_DEPLETION.md) recovered the last two missed logical box defects in both runs. Each pair below gives seed 42 followed by seed 7. Dice measures how closely the highlighted area matches the annotated defect. Overlap counts a photo even if just one pixel matches.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical overlap | Damage overlap |
+|---|---:|---:|---:|---:|---:|
+| Juice bottle | 88.50 / 87.83 | 86.24 / 86.25 | 88.21 / 87.63 | 142 / 142 of 142 | 83 / 84 of 94 |
+| Breakfast box | 89.56 / 89.64 | 87.90 / 87.94 | 89.17 / 89.24 | 83 / 83 of 83 | 65 / 65 of 90 |
+| Screw bag | 92.83 / 91.66 | 85.19 / 85.52 | 92.68 / 91.54 | 137 / 136 of 137 | 78 / 77 of 82 |
+| Pushpins | 94.16 / 94.23 | 85.16 / 85.36 | 94.02 / 94.09 | 91 / 91 of 91 | 81 / 81 of 81 |
+| Splicing connectors | 95.55 / 95.64 | 88.10 / 87.93 | 95.16 / 95.24 | 107 / 106 of 108 | 68 / 68 of 85 |
+| All five | 92.19 / 91.72 | 87.37 / 87.40 | 91.72 / 91.31 | 560 / 558 of 561 | 375 / 375 of 432 |
+
+Both replays passed all 15 pooled targets and left all 575 healthy photos clear. Large defects carry more weight in these scores. Giving each defective photo equal weight yields 86.49% / 85.99% logical, 68.29% / 68.44% structural and 78.57% / 78.36% combined Dice. Boxes and connectors account for 42 of 57 complete damage misses in each run. Earlier stages use saved counts. These are development results from a hybrid system with manually designed checks and benchmark feedback.
+
 ## Selecting the extra check from healthy validation photos
 
 The [outline validation experiment](OUTLINE_UTILITY.md) replaces the requirement for competing surfaces with a test of whether color improves simulated defect outlines. Across 39,040 edits, only breakfast boxes showed a positive average change. Both halves of the simulation seeds selected the same region. A fresh fit reproduced the previous selected records exactly. All five product scores below are unchanged, with all 15 pooled thresholds passing and zero healthy alarms. Leaving out simulated patch transfers caused two healthy alarms. The choice of edits remains an important limitation.
