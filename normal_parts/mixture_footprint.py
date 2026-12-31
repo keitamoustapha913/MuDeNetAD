@@ -20,11 +20,17 @@ class Footprint:
     part: np.ndarray
     field: object
     floor: float
+    shared: tuple[object, float] | None = None
 
     def refine(self, image):
         visible = (self.field(image) > 0.5) & self.part
         if visible.sum() >= self.floor * self.part.sum():
             return visible
+        if self.shared is not None:
+            field, floor = self.shared
+            occupied = (field(image) > 0.5) & self.part
+            if occupied.sum() >= floor * self.part.sum():
+                return occupied
         return self.part
 
 
@@ -33,14 +39,15 @@ class MixtureFootprints:
     models: list
 
     @classmethod
-    def fit(cls, train, valid, seed):
+    def fit(cls, train, valid, seed, *, shared_coverage=True):
         if min(len(train), len(valid)) < 5:
             return None
         features = np.stack([material_regions.features(thumbnail(im)) for im in train])
         labels = material_regions.discover(features)
         if labels is None:
             return None
-        shared = {j for pair in texture_spread.adjacent(labels) for j in pair}
+        pairs = texture_spread.adjacent(labels)
+        shared = {j for pair in pairs for j in pair}
         regions = cv.resize(
             labels.astype("B"), train[0].shape[1::-1], interpolation=cv.INTER_NEAREST
         )
@@ -53,6 +60,30 @@ class MixtureFootprints:
                 continue
             coverage = [(field(im)[part] > 0.5).mean() for im in valid]
             models.append(Footprint(part, field, coverage_floor(coverage)))
+        if shared_coverage and models:
+            # Fit one foreground field per connected group of adjacent materials.
+            groups = {j: {j} for j in shared}
+            for a, b in pairs:
+                joined = groups[a] | groups[b]
+                for j in joined:
+                    groups[j] = joined
+            for ids in sorted({tuple(sorted(group)) for group in groups.values()}):
+                union = np.isin(regions, ids)
+                members = [model for model in models if (model.part & union).any()]
+                if len(members) < 2:
+                    continue
+                pooled = material_extent.train(sample, union, seed, narrow=True)
+                if pooled is None:
+                    continue
+                fractions = np.stack(
+                    [
+                        [mask[member.part].mean() for member in members]
+                        for im in valid
+                        for mask in [pooled(im) > 0.5]
+                    ]
+                )
+                for member, values in zip(members, fractions.T, strict=True):
+                    member.shared = (pooled, coverage_floor(values))
         return cls(models) if models else None
 
     def predict(self, image, prior):

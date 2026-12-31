@@ -54,7 +54,8 @@ class MixtureFootprintTests(unittest.TestCase):
         ):
             model = mf.MixtureFootprints.fit(images, images, 42)
         self.assertEqual(len(model.models), 2)
-        self.assertEqual(learn.call_count, 2)
+        self.assertEqual(learn.call_count, 3)
+        np.testing.assert_array_equal(learn.call_args.args[1], self.part)
         for part in model.models:
             self.assertFalse((part.part & (labels == 3)).any())
 
@@ -66,3 +67,23 @@ class MixtureFootprintTests(unittest.TestCase):
         result = footprint_rows(rows, report)
         self.assertEqual(result["example"]["a"][-1][-1], [70, 102])
         self.assertEqual(result["example"]["b"][-1][-1], [85, 90])
+
+    def test_shared_field_distinguishes_empty_from_occupied(self):
+        self.field.return_value = np.zeros(self.part.shape)
+        shared = Mock()
+        model = mf.Footprint(self.part, self.field, 0.75, (shared, 0.9))
+        occupied = np.ones(self.part.shape)
+        occupied[0] = 0
+        shared.return_value = occupied
+        mask = model.refine(None)
+        self.assertEqual(mask.sum(), 90)
+        self.assertFalse((mask & ~self.part).any())
+        occupied[1] = 0
+        np.testing.assert_array_equal(model.refine(None), self.part)
+
+    def test_specific_material_takes_priority(self):
+        self.field.return_value = np.ones(self.part.shape)
+        shared = Mock()
+        model = mf.Footprint(self.part, self.field, 0.75, (shared, 0.9))
+        np.testing.assert_array_equal(model.refine(None), self.part)
+        shared.assert_not_called()
