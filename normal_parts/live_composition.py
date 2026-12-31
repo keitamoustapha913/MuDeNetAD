@@ -221,6 +221,7 @@ class Composition:
         relationships=True,
         final_review=True,
         learned_path=True,
+        gaps=True,
         landmarks=True,
         shading=True,
         edge_detail=True,
@@ -274,7 +275,9 @@ class Composition:
         if final_review:
             checks.append(Review.fit(train, valid, seeds=(seed,))[seed].fill)
         if learned_path:
-            path = path_palette.fit_path(path_palette.prepare(train, valid), seed)
+            path = path_palette.fit_path(
+                path_palette.prepare(train, valid), seed, gaps=gaps
+            )
             if path is not None:
                 checks.append(path)
         if landmarks:

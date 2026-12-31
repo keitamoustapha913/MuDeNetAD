@@ -10,6 +10,7 @@ import torch
 
 from localization_metrics import load_mask
 
+from . import path_gap
 from . import path_student as student
 from . import straight_detail as surface
 from .logical_scan_check import count
@@ -214,7 +215,7 @@ def learn(root, seed):
     return fit_path(normal_data(root), seed)
 
 
-def fit_path(data, seed):
+def fit_path(data, seed, *, gaps=False):
     if data is None:
         return None
     turns, images, _, labels = data
@@ -222,7 +223,11 @@ def fit_path(data, seed):
     floor, _ = calibrate(images, labels, model)
     net, detector, width = model
 
+    gap = path_gap.Gap.fit(data, net, width, seed) if gaps else None
+
     def predict(image, previous):
+        if gap is not None and previous.any():
+            return gap.revise(image, previous)
         return student.localize(image, previous, net, detector, width, floor, turns)
 
     return predict

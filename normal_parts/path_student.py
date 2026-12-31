@@ -92,13 +92,17 @@ def track(net, image, width, *, reflect=True, temperature=0.65, floor=None):
 
 
 @torch.no_grad()
-def evidence(net, patch, reflect, temperature):
+def response(net, patch, reflect):
     x = torch.from_numpy(np.ascontiguousarray(patch)).permute(2, 0, 1).float() / 128 - 1
     pad = 12 if reflect else 0
     inputs = (
         nn.functional.pad(x[None], (pad, pad, 0, 0), "reflect") if reflect else x[None]
     )
-    logits = net(inputs)[0, 0, :, pad : pad + patch.shape[1]]
+    return net(inputs)[0, 0, :, pad : pad + patch.shape[1]]
+
+
+def evidence(net, patch, reflect, temperature):
+    logits = response(net, patch, reflect)
     prob = (logits / temperature).softmax(0)
     y = (prob * torch.arange(len(patch))[:, None]).sum(0).numpy()
     return y, prob.amax(0).numpy()

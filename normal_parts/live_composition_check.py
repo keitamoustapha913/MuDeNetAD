@@ -28,6 +28,7 @@ from . import (
     mobile_surround_results,
     patch_address_results,
     patch_conflict_results,
+    path_gap,
     path_palette_results,
     pose_exchange_check,
     pose_shortfall_results,
@@ -404,6 +405,27 @@ def landmark_rows(rows, seed):
     }
 
 
+def gap_rows(rows, seed, mode="learned"):
+    records = read("path_gap")[str(seed)]
+    if records.keys() != rows.keys():
+        raise ValueError("Unexpected gap collections")
+    result = {}
+    for product, items in rows.items():
+        updated = {k: (n, [m[-1], m[-1]]) for k, (n, m) in items.items()}
+        record = records[product]
+        if record is not None:
+            for key, counts in record[mode].items():
+                n, masks = updated[key]
+                raw = record["raw"][key]
+                for total, h, a in (raw, counts):
+                    if total != n or not 0 <= h <= min(n, a) or not 0 < a <= 640**2:
+                        raise ValueError("Invalid gap counts")
+                if path_gap.replace(masks[0][1], raw[2]):
+                    masks[1] = counts[1:]
+        result[product] = updated
+    return result
+
+
 def path_rows(rows, seed):
     records = read("path_palette")
     if records.keys() != rows.keys():
@@ -449,6 +471,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-context", action="store_true")
     parser.add_argument("--without-relationships", action="store_true")
     parser.add_argument("--without-review", action="store_true")
+    parser.add_argument("--without-gaps", action="store_true")
     parser.add_argument("--without-learned-path", action="store_true")
     parser.add_argument("--without-landmarks", action="store_true")
     parser.add_argument("--without-shading", action="store_true")
@@ -483,6 +506,7 @@ if __name__ == "__main__":
         relationships=not args.without_relationships,
         final_review=not args.without_review,
         learned_path=not args.without_learned_path,
+        gaps=not args.without_gaps,
         landmarks=not args.without_landmarks,
         shading=not args.without_shading,
         edge_detail=not args.without_edge_detail,
@@ -524,6 +548,8 @@ if __name__ == "__main__":
     if not args.without_review:
         expected = review_rows(expected, args.seed)
     if not args.without_learned_path:
+        if not args.without_gaps:
+            expected = gap_rows(expected, args.seed)
         expected = path_rows(expected, args.seed)
     if not args.without_landmarks:
         expected = landmark_rows(expected, args.seed)
