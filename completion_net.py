@@ -73,8 +73,20 @@ class MaskOnly(nn.Module):
         return out
 
 
+def training_batch(patches, rng, healthy_pairs):
+    originals = patches[rng.integers(len(patches), size=12)]
+    batch = [simulate(patch, rng) for patch in originals]
+    if healthy_pairs:
+        # Keep identical prompts while removing all evidence of the painted mark.
+        batch += [
+            (patch, prompt, prompt)
+            for patch, (_, prompt, _) in zip(originals, batch, strict=True)
+        ]
+    return batch
+
+
 @torch.random.fork_rng(devices=[])
-def train(patches, seed, steps=400, *, geometry_only=False):
+def train(patches, seed, steps=400, *, geometry_only=False, healthy_pairs=False):
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     layers = []
@@ -87,7 +99,7 @@ def train(patches, seed, steps=400, *, geometry_only=False):
         net = nn.Sequential(MaskOnly(), net)
     optimizer = torch.optim.AdamW(net.parameters(), lr=0.004)
     for _ in range(steps):
-        batch = [simulate(patches[i], rng) for i in rng.integers(len(patches), size=12)]
+        batch = training_batch(patches, rng, healthy_pairs)
         x = torch.from_numpy(np.stack([features(im, m) for im, m, _ in batch]))
         y = torch.from_numpy(np.stack([t for _, _, t in batch])).float()
         logits = net(x)[:, 0]

@@ -72,3 +72,20 @@ class CompletionTests(unittest.TestCase):
         self.assertTrue(torch.equal(x, copy))
         self.assertFalse(out[:, :3].any())
         self.assertTrue(torch.equal(out[:, 3], x[:, 3]))
+
+    def test_paired_examples_preserve_positive_draws(self):
+        from completion_net import training_batch
+
+        patches = np.full((4, 40, 40, 3), 120, "B")
+        a, b = (np.random.default_rng(42) for _ in range(2))
+        plain = training_batch(patches, a, False)
+        paired = training_batch(patches, b, True)
+        self.assertEqual(len(paired), 2 * len(plain))
+        for i, original in enumerate(plain):
+            for x, y in zip(original, paired[i]):
+                np.testing.assert_array_equal(x, y)
+            image, mask, target = paired[i + len(plain)]
+            np.testing.assert_array_equal(image, patches[0])
+            np.testing.assert_array_equal(mask, original[1])
+            np.testing.assert_array_equal(mask, target)
+        self.assertEqual(a.random(), b.random())
