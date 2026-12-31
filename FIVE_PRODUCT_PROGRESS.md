@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Checking whether a dent response is expected
+
+The [context experiment](INDENT_CONTEXT.md) estimates how strongly healthy material would trigger the surface network. It keeps the three newly recovered breakfast boxes when the cutoff includes both training and validation scores and five-fold checks of the context model. The weakest recovery narrowly clears the cutoff. Changing the fold count can lose one or two recoveries. On 186 simulated dents, acceptance fell from 180 to 174. This remains an alternative to the earlier detector. The five-product results below are unchanged.
+
 ## Small pits on individual items
 
 The [indentation exercise](ITEM_INDENT.md) recovered three damaged breakfast boxes in both replays. Box structural overlap rose to 75 / 74 of 90 and mean structural Dice per damaged box reached 62.08% / 61.13%. Only breakfast boxes qualified. The two replays share the same new pair of networks and reuse earlier counts.
