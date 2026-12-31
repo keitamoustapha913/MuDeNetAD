@@ -30,6 +30,7 @@ from . import (
     repeat_detail_results,
     row_partner_results,
     surface_agreement_results,
+    surface_coherence_results,
     surface_indent_results,
     texture_dominance_results,
     texture_expectation_results,
@@ -205,6 +206,17 @@ def review_rows(rows, seed):
     return result
 
 
+def edge_rows(rows, seed):
+    broad = read("surface_coherence")
+    local = read("surface_chromatic")
+    if rows.keys() != broad.keys() or rows.keys() != local.keys():
+        raise ValueError("Unexpected edge collections")
+    return {
+        p: surface_coherence_results.compare(items, broad[p], local[p], seed)
+        for p, items in rows.items()
+    }
+
+
 def shading_rows(rows, seed):
     names = ("indent_plain", "indent_results", "indent_partners", f"agreement_{seed}")
     stages = [
@@ -281,6 +293,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-learned-path", action="store_true")
     parser.add_argument("--without-landmarks", action="store_true")
     parser.add_argument("--without-shading", action="store_true")
+    parser.add_argument("--without-edge-detail", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -298,6 +311,7 @@ if __name__ == "__main__":
         learned_path=not args.without_learned_path,
         landmarks=not args.without_landmarks,
         shading=not args.without_shading,
+        edge_detail=not args.without_edge_detail,
     )
     actual = {
         root.name: measure(root, model)
@@ -326,4 +340,6 @@ if __name__ == "__main__":
         expected = landmark_rows(expected, args.seed)
     if not args.without_shading:
         expected = shading_rows(expected, args.seed)
+    if not args.without_edge_detail:
+        expected = edge_rows(expected, args.seed)
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

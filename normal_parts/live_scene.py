@@ -68,6 +68,7 @@ def fit_scenes(
     learned_path=True,
     landmarks=True,
     shading=True,
+    edge_detail=True,
 ):
     roots = list(roots)
     inventories = learn(roots, seed)
@@ -100,6 +101,7 @@ def fit_scenes(
                 learned_path=learned_path,
                 landmarks=landmarks,
                 shading=shading,
+                edge_detail=edge_detail,
                 inventory=scene.inventory.mobile,
             )
     return models

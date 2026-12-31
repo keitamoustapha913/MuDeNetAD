@@ -48,6 +48,7 @@ class CompositionTests(unittest.TestCase):
                 learned_path=False,
                 landmarks=False,
                 shading=False,
+                edge_detail=False,
             )
         self.assertFalse(model.checks)
 
@@ -130,3 +131,10 @@ class CompositionTests(unittest.TestCase):
         with patch.object(audit.Path, "read_text", return_value='{"p":null}'):
             rows = audit.shading_rows(previous, 42)
         self.assertEqual(rows["p"]["a"][1][-1], [4, 9])
+
+    def test_edge_audit_rejects_mismatched_collections(self):
+        with (
+            patch.object(audit, "read", side_effect=[{"p": None}, {}]),
+            self.assertRaisesRegex(ValueError, "edge collections"),
+        ):
+            audit.edge_rows({"p": {}}, 42)

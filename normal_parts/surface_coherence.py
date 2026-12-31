@@ -131,9 +131,13 @@ def learn(root, chromatic=False, sample_seed=42, window=9):
     mask = change_regions.select(train)
     if mask is None or min(mask.shape) < 96:
         return None
+    valid = (read(p) for p in sorted((root / "validation/good").glob("*.png")))
+    return learn_region(train, valid, mask, (42, 7), chromatic, sample_seed, window)
+
+
+def learn_region(train, valid, mask, seeds, chromatic, sample_seed, window):
     data = examples(train, mask, chromatic, sample_seed)
-    del train
-    models = {str(s): fit(data, s) for s in (42, 7)}
+    models = {str(s): fit(data, s) for s in seeds}
     crop = region(mask)
     inside = mask[crop][::3, ::3]
 
@@ -141,7 +145,7 @@ def learn(root, chromatic=False, sample_seed=42, window=9):
         desc = describe(im[crop], chromatic)
         return {s: field(model, desc, inside, window) for s, model in models.items()}
 
-    cal = [fields(read(p)) for p in sorted((root / "validation/good").glob("*.png"))]
+    cal = [fields(im) for im in valid]
     limits = {s: max(float(f[s].max()) for f in cal) for s in models}
 
     def predict(im):
@@ -173,6 +177,20 @@ def inspector(root, seed):
         return lambda im, previous: previous
     second = learn(root, chromatic=True, window=3)
 
+    return combine(first, second, seed)
+
+
+def fit_images(train, valid, seed):
+    """Reuse the learned material for both scales of edge inspection."""
+    mask = change_regions.select(train)
+    if mask is None or min(mask.shape) < 96:
+        return None
+    broad = learn_region(train, valid, mask, (seed,), False, 42, 9)
+    local = learn_region(train, valid, mask, (seed,), True, 42, 3)
+    return combine(broad, local, seed)
+
+
+def combine(first, second, seed):
     def inspect(im, previous):
         if previous.any():
             return previous

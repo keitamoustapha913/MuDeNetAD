@@ -16,6 +16,7 @@ from . import (
     path_palette,
     repeat_detail,
     repeated_subparts,
+    surface_coherence,
     texture_spread,
     variant_detail,
     variant_extent,
@@ -210,6 +211,7 @@ class Composition:
         learned_path=True,
         landmarks=True,
         shading=True,
+        edge_detail=True,
         inventory=None,
     ):
         small, held = batch(thumbnail, train), batch(thumbnail, valid)
@@ -253,6 +255,11 @@ class Composition:
             if detail is not None:
                 checks.append(detail)
         if shading and (check := live_shading.fit(train, valid, seed)) is not None:
+            checks.append(check)
+        if (
+            edge_detail
+            and (check := surface_coherence.fit_images(train, valid, seed)) is not None
+        ):
             checks.append(check)
         return cls(tuple(checks))
 
