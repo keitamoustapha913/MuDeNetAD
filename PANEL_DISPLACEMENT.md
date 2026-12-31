@@ -12,7 +12,30 @@ We reused the [connector exercise](PART_DISPLACEMENT.md). The network practices 
 
 Color evidence alone raised three false alarms on healthy bottles in each exploratory run. Texture confirmation cleared them. The strongest healthy bottle response was close to the limit at 8.66 versus 8.91. In a separate exploratory check, thresholding texture alone outlined only part of several tears. On photo 077 its Dice was 19.28% compared with 91.74% for the network outline in run 42.
 
-The first version also flagged a healthy pushpin tray in run 42. We now require the spread of panel centers to exceed one texture window. We measure spread as the square root of the sum of horizontal and vertical variances. It was around four pixels for the tray compartments and thirteen for bottle labels. Only bottles qualified across the five products. This rule could exclude damage on stationary panels or admit camera motion. We chose it after seeing the false alarm.
+The first version also flagged a healthy pushpin tray in run 42. The first correction required the spread of panel centers to exceed one texture window. We measure spread as the square root of the sum of horizontal and vertical variances. It was around four pixels for the tray compartments and thirteen for bottle labels. Only bottles qualified across the five products. This rule could exclude damage on stationary panels or admit camera motion. We chose it after seeing the false alarm.
+
+## Learning when alignment helps
+
+The seven-pixel rule depends on magnification. We replaced it with a [small network](normal_parts/panel_motion.py) that practices moving each healthy panel into place. It sees a wide crop reduced to 24 by 24 pixels and predicts horizontal and vertical shifts. We use a differentiable sampler so the network can learn from the difference between the shifted crop and the training template. It receives no target coordinates for those shifts.
+
+For each panel and appearance group, we compare three predictions on separate healthy validation images.
+
+1. Leave the crop fixed and compare it with the average fixed training crop.
+2. Apply the predicted shift and compare the result with the aligned training template.
+3. Give each image the shift predicted for the preceding image, wrapping around at the start.
+
+We keep the panel if the predicted shift removes more than half the mean squared error of the fixed comparison and beats the mismatched shifts. The majority criterion is a design choice informed by the observed difference between trays and labels. It still needs independent validation. We require at least two validation images for the comparison.
+
+| Healthy validation examples | Error reduction with seed 42 | Error reduction with seed 7 | Selected in both |
+|---|---:|---:|---:|
+| Bottle labels across three appearances | 56.6–90.6% | 55.9–90.8% | 6 of 6 |
+| Tray compartments | 18.2–36.1% | 19.5–36.2% | 0 of 4 |
+
+Mismatched shifts increased the error above the fixed baseline for all ten groups in both runs. The network chooses which panels to inspect. Template matching and rotation correction still align the test photos. Both selector seeds reproduced the previously archived proposal counts byte for byte for both segmentation seeds across all five products. Localization scores stayed unchanged.
+
+### Magnification check
+
+We kept panel discovery and appearance assignments fixed and resized the images, centers and templates for the selection exercise alone. Halving bottle dimensions reduced the two center spreads to 6.72 and 6.75 pixels. Doubling tray dimensions raised the four spreads to 7.16–8.00 pixels. The previous rule would reverse all ten decisions. With seed 42, learned alignment still explained 61.6–91.7% of bottle error and 21.1–35.1% of tray error. All ten decisions held. This checks sensitivity to size within the selector. It does not test discovery, defect localization at new resolutions or generalization to unfamiliar products.
 
 ## Results and reproduction
 
@@ -24,6 +47,9 @@ Run from the repository root in the vision environment.
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 roots=(~/Downloads/juice_bottle .artifacts/cross/{breakfast_box,screw_bag} .artifacts/five/{pushpins,splicing_connectors})
 python -m normal_parts.panel_displacement "${roots[@]}" | cmp - normal_parts_panel_displacement_results.json
+python -m normal_parts.panel_displacement --motion-seed 7 "${roots[@]}" | cmp - normal_parts_panel_displacement_results.json
+python -m normal_parts.panel_motion_scale ~/Downloads/juice_bottle 0.5
+python -m normal_parts.panel_motion_scale .artifacts/five/pushpins 2
 python -m normal_parts.panel_displacement_results "${roots[@]}"
 python -m unittest tests.test_panel_displacement
 ```

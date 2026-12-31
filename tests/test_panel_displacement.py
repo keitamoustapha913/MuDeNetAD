@@ -5,12 +5,34 @@ import numpy as np
 import torch
 
 from normal_parts import panel_displacement as panel
+from normal_parts import panel_motion as motion
 
 
 class PanelTests(unittest.TestCase):
-    def test_motion_ignores_changing_dimensions(self):
-        self.assertFalse(panel.moving([[10, 10, 60, 60], [12, 12, 90, 90]]))
-        self.assertTrue(panel.moving([[10, 10, 60, 60], [30, 10, 60, 60]]))
+    def test_learn_alignment_without_position_labels(self):
+        state = torch.get_rng_state()
+        y, x = np.indices((96, 96))
+
+        def blob(dx):
+            return np.uint8(255 * np.exp(-((x - 48 - dx) ** 2 + (y - 48) ** 2) / 128))
+
+        def examples(offsets):
+            return np.stack(
+                [cv.cvtColor(blob(dx), cv.COLOR_GRAY2BGR) for dx in offsets]
+            )
+
+        train = examples(list(range(-15, 16, 2)) * 2)
+        valid = examples([-12, 10, -8, 6, 12, -10, 8, -6])
+        ref = blob(0)[24:72, 24:72].astype("f")
+        errors = motion.explain(train, valid, (47.5, 47.5), ref)
+        self.assertTrue(motion.predictable(*errors), errors)
+        self.assertTrue(torch.equal(state, torch.get_rng_state()))
+
+    def test_require_majority_gain_and_correct_pairing(self):
+        self.assertFalse(motion.predictable(0, 0, 0))
+        self.assertFalse(motion.predictable(1, 0.5, 1))
+        self.assertFalse(motion.predictable(1, 0.1, 0.1))
+        self.assertTrue(motion.predictable(1, 0.2, 0.3))
 
     def test_find_translated_panel(self):
         ref = np.random.default_rng(42).integers(0, 255, (54, 66), dtype="B")
@@ -21,7 +43,7 @@ class PanelTests(unittest.TestCase):
         self.assertLess(float(cv.absdiff(tile[:, :, 0], ref).mean()), 3)
 
     def test_abstain_without_recurring_panels(self):
-        self.assertIsNone(panel.Layout.learn(np.zeros((12, 96, 96, 3), "B")))
+        self.assertIsNone(panel.Layout.learn(np.zeros((12, 96, 96, 3), "B"), []))
 
     def test_healthy_shifts(self):
         train = np.random.default_rng(42).random((20, 32, 32), dtype="f")

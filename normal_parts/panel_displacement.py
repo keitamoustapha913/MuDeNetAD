@@ -2,14 +2,15 @@
 
 import argparse
 import json
+import logging
 from pathlib import Path
 
 import cv2 as cv
 import numpy as np
 import torch
 
+from . import panel_motion, site_panel
 from . import part_displacement as pd
-from . import site_panel
 from .discovery import appearance_modes, histogram
 from .site_aligned_support import warp
 
@@ -70,14 +71,9 @@ def template(images, center, shape, observed):
 WINDOW = 7
 
 
-def moving(rects):
-    # Reserve registration for panels whose typical travel exceeds a texture window.
-    return np.linalg.norm(np.std(np.asarray(rects)[:, :2], axis=0)) > WINDOW
-
-
 class Layout:
     @classmethod
-    def learn(cls, train):
+    def learn(cls, train, valid, seed=42, measure=panel_motion.explain):
         rows = [site_panel.candidates(im) for im in train]
         if sum(bool(r) for r in rows) < 0.6 * len(train):
             return None
@@ -92,10 +88,9 @@ class Layout:
                 for k in np.unique(labels)
             ]
         )
+        modes = np.array([self.mode(im) for im in valid])
         self.refs = {}
         for i, (rects, ids) in enumerate(groups):
-            if not moving(rects):
-                continue
             box = np.median(rects, 0)
             shape = tuple(map(int, np.rint(box[2:] + min(box[2:]) / 4)))
             if min(shape) < 48 or max(shape) > min(train.shape[1:3]):
@@ -106,13 +101,25 @@ class Layout:
                     for idx, r in zip(ids, rects, strict=True)
                     if labels[idx] == k
                 ]
+                held = valid[modes == k]
+                if len(held) < 2:
+                    continue
                 ref = template(train, box[:2], shape, observed)
-                if ref is not None:
+                if ref is None:
+                    continue
+                errors = measure(train[labels == k], held, box[:2], ref, seed)
+                logging.getLogger(__name__).info(
+                    "panel %s mode %s fixed, aligned, shuffled MSE %s", i, k, errors
+                )
+                if panel_motion.predictable(*errors):
                     self.refs[(i, int(k))] = (box[:2], ref)
         return self if self.refs else None
 
+    def mode(self, im):
+        return int(np.linalg.norm(self.centroids - histogram(im), axis=1).argmin())
+
     def aligned(self, im):
-        mode = int(np.linalg.norm(self.centroids - histogram(im), axis=1).argmin())
+        mode = self.mode(im)
         return [
             (key, *item)
             for key, (c, r) in self.refs.items()
@@ -153,16 +160,13 @@ def strongest(net, group, tile, stats):
 
 class Inspector:
     @classmethod
-    def learn(cls, root):
+    def learn(cls, root, motion_seed=42):
         train = pd.load_normals(root / "train/good")
-        layout = Layout.learn(train)
+        valid = pd.load_normals(root / "validation/good")
+        layout = Layout.learn(train, valid, motion_seed)
         if layout is None:
             return {}
-        rows = [
-            layout.aligned(im)
-            for images in (train, pd.load_normals(root / "validation/good"))
-            for im in images
-        ]
+        rows = [layout.aligned(im) for images in (train, valid) for im in images]
         groups = pd.statistics(rows[: len(train)])
         if not groups:
             return {}
@@ -201,8 +205,8 @@ class Inspector:
         return out > 0
 
 
-def record(root):
-    models = Inspector.learn(root)
+def record(root, motion_seed=42):
+    models = Inspector.learn(root, motion_seed)
     if not models:
         return None
     data = {str(s): [{"texture": m.limit}, {}] for s, m in models.items()}
@@ -225,10 +229,13 @@ def record(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument("--motion-seed", type=int, default=42)
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO)
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     print(
         json.dumps(
-            {r.name: record(r) for r in parser.parse_args().roots}, allow_nan=False
+            {r.name: record(r, args.motion_seed) for r in args.roots}, allow_nan=False
         )
     )
