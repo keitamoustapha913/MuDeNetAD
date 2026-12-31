@@ -127,7 +127,7 @@ Run the full comparison through this stage with the same roots and environment a
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture --without-lengths --without-surfaces "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-interiors --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture --without-lengths --without-surfaces "$seed" "${roots[@]}"
 done
 ```
 
@@ -163,7 +163,7 @@ Use the same environment and collection order as above. The default `fit_scenes`
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture --without-surfaces "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-interiors --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture --without-surfaces "$seed" "${roots[@]}"
 done
 ```
 
@@ -191,7 +191,7 @@ Run the comparison from healthy photographs with the environment and roots above
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-interiors --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial --without-texture "$seed" "${roots[@]}"
 done
 ```
 
@@ -216,7 +216,7 @@ To reproduce the comparison use the same environment and collection order. Pass 
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-interiors --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines --without-radial "$seed" "${roots[@]}"
 done
 ```
 
@@ -240,7 +240,7 @@ Use the same environment and collection order. Set `radial=False` in `fit_scenes
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-interiors --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context --without-outlines "$seed" "${roots[@]}"
 done
 ```
 
@@ -270,7 +270,7 @@ To run the additional comparison against saved experiments use the following loo
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-interiors --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships --without-context "$seed" "${roots[@]}"
 done
 ```
 
@@ -307,8 +307,8 @@ To compare the two stages use the same collection order and environment. The fir
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships "$seed" "${roots[@]}"
-    python -m normal_parts.live_composition_check --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-interiors --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review --without-relationships "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-interiors --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines --without-edge-detail --without-shading --without-landmarks --without-learned-path --without-review "$seed" "${roots[@]}"
 done
 ```
 
@@ -368,7 +368,7 @@ Use the same roots and environment as above to audit the full pipeline. For revi
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines --without-edge-detail --without-shading "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-interiors --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines --without-edge-detail --without-shading "$seed" "${roots[@]}"
 done
 ```
 
@@ -385,7 +385,7 @@ The selection exercise uses seed 42. The shading models use seeds 42 and 13 or 7
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines --without-edge-detail "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-interiors --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines --without-edge-detail "$seed" "${roots[@]}"
     python -m normal_parts.live_evaluate "$seed" "${roots[@]}"
 done
 ```
@@ -435,7 +435,7 @@ The earlier stage through outline refinement passed fresh training and count ver
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-interiors --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts --without-material-outlines "$seed" "${roots[@]}"
     python -m normal_parts.live_evaluate "$seed" "${roots[@]}"
 done
 ```
@@ -470,8 +470,8 @@ Both checks only fill empty masks. To bypass either one use `material_outlines=F
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts "$seed" "${roots[@]}"
-    python -m normal_parts.live_composition_check --without-breaks --without-surplus --without-overlays --without-exchanges "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-interiors --without-breaks --without-surplus --without-overlays --without-exchanges --without-pose-counts "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-interiors --without-breaks --without-surplus --without-overlays --without-exchanges "$seed" "${roots[@]}"
 done
 ```
 
@@ -562,7 +562,7 @@ python -m normal_parts.pose_transfer --root "${roots[2]}"
 python -m normal_parts.pose_exchange_check --without-offsets "${roots[@]}"
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-breaks --without-surplus --without-overlays --without-offsets "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-interiors --without-breaks --without-surplus --without-overlays --without-offsets "$seed" "${roots[@]}"
 done
 ```
 
@@ -595,7 +595,7 @@ The first command regenerates the count archive on standard output. The loop che
 python -m normal_parts.pose_exchange_check "${roots[@]}"
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-breaks --without-surplus --without-overlays "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-interiors --without-breaks --without-surplus --without-overlays "$seed" "${roots[@]}"
 done
 ```
 
@@ -645,7 +645,7 @@ python -m normal_parts.surface_film_check --raw "${roots[1]}"
 python -m normal_parts.surface_film_check "${roots[@]}"
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-breaks --without-surplus "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-interiors --without-breaks --without-surplus "$seed" "${roots[@]}"
 done
 ```
 
@@ -687,7 +687,7 @@ python -m normal_parts.pose_transfer --surplus
 python -m normal_parts.pose_surplus_check "${roots[@]}"
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-breaks --without-support "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-interiors --without-breaks --without-support "$seed" "${roots[@]}"
 done
 ```
 
@@ -744,7 +744,7 @@ python -m normal_parts.pose_transfer --support
 python -m normal_parts.pose_support_check "${roots[@]}"
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-breaks --without-adaptive "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-interiors --without-breaks --without-adaptive "$seed" "${roots[@]}"
 done
 ```
 
@@ -781,7 +781,7 @@ python -m normal_parts.pose_transfer --adaptive --start 800
 python -m normal_parts.pose_support_check --adaptive "${roots[@]}"
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-breaks --without-relabel "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-interiors --without-breaks --without-relabel "$seed" "${roots[@]}"
 done
 ```
 
@@ -811,7 +811,7 @@ The first command fits and measures this stage. The loop checks the whole pipeli
 python -m normal_parts.pose_relabel_check "${roots[@]}"
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-breaks "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-interiors --without-breaks "$seed" "${roots[@]}"
 done
 ```
 
@@ -837,6 +837,40 @@ Reproduce the stage archive with the first command. The loop checks the whole pi
 
 ```bash
 python -m normal_parts.material_breaks_check "${roots[@]}"
+for seed in 42 7
+do
+    python -m normal_parts.live_composition_check --without-interiors "$seed" "${roots[@]}"
+done
+```
+
+## Small injuries inside a variable material
+
+The color and texture of a healthy edge can vary more than the center of a damaged surface. A first experiment modeled patch statistics across the entire selected material with a normalizing flow. At a three-cell averaging width, one healthy test peak reached 45.28 against a validation maximum of 25.54. The strongest peak among the 17 inspected misses was only 12.29. Simply lowering the threshold would leave the healthy response in place. This exploratory comparison also used different input descriptors, so it cannot isolate the effect of excluding edges.
+
+We reproduced the earlier `interior_flow` experiment across five products. It selects a recurring region by learning how appearance varies and testing synthetic changes. Two neural density models learn which combinations of color and texture occur on healthy surfaces. At prediction time both must exceed their own healthy validation maxima in the same place. With the earlier fixed 22-pixel margin, the check located two previously missed injuries, 057 and 058.
+
+### Estimating the interior from healthy examples
+
+For each normal training image we estimate distances from the edge of a saturated region. Otsu's method separates smaller and larger positive distances. The median split across normal images was 28 pixels. We retain only pixels farther than that from both the estimated edge and the crop boundary. This replaces the fixed margin. The saturation calculation, candidate scales and decision rules remain engineered.
+
+The broad score averages 11 by 11 cells. The fine score averages 3 by 3. When only the fine score triggers, we try a 7 by 7 outline and require its connected component to include the fine peak. Otherwise we keep the fine outline. The two networks use fixed seeds 42 and 7 together in both pipeline runs.
+
+| Extra check on breakfast boxes | Structural photos with overlap out of 90 (42 / 7) | Mean structural Dice (%) |
+|---|---:|---:|
+| None | 69 / 70 | 54.92 / 54.83 |
+| Broad | 71 / 72 | 56.44 / 56.35 |
+| Broad with fine fallback | 72 / 73 | 56.71 / 56.62 |
+| With connected expansion | 72 / 73 | 56.99 / 56.90 |
+
+On 065 the fine outline covered 109 of 746 annotated pixels with 162 predicted. Expansion covered 363 with 729 predicted. Both versions placed a proposal incorrectly on 041. The earlier prediction already covered 3,284 of 3,703 pixels there and was preserved because we only fill empty predictions. This safeguard matters when judging these results.
+
+A separate fit reproduced every proposal in the three comparisons. Only breakfast boxes selected this check. Incremental audits matched all 1,568 records at each seed for each comparison. The selected version left 575 healthy photos clear, retained 15 pooled passes and reached 956 / 957 of 993 defective photos with any overlap. Across five products, pooled combined Dice was 91.46% / 91.09% and mean combined Dice per defective photo was 79.92% / 80.01%. This is a retrospective stage comparison using prior measurements for unchanged stages. It does not establish independent generalization or a fresh full retraining result.
+
+The first two commands reproduce the earlier control and the three new comparisons. The loop checks the whole pipeline. Use `--without-interiors` to skip this step.
+
+```bash
+python -m normal_parts.interior_flow "${roots[@]}"
+python -m normal_parts.interior_scales_check "${roots[@]}"
 for seed in 42 7
 do
     python -m normal_parts.live_composition_check "$seed" "${roots[@]}"

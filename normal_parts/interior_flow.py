@@ -20,14 +20,22 @@ from .role_vacancy_check import GROUPS
 from .surface_coherence import region
 
 
-def interior(image, mask, margin=22, *, guard=True):
+def depth(image):
     saturation = cv.cvtColor(image, cv.COLOR_BGR2HSV)[:, :, 1]
     _, support = cv.threshold(saturation, 0, 1, cv.THRESH_OTSU)
     filled = cv.morphologyEx(support, cv.MORPH_CLOSE, np.ones((13, 13), "B"))
-    distance = cv.distanceTransform(filled, cv.DIST_L2, 5)
+    return cv.distanceTransform(filled, cv.DIST_L2, 5)
+
+
+def border_distance(mask):
     y, x = np.indices(mask.shape)
     h, w = mask.shape
-    border = np.minimum.reduce([y, x, h - 1 - y, w - 1 - x])
+    return np.minimum.reduce([y, x, h - 1 - y, w - 1 - x])
+
+
+def interior(image, mask, margin=22, *, guard=True):
+    distance = depth(image)
+    border = border_distance(mask)
     return mask & (distance > margin) & ((border >= margin) if guard else True)
 
 
@@ -48,8 +56,7 @@ def response(image, mask, models, *, guard=True):
     return np.stack(maps)
 
 
-def learn(root, *, guard=True):
-    train = load_normals(root / "train/good")
+def fit_density(train):
     masks = change_regions.stable(train)
     i, _, _ = surface_choice.choose(train, masks, 42)
     if i is None:
@@ -58,7 +65,15 @@ def learn(root, *, guard=True):
     crop = region(mask)
     inside = mask[crop][::3, ::3]
     bank = np.concatenate([features(im[crop])[inside] for im in train[::3]])
-    models = [density.fit(bank, s) for s in SEEDS]
+    return mask, [density.fit(bank, s) for s in SEEDS]
+
+
+def learn(root, *, guard=True):
+    fitted = fit_density(load_normals(root / "train/good"))
+    if fitted is None:
+        return None
+    mask, models = fitted
+    crop = region(mask)
 
     def fields(im):
         return response(im[crop], mask[crop], models, guard=guard)

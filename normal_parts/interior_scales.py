@@ -1,0 +1,88 @@
+"""Estimate interior depth on healthy images and inspect multiple texture scales."""
+
+import cv2 as cv
+import numpy as np
+import torch
+
+from . import interior_flow as flow
+
+WIDTHS = (11, 3, 7)
+
+
+def margin(images, mask):
+    levels = []
+    for image in images:
+        distance = flow.depth(image)
+        positive = distance[mask & (distance > 0)]
+        if positive.size:
+            levels.append(
+                cv.threshold(positive.clip(max=255).astype("B"), 0, 1, cv.THRESH_OTSU)[
+                    0
+                ]
+            )
+    return float(np.median(levels)) if levels else None
+
+
+def pool(scores, selected):
+    return np.stack([[cv.blur(f * selected, (w, w)) for f in scores] for w in WIDTHS])
+
+
+def choose(joint, mode):
+    broad, fine, medium = joint
+    if broad.max() > 1:
+        return broad
+    if mode == "broad" or fine.max() <= 1:
+        return None
+    if mode == "fine":
+        return fine
+    # Keep a wider outline only if it includes the triggering peak.
+    peak = np.unravel_index(fine.argmax(), fine.shape)
+    if medium.max() > 0 and medium[peak] >= 0.3 * medium.max():
+        _, labels = cv.connectedComponents(np.uint8(medium >= 0.3 * medium.max()))
+        if labels[peak] == labels.flat[medium.argmax()]:
+            return medium
+    return fine
+
+
+def fit_images(train, valid):
+    if len(train) < 5 or not len(valid):
+        return None
+    fitted = flow.fit_density(train)
+    if fitted is None:
+        return None
+    mask, models = fitted
+    crop = flow.region(mask)
+    part = mask[crop]
+    limit = margin((im[crop] for im in train), part)
+    if limit is None:
+        return None
+    inside = part[::3, ::3]
+    border = flow.border_distance(part)[::3, ::3]
+
+    @torch.no_grad()
+    def fields(image):
+        im = image[crop]
+        selected = inside & (border > limit) & (flow.depth(im)[::3, ::3] > limit)
+        scores = np.zeros((len(models), *inside.shape), "f")
+        if selected.any():
+            values = torch.from_numpy(flow.features(im)[selected])
+            for layer, (net, mu, sd) in zip(scores, models, strict=True):
+                layer[selected] = net((values - mu) / sd).numpy()
+        return pool(scores, selected)
+
+    limits = np.max([fields(im).max((2, 3)) for im in valid], axis=0)
+    if not np.isfinite(limits).all() or limits.min() <= 0:
+        return None
+
+    def predict(image, prior, *, mode="joint"):
+        if prior.any():
+            return prior
+        joint = (fields(image) / limits[:, :, None, None]).min(1)
+        score = choose(joint, mode)
+        if score is None:
+            return prior
+        out = prior.copy()
+        out[crop] = list(flow.outlines(score, part))[-1]
+        return out
+
+    return predict

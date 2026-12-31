@@ -7,6 +7,7 @@ import numpy as np
 
 from . import (
     conserved_types,
+    interior_scales,
     live_shading,
     material_breaks,
     material_outline_choice,
@@ -227,6 +228,7 @@ class Composition:
         offsets=True,
         overlays=True,
         breaks=True,
+        interiors=True,
         surplus=True,
         support=True,
         adaptive=True,
@@ -331,6 +333,11 @@ class Composition:
         if overlays and (check := surface_film.fit_images(train, valid)) is not None:
             checks.append(check)
         if breaks and (check := material_breaks.fit_images(train, valid)) is not None:
+            checks.append(check)
+        if (
+            interiors
+            and (check := interior_scales.fit_images(train, valid)) is not None
+        ):
             checks.append(check)
         return cls(tuple(checks))
 

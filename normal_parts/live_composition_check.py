@@ -275,11 +275,15 @@ def surplus_rows(rows, seed, *, confirm=True, constant=False):
     return result
 
 
-def overlay_rows(rows, *, breaks=None):
-    records = read("surface_film" if breaks is None else "material_breaks")
-    if breaks is not None:
+def overlay_rows(rows, *, breaks=None, interior=None):
+    if interior is not None and breaks is not None:
+        raise ValueError("Select one overlay stage at a time")
+    source = "surface_film" if breaks is None else "material_breaks"
+    records = read("interior_scales" if interior is not None else source)
+    mode = interior if interior is not None else breaks
+    if mode is not None:
         records = {
-            name: None if value is None else value[breaks]
+            name: None if value is None else value[mode]
             for name, value in records.items()
         }
     if records.keys() != rows.keys():
@@ -429,6 +433,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-offsets", action="store_true")
     parser.add_argument("--without-overlays", action="store_true")
     parser.add_argument("--without-breaks", action="store_true")
+    parser.add_argument("--without-interiors", action="store_true")
     parser.add_argument("--without-surplus", action="store_true")
     parser.add_argument("--without-support", action="store_true")
     parser.add_argument("--without-adaptive", action="store_true")
@@ -457,6 +462,7 @@ if __name__ == "__main__":
         offsets=not args.without_offsets,
         overlays=not args.without_overlays,
         breaks=not args.without_breaks,
+        interiors=not args.without_interiors,
         surplus=not args.without_surplus,
         support=not args.without_support,
         adaptive=not args.without_adaptive,
@@ -514,4 +520,6 @@ if __name__ == "__main__":
         expected = overlay_rows(expected)
     if not args.without_breaks:
         expected = overlay_rows(expected, breaks="local")
+    if not args.without_interiors:
+        expected = overlay_rows(expected, interior="joint")
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))
