@@ -86,3 +86,9 @@ The [paired measurements](paired_fresh_7.txt) contain one row per photograph. Th
 All 15 pooled targets passed in both configurations. All 575 healthy products stayed clear, 561 of 561 logical cases had overlap and 413 of 432 damaged photographs had overlap. The integrated inspector changed 28 logical masks. It improved all three changed breakfast boxes, 11 of 13 pushpin trays and 10 of 12 connectors. The regressions were pushpins 063 and 067 and connectors 038 and 046. No physical masks changed.
 
 The separate outline recovery experiments are excluded. This comparison checks reproducibility and paired changes on the development benchmark. Both training seeds use the same test photographs.
+
+## Pushpins at seed 42
+
+The fresh run matched all 310 seed 42 baseline triples. Only the integrated inspector changed masks, on the same 13 logical photographs as seed 7. Eleven improved and two regressed (063 and 067). Logical pooled Dice rose from 94.16% to 94.29%, mean logical Dice from 87.06% to 89.35% and combined pooled Dice from 94.02% to 94.15%. Structural Dice held at 85.16% and all 138 healthy trays stayed clear.
+
+The [changed counts](paired_live_pushpins_42.txt) give baseline and integrated triples in annotated, overlapping and predicted order. Repeat with seed 42 and `--indices 3`. Both seeds evaluated the same photographs.
