@@ -113,6 +113,19 @@ def train(patches, seed, steps=400, *, geometry_only=False, healthy_pairs=False)
     return net.eval()
 
 
+def window(prior):
+    if not prior.any():
+        return None
+    x, y, w, h = cv.boundingRect(prior.astype("B"))
+    side = max(16, round(np.sqrt(prior.sum()) * 3.5))
+    if max(w, h) > side or side > min(prior.shape[:2]):
+        return None
+    x = max(0, min(prior.shape[1] - side, x + (w - side) // 2))
+    y = max(0, min(prior.shape[0] - side, y + (h - side) // 2))
+    box = np.s_[y : y + side, x : x + side]
+    return box, side
+
+
 @torch.no_grad()
 def proposals(net, image, prior, *, references=()):
     keys = ("dilate", "half", "strict")
@@ -120,15 +133,10 @@ def proposals(net, image, prior, *, references=()):
         keys += ("median", "maximum")
         if any(im.shape != image.shape for im in references):
             raise ValueError("Mismatched healthy grid")
-    if not prior.any():
+    region = window(prior)
+    if region is None:
         return {key: prior for key in keys}
-    x, y, w, h = cv.boundingRect(prior.astype("B"))
-    side = max(16, round(np.sqrt(prior.sum()) * 3.5))
-    if max(w, h) > side or side > min(image.shape[:2]):
-        return {key: prior for key in keys}
-    x = max(0, min(image.shape[1] - side, x + (w - side) // 2))
-    y = max(0, min(image.shape[0] - side, y + (h - side) // 2))
-    box = np.s_[y : y + side, x : x + side]
+    box, side = region
     im = cv.resize(image[box], (SIDE, SIDE), interpolation=cv.INTER_AREA)
     mask = (
         cv.resize(prior[box].astype("f"), (SIDE, SIDE), interpolation=cv.INTER_AREA)
