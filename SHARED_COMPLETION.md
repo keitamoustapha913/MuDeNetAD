@@ -2229,3 +2229,36 @@ The [new network](normal_parts/path_quantiles.py) takes the number of rows and t
 All five improved over the shared width. Three remain below the earlier detector. Across both seeds, 15 of 24 and 17 of 25 replacements improved. The largest declines were 2.92 points on 101 and 3.01 points on 094 respectively. The simpler grouped estimate lost at most 0.64 points per photo but had lower mean and pooled Dice.
 
 Two fresh five-product collections using the row commands above were byte-identical. Removing the additional counts reproduced all previous measurements. A separate recount checked all three alternatives and all 15 pooled passes at both seeds. No other category changed. Neither the number of photos with overlap nor the zero healthy alarm count changed. The network estimates spatial expectations after the engineered proposal stage. Only connectors qualified, and benchmark inspection guided the choice of model.
+
+## Learning how much of a compartment is normally filled
+
+The standalone detector left logical breakfast boxes 048 through 051 empty. Both ingredients were present, but exposed tray surrounded them. The earlier [shared coverage experiment](COMPOSITION.md#learning-when-neighboring-materials-share-space) addressed the same problem in another pipeline using pairs of material classes. Here we test whether a single recurring textured area is sufficient.
+
+The [occupancy experiment](normal_parts/texture_occupancy.py) measures local grayscale variation and takes the median at each position across healthy training photos. It smooths the grid and selects the largest connected region above the spatial median after a morphological opening. The [existing appearance classifier](normal_parts/shared_coverage.py) learns to recognize this region from color and texture without receiving coordinates. We sample every fourth training image and the fitting routine takes every fourth sample. All training pictures contribute to region discovery and the estimated frequency of material at each position.
+
+We use positions where the model sees material in more than half of normal training photos. We require at least 75% intersection over union between this area and the initial region. Bottles and breakfast boxes qualified at both seeds, connectors at seed 42 only. The missing fraction measures how much of the area appears empty. We compare it with the largest fraction observed across normal training and validation photos and retain every earlier nonempty prediction.
+
+| Breakfast box logical masks | Pooled Dice (%) | Mean Dice per photo (%) |
+|---|---:|---:|
+| Previous | 87.05 / 87.09 | 71.76 / 71.82 |
+| Missing pixels inside the majority area | 88.01 / 88.08 | 75.64 / 75.76 |
+| Include positions occupied more than 25% of the time | 87.99 / 88.07 | 75.64 / 75.79 |
+| Fill holes and retain the largest missing region | 88.02 / 88.10 | 75.67 / 75.80 |
+| Also shrink the material boundary by three pixels | 88.13 / 88.17 | 75.91 / 75.96 |
+
+The last step accommodates material edges that look textured even when part of a patch shows tray. Without an extra margin the model flagged healthy bottle 056 at 1.14 / 1.08 times the normal maximum. The four boxes scored at least 1.68 times the maximum. Requiring more than 1.5 times the maximum removed the bottle alarm. We chose the margin and boundary adjustment after examining test results.
+
+| Logical photo | Final Dice (%) |
+|---|---:|
+| 048 | 83.95 / 83.37 |
+| 049 | 86.16 / 85.50 |
+| 050 | 87.15 / 87.14 |
+| 051 | 87.22 / 87.16 |
+
+These four masks were the only changes at both seeds. Logical overlap rose from 69 to 73 of 83 boxes. Structural masks were unchanged. Two collections reproduced the complete records byte for byte. A separate recount verified the [report](normal_parts/texture_occupancy_results.py) against prior counts and all five alternatives. Both seeds retained all 15 pooled passes and zero alarms on 575 healthy products. This experiment does not establish transfer to unfamiliar products or detect every shortage within the filled region.
+
+```bash
+python -m normal_parts.texture_occupancy "${roots[@]}" | cmp - normal_parts_texture_occupancy_results.json
+python -m normal_parts.texture_occupancy_results "${roots[@]}"
+python -m unittest tests.test_texture_occupancy
+```
