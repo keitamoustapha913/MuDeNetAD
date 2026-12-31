@@ -23,6 +23,7 @@ from .live_damage import fit_damage
 from .live_grid import restore, shrink
 from .live_lengths import Lengths
 from .live_surface import Surface
+from .live_texture import fit_texture
 from .mobile_counts import gray_image
 
 
@@ -184,7 +185,7 @@ class Composition:
     checks: tuple
 
     @classmethod
-    def fit(cls, train, valid, seed, *, lengths=True, surfaces=True):
+    def fit(cls, train, valid, seed, *, lengths=True, surfaces=True, texture=True):
         small, held = batch(thumbnail, train), batch(thumbnail, valid)
         checks = []
         variant = variant_extent.discover(small, seed)
@@ -201,6 +202,8 @@ class Composition:
             checks.append(damage)
         if surfaces:
             checks.append(Surface.fit(train, valid, seed, variant).predict)
+        if texture and (review := fit_texture(train, valid, seed)) is not None:
+            checks.append(review)
         if lengths and (inventory := Lengths.fit(train, valid, seed)) is not None:
             checks.append(inventory.predict)
         return cls(tuple(checks))

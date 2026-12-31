@@ -35,7 +35,7 @@ class CompositionTests(unittest.TestCase):
             patch.object(composition, "fit_damage", return_value=None),
         ):
             model = composition.Composition.fit(
-                self.image[None], self.image[None], 42, surfaces=False
+                self.image[None], self.image[None], 42, surfaces=False, texture=False
             )
         self.assertFalse(model.checks)
 

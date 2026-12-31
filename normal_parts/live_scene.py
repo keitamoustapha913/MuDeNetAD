@@ -52,7 +52,14 @@ class Scene:
 
 
 def fit_scenes(
-    roots, seed, *, recheck=True, composition=True, lengths=True, surfaces=True
+    roots,
+    seed,
+    *,
+    recheck=True,
+    composition=True,
+    lengths=True,
+    surfaces=True,
+    texture=True,
 ):
     roots = list(roots)
     inventories = learn(roots, seed)
@@ -76,5 +83,6 @@ def fit_scenes(
                 seed,
                 lengths=lengths,
                 surfaces=surfaces,
+                texture=texture,
             )
     return models

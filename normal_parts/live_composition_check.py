@@ -13,6 +13,8 @@ from . import (
     length_completion_results,
     length_continuity_results,
     length_recovery_results,
+    mobile_ridge_results,
+    mobile_support_results,
     mobile_surround_results,
     tint_contrast_results,
     variant_visibility_results,
@@ -58,6 +60,27 @@ def surface_rows(rows, seed):
     return rows
 
 
+def texture_rows(rows, seed):
+    ridge = read("mobile_ridge")
+    pitch = read("mobile_pitch")
+    ends = read("mobile_ends")
+    support = read("mobile_support")[str(seed)]
+    if any(r.keys() != rows.keys() for r in (ridge, pitch, ends, support)):
+        raise ValueError("Unexpected texture collections")
+    result = {}
+    for product, items in rows.items():
+        for records in (ridge, pitch):
+            items = mobile_ridge_results.extend(items, records[product])
+        record = ends[product]
+        selected = None if record is None else record[str(seed)]
+        items = mobile_ridge_results.extend(items, selected)
+        # Keep the more likely end, not the union of both possible ends.
+        for _, masks in items.values():
+            masks.pop()
+        result[product] = mobile_support_results.extend(items, support[product])
+    return result
+
+
 def length_rows(rows, seed):
     completed = read("length_completion")
     recovered = read("length_recovery")
@@ -83,6 +106,7 @@ if __name__ == "__main__":
     parser.add_argument("roots", nargs="+", type=Path)
     parser.add_argument("--without-lengths", action="store_true")
     parser.add_argument("--without-surfaces", action="store_true")
+    parser.add_argument("--without-texture", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -91,6 +115,7 @@ if __name__ == "__main__":
         args.seed,
         lengths=not args.without_lengths,
         surfaces=not args.without_surfaces,
+        texture=not args.without_texture,
     )
     actual = {
         root.name: measure(root, model)
@@ -99,6 +124,8 @@ if __name__ == "__main__":
     expected = historical(annotations(args.roots), args.seed)
     if not args.without_surfaces:
         expected = surface_rows(expected, args.seed)
+    if not args.without_texture:
+        expected = texture_rows(expected, args.seed)
     if not args.without_lengths:
         expected = length_rows(expected, args.seed)
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

@@ -127,7 +127,7 @@ Run the full comparison through this stage with the same roots and environment a
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-lengths --without-surfaces "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-texture --without-lengths --without-surfaces "$seed" "${roots[@]}"
 done
 ```
 
@@ -163,7 +163,7 @@ Use the same environment and collection order as above. The default `fit_scenes`
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.live_composition_check --without-surfaces "$seed" "${roots[@]}"
+    python -m normal_parts.live_composition_check --without-texture --without-surfaces "$seed" "${roots[@]}"
 done
 ```
 
@@ -187,6 +187,31 @@ Both runs passed 14 of 15 pooled thresholds. The remaining gap was physical dama
 The residue proposal on logical bag 060 displaced a length prediction that had covered only 14 of 7,368 annotated pixels. Running length checks first and protecting all existing masks in a count replay retained that slight overlap but reduced bag structural Dice to 59.86% / 62.10%. We kept the stronger structural result. The order and decision rules were selected retrospectively.
 
 Run the comparison from healthy photographs with the environment and roots above. Use `surfaces=False` in `fit_scenes` to omit the three checks.
+
+```bash
+for seed in 42 7
+do
+    python -m normal_parts.live_composition_check --without-texture "$seed" "${roots[@]}"
+done
+```
+
+## Checking the surface and ends of elongated parts
+
+An inventory can contain the right number of objects while one has a smooth shaft or a missing end. The inspector looks for thin lines that are stronger than any healthy example, compares repeating texture against healthy patches and learns which end looks incomplete. A fourth check looks again for unexplained material after accounting for bright parts. It can replace an existing warning only within a limited area range and when an extra landmark does not explain the warning.
+
+These checks share the moving inventory geometry with a narrower margin. Only the screw bags qualified. We fitted these checks on healthy photographs and applied them to the previous live masks after the three surface checks and before length recovery. Both seeds matched the selected replay counts on all 1,568 photographs. No previous overlap was lost entirely. Values below are paired by training seed, 42 then 7.
+
+| Screw bags | Before | With texture checks |
+|---|---:|---:|
+| Structural Dice (%) | 63.76 / 65.99 | 73.36 / 73.66 |
+| Mean structural Dice per damaged photo (%) | 48.04 / 46.83 | 57.83 / 54.76 |
+| Damaged photos with overlap out of 82 | 54 / 51 | 65 / 59 |
+| Logical Dice (%) | 89.18 / 87.17 | 89.18 / 87.18 |
+| Combined Dice (%) | 88.72 / 86.82 | 88.87 / 86.95 |
+
+Across all five products, pooled structural Dice reached 85.25% / 85.26%. Screw bags still fell short of the individual 85% goal. Overall pooled Dice reached 89.82% / 89.14%, while mean Dice per defective photo was 67.25% / 66.78%. The same healthy alarm remained in seed 7. These checks use engineered eligibility and replacement rules. They have been evaluated on the familiar development benchmark.
+
+To reproduce the comparison use the same environment and collection order. Pass `texture=False` to `fit_scenes` to omit these checks.
 
 ```bash
 for seed in 42 7
