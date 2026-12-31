@@ -1,0 +1,64 @@
+import unittest
+
+import numpy as np
+
+from normal_parts import pose_shortfall as ps
+from normal_parts import pose_shortfall_results as results
+
+
+class PoseShortfall(unittest.TestCase):
+    def setUp(self):
+        def part(y):
+            return 0, 1.0, np.array([5, y]), np.array([1, 0]), None
+
+        self.row = {s: [part(7), part(18)] for s in ps.SEEDS}
+        self.sizes = np.array([20, 28])
+        self.image = np.zeros((24, 32, 3), np.uint8)
+        self.image[9:11, 10:13] = 255
+        self.blank = np.zeros(self.image.shape[:2], bool)
+        self.fit = ps.fit_counts(
+            [self.row], [self.row], self.sizes, 3, self.blank.shape
+        )
+
+    def test_support_follows_observations_and_excludes_foreground(self):
+        mask = ps.infer({42: [], 7: []}, self.fit, self.image, self.blank, 42)
+        self.assertTrue(mask[12, 12])
+        self.assertFalse(mask[9, 11])
+        self.assertFalse(mask[0, 0])
+
+    def test_healthy_floor_requires_both_and_respects_prior(self):
+        row = {42: [], 7: self.row[7]}
+        self.assertIs(ps.infer(row, self.fit, self.image, self.blank, 42), self.blank)
+        previous = ~self.blank
+        self.assertIs(ps.infer({}, self.fit, None, previous, 7), previous)
+        self.assertIsNone(
+            ps.fit_counts([self.row], [row], self.sizes, 3, self.blank.shape)
+        )
+
+    def test_replay_compares_alarms_and_consensus(self):
+        self.items = {"x": (10, [[0, 0]])}
+        masks = [[10, 5, 8], [10, 6, 9], [10, 6, 8]]
+        data = {
+            "training": [[2, 2]],
+            "validation": [[2, 2]],
+            "test": {"x": [[1, 2], {"42": masks}]},
+        }
+        opts = results.compare(self.items, data, 42)["x"][1]
+        self.assertEqual(opts[1], [6, 8])
+        self.assertEqual(opts[-1], [0, 0])
+        data["test"]["x"] = [[1, 1], {"42": masks, "7": masks}]
+        self.assertEqual(results.compare(self.items, data, 7)["x"][1][-1], [6, 8])
+        self.items["x"] = (10, [[2, 2]])
+        self.assertEqual(results.compare(self.items, data, 7)["x"][1][-1], [2, 2])
+        del data["test"]["x"][1]["7"]
+        with self.assertRaises(ValueError):
+            results.compare(self.items, data, 7)
+
+    def test_reject_invalid_counts(self):
+        for x in ([], [[1]], [[2, 4]], [[0.1, 2]]):
+            with self.assertRaises(ValueError):
+                results.counts(x)
+
+    def test_ineligible_products_keep_previous(self):
+        items = {"x": (12, [[4, 7]])}
+        self.assertEqual(results.compare(items, None, 42)["x"][1], [[4, 7]] * 5)

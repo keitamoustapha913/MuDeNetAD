@@ -13,6 +13,23 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Latest missing-part experiment
+
+The [new count check](POSE_SHORTFALL.md) learned how many separate elongated parts the pose networks can reliably find in healthy examples. Both models found only one in screw bag 085. The new stage used the area where those parts usually move to outline the missing part’s possible location. It also recovered 081 in the run that previously missed it. Both versions now locate 132 of 137 logical bags. Only screw bags qualified for this check.
+
+| Five-product result after both optional surface checks and the count check | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Pooled logical Dice | 91.72% | 91.26% |
+| Pooled structural Dice | 87.16% | 87.19% |
+| Pooled combined Dice | 91.28% | 90.87% |
+| Mean logical Dice per defective photo | 85.27% | 84.93% |
+| Mean structural Dice per damaged photo | 66.98% | 67.25% |
+| Logical photos with some correct overlap | 553/561 | 552/561 |
+| Damaged photos with some correct overlap | 369/432 | 370/432 |
+| Healthy alarms | 0/575 | 0/575 |
+
+All 15 pooled thresholds passed. The two pose models share the alarm decision. A fresh fit reproduced the pose archive byte for byte. Earlier stages used saved pixel counts. The following tables retain the earlier baseline for comparison. Development used benchmark feedback and several geometric rules remain engineered.
+
 ## Standalone experiment with learned components and engineered checks
 
 **Both training runs cleared all 15 pooled targets** in the [surface edge experiment](SHARED_COMPLETION.md#learning-how-edges-change-around-local-damage). Each product exceeded 80% logical Dice, 85% structural Dice and 80% combined Dice. Pairs show primary seeds 42 and 7, with partners 13 and 91 for earlier local color and surface checks. The evaluation uses saved pixel counts from earlier stages and new measurements for the latest changes.
