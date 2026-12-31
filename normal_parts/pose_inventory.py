@@ -98,15 +98,17 @@ def observe(im, sizes, templates, region):
     return origin, axis, patch
 
 
-def examples(rows, views, sizes):
+def examples(rows, views, sizes, *, inventory=None):
+    if inventory is None:
+        inventory = tuple(range(len(sizes)))
     xs = []
     ys = []
     for r, (o, a, p) in zip(rows, views, strict=True):
         items = groups(r, sizes)
-        if sorted(k for k, ids in items) != [0, 1]:
+        if tuple(sorted(k for k, ids in items)) != inventory:
             continue
-        dist = []
-        for k, ids in sorted(items):
+        dist = [[] for _ in sizes]
+        for k, ids in items:
             part = r[ids]
             center = part[:, 2:4]
             vec = (
@@ -118,14 +120,15 @@ def examples(rows, views, sizes):
                 np.linalg.norm(obs[:, None] + vec, axis=2),
                 np.linalg.norm(obs[:, None] - vec, axis=2),
             )
-            dist.append((delta + end).min(1))
-        d = np.stack(dist, 1)
+            dist[k].append((delta + end).min(1))
+        # Multiple objects of one length share one target class.
+        d = np.stack([np.minimum.reduce(group) for group in dist], 1)
         # Class zero denotes background. Ignore ambiguous matches.
         y = np.where(d.min(1) < 0.115 * sizes.min(), d.argmin(1) + 1, 0)
         ok = (y > 0) | (d.min(1) > 0.2 * sizes.min())
         xs.extend(p[ok])
         ys.extend(y[ok])
-    if not xs or len(set(ys)) < 3:
+    if not xs or len(set(ys)) < len(sizes) + 1:
         return None
     patches = torch.tensor(np.stack(xs), dtype=torch.float32)
     return patches[:, None] / 128 - 1, torch.tensor(ys)
@@ -133,6 +136,7 @@ def examples(rows, views, sizes):
 
 @torch.random.fork_rng(devices=[])
 def fit(x, y, seed):
+    classes = int(y.max()) + 1
     torch.manual_seed(seed)
 
     net = nn.Sequential(
@@ -141,13 +145,14 @@ def fit(x, y, seed):
         nn.Conv2d(8, 16, 3, 2, 1),
         nn.SiLU(),
         nn.Flatten(),
-        nn.Linear(16 * 5 * 15, 3),
+        nn.Linear(16 * 5 * 15, classes),
     )
     opt = torch.optim.AdamW(net.parameters(), lr=0.004)
-    pools = [torch.where(y == k)[0] for k in range(3)]
+    pools = [torch.where(y == k)[0] for k in range(classes)]
+    batch = [64] + [max(1, round(64 / (classes - 1)))] * (classes - 1)
     for _ in range(300):
         ix = torch.cat(
-            [v[torch.randint(len(v), (n,))] for v, n in zip(pools, [64, 32, 32])]
+            [v[torch.randint(len(v), (n,))] for v, n in zip(pools, batch, strict=True)]
         )
         loss = nn.functional.cross_entropy(
             net(x[ix] + torch.randn_like(x[ix]) * 0.06), y[ix]
@@ -168,7 +173,7 @@ def distance(q, r, sizes):
 
 
 @torch.no_grad()
-def detect(v, net, sizes, span, *, centers=False):
+def detect(v, net, sizes, span, *, centers=False, limit=3):
     o, a, p = v
     if not len(p):
         return []
@@ -176,7 +181,7 @@ def detect(v, net, sizes, span, *, centers=False):
     kinds = scores[:, 1:].argmax(1)
     strength = scores[:, 1:].max(1) - scores[:, 0]
     keep = []
-    for j in np.argsort(-strength)[:40]:
+    for j in np.argsort(-strength)[: max(40, limit)]:
         q = (int(kinds[j]), float(strength[j]), o[j], a[j], p[j])
 
         def separate(r, q=q):
@@ -191,7 +196,7 @@ def detect(v, net, sizes, span, *, centers=False):
 
         if all(separate(r) for r in keep):
             keep.append(q)
-            if len(keep) >= 3:
+            if len(keep) >= limit:
                 break
     return keep
 

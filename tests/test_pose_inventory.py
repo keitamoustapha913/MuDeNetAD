@@ -112,3 +112,31 @@ class TestPoseInventory(unittest.TestCase):
             run["images"]["a"] = options
             with self.assertRaises(ValueError):
                 compare(base, {"42": run}, 42)
+
+    def test_repeated_lengths_are_one_class_with_multiple_locations(self):
+        rows = np.array(
+            [
+                [size, 18, x, y, 0, t]
+                for size, x, y in [(100, 90, 80), (100, 90, 180), (150, 150, 280)]
+                for t in (64, 76, 88)
+            ]
+        )
+        origins = np.array([[40, 80], [40, 180], [75, 280], [20, 380]])
+        axes = np.tile([1, 0], (4, 1))
+        patches = np.zeros((4, 17, 60), "B")
+        views = [(origins, axes, patches)]
+        self.assertIsNone(pi.examples([rows], views, self.sizes))
+        _, y = pi.examples([rows], views, self.sizes, inventory=(0, 0, 1))
+        self.assertEqual(y.tolist(), [1, 1, 2, 0])
+
+    def test_four_distinct_poses_can_exceed_historical_cap(self):
+        view = (
+            np.array([[10, y] for y in range(0, 200, 50)]),
+            np.tile([1, 0], (4, 1)),
+            np.zeros((4, 17, 60), "B"),
+        )
+
+        def net(_):
+            return torch.tensor([[0, 1]] * 4)
+
+        self.assertEqual(len(pi.detect(view, net, np.array([100]), 20, limit=5)), 4)

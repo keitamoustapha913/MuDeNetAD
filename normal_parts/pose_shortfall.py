@@ -2,6 +2,9 @@
 
 import argparse
 import json
+from collections import Counter
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
 import cv2 as cv
@@ -75,17 +78,28 @@ def infer(observations, reference, image, previous, seed):
 
 def learn(root):
     valid = (read(p) for p in sorted(root.glob("validation/good/*.png")))
-    return learn_prepared(pose.prepare(root), valid)
+    images = [read(p) for p in sorted(root.glob("train/good/*.png"))[::3]]
+    return learn_prepared(prepare_sample(images, paired=False), valid)
 
 
 def fit_images(train, valid):
-    return learn_prepared(prepare_sample(list(train[::3])), valid)
+    return learn_prepared(prepare_sample(list(train[::3]), paired=False), valid)
+
+
+@dataclass
+class Observer:
+    inventory: tuple[int, ...]
+    observe: Callable
+
+    def __call__(self, image):
+        return self.observe(image)
 
 
 def learn_prepared(data, valid):
     if data is None:
         return None
-    images, rows, sizes, _, reference, span = data
+    images, rows, sizes, sets, reference, span = data
+    inventory = Counter(map(tuple, sets)).most_common(1)[0][0]
     templates = pose.templates_for(reference, sizes)
     region = pose.envelope(rows, sizes)
 
@@ -93,13 +107,16 @@ def learn_prepared(data, valid):
         return pose.observe(image, sizes, templates, region)
 
     views = [view(im) for im in images]
-    samples = pose.examples(rows, views, sizes)
+    samples = pose.examples(rows, views, sizes, inventory=inventory)
     if samples is None:
         return None
     models = {s: pose.fit(*samples, s) for s in SEEDS}
 
     def detect(v):
-        return {s: pose.detect(v, model, sizes, span) for s, model in models.items()}
+        return {
+            s: pose.detect(v, model, sizes, span, limit=len(inventory) + 1)
+            for s, model in models.items()
+        }
 
     def observe(image):
         return detect(view(image))
@@ -109,7 +126,7 @@ def learn_prepared(data, valid):
     fitted = fit_counts(training, validation, sizes, span, images[0].shape[:2])
     if fitted is None:
         return None
-    return observe, fitted, training, validation
+    return Observer(inventory, observe), fitted, training, validation
 
 
 def inspector(root, seed):
@@ -139,6 +156,8 @@ def record(root, trained):
         "validation": list(map(counts, validation)),
         "test": {},
     }
+    if len(observe.inventory) > 2:
+        output["count_limit"] = len(observe.inventory) + 1
     for g in GROUPS:
         for path in sorted((root / "test" / g).glob("*.png")):
             image = read(path)

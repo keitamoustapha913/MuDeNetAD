@@ -15,7 +15,7 @@ from .surface_coherence_results import surface_rows
 METHODS = ("single", "hull", "box", "majority")
 
 
-def counts(rows):
+def counts(rows, limit=3):
     x = np.asarray(rows)
     if (
         x.ndim != 2
@@ -23,7 +23,7 @@ def counts(rows):
         or not len(x)
         or x.dtype.kind != "i"
         or x.min() < 0
-        or x.max() > 3
+        or x.max() > limit
     ):
         raise ValueError("Invalid pose counts")
     return x
@@ -31,8 +31,13 @@ def counts(rows):
 
 def compare(items, record, seed, standalone=False):
     if record is not None:
+        # Historical paired runs kept at most three candidate poses.
+        limit = record.get("count_limit", 3)
+        if type(limit) is not int or limit < 3:
+            raise ValueError("Invalid pose count limit")
         limits = np.minimum(
-            counts(record["training"]).min(0), counts(record["validation"]).min(0)
+            counts(record["training"], limit).min(0),
+            counts(record["validation"], limit).min(0),
         )
         if min(limits) < 1 or record["test"].keys() != items.keys():
             raise ValueError("Invalid reference or image inventory")
@@ -44,7 +49,7 @@ def compare(items, record, seed, standalone=False):
             row, candidates = record["test"][key]
             expected = {
                 str(s)
-                for s, n, m in zip(SEEDS, counts([row])[0], limits, strict=True)
+                for s, n, m in zip(SEEDS, counts([row], limit)[0], limits, strict=True)
                 if n < m
             }
             if candidates.keys() != expected:

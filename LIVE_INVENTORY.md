@@ -463,7 +463,7 @@ The extra coverage comes from proposing changes in local texture. The learned ch
 
 The earlier length model asks whether a set of detected lengths is consistent. If it sees only one item where two are expected, it can lack enough evidence to evaluate a pair. The new check searches across orientations using templates learned from recurring lengths. Neural classifiers learn which candidate positions correspond to objects in healthy photographs. The check compares the count with the lowest observed healthy count for each classifier. It requires both classifiers to report a shortage before highlighting the area where missing parts could have appeared.
 
-Each classifier alone raised one alarm on a different healthy bag. Agreement avoided both alarms. This is a shared two-model check in both runs. It assumes two recurring length classes with one of each in the most frequent normal inventory. It cannot yet learn arbitrary inventories. A large predicted search area for an absent object is specific to the benchmark annotation convention.
+Each classifier alone raised one alarm on a different healthy bag. Agreement avoided both alarms. This is a shared two-model check in both runs. This initial version assumed two recurring length classes with one of each in the most frequent normal inventory. The transfer experiment below revisits that restriction. A large predicted search area for an absent object is specific to the benchmark annotation convention.
 
 Both checks only fill empty masks. To bypass either one use `material_outlines=False` or `pose_counts=False` in `fit_scenes`. The first command below audits the material check alone after edge inspection. The second includes both additions.
 
@@ -492,3 +492,26 @@ Fresh pose training reproduced the archived counts on the sampled training photo
 | Defective photos with any overlap | 946 of 993 | 948 of 993 |
 
 The two additional checks were fitted separately from earlier stages. The results are retrospective. Independent end-to-end retraining and evaluation on unseen products remain separate tests.
+
+## Learning how many movable parts belong together
+
+The first pose classifier had two foreground outputs. It would only train on a collection if the most frequent inventory had one short and one long component. It also kept at most three candidate poses. This encoded knowledge of the original collection in both training and inference.
+
+The shortage check now learns the inventory from healthy views. It groups elongated components by recurring length, then counts how often each complete combination appears. We require a strict majority, at least two objects and evidence for every discovered length in that combination. Repeated objects of the same length share a classifier output. The classifier has one output per discovered length plus background. We keep up to one more pose than the usual number of parts. Healthy calibration and agreement between the two networks still determine shortage alarms.
+
+On the real collection, 100 of the 120 sampled healthy bags produced the same inventory. The two inferred lengths were 113.55 and 165.29 pixels on the evaluation grid. A single recurring region appeared in 82 of 112 sampled bottles. It did not qualify as a collection of multiple movable parts.
+
+### Transfer experiment
+
+Run `python -m normal_parts.pose_transfer` to generate synthetic photographs in memory. Each training collection has 32 complete examples and 10 separate healthy calibration examples. The parts have random positions within separate cells and random orientations. Their lengths are inputs to the renderer only. The detector receives images. The original two-length rule rejects both collections before training.
+
+| Normal inventory | Held-out complete examples | Missing-part examples | Correct shortage alarms | False alarms |
+|---|---:|---:|---:|---:|
+| Two equal lengths | 20 | 20 | 20 | 0 |
+| Two short, one medium and one long | 20 | 60 | 60 | 0 |
+
+We removed one component of each distinct length in turn. Each group uses the same 20 held-out scene seeds so the comparisons are paired. Both classifiers recovered the correct number of parts of each length on all 120 examples. These are count and alarm tests. They do not measure pixel localization or establish transfer to a new real product.
+
+Only the shortage check has this more general inventory learner. The separate pair compatibility and continuity checks still require a pair. The detector also relies on visible, elongated shapes with sufficiently similar scales and separable positions. These synthetic scenes contain no overlapping components.
+
+Fresh training of the generalized shortage check on the five real collections preserved eligibility and reproduced the stored training, validation and test observations exactly. Only screw bags qualified. This change broadens what the check can learn while leaving the measured benchmark performance unchanged.

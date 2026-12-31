@@ -76,3 +76,27 @@ class PoseShortfall(unittest.TestCase):
     def test_no_stable_sizes_means_no_inspection(self):
         self.assertIsNone(ps.learn_prepared(None, []))
         self.assertIs(ps.predictor(None, 42)(self.image, self.blank), self.blank)
+
+    def test_larger_inventory_in_replay(self):
+        masks = [[10, 5, 8], [10, 6, 9], [10, 6, 8]]
+        data = {
+            "training": [[4, 4]],
+            "validation": [[4, 4]],
+            "test": {"x": [[3, 3], {"42": masks, "7": masks}]},
+            "count_limit": 5,
+        }
+        items = {"x": (10, [[0, 0]])}
+        self.assertEqual(results.compare(items, data, 42)["x"][1][-1], [6, 8])
+        for bad in [2, True, 4.5, 3]:
+            with self.assertRaises(ValueError):
+                results.compare(items, {**data, "count_limit": bad}, 42)
+
+    def test_repeated_identical_parts_are_eligible_without_a_pair_of_lengths(self):
+        from normal_parts.length_continuity import prepare_sample
+        from normal_parts.pose_transfer import render
+
+        images = [render(i, (102, 102)) for i in range(32)]
+        self.assertIsNone(prepare_sample(images))
+        data = prepare_sample(images, paired=False)
+        self.assertEqual(len(data[2]), 1)
+        self.assertTrue(all(labels == [0, 0] for labels in data[3]))

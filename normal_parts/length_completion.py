@@ -167,9 +167,9 @@ def infer(model, view, items, sizes, span, image):
     ], predictions
 
 
-def discover_sizes(rows):
+def discover_sizes(rows, *, minimum=2):
     modes = ext.modes(rows)
-    if len(modes) < 2:
+    if len(modes) < minimum:
         return None
     return np.array(
         [

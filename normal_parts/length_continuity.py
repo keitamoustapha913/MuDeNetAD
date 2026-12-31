@@ -75,14 +75,22 @@ def prepare(root):
     return prepare_sample(images)
 
 
-def prepare_sample(images):
-    sizes = discover_sizes([ext.proposals(im) for im in images])
-    if sizes is None or len(sizes) != 2:
+def prepare_sample(images, *, paired=True):
+    sizes = discover_sizes(
+        [ext.proposals(im) for im in images], minimum=2 if paired else 1
+    )
+    if sizes is None or (paired and len(sizes) != 2):
         return None
     rows = [ext.proposals(im, min_ratio=1.65) for im in images]
     sets = [sorted(k for k, _ in groups(r, sizes)) for r in rows]
-    inventory = Counter(map(tuple, sets)).most_common(1)[0][0]
-    if inventory != (0, 1):
+    inventory, frequency = Counter(map(tuple, sets)).most_common(1)[0]
+    if paired and inventory != (0, 1):
+        return None
+    if not paired and (
+        len(inventory) < 2
+        or frequency * 2 <= len(sets)
+        or set(inventory) != set(range(len(sizes)))
+    ):
         return None
     bank = bank_for(images, rows, sizes, inventory)
     if bank is None:
