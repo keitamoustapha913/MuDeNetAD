@@ -74,9 +74,7 @@ def measure(images, method):
 
 
 def run(root, archive):
-    ref = json.loads((root / "normal_parts_response_decoder_results.json").read_text())[
-        "42"
-    ]
+    ref = read_report(root / "normal_parts_response_decoder_results.json.xz")["42"]
     data = read_report(archive)
     if data.keys() != ref.keys():
         raise ValueError("Different products")

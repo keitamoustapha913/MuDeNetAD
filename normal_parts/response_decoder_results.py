@@ -114,9 +114,7 @@ def run(root, directory=None):
     data = (
         {s: json.loads((directory / f"{s}.json").read_text()) for s in old}
         if directory
-        else json.loads(
-            (root / "normal_parts_response_decoder_results.json").read_text()
-        )
+        else read_report(root / "normal_parts_response_decoder_results.json.xz")
     )
     if data.keys() != old.keys() or any(
         v.keys() != old[s].keys() for s, v in data.items()

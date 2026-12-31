@@ -61,7 +61,7 @@ The decoder learns a local change signal. Its logical scores remain low. It has 
 
 ## Reproduction
 
-We reused the saved dense checkpoints from the position study. The [collector](normal_parts/response_decoder_check.py) also supports retraining the dense network by omitting `--checkpoint` as shown here. The [audit](normal_parts/response_decoder_results.py) checks image coverage, target pixel counts, mask containment counts and validation coverage against the candidate study. The [records](normal_parts_response_decoder_results.json) retain per-image scores and counts.
+We reused the saved dense checkpoints from the position study. The [collector](normal_parts/response_decoder_check.py) also supports retraining the dense network by omitting `--checkpoint` as shown here. The [audit](normal_parts/response_decoder_results.py) checks image coverage, target pixel counts, mask containment counts and validation coverage against the candidate study. The [records](normal_parts_response_decoder_results.json.xz) retain per-image scores and counts.
 
 ```bash
 set -eo pipefail
@@ -71,7 +71,7 @@ out=$(mktemp -d)
 for seed in 42 7; do
     python -m normal_parts.response_decoder_check "$seed" "${roots[@]}" > "$out/$seed.json"
 done
-python -m normal_parts.response_decoder_results "$out" | cmp - normal_parts_response_decoder_results.json
+python -m normal_parts.response_decoder_results "$out" | cmp - <(xz -dc normal_parts_response_decoder_results.json.xz)
 python -m normal_parts.response_decoder_results
 python -m unittest tests.test_response_decoder tests.test_response_candidates tests.test_spatial_response tests.test_dense_paste tests.test_outline_pairs tests.test_closed_edges
 ```
