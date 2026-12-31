@@ -1422,3 +1422,29 @@ Each cell gives seed 42 / seed 7. The proposal stage uses the existing fixed reg
 All 15 pooled targets still passed at each seed. The edge exclusion and connected-area rules are engineered. We inspected benchmark failures during development, so independent generalization remains open. These results do not establish that the model recognizes the physical cause of the reflection.
 
 Run `python -m normal_parts.surface_glint_check "${roots[@]}"` for the two proposal sets. Use `--without-glints` in the composition audit to reproduce the earlier path.
+
+## Can a neural network replace the reflection edge rule?
+
+A small network predicts brightness from the outer pixels of three squares centered on a pixel. The center is hidden from the predictor. It also learns how uncertain its prediction should be from errors on healthy examples. It scores unexpected brightness relative to this uncertainty. The existing material selection and connected-area outline still apply.
+
+The neural check proposed 14 / 10 masks at seeds 42 / 7. Only 006 and 015 had empty earlier predictions. Both fresh fits reproduced the overlap and area counts of the edge rule for those photographs. Across five products, all 1,568 final records per seed agreed with the edge-rule replay. Dropping uncertainty scaling and recalibrating on the same healthy images lost both recoveries at both seeds.
+
+### Why keep the existing default?
+
+We added blurred bright ellipses to each of the 102 healthy breakfast-box test photographs. We placed one near a material boundary and another farther inside, in separate copies. The same edits were used for each method. Each cell counts how often the predicted region covered the ellipse center at seed 42 / seed 7. This checks sensitivity to a new shape and says little about outline quality.
+
+| Distance to boundary in pixels | Existing edge rule | Neural widths 5, 11, 21 | Neural widths 13, 21, 31 |
+|---|---:|---:|---:|
+| 2 to under 4 | 64 / 64 | 21 / 24 | 29 / 47 |
+| 10 to under 20 | 102 / 102 | 3 / 3 | 20 / 49 |
+
+Wider rings improved synthetic sensitivity but lost both real recoveries at seed 42 and one at seed 7. This is evidence against replacing the default based solely on agreement on the current benchmark. Use `--learned-glints` in the composition audit to evaluate the narrower neural version. The wider model is available only in the probe.
+
+```bash
+for seed in 42 7
+do
+    python -m normal_parts.reflection_context_check "$seed" "${roots[@]}"
+    python -m normal_parts.reflection_context_check --synthetic "$seed" "${roots[1]}"
+    python -m normal_parts.reflection_context_check --wide --synthetic "$seed" "${roots[1]}"
+done
+```

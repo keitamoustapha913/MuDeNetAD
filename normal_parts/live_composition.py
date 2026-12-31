@@ -229,6 +229,7 @@ class Composition:
         intrusions=True,
         span_context=True,
         glints=True,
+        learned_glints=False,
         gaps=True,
         landmarks=True,
         shading=True,
@@ -394,7 +395,9 @@ class Composition:
                     wider = Intrusion.fit(span_data, seed, context=True)
                     checks.append(wider.fill)
         if glints and shared is not None:
-            check = surface_glint.fit(train, valid, shared[0])
+            check = surface_glint.fit(
+                train, valid, shared[0], seed=seed if learned_glints else None
+            )
             if check is not None:
                 checks.append(check)
         return cls(tuple(checks))

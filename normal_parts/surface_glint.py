@@ -53,7 +53,7 @@ def supported(response, material, threshold):
     return np.isin(labels, selected[selected != 0])
 
 
-def fit(train, valid, mask, *, guard=True):
+def prepare(train, valid, mask):
     if not len(train) or not len(valid) or not mask.any():
         return None
     crop = flow.region(mask)
@@ -71,9 +71,24 @@ def fit(train, valid, mask, *, guard=True):
         flow.border_distance(part) > margin
     )
 
+    return crop, inside, bounds
+
+
+def fit(train, valid, mask, *, guard=True, seed=None):
+    prepared = prepare(train, valid, mask)
+    if prepared is None:
+        return None
+    crop, inside, bounds = prepared
+
     def score(im):
         return field(im[crop], inside, bounds, guard=guard)
 
+    if seed is not None:
+        from .reflection_context import learn
+
+        score = learn(train, crop, inside, bounds, seed)
+        if score is None:
+            return None
     threshold = max(score(im)[0].max() for batch in (train, valid) for im in batch)
     if threshold <= 0:
         return None
