@@ -242,6 +242,7 @@ class Composition:
         material_inserts=True,
         material_marks=True,
         repeated_error=True,
+        mark_context=True,
         mark_mining=True,
         wide_marks=True,
         mark_outlines=True,
@@ -506,7 +507,7 @@ class Composition:
             if footprints is not None:
                 checks.append(footprints.predict)
         if repeated_error:
-            recovery = RepeatedError.fit(train, valid, seed)
+            recovery = RepeatedError.fit(train, valid, seed, context=mark_context)
             if recovery is not None:
                 checks.append(recovery.fill)
         return cls(tuple(checks))

@@ -597,6 +597,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-insert-context", action="store_true")
     parser.add_argument("--without-material-inserts", action="store_true")
     parser.add_argument("--without-repeated-error", action="store_true")
+    parser.add_argument("--without-mark-context", action="store_true")
     parser.add_argument("--without-material-marks", action="store_true")
     parser.add_argument("--without-mark-mining", action="store_true")
     parser.add_argument("--without-wide-marks", action="store_true")
@@ -660,6 +661,7 @@ if __name__ == "__main__":
         material_inserts=not args.without_material_inserts,
         material_marks=not args.without_material_marks,
         repeated_error=not args.without_repeated_error,
+        mark_context=not args.without_mark_context,
         mark_mining=not args.without_mark_mining,
         wide_marks=not args.without_wide_marks,
         mark_outlines=not args.without_mark_outlines,
@@ -869,4 +871,6 @@ if __name__ == "__main__":
             )
     if not args.without_repeated_error:
         expected = intrusion_rows(expected, read("mark_direction")[str(args.seed)])
+        if not args.without_mark_context:
+            expected = intrusion_rows(expected, read("mark_context")[str(args.seed)])
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

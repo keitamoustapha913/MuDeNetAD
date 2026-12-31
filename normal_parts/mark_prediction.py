@@ -7,6 +7,7 @@ import numpy as np
 import torch
 from torch import nn
 
+from .mark_context import SurfaceContext, rings
 from .mark_contrast import proposals
 from .mark_frame import MarkFrame, rotate
 from .material_marks import discover
@@ -106,9 +107,10 @@ class RepeatedError:
     support: float
     frame: MarkFrame | None = None
     footprint_mode: str = "aligned"
+    context: SurfaceContext | None = None
 
     @classmethod
-    def fit(cls, train, valid, seed, *, align=True):
+    def fit(cls, train, valid, seed, *, align=True, context=False):
         if not len(train) or not len(valid):
             return None
         frame = MarkFrame.fit(train) if align else None
@@ -117,16 +119,31 @@ class RepeatedError:
         region = discover(train)
         if region is None:
             return None
-        patches = [p for im in train for _, p in proposals(im, region)]
+        patches, profiles = [], []
+        for im in train:
+            hits = proposals(im, region)
+            patches.extend(p for _, p in hits)
+            if context:
+                profiles.append(rings(im, hits))
         model = fit(patches, seed)
         if model is None:
             return None
         detector = cls(region, model, 0, 0, frame)
-        peaks = [second(detector.scan(detector.align(im)[0])[1]) for im in valid]
+        peaks, held = [], []
+        for im in valid:
+            aligned, _ = detector.align(im)
+            hits, scores = detector.scan(aligned)
+            peaks.append(second(scores))
+            if context:
+                held.append(rings(aligned, hits))
         if max(peaks) <= 0:
             return None
         detector.limit = max(peaks)
         detector.support = float(np.quantile(peaks, 0.9))
+        if context:
+            detector.context = SurfaceContext.fit(
+                np.concatenate(profiles), np.concatenate(held), seed
+            )
         return detector
 
     def align(self, image):
@@ -146,6 +163,8 @@ class RepeatedError:
             raise ValueError("Surface image dimensions differ from training")
         hits, scores = self.scan(image)
         if second(scores) <= self.limit:
+            if self.context is not None:
+                return rotate(self.context.mask(image, hits, self.region[0]), -turns)
             return prior
         selected = [
             hit for hit, score in zip(hits, scores, strict=True) if score > self.support

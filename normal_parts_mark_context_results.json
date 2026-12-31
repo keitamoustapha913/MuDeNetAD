@@ -1,0 +1,61 @@
+{
+  "42": {
+    "juice_bottle": null,
+    "breakfast_box": {
+      "limit": 51.94000244140625,
+      "photos": 275,
+      "proposals": {
+        "structural_anomalies/048": [
+          7209,
+          481,
+          481
+        ],
+        "structural_anomalies/061": [
+          216,
+          189,
+          268
+        ],
+        "structural_anomalies/077": [
+          108456,
+          0,
+          209
+        ]
+      }
+    },
+    "screw_bag": null,
+    "pushpins": null,
+    "splicing_connectors": null
+  },
+  "7": {
+    "juice_bottle": null,
+    "breakfast_box": {
+      "limit": 36.103004455566406,
+      "photos": 275,
+      "proposals": {
+        "structural_anomalies/046": [
+          2000,
+          181,
+          181
+        ],
+        "structural_anomalies/048": [
+          7209,
+          481,
+          481
+        ],
+        "structural_anomalies/061": [
+          216,
+          189,
+          268
+        ],
+        "structural_anomalies/077": [
+          108456,
+          0,
+          209
+        ]
+      }
+    },
+    "screw_bag": null,
+    "pushpins": null,
+    "splicing_connectors": null
+  }
+}
