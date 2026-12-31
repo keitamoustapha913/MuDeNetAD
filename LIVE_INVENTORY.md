@@ -744,6 +744,43 @@ python -m normal_parts.pose_transfer --support
 python -m normal_parts.pose_support_check "${roots[@]}"
 for seed in 42 7
 do
+    python -m normal_parts.live_composition_check --without-adaptive "$seed" "${roots[@]}"
+done
+```
+
+## Choosing between brightness and texture
+
+Texture helped separate screw threads from smooth distractions, but the same check rejected genuine smooth parts in the synthetic scenes. We now train both alternatives and choose the one with the smaller mean absolute length error against automatically estimated outlines on healthy validation images. These outlines are approximate. For brightness we compare each part with two nearby parallel strips and use the stronger neighboring response as a negative example. This assumes nearby strips are usually clear. Texture retains its smoothed controls.
+
+| Healthy collection | Brightness error (pixels) | Texture error (pixels) |
+|---|---:|---:|
+| Real bags | 10.54 | 10.06 |
+| Equal smooth lengths | 0.36 | 22.12 |
+| Three smooth lengths | 0.32 | 16.19 |
+
+At both seeds the new check located 80 of 80 additions, up from 74, and left 40 complete scenes clear. Mean Dice including misses reached 87.16% / 87.01%, matching the earlier contour baseline. On a second set of layouts it reached 87.24% / 87.14% with the same coverage and zero alarms. The second set changes arrangements within the same generator.
+
+A fresh fit of the changed stage across five products selected texture on bags and reproduced the same 12 revisions. No other category used this check. Incremental comparison matched all 1,568 real-photo records per seed. The table gives pooled Dice for seeds 42 / 7 and counts defective photos with at least one correct pixel.
+
+| Product | Logical (%) | Structural (%) | Combined (%) | Photos with overlap |
+|---|---:|---:|---:|---:|
+| Juice bottles | 88.50 / 87.83 | 86.90 / 86.84 | 88.30 / 87.70 | 233 / 233 of 236 |
+| Breakfast boxes | 89.60 / 89.69 | 88.02 / 88.23 | 89.22 / 89.34 | 150 / 152 of 173 |
+| Screw bags | 91.80 / 90.76 | 85.19 / 85.52 | 91.67 / 90.66 | 210 / 210 of 219 |
+| Pushpins | 94.16 / 94.23 | 85.16 / 85.36 | 94.02 / 94.09 | 172 / 172 of 172 |
+| Splicing connectors | 95.56 / 95.65 | 88.86 / 88.70 | 95.20 / 95.28 | 184 / 184 of 193 |
+| All five | 91.85 / 91.43 | 87.67 / 87.79 | 91.44 / 91.08 | 949 / 951 of 993 |
+
+All 575 healthy photos stayed clear. Giving each defective photo equal weight yields 79.42% / 79.59% combined Dice. Breakfast boxes account for 23 / 21 physical misses and average 53.24% / 53.99% structural Dice. This is a retrospective incremental evaluation. Independent blind testing remains necessary.
+
+The first three commands reproduce the controls and stage archive. The loop runs the full comparison.
+
+```bash
+python -m normal_parts.pose_transfer --adaptive --start 400
+python -m normal_parts.pose_transfer --adaptive --start 800
+python -m normal_parts.pose_support_check --adaptive "${roots[@]}"
+for seed in 42 7
+do
     python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
 done
 ```

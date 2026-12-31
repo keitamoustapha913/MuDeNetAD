@@ -53,7 +53,7 @@ def scene(seed, lengths, replacement=None, *, mark=None):
     return im, truth.astype(bool)
 
 
-def surplus_probe(lengths, *, support=False, paired=True):
+def surplus_probe(lengths, *, support=False, paired=True, adaptive=False, start=400):
     from .pose_exchange import Revision
     from .pose_support import Support
     from .pose_surplus import Surplus
@@ -66,7 +66,11 @@ def surplus_probe(lengths, *, support=False, paired=True):
         raise ValueError("Could not learn synthetic inventory")
     revision = Revision.fit(data, trained, valid=valid)
     detector = Surplus.fit(revision, trained[2] + trained[3])
-    if support:
+    if adaptive:
+        detector.support = Support.select(revision, data, valid, trained[3])
+        if detector.support is None:
+            raise ValueError("No validation support")
+    elif support:
         detector.support = Support.learn(
             revision, data, valid, trained[3], paired=paired
         )
@@ -76,7 +80,7 @@ def surplus_probe(lengths, *, support=False, paired=True):
         trials = []
         for i in range(20):
             parts = tuple(lengths) if extra is None else (*lengths, extra)
-            image, truth = scene(400 + i, parts, mark=extra)
+            image, truth = scene(start + i, parts, mark=extra)
             row = revision.observe(image)
             methods = {}
             for name, options in [
@@ -91,7 +95,11 @@ def surplus_probe(lengths, *, support=False, paired=True):
             trials.append((methods, truth))
         yield {
             "inventory": revision.observe.inventory,
+            "model": detector.support.mode
+            if detector.support is not None
+            else "contours",
             "extra": extra,
+            "length_errors": detector.support.errors if adaptive else None,
             "scores": summarize(trials),
         }
 
@@ -202,13 +210,17 @@ if __name__ == "__main__":
     parser.add_argument("--surplus", action="store_true")
     parser.add_argument("--support", action="store_true")
     parser.add_argument("--support-floor", action="store_true")
+    parser.add_argument("--adaptive", action="store_true")
+    parser.add_argument("--start", type=int, default=400)
     args = parser.parse_args()
-    if args.surplus or args.support or args.support_floor:
+    if args.surplus or args.support or args.support_floor or args.adaptive:
         for lengths in [(102, 102), (100, 130, 159)]:
             for row in surplus_probe(
                 lengths,
                 support=args.support or args.support_floor,
                 paired=not args.support_floor,
+                adaptive=args.adaptive,
+                start=args.start,
             ):
                 print(json.dumps(row), flush=True)
         raise SystemExit

@@ -110,3 +110,43 @@ class SupportTests(unittest.TestCase):
             self.assertTrue(mask[30, 12] and mask[50, 12])
             verifier.classify.return_value = None
             self.assertEqual(detector.candidates(self.data[0][0], original), {})
+
+    def test_adjacent_views_change_the_input_only(self):
+        clean, truth = sup.examples(self.data, (0,))
+        for side in (-1, 1):
+            shifted, target = sup.examples(self.data, (0,), side=side)
+            self.assertTrue(torch.equal(target, truth))
+            self.assertFalse(torch.equal(clean, shifted))
+
+    def test_side_calibration_uses_the_stronger_neighbor(self):
+        x = torch.ones((3, 17, 14))
+        y = torch.ones((3, 14))
+
+        def net(a):
+            return a[:, :1] * 10
+
+        cut = sup.side_threshold(net, (x, y), [-x, torch.zeros_like(x)])
+        self.assertAlmostEqual(cut, 5 / 6, places=4)
+        self.assertIsNone(sup.side_threshold(net, (x, y), [-x, x]))
+
+    def test_selection_uses_absolute_length_error(self):
+        from types import SimpleNamespace
+
+        x = torch.ones((3, 17, 14))
+        y = torch.ones((3, 14))
+        revision = SimpleNamespace(model=SimpleNamespace(inventory=(0,)))
+        raw = sup.Support({42: lambda a: a[:, :1] * 10}, {42: 0.99}, "raw")
+        texture = sup.Support({42: lambda a: a[:, :1] * 0}, {42: 0.6}, "erase")
+        with (
+            patch.object(sup, "controls_for", side_effect=[(x, y), (-x, y), (-x, y)]),
+            patch.object(sup.Support, "learn", side_effect=[raw, texture]),
+        ):
+            chosen = sup.Support.select(revision, None, [], [])
+            self.assertIs(chosen, raw)
+            self.assertLess(chosen.errors["raw"], chosen.errors["erase"])
+            self.assertLess(chosen.limits[42], 0.99)
+        with (
+            patch.object(sup, "controls_for", return_value=(x, y)),
+            patch.object(sup.Support, "learn", side_effect=[None, texture]),
+        ):
+            self.assertIs(sup.Support.select(revision, None, [], []), texture)

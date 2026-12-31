@@ -226,6 +226,7 @@ class Composition:
         overlays=True,
         surplus=True,
         support=True,
+        adaptive=True,
         inventory=None,
     ):
         small, held = batch(thumbnail, train), batch(thumbnail, valid)
@@ -295,7 +296,12 @@ class Composition:
                             revision, poses[2] + poses[3]
                         )
                         if support:
-                            surplus_model.support = pose_support.Support.learn(
+                            fit_support = (
+                                pose_support.Support.select
+                                if adaptive
+                                else pose_support.Support.learn
+                            )
+                            surplus_model.support = fit_support(
                                 revision, data, valid, poses[3]
                             )
                         checks.append(

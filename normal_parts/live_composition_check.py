@@ -210,7 +210,7 @@ def review_rows(rows, seed):
 
 
 def support_rows(rows, seed, *, mode="erase"):
-    records = read("pose_support")
+    records = read("pose_adaptive" if mode == "adaptive" else "pose_support")
     if records.keys() != rows.keys():
         raise ValueError("Unexpected support collections")
     result = {}
@@ -420,6 +420,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-overlays", action="store_true")
     parser.add_argument("--without-surplus", action="store_true")
     parser.add_argument("--without-support", action="store_true")
+    parser.add_argument("--without-adaptive", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -445,6 +446,7 @@ if __name__ == "__main__":
         overlays=not args.without_overlays,
         surplus=not args.without_surplus,
         support=not args.without_support,
+        adaptive=not args.without_adaptive,
     )
     actual = {
         root.name: measure(root, model)
@@ -482,8 +484,14 @@ if __name__ == "__main__":
     if not args.without_exchanges:
         expected = exchange_rows(expected, args.seed, offsets=not args.without_offsets)
     if not args.without_surplus:
-        review = surplus_rows if args.without_support else support_rows
-        expected = review(expected, args.seed)
+        if args.without_support:
+            expected = surplus_rows(expected, args.seed)
+        else:
+            expected = support_rows(
+                expected,
+                args.seed,
+                mode="erase" if args.without_adaptive else "adaptive",
+            )
     if not args.without_overlays:
         expected = overlay_rows(expected)
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

@@ -25,7 +25,7 @@ def sample(gray, origins, axes, sizes, span):
     ).reshape(len(origins), len(y), len(x))
 
 
-def examples(data, inventory, *, seed=42):
+def examples(data, inventory, *, seed=42, side=0):
     images, rows, sizes, _, _, span = data
     rng = np.random.default_rng(seed)
     patches = []
@@ -47,6 +47,8 @@ def examples(data, inventory, *, seed=42):
                 - (sizes[k] / 2 + shift[:, None]) * axes
                 + lateral[:, None] * axes[:, ::-1] * [1, -1]
             )
+            if side:
+                starts += side * 2 * span * axes[:, ::-1] * [1, -1]
             patches.append(sample(gray, starts, axes, sizes, span))
             x = positions(sizes, span) - shift[:, None]
             targets.append((x >= 0) & (x < sizes[k]))
@@ -150,6 +152,35 @@ def threshold(net, samples):
     )
 
 
+@torch.no_grad()
+def length_error(nets, mode, samples):
+    """Mean absolute error in occupied length after averaging axial probabilities."""
+    x, y = samples
+    if mode != "raw":
+        x = detail(x)
+    prediction = torch.stack([net(x)[:, 0].sigmoid() for net in nets.values()]).mean(0)
+    return float((prediction.sum(1) - y.sum(1)).abs().mean())
+
+
+def controls_for(data, inventory, valid, seed=7, *, side=0):
+    from .extent_sets import proposals
+
+    rows = [proposals(im, min_ratio=1.65) for im in valid]
+    return examples((valid, rows, *data[2:]), inventory, seed=seed, side=side)
+
+
+@torch.no_grad()
+def side_threshold(net, controls, sides):
+    """Compare occupancy along each healthy part with the adjacent parallel strips."""
+    x, y = controls
+
+    def overlap(values):
+        p = net(values)[:, 0].sigmoid()
+        return (2 * (p * y).sum(1) / (p.sum(1) + y.sum(1))).numpy()
+
+    return separate(overlap(x), np.maximum(*(overlap(v) for v in sides)))
+
+
 class Support:
     def __init__(self, nets, limits, mode):
         self.nets = nets
@@ -157,7 +188,37 @@ class Support:
         self.mode = mode
 
     @classmethod
-    def learn(cls, revision, data, valid, held, *, mode="erase", paired=True):
+    def select(cls, revision, data, valid, held):
+        controls = controls_for(data, revision.model.inventory, valid)
+        if controls is None:
+            return None
+        models = [
+            cls.learn(revision, data, valid, held, mode=mode, controls=controls)
+            for mode in ("raw", "erase")
+        ]
+        errors = {
+            m.mode: length_error(m.nets, m.mode, controls)
+            for m in models
+            if m is not None
+        }
+        if not errors:
+            return None
+        best = min((m for m in models if m is not None), key=lambda m: errors[m.mode])
+        best.errors = errors
+        if best.mode == "raw":
+            sides = [
+                controls_for(data, revision.model.inventory, valid, side=d)[0]
+                for d in (-1, 1)
+            ]
+            cuts = {s: side_threshold(n, controls, sides) for s, n in best.nets.items()}
+            if all(v is not None for v in cuts.values()):
+                best.limits = cuts
+        return best
+
+    @classmethod
+    def learn(
+        cls, revision, data, valid, held, *, mode="erase", paired=True, controls=None
+    ):
         from .pose_shortfall import SEEDS
 
         inventory = revision.model.inventory
@@ -167,10 +228,8 @@ class Support:
         train = training(samples, mode)
         nets = {s: fit(train, s) for s in SEEDS}
         if paired and mode == "erase":
-            from .extent_sets import proposals
-
-            rows = [proposals(im, min_ratio=1.65) for im in valid]
-            controls = examples((valid, rows, *data[2:]), inventory, seed=7)
+            if controls is None:
+                controls = controls_for(data, inventory, valid)
             if controls is None:
                 return None
             cuts = {s: threshold(n, controls) for s, n in nets.items()}

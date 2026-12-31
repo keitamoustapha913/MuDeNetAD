@@ -36,7 +36,7 @@ def validation(model, samples):
     return scores
 
 
-def measure(root):
+def measure(root, *, adaptive=False):
     train = [ps.read(p) for p in sorted(root.glob("train/good/*.png"))[::3]]
     data = prepare_sample(train, paired=False)
     if data is None:
@@ -61,8 +61,11 @@ def measure(root):
             if hit is not None and hit[1] > detector.limit:
                 candidates.append((group, path, image, row))
     report = {}
-    for mode in ("raw", "detail", "erase"):
-        model = support.Support.learn(revision, data, valid, trained[3], mode=mode)
+    for mode in ("adaptive",) if adaptive else ("raw", "detail", "erase"):
+        if adaptive:
+            model = support.Support.select(revision, data, valid, trained[3])
+        else:
+            model = support.Support.learn(revision, data, valid, trained[3], mode=mode)
         detector.support = model
         results = {}
         for group, path, image, row in candidates:
@@ -83,18 +86,22 @@ def measure(root):
             else None,
             "images": results,
         }
+        if adaptive:
+            report[mode]["selected"] = model.mode if model else "contours"
+            report[mode]["errors"] = model.errors if model else {}
     return report
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument("--adaptive", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     print(
         json.dumps(
-            {r.name: measure(r) for r in args.roots},
+            {r.name: measure(r, adaptive=args.adaptive) for r in args.roots},
             separators=(",", ":"),
             allow_nan=False,
         )
