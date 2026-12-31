@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Recognizing misplaced item crops
+
+The [learned placement check](ITEM_ALIGNMENT.md) replaces the fixed central square in an experimental film inspector. Across 558 simulated overlays on 62 healthy photos, it accepted 514 of 517 detectable changes, up from 469. Mean simulated Dice rose from 77.49% to 85.28%. Both trained versions preserved the overlap and predicted area for every photo in both five-product replays. Only breakfast boxes qualified. The real-image results below are unchanged.
+
 ## Recognizing translucent changes on individual items
 
 The [film experiment](ITEM_FILM.md) improved four breakfast-box outlines. Previously missed box 013 reached 90.52% Dice. Box 036 reached 86.87% from zero in one run and 25.35% in the other. Box structural overlap reached 72 / 71 of 90 and mean structural Dice per damaged box reached 60.11% / 59.15%. Pooled box structural Dice reached 89.19% / 89.21% and combined Dice reached 89.47% / 89.54%.
