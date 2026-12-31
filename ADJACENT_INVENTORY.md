@@ -32,3 +32,25 @@ python -B -m quantity_control
 python -B -m robust_occupancy
 python -B -m unittest tests.test_adjacent_inventory tests.test_occupancy_completion tests.test_moving_groups
 ```
+
+## Results on real products
+
+We fitted the same standalone network separately to each collection. Each pair is pooled logical Dice in percent at seeds 42 and 7 using single-zone masks.
+
+| Product | Area only | With neighbors | With neighbors and filtered context |
+|---|---:|---:|---:|
+| Juice bottle | 39.20 / 47.08 | 36.89 / 45.12 | 36.91 / 45.03 |
+| Breakfast box | 46.40 / 39.32 | 43.68 / 44.50 | 46.69 / 48.28 |
+| Screw bag | 0.00 / 0.00 | 0.00 / 0.00 | 0.00 / 0.00 |
+| Pushpins | 16.61 / 2.76 | 3.80 / 6.06 | 3.68 / 5.70 |
+| Splicing connectors | 20.62 / 15.57 | 19.14 / 11.34 | 18.95 / 11.83 |
+
+Filtering improved breakfast box logical Dice in both runs. The gains were inconsistent elsewhere. Both neighbor variants raised alarms on 8 / 11 of the 575 healthy photographs, down from 21 / 13 for area alone. The isolated method remains unsuitable for replacing the integrated inspector. The [resolution study](ZONE_CAPACITY.md) explains why even perfect zone decisions would miss several targets.
+
+The following Bash commands reproduce the two studies and audit their saved reports. The audit reconstructs the scores from nonempty alerts and the reference annotated areas.
+
+```bash
+python -B -m occupancy_check --stable --adjacent "${roots[@]}"
+python -B -m robust_occupancy "${roots[@]}"
+python -B -m occupancy_audit five_fresh_42.txt <(xz -dc adjacent_results.txt.xz) <(xz -dc robust_results.txt.xz)
+```
