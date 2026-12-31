@@ -5,6 +5,8 @@ import json
 import math
 from pathlib import Path
 
+from normal_parts.read_report import read_report
+
 from .extent_audit import baseline
 from .fragment_extent import LIMIT, enable_growth
 from .fragment_extent_results import MODES, apply
@@ -16,9 +18,7 @@ RULES = ("neural", "blur", "joint")
 
 def previous(root):
     data = baseline(root)
-    archive = json.loads(
-        (root / "normal_parts_fragment_extent_results.json").read_text()
-    )
+    archive = read_report(root / "normal_parts_fragment_extent_results.json.xz")
     if tuple(archive["modes"]) != MODES:
         raise ValueError("Unexpected extent control order")
     for name, pairs in data.items():

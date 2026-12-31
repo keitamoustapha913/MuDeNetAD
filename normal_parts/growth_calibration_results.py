@@ -4,6 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
+from normal_parts.read_report import read_report
+
 from . import join_extent_results
 from .extent_audit import baseline
 from .fragment_extent import LIMIT, enable_growth
@@ -50,9 +52,7 @@ def replay(images, original, study, calibration, *, strict=True, **settings):
 def run(root, directory=None, *, return_rows=False):
     rows = join_extent_results.run(root, return_rows=True)
     old = baseline(root)
-    extent = json.loads(
-        (root / "normal_parts_fragment_extent_results.json").read_text()
-    )
+    extent = read_report(root / "normal_parts_fragment_extent_results.json.xz")
     if tuple(extent["modes"]) != MODES:
         raise ValueError("Unexpected proposal order")
     archive = (

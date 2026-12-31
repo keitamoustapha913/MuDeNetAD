@@ -5,6 +5,7 @@ import torch
 
 from normal_parts.fragment_extent import alternatives, example, fit, score
 from normal_parts.fragment_extent_results import MODES, compact
+from normal_parts.read_report import read_report
 
 
 class FragmentTests(unittest.TestCase):
@@ -95,15 +96,12 @@ class FragmentTests(unittest.TestCase):
         np.testing.assert_array_equal(active.predict(image), prior.predict(image))
 
     def test_five_product_replay(self):
-        import json
         from pathlib import Path
 
         from normal_parts.fragment_extent_results import replay
 
         root = Path(__file__).resolve().parents[1]
-        archive = json.loads(
-            (root / "normal_parts_fragment_extent_results.json").read_text()
-        )
+        archive = read_report(root / "normal_parts_fragment_extent_results.json.xz")
         results = replay(root, archive)
         self.assertEqual(len(results), 5)
         for name, pairs in results.items():

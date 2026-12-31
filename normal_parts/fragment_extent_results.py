@@ -7,6 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
+from normal_parts.read_report import read_report
+
 from .extent_audit import baseline
 from .logical_scan_results import summarize
 from .verified_pair_results import validate
@@ -126,7 +128,5 @@ if __name__ == "__main__":
         archive = {"modes": MODES, "studies": collect(root, args.directory)}
         print(json.dumps(archive, allow_nan=False, separators=(",", ":")))
     else:
-        archive = json.loads(
-            (root / "normal_parts_fragment_extent_results.json").read_text()
-        )
+        archive = read_report(root / "normal_parts_fragment_extent_results.json.xz")
         print(json.dumps(replay(root, archive), indent=2))
