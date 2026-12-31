@@ -42,3 +42,23 @@ for seed in 42 7; do
   python -B -m vacant_area_live ".artifacts/five/live-both-$seed" "$seed" 2 "${roots[@]}"
 done
 ```
+
+## Does the network improve on its training rule?
+
+The [control experiment](vacant_controls.py) repeated training and reproduced every recorded correction at its corresponding seed. All options below first clip the warning to the exterior contour. Each column uses the eligible photographs from that baseline. For the direct contour comparison, the detector can keep any surviving elongated component at inference, even when one expected length is missing.
+
+| Pixels excluded from the available area | Logical Dice on bags at seed 42 | Seed 7 |
+|---|---:|---:|
+| All pixels above the discovered brightness threshold | 93.51% | 93.38% |
+| Contours with detected centers | 95.25% | 95.12% |
+| Network fitted at the corresponding seed | 95.58% | 95.36% |
+| Occupied according to both networks | 95.60% | 95.46% |
+| Occupied according to either network | 95.49% | 95.35% |
+
+The single network improved on applying the labeling rule directly by 0.34 and 0.24 percentage points. Simply using brightness worsened 11 outlines in each run. Requiring agreement recovered some correct pixels and added 0.01 and 0.10 points over the corresponding single models. The [optional inspector](vacancy_inspector.py) uses one network per fit. Train it with `VacancyInspector.fit(scene, root, seed)` in place of `Inspector.fit(scene, root, seed)` and pass the same input image to `predict`. The original inspector stays available for paired comparisons.
+
+```bash
+python -B -m vacant_controls "${roots[2]}" | cmp - vacant_controls_results.txt
+python -B -m vacant_controls_audit vacant_area_results.txt vacant_controls_results.txt
+python -B -m unittest tests.test_vacant_area tests.test_vacant_controls
+```

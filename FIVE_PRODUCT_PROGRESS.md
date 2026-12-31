@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Missing inventory experiment
+
+The [optional occupancy review](VACANT_AREA.md) learns which parts are still present and removes them from broad missing-part warnings. The count replay raised screw-bag logical Dice from 92.85% to 95.58% at seed 42 and from 92.79% to 95.36% at seed 7. Pooled combined Dice across all five products reached 93.17% and 93.04%. All physical results stayed unchanged. The tables below retain the original integrated inspector for comparison.
+
 ## Integrated inspector across both training runs
 
 The [second full evaluation](PAIRED_LIVE.md#full-five-product-comparison-at-seed-42) confirmed all 15 pooled targets. The two fits improved the same 24 logical outlines and worsened the same four relative to their own baselines. Both kept all 575 healthy photos clear and overlapped every logical defect. Physical damage remains the main weakness. The [shared patch classifier](PEAK_DISCRIMINATOR.md) recovered one defect at the expense of false alarms and is excluded here.
