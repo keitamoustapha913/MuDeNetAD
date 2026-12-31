@@ -1,0 +1,126 @@
+{
+ "7": {
+  "logical_anomalies/035": [
+   17360,
+   15607,
+   16552
+  ],
+  "logical_anomalies/036": [
+   7617,
+   6568,
+   7652
+  ],
+  "logical_anomalies/037": [
+   7602,
+   3600,
+   7660
+  ],
+  "logical_anomalies/038": [
+   10730,
+   9593,
+   10392
+  ],
+  "logical_anomalies/039": [
+   17466,
+   15417,
+   17352
+  ],
+  "logical_anomalies/040": [
+   17314,
+   15350,
+   17076
+  ],
+  "logical_anomalies/041": [
+   7680,
+   5999,
+   7660
+  ],
+  "logical_anomalies/042": [
+   10773,
+   9400,
+   10452
+  ],
+  "logical_anomalies/043": [
+   10692,
+   7718,
+   10320
+  ],
+  "logical_anomalies/044": [
+   7705,
+   5360,
+   7508
+  ],
+  "logical_anomalies/045": [
+   17408,
+   13651,
+   16604
+  ],
+  "logical_anomalies/046": [
+   10757,
+   9540,
+   10348
+  ]
+ },
+ "42": {
+  "logical_anomalies/035": [
+   17360,
+   16775,
+   19072
+  ],
+  "logical_anomalies/036": [
+   7617,
+   7072,
+   8328
+  ],
+  "logical_anomalies/037": [
+   7602,
+   3956,
+   8508
+  ],
+  "logical_anomalies/038": [
+   10730,
+   9989,
+   11184
+  ],
+  "logical_anomalies/039": [
+   17466,
+   16195,
+   19016
+  ],
+  "logical_anomalies/040": [
+   17314,
+   15843,
+   18508
+  ],
+  "logical_anomalies/041": [
+   7680,
+   6063,
+   8580
+  ],
+  "logical_anomalies/042": [
+   10773,
+   9740,
+   11104
+  ],
+  "logical_anomalies/043": [
+   10692,
+   8389,
+   10956
+  ],
+  "logical_anomalies/044": [
+   7705,
+   5820,
+   8232
+  ],
+  "logical_anomalies/045": [
+   17408,
+   15537,
+   19060
+  ],
+  "logical_anomalies/046": [
+   10757,
+   9959,
+   10968
+  ]
+ }
+}
