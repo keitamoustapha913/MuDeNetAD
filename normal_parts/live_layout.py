@@ -129,15 +129,23 @@ class Layout:
         )[-1]
 
 
-def fit_prepared(roots, prepared, seed):
+def fit_prepared(roots, prepared, seed, *, indices=None):
+    if len(roots) != len(prepared):
+        raise ValueError("Expected one prepared layout per collection")
     sets = [examples(rows["train"][:, :-1, :2]) for _, rows in prepared]
+    if indices is None:
+        indices = range(len(roots))
+    else:
+        indices = tuple(indices)
+        if any(i < 0 or i >= len(roots) for i in indices):
+            raise ValueError("Invalid transfer target")
     return [
         Layout.fit(
-            load_normals(root / "train/good"),
-            load_normals(root / "validation/good"),
-            model,
+            load_normals(roots[i] / "train/good"),
+            load_normals(roots[i] / "validation/good"),
+            prepared[i],
             sets[:i] + sets[i + 1 :],
             seed,
         )
-        for i, (root, model) in enumerate(zip(roots, prepared, strict=True))
+        for i in indices
     ]

@@ -88,14 +88,24 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", type=int)
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument(
+        "--checkpoint",
+        type=Path,
+        help="Resume complete product measurements from this directory",
+    )
     args = parser.parse_args()
     if len({root.name for root in args.roots}) != len(args.roots):
         parser.error("Use distinct collection names")
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    models = fit_scenes(args.roots, args.seed)
-    rows = {
-        root.name: measure(root, model)
-        for root, model in zip(args.roots, models, strict=True)
-    }
+    if args.checkpoint is not None:
+        from .live_resume import resume
+
+        rows = resume(args.roots, args.seed, args.checkpoint)
+    else:
+        models = fit_scenes(args.roots, args.seed)
+        rows = {
+            root.name: measure(root, model)
+            for root, model in zip(args.roots, models, strict=True)
+        }
     print(json.dumps({"seed": args.seed, **report(rows)}, allow_nan=False))

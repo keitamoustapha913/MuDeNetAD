@@ -66,6 +66,7 @@ def fit_scenes(
     roots,
     seed,
     *,
+    _inventories=None,
     recheck=True,
     lighting=False,
     orientation=True,
@@ -132,7 +133,7 @@ def fit_scenes(
     if lighting not in (True, False, "adaptive"):
         raise ValueError("Unknown lighting mode")
     roots = list(roots)
-    inventories = learn(roots, seed)
+    inventories = learn(roots, seed) if _inventories is None else _inventories
     models = [
         Scene.fit(root, inventory, seed)
         for root, inventory in zip(roots, inventories, strict=True)
