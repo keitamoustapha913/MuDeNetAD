@@ -2633,3 +2633,34 @@ python -m normal_parts.surface_slit "${roots[@]}" | cmp - normal_parts_surface_s
 python -m normal_parts.surface_slit_results "${roots[@]}"
 python -m unittest tests.test_surface_slit tests.test_surface_indent tests.test_surface_agreement tests.test_path_palette
 ```
+
+## Learning expected detail at two resolutions
+
+A torn edge and a healthy fruit stem can both stand out sharply. The previous network learned from simulated cuts and recovered only one new photo per run. We investigated whether surrounding color and edges predict how much fine detail a healthy surface should contain. The [new predictor](normal_parts/native_surface.py) learns this directly from healthy examples.
+
+We reuse the bounding rectangle of the smoothest recurring material region. Only breakfast boxes qualified. The original images measure 1,600 × 1,280 pixels. The evaluation copies measure 640 × 512. We measure deviations from three local averages before reducing the measurements to a shared grid. Each training patch supplies six targets, the mean absolute deviation and root mean square deviation at each scale. A neural network predicts the mean and uncertainty of the log measurements from nearby colors and gradients. We fit a separate network per resolution for 1,400 updates each.
+
+We average standardized errors over a three by three neighborhood. A peak must exceed the maximum for that score on healthy validation images. From the peak we follow connected cells reaching 30% of its score. We compare this with applying the same procedure directly to fine texture. For agreement we use the average standardized error across all six measurements in original images and the finest mean absolute deviation error in reduced images. When both outlines share pixels we take their union. Every method preserves all earlier nonempty predictions.
+
+| Breakfast box method | Mean structural Dice (%) | Photos with overlap out of 90 | Healthy alarms out of 102 |
+|---|---:|---:|---:|
+| Previous | 41.94 / 41.73 | 51 / 50 | 0 / 0 |
+| Reduced raw detail | 41.94 / 41.73 | 51 / 50 | 2 / 2 |
+| Reduced average error | 42.01 / 41.79 | 52 / 51 | 0 / 1 |
+| Reduced fine error | 43.44 / 43.99 | 54 / 55 | 0 / 1 |
+| Original raw detail | 41.94 / 41.73 | 51 / 50 | 2 / 2 |
+| Original average error | 43.51 / 43.19 | 54 / 53 | 0 / 1 |
+| Original fine error | 42.84 / 42.64 | 53 / 52 | 0 / 0 |
+| Agreement | 43.50 / 43.20 | 54 / 53 | 0 / 0 |
+
+Pairs show seeds 42 and 7. Both runs gained images 000, 006 and 022. The result on 006 illustrates why coverage alone is insufficient. We recovered just 516 / 444 of its 14,560 annotated pixels. On 009 the two networks agreed on the wrong area and added 416 / 448 false pixels. At seed 7 agreement discarded two true detections compared with the reduced fine score alone. The tradeoff avoided one healthy alarm. There is no consistent advantage to original resolution alone.
+
+A second collection reproduced the individual controls' threshold decisions and pixel counts despite small floating point differences. We retrained with only healthy descriptors and checked live inference against the [count-based audit](normal_parts/native_surface_results.py) on all 143 / 144 breakfast boxes with empty prior masks. The audit reconstructs the union from both predictions and their intersection. The other four products reuse earlier counts. The choice of scores and agreement rule reflects feedback from these test images. Region selection and the outline rule remain hand-designed.
+
+```bash
+out=$(mktemp)
+python -m normal_parts.native_surface --archives .. "${roots[@]}" > "$out"
+python -m normal_parts.native_surface_results --archive "$out" "${roots[@]}"
+python -m normal_parts.native_surface_results "${roots[@]}"
+python -m unittest tests.test_native_surface tests.test_surface_slit tests.test_surface_indent tests.test_surface_agreement tests.test_detail_scale
+```
