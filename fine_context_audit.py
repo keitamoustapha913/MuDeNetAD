@@ -27,6 +27,32 @@ def check_growth(results):
                 raise ValueError("Region counts violate containment")
 
 
+def check_expectation(base, report):
+    estimates = {"location", "surround", "mixture"}
+    expected = (
+        {"residual", "scaled", "likelihood", "mixture"}
+        if "ranking" in report
+        else estimates
+    )
+    if set(report["mse"]) != estimates or any(
+        set(report[k]) != expected for k in report if k != "mse"
+    ):
+        raise ValueError("Incomplete color prediction comparison")
+    if any(not math.isfinite(mse) or mse < 0 for mse in report["mse"].values()):
+        raise ValueError("Invalid healthy error")
+    for peak, grow in report["limits"].values():
+        if not all(map(math.isfinite, (peak, grow))) or grow > peak:
+            raise ValueError("Invalid prediction diagnostics")
+    count = sum(key.startswith("structural_anomalies/") for key in base)
+    for row in report.get("ranking", {}).values():
+        if (
+            row["n"] != count
+            or not 0 <= row["peak_hits"] <= count
+            or not 0 <= row["best_mean"] <= 100
+        ):
+            raise ValueError("Invalid ranking summary")
+
+
 def verify(base, report):
     if set(report) == {"limits", "positive", "total", "results"}:
         expected = {"peak", "mass", "learned"}
@@ -37,6 +63,12 @@ def verify(base, report):
             or not 0 < report["positive"] < report["total"]
         ):
             raise ValueError("Invalid proposal comparison")
+        results = report["results"]
+    elif set(report) in (
+        {"limits", "mse", "results"},
+        {"limits", "mse", "results", "ranking"},
+    ):
+        check_expectation(base, report)
         results = report["results"]
     elif set(report) == {"limits", "results"}:
         expected = {"raw", "neighbors", "edges"}

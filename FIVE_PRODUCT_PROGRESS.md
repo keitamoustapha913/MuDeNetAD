@@ -13,6 +13,21 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Integrated inspector at seed 7
+
+The [completed comparison](PAIRED_LIVE.md#full-five-product-comparison-at-seed-7) checks the learned material, divider and attachment changes together. The final column counts damaged photos where the inspector missed the marked area entirely.
+
+| Product | Logical Dice | Structural Dice | Combined Dice | Mean structural Dice per photo | Physical misses |
+|---|---:|---:|---:|---:|---:|
+| Juice bottle | 87.83% | 86.84% | 87.70% | 77.64% | 3/94 |
+| Breakfast box | 92.03% | 89.44% | 91.39% | 66.51% | 7/90 |
+| Screw bag | 92.79% | 85.52% | 92.65% | 76.27% | 5/82 |
+| Pushpins | 94.36% | 85.36% | 94.22% | 80.89% | 0/81 |
+| Splicing connectors | 95.94% | 89.25% | 95.58% | 73.15% | 4/85 |
+| **All products** | **92.68%** | **88.60%** | **92.28%** | **74.79%** | **19/432** |
+
+All 15 pooled targets passed. The changes improved 24 logical outlines and worsened four. Physical outlines stayed unchanged. Large defects carry more weight in pooled Dice. The breakfast box scores show how this can hide trouble with individual defects. [Small patch experiments](TILE_EXPECTATION.md) have yet to resolve those misses. Training uses good examples, while development has used feedback from benchmark failures. Performance on unseen products remains open.
+
 ## Latest five-product replay
 An [optional boundary review](MATERIAL_BOUNDARY_REVIEW.md) improved the isolated outline on breakfast box 080. The baseline table below excludes that experiment.
 
