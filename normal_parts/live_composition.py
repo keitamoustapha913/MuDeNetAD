@@ -55,6 +55,7 @@ from .live_surface import Surface
 from .live_texture import fit_texture
 from .material_insert import Insert
 from .material_marks import Marks
+from .mixture_footprint import MixtureFootprints
 from .mobile_counts import gray_image
 from .path_scratch import Scratch
 from .span_intrusion import Intrusion
@@ -243,6 +244,7 @@ class Composition:
         wide_marks=True,
         mark_outlines=True,
         revisit_marks=True,
+        mixture_footprints=True,
         aligned_marks=False,
         scratch_context=True,
         insert_context=True,
@@ -489,6 +491,10 @@ class Composition:
             )
             if marks is not None:
                 checks.append(marks.fill)
+        if mixture_footprints:
+            footprints = MixtureFootprints.fit(train, valid, seed)
+            if footprints is not None:
+                checks.append(footprints.predict)
         return cls(tuple(checks))
 
     def predict(self, image, prior):

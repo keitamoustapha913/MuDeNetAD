@@ -527,6 +527,20 @@ def exposure_rows(rows, report):
     return rows
 
 
+def footprint_rows(rows, report):
+    """Only update archived warnings that match the original whole region."""
+    for name, changes in report.items():
+        if name not in rows:
+            continue
+        for key, (old, new) in changes.items():
+            n, masks = rows[name][key]
+            if n != old[0] or n != new[0]:
+                raise ValueError(f"{name}/{key}: footprint annotation mismatch")
+            if [n, *masks[-1]] == old:
+                rows[name][key] = n, [masks[-1], new[1:]]
+    return rows
+
+
 def intrusion_rows(rows, report):
     for name, record in report.items():
         if record is None:
@@ -578,6 +592,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-wide-marks", action="store_true")
     parser.add_argument("--without-mark-outlines", action="store_true")
     parser.add_argument("--without-mark-revisit", action="store_true")
+    parser.add_argument("--without-mixture-footprints", action="store_true")
     parser.add_argument("--aligned-marks", action="store_true")
     parser.add_argument("--without-scratch-context", action="store_true")
     parser.add_argument("--without-decoder", action="store_true")
@@ -635,6 +650,7 @@ if __name__ == "__main__":
         wide_marks=not args.without_wide_marks,
         mark_outlines=not args.without_mark_outlines,
         revisit_marks=not args.without_mark_revisit,
+        mixture_footprints=not args.without_mixture_footprints,
         aligned_marks=args.aligned_marks,
         scratch_context=not args.without_scratch_context,
         insert_context=not args.without_insert_context,
@@ -823,4 +839,6 @@ if __name__ == "__main__":
         else:
             report = "mark_revisit"
         expected = intrusion_rows(expected, read(report)[str(args.seed)])
+    if not args.without_mixture_footprints:
+        expected = footprint_rows(expected, read("mixture_footprint")[str(args.seed)])
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))
