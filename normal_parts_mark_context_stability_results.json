@@ -1,0 +1,42 @@
+{
+  "original": {
+    "1": {
+      "groups": 11,
+      "healthy_alarm": 1,
+      "hit": 9,
+      "extra": 2
+    },
+    "3": {
+      "groups": 165,
+      "healthy_alarm": 0,
+      "hit": 156,
+      "extra": 9
+    },
+    "5": {
+      "groups": 462,
+      "healthy_alarm": 0,
+      "hit": 462,
+      "extra": 0
+    }
+  },
+  "additional": {
+    "1": {
+      "groups": 13,
+      "healthy_alarm": 2,
+      "hit": 10,
+      "extra": 0
+    },
+    "3": {
+      "groups": 286,
+      "healthy_alarm": 11,
+      "hit": 255,
+      "extra": 0
+    },
+    "5": {
+      "groups": 1287,
+      "healthy_alarm": 0,
+      "hit": 1242,
+      "extra": 0
+    }
+  }
+}

@@ -7,7 +7,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from .mark_context import SurfaceContext, rings
+from .mark_context import ContextVote, SurfaceContext, rings
 from .mark_contrast import proposals
 from .mark_frame import MarkFrame, rotate
 from .material_marks import discover
@@ -107,10 +107,10 @@ class RepeatedError:
     support: float
     frame: MarkFrame | None = None
     footprint_mode: str = "aligned"
-    context: SurfaceContext | None = None
+    context: SurfaceContext | ContextVote | None = None
 
     @classmethod
-    def fit(cls, train, valid, seed, *, align=True, context=False):
+    def fit(cls, train, valid, seed, *, align=True, context=False, vote=True):
         if not len(train) or not len(valid):
             return None
         frame = MarkFrame.fit(train) if align else None
@@ -141,7 +141,8 @@ class RepeatedError:
         detector.limit = max(peaks)
         detector.support = float(np.quantile(peaks, 0.9))
         if context:
-            detector.context = SurfaceContext.fit(
+            method = ContextVote if vote else SurfaceContext
+            detector.context = method.fit(
                 np.concatenate(profiles), np.concatenate(held), seed
             )
         return detector

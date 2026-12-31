@@ -26,18 +26,21 @@ class Isolated:
         return rotate(mask, -turns)
 
 
-def audit(root, seed):
+def audit(root, seed, *, single=False):
     detector = RepeatedError.fit(
         load_normals(root / "train/good"),
         load_normals(root / "validation/good"),
         seed,
         context=True,
+        vote=not single,
     )
     if detector is None or detector.context is None:
         return None
     counts = measure(root, Isolated(detector))
     return {
-        "limit": detector.context.limit,
+        "limit": detector.context.limit
+        if single
+        else [m.limit if m else None for m in detector.context.members],
         "photos": len(counts),
         "proposals": {k: v for k, v in counts.items() if v[2]},
     }
@@ -47,10 +50,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", type=int)
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument("--single", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     for root in args.roots:
         print(
-            json.dumps([root.name, audit(root, args.seed)], allow_nan=False), flush=True
+            json.dumps(
+                [root.name, audit(root, args.seed, single=args.single)], allow_nan=False
+            ),
+            flush=True,
         )

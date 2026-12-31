@@ -40,12 +40,12 @@ All 15 pooled thresholds held in the replay. Only breakfast boxes qualified for 
 
 ## Reproduction
 
-Use the environment and ordered roots in [the five-product setup](LIVE_INVENTORY.md). The first command measures the context check on its own. The second compares complete predictions with the recorded counts. Add `--without-mark-context` to the second command for the previous detector.
+Use the environment and ordered roots in [the five-product setup](LIVE_INVENTORY.md). The first command measures the original single model on its own. The live detector now uses [candidate voting](MARK_CONTEXT_STABILITY.md). The second compares complete predictions with the recorded counts. Add `--without-mark-context` to the second command for the previous detector.
 
 ```bash
 for seed in 42 7
 do
-    python -m normal_parts.mark_context_check "$seed" "${roots[@]}"
+    python -m normal_parts.mark_context_check "$seed" "${roots[@]}" --single
     python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
 done
 python -m unittest tests.test_mark_context tests.test_mark_prediction

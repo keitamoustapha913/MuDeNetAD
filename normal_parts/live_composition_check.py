@@ -872,5 +872,7 @@ if __name__ == "__main__":
     if not args.without_repeated_error:
         expected = intrusion_rows(expected, read("mark_direction")[str(args.seed)])
         if not args.without_mark_context:
-            expected = intrusion_rows(expected, read("mark_context")[str(args.seed)])
+            expected = intrusion_rows(
+                expected, read("mark_context_vote")[str(args.seed)]
+            )
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

@@ -67,8 +67,18 @@ def outline(image, hit, background):
     return labels == labels[y, x]
 
 
+class SurfaceMask:
+    def mask(self, image, hits, area):
+        result = np.zeros_like(area, dtype=bool)
+        if hits:
+            f = rings(image, hits)
+            for i in np.flatnonzero(self.accept(f)):
+                result |= outline(image, hits[i], backdrop(f)[i])
+        return result & area
+
+
 @dataclass
-class SurfaceContext:
+class SurfaceContext(SurfaceMask):
     net: nn.Module
     mean: torch.Tensor
     scale: torch.Tensor
@@ -112,10 +122,26 @@ class SurfaceContext:
     def scores(self, features):
         return self.logits(features) * contrast(features)
 
-    def mask(self, image, hits, area):
-        result = np.zeros_like(area, dtype=bool)
-        if hits:
-            f = rings(image, hits)
-            for i in np.flatnonzero(self.scores(f) > self.limit):
-                result |= outline(image, hits[i], backdrop(f)[i])
-        return result & area
+    def accept(self, features):
+        return self.scores(features) > self.limit
+
+
+@dataclass
+class ContextVote(SurfaceMask):
+    """Vote on each candidate before drawing any pixels."""
+
+    members: tuple
+
+    @classmethod
+    def fit(cls, train, valid, seed):
+        if len(train) < 2 or not len(valid):
+            return None
+        models = tuple(
+            SurfaceContext.fit(train, valid, seed + offset) for offset in range(5)
+        )
+        return cls(models) if sum(m is not None for m in models) >= 3 else None
+
+    def accept(self, features):
+        # A model without a positive calibration limit cannot cast a vote.
+        votes = [m.accept(features) for m in self.members if m is not None]
+        return np.sum(votes, axis=0) > len(self.members) // 2

@@ -5,6 +5,7 @@ import numpy as np
 import torch
 
 from normal_parts import mark_context as mc
+from normal_parts.mark_context_stability import evaluate
 from normal_parts.mark_prediction import RepeatedError
 
 
@@ -21,6 +22,36 @@ class SurfaceContextTests(unittest.TestCase):
         torch.testing.assert_close(original, batch)
         torch.testing.assert_close(shuffled[:, :7], batch[:, :7])
         torch.testing.assert_close(shuffled[:, 7:], batch[:, 7:].roll(1, 0))
+
+    def test_vote_requires_a_majority_at_the_same_point(self):
+        members = []
+        for votes in ([True, False], [True, False], [False, True], [False, True]):
+            member = Mock()
+            member.accept.return_value = np.array(votes)
+            members.append(member)
+        split = mc.ContextVote((*members, None))
+        self.assertFalse(split.accept(None).any())
+        majority = mc.ContextVote((*members, members[0]))
+        np.testing.assert_array_equal(majority.accept(None), [True, False])
+
+    def test_invalid_fits_do_not_reduce_the_majority(self):
+        with patch.object(
+            mc.SurfaceContext, "fit", side_effect=[Mock(), None, None, Mock(), None]
+        ) as fit:
+            self.assertIsNone(mc.ContextVote.fit([1, 2], [3], 12))
+        self.assertEqual([c.args[2] for c in fit.call_args_list], list(range(12, 17)))
+
+    def test_stability_counts_healthy_alarms_and_stray_candidates_separately(self):
+        scores = np.array([[2, 2, 0], [1, 2, 0], [0, 0, 2], [0, 2, 0], [0, 2, 2]])
+        stats = evaluate(
+            scores, np.array(["good", "x", "x"]), np.array([False, True, False]), "x"
+        )
+        self.assertEqual(
+            stats["1"], {"groups": 5, "healthy_alarm": 1, "hit": 4, "extra": 2}
+        )
+        self.assertEqual(
+            stats["5"], {"groups": 1, "healthy_alarm": 0, "hit": 1, "extra": 0}
+        )
 
     def test_contrast_and_empty_proposals(self):
         profile = mc.rings(self.image, [self.hit])
