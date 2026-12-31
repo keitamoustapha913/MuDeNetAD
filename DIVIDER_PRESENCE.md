@@ -50,3 +50,15 @@ Use the same ordered roots as above. The first command summarizes the archive. T
 python -B -m divider_live 42
 python -B -m divider_live 42 --index 3 --verify "${roots[@]}"
 ```
+
+### Second full tray fit
+
+The [seed 7 measurements](divider_live_7.txt) cover all 310 trays. The same 13 logical counts changed, with improvements on the same eleven photos. Photo 063 fell from 82.90% to 81.37% and 067 from 87.75% to 78.44%. The 138 healthy trays stayed clear. Structural counts did not change. Use `python -B -m divider_live 7` for the summary, or append `--index 3 --verify "${roots[@]}"` for a fresh fit.
+
+| Seed 7 | Previous replay | Fresh replacement |
+|---|---:|---:|
+| Pooled logical Dice | 94.23% | 94.36% |
+| Mean logical Dice | 87.41% | 89.65% |
+| Pooled structural Dice | 85.36% | 85.36% |
+| Pooled combined Dice | 94.09% | 94.22% |
+| Mean combined Dice per defective photo | 84.34% | 85.52% |
