@@ -18,6 +18,48 @@ METHODS = tuple(
 ) + ("cross_training", "paired", "fallback")
 
 
+def apply_run(rows, run, offset):
+    """Validate a surface experiment and fill four empty prediction columns."""
+    limits = run["limits"]
+    if (
+        len(limits) != 6
+        or not all(map(math.isfinite, limits))
+        or not run["images"].keys() <= rows.keys()
+    ):
+        raise ValueError("Invalid surface calibration")
+    for key, (total, peaks, options) in run["images"].items():
+        t, masks = rows[key]
+        if (
+            total != t
+            or len(peaks) != 6
+            or not all(map(math.isfinite, peaks))
+            or len(options) != 2
+            or not any(options)
+        ):
+            raise ValueError("Invalid surface record")
+        for j, pair in enumerate(options):
+            above = any(peaks[k] > limits[k] for k in range(3 * j, 3 * j + 3))
+            if above != (pair is not None):
+                raise ValueError("Surface threshold mismatch")
+            if pair is None:
+                continue
+            if len(pair) != 2:
+                raise ValueError("Missing surface outline")
+            last_h = last_a = 0
+            for w, (h, a) in enumerate(pair):
+                if (
+                    type(h) is not int
+                    or type(a) is not int
+                    or not 0 <= h <= min(t, a)
+                    or a > 640**2
+                    or not 0 <= h - last_h <= a - last_a
+                ):
+                    raise ValueError("Invalid nested outlines")
+                last_h, last_a = h, a
+                if masks[0][1] == 0:
+                    masks[offset + 2 * j + w] = [h, a]
+
+
 def compare(base, plain, indent, partners, seed):
     rows = {k: (t, [m[-1]] * (len(METHODS) + 1)) for k, (t, m) in base.items()}
     if len({r is None for r in (plain, indent, partners)}) > 1:
@@ -26,44 +68,7 @@ def compare(base, plain, indent, partners, seed):
         return rows
     for i, record in enumerate((plain, indent, partners)):
         run = record[str(PARTNERS[seed] if i == 2 else seed)]
-        limits = run["limits"]
-        if (
-            len(limits) != 6
-            or not all(map(math.isfinite, limits))
-            or not run["images"].keys() <= base.keys()
-        ):
-            raise ValueError("Invalid surface calibration")
-        for key, (total, peaks, options) in run["images"].items():
-            t, masks = rows[key]
-            if (
-                total != t
-                or len(peaks) != 6
-                or not all(map(math.isfinite, peaks))
-                or len(options) != 2
-                or not any(options)
-            ):
-                raise ValueError("Invalid surface record")
-            for j, pair in enumerate(options):
-                above = any(peaks[k] > limits[k] for k in range(3 * j, 3 * j + 3))
-                if above != (pair is not None):
-                    raise ValueError("Surface threshold mismatch")
-                if pair is None:
-                    continue
-                if len(pair) != 2:
-                    raise ValueError("Missing surface outline")
-                last_h = last_a = 0
-                for w, (h, a) in enumerate(pair):
-                    if (
-                        type(h) is not int
-                        or type(a) is not int
-                        or not 0 <= h <= min(t, a)
-                        or a > 640**2
-                        or not 0 <= h - last_h <= a - last_a
-                    ):
-                        raise ValueError("Invalid nested outlines")
-                    last_h, last_a = h, a
-                    if masks[0][1] == 0:
-                        masks[1 + 4 * i + 2 * j + w] = [h, a]
+        apply_run(rows, run, 1 + 4 * i)
     for _, masks in rows.values():
         # Require both classifiers to flag the photo. Keep the primary outline.
         for j, name in enumerate(("plain_texture_tight", "partner_texture_tight"), -3):

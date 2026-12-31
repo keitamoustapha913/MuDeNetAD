@@ -2611,3 +2611,25 @@ python -m normal_parts.path_palette "${roots[@]}" | cmp - normal_parts_path_pale
 python -m normal_parts.path_palette_results "${roots[@]}"
 python -m unittest tests.test_path_palette tests.test_path_student tests.test_straight_detail
 ```
+
+## Learning from simulated splits
+
+Several missed breakfast boxes showed narrow cuts on fruit. We [simulated curved openings](normal_parts/surface_slit.py) on healthy 80-pixel crops with tapered ends, a bright rim and a darker or recolored interior. The surface network learned to predict the opening and rim. We reused the earlier smooth material selection and calibrated three averaging scales on healthy validation images. Only breakfast boxes qualified. The new stage fills empty predictions and leaves earlier detections intact.
+
+| Breakfast box method | Mean structural Dice (%) | Photos with overlap out of 90 | Healthy alarms out of 102 |
+|---|---:|---:|---:|
+| Previous | 41.08 / 40.85 | 50 / 49 | 0 / 0 |
+| Neural, tight | 41.94 / 41.73 | 51 / 50 | 0 / 0 |
+| Neural, wide | 44.01 / 41.65 | 54 / 50 | 1 / 1 |
+| With texture, tight | 41.36 / 42.94 | 51 / 53 | 0 / 2 |
+| With texture, wide | 42.09 / 42.81 | 52 / 53 | 0 / 2 |
+
+Pairs show seeds 42 and 7. We retained the tight neural outline after comparing these results. It uses the connected region above zero in the 15-pixel averaged scores around the strongest relative peak. The wide version lowers the cutoff to −1.5. Both tight neural runs recovered only image 021, a ring-shaped object beside the fruit, with 77.3% and 79.3% Dice. The experiment therefore gives little evidence of a reliable improvement on fruit cuts. Wider outlines flagged healthy photo 053 in both runs.
+
+The two independent breakfast box collections matched exactly. The [five-product recount](normal_parts/surface_slit_results.py) reuses previous counts and verifies the new threshold decisions and nested outlines. Both runs passed all 15 pooled targets and kept all 575 healthy photos clear. These are retrospective comparisons. The synthetic shape, choice of smooth region and decision to retain tight outlines reflect engineering choices informed by benchmark errors.
+
+```bash
+python -m normal_parts.surface_slit "${roots[@]}" | cmp - normal_parts_surface_slit_results.json
+python -m normal_parts.surface_slit_results "${roots[@]}"
+python -m unittest tests.test_surface_slit tests.test_surface_indent tests.test_surface_agreement tests.test_path_palette
+```

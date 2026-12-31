@@ -15,16 +15,16 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Standalone experiment with learned components and engineered checks
 
-**Both training runs cleared all 15 pooled targets** in the [color-based path experiment](SHARED_COMPLETION.md#discovering-a-path-from-color-variation). Each product exceeded 80% logical Dice, 85% structural Dice and 80% combined Dice. Pairs show primary seeds 42 and 7, with partners 13 and 91 for the local color and surface checks. The evaluation uses saved pixel counts from earlier stages and new measurements for the latest changes.
+**Both training runs cleared all 15 pooled targets** in the [simulated split experiment](SHARED_COMPLETION.md#learning-from-simulated-splits). Each product exceeded 80% logical Dice, 85% structural Dice and 80% combined Dice. Pairs show primary seeds 42 and 7, with partners 13 and 91 for the local color and surface checks. The evaluation uses saved pixel counts from earlier stages and new measurements for the latest changes.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Mean structural Dice per damaged photo (%) |
 |---|---:|---:|---:|---:|
 | Juice bottle | 88.50 / 87.83 | 86.25 / 86.26 | 88.21 / 87.63 | 69.69 / 70.40 |
-| Breakfast box | 88.90 / 88.98 | 87.17 / 87.15 | 88.49 / 88.54 | 41.08 / 40.85 |
+| Breakfast box | 88.90 / 88.98 | 87.18 / 87.16 | 88.49 / 88.55 | 41.94 / 41.73 |
 | Screw bag | 90.95 / 88.95 | 85.19 / 85.52 | 90.84 / 88.88 | 75.80 / 76.27 |
 | Pushpins | 94.16 / 94.23 | 85.16 / 85.36 | 94.02 / 94.09 | 80.65 / 80.89 |
 | Splicing connectors | 95.55 / 95.64 | 88.09 / 87.90 | 95.16 / 95.24 | 62.14 / 61.87 |
-| **All five** | **91.42 / 90.67** | **86.93 / 86.92** | **90.99 / 90.31** | **65.46 / 65.65** |
+| **All five** | **91.42 / 90.67** | **86.93 / 86.93** | **90.99 / 90.31** | **65.64 / 65.83** |
 
 **Mean logical Dice now exceeds 80% for every product at both seeds.** Here each defective photo carries equal weight. A photo counts as located if the prediction overlaps even one defective pixel, so the last column measures coverage alone.
 
@@ -81,7 +81,7 @@ We then used the old tracker to mark wire centers in healthy training photos. A 
 
 We replaced the old training labels too. Colors shared by most photos tend to belong to the background. A color that appears more often in one photo can reveal its wire. We used those estimates to train both networks again. They still located 67 damaged connectors in each run, while mean logical Dice per connector fell by 0.19 / 0.14 percentage points. The system still uses rules to find the two connector ends.
 
-Pooled Dice gives large defects more influence. Across the five products, predictions touched 358 / 357 of 432 physical defects and 552 / 550 of 561 logical cases. Neither run flagged a healthy photo with the selected cutoff. The runs missed 40 / 41 of 90 damaged breakfast boxes. For screw bags, 6 / 7 logical cases out of 137 had no overlap.
+Pooled Dice gives large defects more influence. Across the five products, predictions touched 359 / 358 of 432 physical defects and 552 / 550 of 561 logical cases. Neither run flagged a healthy photo with the selected cutoff. The runs missed 39 / 40 of 90 damaged breakfast boxes. For screw bags, 6 / 7 logical cases out of 137 had no overlap.
 
 The narrowest pass was 85.1625% structural Dice on pushpins. The team used test errors to guide development. An independent evaluation is still needed. The standalone experiment includes hand-designed geometry and thresholds, and the longer-term goal of learning these decisions from normal images remains open.
 
