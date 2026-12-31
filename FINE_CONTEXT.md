@@ -34,3 +34,5 @@ done
 python -B -m fine_context_audit five_fresh_42.txt paired_fresh_7.txt fine_context_42.txt.xz fine_context_7.txt.xz
 python -B -m unittest tests.test_fine_context tests.test_zone_capacity
 ```
+
+The [healthy patch and ranking study](FINE_RANKING.md) examines why most damaged photos still have no alarm.
