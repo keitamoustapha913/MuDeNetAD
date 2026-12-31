@@ -13,6 +13,23 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Following overlapping connections
+
+The [learned material classifier](PATH_MATERIAL.md) recovered the last logical connector misses in both runs. Mean logical Dice on the 108 connector photos rose from 84.53% / 84.85% to 85.28% / 86.37%. Only connectors qualified. All 15 pooled thresholds passed in both replays, with zero alarms on 575 healthy photos. The remaining logical miss in run 7 is a screw bag. Structural predictions stayed unchanged.
+
+| Five products | Run 42 | Run 7 |
+|---|---:|---:|
+| Logical photos with any overlap | 561/561 | 560/561 |
+| Structural photos with any overlap | 382/432 | 381/432 |
+| Pooled logical Dice | 92.19% | 91.73% |
+| Pooled structural Dice | 88.17% | 88.19% |
+| Pooled combined Dice | 91.80% | 91.38% |
+| Mean logical Dice per logical photo | 86.64% | 86.29% |
+| Mean structural Dice per damaged photo | 69.63% | 69.71% |
+| Mean combined Dice per defective photo | 79.24% | 79.08% |
+
+These results use archived earlier predictions summarized as pixel counts. Benchmark failures influenced the design. Overlap means at least one correct pixel.
+
 ## Recognizing misplaced item crops
 
 The [learned placement check](ITEM_ALIGNMENT.md) replaces the fixed central square in an experimental film inspector. Across 558 simulated overlays on 62 healthy photos, it accepted 514 of 517 detectable changes, up from 469. Mean simulated Dice rose from 77.49% to 85.28%. Both trained versions preserved the overlap and predicted area for every photo in both five-product replays. Only breakfast boxes qualified. The real-image results below are unchanged.

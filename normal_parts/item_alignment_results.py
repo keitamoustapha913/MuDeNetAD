@@ -84,7 +84,7 @@ def compare(items, original, record):
     return result
 
 
-def report(truth, records, seed):
+def product_rows(truth, records, seed):
     if records.keys() != truth.keys():
         raise ValueError("Unexpected product set")
 
@@ -93,7 +93,11 @@ def report(truth, records, seed):
 
     inputs = previous.prior.product_rows(truth, archive("item_detail"), seed)
     old = archive("item_film")
-    data = {p: compare(items, old[p], records[p]) for p, items in inputs.items()}
+    return {p: compare(items, old[p], records[p]) for p, items in inputs.items()}
+
+
+def report(truth, records, seed):
+    data = product_rows(truth, records, seed)
     changes = {
         p: [sum(v[0] != v[j] for _, v in items.values()) for j in (1, 2)]
         for p, items in data.items()
