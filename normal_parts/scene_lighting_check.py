@@ -17,18 +17,20 @@ from .logical_scan_check import count
 from .scene_lighting import Lighting, perturb
 
 
-def measure(train, valid, test, seed, predict=None):
-    rng = np.random.default_rng(1259)
-    learned = Lighting.fit(train, valid, seed)
-    uniform = Lighting.fit(train, valid, seed, uniform=True)
-    records = {k: {} for k in ("original", "shifted", "uniform", "learned")}
+def measure(train, valid, test, seed, predict=None, gain_seed=1259):
+    rng = np.random.default_rng(gain_seed)
+    adaptive, (learned, uniform), selected = Lighting.select(train, valid, seed)
+    records = {k: {} for k in ("original", "shifted", "uniform", "learned", "adaptive")}
     errors = []
     changed = []
+    adapted = []
     for key, im, truth in test:
         a = rng.uniform(0.7, 1.3)
         edited = perturb(im, a)
         if learned.correction(im) != 1:
             changed.append(key)
+        if adaptive.correction(im) != 1:
+            adapted.append(key)
         errors.append(
             [
                 abs(a - y)
@@ -38,17 +40,23 @@ def measure(train, valid, test, seed, predict=None):
                     learned.gain(edited),
                     uniform.correction(edited),
                     learned.correction(edited),
+                    adaptive.correction(edited),
                 )
             ]
         )
         if predict is not None:
             for name, img in zip(
-                records, (im, edited, uniform(edited), learned(edited)), strict=True
+                records,
+                (im, edited, uniform(edited), learned(edited), adaptive(edited)),
+                strict=True,
             ):
                 records[name][key] = count(predict(img), truth)
     result = {
         "photos": len(errors),
         "changes": changed,
+        "adaptive_changes": adapted,
+        "uniform_selected": bool(selected),
+        "adaptive_limit": adaptive.limit,
         "limit": learned.limit,
         "errors": np.mean(errors, 0).tolist(),
     }
@@ -84,6 +92,7 @@ if __name__ == "__main__":
     mode.add_argument("--inventory", action="store_true")
     mode.add_argument("--full", action="store_true")
     parser.add_argument("--seed", type=int, choices=[42, 7])
+    parser.add_argument("--gain-seed", type=int, default=1259)
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
@@ -102,6 +111,11 @@ if __name__ == "__main__":
             elif args.inventory:
                 predict = fit_mobile(train, valid, seed)
             result = measure(
-                train, valid, photos(root, predict is not None), seed, predict
+                train,
+                valid,
+                photos(root, predict is not None),
+                seed,
+                predict,
+                args.gain_seed,
             )
             print(root.name, seed, json.dumps(result, allow_nan=False), flush=True)

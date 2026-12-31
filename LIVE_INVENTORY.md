@@ -2041,3 +2041,33 @@ All 1,568 original photos and their altered copies were checked. The learned est
 The learned correction improved pooled logical Dice and reduced false alarms, but lost some overlap. Of the 13 / 17 cases losing overlap, 10 / 13 had previously triggered a broad 110,148-pixel warning. Some covered large real defects. Logical pixel precision rose from 68.45 / 62.73 to 87.93 / 88.08 percent, while recall fell from 48.35 / 51.20 to 45.39 / 49.54 percent. This isolated stage omits the other detectors and their later reviews. It cannot establish an improvement for the complete pipeline.
 
 Keep lighting correction experimental with `fit_scenes(roots, seed, lighting=True)`. The default remains off. Run `python -m normal_parts.scene_lighting_check "${roots[@]}"` for the first table, or `python -m normal_parts.scene_lighting_check --inventory "${roots[2]}"` for the second. Use `--full --seed 42` with all five roots for the full model comparison. Each metric array reports pooled Dice, mean Dice, overlapping photos and healthy warnings. Gain errors list the initial error, uniform and learned estimates, then both estimates after safeguards.
+
+## Choosing a brightness reference from healthy examples
+
+The learned lighting model changed 3 / 6 unaltered pushpin images at seeds 42 / 7. These structural photos were already brighter across much of the frame. The median estimated brightness also moved between healthy training and validation images. In a separate experiment, comparing intensity percentiles suppressed the six changes in one run but rejected useful corrections on screw bags. Selecting the best of those percentile checks by simulated validation error changed 17 unaltered tray photos. We dropped the percentile check.
+
+The adaptive option increases each candidate's correction threshold by the absolute difference between its median training and validation estimates. It tries both learned spatial weights and equal weights on the same simulated changes to healthy validation photos. It keeps the lower mean absolute error, preferring learned weights on ties. Neither product names nor defect annotations enter the choice. This is a calibrated choice between two engineered options.
+
+| Mean absolute multiplier error × 100 at seeds 42 / 7 | Earlier learned | Adaptive | Selected weights |
+|---|---:|---:|---|
+| Juice bottle | 5.15 / 5.06 | 5.36 / 5.20 | Learned |
+| Breakfast box | 11.57 / 11.47 | 4.77 / 4.77 | Equal |
+| Screw bag | 3.32 / 3.35 | 3.43 / 3.43 | Learned |
+| Pushpins | 5.75 / 5.66 | 5.20 / 5.20 | Equal |
+| Splicing connectors | 7.64 / 6.21 | 8.59 / 7.23 | Learned |
+| All 1,568 photos | 6.49 / 6.16 | 5.45 / 5.14 | |
+
+No unaltered input was changed by the adaptive option at either seed. The aggregate improvement mainly comes from breakfast boxes. On a second draw of brightness changes the aggregate error fell from 6.44 / 6.18 to 5.53 / 5.14. Both draws reuse the same underlying benchmark photographs. We checked both using in-memory image features, including separately altered copies for the two draws.
+
+### Compact inventory on the second draw
+
+| Screw bags at seeds 42 / 7 | Shifted | Earlier learned | Adaptive |
+|---|---:|---:|---:|
+| Logical pooled Dice (%) | 51.38 / 56.09 | 59.88 / 64.60 | 59.88 / 64.60 |
+| Combined pooled Dice (%) | 45.83 / 50.00 | 55.18 / 60.31 | 55.18 / 60.32 |
+| Overlap out of 219 defective photos | 61 / 74 | 61 / 62 | 61 / 61 |
+| Warnings out of 122 healthy photos | 8 / 8 | 1 / 1 | 1 / 1 |
+
+The first draw gave identical inventory overlap counts to the earlier lighting correction. On the second draw the only difference between corrections was structural 061 at seed 7. The earlier warning overlapped 40 of 11,782 annotated pixels and predicted 1,077 pixels. The adaptive option returned an empty mask. Improved brightness estimation does not establish a gain in full detector localization.
+
+Use `fit_scenes(roots, seed, lighting="adaptive")` to opt in. Boolean true retains the earlier learned correction and false remains the default. Run `python -m normal_parts.scene_lighting_check "${roots[@]}"` for the first draw. Add `--gain-seed 3724` for the second draw or use `--inventory "${roots[2]}"` in place of the five roots for the isolated inventory comparison. The sixth error entry is the adaptive result.

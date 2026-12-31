@@ -115,6 +115,8 @@ def fit_scenes(
     cores=True,
     learned_cores=True,
 ):
+    if lighting not in (True, False, "adaptive"):
+        raise ValueError("Unknown lighting mode")
     roots = list(roots)
     inventories = learn(roots, seed)
     models = [
@@ -134,7 +136,11 @@ def fit_scenes(
             train = load_normals(root / "train/good")
             valid = load_normals(root / "validation/good")
             if lighting:
-                scene.lighting = Lighting.fit(train, valid, seed)
+                scene.lighting = (
+                    Lighting.select(train, valid, seed)[0]
+                    if lighting == "adaptive"
+                    else Lighting.fit(train, valid, seed)
+                )
         if composition:
             if decoder and scene.inventory.layout is not None:
                 scene.inventory.layout = upgrade(scene.inventory.layout, valid, seed)

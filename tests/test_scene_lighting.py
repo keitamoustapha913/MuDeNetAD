@@ -67,3 +67,46 @@ class LightingTests(unittest.TestCase):
         np.testing.assert_equal(corrected, self.im)
         self.assertIs(scene.shortage.call_args.args[0], corrected)
         self.assertIs(scene.composition.predict.call_args.args[0], corrected)
+
+    def test_select_accounts_for_normal_shift_between_splits(self):
+        from unittest.mock import patch
+
+        train = [self.im] * 8
+        valid = [perturb(self.im, 1.04)] * 8
+        with patch(
+            "normal_parts.scene_lighting.weights",
+            return_value=(self.model.reference, self.uniform),
+        ):
+            selected, controls, index = Lighting.select(train, valid, 42)
+        self.assertEqual(index, 0)
+        self.assertAlmostEqual(controls[0].limit, 0.08, places=5)
+        self.assertAlmostEqual(selected.limit, 0.12, places=5)
+        shifted = perturb(self.im, 1.10)
+        self.assertIs(selected(shifted), shifted)
+        self.assertIsNot(controls[0](shifted), shifted)
+        np.testing.assert_equal(selected(perturb(self.im, 0.75)), self.im)
+
+    def test_choose_uniform_when_learned_weight_tracks_unstable_region(self):
+        from unittest.mock import patch
+
+        train = [self.im.copy() for _ in range(8)]
+        train[0][:2, :4] = 180
+        w = np.zeros(576, "f")
+        w[0] = 1
+        with patch(
+            "normal_parts.scene_lighting.weights",
+            return_value=(self.model.reference, w),
+        ):
+            selected, _, idx = Lighting.select(train, [self.im] * 24, 7)
+        self.assertEqual(idx, 1)
+        np.testing.assert_allclose(selected.weight, self.uniform)
+
+    def test_no_selection_without_validation(self):
+        with self.assertRaises(ValueError):
+            Lighting.select([self.im], [], 7)
+
+    def test_unknown_lighting_mode_rejected_before_training(self):
+        from normal_parts.live_scene import fit_scenes
+
+        with self.assertRaises(ValueError):
+            fit_scenes([], 42, lighting="misspelled")

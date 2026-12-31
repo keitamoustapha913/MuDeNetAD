@@ -72,6 +72,31 @@ class Lighting:
         )
         return cls(ref, w, limit * 2)
 
+    @classmethod
+    def select(cls, train, valid, seed):
+        """Allow for a shift between healthy splits and select on simulated gains."""
+        if not len(valid):
+            raise ValueError("Need healthy validation images")
+        ref, learned = weights(train, seed)
+        candidates = []
+        adjusted = []
+        for w in (learned, np.ones_like(learned) / len(learned)):
+            base, held = [
+                np.array([estimate(im, ref, w) for im in group])
+                for group in (train, valid)
+            ]
+            limit = 2 * max(abs(base - 1).max(), abs(held - 1).max())
+            drift = abs(np.median(base) - np.median(held))
+            candidates.append(cls(ref, w, float(limit)))
+            adjusted.append(cls(ref, w, float(limit + drift)))
+        rng = np.random.default_rng(116)
+        errors = np.zeros(len(adjusted))
+        for im, a in zip(valid, rng.uniform(0.7, 1.3, len(valid)), strict=True):
+            edited = perturb(im, a)
+            errors += np.abs([c.correction(edited) - a for c in adjusted])
+        index = int(errors.argmin())
+        return adjusted[index], candidates, index
+
     def gain(self, image):
         return estimate(image, self.reference, self.weight)
 
