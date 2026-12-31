@@ -218,6 +218,7 @@ class Composition:
         surfaces=True,
         texture=True,
         radial=True,
+        compact=True,
         outlines=True,
         context=True,
         relationships=True,
@@ -264,7 +265,11 @@ class Composition:
             checks.append(Surface.fit(train, valid, seed, variant).predict)
         if texture and (review := fit_texture(train, valid, seed)) is not None:
             checks.append(review)
-        if radial and (review := fit_radial(train, valid, seed, inventory)) is not None:
+        if (
+            radial
+            and (review := fit_radial(train, valid, seed, inventory, compact=compact))
+            is not None
+        ):
             checks.append(review)
         if outlines:
             checks.append(fit_outline(train, valid, seed))

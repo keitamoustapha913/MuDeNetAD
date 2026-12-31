@@ -11,6 +11,7 @@ from . import mobile_faint as faint
 from . import mobile_novelty as novelty
 from . import mobile_rim as rim
 from . import mobile_surround as surround
+from .compact_support import Support
 from .live_grid import restore
 from .live_mobile import gray
 from .mobile_counts import gray_image
@@ -152,13 +153,16 @@ def inspect_rim(im, pts, data, model, k):
     return None
 
 
-def fit_radial(train, valid, seed, inventory):
+def fit_radial(train, valid, seed, inventory, *, compact=True):
     views = balance.radial_views(train, valid, gray_image, gray, with_centers=True)
     if views is None:
         return None
     k, scale, margin, norm, _, sample, training, validation = views
     x, y = training[1], validation[1]
     model = balance.fit(x, y, k, seed)
+    support = (
+        Support.fit(train, inventory, k) if compact and model is not None else None
+    )
     edge = rim.fit(x, y, k, seed)
     unusual = fit_novelty(train, valid, training, validation, k, margin, scale)
     geometry = surround.geometry(train, gray_image, gray, radius_scale=2)
@@ -188,7 +192,14 @@ def fit_radial(train, valid, seed, inventory):
                 limits,
                 margin * scale,
             )
-            if (
+            replacement = (
+                support.propose(image)
+                if support is not None and mode == "normal" and prior.any()
+                else None
+            )
+            if replacement is not None:
+                prior = replacement
+            elif (
                 mode == "texture"
                 or (mode == "conflict" and not prior.any())
                 or (mode in ("normal", "extra") and surplus(image, prior, inventory, k))

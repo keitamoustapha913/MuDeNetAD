@@ -106,7 +106,19 @@ def texture_rows(rows, seed):
     return result
 
 
-def radial_rows(rows, seed):
+def review_compact(before, after, radial, candidates):
+    for key, (n, h, a) in candidates.items():
+        total, history = before[key]
+        if total != n or not 0 <= h <= min(n, a) or not 0 < a <= 640**2:
+            raise ValueError("Invalid compact support counts")
+        if history[-1][1] and radial["images"].get(key, [None])[0] == "normal":
+            after[key][1][-1] = [h, a]
+
+
+def radial_rows(rows, seed, *, compact=False):
+    footprints = read("compact_support")[str(seed)] if compact else None
+    if compact and footprints.keys() != rows.keys():
+        raise ValueError("Unexpected compact collections")
     chroma = read("mobile_chroma")
     counts = read("mobile_counts")[str(seed)]
     balance = read("mobile_balance")
@@ -125,7 +137,10 @@ def radial_rows(rows, seed):
             return None if row is None else row[str(seed)]
 
         items = mobile_chroma_results.extend(items, chroma[product], seed)
+        before = items
         items = mobile_balance_results.extend(items, select(balance), counts[product])
+        if compact and footprints[product] and select(balance) is not None:
+            review_compact(before, items, select(balance), footprints[product])
         items = mobile_chroma_results.extend(
             items, coating[product], seed, convex=False
         )
@@ -478,6 +493,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-lengths", action="store_true")
     parser.add_argument("--without-surfaces", action="store_true")
     parser.add_argument("--without-texture", action="store_true")
+    parser.add_argument("--without-compact", action="store_true")
     parser.add_argument("--without-radial", action="store_true")
     parser.add_argument("--without-outlines", action="store_true")
     parser.add_argument("--without-context", action="store_true")
@@ -515,6 +531,7 @@ if __name__ == "__main__":
         surfaces=not args.without_surfaces,
         texture=not args.without_texture,
         radial=not args.without_radial,
+        compact=not args.without_compact,
         outlines=not args.without_outlines,
         context=not args.without_context,
         relationships=not args.without_relationships,
@@ -552,7 +569,7 @@ if __name__ == "__main__":
     if not args.without_texture:
         expected = texture_rows(expected, args.seed)
     if not args.without_radial:
-        expected = radial_rows(expected, args.seed)
+        expected = radial_rows(expected, args.seed, compact=not args.without_compact)
     if not args.without_outlines:
         expected = finish_rows(expected, args.seed)
     if not args.without_lengths:
