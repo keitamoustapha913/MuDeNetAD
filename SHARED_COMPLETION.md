@@ -2467,3 +2467,32 @@ python -m normal_parts.surface_indent "${roots[@]}" --seeds 13 91 | cmp - normal
 python -m normal_parts.surface_indent_results "${roots[@]}"
 python -m unittest tests.test_surface_indent
 ```
+
+## Combining surface scores before choosing a location
+
+On damaged breakfast box 044 at seed 7 both shading models flagged the photo, yet their outlines had zero and 1,363 correct pixels respectively. The earlier rule kept the first outline. We tested whether combining the two maps **before** choosing the location would give a better result.
+
+The [new detector](normal_parts/surface_agreement.py) averages the two neural scores at each pixel, adds the existing texture score and measures peaks at three scales. Each scale must beat its own highest healthy validation response to qualify. The largest relative excess selects the location. The connected region above zero on the 15-pixel map supplies the outline, followed by the same dilation as before. If no outline survives, the ordinary corruption model supplies its tight texture-assisted mask. Earlier predictions from before the surface stage remain intact. The method uses the same two shading networks and ordinary model as the previous experiment.
+
+| Breakfast box comparison | Mean structural Dice (%) | Damaged photos with overlap | Healthy alarms |
+|---|---:|---:|---:|
+| Previous photo-level agreement | 40.20 / 39.00 | 49 / 47 | 0 / 0 |
+| Update only old paired predictions | 40.20 / 40.05 | 49 / 48 | 0 / 0 |
+| Also fill empty predictions | 41.01 / 40.66 | 50 / 49 | 0 / 0 |
+| Replace pairing with averaged scores and ordinary fallback | **41.08 / 40.85** | **50 / 49** | **0 / 0** |
+
+Pairs show seeds 42 and 7 with partners 13 and 91. On box 044 at seed 7 the new outline covered 1,360 of 1,420 defective pixels in 1,562 predicted pixels, giving 91.21% Dice. The other new structural overlaps were 053 at seed 42 and 031 at seed 7. Structural Dice fell slightly on two photos per seed. Logical box 044 gained overlap at seed 42, while logical box 045 fell from 51.94% to 40.89% at seed 7.
+
+The [audit](normal_parts/surface_agreement_results.py) also compares other proposals when available, retaining the previous output otherwise. Taking the lower network score with texture raised four healthy alarms at seed 7. Normalizing the average with texture by local healthy variation found more damaged photos but raised one / five healthy alarms. Always centering on the 15-pixel map fixed an artificial edge case in a unit test but gave the same structural scores for the selected method and reduced mean logical Dice at seed 42. We kept the multiscale search. These choices used test results.
+
+Only breakfast boxes qualified for this check. Both runs now locate some damage in 322 of 432 damaged photos across five products. Neither flagged any of the 575 healthy photos. All 15 pooled thresholds passed in both runs. We independently recomputed pooled and per-image scores for every variant from archived counts and repeated the full seed 42 multiscale collection byte for byte. The centered control reused the neural maps. Seed 7 was collected once. Earlier stages used saved counts. This retrospective comparison still needs blind validation.
+
+```bash
+for seed in 42 7; do
+  python -m normal_parts.surface_agreement "${roots[@]}" --seed "$seed" | cmp - "normal_parts_surface_agreement_${seed}.json"
+  python -m normal_parts.surface_agreement "${roots[@]}" --seed "$seed" --centered | cmp - "normal_parts_surface_centered_${seed}.json"
+done
+python -m normal_parts.surface_agreement_results "${roots[@]}"
+python -m normal_parts.surface_agreement_results "${roots[@]}" --centered
+python -m unittest tests.test_surface_agreement
+```
