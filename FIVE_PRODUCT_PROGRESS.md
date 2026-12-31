@@ -13,6 +13,22 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Reconstructing damaged rims
+
+The [edge reconstruction check](EDGE_AGREEMENT.md) recovered a missed chip and corrected a partial outline in both runs. Structural overlap on breakfast boxes reached 76 of 90. Mean structural Dice per damaged box rose from 62.08% / 61.84% to 63.66% / 63.43%. No other photograph changed.
+
+| Five products | Run 42 | Run 7 |
+|---|---:|---:|
+| Logical photos with any overlap | 561/561 | 561/561 |
+| Structural photos with any overlap | 403/432 | 402/432 |
+| Pooled logical Dice | 92.19% | 91.73% |
+| Pooled structural Dice | 88.42% | 88.44% |
+| Pooled combined Dice | 91.82% | 91.41% |
+| Mean structural Dice per damaged photo | 73.28% | 73.29% |
+| Mean combined Dice per defective photo | 80.83% | 80.72% |
+
+All 15 pooled thresholds passed in both replays. All 575 healthy photographs stayed clear. The edge networks were refit for both seeds. Earlier stages used archived counts. These measurements remain retrospective.
+
 ## Missing surface material
 
 The [surface loss experiment](ITEM_PEEL.md) restored one missed breakfast box in run 7. Both runs now touch the annotated damage on 75 of 90 damaged boxes. Mean structural Dice per damaged box is 62.08% / 61.84% for runs 42 / 7. The earlier outline for photo 064 remained in place in run 42. Every other photo stayed unchanged.

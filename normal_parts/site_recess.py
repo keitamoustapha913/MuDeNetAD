@@ -224,15 +224,14 @@ def displacement_check(model, images, seed=17):
     return np.array(counts)
 
 
-def image_check(model, images, seed=23):
-    """Cut an artificial notch from one edge and score the entire mask."""
+def notches(model, images, seed):
+    """Yield a synthetic notch and its pixel mask on each eligible image."""
     rng = np.random.default_rng(seed)
     shape = images[0].shape[:2]
     width, starts = _stretches(model, shape)
     if not starts:
-        return np.empty((0, 2))
+        return
     empty = np.zeros(shape, bool)
-    result = []
     for im in images:
         a = int(rng.choice(starts))
         damaged = im.copy()
@@ -258,8 +257,15 @@ def image_check(model, images, seed=23):
             if (gray(im) <= model.cut).any()
             else 0
         )
-        masks = model.options(damaged, empty)[1:3]
+        yield damaged, target
+
+
+def image_check(model, images, seed=23):
+    """Cut an artificial notch from one edge and score the entire mask."""
+    result = []
+    for damaged, target in notches(model, images, seed):
+        masks = model.options(damaged, np.zeros_like(target))[1:3]
         result.append(
             [200 * (out & target).sum() / (out.sum() + target.sum()) for out in masks]
         )
-    return np.asarray(result)
+    return np.asarray(result).reshape(-1, 2)
