@@ -10,7 +10,7 @@ The historical benchmark combines many experiments by reading saved counts. A co
 4. Two more checks look for a depleted material within a region and an unusually compact or empty arrangement across the photograph. The latter can mark the entire frame. Large masks strongly influence pooled Dice.
 5. The repeated array checks look for a regular lattice in the mean healthy image. On these five collections only the pushpin tray qualified. The detector learns normal occupancy, aligns repeated shapes and uses synthetic breaks to predict missing material. It also checks thin extensions, unfamiliar colors, fragment boundaries and bent paths.
 
-The source order matters for training the transferred scorer. No product names or annotated coordinates enter the prediction rules. The rules for selecting and combining these models are still engineered. All five collections have contributed to development.
+The [transferred scorer](SOURCE_ORDER.md) now uses the same training schedule when the collection paths are reordered. No product names or annotated coordinates enter the prediction rules. The rules for selecting and combining these models are still engineered. All five collections have contributed to development.
 
 ## Reproduction
 

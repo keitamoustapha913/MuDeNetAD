@@ -74,6 +74,15 @@ def examples(points):
     return evidence(memory, x), torch.tensor(y, dtype=torch.float32)
 
 
+def source_key(source):
+    """Canonicalize all inputs affecting sampling and gradient accumulation."""
+    data, target = source
+    return tuple(
+        (tuple(t.shape), str(t.dtype), t.detach().numpy().tobytes())
+        for t in (data.features, data.predictions, data.scale, target)
+    )
+
+
 class OccupancyNet(nn.Module):
     def __init__(self):
         super().__init__()
@@ -86,6 +95,13 @@ class OccupancyNet(nn.Module):
 
     def forward(self, features, predictions):
         return (self.logits(features).softmax(1) * predictions).sum(1)
+
+    @classmethod
+    def transfer(cls, sources, seed, steps=600):
+        """Keep the training schedule independent of source directory order."""
+        if not sources:
+            raise ValueError("Expected at least one source collection")
+        return cls.fit(sorted(sources, key=source_key), seed, steps)
 
     @classmethod
     def fit(cls, sets, seed, steps=600):

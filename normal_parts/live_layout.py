@@ -60,7 +60,7 @@ class Layout:
         memory = LayoutMemory.learn(rows["train"][:, :-1, :2])
         held = rows["val"][:, :-1, :2]
         predict, _ = experiment(
-            sources, seed, OccupancyNet.fit(sources, seed), memory, held
+            sources, seed, OccupancyNet.transfer(sources, seed), memory, held
         )
         guesses = predict(held[:, :-1])["calibrated"]
         limit = min(
