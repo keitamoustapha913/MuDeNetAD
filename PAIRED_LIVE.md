@@ -57,3 +57,16 @@ The second live run reproduced all 312 baseline triples from the seed 7 replay. 
 | Combined pooled Dice | 95.32% | 95.58% |
 
 Mean Dice on the 12 affected images rose from 81.28% to 91.68%. Both seeds improved ten outlines and reduced Dice on 038 and 046. All 119 healthy connectors remained clear and four physical defects still had zero overlap. Use seed 7 with the same five ordered roots and `--indices 4` to repeat. The two fits use the same test data, so consistency across initializations gives no independent test of generalization.
+
+## Breakfast boxes at seed 7
+
+The fresh run matched all 275 baseline pixel-count triples from the seed 7 replay. The absence review improved logical photographs 065 and 067. The displacement review improved 080, covering 15,902 of 17,754 annotated pixels compared with 1,806 previously. Combining both reviews preserved all three gains. Adding the divider and attachment checks made no further changes. The [three changed records](paired_live_box_7.txt) give the image key followed by baseline and combined counts in annotated, overlapping and predicted order.
+
+| Breakfast box metric | Base | Combined inspector |
+|---|---:|---:|
+| Logical pooled Dice | 91.57% | 92.03% |
+| Logical mean per image | 88.80% | 89.86% |
+| Structural pooled Dice | 89.44% | 89.44% |
+| Combined pooled Dice | 91.05% | 91.39% |
+
+All 102 healthy photographs stayed clear. Seven physical defects still had zero overlap. Use seed 7 with the same five ordered roots and `--indices 1` to repeat.
