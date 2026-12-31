@@ -1,6 +1,7 @@
 """Refine broad mobile inventory alarms without requiring a rectangular support mask."""
 
 from dataclasses import dataclass
+from typing import Protocol
 
 import cv2 as cv
 import torch
@@ -11,11 +12,16 @@ from travel_support import Support, discover
 from vacant_area import train
 
 
+class SpatialModel(Protocol):
+    def maps(self, image): ...
+
+
 @dataclass
 class TravelReview:
-    support: Support
+    support: SpatialModel
     occupancy: nn.Module
     largest_fraction: float
+    default_level: str = "0.001"
 
     @classmethod
     def fit(cls, images, seed):
@@ -26,6 +32,12 @@ class TravelReview:
             Support.learn(rows, seed),
             train(rows, seed),
             max(float(m.mean()) for _, m in rows),
+        )
+
+    @classmethod
+    def from_rows(cls, rows, seed, support, level):
+        return cls(
+            support, train(rows, seed), max(float(m.mean()) for _, m in rows), level
         )
 
     @torch.no_grad()
@@ -41,6 +53,10 @@ class TravelReview:
         occupied = self.occupied(image)
         return {k: m & ~occupied for k, m in fields.items()}
 
-    def predict(self, image, prior, level="0.001"):
+    def predict(self, image, prior, level=None):
         choices = self.options(image, int(prior.sum()))
-        return choices[level] if choices else prior
+        return (
+            choices[self.default_level if level is None else level]
+            if choices
+            else prior
+        )

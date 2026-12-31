@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Latest inventory review
+
+The [relative position experiment](TRAVEL_SUPPORT.md#extending-the-observed-range-to-nearby-edges) estimates where parts can move from intact examples. On each replay it improved 47 of 48 broad screw-bag warnings. Bag 113 regressed. The overall logical, structural and combined scores respectively were 93.76%, 88.58% and 93.23% for seed 42 and 93.66%, 88.60% and 93.15% for seed 7. Both retained all 15 pooled targets. The physical misses remain unchanged. The optional review uses the earlier inspector's warning area and re-estimates the outline from the image. These comparisons use the existing development benchmark.
+
 ## Missing inventory experiment
 
 The [optional occupancy review](VACANT_AREA.md) learns which parts are still present and removes them from broad missing-part warnings. The count replay raised screw-bag logical Dice from 92.85% to 95.58% at seed 42 and from 92.79% to 95.36% at seed 7. Pooled combined Dice across all five products reached 93.17% and 93.04%. All physical results stayed unchanged. The tables below retain the original integrated inspector for comparison.
