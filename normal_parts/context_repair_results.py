@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 
 from .distant_prediction_results import audit, summarize_methods
+from .read_report import read_report
 from .verified_pair_results import validate
 
 METHODS = (
@@ -79,7 +80,7 @@ def paired(rows, baseline, method):
 
 
 def run(root, archive):
-    data = json.loads(archive.read_text())
+    data = read_report(archive)
     old = json.loads(
         (root / "normal_parts_distant_prediction_results.json").read_text()
     )
@@ -133,6 +134,6 @@ if __name__ == "__main__":
         "archive",
         nargs="?",
         type=Path,
-        default=Path("normal_parts_context_repair_results.json"),
+        default=Path("normal_parts_context_repair_results.json.xz"),
     )
     print(json.dumps(run(Path("."), parser.parse_args().archive), allow_nan=False))

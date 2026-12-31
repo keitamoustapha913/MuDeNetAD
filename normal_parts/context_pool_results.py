@@ -117,7 +117,7 @@ def aggregate(items):
 
 
 def run(root, archive):
-    old = json.loads((root / "normal_parts_context_repair_results.json").read_text())
+    old = read_report(root / "normal_parts_context_repair_results.json.xz")
     data = read_report(archive)
     if data.keys() != old.keys() or any(v.keys() != {"42", "7"} for v in data.values()):
         raise ValueError("Missing products or seeds")

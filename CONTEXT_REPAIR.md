@@ -63,13 +63,13 @@ The study is retrospective. The fixed grid does not discover component boundarie
 
 ## Reproduction
 
-The [collector](normal_parts/context_repair_check.py) fits both seeds. The [audit](normal_parts/context_repair_results.py) checks the direct predictor's peaks against the earlier study, verifies the area of each shifted mask and recomputes the tables from the [records](normal_parts_context_repair_results.json). A repeat fit with the added shift control reproduced all earlier scores and counts exactly.
+The [collector](normal_parts/context_repair_check.py) fits both seeds. The [audit](normal_parts/context_repair_results.py) checks the direct predictor's peaks against the earlier study, verifies the area of each shifted mask and recomputes the tables from the [records](normal_parts_context_repair_results.json.xz). A repeat fit with the added shift control reproduced all earlier scores and counts exactly.
 
 ```bash
 set -eo pipefail
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 roots=("$HOME/Downloads/juice_bottle" .artifacts/cross/{breakfast_box,screw_bag} .artifacts/five/{pushpins,splicing_connectors})
-python -m normal_parts.context_repair_check "${roots[@]}" | cmp - normal_parts_context_repair_results.json
+python -m normal_parts.context_repair_check "${roots[@]}" | cmp - <(xz -dc normal_parts_context_repair_results.json.xz)
 python -m normal_parts.context_repair_results
 python -m unittest tests.test_context_repair tests.test_distant_prediction tests.test_grid_context tests.test_set_context
 ```
