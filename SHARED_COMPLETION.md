@@ -2496,3 +2496,31 @@ python -m normal_parts.surface_agreement_results "${roots[@]}"
 python -m normal_parts.surface_agreement_results "${roots[@]}" --centered
 python -m unittest tests.test_surface_agreement
 ```
+
+## Reading fine detail on a moving component
+
+The previous detector missed 24 of 94 damaged juice bottles. Six consecutive images had missing print and several others had torn paper. The label can shift farther than the width of a digit between healthy photos. Directly comparing the same image coordinates would confuse that movement with damage.
+
+The [landmark detector](normal_parts/repeat_detail.py) searches normal photographs for a window with strong fine detail. It iteratively aligns samples, checks that the pattern consistently reappears and tests for ambiguous repeated matches. Its center must vary by at least two pixels along one axis. On bottles it found the text at (153, 516) on the 640-pixel grid. No product name or label coordinates enter the search. Connectors also qualified because the background grid produced a convincing match. The other three categories did not qualify.
+
+After matching the landmark, we refine translation and rotation and learn the average brightness and its variation at each aligned pixel. We close small holes in the bright central material to include the printed strokes. One detector measures brightness deviation relative to normal variation. A second learns from synthetic edits to healthy crops. We fill irregularities in dark strokes or change the brightness in an ellipse, then blur the edges and add noise. The convolutional classifier receives brightness, the local normal mean and standard deviation, and both signed and absolute deviations.
+
+The [comparison](normal_parts/repeat_detail_results.py) only fills empty earlier predictions. Both detectors must exceed their own maximum healthy validation peak on the same image. We also require a match score at least half the lowest healthy validation match. We project the tight brightness outline back to the original evaluation grid. The neural check confirms the photo, so the two peaks could still be in different places.
+
+| Method | Mean structural Dice per bottle (%) | Damaged bottles with overlap out of 94 | Healthy alarms across five products |
+|---|---:|---:|---:|
+| Previous | 60.68 / 60.68 | 70 / 70 | 0 / 0 |
+| Brightness alone | 70.40 / 70.40 | 83 / 83 | 1 / 1 |
+| Neural classifier alone | 68.74 / 70.71 | 83 / 84 | 7 / 2 |
+| Both checks, neural outline | 68.54 / 70.54 | 82 / 83 | 0 / 0 |
+| Both checks, brightness outline | **69.69 / 70.40** | **82 / 83** | **0 / 0** |
+
+Pairs show seeds 42 and 7. Healthy connector 100 exceeded the brightness threshold. The neural check suppressed that alarm but also rejected damaged bottle 070 at seed 42. The brightness outline gave the stronger worst-run mean. Both seeds recovered erased print on 058–063, with individual Dice from 49.05% to 68.77%. No logical predictions changed. Across five products, 334 / 335 of 432 damaged photos now have some overlap. All 15 pooled thresholds passed in both runs.
+
+Two complete collections of this stage matched byte for byte. An independent recount checked pooled and per-image scores for every control from the saved pixel counts. We inspected test failures and compared controls on these same images. The results are retrospective. The search considers only the strongest window, assumes a bright support and can confuse repeating background detail with an object. It still misses damage on the separate fruit label.
+
+```bash
+python -m normal_parts.repeat_detail "${roots[@]}" | cmp - normal_parts_repeat_detail_results.json
+python -m normal_parts.repeat_detail_results "${roots[@]}"
+python -m unittest tests.test_repeat_detail
+```

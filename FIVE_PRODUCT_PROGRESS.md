@@ -15,16 +15,16 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Standalone experiment with learned components and engineered checks
 
-**Both training runs cleared all 15 pooled targets** in the [surface agreement experiment](SHARED_COMPLETION.md#combining-surface-scores-before-choosing-a-location). Each product exceeded 80% logical Dice, 85% structural Dice and 80% combined Dice. Pairs show primary seeds 42 and 7, with partners 13 and 91 for the local color and surface checks. The evaluation uses saved pixel counts from earlier stages and new measurements for the latest changes.
+**Both training runs cleared all 15 pooled targets** in the [moving detail experiment](SHARED_COMPLETION.md#reading-fine-detail-on-a-moving-component). Each product exceeded 80% logical Dice, 85% structural Dice and 80% combined Dice. Pairs show primary seeds 42 and 7, with partners 13 and 91 for the local color and surface checks. The evaluation uses saved pixel counts from earlier stages and new measurements for the latest changes.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Mean structural Dice per damaged photo (%) |
 |---|---:|---:|---:|---:|
-| Juice bottle | 88.50 / 87.83 | 85.78 / 85.78 | 88.15 / 87.57 | 60.68 / 60.68 |
+| Juice bottle | 88.50 / 87.83 | 86.25 / 86.26 | 88.21 / 87.63 | 69.69 / 70.40 |
 | Breakfast box | 88.90 / 88.98 | 87.17 / 87.15 | 88.49 / 88.54 | 41.08 / 40.85 |
 | Screw bag | 90.95 / 88.95 | 85.19 / 85.52 | 90.84 / 88.88 | 75.80 / 76.27 |
 | Pushpins | 94.16 / 94.23 | 85.16 / 85.36 | 94.02 / 94.09 | 80.65 / 80.89 |
 | Splicing connectors | 95.54 / 95.62 | 87.36 / 87.21 | 95.11 / 95.19 | 43.44 / 44.70 |
-| **All five** | **91.42 / 90.67** | **86.75 / 86.75** | **90.97 / 90.29** | **59.82 / 60.15** |
+| **All five** | **91.42 / 90.67** | **86.85 / 86.84** | **90.98 / 90.30** | **61.78 / 62.27** |
 
 **Mean logical Dice now exceeds 80% for every product at both seeds.** Here each defective photo carries equal weight. A photo counts as located if the prediction overlaps even one defective pixel, so the last column measures coverage alone.
 
@@ -73,7 +73,9 @@ We added artificial dents to healthy images by shading one edge and brightening 
 
 We now average the two networks’ scores at each pixel before deciding where to draw the outline. In the second run that raised Dice on damaged box 044 from zero to 91.21%. The change also made the outline on logical box 045 less accurate in that run.
 
-Pooled Dice gives large defects more influence. Across the five products, predictions touched 322 / 322 of 432 physical defects and 545 / 544 of 561 logical cases. Neither run flagged a healthy photo with the selected cutoff. The runs missed 40 / 41 of 90 damaged breakfast boxes. For screw bags, 6 / 7 logical cases out of 137 had no overlap.
+The detector found a patch of strong, recurring detail in healthy bottle photos. It lined up the printed text and learned what each part normally looks like. A network trained on artificial erasures checked for damage. This recovered 12 / 13 more damaged bottles, including all six examples with erased print.
+
+Pooled Dice gives large defects more influence. Across the five products, predictions touched 334 / 335 of 432 physical defects and 545 / 544 of 561 logical cases. Neither run flagged a healthy photo with the selected cutoff. The runs missed 40 / 41 of 90 damaged breakfast boxes. For screw bags, 6 / 7 logical cases out of 137 had no overlap.
 
 The narrowest pass was 85.1625% structural Dice on pushpins. The team used test errors to guide development. An independent evaluation is still needed. The standalone experiment includes hand-designed geometry and thresholds, and the longer-term goal of learning these decisions from normal images remains open.
 
