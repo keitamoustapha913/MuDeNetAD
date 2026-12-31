@@ -27,6 +27,10 @@ def learn(root, seed):
     mask = blemish.region(train)
     if mask is None:
         return lambda image, previous: previous
+    return learn_region(root, train, mask, seed)
+
+
+def learn_region(root, train, mask, seed):
     net = blemish.learn(train, mask, seed, damage=split)
     limits = blemish.limits_from(
         [

@@ -74,6 +74,10 @@ def collect(root, *, generator=damage, seeds=(42, 7)):
     mask = blemish.region(train)
     if mask is None:
         return None
+    return collect_region(root, train, mask, generator=generator, seeds=seeds)
+
+
+def collect_region(root, train, mask, *, generator=damage, seeds=(42, 7)):
     models = {
         str(seed): blemish.learn(train, mask, seed, damage=generator) for seed in seeds
     }

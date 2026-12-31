@@ -15,18 +15,18 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Standalone experiment with learned components and engineered checks
 
-**Both training runs cleared all 15 pooled targets** in the [native surface detail experiment](SHARED_COMPLETION.md#learning-expected-detail-at-two-resolutions). Each product exceeded 80% logical Dice, 85% structural Dice and 80% combined Dice. Pairs show primary seeds 42 and 7, with partners 13 and 91 for the local color and surface checks. The evaluation uses saved pixel counts from earlier stages and new measurements for the latest changes.
+**Both training runs cleared all 15 pooled targets** in the [learned region experiment](SHARED_COMPLETION.md#discovering-surface-regions-from-normal-changes). Each product exceeded 80% logical Dice, 85% structural Dice and 80% combined Dice. Pairs show primary seeds 42 and 7, with partners 13 and 91 for the local color and surface checks. The evaluation uses saved pixel counts from earlier stages and new measurements for the latest changes.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Mean structural Dice per damaged photo (%) |
 |---|---:|---:|---:|---:|
 | Juice bottle | 88.50 / 87.83 | 86.25 / 86.26 | 88.21 / 87.63 | 69.69 / 70.40 |
-| Breakfast box | 88.90 / 88.98 | 87.32 / 87.29 | 88.53 / 88.58 | 43.50 / 43.20 |
+| Breakfast box | 88.90 / 88.98 | 87.36 / 87.35 | 88.53 / 88.59 | 43.64 / 43.31 |
 | Screw bag | 90.95 / 88.95 | 85.19 / 85.52 | 90.84 / 88.88 | 75.80 / 76.27 |
 | Pushpins | 94.16 / 94.23 | 85.16 / 85.36 | 94.02 / 94.09 | 80.65 / 80.89 |
 | Splicing connectors | 95.55 / 95.64 | 88.09 / 87.90 | 95.16 / 95.24 | 62.14 / 61.87 |
 | **All five** | **91.42 / 90.67** | **87.02 / 87.00** | **91.00 / 90.32** | **65.96 / 66.14** |
 
-The [new surface selector](SHARED_COMPLETION.md#learning-which-surface-to-inspect) tries artificial cuts in candidate regions and learns where it can distinguish damage from healthy material. It followed the same breakfast box material when we mirrored the images. Both runs selected exactly the same pixels as the previous smoothness rule on the original photos. The table therefore retains the previous measurements. The rules that propose candidate regions still depend on color saturation and area.
+The last surface check learns which regions change together across normal photographs. It [ranks the resulting regions](SHARED_COMPLETION.md#learning-which-surface-to-inspect) by how well a classifier recognizes artificial damage in healthy examples. It found two regions in breakfast boxes, even when the photos were converted to grayscale. Only breakfast boxes offered competing regions. Replacing the earlier color and area rules in this check improved outlines slightly without locating additional damaged boxes. Earlier stages still use engineered rules.
 
 **Mean logical Dice now exceeds 80% for every product at both seeds.** Here each defective photo carries equal weight. A photo counts as located if the prediction overlaps even one defective pixel, so the last column measures coverage alone.
 

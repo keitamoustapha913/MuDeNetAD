@@ -203,6 +203,10 @@ def learn(root, archives, seed):
     mask = blemish.region(load_normals(root / "train/good"))
     if mask is None:
         return lambda original, reduced, previous: previous
+    return learn_region(root, archives, mask, seed)
+
+
+def learn_region(root, archives, mask, seed):
     paths = {
         p.relative_to(root)
         for f in ("train/good", "validation/good")
@@ -224,6 +228,10 @@ def collect(root, archives):
     mask = blemish.region(load_normals(root / "train/good"))
     if mask is None:
         return None
+    return collect_region(root, archives, mask)
+
+
+def collect_region(root, archives, mask):
     folders = ["train/good", "validation/good", *("test/" + g for g in GROUPS)]
     paths = {p.relative_to(root) for f in folders for p in (root / f).glob("*.png")}
     data = originals(root, archives, paths, mask)

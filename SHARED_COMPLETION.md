@@ -2700,3 +2700,50 @@ python -m normal_parts.surface_choice "${roots[@]}" | cmp - normal_parts_surface
 python -m normal_parts.surface_swap | cmp - normal_parts_surface_swap_results.json
 python -m unittest tests.test_surface_choice tests.test_blemish tests.test_rind tests.test_rupture tests.test_site_glaze tests.test_native_surface tests.test_surface_slit tests.test_surface_indent tests.test_surface_agreement
 ```
+
+## Discovering surface regions from normal changes
+
+The previous selector learned to rank compartments but required candidates based on color saturation and a minimum image area. We replaced those proposals in the final surface check. The new [discovery network](normal_parts/change_regions.py) predicts how much a pixel will change between two healthy photographs. Its input is the change in the surrounding five by five neighborhood in a different pair of photographs, with the center hidden. It sees neither product names nor coordinates. We sample 64,000 neighborhoods from quarter-resolution views and train for 450 updates. The input and target in each example come from disjoint pairs of images.
+
+We average prediction maps from initializations 42 and 7. Otsu thresholding separates more variable locations. A second Otsu threshold on distance to the boundary estimates an opening radius to remove narrow fragments. We keep the original connected component identities through this operation. When multiple regions compete, each needs majority overlap in both directions with a second estimate using seeds 13 and 91. The earlier edit classifier ranks the surviving candidates using seed 42. The proposal and selection steps are shared across downstream runs.
+
+| Product | Primary proposals | Best repeat IoU | Grayscale IoU | Mirrored IoU |
+|---|---:|---:|---:|---:|
+| Juice bottle | 1 | 97.10% | 99.10% | 98.30% |
+| Breakfast box, first region | 2 in total | 98.87% | 99.08% | 99.13% |
+| Breakfast box, second region | | 99.49% | 99.82% | 99.62% |
+| Screw bag | 1 | 99.34% | 100.00% | 98.72% |
+| Pushpins | 1 | 88.17% | 98.84% | 85.44% |
+| Splicing connectors | 1 | 69.34% | 21.60% | 55.79% |
+
+The [controls](normal_parts_change_controls_results.json) compare each original region with its best match after reversing any flip. These are consistency scores against the primary model. We have no independent compartment annotations. Additional small pushpin regions appeared in the repeat and mirror controls. Connector discovery was sensitive to color. Only breakfast boxes offered multiple candidates in the primary run. The selected region occupied 95,216 pixels. A direct average of local changes followed by the same segmentation overlapped this first region by only 29.46% IoU.
+
+### What changed in localization?
+
+We started from masks preceding both the simulated split and two-resolution surface checks. Simply changing their input regions reduced mean structural Dice. We therefore inspected the effects of averaging detail over the learned region. The [replacement](normal_parts/change_support.py) learns normal texture at both resolutions. It retains synthetic edits for candidate ranking and drops the separate simulated split detector at inspection time.
+
+We normalize each neighborhood average by the included region weight. For each resolution and scale we calibrate peak limits on healthy validation images. In the five-cell window both resolutions must exceed their limits and yield overlapping outlines. At least one resolution must also show a fine-scale peak above its own limit somewhere in the region. Otherwise we try the original two-resolution agreement over the new bounding rectangle and then the fine-scale agreement inside the region. The eleven-cell window is a control only.
+
+| Breakfast box method | Mean structural Dice (%) | Photos with overlap out of 90 | Healthy alarms out of 102 |
+|---|---:|---:|---:|
+| Earlier proposals and both detectors | 43.50 / 43.20 | 54 / 53 | 0 / 0 |
+| New proposals and both detectors | 42.89 / 41.84 | 53 / 51 | 0 / 1 |
+| New rectangle alone | 42.87 / 41.84 | 53 / 51 | 0 / 0 |
+| Region only, fine | 42.22 / 42.29 | 53 / 52 | 0 / 0 |
+| Region only, five cells | 41.91 / 42.37 | 52 / 52 | 0 / 3 |
+| Region only, eleven cells | 41.80 / 41.57 | 51 / 50 | 1 / 2 |
+| Combined scales | 43.64 / 43.31 | 54 / 53 | 0 / 0 |
+
+Pairs show seeds 42 and 7. On photo 022 the selected method covered 4,503 / 4,341 annotated pixels, up from 3,163 / 2,928. On 006 it still covered only 690 / 647 of 14,560. On 009 the first run highlighted 800 wrong pixels. The second left it blank. We retained the scale combination after studying these benchmark failures. This is retrospective evidence. Earlier stages still depend on engineered geometry, and the new stage still relies on how we extract and combine the regions.
+
+Independent collections matched the proposal boxes, selection scores and selected index. We reloaded original images and recomputed masked counts for both seeds. After training on healthy descriptors alone, the live scoring function matched predicted area and overlap for all 144 / 145 breakfast boxes with empty incoming masks. The [recount](normal_parts/change_support_results.py) reuses the saved upstream counts for all five products.
+
+```bash
+python -m normal_parts.change_controls "${roots[@]}"
+python -m normal_parts.change_regions slit "${roots[@]}" > normal_parts_change_slit_results.json
+python -m normal_parts.change_regions native "${roots[@]}" > normal_parts_change_native_results.json
+python -m normal_parts.change_support "${roots[@]}" > normal_parts_change_support_results.json
+python -m normal_parts.change_regions_results "${roots[@]}"
+python -m normal_parts.change_support_results "${roots[@]}"
+python -m unittest tests.test_change_support tests.test_change_regions tests.test_surface_choice tests.test_native_surface tests.test_surface_slit tests.test_surface_indent tests.test_surface_agreement
+```
