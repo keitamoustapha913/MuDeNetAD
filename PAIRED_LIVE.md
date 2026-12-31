@@ -96,3 +96,7 @@ The [changed counts](paired_live_pushpins_42.txt) give baseline and integrated t
 ## Juice bottles at seed 42
 
 The fresh run matched all 330 baseline triples. No experimental column changed any bottle mask at either seed. Pooled Dice at seed 42 remained 88.50% logical, 86.90% structural and 88.30% combined. All 94 healthy photos stayed clear. Three of the 94 damaged photos had zero overlap. Repeat with seed 42 and `--indices 0`.
+
+## Screw bags at seed 42
+
+The fresh run matched all 341 baseline triples. All four experimental columns preserved every bag mask at both seeds. At seed 42 the pooled scores were 92.85% logical, 85.19% structural and 92.70% combined. All 122 healthy bags stayed clear, all 137 logical defects had overlap and four of 82 damaged bags had zero overlap. Repeat with seed 42 and `--indices 2`.
