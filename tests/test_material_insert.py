@@ -4,7 +4,7 @@ from unittest.mock import patch
 import numpy as np
 import torch
 
-from normal_parts.material_insert import Insert, candidate, grid, segment
+from normal_parts.material_insert import Insert, ShortContext, candidate, grid, segment
 
 
 class InsertTests(unittest.TestCase):
@@ -51,3 +51,55 @@ class InsertTests(unittest.TestCase):
             self.assertIs(model.fill(image, prior), prior)
             fn.assert_not_called()
             self.assertIsNone(model.propose(image))
+
+    def test_short_context_requires_both_signals(self):
+        image = np.zeros((100, 100, 3), "B")
+        area = np.ones(image.shape[:2], bool)
+        frame = (50, 50, 0)
+        context = ShortContext(None, 4, 0.5)
+        with (
+            patch("normal_parts.material_insert.candidate") as find,
+            patch("normal_parts.material_insert.ratings") as score,
+        ):
+            find.return_value = (4, frame)
+            self.assertIsNone(context.locate(image, area, 0))
+            score.assert_not_called()
+            find.return_value = (5, frame)
+            score.return_value = [0.5]
+            self.assertIsNone(context.locate(image, area, 0))
+            score.return_value = [1]
+            self.assertEqual(context.locate(image, area, 0), frame)
+            self.assertEqual(score.call_args.args[1][0].shape, (33, 13, 3))
+
+    def test_short_calibration_keeps_validation_out_of_training(self):
+        train = [np.full((100, 100, 3), i, "B") for i in [3, 5]]
+        valid = [np.full_like(train[0], 8)]
+        area = np.ones((100, 100), bool)
+        with (
+            patch(
+                "normal_parts.material_insert.candidate",
+                side_effect=[(v, (50, 50, 0)) for v in [3, 5, 8]],
+            ),
+            patch("normal_parts.material_insert.verifier") as fit,
+            patch(
+                "normal_parts.material_insert.ratings",
+                return_value=np.array([-2, -1, 2]),
+            ),
+        ):
+            context = ShortContext.fit(train, valid, area, 0, 42)
+            self.assertEqual([p.mean() for p in fit.call_args.args[0]], [3, 5])
+            self.assertEqual((context.contrast, context.confidence), (8, 2))
+
+    def test_existing_long_segment_takes_priority(self):
+        image = np.zeros((100, 100, 3), "B")
+        mask = np.eye(100, dtype=bool)
+        model = Insert(mask, 0, 3, None, ShortContext(None, 1, 1))
+        with (
+            patch(
+                "normal_parts.material_insert.candidate", return_value=(5, (50, 50, 0))
+            ),
+            patch("normal_parts.material_insert.segment", return_value=mask),
+            patch.object(model.context, "locate") as locate,
+        ):
+            self.assertIs(model.propose(image), mask)
+            locate.assert_not_called()

@@ -36,7 +36,8 @@ COS = np.cos(ANGLES)
 SIN = np.sin(ANGLES)
 
 
-def candidate(im, area, channel):
+def candidate(im, area, channel, *, short=False):
+    half = 16 if short else 24
     z = im[:, :, channel].copy()
     low, high = np.percentile(z[area], [12, 20])
     y, x = np.where((z < low) & area)
@@ -50,13 +51,13 @@ def candidate(im, area, channel):
         return np.rint(SIN * t).astype(int) * z.shape[1] + np.rint(COS * t).astype(int)
 
     flat = z.ravel()
-    gate = flat[index[:, None] + shift(-24)] < high
-    for d in (24, -12, 12):
+    gate = flat[index[:, None] + shift(-half)] < high
+    for d in (half, -half // 2, half // 2):
         gate &= flat[index[:, None] + shift(d)] < high
     i, j = np.where(gate)
     if not len(i):
         return None
-    offsets = shift(np.arange(-24, 25, 2)[:, None]).T
+    offsets = shift(np.arange(-half, half + 1, 2)[:, None]).T
     pos = index[i, None] + offsets[j]
     center = flat[pos].astype("f")
     z.fill(0)
@@ -173,15 +174,107 @@ def segment(net, im, frame):
     )
 
 
+@torch.random.fork_rng(devices=[])
+def verifier(negatives, seed):
+    """Distinguish aligned healthy shadows from synthetic inserts."""
+    torch.manual_seed(seed)
+    n = 32
+    x = torch.from_numpy(np.stack(negatives)).permute(0, 3, 1, 2).float() / 255
+    model = nn.Sequential(
+        nn.Conv2d(3, 8, 3, padding=1),
+        nn.BatchNorm2d(8),
+        nn.SiLU(),
+        nn.Conv2d(8, 12, 3, stride=(2, 1), padding=1),
+        nn.BatchNorm2d(12),
+        nn.SiLU(),
+        nn.Conv2d(12, 12, 3, stride=(2, 1), padding=1),
+        nn.SiLU(),
+        nn.AdaptiveAvgPool2d((1, 5)),
+        nn.Flatten(),
+        nn.Linear(60, 1),
+    ).to(memory_format=torch.channels_last)
+    opt = torch.optim.AdamW(model.parameters(), lr=0.004)
+
+    def rand():
+        return torch.rand(n, 1, 1)
+
+    targets = torch.arange(2 * n).ge(n).float()
+    for step in range(300):
+        if step == 240:
+            opt.param_groups[0]["lr"] = 0.0008
+        images = x[torch.randint(len(x), (n,))]
+        u = torch.arange(-16, 17)[None, :, None]
+        v = (
+            torch.arange(-6, 7)[None, None, :]
+            + (rand() - 0.5) * 2
+            + (rand() - 0.5) * 0.09 * u
+        )
+        mask = (abs(v) < (1.2 + rand() * 2.2)).float()
+        alpha = nn.functional.avg_pool2d(mask, 3, 1, 1, count_include_pad=False)
+        color = images[:, :, :, 5:8].mean((2, 3), keepdim=True)
+        paint = color * (0.6 + 0.7 * rand()[:, None]) + 0.025 * torch.randn_like(images)
+        edited = images + (paint - images) * alpha[:, None]
+        logits = model(
+            torch.cat([images, edited]).contiguous(memory_format=torch.channels_last)
+        )[:, 0]
+        loss = nn.functional.binary_cross_entropy_with_logits(logits, targets)
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    return model.eval()
+
+
+def cut(im, frame):
+    # Central 33 samples of the short search, with context on both sides.
+    return sample(im, frame)[24:57, 4:17]
+
+
+@torch.no_grad()
+def ratings(net, patches):
+    x = torch.from_numpy(np.stack(patches)).float().permute(0, 3, 1, 2) / 255
+    return net(x)[:, 0].numpy()
+
+
+@dataclass
+class ShortContext:
+    net: nn.Module
+    contrast: float
+    confidence: float
+
+    @classmethod
+    def fit(cls, train, valid, area, channel, seed):
+        # The strongest false candidate in each normal image is a hard negative.
+        patches = []
+        scores = []
+        for group in (train, valid):
+            for im in group:
+                hit = candidate(im, area, channel, short=True)
+                if hit is None:
+                    return None
+                scores.append(hit[0])
+                patches.append(cut(im, hit[1]))
+        net = verifier(patches[: len(train)], seed)
+        return cls(net, max(scores), max(0.0, float(ratings(net, patches).max())))
+
+    def locate(self, im, area, channel):
+        hit = candidate(im, area, channel, short=True)
+        if hit is None or hit[0] <= self.contrast:
+            return None
+        if ratings(self.net, [cut(im, hit[1])])[0] > self.confidence:
+            return hit[1]
+        return None
+
+
 @dataclass
 class Insert:
     area: np.ndarray
     channel: int
     limit: float
     net: nn.Module
+    context: ShortContext | None = None
 
     @classmethod
-    def fit(cls, train, valid, seed):
+    def fit(cls, train, valid, seed, *, learned=True):
         if min(len(train), len(valid)) < 5:
             return None
         found = discover(train)
@@ -194,14 +287,24 @@ class Insert:
         if any(s is None for s in scores):
             return None
         return cls(
-            area, channel, max(s[0] for s in scores), train_net(train, area, seed)
+            area,
+            channel,
+            max(s[0] for s in scores),
+            train_net(train, area, seed),
+            ShortContext.fit(train, valid, area, channel, seed) if learned else None,
         )
 
     def propose(self, im):
         hit = candidate(im, self.area, self.channel)
-        if hit is None or hit[0] <= self.limit:
-            return None
-        return segment(self.net, im, hit[1])
+        if hit is not None and hit[0] > self.limit:
+            mask = segment(self.net, im, hit[1])
+            if mask is not None:
+                return mask
+        if self.context is not None:
+            frame = self.context.locate(im, self.area, self.channel)
+            if frame is not None:
+                return segment(self.net, im, frame)
+        return None
 
     def fill(self, im, prior):
         if prior.any():

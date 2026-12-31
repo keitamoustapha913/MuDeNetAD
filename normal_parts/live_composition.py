@@ -238,6 +238,7 @@ class Composition:
         path_scratches=True,
         material_inserts=True,
         scratch_context=True,
+        insert_context=True,
         trace_extent=True,
         span_context=True,
         glints=True,
@@ -451,7 +452,7 @@ class Composition:
             if scratch is not None:
                 checks.append(scratch.fill)
         if material_inserts:
-            insert = Insert.fit(train, valid, seed)
+            insert = Insert.fit(train, valid, seed, learned=insert_context)
             if insert is not None:
                 checks.append(insert.fill)
         return cls(tuple(checks))

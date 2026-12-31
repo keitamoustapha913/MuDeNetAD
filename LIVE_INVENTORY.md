@@ -1752,3 +1752,30 @@ The controls use blurred strokes placed at random angles inside the selected mat
 Only breakfast boxes qualified. The two outlines covered 248 / 263 of 283 true pixels with 328 / 346 predicted pixels. Some other proposals had zero correct pixels, including 058. We only fill empty predictions. Fresh fits on previously empty breakfast images matched the incremental replay using earlier measurements for unchanged stages. Only 005 changed. Both seeds retained all 15 pooled thresholds and zero warnings on 575 healthy images. One development case cannot establish generalization.
 
 Run `python -m normal_parts.material_insert_check "${roots[@]}"` for the proposals and simulated edits. Use `--without-material-inserts` in the composition audit to disable the stage.
+
+## Learning to reject shadows at shorter search lengths
+
+A 48-pixel scan reaches beyond short objects into the surrounding material. Reducing the span to 32 pixels also makes healthy shadows look convincing. On each normal training image we align the strongest short candidate and use its central 33 × 13 pixels as a negative example. A convolutional classifier compares these patches with copies containing a synthetic strip of varying color, width and angle. Training uses 351 normal photos. Calibration includes another 62 healthy examples and requires both contrast and classifier output to exceed their respective healthy maxima, with a zero floor on the logit.
+
+The shorter search runs only if the existing long search returns no outline. The segmentation network and the rule preserving earlier warnings stay unchanged. Search directions, spans and the synthetic defect family remain human choices.
+
+For a separate sensitivity check we edited 102 healthy test photos per length, using a thinner stroke, different blur, color percentile and random seed. The table counts edits where the proposed outline overlaps the simulated defect. Mean Dice includes zeros.
+
+| Length in pixels | Previous hits at 42 / 7 | With context at 42 / 7 | Previous mean Dice (%) | With context (%) |
+|---|---:|---:|---:|---:|
+| 36 | 4 / 4 | 34 / 38 | 3.21 / 3.15 | 28.02 / 30.76 |
+| 44 | 18 / 18 | 47 / 52 | 14.62 / 14.78 | 38.44 / 42.50 |
+| 52 | 77 / 77 | 77 / 77 | 63.63 / 63.37 | 63.63 / 63.37 |
+
+Most of the shortest thin inserts still escape detection. These edits are related to the training task. The healthy photos had already been examined for false alarms during development.
+
+| Original validation edits | Previous hits out of 62 | With context out of 62 | Previous mean Dice (%) at 42 / 7 | With context (%) at 42 / 7 |
+|---|---:|---:|---:|---:|
+| 40 pixels | 9 | 43 | 12.79 / 12.74 | 62.04 / 62.13 |
+| 60 pixels | 56 | 57 | 81.77 / 82.31 | 83.05 / 83.63 |
+
+Only breakfast boxes qualified. The short contrast limit of 4.522 admitted healthy photos 030 and 043. Learned verification rejected both at both seeds. The only extra real proposal was on logical 071, which already had a warning. The short outline covered just 289 / 320 of its 20,558 annotated pixels at seeds 42 / 7, so replacing that warning could be harmful.
+
+Run `python -m normal_parts.material_insert_check "${roots[@]}"` for the archived comparison. Add `--thin` for the additional sensitivity check. Add `--without-insert-context` to either the insert or live composition audit to restore the previous search.
+
+Fresh fits on the previously empty breakfast predictions matched the incremental replay at both seeds. All 1,568 final records per seed were unchanged from the long search, with all 15 pooled targets retained and 575 healthy photos clear. Unchanged stages reuse prior measurements. The demonstrated gain is on simulated inserts only.
