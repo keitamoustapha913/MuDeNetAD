@@ -13,7 +13,22 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
-## Latest check for two short parts
+## Learning when a repeating pattern ends early
+
+The [thread pattern check](POSE_PERIOD.md) recovered two logical screw bags in each run. A neighboring part can make a short screw look longer. The new network learned from artificially shortened patterns in healthy photos. Only screw bags qualified. All 15 pooled targets passed in both runs. Pairs show seeds 42 and 7 in the standalone experiment.
+
+| Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical photos with overlap | Damaged photos with overlap |
+|---|---:|---:|---:|---:|---:|
+| Juice bottle | 88.50 / 87.83 | 86.24 / 86.25 | 88.21 / 87.63 | 142 / 142 of 142 | 83 / 84 of 94 |
+| Breakfast box | 88.90 / 88.98 | 87.56 / 87.60 | 88.58 / 88.65 | 81 / 81 of 83 | 59 / 60 of 90 |
+| Screw bag | 92.83 / 91.66 | 85.19 / 85.52 | 92.68 / 91.54 | 137 / 136 of 137 | 78 / 77 of 82 |
+| Pushpins | 94.16 / 94.23 | 85.16 / 85.36 | 94.02 / 94.09 | 91 / 91 of 91 | 81 / 81 of 81 |
+| Splicing connectors | 95.55 / 95.64 | 88.10 / 87.93 | 95.16 / 95.24 | 107 / 106 of 108 | 68 / 68 of 85 |
+| **All five** | **92.06 / 91.59** | **87.16 / 87.19** | **91.58 / 91.17** | **558 / 556 of 561** | **369 / 370 of 432** |
+
+Neither run flagged any of the 575 healthy products. Even one correctly highlighted pixel counts as overlap. Giving every defective photo equal weight yields 86.19 / 85.69% logical, 66.98 / 67.25% structural and 77.83 / 77.67% combined Dice. Breakfast boxes had the most physical misses and averaged 47.37 / 47.35% structural Dice per damaged photo. The separate [shared inventory experiment](#latest-audited-shared-inventory-results) missed fewer damaged products with more healthy alarms. Both approaches use engineered checks and benchmark feedback.
+
+## Earlier check for two short parts
 
 The [pair experiment](POSE_PAIR.md) found two bags where a nearby object made a short screw look long. A third recovery at seed 42 overlapped only part of the damage. The network that identifies the starting end improved the outline on bag 036 from 47.39 / 42.00% Dice to 89.30 / 83.34%. Only screw bags met the discovery requirements.
 
