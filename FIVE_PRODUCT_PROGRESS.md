@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Learning when to expand an outline
+
+The [outline selection experiment](MATERIAL_OUTLINE_CHOICE.md) replaces a fixed area cutoff in the local texture inspector. On 248 simulated edits it raised mean Dice from 50.44% to 54.68% / 54.48%. Keeping the rough outline every time scored 54.09%. Both learned selectors preserved the real-image counts below. Only two real images needed this choice, and inspection of one informed the training simulation.
+
 ## Recognizing unusual patches in mixed materials
 
 The [local texture experiment](MATERIAL_PATCH.md) recovered two previously missed physical defects in breakfast boxes. Box structural overlap rose from 65 to 67 of 90. Box structural Dice reached 88.36% / 88.40% and combined Dice reached 89.28% / 89.34%. All other products and all logical results below stayed unchanged. Both earlier runs use the same new ensemble. All 15 pooled targets passed with 575 healthy photos clear.

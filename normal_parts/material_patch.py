@@ -72,7 +72,7 @@ def learn(root):
     return parts
 
 
-def outlines(image, score, region):
+def candidates(image, score, region):
     def resize(m):
         return (
             cv.resize(m.astype("B"), image.shape[1::-1], interpolation=cv.INTER_NEAREST)
@@ -95,10 +95,15 @@ def outlines(image, score, region):
     votes = np.bincount(cc[rough])
     votes[0] = 0
     grown = cc == votes.argmax() if votes.max() else rough
+    return rough, grown, support
+
+
+def outlines(image, score, region):
+    rough, grown, support = candidates(image, score, region)
     return rough, grown, grown if grown.sum() * 2 < support.sum() else rough
 
 
-def proposals(image, parts):
+def proposals(image, parts, *, guarded=True):
     x = features(image)
     winner = None
     best = 0
@@ -109,7 +114,9 @@ def proposals(image, parts):
             best = excess
             winner = score, region
     if winner is not None:
-        return best, outlines(image, *winner)
+        if guarded:
+            return best, outlines(image, *winner)
+        return best, candidates(image, *winner)[:2]
     return None
 
 
