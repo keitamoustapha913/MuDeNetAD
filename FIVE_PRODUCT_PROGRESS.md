@@ -14,6 +14,7 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | **Total** | **575** | **561** | **432** | **1,568** |
 
 ## Latest five-product replay
+An [optional boundary review](MATERIAL_BOUNDARY_REVIEW.md) improved the isolated outline on breakfast box 080. The baseline table below excludes that experiment.
 
 Each pair shows seed 42 first and seed 7 second. Dice measures how closely the highlighted area matches the annotated defect. A perfect outline scores 100%. Pooled Dice adds up pixels across photographs, so large defects have more influence.
 

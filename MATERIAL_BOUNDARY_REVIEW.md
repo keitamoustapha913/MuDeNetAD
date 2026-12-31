@@ -28,3 +28,24 @@ do
     python -B -m material_boundary_review "$seed" "${roots[@]}"
 done
 ```
+
+## Screening the five collections
+
+The [area archive](material_boundary_areas.json) contains the final predicted pixel count for each of the 1,568 photographs in each baseline replay through 540c6b4. It contains no annotation counts. The [screen](material_boundary_check.py) refits the two relevant checks from healthy photographs. For a photograph to change, its baseline prediction must be nonempty and have exactly the same area as the fresh color proposal. The screen then applies the overlap test to the reconstructed color mask and transition band. Annotations are loaded only for scoring a candidate after selection.
+
+```bash
+python -B -m material_boundary_check material_boundary_areas.json "${roots[@]}"
+```
+
+Both seeds returned only breakfast box logical 080. All four other collections returned empty candidate sets. The independently archived color and boundary proposal counts also give the same single candidate at each seed.
+
+Equal area alone cannot prove pixel identity. This screen assumes the original camera frame and uses the reconstructed color outline as a proxy for the matching baseline mask. The full evaluator requires exact mask identity. A fresh baseline evaluation alone cannot validate this extra stage.
+
+If the final mask on 080 is the reproduced color outline, the projected effect on the 83 logical breakfast photographs is as follows.
+
+| Seed | Baseline pooled Dice | Projected pooled Dice | Baseline mean Dice | Projected mean Dice |
+|---|---:|---:|---:|---:|
+| 42 | 91.54% | 91.67% | 88.54% | 89.35% |
+| 7 | 91.57% | 91.71% | 88.80% | 89.61% |
+
+The change improves the outline of an already detected defect. It does not recover an entirely missed photograph.
