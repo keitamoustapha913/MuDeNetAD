@@ -42,9 +42,24 @@ These images come from the normal validation set used for detector calibration. 
 
 Fresh color, boundary and reviewer fits screened all 1,568 baseline areas at each seed. The only possible change at either seed was breakfast logical 080. The reconstructed prediction again covered 15,902 annotated pixels out of 19,227 predicted, giving 86.00% Dice. This retains the isolated result of the overlap rule. It provides no evidence of an additional benchmark Dice gain. The [screening limitations](MATERIAL_BOUNDARY_REVIEW.md#screening-the-five-collections) still apply. Only two collections supported the original material transition analysis.
 
+## Fresh five-product evaluation
+
+The [complete seed 42 report](material_evidence_fresh_42.txt) used the live reviewer with exact mask matching. We compared it with the [fresh baseline](five_fresh_42.txt) on the same 1,568 photographs.
+
+| Measurement | Baseline | Learned shift review |
+|---|---:|---:|
+| Breakfast logical pooled Dice | 91.54% | 91.67% |
+| Breakfast logical mean per image | 88.54% | 89.35% |
+| All products logical pooled Dice | 92.622% | 92.650% |
+| All products combined pooled Dice | 92.220% | 92.245% |
+
+The review added 17,410 predicted pixels and 14,096 correct pixels, matching the expected change on breakfast 080. The aggregate reports for the other four products and every structural split were identical. The run retained all 15 pooled targets, 975 of 993 defective photos with overlap and zero alerts on 575 healthy photos. Aggregate equality alone cannot establish identical masks.
+
+The separate [paired evaluation](MATERIAL_PAIR.md) reproduced the shift-only result on all 275 breakfast photos and measured 91.71% logical pooled Dice at seed 7. Adding the missing-material review is a separate configuration. The combined inspector with divider and attachment checks is still being evaluated.
+
 ## Reproduction
 
-Use the paths from [the inventory setup](LIVE_INVENTORY.md). The first two commands evaluate synthetic changes. The third screens baseline counts. The last runs full inference with exact mask matching and is still pending.
+Use the paths from [the inventory setup](LIVE_INVENTORY.md). The first two commands evaluate synthetic changes. The third screens baseline counts. The last runs full inference with exact mask matching and has completed at seed 42.
 
 ```bash
 python -B -m material_evidence_check "${roots[1]}" "${roots[0]}"
