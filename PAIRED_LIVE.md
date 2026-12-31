@@ -23,3 +23,7 @@ python -B -m paired_live .artifacts/five/live-both-7 7 "${roots[@]}" --indices
 ```
 
 The runner verifies the input and code signature and checksums completed records. It saves training landmarks in NumPy format with pickling disabled, retaining unavailable confidence scores as negative infinity. Invalid coordinates, NaNs and positive infinity are rejected. Only training landmarks from other products enter transfer. The target gets a fresh fitted detector, and a cached target array must match the new array before reuse. No model weights or test maps are cached. This experiment uses its own checkpoints and leaves earlier runs intact.
+
+## First completed comparison
+
+At seed 7, all 310 baseline pushpin triples matched the prior replay. The three material-only columns preserved every baseline mask. The combined inspector changed 13 logical masks, improving 11 and reducing Dice on 063 and 067. Logical pooled Dice rose from 94.23% to 94.36%, and the mean across 91 logical photographs rose from 87.41% to 89.65%. Structural pooled Dice stayed at 85.36%. All 138 healthy trays stayed clear. The [changed-mask records](paired_live_pushpins_7.txt) show each key followed by baseline and combined triples in annotated, overlapping and predicted pixel order. Other products remain under evaluation.
