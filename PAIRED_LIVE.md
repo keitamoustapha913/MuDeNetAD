@@ -70,3 +70,19 @@ The fresh run matched all 275 baseline pixel-count triples from the seed 7 repla
 | Combined pooled Dice | 91.05% | 91.39% |
 
 All 102 healthy photographs stayed clear. Seven physical defects still had zero overlap. Use seed 7 with the same five ordered roots and `--indices 1` to repeat.
+
+## Full five-product comparison at seed 7
+
+The final screw bag run matched all 341 baseline triples. None of the four experimental columns changed a screw bag mask. All 122 healthy bags stayed clear and five physical defects still had no overlap. With this run complete, all 1,568 fresh baseline triples agree with the retrospective seed 7 replay.
+
+The [paired measurements](paired_fresh_7.txt) contain one row per photograph. The columns give the product, split and image key, annotated area, baseline overlap, baseline predicted area, combined inspector overlap and combined inspector predicted area. All areas are in pixels. The two inspectors saw the same images and shared the base fit. The runner compared their actual masks before storing counts.
+
+| Localization | Base pooled Dice | Integrated pooled Dice | Base mean per image | Integrated mean per image |
+|---|---:|---:|---:|---:|
+| Logical | 92.52% | 92.68% | 87.66% | 88.40% |
+| Structural | 88.60% | 88.60% | 74.79% | 74.79% |
+| Combined | 92.13% | 92.28% | 82.06% | 82.48% |
+
+All 15 pooled targets passed in both configurations. All 575 healthy products stayed clear, 561 of 561 logical cases had overlap and 413 of 432 damaged photographs had overlap. The integrated inspector changed 28 logical masks. It improved all three changed breakfast boxes, 11 of 13 pushpin trays and 10 of 12 connectors. The regressions were pushpins 063 and 067 and connectors 038 and 046. No physical masks changed.
+
+The separate outline recovery experiments are excluded. This comparison checks reproducibility and paired changes on the development benchmark. Both training seeds use the same test photographs.
