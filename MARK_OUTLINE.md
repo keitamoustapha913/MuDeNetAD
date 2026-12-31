@@ -31,6 +31,18 @@ We also drew a quarter-circle stroke in each of 102 healthy test photos. The tab
 | 42 | 86 | 86 | 63.91 | 73.70 |
 | 7 | 81 | 81 | 63.22 | 69.85 |
 
+An independent rerun of the isolated stage matched every archived proposal at both seeds. The following controls use randomly oriented straight strokes on the same 102 healthy test photos per condition. A triple counts as fully covered only if every stroke has at least one correct pixel.
+
+| Measure at seeds 42 / 7 | Previous | Learned |
+|---|---:|---:|
+| Single mean Dice (%) | 59.29 / 54.06 | 74.71 / 67.38 |
+| Pair mean Dice (%) | 59.22 / 59.14 | 78.83 / 77.37 |
+| Triple mean Dice (%) | 62.21 / 62.82 | 74.18 / 75.27 |
+| Pairs with both marks touched | 74 / 64 | 74 / 64 |
+| Triples with all marks touched | 39 / 41 | 32 / 33 |
+
+The smaller outlines improve average precision on 034, but a group can lose overlap with one of its members. The decline in fully covered triples warrants separate evaluation of closely spaced marks.
+
 In the incremental five-product replay, only breakfast structural 034 changed. The marks stage was refitted and evaluated on all 275 breakfast test images. Earlier stages used archived measurements. The other four products did not qualify for the marks stage.
 
 | Measure at seeds 42 / 7 | Previous | Learned |
