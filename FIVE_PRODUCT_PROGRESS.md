@@ -31,7 +31,7 @@ Both replays passed all 15 pooled targets. All 575 good photographs stayed clear
 
 Giving each damaged photograph equal weight puts structural Dice at 74.92% and 74.79%. Breakfast boxes remain the hardest by that measure at 67.22% and 66.51%. The [surface coverage check](MARK_SUPPORT.md) reduced misplaced suggestions without changing final Dice.
 
-These are retrospective results reconstructed from saved stage measurements through commit 540c6b4. Development used feedback from test errors. Fresh evaluation at seed 42 reproduced all three pixel counts on all 1,568 photographs. At seed 7 the 330 bottles, 275 boxes and 310 pushpin trays matched. Other seed 7 comparisons are pending. Matching counts do not guarantee identical pixel locations.
+These are retrospective results reconstructed from saved stage measurements through commit 540c6b4. Development used feedback from test errors. Fresh evaluation at seed 42 reproduced all three pixel counts on all 1,568 photographs. At seed 7 the 330 bottles, 275 boxes, 310 pushpin trays and 312 connectors matched. The screw bag comparison is pending. Matching counts do not guarantee identical pixel locations.
 
 The separate [learned divider experiment](DIVIDER_PRESENCE.md#full-scene-measurements-on-pushpins) improved mean logical Dice on trays from 87.06% to 89.35% at seed 42 and from 87.41% to 89.65% at seed 7. A [paired material review](MATERIAL_PAIR.md#fresh-breakfast-box-measurements) raised pooled logical Dice on breakfast boxes to 92.00% and 92.03%. The five-product table excludes both experiments. The entries below describe earlier stages.
 

@@ -44,3 +44,16 @@ All 119 healthy images remained clear. Four of 85 physical defects still had no 
 ## Juice bottles at seed 7
 
 All 330 baseline pixel triples matched the replay. None of the four experimental columns changed a bottle mask. Pooled Dice stayed at 87.83% logical, 86.84% structural and 87.70% combined. All 94 good bottles remained clear and three of 94 damaged bottles had zero overlap. To repeat the comparison, use seed 7 with the five ordered roots and `--indices 0`.
+
+## Connectors at seed 7
+
+The second live run reproduced all 312 baseline triples from the seed 7 replay. Only column 4 changed, on the same twelve logical photographs as seed 42. Every replacement triple matched the independent [attachment experiment](attachment_depth_results.txt). The [changed-mask records](paired_live_connectors_7.txt) list the photo key, three base counts and three updated counts in annotated, overlapping and predicted order.
+
+| Connector metric | Base | Combined inspector |
+|---|---:|---:|
+| Logical pooled Dice | 95.66% | 95.94% |
+| Logical mean per image | 87.36% | 88.52% |
+| Structural pooled Dice | 89.25% | 89.25% |
+| Combined pooled Dice | 95.32% | 95.58% |
+
+Mean Dice on the 12 affected images rose from 81.28% to 91.68%. Both seeds improved ten outlines and reduced Dice on 038 and 046. All 119 healthy connectors remained clear and four physical defects still had zero overlap. Use seed 7 with the same five ordered roots and `--indices 4` to repeat. The two fits use the same test data, so consistency across initializations gives no independent test of generalization.
