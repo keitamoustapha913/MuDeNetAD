@@ -3,11 +3,14 @@
 import argparse
 import json
 import math
+from contextvars import ContextVar
 from pathlib import Path
 
 from .material_regions_results import summarize_rows
 from .multi_vacancy_results import annotations
 from .region_mixture_results import mixture_rows
+
+mixture_source = ContextVar("mixture_source", default=None)
 
 METHODS = ("radius", "network", "empty_too", "guarded")
 
@@ -52,12 +55,17 @@ def extend(base, record):
 
 
 def scene_rows(truth, seed, records):
-    prior = json.loads(Path("normal_parts_region_mixture_results.json").read_text())[
-        str(seed)
-    ]
+    source = mixture_source.get()
+    if source is None:
+        prior = json.loads(
+            Path("normal_parts_region_mixture_results.json").read_text()
+        )[str(seed)]
+        rows = mixture_rows(truth, seed, prior)
+    else:
+        rows = source(truth, seed)
     if records.keys() != truth.keys():
         raise ValueError("Product set changed")
-    for p, base in mixture_rows(truth, seed, prior):
+    for p, base in rows:
         yield p, extend(base, records[p])
 
 

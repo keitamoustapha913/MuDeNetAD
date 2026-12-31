@@ -25,3 +25,24 @@ roots=("$HOME/Downloads/juice_bottle" .artifacts/cross/{breakfast_box,screw_bag}
 python -B -m normal_parts.mixture_depletion "${roots[@]}" | cmp - normal_parts_mixture_depletion_results.json
 python -B -m normal_parts.mixture_depletion_results "${roots[@]}"
 ```
+
+## Replacing both mixture decisions with a single early check
+
+A follow-up experiment removes the fixed half-minimum rule and the late fallback from the replay. The neural classifier alone fires on changes in composition that can also arise from localized damage or material in the wrong place. An early compartment mask then prevents more precise predictions downstream. In box 047 at seed 42 the early network covered 83 annotated pixels out of 51,890 predicted. The more precise downstream prediction covered 1,495 out of 2,176.
+
+For each color group we learn the mean and standard deviation of its log share on healthy training photos. We measure how far each group falls below its mean in standard deviations. The largest such shortfall seen on healthy training and validation photos sets the region limit. The new inspector requires the neural classifier and this shortfall check to agree on the same region. Neither check uses a product name, a fixed minimum color share or a fixed depletion fraction. The choice to require agreement is still engineered.
+
+| Early check | Box logical Dice, seeds 42 / 7 | Box structural Dice | Healthy alarms per run |
+|---|---:|---:|---:|
+| Network only | 87.18 / 87.71 | 87.90 / 87.94 | 0 |
+| Shortfall only | 88.81 / 88.88 | 85.00 / 85.05 | 1 |
+| Both agree | 89.56 / 89.64 | 87.90 / 87.94 | 0 |
+
+Shortfall alone found an extra damaged box (004) in both runs. It covered all 13,863 annotated pixels but marked 51,890 pixels and also marked 78,480 healthy pixels on good image 044. A future local check should investigate how the spatial distribution of the unusual colors differs in those two images.
+
+The joint check reproduced the previous final overlap and predicted area for every one of the 1,568 images in both runs. Equal counts cannot prove pixel-for-pixel identity. Only breakfast boxes qualified for this check. All 15 pooled thresholds still pass. The new stage was freshly fitted, and the downstream replay reused saved measurements. Earlier reports retain their original default for reproducibility. Use the following commands with the roots above to run the replacement experiment.
+
+```bash
+python -B -m normal_parts.mixture_shortage "${roots[@]}" | cmp - normal_parts_mixture_shortage_results.json
+python -B -m normal_parts.mixture_shortage_results "${roots[@]}"
+```

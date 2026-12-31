@@ -59,7 +59,7 @@ def fractions(model, x):
     return regions.mixture.fractions(model, x, np.ones(x.shape[:2], "f"))
 
 
-def learn(root, seed):
+def learn(root, seed, *, reference=lambda shares, n: shares.min(0)):
     def load(split):
         return np.stack(
             [
@@ -82,7 +82,7 @@ def learn(root, seed):
         shares = fractions(groups, x)
         net = fit(shares[: len(train)], seed)
         limit = float(scores(net, shares).max())
-        parts.append((groups, net, limit, shares.min(0)))
+        parts.append((groups, net, limit, reference(shares, len(train))))
     return labels, parts
 
 

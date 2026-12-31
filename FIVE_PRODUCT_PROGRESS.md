@@ -15,6 +15,8 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Learning when a mixture has too little of one material
 
+The [single early mixture check](MIXTURE_DEPLETION.md#replacing-both-mixture-decisions-with-a-single-early-check) removes the fixed half-minimum cutoff and the second mixture pass in an alternative replay. It preserved every final overlap and predicted area below in both runs. Requiring agreement between two checks remains a design choice.
+
 The [new mixture check](MIXTURE_DEPLETION.md) recovered the last two missed logical box defects in both runs. Each pair below gives seed 42 followed by seed 7. Dice measures how closely the highlighted area matches the annotated defect. Overlap counts a photo even if just one pixel matches.
 
 | Product | Logical Dice (%) | Structural Dice (%) | Combined Dice (%) | Logical overlap | Damage overlap |
