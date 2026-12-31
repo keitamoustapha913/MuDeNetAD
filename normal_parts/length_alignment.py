@@ -172,8 +172,7 @@ def measure(image, rows, sizes, reference, models, span):
     return results
 
 
-def collect(root):
-    images = [read(p) for p in sorted(root.glob("train/good/*.png"))[::3]]
+def fit_normal(images, validation, seeds=(42, 7)):
     sizes = discover_sizes([ext.proposals(im) for im in images])
     if sizes is None:
         return None
@@ -193,7 +192,7 @@ def collect(root):
     if not 0 < span < min(sizes):
         return None
     models = {}
-    for seed in (42, 7):
+    for seed in seeds:
         learned = learn(sets, len(sizes), seed)
         if learned is None:
             return None
@@ -207,13 +206,22 @@ def collect(root):
     for im, r in zip(images, rows, strict=True):
         for s, (scores, _) in evaluate(im, r).items():
             limits[s] = np.maximum(limits[s], scores)
-    for p in sorted(root.glob("validation/good/*.png")):
-        im = read(p)
+    for im in validation:
         for s, (scores, _) in evaluate(im, ext.proposals(im, min_ratio=1.65)).items():
             limits[s] = np.maximum(limits[s], scores)
     records = {"sizes": sizes.tolist(), "width": span, "inventory": inventory}
     for seed in models:
         records[seed] = {"limits": limits[seed].tolist(), "images": {}}
+    return evaluate, limits, records
+
+
+def collect(root):
+    images = [read(p) for p in sorted(root.glob("train/good/*.png"))[::3]]
+    validation = [read(p) for p in sorted(root.glob("validation/good/*.png"))]
+    fitted = fit_normal(images, validation)
+    if fitted is None:
+        return None
+    evaluate, limits, records = fitted
     for group in GROUPS:
         for path in sorted((root / "test" / group).glob("*.png")):
             im = read(path)

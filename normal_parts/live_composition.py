@@ -21,6 +21,7 @@ from . import (
 from .area_landmarks import thumbnail
 from .live_damage import fit_damage
 from .live_grid import restore, shrink
+from .live_lengths import Lengths
 from .mobile_counts import gray_image
 
 
@@ -182,7 +183,7 @@ class Composition:
     checks: tuple
 
     @classmethod
-    def fit(cls, train, valid, seed):
+    def fit(cls, train, valid, seed, *, lengths=True):
         small, held = batch(thumbnail, train), batch(thumbnail, valid)
         checks = []
         variant = variant_extent.discover(small, seed)
@@ -197,6 +198,8 @@ class Composition:
         damage = fit_damage(train, valid, seed)
         if damage is not None:
             checks.append(damage)
+        if lengths and (inventory := Lengths.fit(train, valid, seed)) is not None:
+            checks.append(inventory.predict)
         return cls(tuple(checks))
 
     def predict(self, image, prior):

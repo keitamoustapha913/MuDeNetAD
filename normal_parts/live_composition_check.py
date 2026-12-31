@@ -8,6 +8,12 @@ from pathlib import Path
 import cv2 as cv
 import torch
 
+from . import (
+    length_alignment_results,
+    length_completion_results,
+    length_continuity_results,
+    length_recovery_results,
+)
 from .live_inventory_check import compare, measure
 from .live_scene import fit_scenes
 from .material_regions_results import region_rows
@@ -35,17 +41,39 @@ def historical(truth, seed):
         mixture_source.reset(token)
 
 
+def length_rows(rows, seed):
+    completed = read("length_completion")
+    recovered = read("length_recovery")
+    aligned = read("length_alignment")
+    continuity = read("length_continuity")
+    result = {}
+    for product, records in rows.items():
+        initial = length_completion_results.compare(records, completed[product], seed)
+        # The first column is the unused earlier fragment control.
+        restored = length_recovery_results.compare(
+            initial, initial, recovered[product], seed
+        )
+        refined = length_alignment_results.compare(restored, aligned[product], seed)
+        result[product] = length_continuity_results.compare(
+            refined, continuity[product]
+        )
+    return result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", type=int, choices=(42, 7))
     parser.add_argument("roots", nargs="+", type=Path)
+    parser.add_argument("--without-lengths", action="store_true")
     args = parser.parse_args()
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    scenes = fit_scenes(args.roots, args.seed)
+    scenes = fit_scenes(args.roots, args.seed, lengths=not args.without_lengths)
     actual = {
         root.name: measure(root, model)
         for root, model in zip(args.roots, scenes, strict=True)
     }
     expected = historical(annotations(args.roots), args.seed)
+    if not args.without_lengths:
+        expected = length_rows(expected, args.seed)
     print(json.dumps(compare(actual, expected, "composition"), allow_nan=False))

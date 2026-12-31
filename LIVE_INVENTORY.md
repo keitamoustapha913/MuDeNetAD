@@ -127,6 +127,42 @@ Run the full comparison through this stage with the same roots and environment a
 ```bash
 for seed in 42 7
 do
+    python -m normal_parts.live_composition_check --without-lengths "$seed" "${roots[@]}"
+done
+```
+
+## Predicting missing lengths
+
+Only the screw bags showed two reliable length groups. Their typical lengths were 113.55 and 165.29 pixels on the working grid. The model learns to predict one length from the other visible objects, reconstruct missing counts after hiding parts and check the alignment and continuity of candidate shapes. It can extend a partial warning when a learned alignment score exceeds its healthy cutoff and the new area is more than 1.5 times the previous area.
+
+We applied the four length checks directly after the composition stage above. This order skips other intervening experiments in the historical sequence. Both runs matched the count audit for this selection. The new checks used the live models already fitted on healthy photos. A complete run with fresh fitting can be launched with the commands below.
+
+| Screw bag measurement | Before 42 / 7 | With length checks 42 / 7 |
+|---|---:|---:|
+| Logical photos touched out of 137 | 59 / 60 | 121 / 120 |
+| Damaged photos touched out of 82 | 38 / 33 | 43 / 38 |
+| Mean logical Dice per photo | 37.10% / 36.55% | 69.73% / 67.97% |
+| Pooled logical Dice | 88.43% / 86.42% | 89.06% / 87.04% |
+| Pooled structural Dice | 54.89% / 55.69% | 56.54% / 57.35% |
+| Pooled combined Dice | 87.87% / 85.94% | 88.49% / 86.56% |
+
+No earlier overlapping prediction became a complete miss. The other four products were unchanged. Across all five products the results were as follows.
+
+| Measurement | Seed 42 | Seed 7 |
+|---|---:|---:|
+| Pooled logical Dice | 90.27% | 89.49% |
+| Pooled structural Dice | 83.25% | 83.31% |
+| Pooled combined Dice | 89.60% | 88.91% |
+| Mean combined Dice per defective photo | 64.34% | 63.82% |
+| Logical photos touched | 517/561 | 516/561 |
+| Structural photos touched | 245/432 | 240/432 |
+| Healthy alarms | 0/575 | 1/575 |
+
+Use the same environment and collection order as above. The default `fit_scenes` includes the length checks. Use `lengths=False` for the preceding comparison.
+
+```bash
+for seed in 42 7
+do
     python -m normal_parts.live_composition_check "$seed" "${roots[@]}"
 done
 ```

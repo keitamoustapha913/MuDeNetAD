@@ -135,8 +135,7 @@ def masks(image, rows, view, z, model, sizes, span, limit, reference):
     )
 
 
-def collect(root):
-    images = [read(p) for p in sorted(root.glob("train/good/*.png"))[::3]]
+def fit_normal(images, validation, seeds=(42, 7)):
     rows = [ext.proposals(im) for im in images]
     sizes = discover_sizes(rows)
     if sizes is None:
@@ -153,14 +152,11 @@ def collect(root):
     if reference is None:
         return None
     views = [short.observe(im, min(sizes)) for im in images]
-    validation = [
-        short.observe(read(p), min(sizes))
-        for p in sorted(root.glob("validation/good/*.png"))
-    ]
+    validation = [short.observe(im, min(sizes)) for im in validation]
     models = {}
     records = {"sizes": sizes.tolist(), "width": span, "total": len(train)}
     records["position"] = [reference[0].tolist(), reference[1].tolist(), reference[2]]
-    for seed in (42, 7):
+    for seed in seeds:
         model = learn(sets, len(sizes), seed)
         detector = short.learn(train, views, sizes, ext.learn(examples, seed), seed)
         if model is None or detector is None:
@@ -173,6 +169,16 @@ def collect(root):
             "limit": limit,
             "images": {},
         }
+    return models, records, sizes, span, reference
+
+
+def collect(root):
+    images = [read(p) for p in sorted(root.glob("train/good/*.png"))[::3]]
+    validation = [read(p) for p in sorted(root.glob("validation/good/*.png"))]
+    fitted = fit_normal(images, validation)
+    if fitted is None:
+        return None
+    models, records, sizes, span, reference = fitted
     for group in GROUPS:
         for path in sorted((root / "test" / group).glob("*.png")):
             im = read(path)

@@ -97,8 +97,8 @@ def prepare_sample(images):
     return images, rows, sizes, sets, reference, span
 
 
-def collect(root):
-    data = prepare(root)
+def fit_normal(images, validation, seeds=(42, 7)):
+    data = prepare_sample(images)
     if data is None:
         return None
     images, rows, sizes, sets, reference, span = data
@@ -107,7 +107,7 @@ def collect(root):
         return None
     labels = [0, 0]
     x, _ = contexts(labels, len(sizes))
-    for seed in (42, 7):
+    for seed in seeds:
         model = learn(sets, len(sizes), seed)
         if model is None or model[1] != 2:
             return None
@@ -127,8 +127,7 @@ def collect(root):
         result = evaluate(im, r)
         if result is not None:
             scores.append(result[0])
-    for path in sorted(root.glob("validation/good/*.png")):
-        im = read(path)
+    for im in validation:
         result = evaluate(im, ext.proposals(im, min_ratio=1.65))
         if result is not None:
             scores.append(result[0])
@@ -136,6 +135,16 @@ def collect(root):
     if cutoffs is None:
         return None
     records = {"region": [a.tolist() for a in region], "scores": scores, "images": {}}
+    return evaluate, cutoffs, records, sizes, labels, targets, span
+
+
+def collect(root):
+    images = [read(p) for p in sorted(root.glob("train/good/*.png"))[::3]]
+    validation = [read(p) for p in sorted(root.glob("validation/good/*.png"))]
+    fitted = fit_normal(images, validation)
+    if fitted is None:
+        return None
+    evaluate, cutoffs, records, sizes, labels, targets, span = fitted
     for group in GROUPS:
         for path in sorted((root / "test" / group).glob("*.png")):
             im = read(path)
