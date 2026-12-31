@@ -13,6 +13,22 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Missing surface material
+
+The [surface loss experiment](ITEM_PEEL.md) restored one missed breakfast box in run 7. Both runs now touch the annotated damage on 75 of 90 damaged boxes. Mean structural Dice per damaged box is 62.08% / 61.84% for runs 42 / 7. The earlier outline for photo 064 remained in place in run 42. Every other photo stayed unchanged.
+
+| Five products | Run 42 | Run 7 |
+|---|---:|---:|
+| Logical photos with any overlap | 561/561 | 561/561 |
+| Structural photos with any overlap | 402/432 | 401/432 |
+| Pooled logical Dice | 92.19% | 91.73% |
+| Pooled structural Dice | 88.38% | 88.41% |
+| Pooled combined Dice | 91.82% | 91.41% |
+| Mean structural Dice per damaged photo | 72.95% | 72.95% |
+| Mean combined Dice per defective photo | 80.68% | 80.57% |
+
+All 15 pooled targets still passed in both replays. All 575 healthy photos stayed clear. The two replays share the new networks and use archived results from previous stages. The test set informed development.
+
 ## Moving labels
 
 The [moving label experiment](PANEL_DISPLACEMENT.md) lines up recurring panels before checking for damage. It recovered eight missed bottles in run 42 and seven in run 7. Both runs now cover 91 of 94 damaged bottles. Only bottles qualified for the extra check.
