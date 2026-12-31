@@ -1661,3 +1661,39 @@ For a separate control, we split the 360 healthy training photos into 288 for fi
 Randomly shuffling partners within each row count preserved marginal frequencies and caused both fits to be rejected. These controls supply the visible row label directly. They test the learned association separately from patch recognition. The shift is a change of indexing, with no evidence of transfer to unfamiliar physical products.
 
 Fresh attachment fits across all five collections matched the entire previous proposal report at both seeds, including simulated removal controls. There is no measured benchmark Dice change. The improvement is removal of the fixed same-row assumption. Run `python -m normal_parts.attachment_partner_check "${roots[4]}"` for the indexing control.
+
+## Narrow scratches on a learned path
+
+Connector defects 001 and 004 occupied only 45 and 53 pixels. The existing surface detector left both masks empty. A dark mark can also come from ordinary printing. We measured the loss of the path's characteristic color along its length, then subtracted the median loss across each local cross-section. This suppresses changes shared across the width.
+
+The largest smoothed interior score on healthy training and validation strips was 0.480. The two scratches scored 0.671 and 0.661. Without the cross-section correction the healthy maximum was 0.670, and the two scores were 0.617 and 0.774. The correction separated the first scratch from the healthy range.
+
+A convolutional network learns outlines from artificial slanted ellipses of varying strengths on healthy strip features. We retain only the connected prediction containing the strongest abnormal point. Fractional path samples map back to both neighboring pixel rows. The color projection, peak test and empty-mask policy remain engineered.
+
+| Structural case | Seed 42 overlap / predicted | Seed 7 overlap / predicted | Dice (%) at 42 / 7 |
+|---|---:|---:|---:|
+| 001 | 39 / 46 | 41 / 51 | 85.71 / 85.42 |
+| 004 | 42 / 45 | 46 / 52 | 85.71 / 87.62 |
+
+### Synthetic controls
+
+We added blurred slanted rectangles to each of 60 validation strips after calibration. These edits test the strip features and segmenter, excluding the path finder. The uncorrected column counts warnings anywhere. The corrected column requires an overlapping outline. Outline Dice bypasses the warning threshold and therefore overstates deployed performance on faint edits.
+
+| Strength | Uncorrected warnings | Corrected localizations at both seeds | Mean outline Dice (%) at 42 / 7 |
+|---|---:|---:|---:|
+| 0.5 | 3 | 3 | 93.40 / 93.99 |
+| 0.8 | 50 | 59 | 94.78 / 97.37 |
+
+### Incremental comparison
+
+Only connectors qualified. New proposals can be inaccurate on already flagged cases, including zero overlap on 036. The fallback changes only empty predictions. Fresh fits on previously empty connector images matched the archived proposal replay, with unchanged earlier measurements retained for each of the 1,568 records per seed.
+
+| Measure at 42 / 7 | Before | After |
+|---|---:|---:|
+| Connector structural overlap out of 85 | 79 / 79 | 81 / 81 |
+| Connector mean structural Dice (%) | 71.39 / 71.12 | 73.41 / 73.15 |
+| Connector pooled structural Dice (%) | 89.37 / 89.24 | 89.38 / 89.25 |
+| All defective photos with overlap out of 993 | 969 / 968 | 971 / 970 |
+| Mean combined Dice (%) | 81.28 / 81.30 | 81.45 / 81.47 |
+
+The replays retained all 15 pooled thresholds and zero warnings on 575 healthy images. The two real examples guided development and both concern similar materials. Independent validation remains necessary. Run `python -m normal_parts.path_scratch_check "${roots[@]}"` for the proposals and controls. Use `--without-path-scratches` to disable this stage in the composition audit.
