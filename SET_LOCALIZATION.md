@@ -30,7 +30,7 @@ On the core bottle view, ordinary binary dependence reached 36.66% and 40.63% Di
 
 ## First categorical comparison on bottles
 
-The [bottle records](set_bottle_comparison.txt) include validation class sizes, disagreements and test metrics. The table shows pooled logical Dice. The inventory prediction is shared within a row. All three columns use the same disk projection.
+The [five-product records](set_variants_results.txt) include validation class sizes, disagreements and test metrics. The table shows pooled logical Dice. The inventory prediction is shared within a row. All three columns use the same disk projection.
 
 | Seed | View | Inventory alone | Two classes | Selected model | Selected outputs | Defects with overlap | Healthy alarms |
 |---|---|---:|---:|---:|---|---:|---:|
@@ -40,3 +40,9 @@ The [bottle records](set_bottle_comparison.txt) include validation class sizes, 
 | 7 | Core | 19.58% | 19.58% | 46.36% | 3 | 80/142 | 1/94 |
 
 The two three-class selections each partitioned the validation set into groups of 14, 16 and 24. Equal sizes alone cannot establish equal membership or fruit identity. At seed 7 on the core view, the two-class agreement check failed validation and made no additions. Its three-class counterpart raised the overlap count from 21 to 80 and added a healthy alarm. Of all logical defect pixels, 26.08% were in unalerted images for that selected model. Its perfect-outline upper bound is 85.01%. Seed 42 declined every candidate on the same core view. The improvement is sensitive to initialization and does not justify replacing the live inspector.
+
+## Categorical comparison across the other products
+
+Of the remaining 16 fits (four collections, two views and two seeds), only the core connector view at seed 42 selected a categorical constraint. Its three validation classes had 20 images each. It overlapped 18 of 108 logical defects with 7.03% pooled Dice and zero healthy alarms. Neither seed learned a usable categorical constraint on boxes, bags or trays. The core box inventory alone touched 13 and 12 logical defects respectively with one healthy alarm each. Bags and trays produced empty masks in every variant.
+
+Adding output classes could not repair the missing inventory signal. A visual check of the first four normal bags at seed 7 showed both landmarks falling on screw heads, leaving the other objects outside the sampled set. This motivates testing a second discovery method before changing the relationship loss.
