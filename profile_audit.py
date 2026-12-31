@@ -36,6 +36,41 @@ def verify_runs(base, report):
                 raise ValueError("Selection does not match the recorded scores")
             output[pair] = {k: audit(base, v) for k, v in row["results"].items()}
         else:
+            expected_methods = {
+                "local",
+                "majority",
+                "near",
+                "local_first",
+                "majority_first",
+                "local_then_near",
+            }
+            if set(row) != expected_methods:
+                raise ValueError("Missing voting control")
+            for group in ("logical_anomalies", "structural_anomalies", "combined"):
+                for result in row.values():
+                    m = result[group]
+                    area = sum(
+                        n
+                        for key, (n, h, p) in base.items()
+                        if group == "combined" or key.startswith(group + "/")
+                    )
+                    if (
+                        m["actual_pixels"] != area
+                        or abs(
+                            200 * m["correct_pixels"] / (area + m["predicted_pixels"])
+                            - m["pooled"]
+                        )
+                        > 1e-8
+                    ):
+                        raise ValueError("Inconsistent totals")
+                for field in ("empty_predictions", "healthy_alarms"):
+                    if (
+                        row["local_first"][group][field]
+                        != row["majority_first"][group][field]
+                    ):
+                        raise ValueError(
+                            "Changing priority altered which photos triggered"
+                        )
             output[pair] = audit(base, row["local_first"])
     return output
 
