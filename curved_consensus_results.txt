@@ -1,0 +1,5 @@
+["breakfast_box", [true, true], 109, {"good/044": {"42": [0, 0, 0], "7": [0, 0, 1142], "intersection": [0, 0, 0], "agreement": [0, 0, 0]}, "structural_anomalies/069": {"42": [1191, 946, 970], "7": [1191, 895, 961], "intersection": [1191, 858, 880], "agreement": [1191, 983, 1051]}}]
+["juice_bottle", [false, false], 96, {}]
+["screw_bag", [false, false], 127, {}]
+["pushpins", [false, false], 138, {}]
+["splicing_connectors", [false, false], 123, {}]

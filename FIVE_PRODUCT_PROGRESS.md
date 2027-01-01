@@ -13,6 +13,19 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Recovering a missed mark on moving fruit
+
+The [surface review](CURVED_CONSENSUS.md) gives an empty prediction a second chance. Two networks trained on artificially marked healthy components both highlighted the same damaged fruit on breakfast box 069. Keeping their combined outline scored 87.69% Dice on that photograph. The networks disagreed on a healthy box and the review left it clear.
+
+| Seed 42 comparison | Logical Dice | Structural Dice | Combined Dice | Mean structural Dice per damaged photo | Physical misses |
+|---|---:|---:|---:|---:|---:|
+| Breakfast boxes | 92.81% | 89.48% | 91.99% | 68.30% | 6/90 |
+| All five products | 94.05% | 88.68% | 93.51% | 75.35% | 16/432 |
+
+All other products retained the scores below. All 561 logical cases still had some correct overlap and all 575 healthy photographs remained clear. The result combines recorded counts from separate paths in the [optional inspector](surface_inspector.py). The surface networks used seeds 42 and 7. A new pair trained with seeds 13 and 29 failed to agree on the damage, so this recovery remains sensitive to initialization. We selected this approach after finding a successful earlier experiment on this same photograph.
+
+The [local comparison](SURFACE_NEIGHBORS.md) found points on six missed defects but ranked normal features higher. In a separate [test of competing warnings](REGION_COMPARISON.md), summing neural evidence preserved six of eight threatened logical localizations. Two were still lost, so the existing size safeguard remains in place.
+
 ## What happens when two warnings point to different places?
 
 The [latest comparison](JOINT_CONFLICT.md) recovered one damaged bottle by replacing a misplaced warning. The table uses seed 42 for both the starting inspector and the boundary network. Dice measures how closely the highlighted area matches the annotated defect. The first three scores pool pixels across photographs. The fourth gives each damaged photograph equal weight.

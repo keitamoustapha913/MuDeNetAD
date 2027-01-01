@@ -1,0 +1,1 @@
+["breakfast_box", [13, 29], [true, true], 109, {"structural_anomalies/069": [[1191, 753, 764], [1191, 0, 0], [1191, 0, 0]]}]
