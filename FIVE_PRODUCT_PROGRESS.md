@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Does looking at neighboring patches help?
+
+The [neighborhood study](SHARED_WINDOWS.md) improved experimental pooled logical Dice from 49.58% to 55.35% and from 50.01% to 51.77%. Bottles and breakfast boxes benefited. Connector outlines got worse and each run added eight false alarms. This remains separate from the hybrid benchmark.
+
 ## Can the system learn which pieces belong together?
 
 The [moving object experiment](MOVING_ROLES.md) learned consistent counts from healthy bags. In two runs, the detector overlapped 89 and 92 of 137 logical defects, up from 52. Each run also flagged one healthy bag. The other four products did not qualify for this check.
