@@ -16,7 +16,7 @@ from .shared_pigment_report import recount
 from .shared_residual_sets import Residual
 
 
-def run(roots):
+def run(roots, extension=None):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Provide five distinct roots")
     for root in roots:
@@ -53,12 +53,23 @@ def run(roots):
                 len(train),
                 seed,
             )
+            if extension:
+                study = extension(
+                    rest,
+                    map(read, train + valid),
+                    torch.cat([pp[:, :n], vp[:, :n]]).numpy(),
+                    len(train),
+                    seed,
+                )
+                yield f"{prefix} {study.summary()}"
             cc, xy = occ.fine(occ.gray(paths, 2), net, k)
             rows = {}
             for path, s, pts in zip(paths, cc, xy, strict=True):
                 image = read(path)
                 prior = model.options(image, s, pts, k, aa, pp, region)["complete"]
                 masks = rest.options(image, pts[:n].numpy(), prior)
+                if extension:
+                    masks = study.options(image, pts[:n].numpy(), masks["complete"])
                 g = path.parent.name
                 truth = (
                     load_mask(root, g, path, image.shape[:2])
@@ -69,7 +80,15 @@ def run(roots):
                     rows.setdefault(key, []).append(
                         (g, truth.sum(), (mask & truth).sum(), mask.sum())
                     )
-            old = Path("shared_part_mix_results.txt").read_text().splitlines()
+            old = (
+                Path(
+                    "shared_residual_sets_results.txt"
+                    if extension
+                    else "shared_part_mix_results.txt"
+                )
+                .read_text()
+                .splitlines()
+            )
             if not any(
                 line.startswith(f"{prefix} complete " + recount(rows["prior"]) + " ")
                 for line in old

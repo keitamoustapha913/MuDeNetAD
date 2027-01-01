@@ -29,6 +29,8 @@ The [part identity experiment](SHARED_PART_MIX.md) learned a two-and-two split f
 
 The [remaining texture experiment](SHARED_RESIDUAL_SETS.md) checks what is left after covering the four compact parts. It found 12 more logical defects per run and raised standalone screw bag logical Dice to 89.837 / 88.817%. A simple texture cutoff scored higher at 90.751 / 89.730%. Neither improved physical damage localization. The main inspector is unchanged.
 
+The [length comparison](SHARED_RESIDUAL_LENGTHS.md) learned two sizes from isolated pieces and looked for the same size twice. Standalone logical hits rose from 60 / 58 to 106 / 72 of 137 bags. Mean logical Dice rose from 39.702 / 38.425% to 62.247 / 45.562%. The large difference between runs remains a concern. This check is separate from the main inspector.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
