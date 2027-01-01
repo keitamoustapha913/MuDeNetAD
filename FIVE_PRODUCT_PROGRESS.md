@@ -17,6 +17,14 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 We [refitted the inventory and outline inspector](JOINT_INSPECTOR.md#fresh-seed-7-evaluation) with seed 7 and evaluated all 1,568 photographs. All 15 pooled metrics improved over its starting predictions. Overall Dice rose from 92.28% to 93.47%, logical Dice reached 94.00% and structural Dice reached 88.69%. The same 19 physical defects had no correct overlap, and 146 changed outlines got worse. The review helped most on screw bags. This comparison uses fresh initial predictions and excludes the optional context and moving surface reviews below. It still uses the same development photographs.
 
+## How much can the network learn without product-specific instructions?
+
+A separate [normal-only network](MASKED_INVENTORY.md) learned to predict what belongs in a hidden region using the rest of each photograph. A second [encoder](MASKED_PARTITION.md) grouped locations by how their appearance varied across good products. Neither received product names or supplied part coordinates. The model still uses 16 equal-sized groups and 32 appearance types. These groups can include unrelated objects.
+
+We [highlighted appearances present in excess](MASKED_EXCESS.md) and extended the warnings over connected evidence. Under that rule, [learned grouping](MASKED_ABLATION.md) improved combined Dice over squares from 24.76% to 30.61% at seed 42 and from 26.30% to 34.60% at seed 7. A direct split of uncompressed observations did better on individual photos. A [position comparison](MASKED_SPATIAL.md) recovered only part of the accuracy lost on pushpins.
+
+The clearest remaining gap was logical inspection of screw bags. The standalone model scored zero logical Dice at both seeds. A [threshold sweep](MASKED_THRESHOLD.md) could not fix the problem without false alarms. Counting how many pixels resemble metal does not establish how many separate washers are present. This research branch remains separate from the much more accurate hybrid inspector.
+
 ## Recovering a missed mark on moving fruit
 
 The [surface review](CURVED_CONSENSUS.md) gives an empty prediction a second chance. Two networks trained on artificially marked healthy components both highlighted the same damaged fruit on breakfast box 069. Keeping their combined outline scored 87.69% Dice on that photograph. The networks disagreed on a healthy box and the review left it clear.
