@@ -1,0 +1,10 @@
+7 juice_bottle unchanged 0 53.012 74 50.088 32 52.671 6
+7 breakfast_box split 3 1 0.55072 0.73213 17.2110
+7 breakfast_box prior 1 77.666 70 78.714 28 77.975 3 65.725 22.200
+7 breakfast_box single 1 82.189 74 74.997 30 81.041 6 71.631 22.572
+7 breakfast_box paired 1 83.058 74 78.714 28 82.036 3 71.631 22.200
+7 breakfast_box gaps 1 83.991 74 78.714 28 82.738 3 72.633 22.200
+7 breakfast_box checked 1 83.991 74 80.572 28 83.220 3 72.633 22.408
+7 screw_bag unchanged 0 91.153 88 49.767 29 90.583 1
+7 pushpins unchanged 0 86.826 91 46.620 37 86.329 6
+7 splicing_connectors unchanged 0 37.424 38 8.756 23 35.747 10
