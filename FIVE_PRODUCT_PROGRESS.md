@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Can the inspector spot a new color or a hole in a bag?
+
+The [color and enclosure review](SHARED_INTRUSION.md) raised screw bag structural Dice from 14.21 / 24.39% to 45.79 / 49.11%. Across all five products the experiment reached 11 of 15 pooled targets. The [earlier hybrid system](#latest-audited-shared-inventory-results) passed all 15 with more hand-designed checks.
+
 ## What if only part of an object is missing?
 
 The optional [aligned cell review](SHARED_CELL_DETAIL.md) raised pushpin structural Dice from 16.76 / 14.59% to 62.04 / 62.01%. Both runs overlapped 50 of 81 damaged products, preserved all 91 logical results and left all 138 healthy photos clear. The structural target is still open.
