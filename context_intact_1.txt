@@ -1,0 +1,2 @@
+["breakfast_box",{"42":[{"mean":488.831264346838,"median":497.2796669304371,"minimum":455.131057202816,"majority":945.0},{"mean":["307"],"median":["307"],"minimum":["307"],"majority":["307"]}],"7":[{"mean":1706.3593559265137,"median":1715.7123546600342,"minimum":1499.0125002861023,"majority":916.0},{"mean":["307"],"median":["307"],"minimum":["307"],"majority":["307"]}]}]
+["splicing_connectors",null]

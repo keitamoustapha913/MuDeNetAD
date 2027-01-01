@@ -1,0 +1,2 @@
+["juice_bottle",{"42":[{"mean":39.14337860047817,"median":67.99815294146538,"minimum":1.390423983335495,"majority":119.0},{"mean":[],"median":[],"minimum":[],"majority":[]}],"7":[{"mean":194.72004787623882,"median":297.68487775325775,"minimum":0.0,"majority":116.0},{"mean":[],"median":[],"minimum":["205","283"],"majority":[]}]}]
+["pushpins",null]
