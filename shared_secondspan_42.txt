@@ -1,0 +1,11 @@
+42 juice_bottle unchanged 0 49.120 67 52.317 31 49.554 6
+42 breakfast_box unchanged 0 54.144 45 6.231 16 45.432 1
+42 screw_bag floors 367.498 55.568 43.005
+42 screw_bag prior 4 79.638 77 9.674 24 74.773 1 46.579 10.066
+42 screw_bag total 4 78.560 97 8.850 24 74.346 1 52.294 10.039
+42 screw_bag unmasked 4 80.810 78 9.674 24 75.918 1 47.266 10.066
+42 screw_bag minimum 4 81.047 96 7.677 25 76.469 1 53.044 10.100
+42 screw_bag half 4 90.521 89 9.674 24 85.558 1 54.191 10.066
+42 screw_bag third 4 91.411 88 9.674 24 86.345 1 54.149 10.066
+42 pushpins unchanged 0 86.731 91 46.432 38 86.235 5
+42 splicing_connectors unchanged 0 32.289 36 12.710 17 31.396 10
