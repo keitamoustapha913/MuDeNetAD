@@ -13,7 +13,9 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
-## Where do the five products stand after looking for small breaks along connections?
+## Where do the five products stand after learning repeated sections?
+
+The [section review](SHARED_SECTION.md) brought connector structural Dice above 85% in both runs. The inspector learned where sections repeat, then checked whether one section or the entire end piece had changed. The neural classifier and a color comparison produced identical final pixel counts. Breakfast boxes and screw bags still fall short of the structural target.
 
 The [neural strip review](SHARED_LINE.md) found part of the damage on 16 / 17 more connectors and recovered five logical cases in both runs. Mean Dice per damaged connector rose from 40.69 / 36.20% to 54.18 / 50.15%. One healthy connector triggered a new alarm in the first run.
 
@@ -27,7 +29,7 @@ The [material review](SHARED_PATCHWORK.md) improved breakfast box structural Dic
 
 The [color and shape review](SHARED_RECOLOR.md) raised pushpin structural Dice to 85.051 / 85.068%. All 81 damaged pushpin photos have some overlap. The pass is fragile. Reverting the stain correction on one photo puts both runs below 85%.
 
-The [earlier hybrid system](#latest-audited-shared-inventory-results) passed 15 of 15 targets using more hand-designed checks. The [shared inspector](SHARED_LIVE.md) with the optional reviews passes 12 of 15 while exploring how much the system can learn from healthy examples. It still uses human-designed rules to choose an inspection method. Both experiments used feedback from this benchmark during development.
+The [earlier hybrid system](#latest-audited-shared-inventory-results) passed 15 of 15 targets using more hand-designed checks. The [shared inspector](SHARED_LIVE.md) with the optional reviews passes 13 of 15 while exploring how much the system can learn from healthy examples. It still uses human-designed rules to choose an inspection method. Both experiments used feedback from this benchmark during development.
 
 Dice measures how closely the highlighted area matches the annotated defect. A perfect outline scores 100%. The targets are above 80% for logical mistakes, above 85% for physical damage and above 80% for both types combined. Each pair shows seeds 42 and 7, in that order. The last column counts damaged photos where the prediction missed every defective pixel.
 
@@ -37,10 +39,10 @@ Dice measures how closely the highlighted area matches the annotated defect. A p
 | Breakfast box | 81.30 / 81.32% | 81.73 / 80.59% | 81.99 / 81.73% | 38 / 38 of 90 |
 | Screw bag | 84.18 / 84.23% | 73.99 / 71.54% | 83.99 / 84.01% | 17 / 19 of 82 |
 | Pushpins | 93.76 / 93.68% | 85.05 / 85.07% | 93.62 / 93.54% | 0 / 0 of 81 |
-| Splicing connectors | 86.65 / 86.69% | 79.36 / 78.44% | 86.25 / 86.24% | 21 / 26 of 85 |
-| **All five** | **85.42 / 85.48%** | **81.89 / 81.04%** | **85.23 / 85.18%** | **77 / 83 of 432** |
+| Splicing connectors | 86.65 / 86.69% | 86.30 / 86.10% | 86.64 / 86.66% | 21 / 23 of 85 |
+| **All five** | **85.42 / 85.48%** | **82.64 / 81.84%** | **85.31 / 85.27%** | **77 / 80 of 432** |
 
-Pooling gives large defects more influence. When every damaged photo counts equally, structural Dice falls to 60.79 / 59.69%. Screw bags have the lowest pooled structural score. Breakfast boxes and connectors together account for 59 / 64 complete damage misses. Improving outlines on already detected defects cannot recover these missed cases.
+Pooling gives large defects more influence. When every damaged photo counts equally, structural Dice falls to 61.82 / 61.13%. Screw bags have the lowest pooled structural score. Breakfast boxes and connectors together account for 59 / 61 complete damage misses. Improving outlines on already detected defects cannot recover these missed cases.
 
 ## Can a healthy body predict the direction of its tip?
 
