@@ -25,6 +25,8 @@ Two follow-up experiments tested how to predict missing information. [Hidden til
 
 The [repeated part experiment](SHARED_OCCURRENCES.md) inferred a group of four moving parts in screw bags. Both neural runs found four in 57 of 60 healthy validation bags. The same procedure rejected unstable counts on all other collections. Its standalone logical Dice reached 28.604 / 28.563% on screw bags.
 
+The [part identity experiment](SHARED_PART_MIX.md) learned a two-and-two split from the four detected parts. It raised standalone screw bag logical Dice to 78.525 / 77.219% while finding part of 48 / 46 of 137 logical defects. The large search region still caused poor structural localization. This study leaves the main results unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.

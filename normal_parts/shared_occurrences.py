@@ -143,13 +143,18 @@ def stable(train_scores, valid_scores, n):
     )
 
 
+def search_region(pts, n, k):
+    mask = np.zeros((96, 128), "B")
+    centers = pts[:, :n].reshape(-1, 2).round().int().numpy()[:, ::-1].copy()
+    cv.fillConvexPoly(mask, cv.convexHull(centers), 1)
+    return cv.dilate(mask, np.ones((k, k), "B"))
+
+
 def outline(a, pts, n, k, s, c, shape):
     """Use training extrema to leave uncertain counts alone."""
     mask = np.zeros((96, 128), "B")
     if s[n - 1] < a[:, n - 1].min():
-        centers = pts[:, :n].reshape(-1, 2).round().int().numpy()[:, ::-1].copy()
-        cv.fillConvexPoly(mask, cv.convexHull(centers), 1)
-        mask = cv.dilate(mask, np.ones((k, k), "B"))
+        mask = search_region(pts, n, k)
     elif s[n] > a[:, n].max():
         for y, x in c[: n + 1].round().int().tolist():
             cv.circle(mask, (x, y), k // 2, 1, -1)
