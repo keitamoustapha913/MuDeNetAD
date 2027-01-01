@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Can a full compartment be missing a material?
+
+The [presence study](SHARED_PRESENCE.md) learned separate regions and checked for missing color patterns. On breakfast boxes the experimental model overlapped 75 of 83 logical defects and flagged one healthy photo in each run. Its logical Dice reached 75.70% and 76.22%. The training objective did not consistently beat shuffled examples.
+
 ## How much belongs in each compartment?
 
 The [repeated compartment study](SHARED_CELLS.md) learned from healthy pushpin cells and checked the dividers between them. The experimental model overlapped all 91 logical defects and kept 138 healthy photos clear at both seeds. Pushpin structural Dice remained below 12%. Only pushpins qualified for the new check.
