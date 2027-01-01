@@ -1,0 +1,8 @@
+42 juice_bottle prior 3 84.999 106 65.679 40 82.692 6 63.589 29.003
+42 juice_bottle distance 3 85.250 107 73.956 42 83.874 6 64.728 32.514
+42 juice_bottle network 3 85.334 110 74.646 42 83.975 6 66.142 32.057
+42 juice_bottle complete 3 85.296 110 74.862 42 83.967 6 66.093 32.224
+42 breakfast_box unchanged 0 86.070 75 87.544 49 86.432 1
+42 screw_bag unchanged 0 92.079 87 50.186 29 91.506 1
+42 pushpins unchanged 0 86.731 91 46.432 38 86.235 5
+42 splicing_connectors unchanged 0 86.482 91 53.250 32 84.899 7
