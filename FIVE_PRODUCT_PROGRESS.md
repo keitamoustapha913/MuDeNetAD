@@ -13,13 +13,11 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
-## Can a healthy body predict the direction of its tip?
+## Where do the five products stand after learning pin outlines?
 
-The [trace review](SHARED_TRACE.md) raised pushpin structural Dice to 84.03 / 84.15% with neural regression. Linear regression reached 84.11 / 84.24%. Both found at least one defective pixel on all 81 damaged photos and kept all 138 healthy photos clear. The structural target is still open. Fresh neural fits reproduced the counts on all 310 photos at both seeds.
+The [color and shape review](SHARED_RECOLOR.md) raised pushpin structural Dice to 85.051 / 85.068%. All 81 damaged pushpin photos have some overlap. The pass is fragile. Reverting the stain correction on one photo puts both runs below 85%.
 
-## Where do the five products stand after the insertion experiment?
-
-The [earlier hybrid system](#latest-audited-shared-inventory-results) passed 15 of 15 targets using more hand-designed checks. The [shared inspector](SHARED_LIVE.md) with the [insertion review](SHARED_INSERT.md) passes 11 of 15 while exploring how much the system can learn from healthy examples. It still uses human-designed rules to choose an inspection method. Both experiments used feedback from this benchmark during development.
+The [earlier hybrid system](#latest-audited-shared-inventory-results) passed 15 of 15 targets using more hand-designed checks. The [shared inspector](SHARED_LIVE.md) with the optional reviews passes 12 of 15 while exploring how much the system can learn from healthy examples. It still uses human-designed rules to choose an inspection method. Both experiments used feedback from this benchmark during development.
 
 Dice measures how closely the highlighted area matches the annotated defect. A perfect outline scores 100%. The targets are above 80% for logical mistakes, above 85% for physical damage and above 80% for both types combined. Each pair shows seeds 42 and 7, in that order. The last column counts damaged photos where the prediction missed every defective pixel.
 
@@ -27,12 +25,16 @@ Dice measures how closely the highlighted area matches the annotated defect. A p
 |---|---:|---:|---:|---:|
 | Juice bottle | 86.82 / 86.99% | 85.75 / 86.09% | 86.71 / 86.90% | 1 / 0 of 94 |
 | Breakfast box | 81.30 / 81.32% | 76.30 / 75.38% | 80.62 / 80.36% | 41 / 41 of 90 |
-| Screw bag | 84.18 / 84.23% | 57.64 / 56.70% | 83.68 / 83.75% | 30 / 31 of 82 |
-| Pushpins | 93.76 / 93.68% | 81.83 / 82.25% | 93.57 / 93.50% | 6 / 5 of 81 |
-| Splicing connectors | 86.63 / 86.67% | 78.90 / 77.84% | 86.21 / 86.19% | 37 / 43 of 85 |
-| **All five** | **85.42 / 85.47%** | **77.55 / 76.93%** | **84.76 / 84.73%** | **115 / 120 of 432** |
+| Screw bag | 84.18 / 84.23% | 57.64 / 56.69% | 83.68 / 83.75% | 30 / 31 of 82 |
+| Pushpins | 93.76 / 93.68% | 85.05 / 85.07% | 93.62 / 93.54% | 0 / 0 of 81 |
+| Splicing connectors | 86.63 / 86.67% | 78.90 / 77.84% | 86.20 / 86.19% | 37 / 43 of 85 |
+| **All five** | **85.42 / 85.47%** | **77.60 / 76.97%** | **84.76 / 84.73%** | **109 / 115 of 432** |
 
-Pooling gives large defects more influence. When every damaged photo counts equally, structural Dice falls to 52.45 / 52.12%. Screw bags have the lowest pooled structural score. Breakfast boxes and connectors together account for 78 / 84 complete damage misses. Improving outlines on already detected defects cannot recover these missed cases.
+Pooling gives large defects more influence. When every damaged photo counts equally, structural Dice falls to 53.92 / 53.38%. Screw bags have the lowest pooled structural score. Breakfast boxes and connectors together account for 78 / 84 complete damage misses. Improving outlines on already detected defects cannot recover these missed cases.
+
+## Can a healthy body predict the direction of its tip?
+
+The [trace review](SHARED_TRACE.md) raised pushpin structural Dice to 84.03 / 84.15% with neural regression. Linear regression reached 84.11 / 84.24%. Both found at least one defective pixel on all 81 damaged photos and kept all 138 healthy photos clear. This stage alone fell short of the structural target. Fresh neural fits reproduced the counts on all 310 photos at both seeds.
 
 ## Which object was added?
 
@@ -44,7 +46,7 @@ The [tip localization experiment](SHARED_SITE_TIP.md) learned to mark bent and s
 
 ## Does turning patches the same way help?
 
-The [aligned patch comparison](SHARED_POSE.md) recovered five missed screw bag defects in both runs. Structural Dice on bags rose from 49.95 / 53.42% to 57.64 / 56.70% with no changes to logical or healthy results. The experiment still passes 11 of 15 pooled targets. Thirty / 31 damaged bags remain complete misses.
+The [aligned patch comparison](SHARED_POSE.md) recovered five missed screw bag defects in both runs. Structural Dice on bags rose from 49.95 / 53.42% to 57.64 / 56.69% with no changes to logical or healthy results. The experiment still passes 11 of 15 pooled targets. Thirty / 31 damaged bags remain complete misses.
 
 ## Can the inspector recognize an unfamiliar size?
 
