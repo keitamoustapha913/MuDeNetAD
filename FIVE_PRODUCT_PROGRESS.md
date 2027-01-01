@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Can we improve existing outlines after the earlier checks?
+
+The [integrated edge experiment](BOUNDARY_CHAIN.md) refit the reviews on 1,568 archived starting masks and verified the earlier per-photo counts. Letting any of four neural networks add pixels while rejecting growth above 10% raised pooled structural Dice from 88.73% to 88.90% and mean structural Dice from 75.77% to 75.91%. Logical and combined pooled Dice reached 94.08% and 93.55%. All 15 targets passed. The same 14 physical defects remained missed. Pushpin structural Dice fell slightly to 85.10%. A learned alternative to the size limit did well on artificial examples and hurt the real average. This remains an optional retrospective result.
+
 ## What happens when we double-check outlines and empty predictions?
 
 The [combined replay](CONTEXT_RESCUE.md) checks disputed edges and asks whether two detectors agree about a possible defect on an otherwise clear photo. This recovered one more damaged connector, 044. The replay starts from archived predictions and is separate from the single-photo outline experiments below.
