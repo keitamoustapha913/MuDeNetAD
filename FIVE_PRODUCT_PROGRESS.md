@@ -57,6 +57,8 @@ The [extra material study](SHARED_RESIDUAL_MATERIAL.md) taught a small network t
 
 The [package outline study](SHARED_SILHOUETTE_COMPLETION.md) learned how an intact bag changes shape. On healthy photos with hidden edges, a linear shape model reconstructed the missing foreground more accurately than a neural network. With a four-pixel margin it recovered the same ten previously missed tears in both runs. Standalone structural Dice rose to 50.875 / 51.818% with 33 / 35 hits of 82. Healthy and logical predictions stayed unchanged. The main inspector is separate.
 
+The [texture study](SHARED_TEXTURE_CONSISTENCY.md) trained a network to recognize which colors, contrast and fine details go together. It outperformed a statistical distance on all five products in both runs, yet found only 73 / 68 of 432 physical defects on its own. A simpler texture check recovered two large screw bag misses and raised standalone structural Dice to 55.673 / 56.460% without new healthy alarms. Its position filter left no eligible area on pushpins or connectors. The main inspector is unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.

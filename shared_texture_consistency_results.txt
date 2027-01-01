@@ -1,0 +1,83 @@
+juice_bottle 42 support 0.0350 214.0
+juice_bottle 7 support 0.0350 214.0
+juice_bottle 42 alone joint 11.754 42 6.318 12 11.049 1 4.611
+juice_bottle 42 alone distance 1.592 11 2.876 1 1.759 0 0.893
+juice_bottle 42 alone texture 0.136 1 0.000 0 0.118 0 0.000
+juice_bottle 42 alone weighted 0.360 3 0.523 1 0.381 0 0.201
+juice_bottle 7 alone joint 18.253 49 6.538 11 16.801 0 4.777
+juice_bottle 7 alone distance 1.592 11 2.876 1 1.759 0 0.893
+juice_bottle 7 alone texture 0.136 1 0.000 0 0.118 0 0.000
+juice_bottle 7 alone weighted 0.268 2 0.523 1 0.301 0 0.201
+breakfast_box 42 support 0.1236 246.0
+breakfast_box 7 support 0.1236 246.0
+breakfast_box 42 alone joint 3.446 8 5.223 8 3.879 1 6.392
+breakfast_box 42 alone distance 0.000 0 0.000 0 0.000 3 0.000
+breakfast_box 42 alone texture 4.979 3 0.497 1 3.902 0 0.394
+breakfast_box 42 alone weighted 4.965 3 0.791 1 3.973 0 0.533
+breakfast_box 7 alone joint 10.707 6 1.654 2 8.605 0 1.656
+breakfast_box 7 alone distance 0.000 0 0.000 0 0.000 3 0.000
+breakfast_box 7 alone texture 4.979 3 0.497 1 3.902 0 0.394
+breakfast_box 7 alone weighted 4.957 3 0.790 1 3.967 0 0.517
+screw_bag 42 support 0.3414 160.0
+screw_bag 7 support 0.3414 160.0
+screw_bag 42 alone joint 0.000 0 27.584 16 0.799 1 9.817
+screw_bag 42 alone distance 0.035 2 19.141 12 0.555 1 7.005
+screw_bag 42 alone texture 0.000 0 12.994 2 0.304 0 1.529
+screw_bag 42 alone weighted 0.000 0 15.650 7 0.429 0 3.481
+screw_bag 42 added baseline 90.698 116 50.875 33 90.079 1 29.397
+screw_bag 42 added joint 90.694 116 51.012 35 90.060 2 30.399
+screw_bag 42 added change joint good 17 0 0 0 0 752
+screw_bag 42 added change joint structural_anomalies 50 1903 0 0 1869 5632
+screw_bag 42 added change joint structural_anomalies 52 321 0 0 289 1456
+screw_bag 42 added distance 90.691 116 50.630 33 90.072 2 29.397
+screw_bag 42 added change distance good 17 0 0 0 0 1120
+screw_bag 42 added texture 90.698 116 55.673 35 90.111 1 30.926
+screw_bag 42 added change texture structural_anomalies 67 4957 0 0 3391 7760
+screw_bag 42 added change texture structural_anomalies 75 9439 0 0 7468 11296
+screw_bag 42 added weighted 90.698 116 53.923 37 90.048 1 31.919
+screw_bag 42 added change weighted structural_anomalies 50 1903 0 0 1283 3472
+screw_bag 42 added change weighted structural_anomalies 64 2151 0 0 0 4160
+screw_bag 42 added change weighted structural_anomalies 67 4957 0 0 2815 7136
+screw_bag 42 added change weighted structural_anomalies 75 9439 0 0 7452 11264
+screw_bag 42 added change weighted structural_anomalies 79 1381 0 0 675 1952
+screw_bag 42 added change weighted structural_anomalies 81 1161 0 0 0 4272
+screw_bag 7 alone joint 0.000 0 34.294 17 1.055 1 11.041
+screw_bag 7 alone distance 0.035 2 19.141 12 0.555 1 7.005
+screw_bag 7 alone texture 0.000 0 12.994 2 0.304 0 1.529
+screw_bag 7 alone weighted 0.000 0 16.330 7 0.443 1 3.595
+screw_bag 7 added baseline 89.669 115 51.818 35 89.045 0 30.322
+screw_bag 7 added joint 89.663 115 51.829 37 89.024 1 31.313
+screw_bag 7 added change joint good 17 0 0 0 0 976
+screw_bag 7 added change joint structural_anomalies 50 1903 0 0 1884 5856
+screw_bag 7 added change joint structural_anomalies 52 321 0 0 314 1600
+screw_bag 7 added distance 89.662 115 51.573 35 89.038 1 30.322
+screw_bag 7 added change distance good 17 0 0 0 0 1120
+screw_bag 7 added texture 89.669 115 56.460 37 89.078 0 31.851
+screw_bag 7 added change texture structural_anomalies 67 4957 0 0 3391 7760
+screw_bag 7 added change texture structural_anomalies 75 9439 0 0 7468 11296
+screw_bag 7 added weighted 89.651 115 55.440 38 89.039 1 32.459
+screw_bag 7 added change weighted good 111 0 0 0 0 2784
+screw_bag 7 added change weighted structural_anomalies 50 1903 0 0 1283 3472
+screw_bag 7 added change weighted structural_anomalies 64 2151 0 0 0 3664
+screw_bag 7 added change weighted structural_anomalies 67 4957 0 0 3311 7472
+screw_bag 7 added change weighted structural_anomalies 75 9439 0 0 7447 10624
+pushpins 42 support 0.0000 164.0
+pushpins 7 support 0.0000 164.0
+pushpins 42 alone joint 0.047 1 17.920 26 0.946 15 11.522
+pushpins 42 alone distance 1.040 7 4.086 15 1.355 42 5.167
+pushpins 42 alone texture 0.000 0 0.000 0 0.000 0 0.000
+pushpins 42 alone weighted 0.000 0 0.000 0 0.000 0 0.000
+pushpins 7 alone joint 0.000 0 24.679 27 1.046 0 12.912
+pushpins 7 alone distance 1.040 7 4.086 15 1.355 42 5.167
+pushpins 7 alone texture 0.000 0 0.000 0 0.000 0 0.000
+pushpins 7 alone weighted 0.000 0 0.000 0 0.000 0 0.000
+splicing_connectors 42 support 0.0000 201.0
+splicing_connectors 7 support 0.0000 201.0
+splicing_connectors 42 alone joint 0.000 0 14.415 11 0.913 0 7.647
+splicing_connectors 42 alone distance 0.530 2 6.347 3 0.859 0 2.391
+splicing_connectors 42 alone texture 0.000 0 0.000 0 0.000 0 0.000
+splicing_connectors 42 alone weighted 0.000 0 0.000 0 0.000 0 0.000
+splicing_connectors 7 alone joint 0.000 0 12.583 11 0.785 1 6.898
+splicing_connectors 7 alone distance 0.530 2 6.347 3 0.859 0 2.391
+splicing_connectors 7 alone texture 0.000 0 0.000 0 0.000 0 0.000
+splicing_connectors 7 alone weighted 0.000 0 0.000 0 0.000 0 0.000
