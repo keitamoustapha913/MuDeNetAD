@@ -147,13 +147,15 @@ The [missing head study](SHARED_HEADLESS.md) trained a classifier on cropped cop
 
 The [extra material study](SHARED_RESIDUE.md) trained a convolutional network on 71 healthy photos with automatically labeled heads and shafts. Looking for texture outside the fitted parts recovered five damaged bags in both runs. Structural Dice rose from 71.517 / 71.025% to 76.479 / 76.036%. At that point both runs missed 24 of 82 damaged bags.
 
-The [edge reconstruction study](SHARED_BORDER.md) taught a network to estimate how much material was missing from simulated cuts in healthy outlines. Requiring agreement with a local bend recovered three tears without adding healthy alarms. Structural Dice rose from 76.479 / 76.036% to 78.513 / 78.249%. Both runs still miss 21 of 82 damaged bags.
+The [edge reconstruction study](SHARED_BORDER.md) taught a network to estimate how much material was missing from simulated cuts in healthy outlines. Requiring agreement with a local bend recovered three tears without adding healthy alarms. Structural Dice rose from 76.479 / 76.036% to 78.513 / 78.249%. At that point both runs missed 21 of 82 damaged bags.
+
+The [local color study](SHARED_SHADE.md) learned which color differences occur at each brightness and trained a classifier on simulated tints. Together the checks recovered seven previously missed damaged bags without adding healthy alarms. Structural Dice rose from 78.513 / 78.249% to 82.244 / 82.320%. Both runs still miss 14 of 82 damaged bags.
 
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 86.141 / 85.411% | 86.327 / 85.819% | 86.191 / 85.544% |
 | Breakfast box | 86.070 / 84.692% | 87.544 / 86.945% | 86.432 / 85.269% |
-| Screw bag | 92.195 / 91.337% | 78.513 / 78.249% | 91.952 / 91.102% |
+| Screw bag | 92.195 / 91.337% | 82.244 / 82.320% | 92.008 / 91.165% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
 | Splicing connectors | 87.319 / 87.312% | 86.036 / 86.089% | 87.249 / 87.245% |
 
@@ -165,7 +167,7 @@ Each entry counts photos with at least one correctly highlighted pixel in runs 4
 |---|---:|---:|---:|
 | Juice bottle | 120 / 118 of 142 | 89 / 88 of 94 | 6 / 6 of 94 |
 | Breakfast box | 75 / 76 of 83 | 49 / 44 of 90 | 1 / 3 of 102 |
-| Screw bag | 100 / 100 of 137 | 61 / 61 of 82 | 1 / 1 of 122 |
+| Screw bag | 100 / 100 of 137 | 68 / 68 of 82 | 1 / 1 of 122 |
 | Pushpins | 91 / 91 of 91 | 81 / 81 of 81 | 0 / 0 of 138 |
 | Splicing connectors | 91 / 90 of 108 | 46 / 46 of 85 | 0 / 0 of 119 |
 
