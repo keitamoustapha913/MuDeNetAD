@@ -1,0 +1,8 @@
+42 juice_bottle unchanged 0 86.141 120 86.327 89 86.191 6
+42 breakfast_box unchanged 0 86.070 75 87.544 49 86.432 1
+42 screw_bag unchanged 0 92.079 87 50.186 29 91.506 1
+42 pushpins unchanged 0 86.732 91 85.065 81 86.708 0
+42 splicing_connectors prior 2 86.482 91 57.034 35 85.161 7 58.231 27.767
+42 splicing_connectors color 2 86.482 91 58.343 35 85.362 7 58.231 28.259
+42 splicing_connectors foreground 2 86.482 91 59.358 35 85.410 7 58.231 28.662
+42 splicing_connectors complete 2 86.482 91 59.850 35 85.437 7 58.231 28.840

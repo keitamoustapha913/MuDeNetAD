@@ -123,13 +123,15 @@ The [curvature and color study](SHARED_CURVATURE.md) recovered the last missed p
 
 The [connection color study](SHARED_CONDUIT.md) learned where the connecting material is visible inside each paired component. It reduced oversized warnings on unusual wire colors. Only the first run recovered additional damage photos.
 
+The [extra component study](SHARED_UNPAIRED.md) used the partner network to find an unmatched object and learned how far its casing extends beyond its colored surface. It improved two large outlines in both runs. The number of completely missed defects stayed unchanged.
+
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 86.141 / 85.411% | 86.327 / 85.819% | 86.191 / 85.544% |
 | Breakfast box | 86.070 / 84.692% | 87.544 / 86.945% | 86.432 / 85.269% |
 | Screw bag | 92.079 / 91.153% | 50.186 / 49.767% | 91.506 / 90.583% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
-| Splicing connectors | 86.482 / 87.312% | 57.034 / 68.693% | 85.161 / 86.237% |
+| Splicing connectors | 86.482 / 87.312% | 59.850 / 72.560% | 85.437 / 86.502% |
 
 ### How often did the newer inspector find any part of the defect?
 
