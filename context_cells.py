@@ -56,6 +56,8 @@ def collect(images, layout, rotate=True, isolate=False):
                 tile, matrix = result
                 tiles.append(tile)
                 positions.append((i, cell, matrix))
+    if not tiles:
+        return np.empty((0, 57, 57, images.shape[-1]), dtype=images.dtype), positions
     return np.stack(tiles), positions
 
 
