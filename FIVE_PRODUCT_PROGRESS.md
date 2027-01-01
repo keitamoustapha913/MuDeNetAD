@@ -93,6 +93,20 @@ The [casing study](SHARED_CASING.md) separates missing parts from visible parts 
 
 The [variant study](SHARED_VARIANTS.md) found three healthy appearance groups and a small predictive region inside the surrounding product. Juice-bottle logical Dice rose to 68.026 / 69.665% and combined Dice to 66.359 / 67.441%. A template comparison alone matched or exceeded the neural agreement check. Nine targets still pass consistently.
 
+### Where does the newer learning approach stand?
+
+The [placement experiment](SHARED_PLACEMENTS.md) learned to find both bottle labels. All five products now clear the pooled logical and combined targets in both runs. Breakfast boxes also clear the structural target, bringing the total to **11 of 15**. Each pair shows seeds 42 and 7. Only the bottle predictions changed in this study.
+
+| Product | Logical Dice | Structural Dice | Combined Dice |
+|---|---:|---:|---:|
+| Juice bottle | 84.999 / 84.336% | 52.317 / 50.088% | 81.480 / 80.608% |
+| Breakfast box | 86.070 / 84.692% | 87.544 / 86.945% | 86.432 / 85.269% |
+| Screw bag | 92.079 / 91.153% | 50.186 / 49.767% | 91.506 / 90.583% |
+| Pushpins | 86.731 / 86.826% | 46.432 / 46.620% | 86.235 / 86.329% |
+| Splicing connectors | 86.482 / 87.312% | 53.250 / 57.161% | 84.899 / 85.260% |
+
+These pooled results give more weight to large defects. The detector still missed 63 / 62 of 94 damaged bottles. It also relies on engineered rules for finding candidate regions and combining predictions. Blind generalization remains unproven.
+
 ## How did the results change?
 
 A [network trained on intact sets](SHARED_BALANCE.md) learned a two-to-one split within normal breakfast boxes and recovered four logical misses per run. A [neural surface detector](SHARED_INJURY.md) recovered two / five missed damaged boxes. The [continuity check](SHARED_CONTINUITY.md) recovered four logical and two physical connector defects per run. Mean logical Dice over 561 photos now exceeds 80% in both runs. Three products remain below 80% individually. The [attachment check](SHARED_ATTACHMENT.md) recovered 16 / 17 missed connectors. A direct distance comparison matched the neural alarms at the learned location. The [texture estimate](SHARED_AMOUNT.md) recovered four more missed bags in the first run and three in the second. It only acts on empty predictions. The earlier [length review](SHARED_MATE.md) recovered 13 / 16 missed logical screw bag defects. It infers missing length from the other parts and checks whether the expected space is empty. Simple counting matched the neural inventory predictions on accepted projections.

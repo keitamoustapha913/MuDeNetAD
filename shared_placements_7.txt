@@ -1,0 +1,9 @@
+7 juice_bottle prior 2 69.665 92 50.088 32 67.441 6 47.020 20.793
+7 juice_bottle raw 2 76.071 112 50.088 32 73.416 6 59.909 20.793
+7 juice_bottle placed 2 77.653 104 50.088 32 74.772 6 59.300 20.793
+7 juice_bottle refined 2 82.313 104 50.088 32 78.745 6 61.711 20.793
+7 juice_bottle complete 2 84.336 107 50.088 32 80.608 6 63.596 20.793
+7 breakfast_box unchanged 0 84.692 76 86.945 44 85.269 3
+7 screw_bag unchanged 0 91.153 88 49.767 29 90.583 1
+7 pushpins unchanged 0 86.826 91 46.620 37 86.329 6
+7 splicing_connectors unchanged 0 87.312 90 57.161 33 85.260 0
