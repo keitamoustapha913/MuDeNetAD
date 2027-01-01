@@ -42,3 +42,29 @@ done
 python -B -m context_intrusion_audit
 python -B -m unittest tests.test_intrusion tests.test_chip_live tests.test_context_chip tests.test_complete_cells
 ```
+
+## Keeping the original warning and checking agreement
+
+We [refitted the complete inspector](context_intrusion_live.py) and trained two occlusion models per run. A proposal above 0.25 must pass the size check and overlap at least half the smaller mask. We then take the union of both outlines. These are engineering choices informed by the preceding experiments. The [audit](context_intrusion_live_audit.py) verified the original route and overlap counts against all 1,240 prior decisions and checked that extensions preserve previously correct pixels.
+
+| Seeds | Initial structural Dice | Extend with one | Extend with pair | Initial → paired mean structural Dice per photo | Initial → paired combined Dice |
+|---|---:|---:|---:|---:|---:|
+| 42 and 7 | 73.265% | 74.654% | 73.993% | 65.265 → 65.539% | 93.327 → 93.332% |
+| 7 and 42 | 73.350% | 72.926% | 73.712% | 66.194 → 66.306% | 93.314 → 93.315% |
+| 13 and 29 | 70.983% | 72.125% | 71.132% | 62.759 → 62.753% | 93.298 → 93.295% |
+| 29 and 13 | 70.810% | 70.810% | 71.549% | 62.205 → 62.438% | 93.300 → 93.307% |
+
+Paired extension raised pooled structural Dice by 0.149 to 0.739 percentage points. No logical or healthy decisions changed. All 91 logical cases retained correct overlap and all 138 healthy cases remained clear. The numbers of physical cases reached remained 71, 73, 69 and 68 out of 81. These modest gains concern outlines only.
+
+Photo 050 accounted for much of the gain. Paired extension added 280 to 318 correctly identified pixels and 29 to 55 extra pixels there. On photo 058 in the third fit it added 115 correct pixels and 515 extra pixels. This helps explain why mean structural and combined Dice fell slightly in that fit. The next question is whether local evidence can distinguish a reliable extension from an overextended outline within a cell. The 85% structural goal remains open for this separate inspector. The five-product hybrid benchmark is unchanged.
+
+Reproduce the direct comparison after setting the environment and root above.
+
+```bash
+for pair in "42 7" "7 42" "13 29" "29 13"
+do
+    read -r first second <<< "$pair"
+    python -B -m context_intrusion_live "$root" "$first" "$second" | cmp - "context_intrusion_live_$first.txt" || exit 1
+done
+python -B -m context_intrusion_live_audit
+```

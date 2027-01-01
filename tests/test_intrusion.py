@@ -80,3 +80,16 @@ class IntrusionTests(unittest.TestCase):
         self.assertIs(extend("cells", mask, None), mask)
         both = extend("cells", mask, np.roll(mask, 2))
         np.testing.assert_array_equal(both, np.arange(12) < 6)
+
+    def test_direct_audit_preserves_original_evidence(self):
+        from context_intrusion_live_audit import checked
+
+        before = ["product", 1, 2, {"x": ["cells", [[8, 4, 6]]]}]
+        data = ["product", 1, 2, {"x": ["cells", [8, 4, 6], {"2": [8, 6, 9]}]}]
+        old, single, pair = checked(data, before)
+        self.assertEqual(old, single)
+        self.assertEqual(pair["x"], [8, 6, 9])
+        for bad in ([8, 3, 7], [8, 6, 7], [9, 6, 9], [8, 6, 20]):
+            data[-1]["x"][2]["2"] = bad
+            with self.assertRaises(ValueError):
+                checked(data, before)
