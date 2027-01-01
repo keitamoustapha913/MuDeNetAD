@@ -121,13 +121,15 @@ The [end profile study](SHARED_CHIPS.md) learned separate width expectations for
 
 The [curvature and color study](SHARED_CURVATURE.md) recovered the last missed pushpin photograph and removed the remaining healthy pushpin alarms. Pushpins now clear all three pooled targets. Both runs meet **13 of 15 targets**. Screw bags and splicing connectors remain below 85% structural Dice.
 
+The [connection color study](SHARED_CONDUIT.md) learned where the connecting material is visible inside each paired component. It reduced oversized warnings on unusual wire colors. Only the first run recovered additional damage photos.
+
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 86.141 / 85.411% | 86.327 / 85.819% | 86.191 / 85.544% |
 | Breakfast box | 86.070 / 84.692% | 87.544 / 86.945% | 86.432 / 85.269% |
 | Screw bag | 92.079 / 91.153% | 50.186 / 49.767% | 91.506 / 90.583% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
-| Splicing connectors | 86.482 / 87.312% | 53.250 / 57.161% | 84.899 / 85.260% |
+| Splicing connectors | 86.482 / 87.312% | 57.034 / 68.693% | 85.161 / 86.237% |
 
 ### How often did the newer inspector find any part of the defect?
 
@@ -139,7 +141,7 @@ Each entry counts photos with at least one correctly highlighted pixel in runs 4
 | Breakfast box | 75 / 76 of 83 | 49 / 44 of 90 | 1 / 3 of 102 |
 | Screw bag | 87 / 88 of 137 | 29 / 29 of 82 | 1 / 1 of 122 |
 | Pushpins | 91 / 91 of 91 | 81 / 81 of 81 | 0 / 0 of 138 |
-| Splicing connectors | 91 / 90 of 108 | 32 / 33 of 85 | 7 / 0 of 119 |
+| Splicing connectors | 91 / 90 of 108 | 35 / 33 of 85 | 7 / 0 of 119 |
 
 Breakfast boxes show why both measures matter. The inspector exceeded 85% structural Dice in both runs while missing every damaged pixel in 41 and 46 of the 90 photos.
 
