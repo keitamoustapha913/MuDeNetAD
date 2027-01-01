@@ -13,6 +13,21 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Inventory and outline predictions together
+
+The [complete comparison](BOUNDARY_JOINT.md#screw-bags-and-the-complete-five-product-comparison) used verified seed 42 inspector masks. It applied the inventory review first, then a shared neural network that removes pixels near an outline when it has strong evidence they fall outside the defect. Each pair shows boundary training seeds 42 and 7. Both use the same starting masks.
+
+| Product | Logical Dice | Structural Dice | Combined Dice |
+|---|---:|---:|---:|
+| Juice bottles | 88.59 / 88.66 | 86.96 / 87.06 | 88.38 / 88.46 |
+| Breakfast boxes | 92.81 / 92.83 | 89.44 / 89.46 | 91.98 / 92.01 |
+| Screw bags | 96.13 / 96.19 | 85.23 / 85.25 | 95.91 / 95.96 |
+| Pushpins | 94.43 / 94.43 | 85.19 / 85.23 | 94.28 / 94.29 |
+| Splicing connectors | 95.86 / 95.92 | 89.42 / 89.49 | 95.51 / 95.57 |
+| **All products** | **94.05 / 94.10** | **88.63 / 88.67** | **93.51 / 93.55** |
+
+Both comparisons improved all 15 pooled scores over the starting inspector. Large defects have more influence on these numbers. Mean structural Dice per damaged photo was 74.96% and 75.02%. The same 18 physical defects still received no overlap. The method retains engineered rules and was developed with feedback from these test photographs. These results establish a repeatable improvement on this benchmark. Generalization to unfamiliar products remains unproven.
+
 ## Combining missing positions with inventory checks
 
 The [optional inspector](partial_inventory.py) uses one fitted layout for two questions. When some items are missing, it estimates which positions are empty and excludes visible items from the [area occupied in training](ROLE_SHORTAGE.md). When the expected number is present, it checks for conflicting identities. Products without a qualifying layout can use the [travel forecast](TRAVEL_FORECAST.md). The design still uses engineered rules to choose these checks.

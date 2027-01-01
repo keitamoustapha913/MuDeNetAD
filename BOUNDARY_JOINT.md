@@ -55,3 +55,30 @@ for seed in 42 7; do
   python -B -m boundary_affinity_check --removal "$seed" "${roots[@]}" --archives .artifacts/five/completion-42-1.xz
 done | cmp - boundary_boxes_control.txt
 ```
+
+## Screw bags and the complete five-product comparison
+
+The final 341 verified predictions complete the [joint measurements](boundary_joint_bags.txt). On screw bags alone, [conservative removal without inventory](boundary_bags_control.txt) raised combined Dice from 92.70% to 92.96% and 93.07%. Inventory alone reached 95.61%. Applying both stages in sequence reached 95.91% and 95.96%. All four original physical misses remained.
+
+The report below pools exact counts from 1,568 photographs. Every variant passed all 15 pooled targets. There were no alarms on the 575 healthy products and no complete misses on 561 logical cases. All variants missed 18 of 432 physical cases entirely. The outline stage cannot initiate a new warning. A shared network was trained on normal crops from all five collections for each boundary seed. The seed 42 inspector and inventory model stay fixed.
+
+| Variant | Pooled logical | Pooled physical | Pooled combined | Mean physical per photo | Mean combined per photo |
+|---|---:|---:|---:|---:|---:|
+| Original | 92.782 | 88.579 | 92.364 | 74.923 | 82.436 |
+| Inventory only | 93.919 | 88.579 | 93.381 | 74.923 | 82.681 |
+| Inventory and removal, 42 | 94.053 | 88.625 | 93.506 | 74.964 | 82.763 |
+| Inventory and removal, 7 | 94.101 | 88.668 | 93.554 | 75.015 | 82.823 |
+| With safeguard, 42 | 94.040 | 88.625 | 93.494 | 75.004 | 82.751 |
+| With safeguard, 7 | 94.084 | 88.664 | 93.538 | 75.047 | 82.791 |
+
+Every individual pooled score with inventory and conservative removal exceeded the corresponding original score at both boundary seeds. The safeguard slightly improved the mean on physical photos and reduced the mean on all defective photos together. The unsafeguarded conservative removal gave higher pooled logical and combined Dice, the two highest-priority measures. These are retrospective comparisons of predicted masks on a development benchmark.
+
+```bash
+for seed in 42 7; do
+  python -B -m boundary_joint "$seed" "${roots[@]}" --archives .artifacts/five/completion-42-2.xz
+done | cmp - boundary_joint_bags.txt
+for seed in 42 7; do
+  python -B -m boundary_affinity_check --removal "$seed" "${roots[@]}" --archives .artifacts/five/completion-42-2.xz
+done | cmp - boundary_bags_control.txt
+python -B -m boundary_joint_report boundary_joint_{first,boxes,bags}.txt
+```
