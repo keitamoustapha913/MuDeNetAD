@@ -97,14 +97,16 @@ The [variant study](SHARED_VARIANTS.md) found three healthy appearance groups an
 
 The [placement experiment](SHARED_PLACEMENTS.md) learned to find both bottle labels. The [orientation study](SHARED_ORIENTATION.md) then recovered nine / eight previously missed photos of turned labels. The [discoloration study](SHARED_DISCOLORATION.md) improved liquid outlines and raised bottle structural Dice by 9.183 / 13.045 percentage points. The [print alignment study](SHARED_IMPRINT.md) recovered all 27 previously missed small label defects in photos 058–084. Mean structural Dice per damaged bottle rose from 32.224 / 31.507% to 62.267 / 62.396%. The [exterior check](SHARED_EXTERIOR.md) followed foreign objects from the neck into the liquid. Damage overlap rose from 79 to 88 of 94 bottles in both runs, with six healthy alarms each.
 
-All five products now clear the pooled logical and combined targets in both runs. The [print and color review](SHARED_CONTRAST.md) recovered a small printing defect in one run and removed excess pixels around stains in both. Bottles and breakfast boxes now clear the structural target, bringing the total to **12 of 15**. Each pair shows seeds 42 and 7. Only the bottle predictions changed in this study.
+All five products now clear the pooled logical and combined targets in both runs. The [print and color review](SHARED_CONTRAST.md) recovered a small printing defect in one run and removed excess pixels around stains in both. Bottles and breakfast boxes now clear the structural target, bringing the total to **12 of 15**. Each pair shows seeds 42 and 7.
+
+The [fragment completion study](SHARED_FRAGMENTS.md) aligned surviving pieces of broken pushpins and trained a network to predict what was missing. Both runs recovered eight more damaged photos. Most of the gain came from matching the fragment to a typical shape. Neural completion added 1.116 / 1.034 percentage points of structural Dice.
 
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 86.141 / 85.411% | 86.327 / 85.819% | 86.191 / 85.544% |
 | Breakfast box | 86.070 / 84.692% | 87.544 / 86.945% | 86.432 / 85.269% |
 | Screw bag | 92.079 / 91.153% | 50.186 / 49.767% | 91.506 / 90.583% |
-| Pushpins | 86.731 / 86.826% | 46.432 / 46.620% | 86.235 / 86.329% |
+| Pushpins | 86.731 / 86.826% | 55.671 / 55.737% | 86.324 / 86.418% |
 | Splicing connectors | 86.482 / 87.312% | 53.250 / 57.161% | 84.899 / 85.260% |
 
 ### How often did the newer inspector find any part of the defect?
@@ -116,7 +118,7 @@ Each entry counts photos with at least one correctly highlighted pixel in runs 4
 | Juice bottle | 120 / 118 of 142 | 89 / 88 of 94 | 6 / 6 of 94 |
 | Breakfast box | 75 / 76 of 83 | 49 / 44 of 90 | 1 / 3 of 102 |
 | Screw bag | 87 / 88 of 137 | 29 / 29 of 82 | 1 / 1 of 122 |
-| Pushpins | 91 / 91 of 91 | 38 / 37 of 81 | 5 / 6 of 138 |
+| Pushpins | 91 / 91 of 91 | 46 / 45 of 81 | 5 / 6 of 138 |
 | Splicing connectors | 91 / 90 of 108 | 32 / 33 of 85 | 7 / 0 of 119 |
 
 Breakfast boxes show why both measures matter. The inspector exceeded 85% structural Dice in both runs while missing every damaged pixel in 41 and 46 of the 90 photos.
