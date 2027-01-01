@@ -13,6 +13,21 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## What happens when two warnings point to different places?
+
+The [latest comparison](JOINT_CONFLICT.md) recovered one damaged bottle by replacing a misplaced warning. The table uses seed 42 for both the starting inspector and the boundary network. Dice measures how closely the highlighted area matches the annotated defect. The first three scores pool pixels across photographs. The fourth gives each damaged photograph equal weight.
+
+| Product | Logical Dice | Structural Dice | Combined Dice | Mean structural Dice per photo | Physical defects missed entirely |
+|---|---:|---:|---:|---:|---:|
+| Juice bottles | 88.59% | 87.13% | 88.40% | 78.80% | 2/94 |
+| Breakfast boxes | 92.81% | 89.44% | 91.98% | 67.32% | 7/90 |
+| Screw bags | 96.13% | 85.23% | 95.91% | 75.85% | 4/82 |
+| Pushpins | 94.43% | 85.19% | 94.28% | 80.66% | 0/81 |
+| Splicing connectors | 95.86% | 89.42% | 95.51% | 73.46% | 4/85 |
+| **All products** | **94.05%** | **88.66%** | **93.51%** | **75.15%** | **17/432** |
+
+All 561 logical warnings overlapped the real defect to some extent. All 575 healthy photographs stayed clear. Breakfast boxes had the most complete physical misses and the lowest average physical overlap per picture. They are the clearest next priority. The system still uses hand-designed checks and these photographs informed development. Performance on unseen products remains unknown.
+
 ## Inventory and outline predictions together
 
 The [complete comparison](BOUNDARY_JOINT.md#screw-bags-and-the-complete-five-product-comparison) used verified seed 42 inspector masks. It applied the inventory review first, then a shared neural network that removes pixels near an outline when it has strong evidence they fall outside the defect. Each pair shows boundary training seeds 42 and 7. Both use the same starting masks.
