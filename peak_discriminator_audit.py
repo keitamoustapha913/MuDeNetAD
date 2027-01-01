@@ -35,7 +35,9 @@ if __name__ == "__main__":
     from tile_reliability_check import empty
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--counterpart", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--counterpart", action="store_true")
+    modes.add_argument("--memory", action="store_true")
     parser.add_argument("results", type=Path)
     parser.add_argument("paths", nargs="+")
     args = parser.parse_args()
@@ -44,6 +46,8 @@ if __name__ == "__main__":
         if args.counterpart
         else {"position", "42", "7", "both"}
     )
+    if args.memory:
+        methods = {"position", "raw", "42", "7"}
     records = list(map(json.loads, args.results.read_text().splitlines()))
     products = dict(records)
     keys = {(p, k) for p, r in products.items() for k in r["rows"]}

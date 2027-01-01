@@ -26,6 +26,10 @@ def check(root, images, control):
         field, y, x = peaks(observed, mean, scale)
         return field, y, x, responses(observed, bank, field, y, x)
 
+    return evaluate(root, images, control, measure)
+
+
+def evaluate(root, images, control, measure):
     valid = [measure(read(p)) for p in sorted((root / "validation/good").glob("*.png"))]
     grow = float(np.quantile(np.stack([v[0] for v in valid]), 0.995))
     limits = {k: max(float(v[-1][k].max()) for v in valid) for k in valid[0][-1]}
@@ -64,7 +68,7 @@ def check(root, images, control):
     return [root.name, {"limits": limits, "rows": rows}]
 
 
-if __name__ == "__main__":
+def run(checker):
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     controls = dict(
@@ -73,6 +77,10 @@ if __name__ == "__main__":
     images = empty()
     for root in map(Path, sys.argv[1:]):
         print(
-            json.dumps(check(root, images, controls[root.name]), allow_nan=False),
+            json.dumps(checker(root, images, controls[root.name]), allow_nan=False),
             flush=True,
         )
+
+
+if __name__ == "__main__":
+    run(check)
