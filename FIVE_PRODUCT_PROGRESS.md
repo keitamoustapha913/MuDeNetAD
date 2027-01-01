@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## How much of a compartment changed?
+
+The optional [material review](SHARED_TRANSFER.md) raised breakfast-box combined Dice to 80.61 / 80.35%. Both runs now clear all five logical and all five combined targets, plus structural Dice on bottles. The remaining four structural targets are still open. The new outlines improved accuracy on existing warnings and left 42 damaged boxes completely missed in each run.
+
 ## Is a weak candidate damaged or missing?
 
 The optional [mobile damage review](MOVING_DAMAGE.md) reduced three whole-bag warnings to local outlines and raised screw-bag structural Dice to 14.21 / 24.39%. Physical hits rose to 26 / 24 of 82. One large defect explains most of the difference between runs.
