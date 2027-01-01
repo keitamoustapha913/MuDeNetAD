@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Can a healthy body predict the direction of its tip?
+
+The [trace review](SHARED_TRACE.md) raised pushpin structural Dice to 84.03 / 84.15% with neural regression. Linear regression reached 84.11 / 84.24%. Both found at least one defective pixel on all 81 damaged photos and kept all 138 healthy photos clear. The structural target is still open. Fresh neural fits reproduced the counts on all 310 photos at both seeds.
+
 ## Where do the five products stand after the insertion experiment?
 
 The [earlier hybrid system](#latest-audited-shared-inventory-results) passed 15 of 15 targets using more hand-designed checks. The [shared inspector](SHARED_LIVE.md) with the [insertion review](SHARED_INSERT.md) passes 11 of 15 while exploring how much the system can learn from healthy examples. It still uses human-designed rules to choose an inspection method. Both experiments used feedback from this benchmark during development.

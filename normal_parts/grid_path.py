@@ -102,7 +102,7 @@ def fit_axis(batch):
 
 def scores(batch, weights):
     _, p, m, x, fw, rv = batch
-    axis = x @ weights
+    axis = weights(x) if callable(weights) else x @ weights
     expected = axis @ design(p.shape[1])
     deviation = abs(p - expected).mean(1)
     mid = p.shape[1] // 2
@@ -135,7 +135,7 @@ def draw(path, M, axis, shape):
     return masks
 
 
-def fit_path(normal, val, xy, model):
+def fit_path(normal, val, xy, model, estimator=fit_axis):
     geo = geometry(model)
     if geo is None:
         return None
@@ -146,7 +146,7 @@ def fit_path(normal, val, xy, model):
     batch = observe(normal)
     if batch is None:
         return None
-    weights = fit_axis(batch)
+    weights = estimator(batch)
     if weights is None:
         return None
     limits = np.zeros(2)
