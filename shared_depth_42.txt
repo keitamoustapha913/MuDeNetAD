@@ -1,0 +1,9 @@
+42 juice_bottle unchanged 0 86.141 120 86.327 89 86.191 6
+42 breakfast_box prior 288 86.070 75 87.678 53 86.464 1 75.527 44.713
+42 breakfast_box median 288 86.070 75 87.677 53 86.463 1 75.527 44.692
+42 breakfast_box network 288 86.070 75 87.675 53 86.463 1 75.527 44.671
+42 breakfast_box calibrated 288 86.070 75 87.678 53 86.464 1 75.527 44.815
+42 breakfast_box complete 288 86.070 75 87.677 53 86.464 1 75.527 44.803
+42 screw_bag unchanged 0 92.195 100 85.139 73 92.058 1
+42 pushpins unchanged 0 86.732 91 85.065 81 86.708 0
+42 splicing_connectors unchanged 0 87.319 91 86.036 46 87.249 0
