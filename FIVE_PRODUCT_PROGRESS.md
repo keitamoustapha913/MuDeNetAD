@@ -165,12 +165,12 @@ The [corner study](SHARED_CORNER.md) extended two incomplete tear outlines to ne
 
 ### Shared inspector results
 
-Each pair shows seeds 42 and 7. All five products exceeded 80% logical, 85% structural and 80% combined Dice. The smallest structural margins were 0.065 percentage points for pushpins and 0.139 for screw bags. The [surface network](SHARED_SCARS.md) learned simulated damage on 288 automatically located items. It recovered four and two previously missed breakfast boxes without adding healthy alarms. The [spatial support experiment](SHARED_DEPTH.md) replaced fixed circular weighting with a learned depth estimate and calibrated the outline using artificial damage. A median depth estimate performed just as well. The latest evaluation retrained on breakfast boxes and retained archived scores for the four other products after checking eligibility on healthy examples.
+Each pair shows seeds 42 and 7. All five products exceeded 80% logical, 85% structural and 80% combined Dice. The smallest structural margins were 0.065 percentage points for pushpins and 0.139 for screw bags. The [surface network](SHARED_SCARS.md) learned simulated damage on 288 automatically located items. It recovered four and two previously missed breakfast boxes without adding healthy alarms. The [spatial support experiment](SHARED_DEPTH.md) replaced fixed circular weighting with a learned depth estimate and calibrated the outline using artificial damage. A median depth estimate performed just as well. The [group-specific comparison](SHARED_EXPERTS.md) recovered one more damaged box per run, on different photos. It also found part of a logical defect in the first run. The latest evaluation retrained on breakfast boxes and retained archived scores for the four other products after checking eligibility on healthy examples.
 
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 86.141 / 85.411% | 86.327 / 85.819% | 86.191 / 85.544% |
-| Breakfast box | 86.070 / 84.692% | 87.677 / 87.057% | 86.464 / 85.296% |
+| Breakfast box | 86.107 / 84.692% | 87.703 / 87.065% | 86.498 / 85.298% |
 | Screw bag | 92.195 / 91.337% | 85.139 / 85.218% | 92.058 / 91.217% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
 | Splicing connectors | 87.319 / 87.312% | 86.036 / 86.089% | 87.249 / 87.245% |
@@ -182,12 +182,12 @@ Each entry counts photos with at least one correctly highlighted pixel in runs 4
 | Product | Logical hits | Physical damage hits | False alarms |
 |---|---:|---:|---:|
 | Juice bottle | 120 / 118 of 142 | 89 / 88 of 94 | 6 / 6 of 94 |
-| Breakfast box | 75 / 76 of 83 | 53 / 46 of 90 | 1 / 3 of 102 |
+| Breakfast box | 76 / 76 of 83 | 54 / 47 of 90 | 1 / 3 of 102 |
 | Screw bag | 100 / 100 of 137 | 73 / 73 of 82 | 1 / 1 of 122 |
 | Pushpins | 91 / 91 of 91 | 81 / 81 of 81 | 0 / 0 of 138 |
 | Splicing connectors | 91 / 90 of 108 | 46 / 46 of 85 | 0 / 0 of 119 |
 
-Breakfast boxes show why both measures matter. The inspector exceeded 85% structural Dice in both runs while missing every damaged pixel in 37 and 44 of the 90 photos. Mean Dice per damaged photo rose from 41.945 / 38.180% to 44.803 / 39.808%.
+Breakfast boxes show why both measures matter. The inspector exceeded 85% structural Dice in both runs while missing every damaged pixel in 36 and 43 of the 90 photos. Mean Dice per damaged photo rose from 41.945 / 38.180% to 45.657 / 40.209%.
 
 These pooled results give more weight to large defects. The detector still missed 5 / 6 of 94 damaged bottles. It also relies on engineered rules for finding candidate regions and combining predictions. Blind generalization remains unproven.
 
