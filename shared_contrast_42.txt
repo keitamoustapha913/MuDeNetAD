@@ -1,0 +1,8 @@
+42 juice_bottle prior 2 86.131 120 83.033 88 85.742 6 71.967 73.122
+42 juice_bottle print 2 86.131 120 84.503 89 85.942 6 71.967 74.040
+42 juice_bottle color 2 86.141 120 84.787 88 85.989 6 71.985 73.942
+42 juice_bottle complete 2 86.141 120 86.327 89 86.191 6 71.985 74.860
+42 breakfast_box unchanged 0 86.070 75 87.544 49 86.432 1
+42 screw_bag unchanged 0 92.079 87 50.186 29 91.506 1
+42 pushpins unchanged 0 86.731 91 46.432 38 86.235 5
+42 splicing_connectors unchanged 0 86.482 91 53.250 32 84.899 7
