@@ -60,7 +60,7 @@ def data():
     return original, local, votes
 
 
-def combined():
+def combined_tables():
     from context_weave_edge_report import data as edge_data
     from context_weave_edge_report import update
 
@@ -81,7 +81,11 @@ def combined():
             ):
                 new[k] = d
         tables[p] = new
-    return report(tables)
+    return tables
+
+
+def combined():
+    return report(combined_tables())
 
 
 def results():
