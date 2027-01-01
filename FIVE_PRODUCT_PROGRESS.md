@@ -59,6 +59,8 @@ The [package outline study](SHARED_SILHOUETTE_COMPLETION.md) learned how an inta
 
 The [texture study](SHARED_TEXTURE_CONSISTENCY.md) trained a network to recognize which colors, contrast and fine details go together. It outperformed a statistical distance on all five products in both runs, yet found only 73 / 68 of 432 physical defects on its own. A simpler texture check recovered two large screw bag misses and raised standalone structural Dice to 55.673 / 56.460% without new healthy alarms. Its position filter left no eligible area on pushpins or connectors. The main inspector is unchanged.
 
+The [location study](SHARED_COORDINATE_FIELD.md) learned the expected appearance and variation at every grid location from healthy photos. Across all five products the neural model found 66 / 63 of 561 logical defects, compared with 22 for the location-free control. Breakfast box logical Dice reached 56.096 / 55.727%, up from 2.098%. Physical hits fell from 26 to 8 / 8 of 432. This is a separate experiment and leaves the main results unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.

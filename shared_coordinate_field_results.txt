@@ -1,0 +1,80 @@
+juice_bottle calibration global 6.01688 541.00409
+juice_bottle calibration local 4.14993 19747.04408
+juice_bottle calibration net42 4.60452 16372.06450
+juice_bottle calibration net7 4.47894 17758.65075
+juice_bottle global 0.561 9 3.033 3 0.890 3 1.675
+juice_bottle local 11.273 21 3.099 1 10.246 0 0.744
+juice_bottle net42 8.247 21 4.161 3 7.721 0 1.552
+juice_bottle net7 8.824 21 4.236 3 8.234 0 1.576
+juice_bottle overlap global logical_anomalies 9 0 0 133
+juice_bottle overlap global structural_anomalies 3 0 0 91
+juice_bottle overlap local logical_anomalies 0 21 9 112
+juice_bottle overlap local structural_anomalies 1 0 2 91
+juice_bottle overlap net42 logical_anomalies 0 21 9 112
+juice_bottle overlap net42 structural_anomalies 1 2 2 89
+juice_bottle overlap net7 logical_anomalies 0 21 9 112
+juice_bottle overlap net7 structural_anomalies 1 2 2 89
+breakfast_box calibration global 3.46799 24.83568
+breakfast_box calibration local 6.35012 6352.70957
+breakfast_box calibration net42 4.19262 6765.41447
+breakfast_box calibration net7 4.57506 7134.29461
+breakfast_box global 2.098 6 0.000 0 1.590 11 0.000
+breakfast_box local 51.430 30 1.443 3 42.181 0 1.502
+breakfast_box net42 56.096 33 5.863 3 47.034 0 1.773
+breakfast_box net7 55.727 32 5.632 3 46.615 0 1.740
+breakfast_box overlap global logical_anomalies 6 0 0 77
+breakfast_box overlap global structural_anomalies 0 0 0 90
+breakfast_box overlap local logical_anomalies 6 24 0 53
+breakfast_box overlap local structural_anomalies 0 3 0 87
+breakfast_box overlap net42 logical_anomalies 6 27 0 50
+breakfast_box overlap net42 structural_anomalies 0 3 0 87
+breakfast_box overlap net7 logical_anomalies 6 26 0 51
+breakfast_box overlap net7 structural_anomalies 0 3 0 87
+screw_bag calibration global 6.76449 419.25323
+screw_bag calibration local 6.05801 5522.48120
+screw_bag calibration net42 6.04702 4783.69393
+screw_bag calibration net7 5.90215 5154.53502
+screw_bag global 0.000 1 12.835 9 0.308 0 6.173
+screw_bag local 0.000 0 1.358 1 0.034 1 0.562
+screw_bag net42 0.119 2 1.304 1 0.150 1 0.552
+screw_bag net7 0.000 0 1.400 1 0.034 1 0.545
+screw_bag overlap global logical_anomalies 1 0 0 136
+screw_bag overlap global structural_anomalies 9 0 0 73
+screw_bag overlap local logical_anomalies 0 0 1 136
+screw_bag overlap local structural_anomalies 1 0 8 73
+screw_bag overlap net42 logical_anomalies 0 2 1 134
+screw_bag overlap net42 structural_anomalies 1 0 8 73
+screw_bag overlap net7 logical_anomalies 0 0 1 136
+screw_bag overlap net7 structural_anomalies 1 0 8 73
+pushpins calibration global 5.14683 72.86300
+pushpins calibration local 9.77825 4202.03682
+pushpins calibration net42 9.10924 2412.74306
+pushpins calibration net7 9.20549 2385.89647
+pushpins global 0.577 6 6.788 14 0.930 44 8.097
+pushpins local 0.066 1 2.084 2 0.113 4 0.779
+pushpins net42 0.578 8 1.547 1 0.594 0 0.343
+pushpins net7 0.570 8 1.394 1 0.585 0 0.319
+pushpins overlap global logical_anomalies 6 0 0 85
+pushpins overlap global structural_anomalies 14 0 0 67
+pushpins overlap local logical_anomalies 0 1 6 84
+pushpins overlap local structural_anomalies 2 0 12 67
+pushpins overlap net42 logical_anomalies 0 8 6 77
+pushpins overlap net42 structural_anomalies 1 0 13 67
+pushpins overlap net7 logical_anomalies 0 8 6 77
+pushpins overlap net7 structural_anomalies 1 0 13 67
+splicing_connectors calibration global 7.57077 242.62692
+splicing_connectors calibration local 4.72599 24894.00120
+splicing_connectors calibration net42 4.48393 30929.21211
+splicing_connectors calibration net7 4.55037 32335.33274
+splicing_connectors global 0.000 0 0.000 0 0.000 13 0.000
+splicing_connectors local 3.114 4 0.000 0 2.949 0 0.000
+splicing_connectors net42 1.190 2 0.000 0 1.126 0 0.000
+splicing_connectors net7 1.187 2 0.000 0 1.123 0 0.000
+splicing_connectors overlap global logical_anomalies 0 0 0 108
+splicing_connectors overlap global structural_anomalies 0 0 0 85
+splicing_connectors overlap local logical_anomalies 0 4 0 104
+splicing_connectors overlap local structural_anomalies 0 0 0 85
+splicing_connectors overlap net42 logical_anomalies 0 2 0 106
+splicing_connectors overlap net42 structural_anomalies 0 0 0 85
+splicing_connectors overlap net7 logical_anomalies 0 2 0 106
+splicing_connectors overlap net7 structural_anomalies 0 0 0 85
