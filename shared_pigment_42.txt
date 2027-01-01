@@ -1,0 +1,25 @@
+42 juice_bottle audit 15 3 2 15
+42 juice_bottle prior 48.304 60 19.747 12 45.308 1
+42 juice_bottle raw 48.381 67 24.113 31 45.778 6
+42 juice_bottle network 1.805 9 50.157 28 10.140 5
+42 juice_bottle combined 49.120 67 52.317 31 49.554 6
+42 breakfast_box audit 15 2 1 10
+42 breakfast_box prior 54.095 44 4.344 7 45.121 0
+42 breakfast_box raw 54.099 45 4.982 16 45.215 1
+42 breakfast_box network 0.303 2 2.011 9 0.718 1
+42 breakfast_box combined 54.144 45 6.231 16 45.432 1
+42 screw_bag audit 13 7 6 8
+42 screw_bag prior 1.137 3 8.899 13 2.054 0
+42 screw_bag raw 1.137 3 9.409 24 2.116 1
+42 screw_bag network 0.000 0 12.168 14 0.269 1
+42 screw_bag combined 1.137 3 9.674 24 2.149 1
+42 pushpins audit 73 73 71 72
+42 pushpins prior 3.956 14 2.604 11 3.793 6
+42 pushpins raw 3.969 14 6.460 37 4.350 14
+42 pushpins network 0.012 6 33.272 30 0.637 5
+42 pushpins combined 3.963 14 5.764 36 4.245 10
+42 splicing_connectors audit 8 3 2 6
+42 splicing_connectors prior 32.275 35 10.315 7 31.189 10
+42 splicing_connectors raw 32.275 36 12.510 17 31.366 10
+42 splicing_connectors network 0.023 1 6.242 11 0.369 0
+42 splicing_connectors combined 32.289 36 12.710 17 31.396 10
