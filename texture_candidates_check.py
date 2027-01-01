@@ -15,10 +15,14 @@ from tile_reliability_check import empty
 
 def inspect(root, eligible):
     stats = fit(sorted((root / "train/good").glob("*.png")))
+    return evaluate(root, eligible, stats, candidates)
+
+
+def evaluate(root, eligible, stats, propose):
     limits = {}
     for path in sorted((root / "validation/good").glob("*.png")):
-        for method, points in candidates(read(path), stats):
-            limits[method] = max(limits.get(method, 0), points[0][2])
+        for method, points in propose(read(path), stats):
+            limits[method] = max(limits.get(method, float("-inf")), points[0][2])
     alarms = dict.fromkeys(limits, 0)
     rows = {}
     for product, key in sorted(eligible):
@@ -26,7 +30,7 @@ def inspect(root, eligible):
             continue
         path = root / "test" / (key + ".png")
         image = read(path)
-        proposals = dict(candidates(image, stats))
+        proposals = dict(propose(image, stats))
         if path.parent.name == "good":
             for name, points in proposals.items():
                 alarms[name] += int(points[0][2] > limits[name])
