@@ -1,0 +1,30 @@
+ratio 0 42 ['structural_anomalies/016', 'structural_anomalies/056'] [92.80847, 89.30183, 91.94595, 69.30215] [94.05322, 88.57466, 93.49883, 75.55877] 15
+ratio 0 7 ['structural_anomalies/016', 'structural_anomalies/056'] [92.80847, 89.30183, 91.94595, 69.30215] [94.05322, 88.57466, 93.49883, 75.55877] 15
+ratio 0 13 ['structural_anomalies/016', 'structural_anomalies/056'] [92.80847, 89.30183, 91.94595, 69.30215] [94.05322, 88.57466, 93.49883, 75.55877] 15
+ratio 0 29 ['structural_anomalies/016', 'structural_anomalies/056'] [92.80847, 89.30183, 91.94595, 69.30215] [94.05322, 88.57466, 93.49883, 75.55877] 15
+ratio 0 median ['structural_anomalies/016', 'structural_anomalies/056'] [92.80847, 89.30183, 91.94595, 69.30215] [94.05322, 88.57466, 93.49883, 75.55877] 15
+ratio 1 42 ['structural_anomalies/010', 'structural_anomalies/016', 'structural_anomalies/056'] [92.80847, 89.41841, 91.97415, 69.59571] [94.05322, 88.64702, 93.50593, 75.61993] 15
+ratio 1 7 ['structural_anomalies/010', 'structural_anomalies/016', 'structural_anomalies/056'] [92.80847, 89.41841, 91.97415, 69.59571] [94.05322, 88.64702, 93.50593, 75.61993] 15
+ratio 1 13 ['structural_anomalies/010', 'structural_anomalies/016', 'structural_anomalies/056'] [92.80847, 89.41841, 91.97415, 69.59571] [94.05322, 88.64702, 93.50593, 75.61993] 15
+ratio 1 29 ['structural_anomalies/010', 'structural_anomalies/016', 'structural_anomalies/056'] [92.80847, 89.41841, 91.97415, 69.59571] [94.05322, 88.64702, 93.50593, 75.61993] 15
+ratio 1 median ['structural_anomalies/010', 'structural_anomalies/016', 'structural_anomalies/056'] [92.80847, 89.41841, 91.97415, 69.59571] [94.05322, 88.64702, 93.50593, 75.61993] 15
+reference 0 42 ['logical_anomalies/047', 'structural_anomalies/010', 'structural_anomalies/016', 'structural_anomalies/056'] [92.7538, 89.3142, 91.90723, 69.34619] [94.04179, 88.5823, 93.48924, 75.56795] 15
+reference 0 7 ['logical_anomalies/047', 'structural_anomalies/016', 'structural_anomalies/056'] [92.7538, 89.30183, 91.9042, 69.30215] [94.04179, 88.57466, 93.48848, 75.55877] 15
+reference 0 13 ['logical_anomalies/047', 'structural_anomalies/010', 'structural_anomalies/016', 'structural_anomalies/056'] [92.7538, 89.3142, 91.90723, 69.34619] [94.04179, 88.5823, 93.48924, 75.56795] 15
+reference 0 29 ['logical_anomalies/047', 'structural_anomalies/016', 'structural_anomalies/056'] [92.7538, 89.30183, 91.9042, 69.30215] [94.04179, 88.57466, 93.48848, 75.55877] 15
+reference 0 median ['logical_anomalies/047', 'structural_anomalies/016', 'structural_anomalies/056'] [92.7538, 89.30183, 91.9042, 69.30215] [94.04179, 88.57466, 93.48848, 75.55877] 15
+reference 1 42 ['logical_anomalies/047', 'structural_anomalies/010', 'structural_anomalies/016', 'structural_anomalies/056'] [92.75936, 89.41841, 91.93681, 69.59571] [94.04289, 88.64702, 93.49659, 75.61993] 15
+reference 1 7 ['structural_anomalies/010', 'structural_anomalies/016', 'structural_anomalies/056'] [92.80847, 89.41841, 91.97415, 69.59571] [94.05322, 88.64702, 93.50593, 75.61993] 15
+reference 1 13 ['structural_anomalies/010', 'structural_anomalies/016', 'structural_anomalies/056'] [92.80847, 89.41841, 91.97415, 69.59571] [94.05322, 88.64702, 93.50593, 75.61993] 15
+reference 1 29 ['logical_anomalies/047', 'structural_anomalies/010', 'structural_anomalies/016', 'structural_anomalies/056'] [92.75936, 89.41841, 91.93681, 69.59571] [94.04289, 88.64702, 93.49659, 75.61993] 15
+reference 1 median ['structural_anomalies/010', 'structural_anomalies/016', 'structural_anomalies/056'] [92.80847, 89.41841, 91.97415, 69.59571] [94.05322, 88.64702, 93.50593, 75.61993] 15
+coupled 0 42 ['logical_anomalies/047', 'structural_anomalies/010', 'structural_anomalies/016'] [92.7538, 89.64645, 91.99119, 69.68185] [94.04179, 88.78549, 93.51093, 75.63788] 15
+coupled 0 7 ['structural_anomalies/016'] [92.80847, 89.63404, 92.0299, 69.63781] [94.05322, 88.77783, 93.52052, 75.6287] 15
+coupled 0 13 ['structural_anomalies/016'] [92.80847, 89.63404, 92.0299, 69.63781] [94.05322, 88.77783, 93.52052, 75.6287] 15
+coupled 0 29 ['structural_anomalies/016'] [92.80847, 89.63404, 92.0299, 69.63781] [94.05322, 88.77783, 93.52052, 75.6287] 15
+coupled 0 median ['structural_anomalies/016'] [92.80847, 89.63404, 92.0299, 69.63781] [94.05322, 88.77783, 93.52052, 75.6287] 15
+coupled 1 42 ['logical_anomalies/047', 'structural_anomalies/010', 'structural_anomalies/016'] [92.75936, 89.71198, 92.01099, 69.92186] [94.04289, 88.82655, 93.51575, 75.68788] 15
+coupled 1 7 ['structural_anomalies/010', 'structural_anomalies/016', 'structural_anomalies/056'] [92.80847, 89.41841, 91.97415, 69.59571] [94.05322, 88.64702, 93.50593, 75.61993] 15
+coupled 1 13 ['structural_anomalies/010', 'structural_anomalies/016'] [92.80847, 89.71198, 92.04833, 69.92186] [94.05322, 88.82655, 93.52509, 75.68788] 15
+coupled 1 29 ['structural_anomalies/010', 'structural_anomalies/016'] [92.80847, 89.71198, 92.04833, 69.92186] [94.05322, 88.82655, 93.52509, 75.68788] 15
+coupled 1 median ['structural_anomalies/010', 'structural_anomalies/016'] [92.80847, 89.71198, 92.04833, 69.92186] [94.05322, 88.82655, 93.52509, 75.68788] 15
