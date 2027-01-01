@@ -1,0 +1,8 @@
+7 juice_bottle prior 2 84.736 108 75.861 41 83.701 6 65.051 31.507
+7 juice_bottle translation 2 84.848 114 77.820 79 84.026 6 67.991 61.630
+7 juice_bottle rigid 2 84.837 114 77.833 79 84.025 7 67.961 62.396
+7 juice_bottle complete 2 84.847 114 77.897 79 84.034 6 67.961 62.396
+7 breakfast_box unchanged 0 84.692 76 86.945 44 85.269 3
+7 screw_bag unchanged 0 91.153 88 49.767 29 90.583 1
+7 pushpins unchanged 0 86.826 91 46.620 37 86.329 6
+7 splicing_connectors unchanged 0 87.312 90 57.161 33 85.260 0

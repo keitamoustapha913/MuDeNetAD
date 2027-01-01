@@ -95,17 +95,17 @@ The [variant study](SHARED_VARIANTS.md) found three healthy appearance groups an
 
 ### Where does the newer learning approach stand?
 
-The [placement experiment](SHARED_PLACEMENTS.md) learned to find both bottle labels. The [orientation study](SHARED_ORIENTATION.md) then recovered nine / eight previously missed photos of turned labels. The [discoloration study](SHARED_DISCOLORATION.md) improved liquid outlines and raised bottle structural Dice by 9.183 / 13.045 percentage points. All five products now clear the pooled logical and combined targets in both runs. Breakfast boxes also clear the structural target, bringing the total to **11 of 15**. Each pair shows seeds 42 and 7. Only the bottle predictions changed in this study.
+The [placement experiment](SHARED_PLACEMENTS.md) learned to find both bottle labels. The [orientation study](SHARED_ORIENTATION.md) then recovered nine / eight previously missed photos of turned labels. The [discoloration study](SHARED_DISCOLORATION.md) improved liquid outlines and raised bottle structural Dice by 9.183 / 13.045 percentage points. The [print alignment study](SHARED_IMPRINT.md) recovered all 27 previously missed small label defects in photos 058–084. Mean structural Dice per damaged bottle rose from 32.224 / 31.507% to 62.267 / 62.396%. All five products now clear the pooled logical and combined targets in both runs. Breakfast boxes also clear the structural target, bringing the total to **11 of 15**. Each pair shows seeds 42 and 7. Only the bottle predictions changed in this study.
 
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
-| Juice bottle | 85.296 / 84.736% | 74.862 / 75.861% | 83.967 / 83.701% |
+| Juice bottle | 85.407 / 84.847% | 76.838 / 77.897% | 84.296 / 84.034% |
 | Breakfast box | 86.070 / 84.692% | 87.544 / 86.945% | 86.432 / 85.269% |
 | Screw bag | 92.079 / 91.153% | 50.186 / 49.767% | 91.506 / 90.583% |
 | Pushpins | 86.731 / 86.826% | 46.432 / 46.620% | 86.235 / 86.329% |
 | Splicing connectors | 86.482 / 87.312% | 53.250 / 57.161% | 84.899 / 85.260% |
 
-These pooled results give more weight to large defects. The detector still missed 52 / 53 of 94 damaged bottles. It also relies on engineered rules for finding candidate regions and combining predictions. Blind generalization remains unproven.
+These pooled results give more weight to large defects. The detector still missed 15 of 94 damaged bottles in each run. It also relies on engineered rules for finding candidate regions and combining predictions. Blind generalization remains unproven.
 
 ## How did the results change?
 
