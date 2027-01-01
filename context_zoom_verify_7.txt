@@ -1,0 +1,1 @@
+{"structural_anomalies/061":[6734,6110,9545],"structural_anomalies/063":[3374,3204,6049],"structural_anomalies/078":[5689,5562,6743]}
