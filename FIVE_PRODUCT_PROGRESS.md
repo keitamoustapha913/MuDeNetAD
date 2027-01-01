@@ -119,7 +119,7 @@ The [fragment alignment study](SHARED_REFIT.md) refined the angle and break posi
 
 The [end profile study](SHARED_CHIPS.md) learned separate width expectations for the two ends of each component and recovered three chips. Both runs overlapped 80 of 81 damaged photos.
 
-The [curvature and color study](SHARED_CURVATURE.md) recovered the last missed pushpin photograph and removed the remaining healthy pushpin alarms. Pushpins now clear all three pooled targets. Both runs meet **13 of 15 targets**. Screw bags and splicing connectors remain below 85% structural Dice.
+The [curvature and color study](SHARED_CURVATURE.md) recovered the last missed pushpin photograph and removed the remaining healthy pushpin alarms. Pushpins now clear all three pooled targets. At this stage both runs met 13 of 15 targets. Screw bags and splicing connectors were below 85% structural Dice.
 
 The [connection color study](SHARED_CONDUIT.md) learned where the connecting material is visible inside each paired component. It reduced oversized warnings on unusual wire colors. Only the first run recovered additional damage photos.
 
@@ -127,11 +127,13 @@ The [extra component study](SHARED_UNPAIRED.md) used the partner network to find
 
 The [orientation study](SHARED_LATCH.md) learned the spacing of repeating rows and trained a network on reversed normal appearances. Both runs recovered nine damage photos. A direct color comparison recovered the same photos. Seven healthy images contributed 74,600 false-positive pixels in the first run and none in the second.
 
-The [composition warning review](SHARED_QUORUM.md) required both an unusual distance and unusually strong neural evidence for broad connector warnings. It removed all seven healthy alarms and lost two partial damage hits in the first run. The second run stayed unchanged. Disabling those warnings tied the review in both runs. The newer approach still meets 13 of 15 targets.
+The [composition warning review](SHARED_QUORUM.md) required both an unusual distance and unusually strong neural evidence for broad connector warnings. It removed all seven healthy alarms and lost two partial damage hits in the first run. The second run stayed unchanged. Disabling those warnings tied the review in both runs. The tally stayed at 13 of 15 targets.
 
 The [loose wire study](SHARED_STRANDS.md) trained a classifier on shortened copies of healthy connections. It separated two loose pieces from intact wires while preserving logical scores. Mean structural Dice per damaged connector rose by 1.260 percentage points in each run. Both still miss 43 of 85 damage photos.
 
-The [split housing study](SHARED_RUPTURE.md) recovered three damaged connectors per run by comparing the gap between colored rows with healthy examples. It used the whole housing for a split and local outlines for two chips. Both runs still miss 40 of 85 damaged connectors and remain below the 85% structural target.
+The [split housing study](SHARED_RUPTURE.md) recovered three damaged connectors per run by comparing the gap between colored rows with healthy examples. It used the whole housing for a split and local outlines for two chips. At that point both runs missed 40 of 85 damaged connectors.
+
+**Both runs now meet 14 of 15 pooled targets.** The [disconnected wire study](SHARED_OVERRUN.md) followed wire color through shadows and estimated the missing attachment from the opposite end. It recovered a complete miss and improved a second outline. Structural Dice exceeded 86% on connectors, though both runs missed 39 of 85 damaged photos. Screw bags remain below the structural target.
 
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
@@ -139,7 +141,7 @@ The [split housing study](SHARED_RUPTURE.md) recovered three damaged connectors 
 | Breakfast box | 86.070 / 84.692% | 87.544 / 86.945% | 86.432 / 85.269% |
 | Screw bag | 92.079 / 91.153% | 50.186 / 49.767% | 91.506 / 90.583% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
-| Splicing connectors | 87.319 / 87.312% | 84.647 / 84.700% | 87.172 / 87.168% |
+| Splicing connectors | 87.319 / 87.312% | 86.036 / 86.089% | 87.249 / 87.245% |
 
 ### How often did the newer inspector find any part of the defect?
 
@@ -151,7 +153,7 @@ Each entry counts photos with at least one correctly highlighted pixel in runs 4
 | Breakfast box | 75 / 76 of 83 | 49 / 44 of 90 | 1 / 3 of 102 |
 | Screw bag | 87 / 88 of 137 | 29 / 29 of 82 | 1 / 1 of 122 |
 | Pushpins | 91 / 91 of 91 | 81 / 81 of 81 | 0 / 0 of 138 |
-| Splicing connectors | 91 / 90 of 108 | 45 / 45 of 85 | 0 / 0 of 119 |
+| Splicing connectors | 91 / 90 of 108 | 46 / 46 of 85 | 0 / 0 of 119 |
 
 Breakfast boxes show why both measures matter. The inspector exceeded 85% structural Dice in both runs while missing every damaged pixel in 41 and 46 of the 90 photos.
 
