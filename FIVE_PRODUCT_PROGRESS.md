@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Can a visible link look missing?
+
+The optional [part and grayscale review](SHARED_FACE.md) raised connector structural Dice from 18.27 / 15.01% to 78.83 / 77.77%. The inspector found some damage on 44 / 38 of 85 connectors and kept all 119 healthy connectors clear. Four structural targets remain below 85%.
+
 ## How much of a compartment changed?
 
 The optional [material review](SHARED_TRANSFER.md) raised breakfast-box combined Dice to 80.61 / 80.35%. Both runs now clear all five logical and all five combined targets, plus structural Dice on bottles. The remaining four structural targets are still open. The new outlines improved accuracy on existing warnings and left 42 damaged boxes completely missed in each run.
