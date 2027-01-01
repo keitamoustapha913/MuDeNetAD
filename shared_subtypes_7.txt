@@ -1,0 +1,9 @@
+7 juice_bottle unchanged 0 52.983 73 50.088 32 52.646 6
+7 breakfast_box unchanged 0 13.772 38 5.465 13 11.846 3
+7 screw_bag counts 2 2 shuffled 0
+7 screw_bag prior 4 28.524 16 10.328 23 27.113 1 7.397 11.320
+7 screw_bag raw 4 62.350 39 5.666 29 55.743 1 20.544 10.874
+7 screw_bag familiar 4 62.350 39 6.941 27 57.166 1 20.544 11.378
+7 screw_bag verified 4 61.219 38 10.328 23 58.091 1 19.980 11.320
+7 pushpins unchanged 0 86.826 91 46.620 37 86.329 6
+7 splicing_connectors unchanged 0 37.424 38 8.756 23 35.747 10
