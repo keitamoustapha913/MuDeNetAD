@@ -1,0 +1,5 @@
+["juice_bottle", 42, {"structural_anomalies/049": {"larger": [1533, 1014, 1040], "disjoint": [1533, 1014, 1040], "union": [1533, 1014, 1601]}}]
+["breakfast_box", 42, {"structural_anomalies/002": {"larger": [1217, 1063, 1233], "disjoint": [1217, 1061, 1083], "union": [1217, 1061, 1083]}}]
+["pushpins", 42, {"structural_anomalies/040": {"larger": [272, 253, 316], "disjoint": [272, 236, 237], "union": [272, 236, 237]}}]
+["splicing_connectors", 42, {}]
+["screw_bag", 42, {}]
