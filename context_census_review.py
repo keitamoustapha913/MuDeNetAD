@@ -86,7 +86,7 @@ def deficient(estimate, valid, target, view="mean"):
 
 class Shortage:
     @classmethod
-    def learn(cls, train, valid):
+    def learn(cls, train, valid, seeds=(42, 7)):
         from context_census import Census, prepare
         from context_surplus_roles import RoleReview
 
@@ -97,7 +97,7 @@ class Shortage:
         data = prepare(train, space=obj.review.detector.space)
         if data is None:
             return None
-        obj.models = [Census.from_data(data, valid, s) for s in (42, 7)]
+        obj.models = [Census.from_data(data, valid, s) for s in seeds]
         return obj
 
     def propose(self, im):
