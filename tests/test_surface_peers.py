@@ -52,3 +52,24 @@ class PeerTests(unittest.TestCase):
         row[1] = [4, 1, 1]
         with self.assertRaises(ValueError):
             list(audit(data, {"x": 4}))
+
+    def test_existing_warning_bypasses_review(self):
+        from surface_peers_live import PeerReview
+
+        model = PeerReview(None, None, None)
+        prior = np.eye(5, dtype=bool)
+        self.assertIs(model.predict(None, prior), prior)
+
+    def test_live_counts_and_replay(self):
+        from surface_peers_live_report import checked
+
+        direct = ["demo", 42, [1, 0.5, 0.4, {"a": [[3, 2, 2], [3, 0, 0]]}]]
+        item = [0.6, [3, 2, 2], [3, 3, 3]]
+        before = ["demo", 42, [10, 20, 5, [0.5, 0.5], {"a": [item, item]}]]
+        self.assertEqual(
+            list(checked(direct, {"a": 3}, before)),
+            [(42, 0, 0, {"a": 80.0}), (42, 1, 0, {})],
+        )
+        direct[2][-1]["a"][0][1] = 1
+        with self.assertRaises(ValueError):
+            list(checked(direct, {"a": 3}, before))

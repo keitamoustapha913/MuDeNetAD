@@ -35,3 +35,27 @@ done
 python -B -m surface_peers_report
 python -B -m unittest tests.test_surface_peers tests.test_curved_consensus tests.test_surface_neighbors
 ```
+
+## Four new initializations and a second calibration
+
+The [single-image reviewer](surface_peers_live.py) fits from healthy training and validation arrays. Call `PeerReview.fit(train, valid, seed)` and keep the original mask if the result is `None`. Otherwise `model.predict(image, prior)` preserves existing warnings and applies the matched network only when the original mask is empty. This experimental review depends on the earlier detector finding a moving surface. Transfer to other types of parts is unproven.
+
+We refitted the four original seeds and added seeds 11, 23, 37 and 53. The [live audit](surface_peers_live_report.py) checked that all original limits and alarm counts per photo reproduced. We also tried subtracting the mean clean response of the 32 nearest rotated training views from each crop's peak before calibration. The adjusted threshold is the largest adjusted healthy training or validation response. Both versions use the same predicted outlines.
+
+| Additional seed | Dice on 069 | Other defective photos located | Healthy alarms |
+|---|---:|---:|---:|
+| 11 | 87.55% | 0/6 | 0/102 |
+| 23 | 86.76% | 0/6 | 0/102 |
+| 37 | 86.43% | 0/6 | 0/102 |
+| 53 | 87.99% | 0/6 | 0/102 |
+
+Both calibrations made identical decisions in all eight fits. The network repeatedly identified the same damage while leaving six cases unresolved. These are repeated measurements on the same photographs. No new product or blind evaluation is implied. The default uses the simpler global limit.
+
+```bash
+for pair in "42 11" "7 23" "13 37" "29 53"
+do
+    read -r first second <<< "$pair"
+    python -B -m surface_peers_live "$root" "$first" "$second" | cmp - "surface_peers_live_$first.txt" || exit 1
+done
+python -B -m surface_peers_live_report
+```
