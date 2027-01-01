@@ -129,13 +129,15 @@ The [orientation study](SHARED_LATCH.md) learned the spacing of repeating rows a
 
 The [composition warning review](SHARED_QUORUM.md) required both an unusual distance and unusually strong neural evidence for broad connector warnings. It removed all seven healthy alarms and lost two partial damage hits in the first run. The second run stayed unchanged. Disabling those warnings tied the review in both runs. The newer approach still meets 13 of 15 targets.
 
+The [loose wire study](SHARED_STRANDS.md) trained a classifier on shortened copies of healthy connections. It separated two loose pieces from intact wires while preserving logical scores. Mean structural Dice per damaged connector rose by 1.260 percentage points in each run. Both still miss 43 of 85 damage photos.
+
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 86.141 / 85.411% | 86.327 / 85.819% | 86.191 / 85.544% |
 | Breakfast box | 86.070 / 84.692% | 87.544 / 86.945% | 86.432 / 85.269% |
 | Screw bag | 92.079 / 91.153% | 50.186 / 49.767% | 91.506 / 90.583% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
-| Splicing connectors | 87.319 / 87.312% | 81.547 / 81.596% | 87.003 / 86.999% |
+| Splicing connectors | 87.319 / 87.312% | 82.706 / 82.756% | 87.070 / 87.066% |
 
 ### How often did the newer inspector find any part of the defect?
 
