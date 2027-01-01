@@ -1,0 +1,8 @@
+42 juice_bottle unchanged 0 49.148 68 52.317 31 49.579 6
+42 breakfast_box prior 3 75.304 57 55.134 26 70.761 1 56.113 17.462
+42 breakfast_box texture 3 74.954 62 70.842 30 74.018 1 58.834 22.608
+42 breakfast_box relations 3 77.157 62 81.172 30 78.194 1 60.506 24.090
+42 breakfast_box inventory 3 80.803 71 79.299 31 80.442 1 69.199 24.227
+42 screw_bag unchanged 0 92.079 87 50.186 29 91.506 1
+42 pushpins unchanged 0 86.731 91 46.432 38 86.235 5
+42 splicing_connectors unchanged 0 32.289 36 12.710 17 31.396 10
