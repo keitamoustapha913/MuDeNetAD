@@ -32,7 +32,7 @@ def redraw(model, im):
     return project(crop(e.mean(-1), model.floors[0], "full"), im.shape[:2])
 
 
-def check(roots, index):
+def check(roots, index, review=None):
     root = roots[index]
     expected = source()[root.name]
     (_, a), (_, b) = proposals()[root.name]
@@ -68,7 +68,9 @@ def check(roots, index):
             for i, (mask, ref) in enumerate(zip(masks, [expected, a, b], strict=True)):
                 if score(mask, truth) != ref[key]:
                     raise ValueError((key, i, score(mask, truth), ref[key]))
-            rows[key] = histogram(masks, truth)
+            rows[key] = (
+                histogram(masks, truth) if review is None else review(im, masks, truth)
+            )
         if f.read(1) or rows.keys() != wanted:
             raise ValueError("Incomplete candidates")
     return root.name, rows
