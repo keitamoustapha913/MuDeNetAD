@@ -13,6 +13,23 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## What happens when we double-check outlines and empty predictions?
+
+The [combined replay](CONTEXT_RESCUE.md) checks disputed edges and asks whether two detectors agree about a possible defect on an otherwise clear photo. This recovered one more damaged connector, 044. The replay starts from archived predictions and is separate from the single-photo outline experiments below.
+
+| Product | Logical Dice | Structural Dice | Combined Dice | Mean structural Dice per damaged photo | Physical misses |
+|---|---:|---:|---:|---:|---:|
+| Juice bottles | 88.59% | 87.14% | 88.40% | 78.83% | 2/94 |
+| Breakfast boxes | 92.81% | 89.52% | 92.00% | 69.32% | 5/90 |
+| Screw bags | 96.13% | 85.26% | 95.91% | 75.95% | 4/82 |
+| Pushpins | 94.43% | 85.18% | 94.28% | 80.66% | 0/81 |
+| Splicing connectors | 95.86% | 89.61% | 95.52% | 74.37% | 3/85 |
+| All photos | 94.05% | 88.73% | 93.52% | 75.77% | 14/432 |
+
+All 15 pooled targets passed. The predicted area touched the marked defect on all 561 logical cases and 418 of 432 damaged products. All 575 healthy photos stayed clear. Even a single correct pixel counts as a touch. Dice measures how closely the full outlines agree. Pooling gives large defects more influence, which explains why a high pooled score can coexist with poor outlines on individual photos.
+
+The hybrid inspector still uses hand-designed rules. We used feedback from these photos during development, so success on unfamiliar products needs a separate blind test.
+
 ## Can a learned outline reduce a large false warning?
 
 On breakfast box 024 the detector marked much of a compartment around one extra fruit. A [neural review trained on artificial overlays](SPILL_OBJECT.md#which-method-worked-best) raised that photo's Dice from 45.77% to 87.52% and 85.67% in two groups of fits. Replacing just that mask in the recorded results raised five-product structural Dice from 88.70% to 89.65% and 89.64%. Both groups preserved all logical and healthy predictions. The earlier hand-designed circle detector performed better on this comparison and reached 89.89% structural Dice with two changed masks. These are optional replays on the same development photos. They leave the following direct evaluation unchanged.
