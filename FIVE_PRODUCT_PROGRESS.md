@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## What can a single neural model learn on its own?
+
+A [standalone test of shared neural weights](SHARED_TOTALS.md) found that regional changes cancel more consistently across healthy photographs when the model sees real combinations during training. That effect weakened when we withheld pushpins and connectors from neural training. Single-image checks reproduced both transfer runs across 622 target photos. With all five categories in training, the one-total model still left 385 or 411 of 561 logical defects completely unmarked. Learning that a quantity stays stable does not ensure that the model recognizes a wrong arrangement. The hybrid results below remain separate.
+
 ## Can we improve existing outlines after the earlier checks?
 
 The [integrated edge experiment](BOUNDARY_CHAIN.md) refit the reviews on 1,568 archived starting masks and verified the earlier per-photo counts. Letting any of four neural networks add pixels while rejecting growth above 10% raised pooled structural Dice from 88.73% to 88.90% and mean structural Dice from 75.77% to 75.91%. Logical and combined pooled Dice reached 94.08% and 93.55%. All 15 targets passed. The same 14 physical defects remained missed. Pushpin structural Dice fell slightly to 85.10%. A learned alternative to the size limit did well on artificial examples and hurt the real average. This remains an optional retrospective result.
