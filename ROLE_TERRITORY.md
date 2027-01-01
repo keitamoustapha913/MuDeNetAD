@@ -55,5 +55,9 @@ python -B -m inventory_review_audit role_territory_results.txt travel_forecast_r
 python -B -m unittest tests.test_role_territory tests.test_inventory_review
 for seed in 42 7; do
   python -B -m role_territory_live ".artifacts/five/live-both-$seed" "$seed" 1 "${roots[@]}"
-done
+done | cmp - role_territory_live_results.txt
 ```
+
+## Fresh verification on breakfast boxes
+
+The [two fresh inspections](role_territory_live_results.txt) refitted the inspector and the position model at each seed and checked all 275 photographs per run. Every original area, overlap and predicted area matched its paired checkpoint. Comparing the masks before and after the review found changes only on logical photos 054, 056 and 057. All three improved at both seeds. Each new count triple matched the neural assignment replay exactly. The other 272 masks per run stayed identical, including all healthy and physically damaged examples. This verifies the complete-count identity check separately from the missing-item experiment.

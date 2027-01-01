@@ -1,0 +1,2 @@
+["breakfast_box", 42, 275, {"logical_anomalies/054": [49213, 45831, 53764], "logical_anomalies/056": [61634, 56094, 59110], "logical_anomalies/057": [56246, 50835, 54737]}]
+["breakfast_box", 7, 275, {"logical_anomalies/054": [49213, 45750, 53048], "logical_anomalies/056": [61634, 56185, 59517], "logical_anomalies/057": [56246, 50835, 55046]}]
