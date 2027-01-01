@@ -33,3 +33,25 @@ On [the first three products](boundary_joint_first.txt), inventory scores equale
 | Juice bottles | 88.295 | 88.380 / 88.456 | 88.382 / 88.458 |
 
 The safeguard raised mean physical Dice on bottles from 77.961% to 78.170% and 78.245%. It also removed most of the combined gains on pushpins. These three products provide a control for running the new stages together. The key interaction requires breakfast boxes and screw bags, where the inventory reviewer actually changes predictions.
+
+## Breakfast boxes
+
+We compared [outline edits alone](boundary_boxes_control.txt) with the [joint evaluation](boundary_joint_boxes.txt) on 275 verified seed 42 predictions. The boundary fit changes between the two columns in each pair. The inventory fit stays the same.
+
+| Variant | Pooled logical Dice | Pooled physical Dice | Pooled combined Dice | Mean combined Dice per defective photo |
+|---|---:|---:|---:|---:|
+| Original | 92.002 | 89.398 | 91.356 | 77.965 |
+| Conservative removal alone | 92.012 / 92.031 | 89.443 / 89.462 | 91.375 / 91.395 | 78.024 / 78.054 |
+| Inventory alone | 92.792 | 89.398 | 91.961 | 78.507 |
+| Inventory then conservative removal | 92.808 / 92.833 | 89.443 / 89.462 | 91.984 / 92.008 | 78.572 / 78.604 |
+
+Inventory alone accounted for most of the combined gain. Conservative removal added a small improvement in both fits. On physical defects, the same removal with or without inventory gave matching reported scores. The number of physical misses stayed at seven. The original, inventory and revised predictions left all 102 healthy photos clear. These are development results on the same images used to identify weaknesses.
+
+```bash
+for seed in 42 7; do
+  python -B -m boundary_joint "$seed" "${roots[@]}" --archives .artifacts/five/completion-42-1.xz
+done | cmp - boundary_joint_boxes.txt
+for seed in 42 7; do
+  python -B -m boundary_affinity_check --removal "$seed" "${roots[@]}" --archives .artifacts/five/completion-42-1.xz
+done | cmp - boundary_boxes_control.txt
+```
