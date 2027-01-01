@@ -17,7 +17,10 @@ from .warning_cache import score
 
 def run(root, seed):
     inspector = Inspector.learn(
-        load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
+        load_normals(root / "train/good"),
+        load_normals(root / "validation/good"),
+        seed,
+        review_material=False,
     )
     print(root.name, seed, inspector.route, file=sys.stderr, flush=True)
     records = {}

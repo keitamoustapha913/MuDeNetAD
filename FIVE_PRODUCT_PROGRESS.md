@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Can the model narrow down a warning inside a compartment?
+
+The [patch origin study](SHARED_ORIGIN.md) brought breakfast-box logical Dice to 81.33% and 80.19%. Both runs now pass the logical target on all five products and 10 of 15 targets overall. Breakfast-box combined Dice and four structural targets remain below goal. The new comparison reuses the four unchanged products from the direct evaluation below.
+
 ## How well does the experimental inspector work directly from photographs?
 
 The [full five-product evaluation](SHARED_LIVE.md) refit the same selection procedure on each collection and tested 1,568 photographs at two seeds. Pooled logical Dice reached 83.96% and 84.12%. Both runs passed 9 of 15 product targets. Only juice bottles exceeded 85% structural Dice. This experimental inspector uses hand-designed selection criteria and is separate from the hybrid benchmark.

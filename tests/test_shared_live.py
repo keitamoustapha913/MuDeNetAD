@@ -13,7 +13,7 @@ class TestInspector(unittest.TestCase):
         mask = np.eye(8, 9, dtype=bool)
         with (
             patch("normal_parts.shared_live.ArrayInspector.learn", return_value=None),
-            patch("normal_parts.shared_live.Mixture.learn", return_value=None),
+            patch("normal_parts.shared_live.Review.learn", return_value=None),
             patch("normal_parts.shared_live.Span.learn") as fit,
         ):
             fit.return_value.predict.return_value = (mask, "conflict")

@@ -7,6 +7,7 @@ import numpy as np
 from moving_roles import MobileRoles
 
 from .shared_dividers import ArrayInspector
+from .shared_origin import Review
 from .shared_presence import Mixture
 from .shared_span import Span
 from .site_motion_inventory import MotionInventory
@@ -19,7 +20,7 @@ class Inspector:
     shape: tuple
 
     @classmethod
-    def learn(cls, train, valid, seed):
+    def learn(cls, train, valid, seed, *, review_material=True):
         if (
             train.shape[1:] != valid.shape[1:]
             or train.ndim != 4
@@ -30,7 +31,7 @@ class Inspector:
             raise ValueError("Expected matching batches of BGR images")
         for route, model in (
             ("array", ArrayInspector),
-            ("mixture", Mixture),
+            ("mixture", Review if review_material else Mixture),
             ("span", Span),
             ("mobile", MobileRoles),
         ):
