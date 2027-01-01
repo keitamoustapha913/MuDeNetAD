@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Did direct inspection reproduce the mixed surface result?
+
+We [refitted the optional reviews on all five collections](SURFACE_JOINT.md) and ran them on all 1,568 archived starting masks. The direct results matched the earlier replay, including 417 of 432 damaged products with some correct localization and 75.55% mean structural Dice per damaged photo. Only breakfast boxes qualified for the surface vote. Across the five products, another 28 physical cases had some overlap but less than 50% Dice. The upstream masks remain fixed and the test photos informed development.
+
 ## Which missed defect did the latest review recover?
 
 The [mixed surface vote](SURFACE_TRANSFER.md#five-product-replay) located the damage on breakfast box 066 while retaining 069. The network learned from healthy components altered with curved marks, shaded dents and textures borrowed from other healthy photos. A pixel had to be selected by at least two different training seeds. Two groups of four seeds each located both defects and left every healthy breakfast box clear.
