@@ -61,6 +61,8 @@ The [texture study](SHARED_TEXTURE_CONSISTENCY.md) trained a network to recogniz
 
 The [location study](SHARED_COORDINATE_FIELD.md) learned the expected appearance and variation at every grid location from healthy photos. Across all five products the neural model found 66 / 63 of 561 logical defects, compared with 22 for the location-free control. Breakfast box logical Dice reached 56.096 / 55.727%, up from 2.098%. Physical hits fell from 26 to 8 / 8 of 432. This is a separate experiment and leaves the main results unchanged.
 
+The [regional calibration study](SHARED_FIELD_REGIONS.md) checked why defects were missed. The location model had ranked the correct region first but rejected it on 237 / 244 logical photos. Two extra checks against normal variation raised standalone logical hits from 66 / 63 to 131 / 131 and physical hits from 8 / 8 to 27 / 28. Healthy alarms rose from one to four per run. Every damaged connector was still missed. The main inspector is unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.

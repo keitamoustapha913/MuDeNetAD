@@ -1,0 +1,180 @@
+juice_bottle net42 raw_sum 8.247 21 4.161 3 7.721 0 1.552
+juice_bottle net42 raw_sum_95 24.011 74 11.949 13 22.507 2 6.589
+juice_bottle net42 raw_balanced 7.656 19 4.836 4 7.290 0 2.236
+juice_bottle net42 raw_balanced_95 21.747 68 12.661 14 20.565 0 7.000
+juice_bottle net42 relative_sum 24.006 71 14.128 13 22.749 0 8.281
+juice_bottle net42 relative_sum_95 26.463 93 17.901 26 25.459 6 14.977
+juice_bottle net42 relative_balanced 20.245 62 14.336 14 19.478 1 9.038
+juice_bottle net42 relative_balanced_95 25.326 83 17.989 25 24.400 5 14.119
+juice_bottle net42 fallback_relative_sum 23.891 72 14.878 14 22.740 0 8.569
+juice_bottle net42 fallback_relative_balanced 20.137 63 15.083 15 19.479 1 9.326
+juice_bottle net42 stages raw_sum logical_anomalies 7 25 89 21
+juice_bottle net42 stages raw_balanced logical_anomalies 7 34 82 19
+juice_bottle net42 stages relative_sum logical_anomalies 3 30 38 71
+juice_bottle net42 stages relative_balanced logical_anomalies 3 35 42 62
+juice_bottle net42 stages raw_sum structural_anomalies 27 28 36 3
+juice_bottle net42 stages raw_balanced structural_anomalies 27 30 33 4
+juice_bottle net42 stages relative_sum structural_anomalies 28 27 26 13
+juice_bottle net42 stages relative_balanced structural_anomalies 28 28 24 14
+juice_bottle net7 raw_sum 8.824 21 4.236 3 8.234 0 1.576
+juice_bottle net7 raw_sum_95 24.954 77 12.093 13 23.354 2 6.640
+juice_bottle net7 raw_balanced 8.246 19 4.955 4 7.820 0 2.292
+juice_bottle net7 raw_balanced_95 22.353 67 10.868 13 20.875 0 6.323
+juice_bottle net7 relative_sum 24.590 73 14.474 14 23.304 0 9.061
+juice_bottle net7 relative_sum_95 26.373 94 17.868 26 25.387 6 14.979
+juice_bottle net7 relative_balanced 21.311 64 14.629 14 20.455 1 9.061
+juice_bottle net7 relative_balanced_95 25.237 84 17.795 24 24.298 5 13.926
+juice_bottle net7 fallback_relative_sum 24.799 74 15.291 15 23.588 0 9.369
+juice_bottle net7 fallback_relative_balanced 21.539 65 15.454 15 20.759 1 9.369
+juice_bottle net7 stages raw_sum logical_anomalies 5 27 89 21
+juice_bottle net7 stages raw_balanced logical_anomalies 5 33 85 19
+juice_bottle net7 stages relative_sum logical_anomalies 2 30 37 73
+juice_bottle net7 stages relative_balanced logical_anomalies 2 37 39 64
+juice_bottle net7 stages raw_sum structural_anomalies 30 24 37 3
+juice_bottle net7 stages raw_balanced structural_anomalies 30 28 32 4
+juice_bottle net7 stages relative_sum structural_anomalies 28 29 23 14
+juice_bottle net7 stages relative_balanced structural_anomalies 28 28 24 14
+breakfast_box net42 raw_sum 56.096 33 5.863 3 47.034 0 1.773
+breakfast_box net42 raw_sum_95 58.070 40 17.666 14 50.463 2 6.948
+breakfast_box net42 raw_balanced 49.094 25 0.771 2 40.133 0 1.191
+breakfast_box net42 raw_balanced_95 58.070 40 16.994 17 50.337 2 9.329
+breakfast_box net42 relative_sum 58.553 40 20.317 10 51.375 0 4.785
+breakfast_box net42 relative_sum_95 58.993 42 23.776 22 52.229 0 11.566
+breakfast_box net42 relative_balanced 56.388 33 11.688 7 48.171 0 4.453
+breakfast_box net42 relative_balanced_95 58.965 42 23.730 22 52.200 2 11.566
+breakfast_box net42 fallback_relative_sum 58.294 40 19.970 10 51.040 0 4.853
+breakfast_box net42 fallback_relative_balanced 56.096 33 11.303 7 47.792 0 4.521
+breakfast_box net42 stages raw_sum logical_anomalies 8 22 20 33
+breakfast_box net42 stages raw_balanced logical_anomalies 8 23 27 25
+breakfast_box net42 stages relative_sum logical_anomalies 4 25 14 40
+breakfast_box net42 stages relative_balanced logical_anomalies 4 32 14 33
+breakfast_box net42 stages raw_sum structural_anomalies 18 32 37 3
+breakfast_box net42 stages raw_balanced structural_anomalies 18 35 35 2
+breakfast_box net42 stages relative_sum structural_anomalies 15 31 34 10
+breakfast_box net42 stages relative_balanced structural_anomalies 15 33 35 7
+breakfast_box net7 raw_sum 55.727 32 5.632 3 46.615 0 1.740
+breakfast_box net7 raw_sum_95 57.597 39 17.165 13 49.937 2 5.986
+breakfast_box net7 raw_balanced 48.811 24 1.035 3 39.850 0 1.497
+breakfast_box net7 raw_balanced_95 56.348 35 14.955 13 48.507 2 6.759
+breakfast_box net7 relative_sum 58.378 40 20.435 10 51.218 0 4.792
+breakfast_box net7 relative_sum_95 58.760 42 23.611 22 51.982 0 11.541
+breakfast_box net7 relative_balanced 56.487 33 11.737 7 48.227 0 4.433
+breakfast_box net7 relative_balanced_95 58.698 42 23.772 23 51.961 3 12.399
+breakfast_box net7 fallback_relative_sum 57.988 40 19.872 10 50.724 0 4.822
+breakfast_box net7 fallback_relative_balanced 56.058 33 11.111 7 47.678 0 4.463
+breakfast_box net7 stages raw_sum logical_anomalies 10 19 22 32
+breakfast_box net7 stages raw_balanced logical_anomalies 10 24 25 24
+breakfast_box net7 stages relative_sum logical_anomalies 4 25 14 40
+breakfast_box net7 stages relative_balanced logical_anomalies 4 30 16 33
+breakfast_box net7 stages raw_sum structural_anomalies 18 33 36 3
+breakfast_box net7 stages raw_balanced structural_anomalies 18 38 31 3
+breakfast_box net7 stages relative_sum structural_anomalies 16 30 34 10
+breakfast_box net7 stages relative_balanced structural_anomalies 16 35 32 7
+screw_bag net42 raw_sum 0.119 2 1.304 1 0.150 1 0.552
+screw_bag net42 raw_sum_95 0.290 7 1.855 2 0.341 6 1.005
+screw_bag net42 raw_balanced 0.019 1 1.355 1 0.052 2 0.552
+screw_bag net42 raw_balanced_95 0.181 5 1.988 2 0.236 5 1.005
+screw_bag net42 relative_sum 0.000 0 1.601 1 0.034 0 0.585
+screw_bag net42 relative_sum_95 0.301 10 6.943 8 0.571 37 4.105
+screw_bag net42 relative_balanced 0.000 0 1.525 1 0.034 2 0.585
+screw_bag net42 relative_balanced_95 0.219 9 3.366 5 0.340 54 2.673
+screw_bag net42 fallback_relative_sum 0.119 2 1.304 1 0.150 1 0.552
+screw_bag net42 fallback_relative_balanced 0.119 2 1.293 1 0.149 3 0.552
+screw_bag net42 stages raw_sum logical_anomalies 54 36 45 2
+screw_bag net42 stages raw_balanced logical_anomalies 54 46 36 1
+screw_bag net42 stages relative_sum logical_anomalies 55 56 26 0
+screw_bag net42 stages relative_balanced logical_anomalies 55 63 19 0
+screw_bag net42 stages raw_sum structural_anomalies 42 22 17 1
+screw_bag net42 stages raw_balanced structural_anomalies 42 26 13 1
+screw_bag net42 stages relative_sum structural_anomalies 37 31 13 1
+screw_bag net42 stages relative_balanced structural_anomalies 37 34 10 1
+screw_bag net7 raw_sum 0.000 0 1.400 1 0.034 1 0.545
+screw_bag net7 raw_sum_95 0.264 7 1.070 1 0.290 6 0.545
+screw_bag net7 raw_balanced 0.019 1 1.379 1 0.052 2 0.545
+screw_bag net7 raw_balanced_95 0.110 4 2.105 2 0.166 5 0.980
+screw_bag net7 relative_sum 0.000 0 1.601 1 0.034 0 0.585
+screw_bag net7 relative_sum_95 0.297 10 6.757 8 0.562 36 4.058
+screw_bag net7 relative_balanced 0.000 0 1.601 1 0.034 0 0.585
+screw_bag net7 relative_balanced_95 0.219 9 3.363 5 0.339 53 2.662
+screw_bag net7 fallback_relative_sum 0.000 0 1.400 1 0.034 1 0.545
+screw_bag net7 fallback_relative_balanced 0.000 0 1.400 1 0.034 1 0.545
+screw_bag net7 stages raw_sum logical_anomalies 55 36 46 0
+screw_bag net7 stages raw_balanced logical_anomalies 55 46 35 1
+screw_bag net7 stages relative_sum logical_anomalies 53 58 26 0
+screw_bag net7 stages relative_balanced logical_anomalies 53 65 19 0
+screw_bag net7 stages raw_sum structural_anomalies 43 22 16 1
+screw_bag net7 stages raw_balanced structural_anomalies 43 25 13 1
+screw_bag net7 stages relative_sum structural_anomalies 37 30 14 1
+screw_bag net7 stages relative_balanced structural_anomalies 37 33 11 1
+pushpins net42 raw_sum 0.578 8 1.547 1 0.594 0 0.343
+pushpins net42 raw_sum_95 1.060 17 1.250 2 1.071 7 0.888
+pushpins net42 raw_balanced 0.578 8 1.353 1 0.592 1 0.343
+pushpins net42 raw_balanced_95 1.011 16 1.352 2 1.027 8 0.888
+pushpins net42 relative_sum 0.870 13 0.958 1 0.876 3 0.340
+pushpins net42 relative_sum_95 1.161 18 0.509 2 1.141 18 0.382
+pushpins net42 relative_balanced 0.830 12 0.000 0 0.813 2 0.000
+pushpins net42 relative_balanced_95 1.041 16 1.492 2 1.059 7 1.028
+pushpins net42 fallback_relative_sum 0.865 13 0.965 1 0.871 3 0.343
+pushpins net42 fallback_relative_balanced 0.824 12 1.124 1 0.833 2 0.343
+pushpins net42 stages raw_sum logical_anomalies 38 21 24 8
+pushpins net42 stages raw_balanced logical_anomalies 38 21 24 8
+pushpins net42 stages relative_sum logical_anomalies 30 25 23 13
+pushpins net42 stages relative_balanced logical_anomalies 30 27 22 12
+pushpins net42 stages raw_sum structural_anomalies 37 39 4 1
+pushpins net42 stages raw_balanced structural_anomalies 37 39 4 1
+pushpins net42 stages relative_sum structural_anomalies 38 36 6 1
+pushpins net42 stages relative_balanced structural_anomalies 38 37 6 0
+pushpins net7 raw_sum 0.570 8 1.394 1 0.585 0 0.319
+pushpins net7 raw_sum_95 1.040 16 1.364 2 1.056 8 0.891
+pushpins net7 raw_balanced 0.635 9 2.589 2 0.672 0 0.891
+pushpins net7 raw_balanced_95 0.936 14 1.749 2 0.961 6 0.891
+pushpins net7 relative_sum 0.861 13 0.960 1 0.866 3 0.333
+pushpins net7 relative_sum_95 1.086 17 0.543 2 1.073 17 0.380
+pushpins net7 relative_balanced 0.774 11 1.275 1 0.785 2 0.333
+pushpins net7 relative_balanced_95 1.037 16 1.545 2 1.057 7 1.032
+pushpins net7 fallback_relative_sum 0.851 13 0.919 1 0.856 3 0.319
+pushpins net7 fallback_relative_balanced 0.764 11 1.204 1 0.775 2 0.319
+pushpins net7 stages raw_sum logical_anomalies 38 22 23 8
+pushpins net7 stages raw_balanced logical_anomalies 38 23 21 9
+pushpins net7 stages relative_sum logical_anomalies 30 25 23 13
+pushpins net7 stages relative_balanced logical_anomalies 30 27 23 11
+pushpins net7 stages raw_sum structural_anomalies 37 36 7 1
+pushpins net7 stages raw_balanced structural_anomalies 37 37 5 2
+pushpins net7 stages relative_sum structural_anomalies 37 36 7 1
+pushpins net7 stages relative_balanced structural_anomalies 37 37 6 1
+splicing_connectors net42 raw_sum 1.190 2 0.000 0 1.126 0 0.000
+splicing_connectors net42 raw_sum_95 4.626 9 0.014 1 4.382 4 0.007
+splicing_connectors net42 raw_balanced 0.132 1 0.000 0 0.125 0 0.000
+splicing_connectors net42 raw_balanced_95 4.691 11 0.394 3 4.462 8 0.314
+splicing_connectors net42 relative_sum 0.000 0 0.000 0 0.000 0 0.000
+splicing_connectors net42 relative_sum_95 4.342 15 5.256 3 4.470 11 2.037
+splicing_connectors net42 relative_balanced 0.000 0 0.000 0 0.000 0 0.000
+splicing_connectors net42 relative_balanced_95 4.276 14 5.393 4 4.414 11 2.126
+splicing_connectors net42 fallback_relative_sum 1.190 2 0.000 0 1.126 0 0.000
+splicing_connectors net42 fallback_relative_balanced 1.190 2 0.000 0 1.126 0 0.000
+splicing_connectors net42 stages raw_sum logical_anomalies 24 23 59 2
+splicing_connectors net42 stages raw_balanced logical_anomalies 24 26 57 1
+splicing_connectors net42 stages relative_sum logical_anomalies 25 23 60 0
+splicing_connectors net42 stages relative_balanced logical_anomalies 25 29 54 0
+splicing_connectors net42 stages raw_sum structural_anomalies 56 11 18 0
+splicing_connectors net42 stages raw_balanced structural_anomalies 56 12 17 0
+splicing_connectors net42 stages relative_sum structural_anomalies 60 13 12 0
+splicing_connectors net42 stages relative_balanced structural_anomalies 60 13 12 0
+splicing_connectors net7 raw_sum 1.187 2 0.000 0 1.123 0 0.000
+splicing_connectors net7 raw_sum_95 4.709 10 0.142 2 4.464 4 0.088
+splicing_connectors net7 raw_balanced 0.132 1 0.000 0 0.125 0 0.000
+splicing_connectors net7 raw_balanced_95 4.690 11 0.395 3 4.461 8 0.316
+splicing_connectors net7 relative_sum 0.000 0 0.000 0 0.000 0 0.000
+splicing_connectors net7 relative_sum_95 4.323 15 5.159 3 4.450 11 2.032
+splicing_connectors net7 relative_balanced 0.000 0 0.000 0 0.000 0 0.000
+splicing_connectors net7 relative_balanced_95 4.259 14 5.294 4 4.396 11 2.120
+splicing_connectors net7 fallback_relative_sum 1.187 2 0.000 0 1.123 0 0.000
+splicing_connectors net7 fallback_relative_balanced 1.187 2 0.000 0 1.123 0 0.000
+splicing_connectors net7 stages raw_sum logical_anomalies 23 19 64 2
+splicing_connectors net7 stages raw_balanced logical_anomalies 23 24 60 1
+splicing_connectors net7 stages relative_sum logical_anomalies 25 22 61 0
+splicing_connectors net7 stages relative_balanced logical_anomalies 25 28 55 0
+splicing_connectors net7 stages raw_sum structural_anomalies 57 10 18 0
+splicing_connectors net7 stages raw_balanced structural_anomalies 57 11 17 0
+splicing_connectors net7 stages relative_sum structural_anomalies 60 13 12 0
+splicing_connectors net7 stages relative_balanced structural_anomalies 60 13 12 0
