@@ -13,7 +13,9 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
-## Where do the five products stand after reviewing mobile parts?
+## Where do the five products stand after reviewing mobile texture?
+
+The [periodic texture and ridge review](SHARED_PERIOD.md) raised screw-bag structural Dice to 73.99 / 71.54%. It recovered a further six / five completely missed photos. One new warning landed entirely outside the actual defect. The neural texture control increased false alarms, so the selected review uses statistical comparisons and engineered measurements.
 
 The [opening and end review](SHARED_MOBILE_EDGES.md) recovered seven completely missed damaged screw bags per run. It raised structural Dice from 57.64 / 56.69% to 68.26 / 66.10%. A network trained on synthetic additions failed to recover any additional damaged bags and was excluded.
 
@@ -31,12 +33,12 @@ Dice measures how closely the highlighted area matches the annotated defect. A p
 |---|---:|---:|---:|---:|
 | Juice bottle | 86.82 / 86.99% | 85.75 / 86.09% | 86.71 / 86.90% | 1 / 0 of 94 |
 | Breakfast box | 81.30 / 81.32% | 81.73 / 80.59% | 81.99 / 81.73% | 38 / 38 of 90 |
-| Screw bag | 84.18 / 84.23% | 68.26 / 66.10% | 83.89 / 83.92% | 23 / 24 of 82 |
+| Screw bag | 84.18 / 84.23% | 73.99 / 71.54% | 83.99 / 84.01% | 17 / 19 of 82 |
 | Pushpins | 93.76 / 93.68% | 85.05 / 85.07% | 93.62 / 93.54% | 0 / 0 of 81 |
 | Splicing connectors | 86.63 / 86.67% | 78.90 / 77.84% | 86.20 / 86.19% | 37 / 43 of 85 |
 | **All five** | **85.42 / 85.47%** | **77.60 / 76.97%** | **84.76 / 84.73%** | **109 / 115 of 432** |
 
-Pooling gives large defects more influence. When every damaged photo counts equally, structural Dice falls to 56.92 / 55.90%. Screw bags have the lowest pooled structural score. Breakfast boxes and connectors together account for 75 / 81 complete damage misses. Improving outlines on already detected defects cannot recover these missed cases.
+Pooling gives large defects more influence. When every damaged photo counts equally, structural Dice falls to 58.14 / 56.94%. Screw bags have the lowest pooled structural score. Breakfast boxes and connectors together account for 75 / 81 complete damage misses. Improving outlines on already detected defects cannot recover these missed cases.
 
 ## Can a healthy body predict the direction of its tip?
 
