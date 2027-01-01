@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Does turning patches the same way help?
+
+The [aligned patch comparison](SHARED_POSE.md) recovered five missed screw bag defects in both runs. Structural Dice on bags rose from 49.95 / 53.42% to 57.64 / 56.70% with no changes to logical or healthy results. The experiment still passes 11 of 15 pooled targets. Thirty / 31 damaged bags remain complete misses.
+
 ## Can the inspector recognize an unfamiliar size?
 
 The optional [scale experiment](SHARED_DENSITY.md) recovered one large screw bag anomaly in both runs. Screw bag structural Dice rose from 45.79 / 49.11% to 49.95 / 53.42%. The other 1,567 results stayed unchanged. The improvement depends on a single photograph. The experiment still passes 11 of 15 pooled targets.
