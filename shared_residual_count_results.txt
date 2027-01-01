@@ -1,0 +1,32 @@
+juice_bottle 42 13 inactive
+juice_bottle 7 13 inactive
+breakfast_box 42 20 inactive
+breakfast_box 7 20 inactive
+screw_bag 42 4 inventory 2 1 1 95 60
+screw_bag 42 4 change all 9 9 0 62.311 0
+screw_bag 42 4 change template 9 8 1 65.517 0
+screw_bag 42 4 change complete 9 8 2 77.380 0
+screw_bag 42 4 prior 89.837 60 1.143 3 87.118 0 39.702
+screw_bag 42 4 separate 90.271 106 1.637 4 87.545 1 62.247
+screw_bag 42 4 raw 89.604 116 8.393 18 86.124 12 66.142
+screw_bag 42 4 peak 90.445 115 1.606 4 87.682 1 66.940
+screw_bag 42 4 neural 90.363 115 1.637 4 87.658 1 66.117
+screw_bag 42 4 all 90.480 115 1.637 4 87.769 1 67.057
+screw_bag 42 4 template 90.602 115 1.637 4 87.882 1 67.525
+screw_bag 42 4 complete 90.675 115 1.637 4 87.952 1 67.921
+screw_bag 7 4 inventory 2 1 1 95 59
+screw_bag 7 4 change all 9 9 0 61.173 0
+screw_bag 7 4 change template 9 7 3 60.677 0
+screw_bag 7 4 change complete 9 8 2 74.150 0
+screw_bag 7 4 prior 88.817 58 1.241 2 86.979 0 38.425
+screw_bag 7 4 separate 89.285 106 2.126 4 87.423 0 61.488
+screw_bag 7 4 raw 88.169 118 9.887 21 85.344 15 65.208
+screw_bag 7 4 peak 89.471 114 2.126 4 87.618 0 65.936
+screw_bag 7 4 neural 89.384 116 1.942 4 87.480 2 66.783
+screw_bag 7 4 all 89.499 115 2.126 4 87.647 0 66.425
+screw_bag 7 4 template 89.572 115 2.126 4 87.714 0 66.596
+screw_bag 7 4 complete 89.669 115 2.126 4 87.809 0 67.163
+pushpins 42 4 inactive
+pushpins 7 4 inactive
+splicing_connectors 42 2 inactive
+splicing_connectors 7 2 inactive

@@ -66,7 +66,7 @@ def templates(examples):
     ]
 
 
-def scan(im, mask, ts):
+def scan(im, mask, ts, limit=2):
     cand = []
     for a in range(0, 180, 5):
         m = cv.getRotationMatrix2D((80, 55), a, 1)
@@ -102,7 +102,7 @@ def scan(im, mask, ts):
         ):
             continue
         out.append((s, j, c, a, p))
-        if len(out) == 2:
+        if len(out) == limit:
             break
     return out
 
@@ -138,7 +138,11 @@ def fit(x, y, seed, weight=10, steps=250, label_weight=None):
 
 def pair(sample, ts):
     im, z, _ = sample
-    d = scan(im, z, ts)
+    return describe(sample, scan(im, z, ts))
+
+
+def describe(sample, d):
+    im, z, _ = sample
     if len(d) != 2:
         return None
     return (
@@ -181,6 +185,9 @@ class Lengths:
             return
         self.lengths = [v.shape[1] - 8 for v in self.ts]
         pairs = [pair(sample, self.ts) for sample in samples]
+        self.learn_pairs(pairs, n, seed)
+
+    def learn_pairs(self, pairs, n, seed):
         self.counts = []
         for group in (pairs[:n], pairs[n:]):
             agreement = sum(
