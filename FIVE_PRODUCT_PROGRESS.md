@@ -13,7 +13,9 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
-## Where do the five products stand after looking for paired openings?
+## Where do the five products stand after checking all inventory candidates?
+
+The [inventory review](SHARED_RERANK.md) recovered 22 / 19 logical screw bag cases by checking all proposed parts. It also cleared a false alarm caused by a packaging reflection. Mean logical Dice on these bags rose from 50.33 / 51.63% to 61.78 / 61.46%. The structural gain came entirely from removing that false alarm.
 
 The [paired opening check](SHARED_ANNULUS.md) recovered most of one missed metal object. It left every other prediction unchanged. Screw bag structural Dice remains below the 85% target in both runs.
 
@@ -45,10 +47,10 @@ Dice measures how closely the highlighted area matches the annotated defect. A p
 |---|---:|---:|---:|---:|
 | Juice bottle | 86.82 / 86.99% | 85.75 / 86.09% | 86.71 / 86.90% | 1 / 0 of 94 |
 | Breakfast box | 82.04 / 82.07% | 87.57 / 86.78% | 83.37 / 83.23% | 34 / 37 of 90 |
-| Screw bag | 84.18 / 84.23% | 75.88 / 73.51% | 84.03 / 84.05% | 16 / 18 of 82 |
+| Screw bag | 84.64 / 84.63% | 76.84 / 74.46% | 84.48 / 84.44% | 16 / 18 of 82 |
 | Pushpins | 93.76 / 93.68% | 85.05 / 85.07% | 93.62 / 93.54% | 0 / 0 of 81 |
 | Splicing connectors | 86.65 / 86.69% | 86.30 / 86.10% | 86.64 / 86.66% | 21 / 23 of 85 |
-| **All five** | **85.59 / 85.65%** | **86.29 / 85.73%** | **85.69 / 85.68%** | **72 / 78 of 432** |
+| **All five** | **85.73 / 85.77%** | **86.36 / 85.80%** | **85.81 / 85.79%** | **72 / 78 of 432** |
 
 Pooling gives large defects more influence. When every damaged photo counts equally, structural Dice falls to 62.97 / 61.83%. Screw bags have the lowest pooled structural score. Breakfast boxes and connectors together account for 55 / 60 complete damage misses. Improving outlines on already detected defects cannot recover these missed cases.
 
