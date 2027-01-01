@@ -35,3 +35,22 @@ The [fresh check](context_disagreement_live.py) accepts a paired checkpoint, see
 ```bash
 python -B -m context_disagreement_live .artifacts/five/live-both-7 7 0 "${roots[@]}"
 ```
+
+## Replication on seed 7 starting predictions
+
+The [fresh fits](context_replication_fresh.txt) cover bottles, breakfast boxes and screw bags, a total of 946 photographs. The [archived-mask comparison](context_replication_archived.txt) covers the other 622 photographs of pushpins and connectors. Both paths refit the patch networks on healthy photos. The [combined audit](context_replication.py) verifies the archived alternatives and selects only disjoint replacements. It checks all five collections against the seed 7 baseline.
+
+Only bottle 049 changed. Its replacement again covered 1,014 of 1,533 annotated pixels with 26 extra pixels. Structural overlap increased from 413 to 414 of 432 damaged products. Pooled structural Dice rose from 88.600% to 88.634% and mean structural Dice from 74.786% to 74.968%. All 561 logical cases retained correct overlap and all 575 healthy predictions stayed clear. The 15 pooled thresholds still passed.
+
+This comparison starts before inventory and boundary review. It does not show the effect of applying the same rule to the outputs of the [independently fitted joint inspector](JOINT_INSPECTOR.md#fresh-seed-7-evaluation). The same known case accounts for the benefit at both seeds.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+for i in 0 1 2
+do
+    python -B -m context_disagreement_live .artifacts/five/live-both-7 7 "$i" "${roots[@]}"
+done | cmp - context_replication_fresh.txt
+python -B -m context_disagreement_check "${roots[@]}" .artifacts/five/completion-7-{3,4}.xz | cmp - context_replication_archived.txt
+python -B -m context_replication context_replication_fresh.txt context_replication_archived.txt
+python -B -m unittest tests.test_context_replication tests.test_context_disagreement tests.test_joint_inspector
+```

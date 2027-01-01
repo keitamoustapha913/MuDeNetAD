@@ -1,0 +1,2 @@
+["pushpins", 7, {"structural_anomalies/040": {"larger": [272, 253, 316], "disjoint": [272, 236, 237], "union": [272, 236, 237]}}]
+["splicing_connectors", 7, {}]
