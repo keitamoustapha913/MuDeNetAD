@@ -129,12 +129,12 @@ class Streak:
         return out
 
     @classmethod
-    def learn(cls, train, valid):
+    def learn(cls, train, valid, seeds=(42, 7)):
         obj = cls()
         x = torch.from_numpy(np.concatenate([observe(im)[1] for im in train]))
         if len(x) < 5:
             return None
-        obj.models = [fit(x, seed) for seed in (42, 7)]
+        obj.models = [fit(x, seed) for seed in seeds]
         obj.bank = features(x)
         obj.limits = {}
         for im in valid:
