@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Can the inspector recognize an unfamiliar size?
+
+The optional [scale experiment](SHARED_DENSITY.md) recovered one large screw bag anomaly in both runs. Screw bag structural Dice rose from 45.79 / 49.11% to 49.95 / 53.42%. The other 1,567 results stayed unchanged. The improvement depends on a single photograph. The experiment still passes 11 of 15 pooled targets.
+
 ## Can the inspector spot a new color or a hole in a bag?
 
 The [color and enclosure review](SHARED_INTRUSION.md) raised screw bag structural Dice from 14.21 / 24.39% to 45.79 / 49.11%. Across all five products the experiment reached 11 of 15 pooled targets. The [earlier hybrid system](#latest-audited-shared-inventory-results) passed all 15 with more hand-designed checks.
