@@ -1,0 +1,5 @@
+["screw_bag", 360, [4, 5, 60, 341, {"42_0": [0.616406261920929, 4.432673931121826, []], "42_1": [0.4401041567325592, 6.203895092010498, []], "7_0": [0.6351562738418579, 3.707118272781372, ["good/108", "logical_anomalies/014", "logical_anomalies/040", "logical_anomalies/091"]], "7_1": [0.48124998807907104, 2.0962648391723633, ["good/016", "good/020", "good/022", "good/026", "good/049", "good/076", "good/099", "good/108", "good/117", "logical_anomalies/004", "logical_anomalies/031", "logical_anomalies/032", "logical_anomalies/037", "logical_anomalies/043", "logical_anomalies/049", "logical_anomalies/071", "logical_anomalies/103", "logical_anomalies/115", "logical_anomalies/129", "structural_anomalies/007", "structural_anomalies/024", "structural_anomalies/027", "structural_anomalies/060", "structural_anomalies/078"]]}]]
+["juice_bottle", 335, null]
+["breakfast_box", 351, null]
+["pushpins", 372, null]
+["splicing_connectors", 360, null]
