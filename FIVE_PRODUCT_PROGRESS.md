@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## How well does the experimental inspector work directly from photographs?
+
+The [full five-product evaluation](SHARED_LIVE.md) refit the same selection procedure on each collection and tested 1,568 photographs at two seeds. Pooled logical Dice reached 83.96% and 84.12%. Both runs passed 9 of 15 product targets. Only juice bottles exceeded 85% structural Dice. This experimental inspector uses hand-designed selection criteria and is separate from the hybrid benchmark.
+
 ## What can the ends of a connection tell us?
 
 The [span study](SHARED_SPAN.md) learned how component dimensions, connection color and attachment positions relate. Only connectors qualified. The experimental inspector reached 86.63% and 86.66% logical Dice with 80 of 108 logical defects touched in each run. Physical localization remained below 15%.
