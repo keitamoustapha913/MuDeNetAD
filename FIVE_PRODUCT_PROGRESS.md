@@ -13,9 +13,9 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
-## Where do the five products stand after checking missing lengths?
+## Where do the five products stand after measuring visible material?
 
-**Both runs meet all 15 pooled targets.** The [length review](SHARED_MATE.md) recovered 13 / 16 missed logical screw bag defects. It infers missing length from the other parts and checks whether the expected space is empty. Simple counting matched the neural inventory predictions on accepted projections. Removing a single photo can still change whether bags or pushpins pass. The inspector uses hand-designed rules alongside learned models. Independent evaluation and automatic reasoning across products remain open.
+**Both runs meet all 15 pooled targets.** The [texture estimate](SHARED_AMOUNT.md) recovered four more missed bags in the first run and three in the second. It only acts on empty predictions. The earlier [length review](SHARED_MATE.md) recovered 13 / 16 missed logical screw bag defects. It infers missing length from the other parts and checks whether the expected space is empty. Simple counting matched the neural inventory predictions on accepted projections. Removing a single photo can still change whether bags or pushpins pass. The inspector uses hand-designed rules alongside learned models. Independent evaluation and automatic reasoning across products remain open.
 
 Dice measures how closely the highlighted area matches the annotated defect. A perfect outline scores 100%. The targets are above 80% for logical mistakes, above 85% for physical damage and above 80% for both types combined. Each pair shows seeds 42 and 7, in that order. The last column counts damaged photos where the prediction missed every defective pixel.
 
@@ -23,10 +23,10 @@ Dice measures how closely the highlighted area matches the annotated defect. A p
 |---|---:|---:|---:|---:|
 | Juice bottle | 86.82 / 86.99% | 85.75 / 86.09% | 86.71 / 86.90% | 1 / 0 of 94 |
 | Breakfast box | 82.04 / 82.07% | 87.66 / 86.84% | 83.39 / 83.25% | 32 / 35 of 90 |
-| Screw bag | 85.08 / 85.08% | 85.455 / 85.176% | 85.09 / 85.09% | 3 / 3 of 82 |
+| Screw bag | 88.689 / 87.830% | 85.455 / 85.176% | 88.626 / 87.780% | 3 / 3 of 82 |
 | Pushpins | 93.76 / 93.68% | 85.05 / 85.07% | 93.62 / 93.54% | 0 / 0 of 81 |
 | Splicing connectors | 86.65 / 86.69% | 86.30 / 86.10% | 86.64 / 86.66% | 21 / 23 of 85 |
-| **All five** | **85.87 / 85.91%** | **86.93 / 86.47%** | **85.992 / 85.985%** | **57 / 61 of 432** |
+| **All five** | **87.018 / 86.786%** | **86.93 / 86.47%** | **87.023 / 86.771%** | **57 / 61 of 432** |
 
 Pooling gives large defects more influence. When every damaged photo counts equally, structural Dice falls to 66.50 / 65.67%. Pushpins have the lowest pooled structural score. Breakfast boxes and connectors together account for 53 / 58 complete damage misses. Improving outlines on already detected defects cannot recover these missed cases.
 
@@ -36,12 +36,12 @@ Pooling gives large defects more influence. When every damaged photo counts equa
 |---|---:|---:|---:|
 | Juice bottle | 87.18 / 86.01% | 72.53 / 73.12% | 81.35 / 80.88% |
 | Breakfast box | 75.28 / 74.85% | 44.96 / 42.14% | 59.50 / 57.84% |
-| Screw bag | 73.37 / 74.22% | 77.39 / 76.71% | 74.87 / 75.15% |
+| Screw bag | 75.858 / 76.084% | 77.39 / 76.71% | 76.431 / 76.319% |
 | Pushpins | 85.16 / 84.94% | 79.87 / 80.58% | 82.67 / 82.89% |
 | Splicing connectors | 60.74 / 60.57% | 59.41 / 57.47% | 60.15 / 59.20% |
-| **All five** | **76.63 / 76.41%** | **66.50 / 65.67%** | **72.22 / 71.74%** |
+| **All five** | **77.235 / 76.865%** | **66.50 / 65.67%** | **72.566 / 71.993%** |
 
-The pooled scores include false alarms on healthy images. The per-photo means cover defective images only. The detector marked 9 / 15 of 575 healthy products and completely missed 38 / 34 logical cases out of 561. A useful next test is whether a common model can learn which small regions matter without a separate set of inspection rules for each type of product.
+The pooled scores include false alarms on healthy images. The per-photo means cover defective images only. The detector marked 9 / 15 of 575 healthy products and completely missed 34 / 31 logical cases out of 561. A useful next test is whether a common model can learn which small regions matter without a separate set of inspection rules for each type of product.
 
 ## How did the results change?
 
