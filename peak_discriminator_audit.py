@@ -1,14 +1,12 @@
 """Measure the effect of filling only empty predictions in paired exports."""
 
 import json
-import sys
 from pathlib import Path
 
 from normal_parts.live_evaluate import report
 
 
-def replay(products, lines):
-    methods = {"position", "42", "7", "both"}
+def replay(products, lines, *, methods=frozenset({"position", "42", "7", "both"})):
     collections = {method: {} for method in methods | {"original"}}
     seen = set()
     for line in lines:
@@ -32,18 +30,30 @@ def replay(products, lines):
 
 
 if __name__ == "__main__":
+    import argparse
+
     from tile_reliability_check import empty
 
-    records = list(map(json.loads, Path(sys.argv[1]).read_text().splitlines()))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--counterpart", action="store_true")
+    parser.add_argument("results", type=Path)
+    parser.add_argument("paths", nargs="+")
+    args = parser.parse_args()
+    methods = (
+        {"position", "peer", "reference", "joint"}
+        if args.counterpart
+        else {"position", "42", "7", "both"}
+    )
+    records = list(map(json.loads, args.results.read_text().splitlines()))
     products = dict(records)
     keys = {(p, k) for p, r in products.items() for k in r["rows"]}
     if len(records) != 5 or len(products) != 5 or keys != empty():
         raise ValueError("Incomplete proposals")
-    for path in sys.argv[2:]:
+    for path in args.paths:
         lines = Path(path).read_text().splitlines()
         if len(lines) != 1568:
             raise ValueError("Incomplete paired evaluation")
-        for method, result in sorted(replay(products, lines).items()):
+        for method, result in sorted(replay(products, lines, methods=methods).items()):
             s = result["all"]["structural_anomalies"]
             print(
                 path,
