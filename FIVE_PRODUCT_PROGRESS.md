@@ -113,12 +113,14 @@ The [thickness study](SHARED_BULK.md) separated an extra object from a touching 
 
 The [stain study](SHARED_BLEED.md) used the color network to narrow overly broad warnings and recovered edges supported by unusual colors. Structural Dice reached 82.356 / 82.593%. Each run improved 15 damaged photos and worsened one. Both still missed ten damaged photos.
 
+The [native resolution study](SHARED_RIDGE.md) checked both ends of each well-matched component and learned the color contrast of a narrow extension. Both runs recovered six previously missed damage photos. Four of 81 remain completely missed.
+
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 86.141 / 85.411% | 86.327 / 85.819% | 86.191 / 85.544% |
 | Breakfast box | 86.070 / 84.692% | 87.544 / 86.945% | 86.432 / 85.269% |
 | Screw bag | 92.079 / 91.153% | 50.186 / 49.767% | 91.506 / 90.583% |
-| Pushpins | 86.731 / 86.826% | 82.356 / 82.593% | 86.669 / 86.766% |
+| Pushpins | 86.731 / 86.826% | 83.279 / 83.485% | 86.682 / 86.779% |
 | Splicing connectors | 86.482 / 87.312% | 53.250 / 57.161% | 84.899 / 85.260% |
 
 ### How often did the newer inspector find any part of the defect?
@@ -130,7 +132,7 @@ Each entry counts photos with at least one correctly highlighted pixel in runs 4
 | Juice bottle | 120 / 118 of 142 | 89 / 88 of 94 | 6 / 6 of 94 |
 | Breakfast box | 75 / 76 of 83 | 49 / 44 of 90 | 1 / 3 of 102 |
 | Screw bag | 87 / 88 of 137 | 29 / 29 of 82 | 1 / 1 of 122 |
-| Pushpins | 91 / 91 of 91 | 71 / 71 of 81 | 5 / 6 of 138 |
+| Pushpins | 91 / 91 of 91 | 77 / 77 of 81 | 5 / 6 of 138 |
 | Splicing connectors | 91 / 90 of 108 | 32 / 33 of 85 | 7 / 0 of 119 |
 
 Breakfast boxes show why both measures matter. The inspector exceeded 85% structural Dice in both runs while missing every damaged pixel in 41 and 46 of the 90 photos.
