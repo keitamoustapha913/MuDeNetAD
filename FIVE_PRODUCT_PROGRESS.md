@@ -36,7 +36,7 @@ Dice measures how closely the highlighted area matches the annotated defect. A p
 | Screw bag | 84.18 / 84.23% | 73.99 / 71.54% | 83.99 / 84.01% | 17 / 19 of 82 |
 | Pushpins | 93.76 / 93.68% | 85.05 / 85.07% | 93.62 / 93.54% | 0 / 0 of 81 |
 | Splicing connectors | 86.63 / 86.67% | 78.90 / 77.84% | 86.20 / 86.19% | 37 / 43 of 85 |
-| **All five** | **85.42 / 85.47%** | **77.60 / 76.97%** | **84.76 / 84.73%** | **109 / 115 of 432** |
+| **All five** | **85.42 / 85.47%** | **81.84 / 80.97%** | **85.22 / 85.17%** | **93 / 100 of 432** |
 
 Pooling gives large defects more influence. When every damaged photo counts equally, structural Dice falls to 58.14 / 56.94%. Screw bags have the lowest pooled structural score. Breakfast boxes and connectors together account for 75 / 81 complete damage misses. Improving outlines on already detected defects cannot recover these missed cases.
 
