@@ -62,3 +62,26 @@ for seed in 42 7; do
 done | cmp - boundary_removal_results.txt
 python -B -m unittest tests.test_boundary_affinity tests.test_completion_net tests.test_completion_compare tests.test_completion_distance tests.test_completion_reference
 ```
+
+## Additional automatic inspections
+
+The [follow-up](boundary_followup_results.txt) uses the same five-product boundary training and the previously selected 0.95 removal cutoff. We verified all 330 bottle predictions from inspector seed 42 and all 312 connector predictions from inspector seed 7. The table shows percentages before and after the edit.
+
+| Collection | Inspector seed | Boundary seed | Logical pooled | Physical pooled | Physical mean | Combined pooled |
+|---|---:|---:|---:|---:|---:|---:|
+| Bottles | 42 | 42 | 88.502 → 88.591 | 86.902 → 86.960 | 77.961 → 77.957 | 88.295 → 88.380 |
+| Bottles | 42 | 7 | 88.502 → 88.663 | 86.902 → 87.060 | 77.961 → 78.039 | 88.295 → 88.456 |
+| Connectors | 7 | 7 | 95.938 → 96.022 | 89.254 → 89.362 | 73.154 → 73.271 | 95.584 → 95.670 |
+
+The connector gain survived a change in the initial inspector. There were 69 improved logical outlines and two declines, with 36 improvements and ten declines on physical cases. Every previously overlapping case retained overlap. Bottles improved in pooled scores, but their mean physical score moved in opposite directions between boundary fits. This is a retrospective comparison on the same development collections. The [training transfer experiment](BOUNDARY_TRANSFER.md) also demonstrates that new crop draws can reverse a gain.
+
+Create any missing archives with the same command as above using the indicated inspector seed and root index. Run the following in the same shell.
+
+```bash
+{
+  for seed in 42 7; do
+    python -B -m boundary_affinity_check --removal "$seed" "${roots[@]}" --archives .artifacts/five/completion-42-0.xz
+  done
+  python -B -m boundary_affinity_check --removal 7 "${roots[@]}" --archives .artifacts/five/completion-7-4.xz
+} | cmp - boundary_followup_results.txt
+```
