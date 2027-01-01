@@ -13,7 +13,13 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
-## Where do the five products stand after learning separate surface checks?
+## Latest results for the shared inspector
+
+**All 15 pooled Dice targets were met in both runs.** The [latest results and photo counts](#shared-inspector-results) show how often the inspector actually found a defect. Both runs found part of every pushpin defect, yet missed 39 of 85 damaged connectors. Large defects contribute more pixels to the scores.
+
+The shared inspector learns from healthy photos and uses hand-designed checks. Benchmark failures guided development. Generalization to unfamiliar products remains unproven. The earlier hybrid inspector below is a separate comparison.
+
+## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
 
@@ -133,7 +139,7 @@ The [loose wire study](SHARED_STRANDS.md) trained a classifier on shortened copi
 
 The [split housing study](SHARED_RUPTURE.md) recovered three damaged connectors per run by comparing the gap between colored rows with healthy examples. It used the whole housing for a split and local outlines for two chips. At that point both runs missed 40 of 85 damaged connectors.
 
-**Both runs now meet 14 of 15 pooled targets.** The [disconnected wire study](SHARED_OVERRUN.md) followed wire color through shadows and estimated the missing attachment from the opposite end. It recovered a complete miss and improved a second outline. Structural Dice exceeded 86% on connectors, though both runs missed 39 of 85 damaged photos. Screw bags remain below the structural target.
+At this stage both runs met 14 of 15 pooled targets. The [disconnected wire study](SHARED_OVERRUN.md) followed wire color through shadows and estimated the missing attachment from the opposite end. It recovered a complete miss and improved a second outline. Structural Dice exceeded 86% on connectors, though both runs missed 39 of 85 damaged photos. Screw bags were still below the structural target.
 
 The [opening study](SHARED_APERTURE.md) found four previously missed foreign objects in screw bags. The network used healthy parts to learn how far the material extends around a circular opening. Structural Dice rose by 9.715 / 9.773 percentage points. Both runs still missed 49 of 82 damaged bags.
 
@@ -155,11 +161,17 @@ The [shaft and head study](SHARED_ENDCAP.md) inferred the expected end location 
 
 The [unusual parts study](SHARED_UNUSUAL.md) recovered three missed defects by checking for small openings, repeating rim texture and thin foreign objects. Structural Dice reached 84.572 / 84.653%. Both runs missed nine damaged bags.
 
+The [corner study](SHARED_CORNER.md) extended two incomplete tear outlines to nearby intact edges. This lifted screw bag structural Dice above 85% in both runs without recovering a new photo.
+
+### Shared inspector results
+
+Each pair shows seeds 42 and 7. All five products exceeded 80% logical, 85% structural and 80% combined Dice. The smallest structural margins were 0.065 percentage points for pushpins and 0.139 for screw bags. The last two studies refitted the inspector on screw bags and carried forward scores for the other four products after checking eligibility on healthy examples.
+
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 86.141 / 85.411% | 86.327 / 85.819% | 86.191 / 85.544% |
 | Breakfast box | 86.070 / 84.692% | 87.544 / 86.945% | 86.432 / 85.269% |
-| Screw bag | 92.195 / 91.337% | 84.572 / 84.653% | 92.048 / 91.207% |
+| Screw bag | 92.195 / 91.337% | 85.139 / 85.218% | 92.058 / 91.217% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
 | Splicing connectors | 87.319 / 87.312% | 86.036 / 86.089% | 87.249 / 87.245% |
 
