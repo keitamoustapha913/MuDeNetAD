@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## What happens when two compartments contain mixed materials?
+
+The [exchange and texture study](SHARED_BLEND.md) raised breakfast-box structural Dice from 52.86 / 52.17% to 64.12 / 62.68%. The inspector found some damage on 46 of 90 boxes in both runs. Across all five products the newer inspector passes 10 of 15 pooled targets. The [earlier hybrid system](#latest-audited-shared-inventory-results) passed all 15 with more hand-designed checks.
+
 ## Can the model narrow down a warning inside a compartment?
 
 The [patch origin study](SHARED_ORIGIN.md) brought breakfast-box logical Dice to 81.33% and 80.19%. Both runs now pass the logical target on all five products and 10 of 15 targets overall. Breakfast-box combined Dice and four structural targets remain below goal. The new comparison reuses the four unchanged products from the direct evaluation below.

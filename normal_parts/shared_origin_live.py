@@ -16,9 +16,12 @@ from .shared_origin_report import replay
 from .warning_cache import score
 
 
-def verify(root, seed, expected):
+def verify(root, seed, expected, *, blend_material=False):
     inspector = Inspector.learn(
-        load_normals(root / "train/good"), load_normals(root / "validation/good"), seed
+        load_normals(root / "train/good"),
+        load_normals(root / "validation/good"),
+        seed,
+        blend_material=blend_material,
     )
     if inspector.route != "mixture":
         raise ValueError("Unexpected representation")
