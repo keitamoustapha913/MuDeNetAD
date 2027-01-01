@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## What can the ends of a connection tell us?
+
+The [span study](SHARED_SPAN.md) learned how component dimensions, connection color and attachment positions relate. Only connectors qualified. The experimental inspector reached 86.63% and 86.66% logical Dice with 80 of 108 logical defects touched in each run. Physical localization remained below 15%.
+
 ## Can a full compartment be missing a material?
 
 The [presence study](SHARED_PRESENCE.md) learned separate regions and checked for missing color patterns. On breakfast boxes the experimental model overlapped 75 of 83 logical defects and flagged one healthy photo in each run. Its logical Dice reached 75.70% and 76.22%. The training objective did not consistently beat shuffled examples.
