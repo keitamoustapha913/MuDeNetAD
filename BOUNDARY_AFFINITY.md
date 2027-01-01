@@ -72,6 +72,9 @@ The [follow-up](boundary_followup_results.txt) uses the same five-product bounda
 | Bottles | 42 | 42 | 88.502 → 88.591 | 86.902 → 86.960 | 77.961 → 77.957 | 88.295 → 88.380 |
 | Bottles | 42 | 7 | 88.502 → 88.663 | 86.902 → 87.060 | 77.961 → 78.039 | 88.295 → 88.456 |
 | Connectors | 7 | 7 | 95.938 → 96.022 | 89.254 → 89.362 | 73.154 → 73.271 | 95.584 → 95.670 |
+| Pushpins | 7 | 7 | 94.360 → 94.504 | 85.364 → 85.431 | 80.887 → 80.896 | 94.220 → 94.363 |
+
+The second pushpin inspection checked all 310 photographs. The conservative removal improved 57 logical and five physical outlines while worsening two logical and ten physical outlines. The small mean physical gain therefore coexists with more losses than wins. This fit uses normal crops from all five products, unlike the [three-source calibration experiment](BOUNDARY_CALIBRATION.md).
 
 The connector gain survived a change in the initial inspector. There were 69 improved logical outlines and two declines, with 36 improvements and ten declines on physical cases. Every previously overlapping case retained overlap. Bottles improved in pooled scores, but their mean physical score moved in opposite directions between boundary fits. This is a retrospective comparison on the same development collections. The [training transfer experiment](BOUNDARY_TRANSFER.md) also demonstrates that new crop draws can reverse a gain.
 
@@ -82,6 +85,6 @@ Create any missing archives with the same command as above using the indicated i
   for seed in 42 7; do
     python -B -m boundary_affinity_check --removal "$seed" "${roots[@]}" --archives .artifacts/five/completion-42-0.xz
   done
-  python -B -m boundary_affinity_check --removal 7 "${roots[@]}" --archives .artifacts/five/completion-7-4.xz
+  python -B -m boundary_affinity_check --removal 7 "${roots[@]}" --archives .artifacts/five/completion-7-{4,3}.xz
 } | cmp - boundary_followup_results.txt
 ```
