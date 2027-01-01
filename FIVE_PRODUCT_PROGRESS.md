@@ -63,6 +63,8 @@ The [location study](SHARED_COORDINATE_FIELD.md) learned the expected appearance
 
 The [regional calibration study](SHARED_FIELD_REGIONS.md) checked why defects were missed. The location model had ranked the correct region first but rejected it on 237 / 244 logical photos. Two extra checks against normal variation raised standalone logical hits from 66 / 63 to 131 / 131 and physical hits from 8 / 8 to 27 / 28. Healthy alarms rose from one to four per run. Every damaged connector was still missed. The main inspector is unchanged.
 
+The [measurement agreement study](SHARED_FIELD_CHANNELS.md) learned which color, texture and contrast readings go together. Keeping extra warnings when two networks pointed to a common location raised standalone physical hits from 27 / 28 to 68 / 69 of 432. Logical hits rose from 131 / 131 to 134 / 133 of 561 and healthy alarms from four to five per run. Pooled structural Dice improved on every product, but both runs missed 358 physical defects. The main inspector is unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.

@@ -1,0 +1,150 @@
+juice_bottle net42 mean 23.891 72 14.878 14 22.740 0 8.569
+juice_bottle net42 paired 25.553 88 23.986 37 25.348 1 16.556
+juice_bottle net42 both_warn 24.320 76 16.418 18 23.304 0 9.955
+juice_bottle net42 overlap 23.996 75 15.485 17 22.907 0 9.574
+juice_bottle net42 union 24.347 75 16.191 17 23.300 0 10.071
+juice_bottle net42 vote 23.996 75 15.692 18 22.931 0 9.745
+juice_bottle net7 mean 24.799 74 15.291 15 23.588 0 9.369
+juice_bottle net7 paired 26.046 92 22.563 35 25.592 2 16.627
+juice_bottle net7 both_warn 25.233 77 16.472 18 24.111 0 10.765
+juice_bottle net7 overlap 24.991 76 15.946 17 23.836 0 10.490
+juice_bottle net7 union 25.539 76 16.056 17 24.329 0 10.445
+juice_bottle net7 vote 24.991 76 15.946 17 23.836 0 10.490
+juice_bottle stability mean logical_anomalies 72 0 2 68
+juice_bottle stability mean structural_anomalies 14 0 1 79
+juice_bottle stability mean good 0 0 0 94
+juice_bottle stability paired logical_anomalies 87 1 5 49
+juice_bottle stability paired structural_anomalies 32 5 3 54
+juice_bottle stability paired good 1 0 1 92
+juice_bottle stability both_warn logical_anomalies 72 4 5 61
+juice_bottle stability both_warn structural_anomalies 17 1 1 75
+juice_bottle stability both_warn good 0 0 0 94
+juice_bottle stability overlap logical_anomalies 72 3 4 63
+juice_bottle stability overlap structural_anomalies 16 1 1 76
+juice_bottle stability overlap good 0 0 0 94
+juice_bottle stability union logical_anomalies 72 3 4 63
+juice_bottle stability union structural_anomalies 16 1 1 76
+juice_bottle stability union good 0 0 0 94
+juice_bottle stability vote logical_anomalies 72 3 4 63
+juice_bottle stability vote structural_anomalies 16 2 1 75
+juice_bottle stability vote good 0 0 0 94
+breakfast_box net42 mean 58.294 40 19.970 10 51.040 0 4.853
+breakfast_box net42 paired 58.366 44 25.637 30 52.053 14 14.381
+breakfast_box net42 both_warn 58.294 40 23.798 17 51.635 0 8.301
+breakfast_box net42 overlap 58.294 40 22.083 16 51.369 0 7.608
+breakfast_box net42 union 58.294 40 24.655 16 51.768 0 8.974
+breakfast_box net42 vote 58.294 40 22.273 17 51.393 0 8.440
+breakfast_box net7 mean 57.988 40 19.872 10 50.724 0 4.822
+breakfast_box net7 paired 57.882 44 22.115 22 51.015 27 9.053
+breakfast_box net7 both_warn 57.866 40 21.326 16 50.854 6 7.226
+breakfast_box net7 overlap 57.988 40 20.636 13 50.844 0 6.171
+breakfast_box net7 union 57.988 40 21.998 13 51.041 0 7.397
+breakfast_box net7 vote 57.988 40 20.788 13 50.861 0 6.368
+breakfast_box stability mean logical_anomalies 40 0 0 43
+breakfast_box stability mean structural_anomalies 10 0 0 80
+breakfast_box stability mean good 0 0 0 102
+breakfast_box stability paired logical_anomalies 43 1 1 38
+breakfast_box stability paired structural_anomalies 19 11 3 57
+breakfast_box stability paired good 9 5 18 70
+breakfast_box stability both_warn logical_anomalies 40 0 0 43
+breakfast_box stability both_warn structural_anomalies 15 2 1 72
+breakfast_box stability both_warn good 0 0 6 96
+breakfast_box stability overlap logical_anomalies 40 0 0 43
+breakfast_box stability overlap structural_anomalies 13 3 0 74
+breakfast_box stability overlap good 0 0 0 102
+breakfast_box stability union logical_anomalies 40 0 0 43
+breakfast_box stability union structural_anomalies 13 3 0 74
+breakfast_box stability union good 0 0 0 102
+breakfast_box stability vote logical_anomalies 40 0 0 43
+breakfast_box stability vote structural_anomalies 13 4 0 73
+breakfast_box stability vote good 0 0 0 102
+screw_bag net42 mean 0.119 2 1.304 1 0.150 1 0.552
+screw_bag net42 paired 0.126 3 14.059 15 0.605 22 9.202
+screw_bag net42 both_warn 0.119 2 14.370 12 0.548 4 7.672
+screw_bag net42 overlap 0.119 2 14.616 12 0.545 2 7.745
+screw_bag net42 union 0.119 2 20.145 12 0.750 2 7.464
+screw_bag net42 vote 0.119 2 14.606 12 0.547 2 7.718
+screw_bag net7 mean 0.000 0 1.400 1 0.034 1 0.545
+screw_bag net7 paired 0.105 2 12.505 14 0.502 14 8.622
+screw_bag net7 both_warn 0.000 0 13.092 13 0.378 2 7.957
+screw_bag net7 overlap 0.000 0 13.436 13 0.377 2 8.116
+screw_bag net7 union 0.000 0 14.699 13 0.436 2 7.240
+screw_bag net7 vote 0.000 0 13.495 13 0.380 2 8.135
+screw_bag stability mean logical_anomalies 0 2 0 135
+screw_bag stability mean structural_anomalies 1 0 0 81
+screw_bag stability mean good 1 0 0 121
+screw_bag stability paired logical_anomalies 1 2 1 133
+screw_bag stability paired structural_anomalies 14 1 0 67
+screw_bag stability paired good 14 8 0 100
+screw_bag stability both_warn logical_anomalies 0 2 0 135
+screw_bag stability both_warn structural_anomalies 11 1 2 68
+screw_bag stability both_warn good 2 2 0 118
+screw_bag stability overlap logical_anomalies 0 2 0 135
+screw_bag stability overlap structural_anomalies 11 1 2 68
+screw_bag stability overlap good 2 0 0 120
+screw_bag stability union logical_anomalies 0 2 0 135
+screw_bag stability union structural_anomalies 11 1 2 68
+screw_bag stability union good 2 0 0 120
+screw_bag stability vote logical_anomalies 0 2 0 135
+screw_bag stability vote structural_anomalies 11 1 2 68
+screw_bag stability vote good 2 0 0 120
+pushpins net42 mean 0.865 13 1.716 2 0.894 3 0.600
+pushpins net42 paired 1.276 19 10.510 23 1.978 38 11.926
+pushpins net42 both_warn 0.864 13 15.454 22 1.561 6 11.052
+pushpins net42 overlap 0.865 13 13.443 19 1.338 3 9.024
+pushpins net42 union 0.865 13 14.499 19 1.439 3 7.280
+pushpins net42 vote 0.881 14 13.751 20 1.379 3 9.443
+pushpins net7 mean 0.851 13 1.599 2 0.878 3 0.564
+pushpins net7 paired 0.922 15 12.139 22 1.589 15 11.026
+pushpins net7 both_warn 0.851 13 14.963 20 1.434 3 9.607
+pushpins net7 overlap 0.851 13 14.740 20 1.394 3 9.582
+pushpins net7 union 0.851 13 17.801 21 1.614 3 8.938
+pushpins net7 vote 0.851 13 15.083 21 1.422 3 9.879
+pushpins stability mean logical_anomalies 13 0 0 78
+pushpins stability mean structural_anomalies 2 0 0 79
+pushpins stability mean good 3 0 0 135
+pushpins stability paired logical_anomalies 14 5 1 71
+pushpins stability paired structural_anomalies 22 1 0 58
+pushpins stability paired good 12 26 3 97
+pushpins stability both_warn logical_anomalies 13 0 0 78
+pushpins stability both_warn structural_anomalies 20 2 0 59
+pushpins stability both_warn good 3 3 0 132
+pushpins stability overlap logical_anomalies 13 0 0 78
+pushpins stability overlap structural_anomalies 18 1 2 60
+pushpins stability overlap good 3 0 0 135
+pushpins stability union logical_anomalies 13 0 0 78
+pushpins stability union structural_anomalies 19 0 2 60
+pushpins stability union good 3 0 0 135
+pushpins stability vote logical_anomalies 13 1 0 77
+pushpins stability vote structural_anomalies 19 1 2 59
+pushpins stability vote good 3 0 0 135
+splicing_connectors net42 mean 3.043 4 0.000 0 2.881 0 0.000
+splicing_connectors net42 paired 3.089 5 15.644 14 3.874 1 9.026
+splicing_connectors net42 both_warn 3.043 4 7.654 4 3.312 0 2.623
+splicing_connectors net42 overlap 3.043 4 7.584 4 3.308 0 2.646
+splicing_connectors net42 union 3.043 4 7.744 4 3.322 0 2.394
+splicing_connectors net42 vote 3.043 4 7.584 4 3.308 0 2.646
+splicing_connectors net7 mean 3.046 4 0.000 0 2.884 0 0.000
+splicing_connectors net7 paired 3.166 6 16.559 17 4.008 2 8.853
+splicing_connectors net7 both_warn 3.046 4 9.181 5 3.410 0 3.331
+splicing_connectors net7 overlap 3.046 4 8.540 5 3.368 0 3.410
+splicing_connectors net7 union 3.046 4 9.128 5 3.413 0 3.095
+splicing_connectors net7 vote 3.046 4 8.540 5 3.368 0 3.410
+splicing_connectors stability mean logical_anomalies 4 0 0 104
+splicing_connectors stability mean structural_anomalies 0 0 0 85
+splicing_connectors stability mean good 0 0 0 119
+splicing_connectors stability paired logical_anomalies 4 1 2 101
+splicing_connectors stability paired structural_anomalies 13 1 4 67
+splicing_connectors stability paired good 1 0 1 117
+splicing_connectors stability both_warn logical_anomalies 4 0 0 104
+splicing_connectors stability both_warn structural_anomalies 4 0 1 80
+splicing_connectors stability both_warn good 0 0 0 119
+splicing_connectors stability overlap logical_anomalies 4 0 0 104
+splicing_connectors stability overlap structural_anomalies 4 0 1 80
+splicing_connectors stability overlap good 0 0 0 119
+splicing_connectors stability union logical_anomalies 4 0 0 104
+splicing_connectors stability union structural_anomalies 4 0 1 80
+splicing_connectors stability union good 0 0 0 119
+splicing_connectors stability vote logical_anomalies 4 0 0 104
+splicing_connectors stability vote structural_anomalies 4 0 1 80
+splicing_connectors stability vote good 0 0 0 119

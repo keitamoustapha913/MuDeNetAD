@@ -1,0 +1,130 @@
+juice_bottle net42 mean 23.891 72 14.878 14 22.740 0 8.569
+juice_bottle net42 peak 20.013 65 16.262 16 19.571 1 10.468
+juice_bottle net42 spatial 6.645 44 13.489 16 7.586 0 7.500
+juice_bottle net42 unplaced 17.282 68 9.285 23 16.255 1 7.824
+juice_bottle net42 add_peak 24.224 76 15.605 17 23.173 1 10.145
+juice_bottle net42 add_spatial 24.311 76 21.523 24 23.940 0 12.863
+juice_bottle net42 add_unplaced 25.384 88 18.596 30 24.498 1 13.523
+juice_bottle net42 paired 25.553 88 23.986 37 25.348 1 16.556
+juice_bottle net42 all 25.775 91 24.125 39 25.636 2 17.909
+juice_bottle net42 candidates mean 67 71010 332076
+juice_bottle net42 candidates peak 79 84945 368716
+juice_bottle net42 candidates spatial 71 86127 349538
+juice_bottle net42 candidates unplaced 60 43897 273656
+juice_bottle net7 mean 24.799 74 15.291 15 23.588 0 9.369
+juice_bottle net7 peak 20.818 68 16.315 17 20.274 1 11.191
+juice_bottle net7 spatial 12.032 62 10.553 11 11.839 0 5.891
+juice_bottle net7 unplaced 20.627 70 8.749 22 19.147 2 7.225
+juice_bottle net7 add_peak 25.236 79 15.941 18 24.099 1 11.254
+juice_bottle net7 add_spatial 25.513 79 19.930 22 24.785 0 12.527
+juice_bottle net7 add_unplaced 26.239 90 19.054 31 25.307 2 14.620
+juice_bottle net7 paired 26.046 92 22.563 35 25.592 2 16.627
+juice_bottle net7 all 26.374 96 22.936 38 25.994 3 18.512
+juice_bottle net7 candidates mean 64 70549 331650
+juice_bottle net7 candidates peak 82 86784 366478
+juice_bottle net7 candidates spatial 68 74193 332328
+juice_bottle net7 candidates unplaced 62 38822 254184
+breakfast_box net42 mean 58.294 40 19.970 10 51.040 0 4.853
+breakfast_box net42 peak 55.670 36 18.299 10 48.429 0 4.816
+breakfast_box net42 spatial 37.186 37 7.906 22 31.026 12 7.671
+breakfast_box net42 unplaced 4.314 12 5.969 11 4.720 2 8.220
+breakfast_box net42 add_peak 58.294 40 20.346 12 51.074 0 6.007
+breakfast_box net42 add_spatial 58.404 44 25.012 26 51.986 12 10.959
+breakfast_box net42 add_unplaced 58.256 40 24.240 20 51.662 2 12.097
+breakfast_box net42 paired 58.366 44 25.637 30 52.053 14 14.381
+breakfast_box net42 all 58.366 44 25.637 30 52.053 14 14.381
+breakfast_box net42 candidates mean 72 269269 543580
+breakfast_box net42 candidates peak 74 266232 522468
+breakfast_box net42 candidates spatial 39 26516 319348
+breakfast_box net42 candidates unplaced 74 93179 455980
+breakfast_box net7 mean 57.988 40 19.872 10 50.724 0 4.822
+breakfast_box net7 peak 55.394 36 18.968 9 48.286 0 4.124
+breakfast_box net7 spatial 42.750 38 4.969 18 35.124 11 5.366
+breakfast_box net7 unplaced 17.073 17 2.698 5 13.798 22 3.722
+breakfast_box net7 add_peak 57.988 40 20.115 11 50.743 0 5.209
+breakfast_box net7 add_spatial 58.092 44 22.612 22 51.273 11 9.053
+breakfast_box net7 add_unplaced 57.697 40 21.047 14 50.655 22 7.568
+breakfast_box net7 paired 57.882 44 22.115 22 51.015 27 9.053
+breakfast_box net7 all 57.882 44 22.115 22 51.015 27 9.053
+breakfast_box net7 candidates mean 72 263214 523888
+breakfast_box net7 candidates peak 72 248463 481400
+breakfast_box net7 candidates spatial 44 24214 236632
+breakfast_box net7 candidates unplaced 59 35926 349784
+screw_bag net42 mean 0.119 2 1.304 1 0.150 1 0.552
+screw_bag net42 peak 0.000 0 3.885 3 0.098 1 1.381
+screw_bag net42 spatial 0.000 0 19.695 13 0.537 6 8.484
+screw_bag net42 unplaced 0.008 1 24.668 16 0.794 18 9.885
+screw_bag net42 add_peak 0.119 2 3.538 3 0.213 1 1.443
+screw_bag net42 add_spatial 0.119 2 14.099 12 0.548 7 7.672
+screw_bag net42 add_unplaced 0.126 3 21.481 16 0.902 19 9.673
+screw_bag net42 paired 0.126 3 14.059 15 0.605 22 9.202
+screw_bag net42 all 0.126 3 13.895 15 0.605 22 9.202
+screw_bag net42 candidates mean 40 30755 473136
+screw_bag net42 candidates peak 41 35307 537600
+screw_bag net42 candidates spatial 38 15611 349264
+screw_bag net42 candidates unplaced 56 42697 355248
+screw_bag net7 mean 0.000 0 1.400 1 0.034 1 0.545
+screw_bag net7 peak 0.049 1 3.905 3 0.146 1 1.412
+screw_bag net7 spatial 0.000 0 17.034 14 0.476 3 8.798
+screw_bag net7 unplaced 0.105 2 33.087 18 1.194 11 11.942
+screw_bag net7 add_peak 0.049 1 3.796 3 0.146 1 1.461
+screw_bag net7 add_spatial 0.000 0 12.678 13 0.377 4 7.957
+screw_bag net7 add_unplaced 0.105 2 24.450 16 0.947 12 9.778
+screw_bag net7 paired 0.105 2 12.505 14 0.502 14 8.622
+screw_bag net7 all 0.154 3 12.343 14 0.549 14 8.622
+screw_bag net7 candidates mean 39 31009 477888
+screw_bag net7 candidates peak 41 35945 550096
+screw_bag net7 candidates spatial 37 16097 359008
+screw_bag net7 candidates unplaced 56 49323 384288
+pushpins net42 mean 0.865 13 1.716 2 0.894 3 0.600
+pushpins net42 peak 0.896 14 6.432 7 1.088 4 2.578
+pushpins net42 spatial 0.968 15 22.563 26 1.866 8 13.640
+pushpins net42 unplaced 0.504 7 13.121 25 1.335 33 11.126
+pushpins net42 add_peak 0.899 14 2.989 5 0.982 5 1.491
+pushpins net42 add_spatial 0.900 15 14.385 22 1.591 10 11.052
+pushpins net42 add_unplaced 1.240 17 9.595 21 1.861 34 9.178
+pushpins net42 paired 1.276 19 10.510 23 1.978 38 11.926
+pushpins net42 all 1.274 19 10.330 23 1.975 40 11.926
+pushpins net42 candidates mean 44 6190 454428
+pushpins net42 candidates peak 43 7355 491656
+pushpins net42 candidates spatial 32 7368 294512
+pushpins net42 candidates unplaced 51 11675 739216
+pushpins net7 mean 0.851 13 1.599 2 0.878 3 0.564
+pushpins net7 peak 0.839 13 8.347 9 1.099 3 3.507
+pushpins net7 spatial 0.952 13 20.427 23 1.669 10 11.606
+pushpins net7 unplaced 0.079 2 23.922 30 1.302 4 14.911
+pushpins net7 add_peak 0.888 14 4.670 7 1.040 4 2.421
+pushpins net7 add_spatial 0.847 13 13.165 20 1.425 11 9.607
+pushpins net7 add_unplaced 0.926 15 15.828 24 1.799 7 11.459
+pushpins net7 paired 0.922 15 12.139 22 1.589 15 11.026
+pushpins net7 all 0.959 16 12.001 22 1.624 16 11.026
+pushpins net7 candidates mean 44 6206 443404
+pushpins net7 candidates peak 47 7272 488592
+pushpins net7 candidates spatial 29 5866 223560
+pushpins net7 candidates unplaced 40 13200 687048
+splicing_connectors net42 mean 3.043 4 0.000 0 2.881 0 0.000
+splicing_connectors net42 peak 3.693 4 0.000 0 3.497 0 0.000
+splicing_connectors net42 spatial 0.106 1 7.654 4 0.553 0 2.623
+splicing_connectors net42 unplaced 0.048 1 15.545 14 1.045 1 8.813
+splicing_connectors net42 add_peak 4.233 5 0.000 0 4.009 0 0.000
+splicing_connectors net42 add_spatial 3.043 4 7.654 4 3.312 0 2.623
+splicing_connectors net42 add_unplaced 3.089 5 15.545 14 3.879 1 8.813
+splicing_connectors net42 paired 3.089 5 15.644 14 3.874 1 9.026
+splicing_connectors net42 all 4.278 6 15.644 14 4.985 1 9.026
+splicing_connectors net42 candidates mean 29 21671 210172
+splicing_connectors net42 candidates peak 35 27163 226152
+splicing_connectors net42 candidates spatial 68 47507 257052
+splicing_connectors net42 candidates unplaced 64 37012 260208
+splicing_connectors net7 mean 3.046 4 0.000 0 2.884 0 0.000
+splicing_connectors net7 peak 3.663 4 0.000 0 3.469 0 0.000
+splicing_connectors net7 spatial 0.206 2 9.181 5 0.746 0 3.331
+splicing_connectors net7 unplaced 0.040 2 15.898 17 1.055 2 8.690
+splicing_connectors net7 add_peak 4.216 5 0.000 0 3.993 0 0.000
+splicing_connectors net7 add_spatial 3.144 5 9.181 5 3.502 0 3.331
+splicing_connectors net7 add_unplaced 3.069 5 15.898 17 3.878 2 8.690
+splicing_connectors net7 paired 3.166 6 16.559 17 4.008 2 8.853
+splicing_connectors net7 all 4.334 7 16.559 17 5.099 2 8.853
+splicing_connectors net7 candidates mean 28 21682 209184
+splicing_connectors net7 candidates peak 35 27060 221388
+splicing_connectors net7 candidates spatial 68 47208 260392
+splicing_connectors net7 candidates unplaced 63 37087 258436
