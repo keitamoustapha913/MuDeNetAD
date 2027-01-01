@@ -1,0 +1,8 @@
+7 juice_bottle unchanged 0 85.411 118 85.819 88 85.544 6
+7 breakfast_box unchanged 0 84.692 76 86.945 44 85.269 3
+7 screw_bag unchanged 0 91.153 88 49.767 29 90.583 1
+7 pushpins prior 15 86.826 91 79.909 71 86.727 6 83.630 68.023
+7 pushpins unrestricted 15 85.788 90 80.265 71 85.709 6 81.028 67.885
+7 pushpins local 15 86.826 91 80.265 71 86.733 6 83.630 67.885
+7 pushpins complete 15 86.826 91 81.095 71 86.745 6 83.630 68.373
+7 splicing_connectors unchanged 0 87.312 90 57.161 33 85.260 0

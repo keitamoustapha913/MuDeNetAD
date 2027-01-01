@@ -109,12 +109,14 @@ The [width profile study](SHARED_FLARES.md) used simulated damage viewed in both
 
 The [additional object review](SHARED_RECAST.md) recovered weak warnings with broad support and fitted the learned shape to extra components of unfamiliar colors. Pushpin structural Dice rose to 79.668 / 79.909%. Both runs overlapped 71 of 81 damaged photos.
 
+The [thickness study](SHARED_BULK.md) separated an extra object from a touching healthy pin. On one damaged photo the number of incorrect pixels dropped from 1,030 to 190. The other 309 predictions stayed unchanged in each run.
+
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 86.141 / 85.411% | 86.327 / 85.819% | 86.191 / 85.544% |
 | Breakfast box | 86.070 / 84.692% | 87.544 / 86.945% | 86.432 / 85.269% |
 | Screw bag | 92.079 / 91.153% | 50.186 / 49.767% | 91.506 / 90.583% |
-| Pushpins | 86.731 / 86.826% | 79.668 / 79.909% | 86.629 / 86.727% |
+| Pushpins | 86.731 / 86.826% | 80.848 / 81.095% | 86.647 / 86.745% |
 | Splicing connectors | 86.482 / 87.312% | 53.250 / 57.161% | 84.899 / 85.260% |
 
 ### How often did the newer inspector find any part of the defect?
