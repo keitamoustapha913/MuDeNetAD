@@ -115,12 +115,14 @@ The [stain study](SHARED_BLEED.md) used the color network to narrow overly broad
 
 The [native resolution study](SHARED_RIDGE.md) checked both ends of each well-matched component and learned the color contrast of a narrow extension. Both runs recovered six previously missed damage photos. Four of 81 remain completely missed.
 
+The [fragment alignment study](SHARED_REFIT.md) refined the angle and break position of partial components. Five damage outlines improved and one got worse in each run. Structural Dice reached 84.183 / 84.400%.
+
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 86.141 / 85.411% | 86.327 / 85.819% | 86.191 / 85.544% |
 | Breakfast box | 86.070 / 84.692% | 87.544 / 86.945% | 86.432 / 85.269% |
 | Screw bag | 92.079 / 91.153% | 50.186 / 49.767% | 91.506 / 90.583% |
-| Pushpins | 86.731 / 86.826% | 83.279 / 83.485% | 86.682 / 86.779% |
+| Pushpins | 86.731 / 86.826% | 84.183 / 84.400% | 86.695 / 86.792% |
 | Splicing connectors | 86.482 / 87.312% | 53.250 / 57.161% | 84.899 / 85.260% |
 
 ### How often did the newer inspector find any part of the defect?
