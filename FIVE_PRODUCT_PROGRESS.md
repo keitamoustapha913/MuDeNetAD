@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Can a network estimate how much of a product changed?
+
+The [extent experiment](SHARED_EXTENT.md) learned from artificial changes to healthy photographs. The experimental review improved pooled logical Dice to 55.84% and 53.40% in two runs. It recovered one additional connector defect per run. Structural Dice declined in both runs.
+
 ## Does looking at neighboring patches help?
 
 The [neighborhood study](SHARED_WINDOWS.md) improved experimental pooled logical Dice from 49.58% to 55.35% and from 50.01% to 51.77%. Bottles and breakfast boxes benefited. Connector outlines got worse and each run added eight false alarms. This remains separate from the hybrid benchmark.
