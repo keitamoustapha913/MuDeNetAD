@@ -1,0 +1,8 @@
+7 juice_bottle unchanged 0 85.411 118 85.819 88 85.544 6
+7 breakfast_box unchanged 0 84.692 76 86.945 44 85.269 3
+7 screw_bag prior 33 91.153 88 66.926 37 90.770 1 55.042 33.783
+7 screw_bag brightness 33 91.151 88 67.753 44 90.778 3 55.042 38.710
+7 screw_bag neural 33 91.153 88 68.307 49 90.783 1 55.042 43.357
+7 screw_bag complete 33 91.153 88 68.970 50 90.794 1 55.042 45.333
+7 pushpins unchanged 0 86.828 91 85.272 81 86.804 0
+7 splicing_connectors unchanged 0 87.312 90 86.089 46 87.245 0
