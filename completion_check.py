@@ -32,6 +32,18 @@ def synthetic(net, root):
 
 
 def evaluate(net, archive, roots, *, reference_loader=None, paired_net=None):
+    def review(im, prior, refs):
+        masks = proposals(net, im, prior, references=refs)
+        if paired_net is not None:
+            masks["paired"] = proposals(paired_net, im, prior)["half"]
+        if any((prior & ~m).any() for m in masks.values()):
+            raise ValueError("Warning shrank")
+        return masks
+
+    return inspect_archive(archive, roots, review, reference_loader)
+
+
+def inspect_archive(archive, roots, review, reference_loader=None):
     with lzma.open(archive, "rb") as f:
         product, seed, keys = json.loads(f.readline())
         root = next(r for r in roots if r.name == product)
@@ -50,11 +62,7 @@ def evaluate(net, archive, roots, *, reference_loader=None, paired_net=None):
             path = root / "test" / (key + ".png")
             im = read(path)
             prior = unpack(f.read((im.shape[0] * im.shape[1] + 7) // 8), im.shape[:2])
-            masks = proposals(net, im, prior, references=refs)
-            if paired_net is not None:
-                masks["paired"] = proposals(paired_net, im, prior)["half"]
-            if any((prior & ~m).any() for m in masks.values()):
-                raise ValueError("Warning shrank")
+            masks = review(im, prior, refs)
             truth = (
                 load_mask(root, path.parent.name, path, prior.shape)
                 if path.parent.name != "good"
