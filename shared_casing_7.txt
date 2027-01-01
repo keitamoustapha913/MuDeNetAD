@@ -1,0 +1,8 @@
+7 juice_bottle unchanged 0 53.012 74 50.088 32 52.671 6
+7 breakfast_box unchanged 0 84.692 76 86.945 44 85.269 3
+7 screw_bag unchanged 0 91.153 88 49.767 29 90.583 1
+7 pushpins unchanged 0 86.826 91 46.620 37 86.329 6
+7 splicing_connectors prior 2 83.210 89 21.104 26 79.165 0 51.931 12.085
+7 splicing_connectors always_missing 2 87.312 90 44.447 41 84.197 0 58.099 22.912
+7 splicing_connectors missing 2 87.312 90 21.104 26 82.834 0 58.099 12.085
+7 splicing_connectors complete 2 87.312 90 57.161 33 85.260 0 58.099 24.124
