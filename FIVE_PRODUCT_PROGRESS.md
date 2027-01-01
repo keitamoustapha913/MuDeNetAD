@@ -55,6 +55,8 @@ The [partial component review](SHARED_RESIDUAL_REPAIR.md) checked for surviving 
 
 The [extra material study](SHARED_RESIDUAL_MATERIAL.md) taught a small network to tell part surfaces from packaging. Combining it with a texture check and expanding supported outlines raised standalone screw bag structural Dice from 13.572 / 13.582% to 36.682 / 38.027%. Physical hits rose from 15 / 15 to 23 / 25 of 82 without new healthy alarms. This branch still misses most damage and leaves the main inspector unchanged.
 
+The [package outline study](SHARED_SILHOUETTE_COMPLETION.md) learned how an intact bag changes shape. On healthy photos with hidden edges, a linear shape model reconstructed the missing foreground more accurately than a neural network. With a four-pixel margin it recovered the same ten previously missed tears in both runs. Standalone structural Dice rose to 50.875 / 51.818% with 33 / 35 hits of 82. Healthy and logical predictions stayed unchanged. The main inspector is separate.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.

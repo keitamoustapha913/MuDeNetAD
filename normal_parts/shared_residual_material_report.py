@@ -12,7 +12,7 @@ from .shared_residual_repair_report import differences
 from .shared_residual_sets_report import run
 
 
-def report(roots):
+def report(roots, capture=None):
     previous = Path("shared_residual_repair_results.txt").read_text().splitlines()
     result = []
 
@@ -20,7 +20,9 @@ def report(roots):
         for line in differences(rows["baseline"], rows["material_grown"]):
             result.append(f"{prefix} change {line}")
 
-    for line in run(roots, Material, audit=audit, review=Repair, combine=combine):
+    for line in run(
+        roots, Material, audit=audit, review=Repair, combine=combine, capture=capture
+    ):
         print(line, flush=True)
         result.append(line)
     baseline = [

@@ -1,0 +1,146 @@
+juice_bottle inactive
+breakfast_box inactive
+screw_bag 42 selected linear
+screw_bag 42 recovery median 20.0 62221.820 95.521
+screw_bag 42 recovery linear 20.0 9894.504 97.154
+screw_bag 42 recovery neural 20.0 18411.770 96.694
+screw_bag 42 baseline 90.698 116 36.682 23 89.937 1 19.193
+screw_bag 42 missed baseline 59 88287 075=9439 009=5008 068=4985 067=4957 007=4156
+screw_bag 42 median 90.698 116 43.774 28 89.986 1 23.928
+screw_bag 42 missed median 54 72088 075=9439 068=4985 067=4957 003=2669 015=2482
+screw_bag 42 change median structural_anomalies 2 2539 0 0 1801 2072
+screw_bag 42 change median structural_anomalies 5 1780 0 0 1291 1778
+screw_bag 42 change median structural_anomalies 6 2716 0 0 1964 1964
+screw_bag 42 change median structural_anomalies 7 4156 0 0 2591 2906
+screw_bag 42 change median structural_anomalies 9 5008 0 0 3406 3478
+screw_bag 42 change median structural_anomalies 47 290 0 0 0 4521
+screw_bag 42 linear 90.698 116 46.710 33 90.040 1 27.623
+screw_bag 42 missed linear 49 61995 075=9439 068=4985 067=4957 040=2201 064=2151
+screw_bag 42 change linear structural_anomalies 1 1258 0 0 644 862
+screw_bag 42 change linear structural_anomalies 2 2539 0 0 1412 1412
+screw_bag 42 change linear structural_anomalies 3 2669 0 0 1252 1252
+screw_bag 42 change linear structural_anomalies 5 1780 0 0 990 990
+screw_bag 42 change linear structural_anomalies 6 2716 0 0 1964 1964
+screw_bag 42 change linear structural_anomalies 7 4156 0 0 1931 1931
+screw_bag 42 change linear structural_anomalies 8 2334 0 0 1173 1173
+screw_bag 42 change linear structural_anomalies 9 5008 0 0 2132 2132
+screw_bag 42 change linear structural_anomalies 11 1350 0 0 938 938
+screw_bag 42 change linear structural_anomalies 15 2482 0 0 1270 1270
+screw_bag 42 neural 90.698 116 47.326 32 90.033 1 27.518
+screw_bag 42 missed neural 50 63253 075=9439 068=4985 067=4957 040=2201 064=2151
+screw_bag 42 change neural structural_anomalies 2 2539 0 0 1517 1517
+screw_bag 42 change neural structural_anomalies 3 2669 0 0 1252 1252
+screw_bag 42 change neural structural_anomalies 5 1780 0 0 1326 1331
+screw_bag 42 change neural structural_anomalies 6 2716 0 0 1964 1964
+screw_bag 42 change neural structural_anomalies 7 4156 0 0 2344 2344
+screw_bag 42 change neural structural_anomalies 8 2334 0 0 1545 1612
+screw_bag 42 change neural structural_anomalies 9 5008 0 0 3152 3152
+screw_bag 42 change neural structural_anomalies 11 1350 0 0 938 938
+screw_bag 42 change neural structural_anomalies 15 2482 0 0 1644 2562
+screw_bag 42 change neural structural_anomalies 47 290 0 0 0 2708
+screw_bag 42 median_margin 90.698 116 44.336 28 89.960 1 23.929
+screw_bag 42 missed median_margin 54 72088 075=9439 068=4985 067=4957 003=2669 015=2482
+screw_bag 42 change median_margin structural_anomalies 2 2539 0 0 2230 4053
+screw_bag 42 change median_margin structural_anomalies 5 1780 0 0 1675 2880
+screw_bag 42 change median_margin structural_anomalies 6 2716 0 0 2473 2762
+screw_bag 42 change median_margin structural_anomalies 7 4156 0 0 3285 5100
+screw_bag 42 change median_margin structural_anomalies 9 5008 0 0 4464 5185
+screw_bag 42 change median_margin structural_anomalies 47 290 0 0 0 7752
+screw_bag 42 linear_margin 90.698 116 50.875 33 90.079 1 29.397
+screw_bag 42 missed linear_margin 49 61995 075=9439 068=4985 067=4957 040=2201 064=2151
+screw_bag 42 change linear_margin structural_anomalies 1 1258 0 0 982 1854
+screw_bag 42 change linear_margin structural_anomalies 2 2539 0 0 2136 2232
+screw_bag 42 change linear_margin structural_anomalies 3 2669 0 0 1710 1924
+screw_bag 42 change linear_margin structural_anomalies 5 1780 0 0 1588 1705
+screw_bag 42 change linear_margin structural_anomalies 6 2716 0 0 2473 2762
+screw_bag 42 change linear_margin structural_anomalies 7 4156 0 0 2692 2768
+screw_bag 42 change linear_margin structural_anomalies 8 2334 0 0 2000 2110
+screw_bag 42 change linear_margin structural_anomalies 9 5008 0 0 3513 3680
+screw_bag 42 change linear_margin structural_anomalies 11 1350 0 0 1227 1508
+screw_bag 42 change linear_margin structural_anomalies 15 2482 0 0 2340 2512
+screw_bag 42 neural_margin 90.698 116 48.977 32 90.015 1 28.116
+screw_bag 42 missed neural_margin 50 63253 075=9439 068=4985 067=4957 040=2201 064=2151
+screw_bag 42 change neural_margin structural_anomalies 2 2539 0 0 2210 2353
+screw_bag 42 change neural_margin structural_anomalies 3 2669 0 0 1710 1924
+screw_bag 42 change neural_margin structural_anomalies 5 1780 0 0 1674 2187
+screw_bag 42 change neural_margin structural_anomalies 6 2716 0 0 2473 2762
+screw_bag 42 change neural_margin structural_anomalies 7 4156 0 0 3095 3283
+screw_bag 42 change neural_margin structural_anomalies 8 2334 0 0 2197 2748
+screw_bag 42 change neural_margin structural_anomalies 9 5008 0 0 4397 4715
+screw_bag 42 change neural_margin structural_anomalies 11 1350 0 0 1227 1508
+screw_bag 42 change neural_margin structural_anomalies 15 2482 0 0 2374 7782
+screw_bag 42 change neural_margin structural_anomalies 47 290 0 0 0 5608
+screw_bag 7 selected linear
+screw_bag 7 recovery median 20.0 62221.820 95.521
+screw_bag 7 recovery linear 20.0 9894.504 97.154
+screw_bag 7 recovery neural 20.0 17352.784 96.683
+screw_bag 7 baseline 89.669 115 38.027 25 88.900 0 20.117
+screw_bag 7 missed baseline 57 86167 075=9439 009=5008 068=4985 067=4957 007=4156
+screw_bag 7 median 89.669 115 44.882 30 88.951 0 24.852
+screw_bag 7 missed median 52 69968 075=9439 068=4985 067=4957 003=2669 015=2482
+screw_bag 7 change median structural_anomalies 2 2539 0 0 1801 2072
+screw_bag 7 change median structural_anomalies 5 1780 0 0 1291 1778
+screw_bag 7 change median structural_anomalies 6 2716 0 0 1964 1964
+screw_bag 7 change median structural_anomalies 7 4156 0 0 2591 2906
+screw_bag 7 change median structural_anomalies 9 5008 0 0 3406 3478
+screw_bag 7 change median structural_anomalies 47 290 0 0 0 4521
+screw_bag 7 linear 89.669 115 47.773 35 89.005 0 28.547
+screw_bag 7 missed linear 47 59875 075=9439 068=4985 067=4957 040=2201 064=2151
+screw_bag 7 change linear structural_anomalies 1 1258 0 0 644 862
+screw_bag 7 change linear structural_anomalies 2 2539 0 0 1412 1412
+screw_bag 7 change linear structural_anomalies 3 2669 0 0 1252 1252
+screw_bag 7 change linear structural_anomalies 5 1780 0 0 990 990
+screw_bag 7 change linear structural_anomalies 6 2716 0 0 1964 1964
+screw_bag 7 change linear structural_anomalies 7 4156 0 0 1931 1931
+screw_bag 7 change linear structural_anomalies 8 2334 0 0 1173 1173
+screw_bag 7 change linear structural_anomalies 9 5008 0 0 2132 2132
+screw_bag 7 change linear structural_anomalies 11 1350 0 0 938 938
+screw_bag 7 change linear structural_anomalies 15 2482 0 0 1270 1270
+screw_bag 7 neural 89.669 115 48.847 35 89.003 0 29.308
+screw_bag 7 missed neural 47 59875 075=9439 068=4985 067=4957 040=2201 064=2151
+screw_bag 7 change neural structural_anomalies 1 1258 0 0 653 1156
+screw_bag 7 change neural structural_anomalies 2 2539 0 0 1578 1578
+screw_bag 7 change neural structural_anomalies 3 2669 0 0 1252 1252
+screw_bag 7 change neural structural_anomalies 5 1780 0 0 1383 1493
+screw_bag 7 change neural structural_anomalies 6 2716 0 0 1964 1964
+screw_bag 7 change neural structural_anomalies 7 4156 0 0 2526 2526
+screw_bag 7 change neural structural_anomalies 8 2334 0 0 1562 1594
+screw_bag 7 change neural structural_anomalies 9 5008 0 0 3128 3128
+screw_bag 7 change neural structural_anomalies 11 1350 0 0 938 938
+screw_bag 7 change neural structural_anomalies 15 2482 0 0 1553 1576
+screw_bag 7 change neural structural_anomalies 47 290 0 0 0 3322
+screw_bag 7 median_margin 89.669 115 45.383 30 88.925 0 24.854
+screw_bag 7 missed median_margin 52 69968 075=9439 068=4985 067=4957 003=2669 015=2482
+screw_bag 7 change median_margin structural_anomalies 2 2539 0 0 2230 4053
+screw_bag 7 change median_margin structural_anomalies 5 1780 0 0 1675 2880
+screw_bag 7 change median_margin structural_anomalies 6 2716 0 0 2473 2762
+screw_bag 7 change median_margin structural_anomalies 7 4156 0 0 3285 5100
+screw_bag 7 change median_margin structural_anomalies 9 5008 0 0 4464 5185
+screw_bag 7 change median_margin structural_anomalies 47 290 0 0 0 7752
+screw_bag 7 linear_margin 89.669 115 51.818 35 89.045 0 30.322
+screw_bag 7 missed linear_margin 47 59875 075=9439 068=4985 067=4957 040=2201 064=2151
+screw_bag 7 change linear_margin structural_anomalies 1 1258 0 0 982 1854
+screw_bag 7 change linear_margin structural_anomalies 2 2539 0 0 2136 2232
+screw_bag 7 change linear_margin structural_anomalies 3 2669 0 0 1710 1924
+screw_bag 7 change linear_margin structural_anomalies 5 1780 0 0 1588 1705
+screw_bag 7 change linear_margin structural_anomalies 6 2716 0 0 2473 2762
+screw_bag 7 change linear_margin structural_anomalies 7 4156 0 0 2692 2768
+screw_bag 7 change linear_margin structural_anomalies 8 2334 0 0 2000 2110
+screw_bag 7 change linear_margin structural_anomalies 9 5008 0 0 3513 3680
+screw_bag 7 change linear_margin structural_anomalies 11 1350 0 0 1227 1508
+screw_bag 7 change linear_margin structural_anomalies 15 2482 0 0 2340 2512
+screw_bag 7 neural_margin 89.669 115 50.951 35 89.002 0 30.074
+screw_bag 7 missed neural_margin 47 59875 075=9439 068=4985 067=4957 040=2201 064=2151
+screw_bag 7 change neural_margin structural_anomalies 1 1258 0 0 982 2874
+screw_bag 7 change neural_margin structural_anomalies 2 2539 0 0 2219 2416
+screw_bag 7 change neural_margin structural_anomalies 3 2669 0 0 1710 1924
+screw_bag 7 change neural_margin structural_anomalies 5 1780 0 0 1675 2463
+screw_bag 7 change neural_margin structural_anomalies 6 2716 0 0 2473 2762
+screw_bag 7 change neural_margin structural_anomalies 7 4156 0 0 3188 3530
+screw_bag 7 change neural_margin structural_anomalies 8 2334 0 0 2183 2642
+screw_bag 7 change neural_margin structural_anomalies 9 5008 0 0 4397 4687
+screw_bag 7 change neural_margin structural_anomalies 11 1350 0 0 1227 1508
+screw_bag 7 change neural_margin structural_anomalies 15 2482 0 0 2374 2893
+screw_bag 7 change neural_margin structural_anomalies 47 290 0 0 0 6308
+pushpins inactive
+splicing_connectors inactive

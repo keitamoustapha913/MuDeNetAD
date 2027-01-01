@@ -16,7 +16,7 @@ from .shared_pigment_report import recount
 from .shared_residual_sets import Residual
 
 
-def run(roots, extension=None, audit=None, review=None, combine=None):
+def run(roots, extension=None, audit=None, review=None, combine=None, capture=None):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Provide five distinct roots")
     for root in roots:
@@ -88,6 +88,8 @@ def run(roots, extension=None, audit=None, review=None, combine=None):
                         masks["complete"],
                     )
                     masks = combine(masks, reviewed) if combine else reviewed
+                if capture is not None:
+                    capture(prefix, path, masks)
                 g = path.parent.name
                 truth = (
                     load_mask(root, g, path, image.shape[:2])
