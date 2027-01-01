@@ -1,0 +1,5 @@
+["juice_bottle", 42, 330, 16, {"structural_anomalies/049": [1533, 1014, 1040]}]
+["breakfast_box", 42, 275, 25, {"logical_anomalies/047": [10393, 0, 455]}]
+["screw_bag", 42, 341, 15, {"logical_anomalies/017": [2723, 0, 120], "logical_anomalies/028": [2633, 0, 119], "logical_anomalies/078": [134669, 0, 98], "logical_anomalies/113": [145815, 0, 106], "logical_anomalies/114": [145614, 0, 109], "logical_anomalies/134": [146570, 0, 119], "logical_anomalies/136": [136266, 0, 106]}]
+["pushpins", 42, 310, 5, {}]
+["splicing_connectors", 42, 312, 0, {}]
