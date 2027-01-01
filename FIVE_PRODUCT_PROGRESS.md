@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Can the system learn which pieces belong together?
+
+The [moving object experiment](MOVING_ROLES.md) learned consistent counts from healthy bags. In two runs, the detector overlapped 89 and 92 of 137 logical defects, up from 52. Each run also flagged one healthy bag. The other four products did not qualify for this check.
+
 ## Can one region help predict another?
 
 The [paired prediction study](SHARED_PAIRS.md) trained a common patch encoder on three products and used healthy reference images from each of the five. Under the same cross-entropy scoring procedure, predicting a region using its learned partner improved pooled logical Dice over position alone on all five products at both seeds. Overall logical Dice reached 22.33% and 23.77% in this standalone test. Screw bags and pushpins remained especially difficult. These scores are separate from the hybrid system.

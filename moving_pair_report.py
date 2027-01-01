@@ -29,10 +29,15 @@ def review(rows, name):
     return limit, proposals
 
 
-def records():
+def archive():
     stats, rows = json.loads(
         zlib.decompress(base64.b64decode(Path("moving_pair_results.txt").read_bytes()))
     )
+    return stats, rows
+
+
+def records():
+    stats, rows = archive()
     for seed in (42, 7):
         base = baseline(seed)
         for group in ("pair", "random"):
