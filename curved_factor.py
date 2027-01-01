@@ -27,7 +27,7 @@ def fixed_edits(seed):
     return edit
 
 
-def inspect(root, edit_seed):
+def inspect(root, edit_seed, *, copies=1, train_seeds=(31, 37)):
     train, valid = (load_normals(root / s / "good") for s in ("train", "validation"))
     support = discover(fit_modes(downsample(train), 31), train)
     if support is None:
@@ -38,8 +38,8 @@ def inspect(root, edit_seed):
     keys = eligible(root.name)
     photos = [read(root / "test" / (k + ".png")) for k in keys]
     patches = [list(crops(im, support)) for im in photos]
-    for net_seed in (31, 37):
-        net = fit(a, net_seed, edit=fixed_edits(edit_seed))
+    for net_seed in train_seeds:
+        net = fit(a * copies, net_seed, edit=fixed_edits(edit_seed))
         limits = [
             float(max(peak(m) for _, m, _ in fields(net, bank))) for bank in (a, b)
         ]
