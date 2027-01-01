@@ -15,7 +15,7 @@ from masked_inventory_check import check
 NAMES = ("context", "grown", "excess", "excess_grown", "region")
 
 
-def maps(model, labels):
+def maps(model, labels, *, inverse=None):
     counts = inventory(labels)
     logits = logits_for_all(model, counts)
     surprise = -logits.gather(2, labels)
@@ -24,6 +24,8 @@ def maps(model, labels):
     excess = ratio.gather(2, labels).relu()
     deviance = (counts * ratio).sum(-1, keepdim=True).expand_as(labels)
     values = torch.stack((surprise, excess, deviance), 1)
+    if inverse is not None:
+        values = values.flatten(2)[:, :, inverse].reshape_as(values)
     grid = unpack(values).reshape(len(labels), 3, GRID * SIDE, GRID * SIDE)
     smooth = F.avg_pool2d(grid, 3, 1, 1, count_include_pad=False)
     return smooth[:, [0, 0, 1, 1, 2]].numpy()

@@ -25,7 +25,16 @@ from normal_parts.warning_cache import score
 NAMES = ("site", "context", "difference")
 
 
-def check(root, seed, *, names=NAMES, measure=fields, segment=None, partition=None):
+def check(
+    root,
+    seed,
+    *,
+    names=NAMES,
+    measure=fields,
+    segment=None,
+    partition=None,
+    fit_measure=None,
+):
     def bank(split):
         return torch.stack(
             [patches(read(p)) for p in sorted((root / split / "good").glob("*.png"))]
@@ -34,16 +43,19 @@ def check(root, seed, *, names=NAMES, measure=fields, segment=None, partition=No
     normal = bank("train")
     centers = vocabulary(normal, seed)
     order = partition(normal, seed) if partition else None
-    if order is not None:
-        from functools import partial
-
-        measure = partial(measure, inverse=order.argsort())
 
     def labels(data):
         ids = encode(data, centers)
         return ids if order is None else ids.flatten(1)[:, order].reshape_as(ids)
 
-    model = train(inventory(labels(normal)), seed)
+    training = labels(normal)
+    if fit_measure is not None:
+        measure = fit_measure(training)
+    if order is not None:
+        from functools import partial
+
+        measure = partial(measure, inverse=order.argsort())
+    model = train(inventory(training), seed)
     valid = labels(bank("validation"))
     diagnostics = validation(model, valid)
     calibration = measure(model, valid)
