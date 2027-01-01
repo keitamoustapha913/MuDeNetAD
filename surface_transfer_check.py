@@ -14,9 +14,7 @@ from normal_parts.data import load_normals, read
 from normal_parts.site_exposure import discover, downsample, fit
 from normal_parts.warning_cache import score
 from surface_peers import collect, inspect
-from surface_transfer import models
-
-MODES = ("curve", "dent", "transfer")
+from surface_transfer import MODES, models
 
 
 def check(root, seed):

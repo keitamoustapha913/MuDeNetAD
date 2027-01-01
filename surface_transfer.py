@@ -8,6 +8,8 @@ from normal_parts.site_curved import simulate
 from surface_peers import Peers, collect, dataset, learn
 from surface_peers_live import PeerReview
 
+MODES = ("curve", "dent", "transfer")
+
 
 def mark(tile, donor, rng, mode):
     h, w = tile.shape[:2]

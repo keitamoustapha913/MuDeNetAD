@@ -38,3 +38,41 @@ done
 python -B -m surface_transfer_report
 python -B -m unittest tests.test_surface_transfer tests.test_surface_peers tests.test_curved_consensus tests.test_surface_neighbors
 ```
+
+## Two groups of four fits
+
+The [optional reviewer](surface_transfer_vote.py) uses the union of the three predictions within each seed. A pixel must receive votes from at least two distinct seeds to survive. Three networks from one initialization can contribute only one vote. The control applies the same two-vote rule using just the original curved-mark models. That comparison measures the effect of adding both training variants and extra networks. It cannot separate the two effects.
+
+We [saved binary masks](surface_transfer_masks.py) for all 109 photos, using an explicit photo list and storing only nonempty outputs. We fitted seeds 11, 23, 37 and 53 for the additional comparison and refitted seeds 42, 7, 13 and 29. The [vote audit](surface_transfer_vote_report.py) checked each original calibration limit and the overlap and area of every refitted control and variant. All votes are computed on image pixels before loading the annotations.
+
+| Training group | Curve-only control | Mixed vote Dice on 066 | Mixed vote Dice on 069 | Mixed healthy alarms |
+|---|---|---:|---:|---:|
+| 42, 7, 13, 29 | Located 069 | 85.87% | 88.95% | 0/102 |
+| 11, 23, 37, 53 | Located 069 | 84.88% | 89.53% | 0/102 |
+
+Among the additional fits, only the texture-transfer models raised warnings on 066. Three seeds did so. Seed 11 also alerted on healthy box 068, which no other seed supported. Both four-seed votes left the other five missed defects without overlap.
+
+### Five-product replay
+
+We replaced only the earlier [surface agreement](CURVED_CONSENSUS.md) on breakfast boxes. The [recount](surface_transfer_joint.py) uses seed 42 for both the original inspector and boundary model. It checks the stored [joint totals](BOUNDARY_JOINT.md), applies the [conflict correction](JOINT_CONFLICT.md) and reproduces the previous surface agreement totals before evaluating the new masks. The earlier inventory and boundary stages preserve empty decisions. The conflict adjustment changed only a bottle. We therefore add the new box results to the pre-surface totals once, without counting 069 twice.
+
+| Review | Box structural Dice | Box mean per damaged photo | All structural Dice | All mean per damaged photo | Complete physical misses |
+|---|---:|---:|---:|---:|---:|
+| Previous agreement | 89.4773% | 68.2954% | 88.6802% | 75.3490% | 16/432 |
+| Initial mixed vote | 89.5147% | 69.2635% | 88.7034% | 75.5507% | 15/432 |
+| Additional mixed vote | 89.5143% | 69.2590% | 88.7032% | 75.5498% | 15/432 |
+
+All 15 pooled thresholds still pass. This is a retrospective replay of recorded upstream results with new predictions on the empty breakfast boxes. The improvement is one additional image. The twelve networks per group increase cost, their selection used development feedback and the two groups share the same photos. No blind evaluation or transfer to a different component family follows from these results.
+
+For new images, fit `SurfaceVote.fit(train, valid, (42, 7, 13, 29))` on the normal arrays. Keep the upstream mask if the fit returns `None`. Otherwise call `model.predict(image, prior)`. Nonempty warnings bypass this optional review. The previous default remains unchanged.
+
+```bash
+for pair in "11 42" "23 7" "37 13" "53 29"
+do
+    read -r first second <<< "$pair"
+    python -B -m surface_transfer_masks "$root" "$first" "$second" | cmp - "surface_transfer_masks_$first.txt" || exit 1
+done
+python -B -m surface_transfer_vote_report "$root"
+python -B -m surface_transfer_joint "$root"
+python -B -m unittest tests.test_surface_transfer_vote tests.test_surface_transfer tests.test_surface_peers tests.test_curved_consensus tests.test_surface_neighbors tests.test_joint_conflict tests.test_boundary_joint_report
+```

@@ -13,6 +13,12 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Which missed defect did the latest review recover?
+
+The [mixed surface vote](SURFACE_TRANSFER.md#five-product-replay) located the damage on breakfast box 066 while retaining 069. The network learned from healthy components altered with curved marks, shaded dents and textures borrowed from other healthy photos. A pixel had to be selected by at least two different training seeds. Two groups of four seeds each located both defects and left every healthy breakfast box clear.
+
+Replaying this optional review in place of the earlier surface agreement reduced complete physical misses from 16 to **15 of 432** across all five products. Mean structural Dice per damaged breakfast box rose from 68.30% to 69.26%. Both groups gave 94.05% pooled logical Dice, 88.70% structural Dice and 93.51% combined Dice across all five products, with no alarms on the 575 healthy photos. The upstream results came from the same development benchmark. Only the breakfast-box review was refitted.
+
 ## What reproduced with a new training run?
 
 We [refitted the inventory and outline inspector](JOINT_INSPECTOR.md#fresh-seed-7-evaluation) with seed 7 and evaluated all 1,568 photographs. All 15 pooled metrics improved over its starting predictions. Overall Dice rose from 92.28% to 93.47%, logical Dice reached 94.00% and structural Dice reached 88.69%. The same 19 physical defects had no correct overlap, and 146 changed outlines got worse. The review helped most on screw bags. This comparison uses fresh initial predictions and excludes the optional context and moving surface reviews below. It still uses the same development photographs.
