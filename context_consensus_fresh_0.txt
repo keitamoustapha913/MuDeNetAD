@@ -1,0 +1,1 @@
+["juice_bottle",[{"structural_anomalies/018":[[0,0,0,0,0],[]],"structural_anomalies/084":[[0,0,0,0,0],[]]},{"structural_anomalies/018":[[0,0,0,0,0],[]],"structural_anomalies/084":[[0,0,0,0,0],[]]}]]
