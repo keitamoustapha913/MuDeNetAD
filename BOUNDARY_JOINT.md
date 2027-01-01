@@ -1,0 +1,35 @@
+# Do inventory corrections and outline edits work together?
+
+The [inventory review](FIVE_PRODUCT_PROGRESS.md) can expand missing-item warnings. The [boundary network](BOUNDARY_AFFINITY.md) can remove pixels near an edge. Adding the two gains measured in isolation would ignore their interaction on the same photograph.
+
+The [joint evaluation](boundary_joint.py) starts from verified masks of the integrated seed 42 inspector. It fits the inventory review on healthy photographs of each product and runs it first. It then applies the same boundary network trained on all five normal collections to the resulting masks. We repeat the boundary fit at seeds 42 and 7. The upstream masks and inventory seed stay fixed.
+
+We compare the original mask, inventory alone, inventory with conservative removal (trim95) and the [whole-mask safeguard](BOUNDARY_SUPPORT.md). The last option accepts the removal only when over half of the pixels are outside the three-pixel boundary band. This safeguard and the probability cutoff were designed using benchmark feedback. The two runs test sensitivity to boundary training on familiar products.
+
+For each photo, the reader checks the original count triple. The evaluator checks the inventory triple against replay, rejects changes in alarm presence and requires the guarded result to match one of the two allowed triples. Equal counts can describe different masks. Both stages operate directly on image masks before scoring.
+
+Each output line contains the boundary seed, product, inspector seed and results. Each group records annotated, overlapping and predicted pixels, defective photo count, overlap count, mean Dice percentage, healthy photo count and false alarms. The [report](boundary_joint_report.py) verifies the baseline against the paired counts and requires all five products for each fit. It pools integer pixel counts and weights photo means by the number of defective photographs.
+
+## Reproduction
+
+Use the directories and prediction archives in the [boundary setup](BOUNDARY_AFFINITY.md#reproduction). Each archive index corresponds to its position in the ordered roots. The runs may be split across invocations because training uses all five roots in the same order each time.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+for seed in 42 7; do
+  python -B -m boundary_joint "$seed" "${roots[@]}" --archives .artifacts/five/completion-42-{3,4,0}.xz
+done | cmp - boundary_joint_first.txt
+python -B -m unittest tests.test_boundary_joint_report tests.test_boundary_joint tests.test_partial_inventory tests.test_boundary_support
+```
+
+## First 952 photographs
+
+On [the first three products](boundary_joint_first.txt), inventory scores equaled the original scores. The conservative removal increased all nine pooled metrics at both boundary seeds. The table shows combined Dice. Each pair lists boundary seeds 42 and 7.
+
+| Product | Original | Conservative removal | With safeguard |
+|---|---:|---:|---:|
+| Pushpins | 94.149 | 94.281 / 94.292 | 94.166 / 94.186 |
+| Connectors | 95.482 | 95.510 / 95.569 | 95.502 / 95.547 |
+| Juice bottles | 88.295 | 88.380 / 88.456 | 88.382 / 88.458 |
+
+The safeguard raised mean physical Dice on bottles from 77.961% to 78.170% and 78.245%. It also removed most of the combined gains on pushpins. These three products provide a control for running the new stages together. The key interaction requires breakfast boxes and screw bags, where the inventory reviewer actually changes predictions.
