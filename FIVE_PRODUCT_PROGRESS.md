@@ -13,6 +13,23 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Where do the five products stand after the insertion experiment?
+
+The [earlier hybrid system](#latest-audited-shared-inventory-results) passed 15 of 15 targets using more hand-designed checks. The [shared inspector](SHARED_LIVE.md) with the [insertion review](SHARED_INSERT.md) passes 11 of 15 while exploring how much the system can learn from healthy examples. It still uses human-designed rules to choose an inspection method. Both experiments used feedback from this benchmark during development.
+
+Dice measures how closely the highlighted area matches the annotated defect. A perfect outline scores 100%. The targets are above 80% for logical mistakes, above 85% for physical damage and above 80% for both types combined. Each pair shows seeds 42 and 7, in that order. The last column counts damaged photos where the prediction missed every defective pixel.
+
+| Product | Logical Dice | Structural Dice | Combined Dice | Complete damage misses |
+|---|---:|---:|---:|---:|
+| Juice bottle | 86.82 / 86.99% | 85.75 / 86.09% | 86.71 / 86.90% | 1 / 0 of 94 |
+| Breakfast box | 81.30 / 81.32% | 76.30 / 75.38% | 80.62 / 80.36% | 41 / 41 of 90 |
+| Screw bag | 84.18 / 84.23% | 57.64 / 56.70% | 83.68 / 83.75% | 30 / 31 of 82 |
+| Pushpins | 93.76 / 93.68% | 81.83 / 82.25% | 93.57 / 93.50% | 6 / 5 of 81 |
+| Splicing connectors | 86.63 / 86.67% | 78.90 / 77.84% | 86.21 / 86.19% | 37 / 43 of 85 |
+| **All five** | **85.42 / 85.47%** | **77.55 / 76.93%** | **84.76 / 84.73%** | **115 / 120 of 432** |
+
+Pooling gives large defects more influence. When every damaged photo counts equally, structural Dice falls to 52.45 / 52.12%. Screw bags have the lowest pooled structural score. Breakfast boxes and connectors together account for 78 / 84 complete damage misses. Improving outlines on already detected defects cannot recover these missed cases.
+
 ## Which object was added?
 
 The [insertion review](SHARED_INSERT.md) separated extra objects from normal pins. Pushpin structural Dice rose from 67.40 / 67.92% to 81.83 / 82.25%. Both runs changed only 18 damaged photos. Healthy and logical results stayed unchanged. The pushpin structural target remains open.
