@@ -106,7 +106,13 @@ class Filaments:
     def learn(cls, images, valid, seed):
         if not len(images) or not len(valid) or min(images[0].shape[:2]) < 96:
             return None
-        net = threadtrain(images, seed)
+        return cls.calibrate(threadtrain(images, seed), images, valid)
+
+    @classmethod
+    def calibrate(cls, net, images, valid):
+        """Keep the supplied network fixed while estimating healthy score limits."""
+        if not len(images) or not len(valid):
+            raise ValueError("Both healthy splits are required")
         maps = [response(net, im) for im in images]
         ref = cv.dilate(np.max(maps, 0), np.ones((17, 17), "B")).clip(min=-2)
         held = [response(net, im) for im in valid]

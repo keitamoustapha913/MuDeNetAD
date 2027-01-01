@@ -19,6 +19,8 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 The shared inspector learns from healthy photos and uses hand-designed checks. Benchmark failures guided development. Generalization to unfamiliar products remains unproven. The earlier hybrid inspector below is a separate comparison.
 
+A [standalone network trained across all five collections](SHARED_STROKES.md) located thin marks in a few photos. It touched only 5 and 13 of 432 physical defects across the two runs. It remains separate from the inspector above.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
