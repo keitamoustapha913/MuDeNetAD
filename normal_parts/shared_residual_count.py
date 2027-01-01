@@ -110,6 +110,7 @@ class Inventory(Overlap):
             return
         self.lengths = [v.shape[1] - 8 for v in self.ts]
         proposals = [length.scan(im, z, self.ts, None) for im, z, _ in samples]
+        self.reference_candidates = proposals
         self.count = mode([len(d) for d in proposals[:n]])
         # Previous two-length review is an independent baseline.
         self.learn_pairs(
@@ -187,6 +188,10 @@ class Inventory(Overlap):
             return result
         sample = length.observe(self.rest, image, points)
         ds = length.scan(*sample[:2], self.ts, None)
+        return self.analyze(image, points, prior, sample, ds)
+
+    def analyze(self, image, points, prior, sample, ds):
+        result = dict.fromkeys(self.methods, prior)
         pair = length.describe(sample, ds[:2])
         if (
             pair is not None

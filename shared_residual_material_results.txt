@@ -1,0 +1,42 @@
+juice_bottle 42 13 inactive
+juice_bottle 7 13 inactive
+breakfast_box 42 20 inactive
+breakfast_box 7 20 inactive
+screw_bag 42 4 inventory 2 1 1 95 60
+screw_bag 42 4 change logical_anomalies 50 7094 0 0 3420 3922
+screw_bag 42 4 change structural_anomalies 61 11782 0 0 1844 3128
+screw_bag 42 4 change structural_anomalies 62 5876 0 0 3568 4550
+screw_bag 42 4 change structural_anomalies 63 6073 0 0 5718 7320
+screw_bag 42 4 change structural_anomalies 65 1699 0 0 1593 2034
+screw_bag 42 4 change structural_anomalies 69 2504 0 0 2134 2995
+screw_bag 42 4 change structural_anomalies 78 7656 0 0 7656 11887
+screw_bag 42 4 change structural_anomalies 80 2372 0 0 2144 3676
+screw_bag 42 4 prior 89.837 60 1.143 3 87.118 0 39.702
+screw_bag 42 4 baseline 90.675 115 13.572 15 89.781 1 67.921
+screw_bag 42 4 texture 90.696 116 30.940 24 89.903 1 68.322
+screw_bag 42 4 material 90.698 116 33.227 22 89.915 1 68.364
+screw_bag 42 4 material_grown 90.698 116 35.153 22 89.924 1 68.374
+screw_bag 42 4 both 90.698 116 35.029 23 89.930 1 68.364
+screw_bag 42 4 both_grown 90.698 116 36.682 23 89.937 1 68.374
+screw_bag 7 4 inventory 2 1 1 95 59
+screw_bag 7 4 change structural_anomalies 51 601 0 0 442 2721
+screw_bag 7 4 change structural_anomalies 59 2664 0 0 1285 1293
+screw_bag 7 4 change structural_anomalies 61 11782 0 0 2288 3443
+screw_bag 7 4 change structural_anomalies 62 5876 0 0 4134 5104
+screw_bag 7 4 change structural_anomalies 63 6073 0 0 6065 8744
+screw_bag 7 4 change structural_anomalies 65 1699 0 0 1586 1971
+screw_bag 7 4 change structural_anomalies 68 4985 0 0 1310 1362
+screw_bag 7 4 change structural_anomalies 69 2504 0 0 2001 2715
+screw_bag 7 4 change structural_anomalies 78 7656 0 0 7656 11377
+screw_bag 7 4 change structural_anomalies 80 2372 0 0 2021 3216
+screw_bag 7 4 prior 88.817 58 1.241 2 86.979 0 38.425
+screw_bag 7 4 baseline 89.669 115 13.582 15 88.763 0 67.163
+screw_bag 7 4 texture 89.669 115 32.469 25 88.870 0 67.163
+screw_bag 7 4 material 89.669 115 36.705 25 88.904 0 67.163
+screw_bag 7 4 material_grown 89.669 115 38.071 25 88.905 0 67.163
+screw_bag 7 4 both 89.669 115 37.244 25 88.905 0 67.163
+screw_bag 7 4 both_grown 89.669 115 38.027 25 88.900 0 67.163
+pushpins 42 4 inactive
+pushpins 7 4 inactive
+splicing_connectors 42 2 inactive
+splicing_connectors 7 2 inactive

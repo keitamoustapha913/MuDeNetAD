@@ -19,6 +19,22 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 The shared inspector learns from healthy photos and uses hand-designed checks. Benchmark failures guided development. Generalization to unfamiliar products remains unproven. The earlier hybrid inspector below is a separate comparison.
 
+### What that means for each product
+
+Imagine drawing around a defect with a marker. Dice measures how closely the drawing matches the correct outline. Pooled Dice puts all the photos together, so large defects have more influence. The last column below gives every damaged photo an equal vote and counts complete misses. The ranges cover both training runs.
+
+| Product | What the inspector checks | Physical defects missed entirely |
+|---|---|---:|
+| Juice bottles | Does the fruit label match the drink, and are the labels in place? | 5–6 of 94 |
+| Breakfast boxes | Is each food in the right compartment, and is anything unusual mixed in? | 33–42 of 90 |
+| Screw bags | Are the right kinds and lengths of parts present in the right quantities? | 9 of 82 |
+| Pushpins | Are the pins in their expected places, and do they look intact? | 0 of 81 |
+| Splicing connectors | Are the wires arranged correctly, and are there gaps or damage? | 29–30 of 85 |
+
+A photo escapes the miss count if even one highlighted pixel is correct. The strongest evidence of consistency comes from pushpins, where both runs also found part of all 91 logical defects. Smaller physical defects in breakfast boxes and connectors still need attention.
+
+### Experiments toward learning more of the inspection rules
+
 A [standalone network trained across all five collections](SHARED_STROKES.md) located thin marks in a few photos. It touched only 5 and 13 of 432 physical defects across the two runs. It remains separate from the inspector above.
 
 Two follow-up experiments tested how to predict missing information. [Hidden tiles](SHARED_CONTEXT_TILES.md) improved prediction of healthy regions, and [appearance groups](SHARED_ROLE_CONTEXT.md) let us compare coverage even when parts moved. The latter still missed most screw bag inventory errors. Both are separate from the inspector above.
@@ -36,6 +52,8 @@ The [overlapping part study](SHARED_RESIDUAL_LABELS.md) found that two estimated
 The [extra part experiment](SHARED_RESIDUAL_COUNT.md) kept searching after two matches and learned repeating surface patterns from healthy bags. Both runs located 115 of 137 logical defects, up from 106. Mean logical Dice reached 67.921 / 67.163% with 1 / 0 healthy alarms. This standalone model still found only 4 of 82 physical defects per run and leaves the main inspector unchanged.
 
 The [partial component review](SHARED_RESIDUAL_REPAIR.md) checked for surviving pieces before marking a whole bag and learned which colors appeared in healthy photos. Standalone physical hits rose from 4 to 15 of 82 per run. Structural Dice reached 13.572 / 13.582%. Logical hits stayed at 115 of 137. Simulating partial occlusion did not improve real benchmark scores over the intact training control. The main inspector is unchanged.
+
+The [extra material study](SHARED_RESIDUAL_MATERIAL.md) taught a small network to tell part surfaces from packaging. Combining it with a texture check and expanding supported outlines raised standalone screw bag structural Dice from 13.572 / 13.582% to 36.682 / 38.027%. Physical hits rose from 15 / 15 to 23 / 25 of 82 without new healthy alarms. This branch still misses most damage and leaves the main inspector unchanged.
 
 ## Earlier hybrid inspector with separate surface checks
 
