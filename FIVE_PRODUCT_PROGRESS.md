@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Which object was added?
+
+The [insertion review](SHARED_INSERT.md) separated extra objects from normal pins. Pushpin structural Dice rose from 67.40 / 67.92% to 81.83 / 82.25%. Both runs changed only 18 damaged photos. Healthy and logical results stayed unchanged. The pushpin structural target remains open.
+
 ## Where should a moving part end?
 
 The [tip localization experiment](SHARED_SITE_TIP.md) learned to mark bent and shortened tips relative to the body of each pin. Pushpin structural Dice rose from 62.04 / 62.01% to 67.40 / 67.92%. Mean Dice per damaged pushpin photo rose from 47.00 / 47.43% to 65.23 / 67.04%. All 138 healthy pushpin images stayed clear. The newer experimental inspector passes 11 of 15 pooled targets.
