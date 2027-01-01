@@ -1,0 +1,5 @@
+["juice_bottle", 42, {"structural_anomalies/049": {"peak": [1533, 1014, 1040], "total": [1533, 1014, 1040], "mean": [1533, 1014, 1040]}}]
+["breakfast_box", 42, {"logical_anomalies/047": {"peak": [10393, 0, 455], "total": [10393, 0, 455], "mean": [10393, 0, 455]}}]
+["screw_bag", 42, {"logical_anomalies/017": {"peak": [2723, 0, 120], "mean": [2723, 0, 120]}, "logical_anomalies/028": {"peak": [2633, 0, 119], "total": [2633, 0, 119], "mean": [2633, 0, 119]}, "logical_anomalies/078": {"peak": [134669, 0, 98], "mean": [134669, 0, 98]}, "logical_anomalies/113": {"peak": [145815, 0, 106], "mean": [145815, 0, 106]}, "logical_anomalies/114": {"peak": [145614, 0, 109], "mean": [145614, 0, 109]}, "logical_anomalies/134": {"peak": [146570, 0, 119], "mean": [146570, 0, 119]}, "logical_anomalies/136": {"peak": [136266, 0, 106], "mean": [136266, 0, 106]}}]
+["pushpins", 42, {}]
+["splicing_connectors", 42, {}]
