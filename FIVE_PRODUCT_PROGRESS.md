@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Can a learned outline reduce a large false warning?
+
+On breakfast box 024 the detector marked much of a compartment around one extra fruit. A [neural review trained on artificial overlays](SPILL_OBJECT.md#which-method-worked-best) raised that photo's Dice from 45.77% to 87.52% and 85.67% in two groups of fits. Replacing just that mask in the recorded results raised five-product structural Dice from 88.70% to 89.65% and 89.64%. Both groups preserved all logical and healthy predictions. The earlier hand-designed circle detector performed better on this comparison and reached 89.89% structural Dice with two changed masks. These are optional replays on the same development photos. They leave the following direct evaluation unchanged.
+
 ## Did direct inspection reproduce the mixed surface result?
 
 We [refitted the optional reviews on all five collections](SURFACE_JOINT.md) and ran them on all 1,568 archived starting masks. The direct results matched the earlier replay, including 417 of 432 damaged products with some correct localization and 75.55% mean structural Dice per damaged photo. Only breakfast boxes qualified for the surface vote. Across the five products, another 28 physical cases had some overlap but less than 50% Dice. The upstream masks remain fixed and the test photos informed development.

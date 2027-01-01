@@ -45,3 +45,32 @@ done
 python -B -m spill_object_report
 python -B -m unittest tests.test_spill_object tests.test_surface_joint tests.test_surface_transfer_vote tests.test_surface_peers
 ```
+
+## Agreement across initializations
+
+We [saved full candidate masks](spill_object_masks.py) for the four wider fits and four additional seeds, using two groups of four. Each model sees the same 275 test photos. A pixel survives if at least two seeds mark it. The [optional review](spill_object_vote.py) compares the resulting area with the median of the four upper reference areas and accepts it only if it is above that reference and below the size of the original warning. The [comparison](spill_object_vote_report.py) verifies the four repeated fits against the individual proposal counts and recalculates overlap from saved binary masks. We also evaluate the existing [circle detector](OVERHANG.md) at its previous 95th percentile setting on the same starting predictions.
+
+For an incoming mask use `review = SpillVote.fit(train, valid)` with the original healthy color images. If a review is available, call `review.predict(image, prior)`. Otherwise leave the prediction unchanged. Earlier product comparisons here are kept fixed. These are retrospective replacements in the recorded counts. The extra review is experimental and has only been evaluated on breakfast boxes.
+
+```bash
+for pair in "11 42" "23 7" "37 13" "53 29"
+do
+    read -r first second <<< "$pair"
+    python -B -m spill_object_masks "$root" "$first" "$second" | cmp - "spill_object_masks_$first.txt" || exit 1
+done
+python -B -m spill_object_vote_report "$root"
+python -B -m unittest tests.test_spill_object_vote tests.test_spill_object tests.test_surface_joint tests.test_surface_transfer_vote tests.test_surface_peers
+```
+
+### Which method worked best?
+
+| Review | Box 024 Dice | Breakfast structural Dice | Breakfast mean structural Dice | All structural Dice | All combined Dice |
+|---|---:|---:|---:|---:|---:|
+| Starting review | 45.77% | 89.51% | 69.26% | 88.70% | 93.51% |
+| Neural vote, seeds 42, 7, 13, 29 | 87.52% | 91.08% | 69.73% | 89.65% | 93.61% |
+| Neural vote, seeds 11, 23, 37, 53 | 85.67% | 91.05% | 69.71% | 89.64% | 93.61% |
+| Existing circle detector | 97.92% | 91.47% | 70.35% | 89.89% | 93.64% |
+
+Both neural votes changed only 024. The first marked 22,936 pixels and 22,410 were correct. The second marked 22,563 and 21,777 were correct. Both removed over 53,000 false positive pixels but also lost some true positives. The circle comparison found 28,000 correct pixels on 024 with 917 false positives. It also improved 016 to 97.94% Dice. All other predictions stayed unchanged in that comparison.
+
+All three alternatives preserved every logical and healthy decision and passed all 15 pooled thresholds. The number of completely missed physical defects stayed at 15. The gains depend on one or two photos. These groups reuse the same training and evaluation photos and cannot establish generalization. The neural network still needs a better estimate of the full contour when only a small fraction of an object covers an unusual region. The previous explicit geometry remains a stronger reference for this task.
