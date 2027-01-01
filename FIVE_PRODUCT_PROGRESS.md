@@ -31,6 +31,8 @@ The [remaining texture experiment](SHARED_RESIDUAL_SETS.md) checks what is left 
 
 The [length comparison](SHARED_RESIDUAL_LENGTHS.md) learned two sizes from isolated pieces and looked for the same size twice. Standalone logical hits rose from 60 / 58 to 106 / 72 of 137 bags. Mean logical Dice rose from 39.702 / 38.425% to 62.247 / 45.562%. The large difference between runs remains a concern. This check is separate from the main inspector.
 
+The [overlapping part study](SHARED_RESIDUAL_LABELS.md) found that two estimated outlines could claim the same material. Discounting overlaps raised standalone screw bag logical hits from 106 / 72 to 106 / 106, with 1 / 0 healthy alarms. Requiring a second appearance check gave 106 / 101 hits and kept physical damage scores unchanged. Both methods still miss most physical damage and remain separate from the main inspector.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.

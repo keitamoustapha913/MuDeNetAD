@@ -16,7 +16,7 @@ from .shared_pigment_report import recount
 from .shared_residual_sets import Residual
 
 
-def run(roots, extension=None):
+def run(roots, extension=None, audit=None):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Provide five distinct roots")
     for root in roots:
@@ -94,6 +94,8 @@ def run(roots, extension=None):
                 for line in old
             ):
                 raise ValueError("Baseline mismatch")
+            if audit is not None:
+                audit(prefix, rows)
             for key, row in rows.items():
                 avg = np.mean(
                     [

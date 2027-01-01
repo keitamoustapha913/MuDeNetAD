@@ -120,13 +120,16 @@ def predict(net, x):
 
 
 @torch.random.fork_rng(devices=[])
-def fit(x, y, seed, weight=10, steps=250):
+def fit(x, y, seed, weight=10, steps=250, label_weight=None):
     torch.manual_seed(seed)
     net = nn.Sequential(nn.Linear(320, 32), nn.SiLU(), nn.Linear(32, 1))
     opt = torch.optim.AdamW(net.parameters(), lr=0.004)
     for _ in range(steps):
         p = predict(net, x + torch.randn_like(x) * 0.05)
-        loss = F.binary_cross_entropy(p, y) + weight * ((p.sum(1) - 1) ** 2).mean()
+        loss = (
+            F.binary_cross_entropy(p, y, weight=label_weight)
+            + weight * ((p.sum(1) - 1) ** 2).mean()
+        )
         opt.zero_grad()
         loss.backward()
         opt.step()
@@ -167,6 +170,8 @@ def endpoints(shape, d, lengths):
 
 
 class Lengths:
+    methods = ("prior", "templates", "independent", "complete")
+
     def __init__(self, rest, images, centers, n, seed):
         self.rest = rest
         samples = [observe(rest, im, c) for im, c in zip(images, centers, strict=True)]
@@ -187,6 +192,10 @@ class Lengths:
         x = torch.stack([p[1] for p in pairs if p is not None])
         y = torch.stack([p[2] for p in pairs if p is not None])
         train = sum(p is not None for p in pairs[:n])
+        matches = [p[0] for p in pairs if p is not None]
+        self.train_review(x, y, train, seed, matches)
+
+    def train_review(self, x, y, train, seed, matches):
         for key, weight in [("independent", 0), ("complete", 10)]:
             net = fit(x[:train], y[:train], seed, weight)
             self.nets[key] = net, float(confidence(net, x, y).max())
@@ -197,7 +206,7 @@ class Lengths:
         return "lengths " + " ".join(map(str, self.lengths + self.counts))
 
     def options(self, image, points, prior):
-        result = dict.fromkeys(("prior", "templates", "independent", "complete"), prior)
+        result = dict.fromkeys(self.methods, prior)
         if prior.any() or not self.nets:
             return result
         candidate = pair(observe(self.rest, image, points), self.ts)
@@ -208,7 +217,9 @@ class Lengths:
             return result
         mask = endpoints(prior.shape, d, self.lengths)
         result["templates"] = mask
-        for key, (net, t) in self.nets.items():
-            if confidence(net, x, y) > t:
-                result[key] = mask
+        for key in self.accepted(d, x, y):
+            result[key] = mask
         return result
+
+    def accepted(self, d, x, y):
+        return [key for key, (net, t) in self.nets.items() if confidence(net, x, y) > t]

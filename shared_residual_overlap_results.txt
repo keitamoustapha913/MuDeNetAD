@@ -1,0 +1,22 @@
+juice_bottle 42 13 inactive
+juice_bottle 7 13 inactive
+breakfast_box 42 20 inactive
+breakfast_box 7 20 inactive
+screw_bag 42 4 lengths 32 46 83 47
+screw_bag 42 4 prior 89.837 60 1.143 3 87.118 0 39.702
+screw_bag 42 4 templates 89.739 114 1.911 7 86.772 28 63.227
+screw_bag 42 4 original 90.271 106 1.637 4 87.545 1 62.247
+screw_bag 42 4 appearance 90.253 106 1.617 4 87.511 2 62.247
+screw_bag 42 4 separate 90.271 106 1.637 4 87.545 1 62.247
+screw_bag 42 4 agreement 90.271 106 1.637 4 87.545 1 62.247
+screw_bag 7 4 lengths 32 46 79 44
+screw_bag 7 4 prior 88.817 58 1.241 2 86.979 0 38.425
+screw_bag 7 4 templates 88.651 118 2.094 8 86.418 33 63.694
+screw_bag 7 4 original 88.975 72 2.157 3 87.142 0 45.562
+screw_bag 7 4 appearance 89.216 104 2.157 3 87.389 0 59.616
+screw_bag 7 4 separate 89.285 106 2.126 4 87.423 0 61.488
+screw_bag 7 4 agreement 89.239 101 2.157 3 87.411 0 58.991
+pushpins 42 4 inactive
+pushpins 7 4 inactive
+splicing_connectors 42 2 inactive
+splicing_connectors 7 2 inactive
