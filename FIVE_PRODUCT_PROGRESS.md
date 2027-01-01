@@ -23,6 +23,8 @@ A [standalone network trained across all five collections](SHARED_STROKES.md) lo
 
 Two follow-up experiments tested how to predict missing information. [Hidden tiles](SHARED_CONTEXT_TILES.md) improved prediction of healthy regions, and [appearance groups](SHARED_ROLE_CONTEXT.md) let us compare coverage even when parts moved. The latter still missed most screw bag inventory errors. Both are separate from the inspector above.
 
+The [repeated part experiment](SHARED_OCCURRENCES.md) inferred a group of four moving parts in screw bags. Both neural runs found four in 57 of 60 healthy validation bags. The same procedure rejected unstable counts on all other collections. Its standalone logical Dice reached 28.604 / 28.563% on screw bags.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.

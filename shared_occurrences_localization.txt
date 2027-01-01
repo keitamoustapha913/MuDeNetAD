@@ -1,0 +1,17 @@
+juice_bottle 0 13 inactive
+juice_bottle 42 13 inactive
+juice_bottle 7 13 inactive
+breakfast_box 0 20 inactive
+breakfast_box 42 20 inactive
+breakfast_box 7 20 inactive
+screw_bag 0 4 coarse 20.218 21 0.565 2 19.286 1
+screw_bag 42 4 coarse 27.917 24 0.979 6 25.683 0
+screw_bag 42 4 fine 28.604 25 1.402 3 27.474 0
+screw_bag 7 4 coarse 28.077 24 0.740 1 27.286 0
+screw_bag 7 4 fine 28.563 24 1.429 2 27.747 0
+pushpins 0 4 inactive
+pushpins 42 4 inactive
+pushpins 7 4 inactive
+splicing_connectors 0 2 inactive
+splicing_connectors 42 2 inactive
+splicing_connectors 7 2 inactive
