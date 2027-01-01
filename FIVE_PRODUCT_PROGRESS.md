@@ -139,11 +139,13 @@ The [opening study](SHARED_APERTURE.md) found four previously missed foreign obj
 
 The [parallel edge study](SHARED_RAILS.md) found two long foreign objects and followed their brightness beyond the strongest reflections. Both runs now overlap 35 of 82 damaged bags. The statistical check still leaves 47 complete damage misses.
 
+The [repeating texture study](SHARED_RHYTHM.md) recovered two faint threaded objects. Following the surface beyond the strongest repeating pattern improved both outlines. The inspector still misses 45 of 82 damaged bags.
+
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 86.141 / 85.411% | 86.327 / 85.819% | 86.191 / 85.544% |
 | Breakfast box | 86.070 / 84.692% | 87.544 / 86.945% | 86.432 / 85.269% |
-| Screw bag | 92.079 / 91.153% | 64.195 / 63.858% | 91.654 / 90.733% |
+| Screw bag | 92.079 / 91.153% | 67.246 / 66.926% | 91.689 / 90.770% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
 | Splicing connectors | 87.319 / 87.312% | 86.036 / 86.089% | 87.249 / 87.245% |
 
@@ -155,7 +157,7 @@ Each entry counts photos with at least one correctly highlighted pixel in runs 4
 |---|---:|---:|---:|
 | Juice bottle | 120 / 118 of 142 | 89 / 88 of 94 | 6 / 6 of 94 |
 | Breakfast box | 75 / 76 of 83 | 49 / 44 of 90 | 1 / 3 of 102 |
-| Screw bag | 87 / 88 of 137 | 35 / 35 of 82 | 1 / 1 of 122 |
+| Screw bag | 87 / 88 of 137 | 37 / 37 of 82 | 1 / 1 of 122 |
 | Pushpins | 91 / 91 of 91 | 81 / 81 of 81 | 0 / 0 of 138 |
 | Splicing connectors | 91 / 90 of 108 | 46 / 46 of 85 | 0 / 0 of 119 |
 
