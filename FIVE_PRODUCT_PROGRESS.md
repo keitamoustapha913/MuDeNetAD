@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## What if only part of an object is missing?
+
+The optional [aligned cell review](SHARED_CELL_DETAIL.md) raised pushpin structural Dice from 16.76 / 14.59% to 62.04 / 62.01%. Both runs overlapped 50 of 81 damaged products, preserved all 91 logical results and left all 138 healthy photos clear. The structural target is still open.
+
 ## Can a visible link look missing?
 
 The optional [part and grayscale review](SHARED_FACE.md) raised connector structural Dice from 18.27 / 15.01% to 78.83 / 77.77%. The inspector found some damage on 44 / 38 of 85 connectors and kept all 119 healthy connectors clear. Four structural targets remain below 85%.
