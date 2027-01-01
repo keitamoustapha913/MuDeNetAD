@@ -38,3 +38,5 @@ Only seed 31 in the first group and seed 53 in the second raised individual warn
 These runs do not establish that increasing the number of models stabilizes localization. The two groups also have separate surface fits. Their difference cannot be attributed solely to the neural weights. Future experiments should separate changes in crop discovery, simulated training marks and network initialization.
 
 Both groups qualified only on breakfast boxes. Across five products, all 20 comparisons retained the 15 pooled targets and kept all 575 healthy images clear. For starting inspector 42 the second group's average improved mean structural Dice from 74.92% to 75.10%. With starting inspector 7 it moved from 74.79% to 74.96%. Both gains came from the same single photograph.
+
+A [controlled follow-up](CURVED_FACTOR.md) varied the artificial marks independently of neural initialization and minibatch sampling. Only the choice of marks changed the alarm decision in this four-run comparison.
