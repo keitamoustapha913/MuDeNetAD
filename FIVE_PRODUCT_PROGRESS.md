@@ -47,6 +47,10 @@ Pooling gives large defects more influence. When every damaged photo counts equa
 
 The pooled scores include false alarms on healthy images. The per-photo means cover defective images only. The detector marked 9 / 15 of 575 healthy products and completely missed 6 / 3 logical cases out of 561. A useful next test is whether a common model can learn which small regions matter without a separate set of inspection rules for each type of product.
 
+## Can one network transfer to a different product?
+
+A [separate four-to-one transfer study](SHARED_ATLAS.md) excluded each product in turn from neural weight updates. It used healthy photos of that product to estimate where visual patterns normally appear. The network matched healthy locations better than shuffled training on all five products at both seeds. The mean of the five combined Dice scores reached only 15.72 / 8.85%. On screw bags, position matching exceeded 84% while logical Dice stayed below 1%. The hybrid inspector above remains unchanged.
+
 ## How did the results change?
 
 A [network trained on intact sets](SHARED_BALANCE.md) learned a two-to-one split within normal breakfast boxes and recovered four logical misses per run. A [neural surface detector](SHARED_INJURY.md) recovered two / five missed damaged boxes. The [continuity check](SHARED_CONTINUITY.md) recovered four logical and two physical connector defects per run. Mean logical Dice over 561 photos now exceeds 80% in both runs. Three products remain below 80% individually. The [attachment check](SHARED_ATTACHMENT.md) recovered 16 / 17 missed connectors. A direct distance comparison matched the neural alarms at the learned location. The [texture estimate](SHARED_AMOUNT.md) recovered four more missed bags in the first run and three in the second. It only acts on empty predictions. The earlier [length review](SHARED_MATE.md) recovered 13 / 16 missed logical screw bag defects. It infers missing length from the other parts and checks whether the expected space is empty. Simple counting matched the neural inventory predictions on accepted projections.
