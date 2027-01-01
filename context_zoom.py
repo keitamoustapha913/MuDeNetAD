@@ -11,8 +11,9 @@ from normal_parts.mobile_parts import gray_grid
 from normal_parts.patch_search import PatchSearch
 
 
-def prepare(images):
-    search = PatchSearch.learn(images)
+def prepare(images, search=None):
+    if search is None:
+        search = PatchSearch.learn(images)
     if search is None:
         return None
     radius = round(2.4 * search.outer)
@@ -37,7 +38,7 @@ def prepare(images):
     return np.stack(views), tiles, mask
 
 
-def batch(data, rng, n=12, size=64, zoom=True):
+def batch(data, rng, n=12, size=64, zoom=True, lighting=None):
     views, tiles, mask = data
     h, w = views.shape[1:]
     images = np.empty((n, size, size), "f")
@@ -59,6 +60,15 @@ def batch(data, rng, n=12, size=64, zoom=True):
                 + patch.mean()
                 + rng.uniform(-50, 25)
             )
+            if lighting is not None:
+                # Match the local scene brightness while varying contrast and shading.
+                level = lighting.uniform(0.25, 1.25)
+                direction = lighting.uniform(0, 2 * np.pi)
+                v, u = np.mgrid[-1 : 1 : complex(size), -1 : 1 : complex(size)]
+                shade = lighting.uniform(0, 60) * (
+                    u * np.cos(direction) + v * np.sin(direction)
+                )
+                patch = im.mean() + (patch - im.mean()) * level + shade
             labels[i] = alpha > 0.5
             alpha = cv.GaussianBlur(alpha, (5, 5), rng.uniform(0.3, 1.2))
             im = im * (1 - alpha) + patch.clip(0, 255) * alpha
@@ -97,13 +107,14 @@ class ZoomNet(nn.Module):
 
 
 @torch.random.fork_rng(devices=[])
-def fit(data, seed, zoom=True, steps=400, observer=None):
+def fit(data, seed, zoom=True, steps=400, observer=None, relight=False):
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
+    lighting = np.random.default_rng(seed + 10000) if relight else None
     model = ZoomNet()
     opt = torch.optim.AdamW(model.parameters(), lr=0.004)
     for step in range(1, steps + 1):
-        x, y = batch(data, rng, zoom=zoom)
+        x, y = batch(data, rng, zoom=zoom, lighting=lighting)
         z = model(x)
         prob = z.sigmoid()
         loss = F.binary_cross_entropy_with_logits(z, y) - 2 * (prob * y).sum() / (

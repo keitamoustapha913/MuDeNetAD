@@ -13,7 +13,7 @@ from context_zoom import batch, fit, gray_grid, prepare, proposal
 from context_zoom_check import evaluate, load_normals
 
 
-def choose(data, valid, seed):
+def choose(data, valid, seed, relight=False):
     validation = (np.stack([gray_grid(im) for im in valid]), *data[1:])
     x, y = batch(validation, np.random.default_rng(2027), 128)
     best = None
@@ -30,7 +30,7 @@ def choose(data, valid, seed):
             best = deepcopy(net).eval()
         history[step] = value
 
-    fit(data, seed, steps=1200, observer=observe)
+    fit(data, seed, steps=1200, observer=observe, relight=relight)
     return best, history
 
 
