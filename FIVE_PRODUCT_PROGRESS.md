@@ -35,6 +35,8 @@ The [overlapping part study](SHARED_RESIDUAL_LABELS.md) found that two estimated
 
 The [extra part experiment](SHARED_RESIDUAL_COUNT.md) kept searching after two matches and learned repeating surface patterns from healthy bags. Both runs located 115 of 137 logical defects, up from 106. Mean logical Dice reached 67.921 / 67.163% with 1 / 0 healthy alarms. This standalone model still found only 4 of 82 physical defects per run and leaves the main inspector unchanged.
 
+The [partial component review](SHARED_RESIDUAL_REPAIR.md) checked for surviving pieces before marking a whole bag and learned which colors appeared in healthy photos. Standalone physical hits rose from 4 to 15 of 82 per run. Structural Dice reached 13.572 / 13.582%. Logical hits stayed at 115 of 137. Simulating partial occlusion did not improve real benchmark scores over the intact training control. The main inspector is unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.

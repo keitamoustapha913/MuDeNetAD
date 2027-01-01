@@ -1,0 +1,47 @@
+juice_bottle 42 13 inactive
+juice_bottle 7 13 inactive
+breakfast_box 42 20 inactive
+breakfast_box 7 20 inactive
+screw_bag 42 4 inventory 2 1 1 95 60
+screw_bag 42 4 change structural_anomalies 17 697 697 146170 280 539
+screw_bag 42 4 change structural_anomalies 41 928 928 146170 877 1037
+screw_bag 42 4 change structural_anomalies 43 554 0 0 458 535
+screw_bag 42 4 change structural_anomalies 44 1216 0 0 627 681
+screw_bag 42 4 change structural_anomalies 46 764 0 0 740 938
+screw_bag 42 4 change structural_anomalies 48 1153 0 0 571 631
+screw_bag 42 4 change structural_anomalies 53 419 0 0 223 264
+screw_bag 42 4 change structural_anomalies 54 893 0 0 635 652
+screw_bag 42 4 change structural_anomalies 55 588 0 0 191 232
+screw_bag 42 4 change structural_anomalies 56 527 0 0 258 319
+screw_bag 42 4 change structural_anomalies 57 5613 0 0 2650 2650
+screw_bag 42 4 change structural_anomalies 58 493 0 0 489 675
+screw_bag 42 4 change structural_anomalies 73 2663 0 0 1497 1497
+screw_bag 42 4 intact 90.675 115 3.911 4 89.721 1 67.921
+screw_bag 42 4 partial 90.675 115 3.911 4 89.721 1 67.921
+screw_bag 42 4 color 90.675 115 5.220 15 88.011 1 67.921
+screw_bag 42 4 complete 90.675 115 13.572 15 89.781 1 67.921
+screw_bag 42 4 prior 89.837 60 1.143 3 87.118 0 39.702
+screw_bag 42 4 baseline 90.675 115 1.637 4 87.952 1 67.921
+screw_bag 7 4 inventory 2 1 1 95 59
+screw_bag 7 4 change structural_anomalies 41 928 928 146170 875 1036
+screw_bag 7 4 change structural_anomalies 43 554 0 0 458 535
+screw_bag 7 4 change structural_anomalies 44 1216 0 0 627 681
+screw_bag 7 4 change structural_anomalies 46 764 0 0 740 938
+screw_bag 7 4 change structural_anomalies 48 1153 0 0 571 631
+screw_bag 7 4 change structural_anomalies 53 419 0 0 223 264
+screw_bag 7 4 change structural_anomalies 54 893 0 0 635 652
+screw_bag 7 4 change structural_anomalies 55 588 0 0 191 232
+screw_bag 7 4 change structural_anomalies 56 527 0 0 258 319
+screw_bag 7 4 change structural_anomalies 57 5613 0 0 2650 2650
+screw_bag 7 4 change structural_anomalies 58 493 0 0 489 675
+screw_bag 7 4 change structural_anomalies 73 2663 0 0 1497 1497
+screw_bag 7 4 intact 89.669 115 3.883 4 88.702 0 67.163
+screw_bag 7 4 partial 89.669 115 3.883 4 88.702 0 67.163
+screw_bag 7 4 color 89.669 115 7.359 15 87.869 0 67.163
+screw_bag 7 4 complete 89.669 115 13.582 15 88.763 0 67.163
+screw_bag 7 4 prior 88.817 58 1.241 2 86.979 0 38.425
+screw_bag 7 4 baseline 89.669 115 2.126 4 87.809 0 67.163
+pushpins 42 4 inactive
+pushpins 7 4 inactive
+splicing_connectors 42 2 inactive
+splicing_connectors 7 2 inactive

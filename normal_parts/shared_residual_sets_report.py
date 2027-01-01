@@ -16,7 +16,7 @@ from .shared_pigment_report import recount
 from .shared_residual_sets import Residual
 
 
-def run(roots, extension=None, audit=None):
+def run(roots, extension=None, audit=None, review=None):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Provide five distinct roots")
     for root in roots:
@@ -62,6 +62,15 @@ def run(roots, extension=None, audit=None):
                     seed,
                 )
                 yield f"{prefix} {study.summary()}"
+            if review:
+                check = review(
+                    rest,
+                    list(map(read, train + valid)),
+                    torch.cat([pp[:, :n], vp[:, :n]]).numpy(),
+                    len(train),
+                    seed,
+                    float(aa[:, n - 1].min()),
+                )
             cc, xy = occ.fine(occ.gray(paths, 2), net, k)
             rows = {}
             for path, s, pts in zip(paths, cc, xy, strict=True):
@@ -70,6 +79,14 @@ def run(roots, extension=None, audit=None):
                 masks = rest.options(image, pts[:n].numpy(), prior)
                 if extension:
                     masks = study.options(image, pts[:n].numpy(), masks["complete"])
+                if review:
+                    masks = check.options(
+                        image,
+                        pts[:n].numpy(),
+                        float(s[n - 1]),
+                        masks["prior"],
+                        masks["complete"],
+                    )
                 g = path.parent.name
                 truth = (
                     load_mask(root, g, path, image.shape[:2])
