@@ -141,13 +141,15 @@ The [parallel edge study](SHARED_RAILS.md) found two long foreign objects and fo
 
 The [repeating texture study](SHARED_RHYTHM.md) recovered two faint threaded objects. Following the surface beyond the strongest repeating pattern improved both outlines. The inspector still misses 45 of 82 damaged bags.
 
-The [missing arc study](SHARED_ARCS.md) trained a classifier on simulated losses of material around a detected center. Together with a check for blocked openings, it recovered 13 previously missed bags in each run. Mean structural Dice per damaged photo rose from 34.164 / 33.783% to 46.314 / 45.333%. Both runs still miss 32 of 82 damaged bags.
+The [missing arc study](SHARED_ARCS.md) trained a classifier on simulated losses of material around a detected center. Together with a check for blocked openings, it recovered 13 previously missed bags in each run. Mean structural Dice per damaged photo rose from 34.164 / 33.783% to 46.314 / 45.333%. At that point both runs missed 32 of 82 damaged bags.
+
+The [missing head study](SHARED_HEADLESS.md) trained a classifier on cropped copies of healthy parts. Requiring a clear preference between the two ends recovered three damaged bags without adding healthy alarms. Structural Dice rose from 69.477 / 68.970% to 71.517 / 71.025%. Both runs still miss 29 of 82 damaged bags.
 
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 86.141 / 85.411% | 86.327 / 85.819% | 86.191 / 85.544% |
 | Breakfast box | 86.070 / 84.692% | 87.544 / 86.945% | 86.432 / 85.269% |
-| Screw bag | 92.079 / 91.153% | 69.477 / 68.970% | 91.716 / 90.794% |
+| Screw bag | 92.079 / 91.153% | 71.517 / 71.025% | 91.742 / 90.821% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
 | Splicing connectors | 87.319 / 87.312% | 86.036 / 86.089% | 87.249 / 87.245% |
 
@@ -159,7 +161,7 @@ Each entry counts photos with at least one correctly highlighted pixel in runs 4
 |---|---:|---:|---:|
 | Juice bottle | 120 / 118 of 142 | 89 / 88 of 94 | 6 / 6 of 94 |
 | Breakfast box | 75 / 76 of 83 | 49 / 44 of 90 | 1 / 3 of 102 |
-| Screw bag | 87 / 88 of 137 | 50 / 50 of 82 | 1 / 1 of 122 |
+| Screw bag | 87 / 88 of 137 | 53 / 53 of 82 | 1 / 1 of 122 |
 | Pushpins | 91 / 91 of 91 | 81 / 81 of 81 | 0 / 0 of 138 |
 | Splicing connectors | 91 / 90 of 108 | 46 / 46 of 85 | 0 / 0 of 119 |
 
