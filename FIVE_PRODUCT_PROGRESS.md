@@ -13,6 +13,10 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 | Splicing connectors | 119 | 108 | 85 | 312 |
 | **Total** | **575** | **561** | **432** | **1,568** |
 
+## Can a shared appearance model recover missed damage?
+
+The optional [local appearance study](SHARED_LOCAL_FLOW.md) recovered 37 / 32 more damaged photos at the cost of 4 / 7 more healthy alarms. Mean structural Dice rose to 27.88 / 26.96%. Replacing existing warnings hurt logical accuracy, so the review only fills empty predictions.
+
 ## What happens when two compartments contain mixed materials?
 
 The [exchange and texture study](SHARED_BLEND.md) raised breakfast-box structural Dice from 52.86 / 52.17% to 64.12 / 62.68%. The inspector found some damage on 46 of 90 boxes in both runs. Across all five products the newer inspector passes 10 of 15 pooled targets. The [earlier hybrid system](#latest-audited-shared-inventory-results) passed all 15 with more hand-designed checks.
