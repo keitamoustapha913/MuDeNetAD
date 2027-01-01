@@ -31,3 +31,7 @@ python -B -m role_shortage_validation "${roots[1]}" | cmp - role_shortage_valida
 python -B -m role_shortage_audit role_shortage_results.txt
 python -B -m unittest tests.test_role_shortage tests.test_role_territory tests.test_inventory_review
 ```
+
+## Verifying the combined review on new predictions
+
+The [fresh evaluation](FIVE_PRODUCT_PROGRESS.md#fresh-breakfast-box-inspections) refitted the inspector and inventory review at both seeds. Each run checked 275 original count triples against the paired checkpoint. All six missing-item changes and three complete-count identity changes matched the replay in annotated area, overlap and predicted area. On the one regression, logical 062, Dice fell from 85.56% to 85.07% at seed 42 and from 86.58% to 85.43% at seed 7. The result reproduces a development comparison on the same photographs.

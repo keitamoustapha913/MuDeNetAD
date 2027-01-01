@@ -34,8 +34,12 @@ python -B -m partial_inventory_audit role_territory_results.txt travel_forecast_
 python -B -m unittest tests.test_partial_inventory tests.test_role_shortage tests.test_role_territory tests.test_inventory_review
 for seed in 42 7; do
   python -B -m partial_inventory_live ".artifacts/five/live-both-$seed" "$seed" 1 "${roots[@]}"
-done
+done | cmp - partial_inventory_live_results.txt
 ```
+
+### Fresh breakfast box inspections
+
+Both [fresh runs](partial_inventory_live_results.txt) reproduced all nine changes in the combined inventory replay. On the 275 breakfast box photos, logical Dice rose from 92.00% to 92.79% at seed 42 and from 92.03% to 92.79% at seed 7. Eight logical outlines improved and one worsened in each run. All 266 other masks stayed identical. This verifies the combined inventory review on breakfast boxes. The five-product numbers above still describe a count replay.
 
 ## Combined inventory reviews
 
