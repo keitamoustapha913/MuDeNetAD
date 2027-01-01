@@ -57,10 +57,14 @@ def summarize(scores):
 
 def audit(data):
     reference = baseline(Path("paired_fresh_42.txt").read_text().splitlines())
+    yield from summarize_runs(records(data, reference))
+
+
+def summarize_runs(runs):
     inspector = json.loads(Path("moving_inspector_results.txt").read_text())
     review = json.loads(Path("moving_erasure_results.txt").read_text())
     list(compare(inspector, review))
-    for key, products in sorted(records(data, reference).items()):
+    for key, products in sorted(runs.items()):
         result = report(products)
         for product, scores in result["products"].items():
             yield key, product, *summarize(scores)
