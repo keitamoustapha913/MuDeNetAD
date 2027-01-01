@@ -7,29 +7,37 @@ from context_surplus import outline, sample
 
 
 @torch.no_grad()
-def inspect(review, im):
+def ranked(review, im):
     detector = review.detector
     space = detector.space
     free, parts = space.extract(im)
     if not parts:
-        return [], {"space": free}
+        return free, []
     x = torch.from_numpy(sample(im, parts, space.radius))
     score = torch.stack([net(x).flatten() for net in detector.models]).mean(0).numpy()
     order = np.argsort(-score)[: detector.count]
+    return free, [(float(score[i]), parts[i]) for i in order]
+
+
+def inspect(review, im):
+    space = review.detector.space
+    free, candidates = ranked(review, im)
+    if not candidates:
+        return [], {"space": free}
     masks = {}
     values = []
-    for j, i in enumerate(order):
-        rect, bright = outline(im, space, parts[i])
-        values.append([float(score[i]), float(parts[i][1]), float(parts[i][2])])
+    for j, (confidence, part) in enumerate(candidates):
+        rect, bright = outline(im, space, part)
+        values.append([confidence, float(part[1]), float(part[2])])
         masks[str(j)] = rect
         masks[str(j) + "_bright"] = bright
-    masks["all"] = np.logical_or.reduce([masks[str(j)] for j in range(len(order))])
+    masks["all"] = np.logical_or.reduce([masks[str(j)] for j in range(len(candidates))])
     masks["all_bright"] = np.logical_or.reduce(
-        [masks[str(j) + "_bright"] for j in range(len(order))]
+        [masks[str(j) + "_bright"] for j in range(len(candidates))]
     )
-    if len(order) == 2:
+    if len(candidates) == 2:
         masks.update(
-            extensions(im.shape[:2], [parts[j] for j in order], review.centers)
+            extensions(im.shape[:2], [p for _, p in candidates], review.centers)
         )
     masks["space"] = free
     return values, masks

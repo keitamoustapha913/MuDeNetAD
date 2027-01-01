@@ -4,7 +4,7 @@ from context_extent import Extent
 from context_mixture_report import baseline, load, revise, summary
 
 
-def results():
+def results(extra=None):
     cutoff, centers, _, valid, rows = load("context_census_review.txt")
     rule = Extent.calibrate(cutoff, centers, valid)
     total, additions = load("context_mixture_live.txt")
@@ -16,6 +16,8 @@ def results():
         if direction:
             choices["forward"][key] = [1, masks["matched_forward"]]
             choices["calibrated"][key] = [1, masks[direction]]
+    if extra is not None:
+        choices.update(extra(rows, choices["forward"]))
     for pair in ("13", "31"):
         for seed in (42, 7):
             for classifier in (42, 7):
