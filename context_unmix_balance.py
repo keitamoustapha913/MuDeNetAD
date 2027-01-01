@@ -17,7 +17,7 @@ from moving_evidence_audit import load
 from normal_parts.data import read
 
 
-def compare(root):
+def guarded(root):
     def photos(paths):
         return np.stack([read(p, 320) for p in paths])
 
@@ -48,7 +48,11 @@ def compare(root):
             for key, prior in original.items():
                 if not balanced(prior[2], alerts[key][2], counts[key]):
                     alerts[key] = prior
-    yield from audit(data)
+    return data
+
+
+def compare(root):
+    yield from audit(guarded(root))
 
 
 if __name__ == "__main__":
