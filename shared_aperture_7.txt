@@ -1,0 +1,8 @@
+7 juice_bottle unchanged 0 85.411 118 85.819 88 85.544 6
+7 breakfast_box unchanged 0 84.692 76 86.945 44 85.269 3
+7 screw_bag prior 95 91.153 88 49.767 29 90.583 1 55.042 25.381
+7 screw_bag circle 95 91.153 88 58.508 33 90.670 1 55.042 29.164
+7 screw_bag gradient 95 91.153 88 53.296 33 90.615 1 55.042 28.271
+7 screw_bag complete 95 91.153 88 59.540 33 90.684 1 55.042 29.551
+7 pushpins unchanged 0 86.828 91 85.272 81 86.804 0
+7 splicing_connectors unchanged 0 87.312 90 86.089 46 87.245 0
