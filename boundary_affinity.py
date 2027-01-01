@@ -31,7 +31,7 @@ def features(image, mask, idx):
     return np.concatenate(parts, axis=1)
 
 
-def sample(patch, rng):
+def simulate(patch, rng):
     mask = np.zeros(patch.shape[:2], "B")
     center = tuple(rng.integers(20, 44, 2).tolist())
     axes = tuple(rng.integers(4, 22, 2).tolist())
@@ -61,6 +61,11 @@ def sample(patch, rng):
     )
     if rng.random() < 0.25:
         im, target = patch, prompt
+    return im, prompt, target
+
+
+def sample(patch, rng):
+    im, prompt, target = simulate(patch, rng)
     y, x = np.nonzero(band(prompt))
     ids = rng.integers(len(y), size=96)
     idx = np.zeros_like(prompt)
