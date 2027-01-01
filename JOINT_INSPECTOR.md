@@ -26,3 +26,20 @@ python -B -m unittest tests.test_joint_inspector tests.test_boundary_joint tests
 ```
 
 The optional `--indices` argument accepts a subset of root indices for each invocation. Supply the resulting files together to the [audit](joint_inspector_audit.py). It requires all five products, checks the seed, rejects changes in alarm presence and reports losses, ties and wins among changed masks. It then recomputes pooled and per-photo results. Repeating training on the same benchmark checks reproducibility across fits. Blind generalization remains open.
+
+## Fresh seed 7 evaluation
+
+The [five completed product runs](joint_inspector_live_results.txt) refitted the upstream scenes and both review stages using seed 7. The runs used the verified training landmarks and checked the starting counts on each photograph. These are fresh predictions on the same development photographs. They do not include the separate context and moving surface experiments.
+
+| Product | Logical Dice | Structural Dice | Combined Dice before → after | Mean structural Dice per photo |
+|---|---:|---:|---:|---:|
+| Juice bottles | 87.98% | 87.00% | 87.70% → 87.86% | 77.72% |
+| Breakfast boxes | 92.83% | 89.51% | 91.39% → 92.02% | 66.64% |
+| Screw bags | 96.13% | 85.58% | 92.65% → 95.91% | 76.37% |
+| Pushpins | 94.50% | 85.43% | 94.22% → 94.36% | 80.90% |
+| Splicing connectors | 96.02% | 89.36% | 95.58% → 95.67% | 73.27% |
+| **All products** | **94.00%** | **88.69%** | **92.28% → 93.47%** | **74.88%** |
+
+Every pooled score improved. Across the 620 changed masks, 337 logical and 137 physical outlines improved, while 77 logical and 69 physical outlines became less accurate. Mean combined Dice rose from 82.48% to 82.86%. All 561 logical cases and 413 of 432 damaged products received some correct overlap. All 575 healthy products remained clear. The 19 physical misses were unchanged.
+
+Run `python -B -m joint_inspector_audit 7 joint_inspector_live_results.txt` to recount these results without retraining. The saved row order follows the completed product batches 0, 3, 1, 2, 4. Product names identify rows independently of order.
