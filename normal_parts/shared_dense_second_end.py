@@ -1,6 +1,8 @@
 """Reconsider uncertain head detections by leaving one predicted shaft visible."""
 
+import lzma
 import sys
+from functools import partial
 from pathlib import Path
 
 import cv2 as cv
@@ -9,6 +11,7 @@ import torch
 from torch import nn
 
 from . import shared_dense_unexplained as edge
+from .shared_dense_archive import write_masks
 from .shared_dense_unexplained_report import evaluate
 
 
@@ -142,12 +145,24 @@ def review(images, area, compact, rows, angles, lengths, radius, nt, held, prior
     return decide(rows[:, 1, 0], logits, candidates, held, prior)
 
 
+def export(*args, root, save_to):
+    seed = args[-1]
+    outputs = review(*args)
+    with lzma.open(save_to / f"shared_dense_second_end_{seed}.txt.xz", "xt") as stream:
+        write_masks(root, seed, outputs["joint"], stream)
+    return outputs
+
+
 if __name__ == "__main__":
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     args = sys.argv[2:]
+    extension = review
+    if args[:1] == ["--save-to"]:
+        extension = partial(export, root=Path(sys.argv[1]), save_to=Path(args[1]))
+        args = args[2:]
     archives = [
         (int(seed), path) for seed, path in zip(args[::2], args[1::2], strict=True)
     ]
-    for line in evaluate(Path(sys.argv[1]), archives, extension=review):
+    for line in evaluate(Path(sys.argv[1]), archives, extension=extension):
         print(line, flush=True)

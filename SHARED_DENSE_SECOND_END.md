@@ -41,3 +41,7 @@ python -m normal_parts.shared_dense_second_end .artifacts/cross/screw_bag \
   42 shared_dense_axis_42.txt.xz 7 shared_dense_axis_7.txt.xz
 python -m unittest tests.test_shared_dense_second_end
 ```
+
+To save the final predictions, insert `--save-to /tmp` after the product folder.
+The directory must exist and the output filenames must be unused. The [seed 42](shared_dense_second_end_42.txt.xz)
+and [seed 7](shared_dense_second_end_7.txt.xz) archives each contain all 341 masks.
