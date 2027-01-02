@@ -1,0 +1,30 @@
+screw_bag 42 broad changed ['test/structural_anomalies/024.png', 'test/structural_anomalies/026.png', 'test/structural_anomalies/037.png', 'test/structural_anomalies/040.png', 'test/structural_anomalies/065.png', 'test/structural_anomalies/066.png', 'test/structural_anomalies/068.png', 'test/structural_anomalies/081.png']
+screw_bag 42 closed changed ['test/structural_anomalies/024.png', 'test/structural_anomalies/026.png', 'test/structural_anomalies/037.png', 'test/structural_anomalies/040.png', 'test/structural_anomalies/065.png', 'test/structural_anomalies/066.png', 'test/structural_anomalies/068.png', 'test/structural_anomalies/081.png']
+screw_bag 42 adaptive changed ['test/structural_anomalies/024.png', 'test/structural_anomalies/026.png', 'test/structural_anomalies/037.png', 'test/structural_anomalies/040.png', 'test/structural_anomalies/065.png', 'test/structural_anomalies/066.png', 'test/structural_anomalies/068.png', 'test/structural_anomalies/081.png']
+screw_bag 42 prior logical hits 134 alarms 1 mean 85.369 pooled 95.584
+screw_bag 42 prior structural hits 65 alarms 1 mean 61.143 pooled 75.078
+screw_bag 42 prior combined hits 199 alarms 1 mean 76.298 pooled 95.201
+screw_bag 42 broad logical hits 134 alarms 1 mean 85.369 pooled 95.584
+screw_bag 42 broad structural hits 73 alarms 1 mean 65.951 pooled 75.586
+screw_bag 42 broad combined hits 207 alarms 1 mean 78.099 pooled 95.171
+screw_bag 42 closed logical hits 134 alarms 1 mean 85.369 pooled 95.584
+screw_bag 42 closed structural hits 73 alarms 1 mean 66.147 pooled 76.334
+screw_bag 42 closed combined hits 207 alarms 1 mean 78.172 pooled 95.201
+screw_bag 42 adaptive logical hits 134 alarms 1 mean 85.369 pooled 95.584
+screw_bag 42 adaptive structural hits 73 alarms 1 mean 69.073 pooled 79.797
+screw_bag 42 adaptive combined hits 207 alarms 1 mean 79.267 pooled 95.276
+screw_bag 7 broad changed ['test/structural_anomalies/024.png', 'test/structural_anomalies/026.png', 'test/structural_anomalies/040.png', 'test/structural_anomalies/065.png', 'test/structural_anomalies/066.png', 'test/structural_anomalies/068.png', 'test/structural_anomalies/081.png']
+screw_bag 7 closed changed ['test/structural_anomalies/024.png', 'test/structural_anomalies/026.png', 'test/structural_anomalies/040.png', 'test/structural_anomalies/065.png', 'test/structural_anomalies/066.png', 'test/structural_anomalies/068.png', 'test/structural_anomalies/081.png']
+screw_bag 7 adaptive changed ['test/structural_anomalies/024.png', 'test/structural_anomalies/026.png', 'test/structural_anomalies/040.png', 'test/structural_anomalies/065.png', 'test/structural_anomalies/066.png', 'test/structural_anomalies/068.png', 'test/structural_anomalies/081.png']
+screw_bag 7 prior logical hits 133 alarms 2 mean 83.416 pooled 95.427
+screw_bag 7 prior structural hits 64 alarms 2 mean 60.278 pooled 74.091
+screw_bag 7 prior combined hits 197 alarms 2 mean 74.753 pooled 95.042
+screw_bag 7 broad logical hits 133 alarms 2 mean 83.416 pooled 95.427
+screw_bag 7 broad structural hits 71 alarms 2 mean 65.038 pooled 75.660
+screw_bag 7 broad combined hits 204 alarms 2 mean 76.535 pooled 95.039
+screw_bag 7 closed logical hits 133 alarms 2 mean 83.416 pooled 95.427
+screw_bag 7 closed structural hits 71 alarms 2 mean 65.275 pooled 76.138
+screw_bag 7 closed combined hits 204 alarms 2 mean 76.624 pooled 95.062
+screw_bag 7 adaptive logical hits 133 alarms 2 mean 83.416 pooled 95.427
+screw_bag 7 adaptive structural hits 71 alarms 2 mean 67.130 pooled 78.336
+screw_bag 7 adaptive combined hits 204 alarms 2 mean 77.318 pooled 95.110

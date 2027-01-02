@@ -213,6 +213,8 @@ The [tip study](SHARED_DENSE_TIP.md) learned what the end of a part looks like f
 
 The [direction study](SHARED_DENSE_AXIS.md) estimated the center of the visible shaft before projecting the missing section. Combining a neural estimate with a median healthy profile raised mean logical Dice per screw bag from 80.574 / 78.477% to 85.369 / 83.416%. It improved existing outlines without finding additional bags. This experiment remains separate from the main inspector.
 
+The [unexplained material study](SHARED_DENSE_UNEXPLAINED.md) checked for groups of sharp edges outside the predicted inventory. It recovered eight and seven damaged bags. Measuring the width of exposed shafts helped place warnings on missing heads. Pooled structural Dice rose to 79.797 / 78.336% without changing any healthy or logical mask. This experiment remains separate from the main inspector.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
