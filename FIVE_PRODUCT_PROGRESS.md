@@ -141,6 +141,8 @@ The [directional coverage study](SHARED_MOBILE_RAYS.md) trained a network to fol
 
 The [tip alignment experiment](SHARED_MOBILE_ALIGNMENT.md) compared the neural direction estimate with aligned healthy shapes. Combining the original and corrected outlines raised mean logical Dice in the standalone bag experiment to 72.008 / 71.376%. It improved 51 / 47 logical photos and worsened 5 / 8. Logical hits, healthy alarms and the main inspector stayed unchanged.
 
+The [simulated damage study](SHARED_MOBILE_DAMAGE.md) taught a network to recognize partially erased parts. The standalone bag experiment found five more damaged bags in each run without adding healthy alarms. It still found only 14 / 16 of 82, compared with 78 in both runs for the main inspector. The main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
