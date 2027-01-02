@@ -1,0 +1,30 @@
+juice_bottle 1 86 53 0
+breakfast_box 2 90 53 0
+screw_bag 3 34 13 0
+pushpins 15 96 69 1
+pushpins coverage 32867 10077 14984 0 23 17
+pushpins 42 previous_raw 0.030 11 8.871 37 0.247 136 19.214
+pushpins 42 previous 0.000 0 1.661 3 0.027 0 1.970
+pushpins 42 brightness_raw 0.029 9 2.319 10 0.079 123 4.215
+pushpins 42 brightness 0.000 0 0.000 0 0.000 1 0.000
+pushpins 42 learned_raw 0.022 13 8.681 30 0.210 107 16.702
+pushpins 42 learned 0.004 8 3.522 9 0.060 1 5.577
+pushpins 42 guided_raw 0.006 8 7.739 26 0.170 107 14.026
+pushpins 42 guided 0.001 3 0.000 0 0.001 0 0.000
+pushpins 42 previous rank 37 38 38 38 19.570
+pushpins 42 brightness rank 10 31 34 38 19.570
+pushpins 42 learned rank 30 36 37 38 19.570
+pushpins 42 guided rank 26 36 37 38 19.570
+pushpins 7 previous_raw 0.028 11 8.543 34 0.238 137 18.497
+pushpins 7 previous 0.000 0 2.017 4 0.033 0 2.246
+pushpins 7 brightness_raw 0.030 9 2.447 10 0.083 122 4.320
+pushpins 7 brightness 0.000 0 0.000 0 0.000 1 0.000
+pushpins 7 learned_raw 0.011 7 1.120 3 0.030 41 1.471
+pushpins 7 learned 0.000 0 0.000 0 0.000 1 0.000
+pushpins 7 guided_raw 0.007 5 8.581 29 0.187 97 15.339
+pushpins 7 guided 0.001 3 0.516 1 0.009 0 0.632
+pushpins 7 previous rank 34 38 38 38 19.635
+pushpins 7 brightness rank 10 31 34 38 19.635
+pushpins 7 learned rank 3 6 13 38 19.635
+pushpins 7 guided rank 29 34 37 38 19.635
+splicing_connectors 1 68 40 0

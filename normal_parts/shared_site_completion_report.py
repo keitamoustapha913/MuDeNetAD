@@ -17,7 +17,7 @@ from .shared_site_completion import aligned, estimates, fit, masks, size
 from .shared_texture_consistency_report import add
 
 
-def evaluate(root):
+def dataset(root):
     paths = sorted(root.glob("train/good/*.png"))[:96]
     validation = sorted(root.glob("validation/good/*.png"))
     train = [chroma(read(p)) for p in paths]
@@ -55,6 +55,14 @@ def evaluate(root):
         *(np.array(coverage) == 0).sum(0),
         flush=True,
     )
+    return data, calibration, tests, side
+
+
+def evaluate(root):
+    result = dataset(root)
+    if result is None:
+        return
+    data, calibration, tests, side = result
     for seed in (42, 7):
         model = fit(data, seed)
         y, _, probs = estimates(model, [v for group in calibration for v in group])

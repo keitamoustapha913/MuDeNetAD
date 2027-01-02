@@ -35,6 +35,8 @@ A photo escapes the miss count if even one highlighted pixel is correct. The str
 
 ### Experiments toward learning more of the inspection rules
 
+The [candidate ranking study](SHARED_SITE_RANK.md) found that 43 of 81 damaged pushpin trays had no overlapping exterior outline at any rank. The earlier score already placed a useful outline in the top three on all 38 remaining trays. Two learned alternatives failed to improve calibrated results consistently. The shared inspector remains unchanged.
+
 The [exterior prediction study](SHARED_SITE_COMPLETION.md) learned where bright features extend beyond colored parts. Compared with an average template, neural predictions increased uncalibrated structural hits from 24 to 37 / 34 pushpin trays. Calibration reduced this to 3 / 4 of 81, with no healthy alarms. This remains separate from the shared inspector.
 
 The [background experiment](SHARED_SITE_BACKGROUND.md) showed that the original brightness model detected only 5 / 11 of 1,035 simulated vacancies when the surrounding photo stayed intact. Preserving background during training restored experimental pushpin logical Dice to 85.20 / 85.04% on real trays. Physical damage remains poorly localized. The shared inspector is unchanged.
