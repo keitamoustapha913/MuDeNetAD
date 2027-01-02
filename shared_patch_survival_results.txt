@@ -1,0 +1,44 @@
+juice_bottle 42 inactive
+breakfast_box 42 inactive
+pushpins 42 inactive
+splicing_connectors 42 inactive
+juice_bottle 7 inactive
+breakfast_box 7 inactive
+pushpins 7 inactive
+splicing_connectors 7 inactive
+screw_bag prior_42 logical hits 88 gained 0 lost 0 alarms 5 mean 48.108 pooled 85.431
+screw_bag opening_42 logical hits 88 gained 0 lost 0 alarms 5 mean 48.108 pooled 85.431
+screw_bag gap_42 logical hits 88 gained 0 lost 0 alarms 5 mean 48.108 pooled 85.431
+screw_bag end_42 logical hits 88 gained 0 lost 0 alarms 5 mean 48.108 pooled 85.431
+screw_bag narrow_42 logical hits 88 gained 0 lost 0 alarms 5 mean 48.108 pooled 85.431
+screw_bag combined_42 logical hits 88 gained 0 lost 0 alarms 5 mean 48.108 pooled 85.431
+screw_bag prior_42 structural hits 32 gained 0 lost 0 alarms 5 mean 14.522 pooled 13.641
+screw_bag opening_42 structural hits 33 gained 1 lost 0 alarms 5 mean 16.720 pooled 21.455
+screw_bag gap_42 structural hits 35 gained 3 lost 0 alarms 5 mean 17.263 pooled 13.920
+screw_bag end_42 structural hits 32 gained 0 lost 0 alarms 5 mean 15.670 pooled 16.672
+screw_bag narrow_42 structural hits 32 gained 0 lost 0 alarms 5 mean 16.861 pooled 29.925
+screw_bag combined_42 structural hits 36 gained 4 lost 0 alarms 5 mean 20.609 pooled 30.641
+screw_bag prior_42 combined hits 120 gained 0 lost 0 alarms 5 mean 35.532 pooled 81.469
+screw_bag opening_42 combined hits 121 gained 1 lost 0 alarms 5 mean 36.355 pooled 83.176
+screw_bag gap_42 combined hits 123 gained 3 lost 0 alarms 5 mean 36.559 pooled 81.478
+screw_bag end_42 combined hits 120 gained 0 lost 0 alarms 5 mean 35.962 pooled 82.310
+screw_bag narrow_42 combined hits 120 gained 0 lost 0 alarms 5 mean 36.408 pooled 84.051
+screw_bag combined_42 combined hits 124 gained 4 lost 0 alarms 5 mean 37.812 pooled 84.063
+screw_bag prior_7 logical hits 85 gained 0 lost 0 alarms 5 mean 47.007 pooled 85.470
+screw_bag opening_7 logical hits 85 gained 0 lost 0 alarms 5 mean 47.007 pooled 85.470
+screw_bag gap_7 logical hits 85 gained 0 lost 0 alarms 5 mean 47.007 pooled 85.470
+screw_bag end_7 logical hits 85 gained 0 lost 0 alarms 5 mean 47.007 pooled 85.470
+screw_bag narrow_7 logical hits 85 gained 0 lost 0 alarms 5 mean 47.007 pooled 85.470
+screw_bag combined_7 logical hits 85 gained 0 lost 0 alarms 5 mean 47.007 pooled 85.470
+screw_bag prior_7 structural hits 34 gained 0 lost 0 alarms 5 mean 17.655 pooled 16.998
+screw_bag opening_7 structural hits 36 gained 2 lost 0 alarms 5 mean 19.862 pooled 22.154
+screw_bag gap_7 structural hits 39 gained 5 lost 0 alarms 5 mean 21.731 pooled 17.498
+screw_bag end_7 structural hits 34 gained 0 lost 0 alarms 5 mean 18.803 pooled 21.993
+screw_bag narrow_7 structural hits 34 gained 0 lost 0 alarms 5 mean 19.879 pooled 31.231
+screw_bag combined_7 structural hits 41 gained 7 lost 0 alarms 5 mean 25.086 pooled 32.211
+screw_bag prior_7 combined hits 119 gained 0 lost 0 alarms 5 mean 36.017 pooled 82.422
+screw_bag opening_7 combined hits 121 gained 2 lost 0 alarms 5 mean 36.843 pooled 83.289
+screw_bag gap_7 combined hits 124 gained 5 lost 0 alarms 5 mean 37.543 pooled 82.435
+screw_bag end_7 combined hits 119 gained 0 lost 0 alarms 5 mean 36.447 pooled 83.283
+screw_bag narrow_7 combined hits 119 gained 0 lost 0 alarms 5 mean 36.849 pooled 84.169
+screw_bag combined_7 combined hits 126 gained 7 lost 0 alarms 5 mean 38.799 pooled 84.183

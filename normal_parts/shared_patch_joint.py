@@ -55,6 +55,11 @@ def train(roots, seeds):
 
 
 def inventory(state, row, vp, data, valid, seed):
+    result = inventory_details(state, row, vp, data, valid, seed)
+    return None if result is None else result[0]
+
+
+def inventory_details(state, row, vp, data, valid, seed):
     scan, mass, nt, held = family.prepare(state, row, vp, data, valid)
     if scan is None or mass is None:
         return None
@@ -66,12 +71,13 @@ def inventory(state, row, vp, data, valid, seed):
     prior = list(center.predictions(state, n, k, shapes))
     checks = recount.recheck(state, prior, train, valid, test, n, k, seed, True)
     corrected = next(masks for method, _, masks in checks if method == "agreement")
-    return (
+    masks = (
         mask
         for _, mask in anchor.outlines(
             scan, prob, mass, corrected, state[1], held, [small]
         )
     )
+    return masks, scan, small, held
 
 
 def inventories(roots, seeds):

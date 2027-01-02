@@ -423,6 +423,8 @@ The [reference choice study](SHARED_PATCH_RELEVANCE.md) found that changing the 
 
 The [joint evaluation](SHARED_PATCH_JOINT.md) integrated the learned inventory check with color and material inspection. Only screw bags qualified for inventory checks. Giving color priority raised five-product logical hits from 177 / 182 to 265 / 266, with three more healthy alarms per run. Screw bag logical Dice reached 85.431 / 85.470% and combined Dice reached 81.469 / 82.422%. Structural Dice fell to 13.641 / 16.998%. Three / two whole-bag warnings accounted for 73.61 / 66.89% of the false positive pixels in the structural evaluation.
 
+The [surviving part study](SHARED_PATCH_SURVIVAL.md) checked for a broken rim, a blocked opening or a remaining screw shaft before highlighting an entire bag. Standalone screw bag structural Dice rose to **30.641 / 32.211%**. The checks recovered four / seven more damaged bags with unchanged logical scores and healthy alarm counts. Including the four unchanged categories gives 171 / 178 physical hits out of 432. The main inspector above is unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
