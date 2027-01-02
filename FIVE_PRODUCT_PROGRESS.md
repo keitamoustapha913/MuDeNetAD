@@ -35,6 +35,8 @@ A photo escapes the miss count if even one highlighted pixel is correct. The str
 
 ### Experiments toward learning more of the inspection rules
 
+The [patch prediction audit](SHARED_WITNESS_AUDIT.md) found that 228 / 229 of 432 damaged photos had no overlapping proposal even before the photo alarm. Accounting for color and texture changes that normally occur together improved structural Dice on all five products in both runs. Logical Dice fell on four products, so this remains an experiment.
+
 The [distant patch experiment](SHARED_WITNESS.md) learned which areas vary together on healthy products. Across five collections the neural predictor touched 200 logical defects versus 174 for the local check. It improved healthy prediction on every product but lost ten logical hits on connectors. It remains separate from the shared inspector.
 
 A [standalone network trained across all five collections](SHARED_STROKES.md) located thin marks in a few photos. It touched only 5 and 13 of 432 physical defects across the two runs. It remains separate from the inspector above.
