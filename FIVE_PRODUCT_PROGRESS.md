@@ -415,6 +415,8 @@ The [second count](SHARED_PATCH_RECOUNT.md) learned to recognize partly hidden i
 
 The [shared color experiment](SHARED_PATCH_PALETTE.md) learned from simulated stains across all five products. It touched 140 / 143 of 432 damaged photos, up from 55 / 61 with the same network trained on relocated material. Leaving the target product out of neural training gave 142 / 142 hits with healthy target photos for reference and calibration. Direct color distance still beat the tint network on mean Dice per damaged photo. These standalone results leave the main inspector unchanged.
 
+The [shared texture study](SHARED_PATCH_GRAIN.md) measured fine detail before reducing the image size. Adding its predictions to the standalone color detector found 15 / 16 more logical defects and 8 / 10 more physical defects. It also flagged 6 / 7 additional healthy photos. Removing position-dependent features reduced the extra logical bottle hits from four to one in both runs. Screw bag structural Dice fell despite additional hits, so combining every warning remains unreliable.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
