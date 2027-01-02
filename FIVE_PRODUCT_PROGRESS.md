@@ -201,6 +201,8 @@ The [line position study](SHARED_DENSE_LINES.md) taught a network to ignore recu
 
 The [faint texture study](SHARED_DENSE_TEXTURE.md) found two damaged bags by checking the spacing of repeated stripes. A network trained on dimmed healthy measurements recovered one more. Experimental structural Dice rose to 69.995 / 64.138%. The extra gain from dimming depends on one photo. The main results below are unchanged.
 
+The [inventory recheck](SHARED_DENSE_RESIDUAL.md) looked for thread patterns outside the strongest long part and checked that a third proposed part occupied a distinct area. Each run recovered two shortages and one extra part. Experimental logical Dice reached 95.294 / 94.956% with unchanged structural scores. The main inspector below is unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.

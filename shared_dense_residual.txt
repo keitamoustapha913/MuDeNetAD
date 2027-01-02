@@ -1,0 +1,46 @@
+screw_bag 42 endpoint bands (7, 8) changed [189, 197, 283, 296, 299]
+screw_bag 42 texture bands (7, 8) changed [189, 197, 273]
+screw_bag 42 joint bands (7, 8) changed [189, 197]
+screw_bag 42 unrestricted changed [164, 335]
+screw_bag 42 distinct changed [164]
+screw_bag 42 prior logical hits 130 alarms 1 mean 77.349 pooled 93.186
+screw_bag 42 prior structural hits 58 alarms 1 mean 49.906 pooled 69.995
+screw_bag 42 prior combined hits 188 alarms 1 mean 67.074 pooled 92.723
+screw_bag 42 endpoint logical hits 132 alarms 1 mean 78.771 pooled 95.222
+screw_bag 42 endpoint structural hits 61 alarms 1 mean 49.950 pooled 29.688
+screw_bag 42 endpoint combined hits 193 alarms 1 mean 67.979 pooled 92.115
+screw_bag 42 texture logical hits 132 alarms 1 mean 78.771 pooled 95.222
+screw_bag 42 texture structural hits 59 alarms 1 mean 49.925 pooled 47.976
+screw_bag 42 texture combined hits 191 alarms 1 mean 67.970 pooled 93.839
+screw_bag 42 joint logical hits 132 alarms 1 mean 78.771 pooled 95.222
+screw_bag 42 joint structural hits 58 alarms 1 mean 49.906 pooled 69.995
+screw_bag 42 joint combined hits 190 alarms 1 mean 67.963 pooled 94.728
+screw_bag 42 unrestricted logical hits 133 alarms 1 mean 79.326 pooled 95.294
+screw_bag 42 unrestricted structural hits 57 alarms 1 mean 49.241 pooled 68.273
+screw_bag 42 unrestricted combined hits 190 alarms 1 mean 68.061 pooled 94.755
+screw_bag 42 distinct logical hits 133 alarms 1 mean 79.326 pooled 95.294
+screw_bag 42 distinct structural hits 58 alarms 1 mean 49.906 pooled 69.995
+screw_bag 42 distinct combined hits 191 alarms 1 mean 68.310 pooled 94.798
+screw_bag 7 endpoint bands (7, 8) changed [189, 197, 283, 289, 299]
+screw_bag 7 texture bands (7, 8) changed [189, 197, 273, 311]
+screw_bag 7 joint bands (7, 8) changed [189, 197]
+screw_bag 7 unrestricted changed [181, 335]
+screw_bag 7 distinct changed [181]
+screw_bag 7 prior logical hits 117 alarms 2 mean 70.236 pooled 92.856
+screw_bag 7 prior structural hits 55 alarms 2 mean 47.346 pooled 64.138
+screw_bag 7 prior combined hits 172 alarms 2 mean 61.665 pooled 92.249
+screw_bag 7 endpoint logical hits 119 alarms 2 mean 71.658 pooled 94.899
+screw_bag 7 endpoint structural hits 58 alarms 2 mean 47.412 pooled 28.784
+screw_bag 7 endpoint combined hits 177 alarms 2 mean 62.579 pooled 91.670
+screw_bag 7 texture logical hits 119 alarms 2 mean 71.658 pooled 94.899
+screw_bag 7 texture structural hits 57 alarms 2 mean 47.369 pooled 34.758
+screw_bag 7 texture combined hits 176 alarms 2 mean 62.563 pooled 92.511
+screw_bag 7 joint logical hits 119 alarms 2 mean 71.658 pooled 94.899
+screw_bag 7 joint structural hits 55 alarms 2 mean 47.346 pooled 64.138
+screw_bag 7 joint combined hits 174 alarms 2 mean 62.555 pooled 94.260
+screw_bag 7 unrestricted logical hits 120 alarms 2 mean 72.118 pooled 94.956
+screw_bag 7 unrestricted structural hits 54 alarms 2 mean 46.680 pooled 62.632
+screw_bag 7 unrestricted combined hits 174 alarms 2 mean 62.593 pooled 94.273
+screw_bag 7 distinct logical hits 120 alarms 2 mean 72.118 pooled 94.956
+screw_bag 7 distinct structural hits 55 alarms 2 mean 47.346 pooled 64.138
+screw_bag 7 distinct combined hits 175 alarms 2 mean 62.843 pooled 94.316
