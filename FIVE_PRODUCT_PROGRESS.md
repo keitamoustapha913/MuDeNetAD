@@ -215,6 +215,8 @@ The [direction study](SHARED_DENSE_AXIS.md) estimated the center of the visible 
 
 The [unexplained material study](SHARED_DENSE_UNEXPLAINED.md) checked for groups of sharp edges outside the predicted inventory. It recovered eight and seven damaged bags. Measuring the width of exposed shafts helped place warnings on missing heads. Pooled structural Dice rose to 79.797 / 78.336% without changing any healthy or logical mask. This experiment remains separate from the main inspector.
 
+The [second end study](SHARED_DENSE_SECOND_END.md) set aside the weaker head prediction so it could examine the shaft again. A network checked for a missing head and a separate size comparison found an unusually broad damaged end. The experiment recovered two and three damaged bags, reaching 75 / 74 of 82 and 81.530 / 80.397% pooled structural Dice. No logical or healthy mask changed. This experiment remains separate from the main inspector.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.

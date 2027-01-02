@@ -1,0 +1,46 @@
+screw_bag 42 geometry changed ['test/structural_anomalies/030.png', 'test/structural_anomalies/036.png']
+screw_bag 42 missing changed ['test/structural_anomalies/030.png']
+screw_bag 42 weak_only changed ['test/good/045.png', 'test/good/054.png', 'test/good/077.png', 'test/structural_anomalies/035.png']
+screw_bag 42 large changed ['test/structural_anomalies/035.png']
+screw_bag 42 joint changed ['test/structural_anomalies/030.png', 'test/structural_anomalies/035.png']
+screw_bag 42 prior logical hits 134 alarms 1 mean 85.369 pooled 95.584
+screw_bag 42 prior structural hits 73 alarms 1 mean 69.073 pooled 79.797
+screw_bag 42 prior combined hits 207 alarms 1 mean 79.267 pooled 95.276
+screw_bag 42 geometry logical hits 134 alarms 1 mean 85.369 pooled 95.584
+screw_bag 42 geometry structural hits 74 alarms 1 mean 70.195 pooled 80.613
+screw_bag 42 geometry combined hits 208 alarms 1 mean 79.687 pooled 95.293
+screw_bag 42 missing logical hits 134 alarms 1 mean 85.369 pooled 95.584
+screw_bag 42 missing structural hits 74 alarms 1 mean 70.195 pooled 81.044
+screw_bag 42 missing combined hits 208 alarms 1 mean 79.687 pooled 95.303
+screw_bag 42 weak_only logical hits 134 alarms 4 mean 85.369 pooled 95.553
+screw_bag 42 weak_only structural hits 74 alarms 4 mean 70.126 pooled 79.092
+screw_bag 42 weak_only combined hits 208 alarms 4 mean 79.662 pooled 95.255
+screw_bag 42 large logical hits 134 alarms 1 mean 85.369 pooled 95.584
+screw_bag 42 large structural hits 74 alarms 1 mean 70.126 pooled 80.288
+screw_bag 42 large combined hits 208 alarms 1 mean 79.662 pooled 95.285
+screw_bag 42 joint logical hits 134 alarms 1 mean 85.369 pooled 95.584
+screw_bag 42 joint structural hits 75 alarms 1 mean 71.248 pooled 81.530
+screw_bag 42 joint combined hits 209 alarms 1 mean 80.082 pooled 95.311
+screw_bag 7 geometry changed ['test/structural_anomalies/030.png', 'test/structural_anomalies/036.png', 'test/structural_anomalies/037.png']
+screw_bag 7 missing changed ['test/structural_anomalies/030.png', 'test/structural_anomalies/037.png']
+screw_bag 7 weak_only changed ['test/structural_anomalies/035.png']
+screw_bag 7 large changed ['test/structural_anomalies/035.png']
+screw_bag 7 joint changed ['test/structural_anomalies/030.png', 'test/structural_anomalies/035.png', 'test/structural_anomalies/037.png']
+screw_bag 7 prior logical hits 133 alarms 2 mean 83.416 pooled 95.427
+screw_bag 7 prior structural hits 71 alarms 2 mean 67.130 pooled 78.336
+screw_bag 7 prior combined hits 204 alarms 2 mean 77.318 pooled 95.110
+screw_bag 7 geometry logical hits 133 alarms 2 mean 83.416 pooled 95.427
+screw_bag 7 geometry structural hits 73 alarms 2 mean 69.330 pooled 79.507
+screw_bag 7 geometry combined hits 206 alarms 2 mean 78.142 pooled 95.131
+screw_bag 7 missing logical hits 133 alarms 2 mean 83.416 pooled 95.427
+screw_bag 7 missing structural hits 73 alarms 2 mean 69.330 pooled 79.912
+screw_bag 7 missing combined hits 206 alarms 2 mean 78.142 pooled 95.141
+screw_bag 7 weak_only logical hits 133 alarms 2 mean 83.416 pooled 95.427
+screw_bag 7 weak_only structural hits 72 alarms 2 mean 68.184 pooled 78.832
+screw_bag 7 weak_only combined hits 205 alarms 2 mean 77.713 pooled 95.118
+screw_bag 7 large logical hits 133 alarms 2 mean 83.416 pooled 95.427
+screw_bag 7 large structural hits 72 alarms 2 mean 68.184 pooled 78.832
+screw_bag 7 large combined hits 205 alarms 2 mean 77.713 pooled 95.118
+screw_bag 7 joint logical hits 133 alarms 2 mean 83.416 pooled 95.427
+screw_bag 7 joint structural hits 74 alarms 2 mean 70.384 pooled 80.397
+screw_bag 7 joint combined hits 207 alarms 2 mean 78.536 pooled 95.150

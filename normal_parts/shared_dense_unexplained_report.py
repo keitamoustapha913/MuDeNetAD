@@ -17,7 +17,7 @@ from .shared_free_space import Review
 from .shared_palette_refine_report import load_prior, unpack
 
 
-def evaluate(root, archives):
+def evaluate(root, archives, extension=None):
     train = sorted(root.glob("train/good/*.png"))[:96]
     valid = sorted(root.glob("validation/good/*.png"))
     test = sorted(root.glob("test/*/*.png"))
@@ -67,6 +67,21 @@ def evaluate(root, archives):
         outputs = compare(
             full, review.area, centers, rows, angles, lengths, model.radius, held, prior
         )
+        if extension is not None:
+            prior = outputs["adaptive"]
+            outputs = extension(
+                full,
+                review.area,
+                centers,
+                rows,
+                angles,
+                lengths,
+                model.radius,
+                nt,
+                held,
+                prior,
+                seed,
+            )
         for name, masks in outputs.items():
             changed = [
                 str(p.relative_to(root))
