@@ -173,6 +173,8 @@ The [nearby patch study](SHARED_DENSE_NEIGHBORS.md) let the separate network mat
 
 The [shared color network](SHARED_DENSE_FUSION.md) learned from artificial changes to healthy photos. Separate networks trained on color differences found 73 / 80 damaged photos, up from 64 with direct matching. Healthy alarms rose from four to 6 / 13. A single set of weights for all five products found 49 / 62 of 432 damaged photos. These experiments remain separate from the main inspector.
 
+The [hidden region study](SHARED_DENSE_ATTENTION.md) compared a patch with what the rest of the product predicted. A 4 × 4 grid raised logical hits from 69 / 75 with position alone to 86 / 107 of 561, while healthy alarms fell from 19 / 24 to 12 / 17. Equal region weights produced almost as many logical hits. Most gains came from bottles. The main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.

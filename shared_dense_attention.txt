@@ -1,0 +1,240 @@
+juice_bottle 42 2_equal validation_rmse 17.926
+juice_bottle 42 2_equal logical peaks 128 hits 54 alarms 1 mean 23.593 pooled 41.664
+juice_bottle 42 2_equal structural peaks 59 hits 36 alarms 1 mean 18.522 pooled 48.242
+juice_bottle 42 2_equal combined peaks 187 hits 90 alarms 1 mean 21.573 pooled 43.287
+juice_bottle 42 2_learned validation_rmse 17.927
+juice_bottle 42 2_learned logical peaks 128 hits 54 alarms 1 mean 23.600 pooled 41.675
+juice_bottle 42 2_learned structural peaks 59 hits 36 alarms 1 mean 18.675 pooled 48.568
+juice_bottle 42 2_learned combined peaks 187 hits 90 alarms 1 mean 21.638 pooled 43.357
+juice_bottle 42 4_equal validation_rmse 12.853
+juice_bottle 42 4_equal logical peaks 132 hits 69 alarms 1 mean 30.542 pooled 46.283
+juice_bottle 42 4_equal structural peaks 62 hits 36 alarms 1 mean 22.925 pooled 56.036
+juice_bottle 42 4_equal combined peaks 194 hits 105 alarms 1 mean 27.508 pooled 48.282
+juice_bottle 42 4_learned validation_rmse 12.854
+juice_bottle 42 4_learned logical peaks 130 hits 69 alarms 1 mean 31.085 pooled 47.056
+juice_bottle 42 4_learned structural peaks 62 hits 36 alarms 1 mean 23.005 pooled 56.152
+juice_bottle 42 4_learned combined peaks 192 hits 105 alarms 1 mean 27.867 pooled 48.922
+juice_bottle 42 8_equal validation_rmse 12.313
+juice_bottle 42 8_equal logical peaks 131 hits 73 alarms 1 mean 32.242 pooled 47.417
+juice_bottle 42 8_equal structural peaks 60 hits 38 alarms 1 mean 24.762 pooled 58.337
+juice_bottle 42 8_equal combined peaks 191 hits 111 alarms 1 mean 29.263 pooled 49.613
+juice_bottle 42 8_learned validation_rmse 11.592
+juice_bottle 42 8_learned logical peaks 135 hits 72 alarms 1 mean 32.480 pooled 47.482
+juice_bottle 42 8_learned structural peaks 61 hits 36 alarms 1 mean 24.576 pooled 58.669
+juice_bottle 42 8_learned combined peaks 196 hits 108 alarms 1 mean 29.332 pooled 49.551
+juice_bottle 7 2_equal validation_rmse 17.893
+juice_bottle 7 2_equal logical peaks 129 hits 78 alarms 1 mean 32.605 pooled 48.346
+juice_bottle 7 2_equal structural peaks 61 hits 42 alarms 1 mean 20.250 pooled 45.172
+juice_bottle 7 2_equal combined peaks 190 hits 120 alarms 1 mean 27.684 pooled 47.907
+juice_bottle 7 2_learned validation_rmse 17.896
+juice_bottle 7 2_learned logical peaks 129 hits 78 alarms 1 mean 32.742 pooled 48.513
+juice_bottle 7 2_learned structural peaks 61 hits 42 alarms 1 mean 20.307 pooled 45.307
+juice_bottle 7 2_learned combined peaks 190 hits 120 alarms 1 mean 27.789 pooled 48.069
+juice_bottle 7 4_equal validation_rmse 12.797
+juice_bottle 7 4_equal logical peaks 130 hits 92 alarms 2 mean 40.037 pooled 54.130
+juice_bottle 7 4_equal structural peaks 62 hits 46 alarms 2 mean 27.618 pooled 57.323
+juice_bottle 7 4_equal combined peaks 192 hits 138 alarms 2 mean 35.091 pooled 55.040
+juice_bottle 7 4_learned validation_rmse 12.776
+juice_bottle 7 4_learned logical peaks 130 hits 90 alarms 2 mean 39.939 pooled 54.111
+juice_bottle 7 4_learned structural peaks 62 hits 46 alarms 2 mean 28.062 pooled 57.878
+juice_bottle 7 4_learned combined peaks 192 hits 136 alarms 2 mean 35.208 pooled 55.145
+juice_bottle 7 8_equal validation_rmse 12.200
+juice_bottle 7 8_equal logical peaks 131 hits 58 alarms 1 mean 26.299 pooled 40.902
+juice_bottle 7 8_equal structural peaks 60 hits 35 alarms 1 mean 23.359 pooled 57.491
+juice_bottle 7 8_equal combined peaks 191 hits 93 alarms 1 mean 25.128 pooled 44.228
+juice_bottle 7 8_learned validation_rmse 11.254
+juice_bottle 7 8_learned logical peaks 132 hits 57 alarms 1 mean 27.446 pooled 41.980
+juice_bottle 7 8_learned structural peaks 60 hits 34 alarms 1 mean 24.392 pooled 59.562
+juice_bottle 7 8_learned combined peaks 192 hits 91 alarms 1 mean 26.229 pooled 45.168
+breakfast_box 42 2_equal validation_rmse 28.707
+breakfast_box 42 2_equal logical peaks 42 hits 2 alarms 1 mean 1.900 pooled 7.313
+breakfast_box 42 2_equal structural peaks 30 hits 4 alarms 1 mean 1.485 pooled 2.787
+breakfast_box 42 2_equal combined peaks 72 hits 6 alarms 1 mean 1.684 pooled 6.211
+breakfast_box 42 2_learned validation_rmse 28.707
+breakfast_box 42 2_learned logical peaks 42 hits 2 alarms 1 mean 1.900 pooled 7.309
+breakfast_box 42 2_learned structural peaks 30 hits 4 alarms 1 mean 1.487 pooled 2.788
+breakfast_box 42 2_learned combined peaks 72 hits 6 alarms 1 mean 1.685 pooled 6.208
+breakfast_box 42 4_equal validation_rmse 25.693
+breakfast_box 42 4_equal logical peaks 50 hits 1 alarms 1 mean 0.854 pooled 4.478
+breakfast_box 42 4_equal structural peaks 29 hits 3 alarms 1 mean 1.967 pooled 2.538
+breakfast_box 42 4_equal combined peaks 79 hits 4 alarms 1 mean 1.433 pooled 4.018
+breakfast_box 42 4_learned validation_rmse 24.434
+breakfast_box 42 4_learned logical peaks 45 hits 1 alarms 1 mean 0.838 pooled 4.332
+breakfast_box 42 4_learned structural peaks 30 hits 3 alarms 1 mean 1.937 pooled 2.551
+breakfast_box 42 4_learned combined peaks 75 hits 4 alarms 1 mean 1.410 pooled 3.907
+breakfast_box 42 8_equal validation_rmse 26.161
+breakfast_box 42 8_equal logical peaks 44 hits 1 alarms 1 mean 0.841 pooled 4.340
+breakfast_box 42 8_equal structural peaks 35 hits 3 alarms 1 mean 1.892 pooled 2.534
+breakfast_box 42 8_equal combined peaks 79 hits 4 alarms 1 mean 1.387 pooled 3.912
+breakfast_box 42 8_learned validation_rmse 23.962
+breakfast_box 42 8_learned logical peaks 45 hits 1 alarms 0 mean 0.837 pooled 4.322
+breakfast_box 42 8_learned structural peaks 32 hits 3 alarms 0 mean 2.153 pooled 2.584
+breakfast_box 42 8_learned combined peaks 77 hits 4 alarms 0 mean 1.521 pooled 3.902
+breakfast_box 7 2_equal validation_rmse 28.781
+breakfast_box 7 2_equal logical peaks 38 hits 2 alarms 2 mean 1.882 pooled 7.128
+breakfast_box 7 2_equal structural peaks 30 hits 7 alarms 2 mean 2.025 pooled 4.809
+breakfast_box 7 2_equal combined peaks 68 hits 9 alarms 2 mean 1.957 pooled 6.577
+breakfast_box 7 2_learned validation_rmse 28.773
+breakfast_box 7 2_learned logical peaks 38 hits 2 alarms 2 mean 1.882 pooled 7.127
+breakfast_box 7 2_learned structural peaks 30 hits 7 alarms 2 mean 2.021 pooled 4.806
+breakfast_box 7 2_learned combined peaks 68 hits 9 alarms 2 mean 1.954 pooled 6.575
+breakfast_box 7 4_equal validation_rmse 25.697
+breakfast_box 7 4_equal logical peaks 44 hits 2 alarms 1 mean 1.768 pooled 6.675
+breakfast_box 7 4_equal structural peaks 30 hits 3 alarms 1 mean 1.612 pooled 2.530
+breakfast_box 7 4_equal combined peaks 74 hits 5 alarms 1 mean 1.687 pooled 5.687
+breakfast_box 7 4_learned validation_rmse 24.273
+breakfast_box 7 4_learned logical peaks 41 hits 1 alarms 1 mean 0.847 pooled 4.386
+breakfast_box 7 4_learned structural peaks 31 hits 4 alarms 1 mean 2.001 pooled 2.633
+breakfast_box 7 4_learned combined peaks 72 hits 5 alarms 1 mean 1.447 pooled 3.966
+breakfast_box 7 8_equal validation_rmse 26.074
+breakfast_box 7 8_equal logical peaks 46 hits 1 alarms 1 mean 0.842 pooled 4.331
+breakfast_box 7 8_equal structural peaks 32 hits 3 alarms 1 mean 1.596 pooled 2.458
+breakfast_box 7 8_equal combined peaks 78 hits 4 alarms 1 mean 1.234 pooled 3.880
+breakfast_box 7 8_learned validation_rmse 23.915
+breakfast_box 7 8_learned logical peaks 43 hits 1 alarms 1 mean 0.825 pooled 4.225
+breakfast_box 7 8_learned structural peaks 31 hits 3 alarms 1 mean 2.102 pooled 2.557
+breakfast_box 7 8_learned combined peaks 74 hits 4 alarms 1 mean 1.489 pooled 3.824
+screw_bag 42 2_equal validation_rmse 24.022
+screw_bag 42 2_equal logical peaks 21 hits 2 alarms 1 mean 0.314 pooled 0.235
+screw_bag 42 2_equal structural peaks 8 hits 9 alarms 1 mean 2.740 pooled 16.652
+screw_bag 42 2_equal combined peaks 29 hits 11 alarms 1 mean 1.222 pooled 1.033
+screw_bag 42 2_learned validation_rmse 24.031
+screw_bag 42 2_learned logical peaks 21 hits 2 alarms 1 mean 0.315 pooled 0.237
+screw_bag 42 2_learned structural peaks 8 hits 9 alarms 1 mean 2.756 pooled 16.708
+screw_bag 42 2_learned combined peaks 29 hits 11 alarms 1 mean 1.229 pooled 1.035
+screw_bag 42 4_equal validation_rmse 24.022
+screw_bag 42 4_equal logical peaks 20 hits 1 alarms 0 mean 0.050 pooled 0.150
+screw_bag 42 4_equal structural peaks 8 hits 7 alarms 0 mean 2.381 pooled 13.821
+screw_bag 42 4_equal combined peaks 28 hits 8 alarms 0 mean 0.923 pooled 0.638
+screw_bag 42 4_learned validation_rmse 23.969
+screw_bag 42 4_learned logical peaks 20 hits 1 alarms 0 mean 0.036 pooled 0.106
+screw_bag 42 4_learned structural peaks 8 hits 7 alarms 0 mean 2.283 pooled 12.843
+screw_bag 42 4_learned combined peaks 28 hits 8 alarms 0 mean 0.877 pooled 0.597
+screw_bag 42 8_equal validation_rmse 23.867
+screw_bag 42 8_equal logical peaks 17 hits 1 alarms 0 mean 0.046 pooled 0.138
+screw_bag 42 8_equal structural peaks 6 hits 6 alarms 0 mean 2.448 pooled 14.642
+screw_bag 42 8_equal combined peaks 23 hits 7 alarms 0 mean 0.945 pooled 0.618
+screw_bag 42 8_learned validation_rmse 23.480
+screw_bag 42 8_learned logical peaks 19 hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 42 8_learned structural peaks 9 hits 7 alarms 0 mean 2.500 pooled 14.395
+screw_bag 42 8_learned combined peaks 28 hits 7 alarms 0 mean 0.936 pooled 0.500
+screw_bag 7 2_equal validation_rmse 24.002
+screw_bag 7 2_equal logical peaks 24 hits 3 alarms 2 mean 0.605 pooled 0.405
+screw_bag 7 2_equal structural peaks 11 hits 8 alarms 2 mean 2.677 pooled 16.491
+screw_bag 7 2_equal combined peaks 35 hits 11 alarms 2 mean 1.381 pooled 1.192
+screw_bag 7 2_learned validation_rmse 24.010
+screw_bag 7 2_learned logical peaks 24 hits 3 alarms 2 mean 0.607 pooled 0.406
+screw_bag 7 2_learned structural peaks 11 hits 8 alarms 2 mean 2.679 pooled 16.474
+screw_bag 7 2_learned combined peaks 35 hits 11 alarms 2 mean 1.383 pooled 1.193
+screw_bag 7 4_equal validation_rmse 24.003
+screw_bag 7 4_equal logical peaks 21 hits 2 alarms 0 mean 0.331 pooled 0.283
+screw_bag 7 4_equal structural peaks 8 hits 8 alarms 0 mean 2.421 pooled 13.170
+screw_bag 7 4_equal combined peaks 29 hits 10 alarms 0 mean 1.113 pooled 0.775
+screw_bag 7 4_learned validation_rmse 23.957
+screw_bag 7 4_learned logical peaks 27 hits 2 alarms 0 mean 0.314 pooled 0.217
+screw_bag 7 4_learned structural peaks 9 hits 7 alarms 0 mean 2.299 pooled 12.731
+screw_bag 7 4_learned combined peaks 36 hits 9 alarms 0 mean 1.057 pooled 0.706
+screw_bag 7 8_equal validation_rmse 23.917
+screw_bag 7 8_equal logical peaks 23 hits 2 alarms 1 mean 0.319 pooled 0.260
+screw_bag 7 8_equal structural peaks 8 hits 7 alarms 1 mean 2.347 pooled 12.605
+screw_bag 7 8_equal combined peaks 31 hits 9 alarms 1 mean 1.078 pooled 0.743
+screw_bag 7 8_learned validation_rmse 23.448
+screw_bag 7 8_learned logical peaks 22 hits 1 alarms 0 mean 0.270 pooled 0.100
+screw_bag 7 8_learned structural peaks 9 hits 7 alarms 0 mean 2.334 pooled 13.816
+screw_bag 7 8_learned combined peaks 31 hits 8 alarms 0 mean 1.043 pooled 0.594
+pushpins 42 2_equal validation_rmse 26.658
+pushpins 42 2_equal logical peaks 16 hits 3 alarms 18 mean 0.643 pooled 0.460
+pushpins 42 2_equal structural peaks 7 hits 17 alarms 18 mean 3.783 pooled 6.335
+pushpins 42 2_equal combined peaks 23 hits 20 alarms 18 mean 2.122 pooled 1.122
+pushpins 42 2_learned validation_rmse 26.657
+pushpins 42 2_learned logical peaks 16 hits 3 alarms 18 mean 0.643 pooled 0.460
+pushpins 42 2_learned structural peaks 7 hits 17 alarms 18 mean 3.785 pooled 6.336
+pushpins 42 2_learned combined peaks 23 hits 20 alarms 18 mean 2.123 pooled 1.122
+pushpins 42 4_equal validation_rmse 27.033
+pushpins 42 4_equal logical peaks 16 hits 3 alarms 18 mean 0.480 pooled 0.237
+pushpins 42 4_equal structural peaks 6 hits 18 alarms 18 mean 3.663 pooled 6.052
+pushpins 42 4_equal combined peaks 22 hits 21 alarms 18 mean 1.979 pooled 0.917
+pushpins 42 4_learned validation_rmse 26.785
+pushpins 42 4_learned logical peaks 17 hits 1 alarms 9 mean 0.181 pooled 0.074
+pushpins 42 4_learned structural peaks 7 hits 12 alarms 9 mean 2.875 pooled 7.263
+pushpins 42 4_learned combined peaks 24 hits 13 alarms 9 mean 1.450 pooled 0.627
+pushpins 42 8_equal validation_rmse 27.997
+pushpins 42 8_equal logical peaks 13 hits 2 alarms 12 mean 0.478 pooled 0.154
+pushpins 42 8_equal structural peaks 6 hits 11 alarms 12 mean 3.181 pooled 7.095
+pushpins 42 8_equal combined peaks 19 hits 13 alarms 12 mean 1.751 pooled 0.653
+pushpins 42 8_learned validation_rmse 26.562
+pushpins 42 8_learned logical peaks 18 hits 5 alarms 27 mean 1.031 pooled 0.468
+pushpins 42 8_learned structural peaks 8 hits 18 alarms 27 mean 3.705 pooled 4.976
+pushpins 42 8_learned combined peaks 26 hits 23 alarms 27 mean 2.290 pooled 1.097
+pushpins 7 2_equal validation_rmse 26.660
+pushpins 7 2_equal logical peaks 15 hits 5 alarms 20 mean 1.145 pooled 0.904
+pushpins 7 2_equal structural peaks 7 hits 15 alarms 20 mean 2.317 pooled 4.071
+pushpins 7 2_equal combined peaks 22 hits 20 alarms 20 mean 1.697 pooled 1.338
+pushpins 7 2_learned validation_rmse 26.659
+pushpins 7 2_learned logical peaks 15 hits 5 alarms 20 mean 1.145 pooled 0.904
+pushpins 7 2_learned structural peaks 7 hits 15 alarms 20 mean 2.317 pooled 4.070
+pushpins 7 2_learned combined peaks 22 hits 20 alarms 20 mean 1.697 pooled 1.338
+pushpins 7 4_equal validation_rmse 27.034
+pushpins 7 4_equal logical peaks 16 hits 2 alarms 14 mean 0.243 pooled 0.160
+pushpins 7 4_equal structural peaks 5 hits 15 alarms 14 mean 3.630 pooled 6.230
+pushpins 7 4_equal combined peaks 21 hits 17 alarms 14 mean 1.838 pooled 0.701
+pushpins 7 4_learned validation_rmse 26.829
+pushpins 7 4_learned logical peaks 20 hits 2 alarms 13 mean 0.243 pooled 0.160
+pushpins 7 4_learned structural peaks 5 hits 14 alarms 13 mean 3.297 pooled 6.194
+pushpins 7 4_learned combined peaks 25 hits 16 alarms 13 mean 1.682 pooled 0.694
+pushpins 7 8_equal validation_rmse 28.169
+pushpins 7 8_equal logical peaks 14 hits 1 alarms 9 mean 0.189 pooled 0.074
+pushpins 7 8_equal structural peaks 7 hits 12 alarms 9 mean 3.789 pooled 8.101
+pushpins 7 8_equal combined peaks 21 hits 13 alarms 9 mean 1.884 pooled 0.613
+pushpins 7 8_learned validation_rmse 26.708
+pushpins 7 8_learned logical peaks 19 hits 4 alarms 19 mean 0.754 pooled 0.456
+pushpins 7 8_learned structural peaks 6 hits 16 alarms 19 mean 2.962 pooled 4.903
+pushpins 7 8_learned combined peaks 25 hits 20 alarms 19 mean 1.794 pooled 0.966
+splicing_connectors 42 2_equal validation_rmse 43.904
+splicing_connectors 42 2_equal logical peaks 56 hits 7 alarms 1 mean 2.710 pooled 14.260
+splicing_connectors 42 2_equal structural peaks 25 hits 9 alarms 1 mean 1.224 pooled 6.223
+splicing_connectors 42 2_equal combined peaks 81 hits 16 alarms 1 mean 2.056 pooled 13.439
+splicing_connectors 42 2_learned validation_rmse 43.904
+splicing_connectors 42 2_learned logical peaks 56 hits 7 alarms 1 mean 2.711 pooled 14.262
+splicing_connectors 42 2_learned structural peaks 25 hits 9 alarms 1 mean 1.223 pooled 6.222
+splicing_connectors 42 2_learned combined peaks 81 hits 16 alarms 1 mean 2.055 pooled 13.440
+splicing_connectors 42 4_equal validation_rmse 44.235
+splicing_connectors 42 4_equal logical peaks 54 hits 11 alarms 1 mean 6.677 pooled 39.443
+splicing_connectors 42 4_equal structural peaks 26 hits 11 alarms 1 mean 1.326 pooled 6.201
+splicing_connectors 42 4_equal combined peaks 80 hits 22 alarms 1 mean 4.320 pooled 34.286
+splicing_connectors 42 4_learned validation_rmse 43.626
+splicing_connectors 42 4_learned logical peaks 54 hits 14 alarms 1 mean 7.094 pooled 35.962
+splicing_connectors 42 4_learned structural peaks 28 hits 12 alarms 1 mean 1.383 pooled 6.785
+splicing_connectors 42 4_learned combined peaks 82 hits 26 alarms 1 mean 4.579 pooled 31.767
+splicing_connectors 42 8_equal validation_rmse 45.425
+splicing_connectors 42 8_equal logical peaks 52 hits 9 alarms 1 mean 3.658 pooled 19.501
+splicing_connectors 42 8_equal structural peaks 24 hits 12 alarms 1 mean 1.318 pooled 5.104
+splicing_connectors 42 8_equal combined peaks 76 hits 21 alarms 1 mean 2.628 pooled 16.733
+splicing_connectors 42 8_learned validation_rmse 42.860
+splicing_connectors 42 8_learned logical peaks 53 hits 10 alarms 1 mean 4.628 pooled 24.287
+splicing_connectors 42 8_learned structural peaks 29 hits 14 alarms 1 mean 3.094 pooled 12.532
+splicing_connectors 42 8_learned combined peaks 82 hits 24 alarms 1 mean 3.952 pooled 22.833
+splicing_connectors 7 2_equal validation_rmse 43.897
+splicing_connectors 7 2_equal logical peaks 55 hits 6 alarms 1 mean 2.299 pooled 11.921
+splicing_connectors 7 2_equal structural peaks 20 hits 10 alarms 1 mean 2.482 pooled 10.014
+splicing_connectors 7 2_equal combined peaks 75 hits 16 alarms 1 mean 2.379 pooled 11.824
+splicing_connectors 7 2_learned validation_rmse 43.896
+splicing_connectors 7 2_learned logical peaks 55 hits 6 alarms 1 mean 2.311 pooled 11.994
+splicing_connectors 7 2_learned structural peaks 20 hits 10 alarms 1 mean 2.482 pooled 10.016
+splicing_connectors 7 2_learned combined peaks 75 hits 16 alarms 1 mean 2.386 pooled 11.889
+splicing_connectors 7 4_equal validation_rmse 44.162
+splicing_connectors 7 4_equal logical peaks 52 hits 9 alarms 1 mean 5.294 pooled 32.219
+splicing_connectors 7 4_equal structural peaks 22 hits 10 alarms 1 mean 1.814 pooled 7.754
+splicing_connectors 7 4_equal combined peaks 74 hits 19 alarms 1 mean 3.762 pooled 29.295
+splicing_connectors 7 4_learned validation_rmse 43.529
+splicing_connectors 7 4_learned logical peaks 49 hits 12 alarms 1 mean 5.742 pooled 30.072
+splicing_connectors 7 4_learned structural peaks 22 hits 11 alarms 1 mean 1.937 pooled 8.041
+splicing_connectors 7 4_learned combined peaks 71 hits 23 alarms 1 mean 4.066 pooled 27.535
+splicing_connectors 7 8_equal validation_rmse 45.549
+splicing_connectors 7 8_equal logical peaks 58 hits 8 alarms 2 mean 2.978 pooled 15.252
+splicing_connectors 7 8_equal structural peaks 23 hits 12 alarms 2 mean 1.657 pooled 5.604
+splicing_connectors 7 8_equal combined peaks 81 hits 20 alarms 2 mean 2.396 pooled 13.683
+splicing_connectors 7 8_learned validation_rmse 42.807
+splicing_connectors 7 8_learned logical peaks 57 hits 8 alarms 3 mean 3.897 pooled 21.684
+splicing_connectors 7 8_learned structural peaks 24 hits 16 alarms 3 mean 2.205 pooled 8.084
+splicing_connectors 7 8_learned combined peaks 81 hits 24 alarms 3 mean 3.152 pooled 19.377

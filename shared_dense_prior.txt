@@ -1,0 +1,160 @@
+juice_bottle 42 global validation_rmse 59.776
+juice_bottle 42 global logical peaks 67 hits 11 alarms 0 mean 4.909 pooled 18.760
+juice_bottle 42 global structural peaks 36 hits 16 alarms 0 mean 2.970 pooled 15.398
+juice_bottle 42 global combined peaks 103 hits 27 alarms 0 mean 4.137 pooled 17.811
+juice_bottle 42 position validation_rmse 27.536
+juice_bottle 42 position logical peaks 126 hits 58 alarms 1 mean 23.519 pooled 42.432
+juice_bottle 42 position structural peaks 54 hits 38 alarms 1 mean 12.827 pooled 33.598
+juice_bottle 42 position combined peaks 180 hits 96 alarms 1 mean 19.260 pooled 40.499
+juice_bottle 42 context validation_rmse 5.914
+juice_bottle 42 context logical peaks 75 hits 4 alarms 0 mean 0.281 pooled 0.639
+juice_bottle 42 context structural peaks 38 hits 9 alarms 0 mean 5.315 pooled 11.424
+juice_bottle 42 context combined peaks 113 hits 13 alarms 0 mean 2.286 pooled 2.151
+juice_bottle 42 both validation_rmse 6.006
+juice_bottle 42 both logical peaks 85 hits 14 alarms 0 mean 2.493 pooled 5.844
+juice_bottle 42 both structural peaks 42 hits 27 alarms 0 mean 12.619 pooled 43.820
+juice_bottle 42 both combined peaks 127 hits 41 alarms 0 mean 6.527 pooled 13.953
+juice_bottle 7 global validation_rmse 59.775
+juice_bottle 7 global logical peaks 73 hits 9 alarms 0 mean 4.057 pooled 16.033
+juice_bottle 7 global structural peaks 39 hits 15 alarms 0 mean 2.787 pooled 15.246
+juice_bottle 7 global combined peaks 112 hits 24 alarms 0 mean 3.551 pooled 15.812
+juice_bottle 7 position validation_rmse 27.547
+juice_bottle 7 position logical peaks 126 hits 58 alarms 1 mean 22.966 pooled 41.292
+juice_bottle 7 position structural peaks 54 hits 35 alarms 1 mean 13.153 pooled 36.118
+juice_bottle 7 position combined peaks 180 hits 93 alarms 1 mean 19.058 pooled 40.349
+juice_bottle 7 context validation_rmse 5.901
+juice_bottle 7 context logical peaks 75 hits 3 alarms 0 mean 0.108 pooled 0.235
+juice_bottle 7 context structural peaks 39 hits 5 alarms 0 mean 3.222 pooled 9.230
+juice_bottle 7 context combined peaks 114 hits 8 alarms 0 mean 1.348 pooled 1.477
+juice_bottle 7 both validation_rmse 5.989
+juice_bottle 7 both logical peaks 84 hits 8 alarms 0 mean 1.485 pooled 3.123
+juice_bottle 7 both structural peaks 45 hits 20 alarms 0 mean 10.437 pooled 28.697
+juice_bottle 7 both combined peaks 129 hits 28 alarms 0 mean 5.051 pooled 7.599
+breakfast_box 42 global validation_rmse 67.934
+breakfast_box 42 global logical peaks 19 hits 0 alarms 1 mean 0.000 pooled 0.000
+breakfast_box 42 global structural peaks 14 hits 3 alarms 1 mean 0.282 pooled 1.470
+breakfast_box 42 global combined peaks 33 hits 3 alarms 1 mean 0.147 pooled 0.436
+breakfast_box 42 position validation_rmse 28.976
+breakfast_box 42 position logical peaks 43 hits 1 alarms 1 mean 0.856 pooled 4.464
+breakfast_box 42 position structural peaks 25 hits 4 alarms 1 mean 1.394 pooled 2.765
+breakfast_box 42 position combined peaks 68 hits 5 alarms 1 mean 1.136 pooled 4.050
+breakfast_box 42 context validation_rmse 12.429
+breakfast_box 42 context logical peaks 21 hits 0 alarms 1 mean 0.000 pooled 0.000
+breakfast_box 42 context structural peaks 29 hits 2 alarms 1 mean 1.406 pooled 1.186
+breakfast_box 42 context combined peaks 50 hits 2 alarms 1 mean 0.731 pooled 0.291
+breakfast_box 42 both validation_rmse 12.993
+breakfast_box 42 both logical peaks 24 hits 0 alarms 1 mean 0.000 pooled 0.000
+breakfast_box 42 both structural peaks 26 hits 3 alarms 1 mean 1.793 pooled 1.526
+breakfast_box 42 both combined peaks 50 hits 3 alarms 1 mean 0.933 pooled 0.376
+breakfast_box 7 global validation_rmse 67.934
+breakfast_box 7 global logical peaks 24 hits 0 alarms 2 mean 0.000 pooled 0.000
+breakfast_box 7 global structural peaks 14 hits 3 alarms 2 mean 0.467 pooled 1.273
+breakfast_box 7 global combined peaks 38 hits 3 alarms 2 mean 0.243 pooled 0.353
+breakfast_box 7 position validation_rmse 28.986
+breakfast_box 7 position logical peaks 39 hits 2 alarms 2 mean 1.811 pooled 6.711
+breakfast_box 7 position structural peaks 29 hits 5 alarms 2 mean 2.411 pooled 3.272
+breakfast_box 7 position combined peaks 68 hits 7 alarms 2 mean 2.123 pooled 5.892
+breakfast_box 7 context validation_rmse 12.564
+breakfast_box 7 context logical peaks 23 hits 0 alarms 2 mean 0.000 pooled 0.000
+breakfast_box 7 context structural peaks 30 hits 2 alarms 2 mean 1.386 pooled 1.189
+breakfast_box 7 context combined peaks 53 hits 2 alarms 2 mean 0.721 pooled 0.291
+breakfast_box 7 both validation_rmse 13.115
+breakfast_box 7 both logical peaks 28 hits 0 alarms 2 mean 0.000 pooled 0.000
+breakfast_box 7 both structural peaks 31 hits 3 alarms 2 mean 1.746 pooled 1.417
+breakfast_box 7 both combined peaks 59 hits 3 alarms 2 mean 0.908 pooled 0.348
+screw_bag 42 global validation_rmse 38.554
+screw_bag 42 global logical peaks 11 hits 2 alarms 2 mean 0.083 pooled 0.244
+screw_bag 42 global structural peaks 10 hits 8 alarms 2 mean 0.292 pooled 2.162
+screw_bag 42 global combined peaks 21 hits 10 alarms 2 mean 0.161 pooled 0.629
+screw_bag 42 position validation_rmse 24.957
+screw_bag 42 position logical peaks 23 hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 42 position structural peaks 8 hits 8 alarms 0 mean 2.876 pooled 19.229
+screw_bag 42 position combined peaks 31 hits 8 alarms 0 mean 1.077 pooled 0.804
+screw_bag 42 context validation_rmse 10.639
+screw_bag 42 context logical peaks 13 hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 42 context structural peaks 15 hits 6 alarms 0 mean 2.053 pooled 9.710
+screw_bag 42 context combined peaks 28 hits 6 alarms 0 mean 0.769 pooled 0.295
+screw_bag 42 both validation_rmse 12.007
+screw_bag 42 both logical peaks 17 hits 2 alarms 1 mean 0.683 pooled 0.445
+screw_bag 42 both structural peaks 13 hits 7 alarms 1 mean 2.425 pooled 12.476
+screw_bag 42 both combined peaks 30 hits 9 alarms 1 mean 1.335 pooled 0.931
+screw_bag 7 global validation_rmse 38.554
+screw_bag 7 global logical peaks 10 hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 7 global structural peaks 10 hits 7 alarms 0 mean 0.344 pooled 3.419
+screw_bag 7 global combined peaks 20 hits 7 alarms 0 mean 0.129 pooled 0.462
+screw_bag 7 position validation_rmse 24.958
+screw_bag 7 position logical peaks 22 hits 3 alarms 2 mean 0.574 pooled 0.309
+screw_bag 7 position structural peaks 10 hits 8 alarms 2 mean 2.448 pooled 15.666
+screw_bag 7 position combined peaks 32 hits 11 alarms 2 mean 1.276 pooled 1.099
+screw_bag 7 context validation_rmse 10.359
+screw_bag 7 context logical peaks 11 hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 7 context structural peaks 14 hits 6 alarms 0 mean 2.142 pooled 9.929
+screw_bag 7 context combined peaks 25 hits 6 alarms 0 mean 0.802 pooled 0.292
+screw_bag 7 both validation_rmse 11.258
+screw_bag 7 both logical peaks 15 hits 2 alarms 1 mean 0.703 pooled 0.447
+screw_bag 7 both structural peaks 14 hits 7 alarms 1 mean 2.658 pooled 13.618
+screw_bag 7 both combined peaks 29 hits 9 alarms 1 mean 1.435 pooled 0.937
+pushpins 42 global validation_rmse 34.904
+pushpins 42 global logical peaks 16 hits 3 alarms 4 mean 0.726 pooled 1.856
+pushpins 42 global structural peaks 7 hits 18 alarms 4 mean 1.783 pooled 0.694
+pushpins 42 global combined peaks 23 hits 21 alarms 4 mean 1.224 pooled 1.410
+pushpins 42 position validation_rmse 26.811
+pushpins 42 position logical peaks 14 hits 4 alarms 16 mean 1.160 pooled 0.611
+pushpins 42 position structural peaks 7 hits 16 alarms 16 mean 3.927 pooled 6.271
+pushpins 42 position combined peaks 21 hits 20 alarms 16 mean 2.463 pooled 1.203
+pushpins 42 context validation_rmse 11.251
+pushpins 42 context logical peaks 15 hits 2 alarms 6 mean 0.853 pooled 0.735
+pushpins 42 context structural peaks 11 hits 17 alarms 6 mean 5.429 pooled 8.511
+pushpins 42 context combined peaks 26 hits 19 alarms 6 mean 3.008 pooled 1.393
+pushpins 42 both validation_rmse 13.324
+pushpins 42 both logical peaks 13 hits 2 alarms 9 mean 0.703 pooled 0.416
+pushpins 42 both structural peaks 14 hits 16 alarms 9 mean 5.235 pooled 8.947
+pushpins 42 both combined peaks 27 hits 18 alarms 9 mean 2.837 pooled 1.027
+pushpins 7 global validation_rmse 34.904
+pushpins 7 global logical peaks 16 hits 4 alarms 3 mean 1.186 pooled 3.545
+pushpins 7 global structural peaks 7 hits 16 alarms 3 mean 1.790 pooled 0.829
+pushpins 7 global combined peaks 23 hits 20 alarms 3 mean 1.470 pooled 2.636
+pushpins 7 position validation_rmse 26.812
+pushpins 7 position logical peaks 15 hits 6 alarms 18 mean 1.277 pooled 1.134
+pushpins 7 position structural peaks 8 hits 16 alarms 18 mean 3.429 pooled 4.855
+pushpins 7 position combined peaks 23 hits 22 alarms 18 mean 2.290 pooled 1.644
+pushpins 7 context validation_rmse 11.221
+pushpins 7 context logical peaks 12 hits 2 alarms 3 mean 0.685 pooled 0.401
+pushpins 7 context structural peaks 11 hits 14 alarms 3 mean 5.682 pooled 13.782
+pushpins 7 context combined peaks 23 hits 16 alarms 3 mean 3.038 pooled 1.044
+pushpins 7 both validation_rmse 13.180
+pushpins 7 both logical peaks 13 hits 3 alarms 8 mean 0.840 pooled 0.637
+pushpins 7 both structural peaks 11 hits 14 alarms 8 mean 5.644 pooled 9.808
+pushpins 7 both combined peaks 24 hits 17 alarms 8 mean 3.103 pooled 1.214
+splicing_connectors 42 global validation_rmse 47.957
+splicing_connectors 42 global logical peaks 51 hits 5 alarms 2 mean 1.277 pooled 8.256
+splicing_connectors 42 global structural peaks 28 hits 13 alarms 2 mean 0.576 pooled 3.101
+splicing_connectors 42 global combined peaks 79 hits 18 alarms 2 mean 0.968 pooled 6.708
+splicing_connectors 42 position validation_rmse 44.468
+splicing_connectors 42 position logical peaks 51 hits 6 alarms 1 mean 2.087 pooled 10.540
+splicing_connectors 42 position structural peaks 23 hits 7 alarms 1 mean 1.749 pooled 6.528
+splicing_connectors 42 position combined peaks 74 hits 13 alarms 1 mean 1.938 pooled 10.244
+splicing_connectors 42 context validation_rmse 9.911
+splicing_connectors 42 context logical peaks 50 hits 1 alarms 1 mean 0.417 pooled 0.286
+splicing_connectors 42 context structural peaks 30 hits 13 alarms 1 mean 6.055 pooled 16.744
+splicing_connectors 42 context combined peaks 80 hits 14 alarms 1 mean 2.900 pooled 1.703
+splicing_connectors 42 both validation_rmse 10.694
+splicing_connectors 42 both logical peaks 58 hits 3 alarms 4 mean 0.676 pooled 1.412
+splicing_connectors 42 both structural peaks 29 hits 17 alarms 4 mean 6.592 pooled 19.956
+splicing_connectors 42 both combined peaks 87 hits 20 alarms 4 mean 3.281 pooled 3.822
+splicing_connectors 7 global validation_rmse 47.958
+splicing_connectors 7 global logical peaks 55 hits 6 alarms 3 mean 1.284 pooled 7.750
+splicing_connectors 7 global structural peaks 28 hits 16 alarms 3 mean 0.804 pooled 3.489
+splicing_connectors 7 global combined peaks 83 hits 22 alarms 3 mean 1.073 pooled 6.449
+splicing_connectors 7 position validation_rmse 44.470
+splicing_connectors 7 position logical peaks 51 hits 6 alarms 1 mean 2.089 pooled 10.569
+splicing_connectors 7 position structural peaks 21 hits 10 alarms 1 mean 3.205 pooled 10.855
+splicing_connectors 7 position combined peaks 72 hits 16 alarms 1 mean 2.581 pooled 10.716
+splicing_connectors 7 context validation_rmse 9.672
+splicing_connectors 7 context logical peaks 51 hits 0 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors 7 context structural peaks 29 hits 8 alarms 0 mean 4.650 pooled 11.932
+splicing_connectors 7 context combined peaks 80 hits 8 alarms 0 mean 2.048 pooled 0.783
+splicing_connectors 7 both validation_rmse 10.476
+splicing_connectors 7 both logical peaks 49 hits 1 alarms 0 mean 0.417 pooled 0.300
+splicing_connectors 7 both structural peaks 28 hits 9 alarms 0 mean 3.898 pooled 11.224
+splicing_connectors 7 both combined peaks 77 hits 10 alarms 0 mean 1.950 pooled 1.100
