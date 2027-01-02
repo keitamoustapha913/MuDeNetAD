@@ -1,0 +1,280 @@
+juice_bottle net42 stable_match rank 104 46
+juice_bottle net42 binary rank 103 50
+juice_bottle net42 copy rank 102 44
+juice_bottle net42 damage rank 98 43
+juice_bottle net42 stronger rank 103 49
+juice_bottle net42 combined rank 103 50
+juice_bottle net42 binary probe 1 162 128 -
+juice_bottle net42 binary probe 2 162 143 -
+juice_bottle net42 stronger probe 1 162 122 120
+juice_bottle net42 stronger probe 2 162 144 131
+juice_bottle net42 stable_match 61.293 103 48.299 45 59.417 3 21.508
+juice_bottle net42 binary 53.356 102 53.463 43 53.402 1 26.184
+juice_bottle net42 copy 50.805 99 35.848 36 48.977 3 19.004
+juice_bottle net42 damage 45.864 95 52.541 41 46.855 1 24.514
+juice_bottle net42 stronger 51.204 98 51.117 41 51.223 3 25.168
+juice_bottle net42 combined 51.466 98 51.397 41 51.477 2 25.217
+juice_bottle net42 stable_match logical_anomalies 117 125 103 20 22 17
+juice_bottle net42 stable_match structural_anomalies 50 72 45 14 27 22
+juice_bottle net42 binary logical_anomalies 121 107 102 20 5 35
+juice_bottle net42 binary structural_anomalies 66 54 43 23 11 40
+juice_bottle net42 copy logical_anomalies 121 106 99 23 7 36
+juice_bottle net42 copy structural_anomalies 60 53 36 24 17 41
+juice_bottle net42 damage logical_anomalies 129 110 95 35 15 32
+juice_bottle net42 damage structural_anomalies 65 54 41 24 13 40
+juice_bottle net42 stronger logical_anomalies 125 108 98 28 10 34
+juice_bottle net42 stronger structural_anomalies 63 57 41 22 16 37
+juice_bottle net42 combined logical_anomalies 125 108 98 28 10 34
+juice_bottle net42 combined structural_anomalies 64 57 41 23 16 37
+juice_bottle net7 stable_match rank 105 50
+juice_bottle net7 binary rank 103 50
+juice_bottle net7 copy rank 103 48
+juice_bottle net7 damage rank 101 43
+juice_bottle net7 stronger rank 103 50
+juice_bottle net7 combined rank 102 50
+juice_bottle net7 binary probe 1 162 126 -
+juice_bottle net7 binary probe 2 162 142 -
+juice_bottle net7 stronger probe 1 162 123 120
+juice_bottle net7 stronger probe 2 162 143 131
+juice_bottle net7 stable_match 61.504 103 48.519 44 59.606 2 20.872
+juice_bottle net7 binary 54.666 102 53.822 48 54.590 2 28.231
+juice_bottle net7 copy 58.108 105 47.127 50 56.745 6 27.084
+juice_bottle net7 damage 49.280 100 56.461 42 50.449 3 25.550
+juice_bottle net7 stronger 58.484 104 55.422 51 58.143 6 29.049
+juice_bottle net7 combined 58.944 104 55.581 52 58.565 6 29.840
+juice_bottle net7 stable_match logical_anomalies 116 123 103 20 20 19
+juice_bottle net7 stable_match structural_anomalies 50 69 44 15 25 25
+juice_bottle net7 binary logical_anomalies 124 108 102 22 6 34
+juice_bottle net7 binary structural_anomalies 62 55 48 15 7 39
+juice_bottle net7 copy logical_anomalies 123 113 105 19 8 29
+juice_bottle net7 copy structural_anomalies 61 58 50 11 8 36
+juice_bottle net7 damage logical_anomalies 125 114 100 26 14 28
+juice_bottle net7 damage structural_anomalies 66 61 42 24 19 33
+juice_bottle net7 stronger logical_anomalies 123 114 104 20 10 28
+juice_bottle net7 stronger structural_anomalies 65 64 51 14 13 30
+juice_bottle net7 combined logical_anomalies 124 116 104 21 12 26
+juice_bottle net7 combined structural_anomalies 65 64 52 13 12 30
+breakfast_box net42 stable_match rank 42 28
+breakfast_box net42 binary rank 38 12
+breakfast_box net42 copy rank 42 19
+breakfast_box net42 damage rank 27 6
+breakfast_box net42 stronger rank 38 11
+breakfast_box net42 combined rank 39 11
+breakfast_box net42 binary probe 1 186 156 -
+breakfast_box net42 binary probe 2 186 108 -
+breakfast_box net42 stronger probe 1 186 161 161
+breakfast_box net42 stronger probe 2 186 102 86
+breakfast_box net42 stable_match 54.282 44 31.294 29 50.075 7 10.386
+breakfast_box net42 binary 49.688 35 3.318 8 40.848 1 3.182
+breakfast_box net42 copy 51.985 40 6.047 14 43.704 1 5.657
+breakfast_box net42 damage 39.274 27 2.018 6 31.616 5 2.594
+breakfast_box net42 stronger 48.098 38 4.009 11 39.726 2 4.184
+breakfast_box net42 combined 48.177 38 4.008 11 39.810 2 4.184
+breakfast_box net42 stable_match logical_anomalies 54 68 44 13 24 15
+breakfast_box net42 stable_match structural_anomalies 39 63 29 14 34 27
+breakfast_box net42 binary logical_anomalies 48 39 35 13 4 44
+breakfast_box net42 binary structural_anomalies 37 14 8 29 6 76
+breakfast_box net42 copy logical_anomalies 50 43 40 12 3 40
+breakfast_box net42 copy structural_anomalies 34 19 14 20 5 71
+breakfast_box net42 damage logical_anomalies 49 32 27 22 5 51
+breakfast_box net42 damage structural_anomalies 41 12 6 35 6 78
+breakfast_box net42 stronger logical_anomalies 50 39 38 14 1 44
+breakfast_box net42 stronger structural_anomalies 37 13 11 26 2 77
+breakfast_box net42 combined logical_anomalies 49 39 38 13 1 44
+breakfast_box net42 combined structural_anomalies 36 14 11 25 3 76
+breakfast_box net7 stable_match rank 42 25
+breakfast_box net7 binary rank 37 13
+breakfast_box net7 copy rank 41 19
+breakfast_box net7 damage rank 29 6
+breakfast_box net7 stronger rank 39 11
+breakfast_box net7 combined rank 39 11
+breakfast_box net7 binary probe 1 186 160 -
+breakfast_box net7 binary probe 2 186 110 -
+breakfast_box net7 stronger probe 1 186 157 157
+breakfast_box net7 stronger probe 2 186 112 98
+breakfast_box net7 stable_match 54.134 43 31.856 28 49.967 6 10.233
+breakfast_box net7 binary 47.943 35 3.673 10 39.461 2 4.132
+breakfast_box net7 copy 52.561 39 5.748 12 44.443 2 5.474
+breakfast_box net7 damage 45.392 29 2.588 7 36.968 8 2.635
+breakfast_box net7 stronger 49.856 38 4.012 11 41.563 3 4.464
+breakfast_box net7 combined 49.804 38 3.712 10 41.470 3 4.396
+breakfast_box net7 stable_match logical_anomalies 56 68 43 16 25 15
+breakfast_box net7 stable_match structural_anomalies 38 64 28 13 36 26
+breakfast_box net7 binary logical_anomalies 50 38 35 15 3 45
+breakfast_box net7 binary structural_anomalies 35 17 10 25 7 73
+breakfast_box net7 copy logical_anomalies 46 41 39 12 2 42
+breakfast_box net7 copy structural_anomalies 34 20 12 22 8 70
+breakfast_box net7 damage logical_anomalies 50 38 29 21 9 45
+breakfast_box net7 damage structural_anomalies 39 12 7 33 5 78
+breakfast_box net7 stronger logical_anomalies 45 39 38 12 1 44
+breakfast_box net7 stronger structural_anomalies 36 13 11 25 2 77
+breakfast_box net7 combined logical_anomalies 48 39 38 11 1 44
+breakfast_box net7 combined structural_anomalies 38 14 10 28 4 76
+screw_bag net42 stable_match rank 6 10
+screw_bag net42 binary rank 8 9
+screw_bag net42 copy rank 12 10
+screw_bag net42 damage rank 13 9
+screw_bag net42 stronger rank 12 12
+screw_bag net42 combined rank 11 13
+screw_bag net42 binary probe 1 180 151 -
+screw_bag net42 binary probe 2 180 170 -
+screw_bag net42 stronger probe 1 180 152 152
+screw_bag net42 stronger probe 2 180 176 173
+screw_bag net42 stable_match 0.545 6 9.875 10 1.354 8 2.633
+screw_bag net42 binary 0.195 6 8.792 5 0.477 6 1.830
+screw_bag net42 copy 0.364 11 9.965 10 0.846 6 3.522
+screw_bag net42 damage 0.318 9 9.107 8 0.595 5 2.724
+screw_bag net42 stronger 0.377 11 11.928 12 0.980 6 4.469
+screw_bag net42 combined 0.447 11 12.107 13 1.089 7 4.423
+screw_bag net42 stable_match logical_anomalies 40 44 6 38 38 93
+screw_bag net42 stable_match structural_anomalies 14 24 10 10 14 58
+screw_bag net42 binary logical_anomalies 32 19 6 27 13 118
+screw_bag net42 binary structural_anomalies 17 16 5 13 11 66
+screw_bag net42 copy logical_anomalies 31 25 11 24 14 112
+screw_bag net42 copy structural_anomalies 9 22 10 5 12 60
+screw_bag net42 damage logical_anomalies 49 39 9 43 30 98
+screw_bag net42 damage structural_anomalies 23 23 8 17 15 59
+screw_bag net42 stronger logical_anomalies 37 28 11 30 17 109
+screw_bag net42 stronger structural_anomalies 13 25 12 7 13 57
+screw_bag net42 combined logical_anomalies 38 29 11 31 18 108
+screw_bag net42 combined structural_anomalies 14 26 13 8 13 56
+screw_bag net7 stable_match rank 5 10
+screw_bag net7 binary rank 6 7
+screw_bag net7 copy rank 5 8
+screw_bag net7 damage rank 10 11
+screw_bag net7 stronger rank 7 8
+screw_bag net7 combined rank 6 8
+screw_bag net7 binary probe 1 180 152 -
+screw_bag net7 binary probe 2 180 169 -
+screw_bag net7 stronger probe 1 180 153 152
+screw_bag net7 stronger probe 2 180 176 172
+screw_bag net7 stable_match 0.744 6 9.402 10 1.516 9 2.614
+screw_bag net7 binary 0.141 4 7.743 5 0.364 3 2.494
+screw_bag net7 copy 0.196 5 8.362 8 0.548 8 2.636
+screw_bag net7 damage 0.455 10 9.948 11 0.885 5 3.858
+screw_bag net7 stronger 0.471 9 10.928 11 1.018 8 3.585
+screw_bag net7 combined 0.531 9 10.335 9 1.051 9 2.892
+screw_bag net7 stable_match logical_anomalies 42 46 6 39 40 91
+screw_bag net7 stable_match structural_anomalies 11 24 10 7 14 58
+screw_bag net7 binary logical_anomalies 39 13 4 35 9 124
+screw_bag net7 binary structural_anomalies 13 13 5 10 8 69
+screw_bag net7 copy logical_anomalies 31 22 5 28 17 115
+screw_bag net7 copy structural_anomalies 12 16 8 7 8 66
+screw_bag net7 damage logical_anomalies 49 57 10 42 47 80
+screw_bag net7 damage structural_anomalies 19 24 11 12 13 58
+screw_bag net7 stronger logical_anomalies 40 33 9 34 24 104
+screw_bag net7 stronger structural_anomalies 18 28 11 10 17 54
+screw_bag net7 combined logical_anomalies 41 35 9 36 26 102
+screw_bag net7 combined structural_anomalies 17 29 9 11 20 53
+pushpins net42 stable_match rank 28 28
+pushpins net42 binary rank 12 14
+pushpins net42 copy rank 14 21
+pushpins net42 damage rank 13 30
+pushpins net42 stronger rank 14 31
+pushpins net42 combined rank 13 31
+pushpins net42 binary probe 1 207 190 -
+pushpins net42 binary probe 2 207 198 -
+pushpins net42 stronger probe 1 207 190 182
+pushpins net42 stronger probe 2 207 196 183
+pushpins net42 stable_match 11.247 30 1.161 32 7.071 9 0.626
+pushpins net42 binary 1.071 13 1.842 19 1.322 9 1.393
+pushpins net42 copy 1.212 14 1.165 24 1.207 10 0.949
+pushpins net42 damage 0.914 13 1.482 31 1.195 20 1.403
+pushpins net42 stronger 1.189 14 1.264 32 1.248 16 1.157
+pushpins net42 combined 1.188 14 1.303 32 1.267 16 1.178
+pushpins net42 stable_match logical_anomalies 31 61 30 9 31 30
+pushpins net42 stable_match structural_anomalies 13 60 32 3 28 21
+pushpins net42 binary logical_anomalies 35 17 13 22 4 74
+pushpins net42 binary structural_anomalies 5 22 19 0 3 59
+pushpins net42 copy logical_anomalies 31 18 14 17 4 73
+pushpins net42 copy structural_anomalies 8 27 24 0 3 54
+pushpins net42 damage logical_anomalies 34 26 13 21 13 65
+pushpins net42 damage structural_anomalies 4 33 31 0 2 48
+pushpins net42 stronger logical_anomalies 37 27 14 23 13 64
+pushpins net42 stronger structural_anomalies 8 34 32 0 2 47
+pushpins net42 combined logical_anomalies 37 23 14 23 9 68
+pushpins net42 combined structural_anomalies 8 34 32 1 2 47
+pushpins net7 stable_match rank 28 26
+pushpins net7 binary rank 13 15
+pushpins net7 copy rank 13 19
+pushpins net7 damage rank 14 25
+pushpins net7 stronger rank 14 26
+pushpins net7 combined rank 14 26
+pushpins net7 binary probe 1 207 189 -
+pushpins net7 binary probe 2 207 199 -
+pushpins net7 stronger probe 1 207 186 176
+pushpins net7 stronger probe 2 207 197 181
+pushpins net7 stable_match 10.974 31 1.052 37 6.398 11 0.654
+pushpins net7 binary 1.071 13 2.897 17 1.495 12 1.990
+pushpins net7 copy 1.101 13 1.660 19 1.293 8 1.336
+pushpins net7 damage 0.980 15 1.477 26 1.216 20 1.328
+pushpins net7 stronger 1.102 14 1.422 27 1.264 16 1.270
+pushpins net7 combined 1.118 14 1.521 27 1.303 13 1.382
+pushpins net7 stable_match logical_anomalies 31 61 31 8 30 30
+pushpins net7 stable_match structural_anomalies 12 61 37 1 24 20
+pushpins net7 binary logical_anomalies 34 16 13 21 3 75
+pushpins net7 binary structural_anomalies 7 19 17 0 2 62
+pushpins net7 copy logical_anomalies 26 13 13 13 0 78
+pushpins net7 copy structural_anomalies 7 21 19 1 2 60
+pushpins net7 damage logical_anomalies 31 28 15 17 13 63
+pushpins net7 damage structural_anomalies 5 29 26 0 3 52
+pushpins net7 stronger logical_anomalies 34 25 14 20 11 66
+pushpins net7 stronger structural_anomalies 8 30 27 0 3 51
+pushpins net7 combined logical_anomalies 33 22 14 19 8 69
+pushpins net7 combined structural_anomalies 8 29 27 0 2 52
+splicing_connectors net42 stable_match rank 16 13
+splicing_connectors net42 binary rank 22 10
+splicing_connectors net42 copy rank 21 13
+splicing_connectors net42 damage rank 16 9
+splicing_connectors net42 stronger rank 23 14
+splicing_connectors net42 combined rank 22 12
+splicing_connectors net42 binary probe 1 180 125 -
+splicing_connectors net42 binary probe 2 180 164 -
+splicing_connectors net42 stronger probe 1 180 122 113
+splicing_connectors net42 stronger probe 2 180 162 123
+splicing_connectors net42 stable_match 19.095 19 18.692 13 19.444 10 5.639
+splicing_connectors net42 binary 28.326 30 20.404 22 28.034 14 9.130
+splicing_connectors net42 copy 35.947 36 12.658 18 34.313 16 4.854
+splicing_connectors net42 damage 11.842 17 19.387 13 12.614 9 7.073
+splicing_connectors net42 stronger 35.383 37 13.682 20 33.996 22 5.767
+splicing_connectors net42 combined 33.428 34 13.883 20 32.245 22 5.916
+splicing_connectors net42 stable_match logical_anomalies 65 43 19 52 24 65
+splicing_connectors net42 stable_match structural_anomalies 35 27 13 26 14 58
+splicing_connectors net42 binary logical_anomalies 56 44 30 31 14 64
+splicing_connectors net42 binary structural_anomalies 34 38 22 19 16 47
+splicing_connectors net42 copy logical_anomalies 50 52 36 22 16 56
+splicing_connectors net42 copy structural_anomalies 31 41 18 21 23 44
+splicing_connectors net42 damage logical_anomalies 68 42 17 55 25 66
+splicing_connectors net42 damage structural_anomalies 38 38 13 29 25 47
+splicing_connectors net42 stronger logical_anomalies 53 57 37 25 20 51
+splicing_connectors net42 stronger structural_anomalies 36 46 20 24 26 39
+splicing_connectors net42 combined logical_anomalies 55 54 34 30 20 54
+splicing_connectors net42 combined structural_anomalies 38 45 20 26 25 40
+splicing_connectors net7 stable_match rank 16 13
+splicing_connectors net7 binary rank 20 12
+splicing_connectors net7 copy rank 22 12
+splicing_connectors net7 damage rank 15 9
+splicing_connectors net7 stronger rank 22 14
+splicing_connectors net7 combined rank 21 12
+splicing_connectors net7 binary probe 1 180 123 -
+splicing_connectors net7 binary probe 2 180 166 -
+splicing_connectors net7 stronger probe 1 180 120 102
+splicing_connectors net7 stronger probe 2 180 166 144
+splicing_connectors net7 stable_match 19.340 19 18.958 13 19.632 8 5.611
+splicing_connectors net7 binary 20.482 21 19.913 12 20.541 7 6.806
+splicing_connectors net7 copy 32.445 30 12.294 17 31.245 16 5.225
+splicing_connectors net7 damage 10.655 21 21.866 13 11.564 10 8.085
+splicing_connectors net7 stronger 28.375 27 21.068 18 28.202 13 7.941
+splicing_connectors net7 combined 27.981 28 20.986 18 27.846 13 7.862
+splicing_connectors net7 stable_match logical_anomalies 60 43 19 47 24 65
+splicing_connectors net7 stable_match structural_anomalies 36 28 13 27 15 57
+splicing_connectors net7 binary logical_anomalies 55 41 21 36 20 67
+splicing_connectors net7 binary structural_anomalies 39 28 12 29 16 57
+splicing_connectors net7 copy logical_anomalies 54 49 30 28 19 59
+splicing_connectors net7 copy structural_anomalies 36 43 17 24 26 42
+splicing_connectors net7 damage logical_anomalies 70 39 21 53 18 69
+splicing_connectors net7 damage structural_anomalies 43 33 13 31 20 52
+splicing_connectors net7 stronger logical_anomalies 61 48 27 38 21 60
+splicing_connectors net7 stronger structural_anomalies 36 37 18 23 19 48
+splicing_connectors net7 combined logical_anomalies 60 50 28 36 22 58
+splicing_connectors net7 combined structural_anomalies 37 38 18 24 20 47
