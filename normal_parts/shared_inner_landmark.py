@@ -162,10 +162,14 @@ class Check:
                 models[r] = model
         return cls(parts, models) if models else None
 
-    def options(self, image, prior):
-        out = dict.fromkeys(
-            ("prior", "neural", "dark", "template", "free", "joint"), prior
-        )
+    def options(
+        self,
+        image,
+        prior,
+        *,
+        names=("prior", "neural", "dark", "template", "free", "joint"),
+    ):
+        out = dict.fromkeys(names, prior)
         if prior.any():
             return out
         for role, crops in groups(image, self.parts):
