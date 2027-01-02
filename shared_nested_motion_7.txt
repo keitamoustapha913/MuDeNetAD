@@ -1,0 +1,12 @@
+7 juice_bottle prior 85.411 118 85.819 88 85.544 6 74.313 0 70.737
+7 juice_bottle distance 85.562 124 85.819 88 85.677 6 74.313 0 73.852
+7 juice_bottle weighted 85.602 128 85.819 88 85.711 6 74.313 0 76.502
+7 juice_bottle raw 85.629 129 85.700 88 85.735 7 74.313 0 76.683
+7 juice_bottle expected 85.537 128 85.819 88 85.655 6 74.313 0 75.441
+7 juice_bottle paired 85.602 128 85.819 88 85.711 6 74.313 0 76.502
+7 juice_bottle whole 85.144 122 85.819 88 85.311 6 74.313 0 71.687
+7 juice_bottle joint 85.793 129 85.819 88 85.877 6 74.313 0 77.054
+7 breakfast_box unchanged 87.310 83 87.268 52 87.347 3
+7 screw_bag unchanged 91.540 122 85.218 73 91.416 1
+7 pushpins unchanged 86.828 91 85.272 81 86.804 0
+7 splicing_connectors unchanged 87.378 102 86.305 55 87.319 0
