@@ -63,8 +63,9 @@ def select(values, items, limits, shape, alarm, outline):
     return warp(values[outline][1][idx], items[idx], shape)
 
 
-def evaluate(root):
-    group = dataset(root)
+def evaluate(root, group=None, collect=None):
+    if group is None:
+        group = dataset(root)
     if group is None:
         return
     data, calibration, tests, side = group
@@ -105,6 +106,8 @@ def evaluate(root):
                     key = alarm + "_" + name
                     preds[key] = body
                     preds[key + "_add"] = site | previous | body
+            if collect is not None:
+                collect(seed, path, preds["average_shift_add"])
             add(rows, label, truth, preds)
         for name, group in rows.items():
             avg = np.mean(

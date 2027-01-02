@@ -35,6 +35,8 @@ A photo escapes the miss count if even one highlighted pixel is correct. The str
 
 ### Experiments toward learning more of the inspection rules
 
+The [simulated bend study](SHARED_SITE_BENDS.md) recovered 8 / 12 of 51 missed pushpin trays when brightness and color networks independently flagged the same component. Structural Dice rose to 32.962 / 32.774%, with one healthy alarm per run. Color alone recovered more damage but raised 15 / 12 healthy alarms. This is separate from the shared inspector.
+
 The [alignment study](SHARED_SITE_POSE.md) trained on silhouettes recentered after simulated cuts. With an average shape choosing the part, structural Dice improved from 26.505 / 25.147% to 31.017 / 29.549% at the same 0 / 1 healthy alarms. This experimental model reached 30 of 81 damaged trays in both runs. The shared inspector remains unchanged.
 
 The [body reconstruction study](SHARED_SITE_BODY.md) traced 32 of 43 pushpin misses to damage outside all proposed exterior regions. Adding body and exterior masks to the experimental position model increased structural hits from 14 / 16 to 31 / 30 of 81. A mean shape matched the neural hit counts with fewer healthy alarms. Reconstruction gave better mean structural Dice. The shared inspector remains unchanged.

@@ -1,0 +1,29 @@
+juice_bottle 1 86 53 0
+breakfast_box 2 90 53 0
+screw_bag 3 34 13 0
+pushpins 15 96 69 1
+pushpins coverage 32867 10077 14984 0 23 17
+pushpins window 27 26 28.0 3.0 95.333336 37.0
+pushpins 42 previous 85.178 78 31.017 30 84.529 0 16.798 0 48
+pushpins 42 gray_weak 85.178 78 30.963 30 84.524 0 16.466 0 48
+pushpins 42 gray_network 85.165 78 31.840 37 84.502 3 21.329 7 37
+pushpins 42 gray_both 85.145 78 30.525 37 84.458 21 20.204 7 30
+pushpins 42 color_weak 85.178 78 30.796 30 84.519 0 16.727 0 48
+pushpins 42 color_network 85.136 78 34.481 46 84.512 15 28.176 16 30
+pushpins 42 color_both 85.165 78 31.437 32 84.516 4 18.352 2 44
+pushpins 42 color_agree_network 85.151 78 34.396 45 84.523 12 27.849 15 31
+pushpins 42 color_strict_network 85.175 78 32.962 38 84.539 1 22.867 8 39
+pushpins 42 color_agree_both 85.153 78 31.784 37 84.492 12 21.770 7 36
+pushpins 42 color_strict_both 85.169 78 31.588 32 84.521 2 18.352 2 45
+pushpins 7 previous 85.019 78 29.549 30 84.323 1 16.209 0 46
+pushpins 7 gray_weak 85.019 78 29.400 30 84.316 1 15.813 0 46
+pushpins 7 gray_network 85.000 78 31.367 41 84.298 8 23.592 11 32
+pushpins 7 gray_both 85.011 78 30.570 36 84.312 4 20.131 6 37
+pushpins 7 color_weak 85.019 78 29.341 30 84.314 1 16.062 0 46
+pushpins 7 color_network 84.998 78 32.832 44 84.332 12 27.320 14 32
+pushpins 7 color_both 85.004 78 30.807 36 84.315 4 20.330 6 39
+pushpins 7 color_agree_network 85.013 78 32.700 43 84.338 10 25.561 13 33
+pushpins 7 color_strict_network 85.017 78 32.774 42 84.346 1 25.669 12 34
+pushpins 7 color_agree_both 84.999 78 30.859 41 84.286 11 22.301 11 33
+pushpins 7 color_strict_both 85.017 78 30.790 35 84.329 2 19.922 5 40
+splicing_connectors 1 68 40 0
