@@ -1,0 +1,11 @@
+juice_bottle 1 86/96 53/54 0
+breakfast_box 2 90/96 53/62 0
+screw_bag 3 34/96 13/60 0
+pushpins 15 96/96 69/69 1
+pushpins 42 centers 83.867 77 15.674 7 82.931 0 69.036
+pushpins 42 fixed 85.413 78 19.448 12 84.176 0 71.629
+pushpins 42 learned 84.864 78 8.209 24 80.396 2 71.629
+pushpins 7 centers 83.745 77 15.790 7 82.819 0 68.952
+pushpins 7 fixed 85.291 78 23.083 11 84.358 0 71.535
+pushpins 7 learned 85.291 78 11.186 20 82.040 0 71.535
+splicing_connectors 1 68/96 40/60 0
