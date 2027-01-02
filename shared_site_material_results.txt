@@ -1,0 +1,21 @@
+juice_bottle 1 86 53 0
+breakfast_box 2 90 53 0
+screw_bag 3 34 13 0
+pushpins 15 96 69 1
+pushpins 42 limits 0.3449 0.98533
+pushpins 42 previous 85.175 78 32.962 38 84.539 1 22.867 0 0
+pushpins 42 palette 0.060 6 40.667 28 0.888 1 25.250 21 31
+pushpins 42 palette_add 85.176 78 51.227 59 84.698 2 44.875 21 0
+pushpins 42 palette_first 82.675 78 53.784 58 82.310 2 44.561 21 1
+pushpins 42 learned 0.010 1 38.645 20 0.797 2 21.134 17 35
+pushpins 42 learned_add 85.165 78 50.449 55 84.681 3 41.567 17 0
+pushpins 42 learned_first 84.677 78 53.990 54 84.279 3 42.834 17 1
+pushpins 7 limits 0.3449 0.99337
+pushpins 7 previous 85.017 78 32.774 42 84.346 1 25.669 0 0
+pushpins 7 palette 0.060 6 40.667 28 0.888 1 25.250 21 35
+pushpins 7 palette_add 85.017 78 50.020 63 84.506 2 46.945 21 0
+pushpins 7 palette_first 82.510 78 51.640 62 82.100 2 47.106 21 1
+pushpins 7 learned 0.011 1 42.660 23 0.907 2 23.220 19 38
+pushpins 7 learned_add 85.001 78 51.431 61 84.507 3 46.246 19 0
+pushpins 7 learned_first 83.912 77 53.897 61 83.486 3 47.517 19 0
+splicing_connectors 1 68 40 0

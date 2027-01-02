@@ -18,7 +18,7 @@ from .shared_site_pose_report import evaluate as previous
 from .shared_texture_consistency_report import add
 
 
-def evaluate(root, cache=None):
+def evaluate(root, cache=None, collect=None):
     group = dataset(root)
     if group is None:
         return
@@ -107,6 +107,8 @@ def evaluate(root, cache=None):
                                 truth.shape,
                             )
                     masks[mode + "_" + name] = prior | extra
+                if collect is not None and mode == "color":
+                    collect(seed, p, masks["color_strict_network"])
                 add(rows, label, truth, masks)
         for name, values in rows.items():
             avg = np.mean(
