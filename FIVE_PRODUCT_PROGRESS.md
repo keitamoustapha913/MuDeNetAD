@@ -429,6 +429,8 @@ The [regional prediction study](SHARED_PATCH_BALANCE.md) discovered 15 regions o
 
 The [grayscale part study](SHARED_PATCH_BODY.md) used strong color in healthy examples to teach a network how to find parts from brightness and texture. Following the visible end of a connection helped locate a missing partner. The standalone connector scores rose to **22.872 / 25.578% logical**, **38.625 / 38.871% structural** and **25.998 / 28.371% combined Dice**. The refined network retained every previous hit and cut structural false positive pixels by about 73%. Most logical connector defects still receive no correct warning.
 
+The [connector relationship study](SHARED_PATCH_RELATION.md) learned to predict body width and material coverage from the color between two parts. It raised standalone connector logical hits from 28 / 30 to **97 / 98 of 108**. Logical Dice reached **87.156 / 87.043%**, combined Dice **83.446 / 83.401%** and structural Dice **38.653 / 38.765%**. Without full-frame overrides for short or missing assemblies, the near-end check achieved only 43.164 / 45.214% logical Dice. Across five products, the standalone experiment reached 417 logical hits in both runs and 200 / 208 physical hits. Healthy alarms stayed at 40 / 34.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.

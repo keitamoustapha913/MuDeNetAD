@@ -185,8 +185,21 @@ def refinements(row, field, centers, side, local):
     return {"expanded": expanded, "tethered": tethered, "linked": linked}
 
 
-def study(root, paths, fields, grays, nt, held, level, states, stream):
+def study(
+    root,
+    paths,
+    fields,
+    grays,
+    nt,
+    held,
+    level,
+    states,
+    stream,
+    images=None,
+    review=None,
+):
     models = {}
+    reviewers = {}
     for seed, (centers, regions, scale) in states.items():
         mass = balance.amounts(fields, level, regions, 2)
         values = mass / scale
@@ -201,7 +214,10 @@ def study(root, paths, fields, grays, nt, held, level, states, stream):
         ):
             floor = reference(method, fields[:held], level)
             floors.append(floor)
-            yield f"{root.name} {name}_{seed} side {side} pairs {sum(len(r) == 2 for r in method)}/{held} floor {floor:.5f}"
+            if review is None:
+                yield f"{root.name} {name}_{seed} side {side} pairs {sum(len(r) == 2 for r in method)}/{held} floor {floor:.5f}"
+        if review is not None:
+            reviewers[seed] = review(images[:held], [r[0] for r in rows], nt, seed)
         models[seed] = low, high, mass[:held].min(0), net, side, minimum, floors
     records = {}
     for i, path in enumerate(paths, held):
@@ -233,8 +249,9 @@ def study(root, paths, fields, grays, nt, held, level, states, stream):
                 ),
                 prior,
             )
-            if prior.any():
+            if prior.any() or review is not None:
                 rows = segment(grays[i], net, side, minimum)
+            if prior.any():
                 if rows[0]:
                     masks["both"] = np.logical_or.reduce([r[0] for r in rows[0]])
                 for name, row, floor in zip(
@@ -251,6 +268,10 @@ def study(root, paths, fields, grays, nt, held, level, states, stream):
                     masks["density_linked"] = refinements(
                         rows[1], field, centers, side, masks["density"]
                     )["linked"]
+            if review is not None:
+                masks = reviewers[seed](
+                    images[i], rows[0], masks["linked"], surface.any()
+                )
             for key, mask in masks.items():
                 pred = (
                     cv.resize(
@@ -280,7 +301,7 @@ def study(root, paths, fields, grays, nt, held, level, states, stream):
             yield f"{root.name} {key}_{seed} {group} {m.summarize(rows, subset[seed, 'prior'])}"
 
 
-def run(roots, seeds=(42, 7), provider=None):
+def run(roots, seeds=(42, 7), provider=None, review=None):
     if provider is None:
         refs, models = balance.joint.train(roots, seeds)
 
@@ -315,6 +336,8 @@ def run(roots, seeds=(42, 7), provider=None):
             choice[1],
             states,
             stream,
+            images,
+            review,
         )
 
 
