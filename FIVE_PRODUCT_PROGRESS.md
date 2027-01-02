@@ -83,6 +83,8 @@ The [extra object experiment](SHARED_PAIR_SELECTION.md) selected an expected pai
 
 The [internal split experiment](SHARED_PART_SPLIT.md) recovered one large physical defect in both runs. Standalone connector structural Dice rose to 81.948 / 79.898%, with 44 / 45 hits of 85 and no added healthy alarms. Testing length alone matched the combined network and length check. The main inspector is unchanged.
 
+The [wire tip study](SHARED_LINK_TIPS.md) compared the two ends of a connection and traced loose material. It recovered seven physical misses in each standalone connector run with no additional healthy alarms. Including the predicted contact area raised mean structural Dice from 39.157 / 38.301% to 43.651 / 42.794% and pooled structural Dice to 82.381 / 80.374%. The neural predictor estimated healthy distances more accurately but added alarms in the second run. The main inspector is unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
