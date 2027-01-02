@@ -1,0 +1,16 @@
+screw_bag 42 examples 245 0.58660 validation 0 0
+screw_bag 42 prior 92.087 120 0.875 9 85.091 1 61.001
+screw_bag 42 all 92.193 125 1.781 14 84.962 2 65.162
+screw_bag 42 repeat 92.387 125 1.806 14 85.258 2 65.709
+screw_bag 42 checked 92.356 123 0.875 9 85.360 1 64.490
+screw_bag 42 empty 92.208 123 0.875 9 85.212 1 62.635
+screw_bag 7 examples 242 0.58494 validation 0 0
+screw_bag 7 prior 89.115 116 0.752 10 80.915 5 58.493
+screw_bag 7 all 89.286 122 1.324 14 80.900 5 62.661
+screw_bag 7 repeat 89.443 122 1.328 14 81.127 5 63.209
+screw_bag 7 checked 89.361 121 0.752 10 81.168 5 62.229
+screw_bag 7 empty 89.252 121 0.752 10 81.058 5 60.860
+breakfast_box inactive
+juice_bottle inactive
+pushpins inactive
+splicing_connectors inactive

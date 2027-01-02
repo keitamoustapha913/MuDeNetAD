@@ -135,6 +135,8 @@ The [remaining material check](SHARED_MOBILE_REMAINDER.md) learned how much text
 
 The [paired length study](SHARED_MOBILE_LENGTHS.md) found two recurring lengths in healthy bags. A neural classifier learned which elongated regions to compare. Marking missing or extra ends raised logical hits in the standalone experiment from 66 / 65 to 120 / 116 of 137. Mean logical Dice rose to 61.001 / 58.493%. Each run added one healthy alarm. The main inspector stayed unchanged.
 
+The [extra part study](SHARED_MOBILE_EXTRA.md) trained a convolutional network to find a third elongated item in bags. Checking the three matches against healthy examples raised logical hits in the standalone experiment to 123 / 121 of 137 without adding healthy alarms. Mean logical Dice reached 64.490 / 62.229%. The main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
