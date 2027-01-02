@@ -1,0 +1,48 @@
+juice_bottle 42 limits 4 3 challenge 1.981 0.407
+juice_bottle 7 limits 4 3 challenge 2.333 0.296
+juice_bottle 42 prior 86.892 142 86.685 91 86.868 5 76.484
+juice_bottle 42 mean 88.065 142 86.685 91 87.890 5 76.484
+juice_bottle 42 network 88.021 142 86.685 91 87.851 5 76.484
+juice_bottle 42 agree 88.021 142 86.685 91 87.851 5 76.484
+juice_bottle 42 change mean 6 0 0 0
+juice_bottle 42 change network 6 0 0 0
+juice_bottle 42 change agree 6 0 0 0
+juice_bottle 42 logical_mean prior 84.708
+juice_bottle 42 logical_mean mean 85.684
+juice_bottle 42 logical_mean network 85.639
+juice_bottle 42 logical_mean agree 85.639
+juice_bottle 7 prior 86.293 142 86.496 89 86.321 5 75.159
+juice_bottle 7 mean 87.346 142 86.496 89 87.241 5 75.159
+juice_bottle 7 network 87.315 142 86.496 89 87.214 5 75.159
+juice_bottle 7 agree 87.315 142 86.496 89 87.214 5 75.159
+juice_bottle 7 change mean 6 0 0 0
+juice_bottle 7 change network 6 0 0 0
+juice_bottle 7 change agree 6 0 0 0
+juice_bottle 7 logical_mean prior 84.766
+juice_bottle 7 logical_mean mean 85.606
+juice_bottle 7 logical_mean network 85.573
+juice_bottle 7 logical_mean agree 85.573
+breakfast_box 42 inactive
+breakfast_box 7 inactive
+breakfast_box 42 prior 88.813 83 89.113 83 88.898 1 71.116
+breakfast_box 42 logical_mean prior 83.369
+breakfast_box 7 prior 87.362 83 88.998 82 87.755 1 68.846
+breakfast_box 7 logical_mean prior 81.299
+screw_bag 42 inactive
+screw_bag 7 inactive
+screw_bag 42 prior 96.331 137 85.724 78 96.117 1 77.202
+screw_bag 42 logical_mean prior 86.837
+screw_bag 7 prior 96.393 137 85.850 78 96.180 1 76.769
+screw_bag 7 logical_mean prior 87.315
+pushpins 42 inactive
+pushpins 7 inactive
+pushpins 42 prior 86.732 91 85.065 81 86.708 0 80.242
+pushpins 42 logical_mean prior 83.500
+pushpins 7 prior 86.828 91 85.272 81 86.804 0 80.441
+pushpins 7 logical_mean prior 83.630
+splicing_connectors 42 inactive
+splicing_connectors 7 inactive
+splicing_connectors 42 prior 92.495 108 88.341 83 92.268 0 73.268
+splicing_connectors 42 logical_mean prior 82.682
+splicing_connectors 7 prior 92.504 108 88.528 83 92.286 0 73.169
+splicing_connectors 7 logical_mean prior 82.679
