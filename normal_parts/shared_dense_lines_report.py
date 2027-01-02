@@ -15,7 +15,7 @@ from .shared_palette_refine_report import load_prior, unpack
 from .shared_rimloss import Footprint
 
 
-def evaluate(root, archives):
+def prepare(root):
     train = list(map(read, sorted(root.glob("train/good/*.png"))[:96]))
     valid = list(map(read, sorted(root.glob("validation/good/*.png"))))
     test = sorted(root.glob("test/*/*.png"))
@@ -32,22 +32,33 @@ def evaluate(root, archives):
     rows = list(extract(train + valid, depth, width))
     rows.extend(extract(map(read, test), depth, width))
 
+    return train, valid, test, width, depth, rows
+
+
+def evaluate(root, archives, extension=None):
+    train, valid, test, width, depth, rows = prepare(root)
+    review = extension(train, valid, test, width, depth) if extension else None
+
     def gray(i):
         return cv.cvtColor(read(test[i]), cv.COLOR_BGR2GRAY)
 
     for seed, path in archives:
         archive = load_prior(path)
         prior = [
-            unpack(archive[root.name, seed, str(p.relative_to(root))], region.shape)
+            unpack(archive[root.name, seed, str(p.relative_to(root))], depth.shape)
             for p in test
         ]
         masks = {"prior": prior}
         for name, limit, changed, out in compare(
             rows, len(train), len(train) + len(valid), width, prior, gray, seed
         ):
-            yield f"{root.name} {seed} {name} width {width} limit {limit:.4f} replaced {changed}"
+            if review is None:
+                yield f"{root.name} {seed} {name} width {width} limit {limit:.4f} replaced {changed}"
             masks[name] = out
-        yield from report(root, seed, test, masks)
+        if review is not None:
+            yield from review(root, seed, masks["learned"])
+        else:
+            yield from report(root, seed, test, masks)
 
 
 if __name__ == "__main__":

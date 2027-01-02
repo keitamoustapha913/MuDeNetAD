@@ -46,18 +46,22 @@ class Pattern:
     offsets: np.ndarray
 
 
-def clusters(field, depth, width):
+def clusters(
+    field, depth, width, *, peak=0.105, amplitude=3, bands=BANDS, minimum=3, coherence=0
+):
     h, w = field.shape[:2]
     region = depth[SIDE // 2 :: STEP, SIDE // 2 :: STEP][:h, :w] > width
-    valid = (field[:, :, 2] > 0.105) & (field[:, :, 3] > 3) & region
-    for band in BANDS:
+    valid = (field[:, :, 2] > peak) & (field[:, :, 3] > amplitude) & region
+    for band in bands:
         active = valid & (abs(field[:, :, 0] - band) <= 0.5)
         _, labels, stats, _ = cv.connectedComponentsWithStats(active.astype("B"))
-        for j in np.flatnonzero(stats[1:, 4] >= 3) + 1:
+        for j in np.flatnonzero(stats[1:, 4] >= minimum) + 1:
             y, x = np.where(labels == j)
             samples = field[y, x]
             # Opposite directions describe the same axis.
             direction = np.exp(2j * samples[:, 1]).mean()
+            if abs(direction) < coherence:
+                continue
             angle = np.angle(direction) / 2
             u = np.array([np.cos(angle), np.sin(angle)])
             axes = np.array([u, [-u[1], u[0]]])

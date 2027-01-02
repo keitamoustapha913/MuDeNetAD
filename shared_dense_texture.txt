@@ -1,0 +1,62 @@
+screw_bag 42 spacing changed [326, 336]
+screw_bag 42 frequent changed [28, 47, 59, 91, 151, 171, 176, 177, 184, 231, 235, 269, 270, 271, 289, 335, 338]
+screw_bag 42 all changed [335]
+screw_bag 42 global changed []
+screw_bag 42 per_band changed [335, 338]
+screw_bag 42 confirmed changed [335]
+screw_bag 42 prior logical hits 130 alarms 1 mean 77.349 pooled 93.186
+screw_bag 42 prior structural hits 55 alarms 1 mean 47.185 pooled 65.996
+screw_bag 42 prior combined hits 185 alarms 1 mean 66.055 pooled 92.644
+screw_bag 42 spacing logical hits 130 alarms 1 mean 77.349 pooled 93.186
+screw_bag 42 spacing structural hits 57 alarms 1 mean 49.241 pooled 68.273
+screw_bag 42 spacing combined hits 187 alarms 1 mean 66.824 pooled 92.680
+screw_bag 42 frequent logical hits 128 alarms 5 mean 73.325 pooled 91.703
+screw_bag 42 frequent structural hits 56 alarms 5 mean 46.232 pooled 58.141
+screw_bag 42 frequent combined hits 184 alarms 5 mean 63.180 pooled 91.072
+screw_bag 42 all logical hits 130 alarms 1 mean 77.349 pooled 93.186
+screw_bag 42 all structural hits 58 alarms 1 mean 49.906 pooled 69.995
+screw_bag 42 all combined hits 188 alarms 1 mean 67.074 pooled 92.723
+screw_bag 42 global logical hits 130 alarms 1 mean 77.349 pooled 93.186
+screw_bag 42 global structural hits 57 alarms 1 mean 49.241 pooled 68.273
+screw_bag 42 global combined hits 187 alarms 1 mean 66.824 pooled 92.680
+screw_bag 42 per_band logical hits 130 alarms 1 mean 77.349 pooled 93.186
+screw_bag 42 per_band structural hits 57 alarms 1 mean 49.066 pooled 68.324
+screw_bag 42 per_band combined hits 187 alarms 1 mean 66.759 pooled 92.681
+screw_bag 42 confirmed logical hits 130 alarms 1 mean 77.349 pooled 93.186
+screw_bag 42 confirmed structural hits 58 alarms 1 mean 49.906 pooled 69.995
+screw_bag 42 confirmed combined hits 188 alarms 1 mean 67.074 pooled 92.723
+screw_bag dim_only 17 global per_band confirmed [[], [335, 338], [335]]
+screw_bag dim_only 99 global per_band confirmed [[], [335, 338], [335]]
+screw_bag dim_only 123 global per_band confirmed [[], [335], [335]]
+screw_bag dim_only 1 global per_band confirmed [[], [335], [335]]
+screw_bag dim_only 2 global per_band confirmed [[], [335], [335]]
+screw_bag dim_only 3 global per_band confirmed [[], [335], [335]]
+screw_bag dim_only 4 global per_band confirmed [[], [335], [335]]
+screw_bag dim_only 5 global per_band confirmed [[], [335, 338], [335]]
+screw_bag 7 spacing changed [326, 336]
+screw_bag 7 frequent changed [28, 47, 59, 91, 151, 171, 176, 177, 184, 231, 235, 269, 270, 271, 289, 335, 338]
+screw_bag 7 all changed [335]
+screw_bag 7 global changed []
+screw_bag 7 per_band changed [335, 338]
+screw_bag 7 confirmed changed [335]
+screw_bag 7 prior logical hits 117 alarms 2 mean 70.236 pooled 92.856
+screw_bag 7 prior structural hits 52 alarms 2 mean 44.625 pooled 60.419
+screw_bag 7 prior combined hits 169 alarms 2 mean 60.647 pooled 92.169
+screw_bag 7 spacing logical hits 117 alarms 2 mean 70.236 pooled 92.856
+screw_bag 7 spacing structural hits 54 alarms 2 mean 46.680 pooled 62.632
+screw_bag 7 spacing combined hits 171 alarms 2 mean 61.416 pooled 92.205
+screw_bag 7 frequent logical hits 116 alarms 6 mean 67.088 pooled 91.474
+screw_bag 7 frequent structural hits 53 alarms 6 mean 43.669 pooled 53.455
+screw_bag 7 frequent combined hits 169 alarms 6 mean 58.319 pooled 90.681
+screw_bag 7 all logical hits 117 alarms 2 mean 70.236 pooled 92.856
+screw_bag 7 all structural hits 55 alarms 2 mean 47.346 pooled 64.138
+screw_bag 7 all combined hits 172 alarms 2 mean 61.665 pooled 92.249
+screw_bag 7 global logical hits 117 alarms 2 mean 70.236 pooled 92.856
+screw_bag 7 global structural hits 54 alarms 2 mean 46.680 pooled 62.632
+screw_bag 7 global combined hits 171 alarms 2 mean 61.416 pooled 92.205
+screw_bag 7 per_band logical hits 117 alarms 2 mean 70.236 pooled 92.856
+screw_bag 7 per_band structural hits 54 alarms 2 mean 46.504 pooled 62.676
+screw_bag 7 per_band combined hits 171 alarms 2 mean 61.350 pooled 92.206
+screw_bag 7 confirmed logical hits 117 alarms 2 mean 70.236 pooled 92.856
+screw_bag 7 confirmed structural hits 55 alarms 2 mean 47.346 pooled 64.138
+screw_bag 7 confirmed combined hits 172 alarms 2 mean 61.665 pooled 92.249
