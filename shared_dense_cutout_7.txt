@@ -1,0 +1,36 @@
+juice_bottle 7 count 13 unstable
+breakfast_box 7 count 20 unstable
+screw_bag 7 inventory [0, 2, 0, 2] agreement (96, 59)
+screw_bag 7 coverage logical hits 1 alarms 2 mean 0.031 pooled 0.086
+screw_bag 7 coverage structural hits 7 alarms 2 mean 4.238 pooled 13.664
+screw_bag 7 coverage combined hits 8 alarms 2 mean 1.606 pooled 0.585
+screw_bag 7 raw validation alarms 1 test decisions [286, 16, 13, 26]
+screw_bag 7 raw logical hits 50 alarms 2 mean 33.551 pooled 81.334
+screw_bag 7 raw structural hits 12 alarms 2 mean 4.799 pooled 4.392
+screw_bag 7 raw combined hits 62 alarms 2 mean 22.785 pooled 75.752
+screw_bag 7 single limit 6.0681 replaced [195, 276, 277, 278, 284, 286, 287, 291, 298, 300, 302, 303, 305, 306, 307, 309, 310, 312, 313, 314, 315, 316, 317, 320, 332, 333]
+screw_bag 7 single logical hits 50 alarms 2 mean 32.850 pooled 80.043
+screw_bag 7 single structural hits 31 alarms 2 mean 22.016 pooled 19.041
+screw_bag 7 single combined hits 81 alarms 2 mean 28.793 pooled 77.864
+screw_bag 7 single_guard limit 6.0681 replaced [195, 276, 277, 278, 284, 286, 287, 291, 298, 300, 302, 303, 305, 306, 307, 309, 310, 312, 313, 314, 315, 316, 317, 320, 332, 333]
+screw_bag 7 single_guard logical hits 50 alarms 2 mean 32.850 pooled 80.043
+screw_bag 7 single_guard structural hits 31 alarms 2 mean 22.016 pooled 19.041
+screw_bag 7 single_guard combined hits 81 alarms 2 mean 28.793 pooled 77.864
+screw_bag 7 average limit 4.9034 replaced [195, 276, 277, 278, 284, 286, 287, 291, 298, 300, 302, 303, 305, 306, 307, 309, 310, 312, 313, 314, 315, 316, 317, 320, 330, 332, 333]
+screw_bag 7 average logical hits 50 alarms 2 mean 32.850 pooled 80.043
+screw_bag 7 average structural hits 32 alarms 2 mean 22.316 pooled 19.092
+screw_bag 7 average combined hits 82 alarms 2 mean 28.906 pooled 77.853
+screw_bag 7 average_guard limit 4.9034 replaced [195, 275, 276, 277, 278, 284, 286, 287, 291, 298, 300, 302, 303, 305, 306, 307, 309, 310, 312, 313, 314, 315, 316, 317, 320, 330, 332, 333]
+screw_bag 7 average_guard logical hits 50 alarms 2 mean 32.850 pooled 80.043
+screw_bag 7 average_guard structural hits 32 alarms 2 mean 22.716 pooled 27.093
+screw_bag 7 average_guard combined hits 82 alarms 2 mean 29.056 pooled 78.690
+screw_bag 7 positive limit 0.0000 replaced [195, 275, 276, 277, 278, 284, 286, 287, 291, 298, 300, 302, 303, 305, 306, 307, 309, 310, 312, 313, 314, 315, 316, 317, 320, 330, 332, 333]
+screw_bag 7 positive logical hits 50 alarms 2 mean 32.850 pooled 80.043
+screw_bag 7 positive structural hits 32 alarms 2 mean 24.289 pooled 27.412
+screw_bag 7 positive combined hits 82 alarms 2 mean 29.645 pooled 78.756
+screw_bag 7 relaxed limit -2.0000 replaced [195, 275, 276, 277, 278, 284, 286, 287, 291, 298, 300, 302, 303, 305, 306, 307, 309, 310, 312, 313, 314, 315, 316, 317, 320, 330, 332, 333]
+screw_bag 7 relaxed logical hits 50 alarms 2 mean 32.850 pooled 80.043
+screw_bag 7 relaxed structural hits 32 alarms 2 mean 24.059 pooled 27.526
+screw_bag 7 relaxed combined hits 82 alarms 2 mean 29.558 pooled 78.745
+pushpins 7 count 4 unstable
+splicing_connectors 7 count 2 unstable

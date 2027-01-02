@@ -187,6 +187,8 @@ The [recount study](SHARED_DENSE_RECOUNT.md) trained a second network to recogni
 
 The [color review](SHARED_DENSE_REPAIR.md) used simulated tints and healthy color distributions to find stains. Physical screw bag hits rose from 12 / 12 to 26 / 24 of 82. The neural score alone found one more damaged bag per run than raw color distance. Calibrating on all remaining healthy training photos eliminated a new healthy alarm on the development benchmark. The main inspector stayed unchanged.
 
+The [damage classifier](SHARED_DENSE_CORRUPTION.md) learned from artificial holes in healthy components. Averaging three classifiers and checking identity uncertainty raised physical screw bag hits to 35 / 32 of 82 without new healthy alarms. The 516 of 531 damaged pixels covered on bag 016 came with a large rectangle. A separate [segmentation study](SHARED_DENSE_CUTOUT.md) used the simulated holes to train a pixel classifier. Mean structural Dice rose from 25.020 / 22.716% to 27.113 / 24.289% with no change in detection counts. These results belong to the experimental inspector.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.

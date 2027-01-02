@@ -32,7 +32,7 @@ def masks(images, base, mix, review, k, points, prob, pred):
             yield prior
 
 
-def evaluate(root, cols, train, review_raw=None):
+def evaluate(root, cols, train, review_raw=None, seeds=(42, 7)):
     paths = sorted(root.glob("train/good/*.png"))[: len(train)]
     valid = sorted(root.glob("validation/good/*.png"))
     nt = len(paths)
@@ -40,7 +40,7 @@ def evaluate(root, cols, train, review_raw=None):
     x, v = occ.gray(paths), occ.gray(valid)
     _, w, n = occ.discover(x)
     k = w.shape[-1]
-    for seed in [42, 7]:
+    for seed in seeds:
         name = f"{root.name} {seed}"
         net = occ.train(x, w, n, seed)
         a, _ = occ.scan(x, net, k)
