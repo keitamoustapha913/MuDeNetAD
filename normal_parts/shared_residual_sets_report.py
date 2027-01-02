@@ -16,7 +16,15 @@ from .shared_pigment_report import recount
 from .shared_residual_sets import Residual
 
 
-def run(roots, extension=None, audit=None, review=None, combine=None, capture=None):
+def run(
+    roots,
+    extension=None,
+    audit=None,
+    review=None,
+    combine=None,
+    capture=None,
+    compact_controls=False,
+):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Provide five distinct roots")
     for root in roots:
@@ -75,7 +83,8 @@ def run(roots, extension=None, audit=None, review=None, combine=None, capture=No
             rows = {}
             for path, s, pts in zip(paths, cc, xy, strict=True):
                 image = read(path)
-                prior = model.options(image, s, pts, k, aa, pp, region)["complete"]
+                compact = model.options(image, s, pts, k, aa, pp, region)
+                prior = compact["complete"]
                 masks = rest.options(image, pts[:n].numpy(), prior)
                 if extension:
                     masks = study.options(image, pts[:n].numpy(), masks["complete"])
@@ -88,6 +97,8 @@ def run(roots, extension=None, audit=None, review=None, combine=None, capture=No
                         masks["complete"],
                     )
                     masks = combine(masks, reviewed) if combine else reviewed
+                if compact_controls:
+                    masks = dict(masks, count=compact["prior"], mix=compact["complete"])
                 if capture is not None:
                     capture(prefix, path, masks)
                 g = path.parent.name

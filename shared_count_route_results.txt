@@ -1,0 +1,74 @@
+juice_bottle net42 active 0
+juice_bottle net42 regional 39.749 102 16.822 44 37.455 11 46.075
+juice_bottle net42 regional change 40 0 1049073 0 0 0
+juice_bottle net42 inventory_first 39.749 102 16.822 44 37.455 11 46.075
+juice_bottle net42 inventory_first change 40 0 1049073 0 0 0
+juice_bottle net7 active 0
+juice_bottle net7 regional 49.180 106 22.828 54 45.906 11 51.392
+juice_bottle net7 regional change 36 0 1026786 0 0 0
+juice_bottle net7 inventory_first 49.180 106 22.828 54 45.906 11 51.392
+juice_bottle net7 inventory_first change 36 0 1026786 0 0 0
+breakfast_box net42 active 0
+breakfast_box net42 regional 43.036 46 11.081 17 34.590 2 28.452
+breakfast_box net42 regional change 37 0 1608374 0 0 0
+breakfast_box net42 inventory_first 43.036 46 11.081 17 34.590 2 28.452
+breakfast_box net42 inventory_first change 37 0 1608374 0 0 0
+breakfast_box net7 active 0
+breakfast_box net7 regional 49.565 41 8.540 17 39.982 3 28.515
+breakfast_box net7 regional change 42 0 1746368 0 0 0
+breakfast_box net7 inventory_first 49.565 41 8.540 17 39.982 3 28.515
+breakfast_box net7 inventory_first change 42 0 1746368 0 0 0
+screw_bag net42 active 1
+screw_bag net42 regional 4.741 18 6.436 14 4.935 7 1.343
+screw_bag net42 regional change 119 0 5418854 0 0 0
+screw_bag net42 count 30.960 38 5.652 17 28.251 7 12.856
+screw_bag net42 count change 119 20 5418854 1016910 0 0
+screw_bag net42 mix 78.134 56 5.281 17 72.048 7 33.141
+screw_bag net42 mix change 119 38 5418854 3881782 0 0
+screw_bag net42 prior 88.909 64 5.281 17 82.595 7 40.126
+screw_bag net42 prior change 119 46 5418854 4825618 0 0
+screw_bag net42 baseline 90.345 116 5.785 18 84.346 8 67.942
+screw_bag net42 baseline change 119 98 5418854 4970966 0 1
+screw_bag net42 regional_first 75.692 111 7.449 22 71.585 8 55.422
+screw_bag net42 regional_first change 119 93 5418854 4953108 0 1
+screw_bag net42 inventory_only 90.675 115 13.572 15 89.781 1 67.921
+screw_bag net42 inventory_only change 119 98 5418854 4970966 1 1
+screw_bag net42 inventory_first 90.345 116 8.758 25 86.217 8 67.942
+screw_bag net42 inventory_first change 119 98 5418854 4970966 0 1
+screw_bag net7 active 1
+screw_bag net7 regional 7.034 12 5.472 12 6.930 10 1.370
+screw_bag net7 regional change 125 0 5724353 0 0 0
+screw_bag net7 count 30.240 33 5.206 14 28.029 10 12.089
+screw_bag net7 count change 125 21 5724353 934418 0 0
+screw_bag net7 mix 76.270 51 5.007 14 71.385 10 31.214
+screw_bag net7 mix change 125 39 5724353 3754831 0 0
+screw_bag net7 prior 87.843 61 5.007 14 82.824 10 38.712
+screw_bag net7 prior change 125 49 5724353 4968270 0 0
+screw_bag net7 baseline 89.221 116 5.424 16 84.304 10 67.232
+screw_bag net7 baseline change 125 104 5724353 5120392 0 0
+screw_bag net7 regional_first 80.597 109 6.693 23 76.579 10 58.036
+screw_bag net7 regional_first change 125 97 5724353 5098557 0 0
+screw_bag net7 inventory_only 89.669 115 13.582 15 88.763 0 67.163
+screw_bag net7 inventory_only change 125 104 5724353 5120392 1 0
+screw_bag net7 inventory_first 89.221 116 7.196 24 85.293 10 67.232
+screw_bag net7 inventory_first change 125 104 5724353 5120392 0 0
+pushpins net42 active 0
+pushpins net42 regional 21.623 72 0.584 32 19.201 33 14.976
+pushpins net42 regional change 19 0 271288 0 0 0
+pushpins net42 inventory_first 21.623 72 0.584 32 19.201 33 14.976
+pushpins net42 inventory_first change 19 0 271288 0 0 0
+pushpins net7 active 0
+pushpins net7 regional 18.837 75 0.336 29 17.110 64 15.923
+pushpins net7 regional change 16 0 241596 0 0 0
+pushpins net7 inventory_first 18.837 75 0.336 29 17.110 64 15.923
+pushpins net7 inventory_first change 16 0 241596 0 0 0
+splicing_connectors net42 active 0
+splicing_connectors net42 regional 28.323 51 6.295 22 27.296 29 16.253
+splicing_connectors net42 regional change 57 0 959932 0 0 0
+splicing_connectors net42 inventory_first 28.323 51 6.295 22 27.296 29 16.253
+splicing_connectors net42 inventory_first change 57 0 959932 0 0 0
+splicing_connectors net7 active 0
+splicing_connectors net7 regional 28.883 45 5.265 21 27.536 22 15.333
+splicing_connectors net7 regional change 63 0 1098966 0 0 0
+splicing_connectors net7 inventory_first 28.883 45 5.265 21 27.536 22 15.333
+splicing_connectors net7 inventory_first change 63 0 1098966 0 0 0

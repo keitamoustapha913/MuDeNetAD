@@ -35,6 +35,8 @@ A photo escapes the miss count if even one highlighted pixel is correct. The str
 
 ### Experiments toward learning more of the inspection rules
 
+The [counting comparison](SHARED_COUNT_ROUTE.md) found that only screw bags qualified for the earlier individual part inventory. Giving it priority recovered 98 / 104 logical misses over regional composition. Adding the regional fallback to the inventory alone yielded just one extra logical hit per run at the cost of 7 / 10 healthy alarms. The inventory alone had better pooled Dice.
+
 The [regional composition study](SHARED_REGIONAL_TALLY.md) evaluated every photo independently of the earlier alarm. Regional matching with learned material outlines touched 91 / 87 additional logical defects and raised 33 / 64 additional healthy alarms. Most of the gain came from pushpins. Broad masks lowered logical Dice on bottles and breakfast boxes.
 
 The [pixel error audit](SHARED_FINE_MARGIN.md) found that the experimental photo alarm excludes enough defect pixels to put 10 / 11 of the 15 targets out of reach, even with perfect outlines on alerted photos. Harder healthy examples helped some structural outlines but reduced recall. These limits apply only to the experimental branch.
