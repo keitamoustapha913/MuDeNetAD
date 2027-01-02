@@ -1,0 +1,12 @@
+42 erased peak 480 115 19.961
+42 erased average 480 424 69.809
+42 erased joint 480 417 68.768
+42 held peak 1056 0 1055 250 19.672
+42 held average 1056 0 1055 915 68.772
+42 held joint 1056 0 1055 900 67.731
+7 erased peak 480 21 3.665
+7 erased average 480 385 65.349
+7 erased joint 480 396 67.185
+7 held peak 1056 0 1054 66 5.138
+7 held average 1056 0 1054 850 65.736
+7 held joint 1056 0 1054 867 66.947
