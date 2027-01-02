@@ -1,0 +1,56 @@
+juice_bottle 42 count 13 unstable
+juice_bottle 7 count 13 unstable
+breakfast_box 42 count 20 unstable
+breakfast_box 7 count 20 unstable
+screw_bag 42 inventory [2, 0, 2, 0] agreement (96, 58)
+screw_bag 42 coverage logical hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 42 coverage structural hits 6 alarms 0 mean 4.381 pooled 11.879
+screw_bag 42 coverage combined hits 6 alarms 0 mean 1.640 pooled 0.273
+screw_bag 42 raw validation alarms 4 test decisions [283, 16, 15, 27]
+screw_bag 42 raw logical hits 51 alarms 0 mean 33.579 pooled 81.484
+screw_bag 42 raw structural hits 12 alarms 0 mean 4.952 pooled 2.649
+screw_bag 42 raw combined hits 63 alarms 0 mean 22.860 pooled 75.505
+screw_bag 42 obscured_raw limit 4003.5049 replaced [195, 276, 300, 302, 303, 305, 307, 309, 313, 315, 316, 317, 320, 332, 333]
+screw_bag 42 obscured_raw logical hits 51 alarms 0 mean 32.877 pooled 80.192
+screw_bag 42 obscured_raw structural hits 24 alarms 0 mean 17.720 pooled 12.319
+screw_bag 42 obscured_raw combined hits 75 alarms 0 mean 27.202 pooled 76.898
+screw_bag 42 obscured_neural limit 2476.3388 replaced [195, 276, 300, 302, 303, 305, 307, 309, 310, 312, 313, 314, 315, 316, 320, 332, 333]
+screw_bag 42 obscured_neural logical hits 51 alarms 0 mean 32.877 pooled 80.192
+screw_bag 42 obscured_neural structural hits 25 alarms 0 mean 19.696 pooled 15.961
+screw_bag 42 obscured_neural combined hits 76 alarms 0 mean 27.942 pooled 77.731
+screw_bag 42 obscured_complete limit 2476.3388 replaced [195, 276, 300, 302, 303, 305, 307, 309, 310, 312, 313, 314, 315, 316, 317, 320, 332, 333]
+screw_bag 42 obscured_complete logical hits 51 alarms 0 mean 32.877 pooled 80.192
+screw_bag 42 obscured_complete structural hits 26 alarms 0 mean 20.670 pooled 16.141
+screw_bag 42 obscured_complete combined hits 77 alarms 0 mean 28.307 pooled 77.735
+screw_bag 42 joint_complete limit 2476.3388 replaced [195, 241, 275, 276, 291, 300, 302, 303, 305, 307, 309, 310, 312, 313, 314, 315, 316, 317, 320, 332, 333]
+screw_bag 42 joint_complete logical hits 51 alarms 0 mean 32.200 pooled 78.927
+screw_bag 42 joint_complete structural hits 25 alarms 0 mean 21.156 pooled 37.009
+screw_bag 42 joint_complete combined hits 76 alarms 0 mean 28.065 pooled 78.205
+screw_bag 7 inventory [0, 2, 0, 2] agreement (96, 59)
+screw_bag 7 coverage logical hits 1 alarms 2 mean 0.031 pooled 0.086
+screw_bag 7 coverage structural hits 7 alarms 2 mean 4.238 pooled 13.664
+screw_bag 7 coverage combined hits 8 alarms 2 mean 1.606 pooled 0.585
+screw_bag 7 raw validation alarms 1 test decisions [286, 16, 13, 26]
+screw_bag 7 raw logical hits 50 alarms 2 mean 33.551 pooled 81.334
+screw_bag 7 raw structural hits 12 alarms 2 mean 4.799 pooled 4.392
+screw_bag 7 raw combined hits 62 alarms 2 mean 22.785 pooled 75.752
+screw_bag 7 obscured_raw limit 4003.5049 replaced [195, 276, 300, 302, 303, 305, 307, 309, 313, 315, 316, 317, 320, 332, 333]
+screw_bag 7 obscured_raw logical hits 50 alarms 2 mean 32.850 pooled 80.043
+screw_bag 7 obscured_raw structural hits 22 alarms 2 mean 16.177 pooled 13.546
+screw_bag 7 obscured_raw combined hits 72 alarms 2 mean 26.607 pooled 77.087
+screw_bag 7 obscured_neural limit 2470.1949 replaced [195, 276, 300, 302, 303, 305, 307, 309, 310, 312, 313, 314, 315, 316, 320, 332, 333]
+screw_bag 7 obscured_neural logical hits 50 alarms 2 mean 32.850 pooled 80.043
+screw_bag 7 obscured_neural structural hits 23 alarms 2 mean 18.152 pooled 17.956
+screw_bag 7 obscured_neural combined hits 73 alarms 2 mean 27.347 pooled 77.925
+screw_bag 7 obscured_complete limit 2470.1949 replaced [195, 276, 300, 302, 303, 305, 307, 309, 310, 312, 313, 314, 315, 316, 317, 320, 332, 333]
+screw_bag 7 obscured_complete logical hits 50 alarms 2 mean 32.850 pooled 80.043
+screw_bag 7 obscured_complete structural hits 24 alarms 2 mean 19.127 pooled 18.152
+screw_bag 7 obscured_complete combined hits 74 alarms 2 mean 27.711 pooled 77.928
+screw_bag 7 joint_complete limit 2470.1949 replaced [195, 235, 241, 275, 276, 300, 302, 303, 305, 307, 309, 310, 312, 313, 314, 315, 316, 317, 320, 332, 333]
+screw_bag 7 joint_complete logical hits 50 alarms 2 mean 31.504 pooled 77.452
+screw_bag 7 joint_complete structural hits 23 alarms 2 mean 19.124 pooled 26.014
+screw_bag 7 joint_complete combined hits 73 alarms 2 mean 26.869 pooled 76.202
+pushpins 42 count 4 unstable
+pushpins 7 count 4 unstable
+splicing_connectors 42 count 2 unstable
+splicing_connectors 7 count 2 unstable

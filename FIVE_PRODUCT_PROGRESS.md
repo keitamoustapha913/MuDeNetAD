@@ -185,6 +185,8 @@ The [moving inventory study](SHARED_DENSE_MOBILE.md) taught a network to recogni
 
 The [recount study](SHARED_DENSE_RECOUNT.md) trained a second network to recognize partially hidden parts. Compared with intact training, structural Dice rose from 2.910 / 6.108% to 4.410 / 7.587% on screw bags. The change came from two photos and one photo respectively. Logical Dice stayed just above 80% in both runs. The main inspector stayed unchanged.
 
+The [color review](SHARED_DENSE_REPAIR.md) used simulated tints and healthy color distributions to find stains. Physical screw bag hits rose from 12 / 12 to 26 / 24 of 82. The neural score alone found one more damaged bag per run than raw color distance. Calibrating on all remaining healthy training photos eliminated a new healthy alarm on the development benchmark. The main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
