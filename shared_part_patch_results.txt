@@ -1,0 +1,67 @@
+juice_bottle pair None
+breakfast_box pair None
+screw_bag pair None
+pushpins pair None
+splicing_connectors pair 9
+splicing_connectors 42 parts 192 calibration 646 direct 13.44268 adjusted 11.99621 bright 240.44444
+splicing_connectors 42 adjusted test/structural_anomalies/006.png true 372 predicted 92 correct 0
+splicing_connectors 42 combined test/structural_anomalies/006.png true 372 predicted 92 correct 0
+splicing_connectors 42 bright test/structural_anomalies/013.png true 1572 predicted 209 correct 209
+splicing_connectors 42 union test/structural_anomalies/013.png true 1572 predicted 209 correct 209
+splicing_connectors 42 combined test/structural_anomalies/013.png true 1572 predicted 209 correct 209
+splicing_connectors 42 bright test/structural_anomalies/022.png true 2308 predicted 283 correct 283
+splicing_connectors 42 union test/structural_anomalies/022.png true 2308 predicted 283 correct 283
+splicing_connectors 42 combined test/structural_anomalies/022.png true 2308 predicted 283 correct 283
+splicing_connectors 42 direct test/structural_anomalies/036.png true 190 predicted 212 correct 139
+splicing_connectors 42 adjusted test/structural_anomalies/036.png true 190 predicted 228 correct 148
+splicing_connectors 42 union test/structural_anomalies/036.png true 190 predicted 212 correct 139
+splicing_connectors 42 combined test/structural_anomalies/036.png true 190 predicted 228 correct 148
+splicing_connectors 42 prior logical_anomalies hits 108 alarms 0 mean 75.264 pooled 91.390
+splicing_connectors 42 prior structural_anomalies hits 62 alarms 0 mean 52.031 pooled 86.288
+splicing_connectors 42 prior combined hits 170 alarms 0 mean 65.032 pooled 91.108
+splicing_connectors 42 direct logical_anomalies hits 108 alarms 0 mean 75.264 pooled 91.390
+splicing_connectors 42 direct structural_anomalies hits 63 alarms 0 mean 52.844 pooled 86.306
+splicing_connectors 42 direct combined hits 171 alarms 0 mean 65.390 pooled 91.109
+splicing_connectors 42 adjusted logical_anomalies hits 108 alarms 0 mean 75.264 pooled 91.390
+splicing_connectors 42 adjusted structural_anomalies hits 63 alarms 0 mean 52.864 pooled 86.291
+splicing_connectors 42 adjusted combined hits 171 alarms 0 mean 65.399 pooled 91.108
+splicing_connectors 42 bright logical_anomalies hits 108 alarms 0 mean 75.264 pooled 91.390
+splicing_connectors 42 bright structural_anomalies hits 64 alarms 0 mean 52.564 pooled 86.397
+splicing_connectors 42 bright combined hits 172 alarms 0 mean 65.267 pooled 91.114
+splicing_connectors 42 union logical_anomalies hits 108 alarms 0 mean 75.264 pooled 91.390
+splicing_connectors 42 union structural_anomalies hits 65 alarms 0 mean 53.378 pooled 86.416
+splicing_connectors 42 union combined hits 173 alarms 0 mean 65.625 pooled 91.115
+splicing_connectors 42 combined logical_anomalies hits 108 alarms 0 mean 75.264 pooled 91.390
+splicing_connectors 42 combined structural_anomalies hits 65 alarms 0 mean 53.397 pooled 86.401
+splicing_connectors 42 combined combined hits 173 alarms 0 mean 65.634 pooled 91.114
+splicing_connectors 7 parts 188 calibration 646 direct 11.69275 adjusted 9.01991 bright 243.66667
+splicing_connectors 7 adjusted test/structural_anomalies/013.png true 1572 predicted 161 correct 161
+splicing_connectors 7 bright test/structural_anomalies/013.png true 1572 predicted 191 correct 191
+splicing_connectors 7 union test/structural_anomalies/013.png true 1572 predicted 191 correct 191
+splicing_connectors 7 combined test/structural_anomalies/013.png true 1572 predicted 316 correct 316
+splicing_connectors 7 direct test/structural_anomalies/033.png true 865 predicted 542 correct 521
+splicing_connectors 7 adjusted test/structural_anomalies/033.png true 865 predicted 623 correct 617
+splicing_connectors 7 union test/structural_anomalies/033.png true 865 predicted 542 correct 521
+splicing_connectors 7 combined test/structural_anomalies/033.png true 865 predicted 623 correct 617
+splicing_connectors 7 direct test/structural_anomalies/036.png true 190 predicted 245 correct 157
+splicing_connectors 7 adjusted test/structural_anomalies/036.png true 190 predicted 273 correct 163
+splicing_connectors 7 union test/structural_anomalies/036.png true 190 predicted 245 correct 157
+splicing_connectors 7 combined test/structural_anomalies/036.png true 190 predicted 273 correct 163
+splicing_connectors 7 prior logical_anomalies hits 108 alarms 2 mean 75.255 pooled 91.402
+splicing_connectors 7 prior structural_anomalies hits 63 alarms 2 mean 51.754 pooled 85.234
+splicing_connectors 7 prior combined hits 171 alarms 2 mean 64.905 pooled 91.082
+splicing_connectors 7 direct logical_anomalies hits 108 alarms 2 mean 75.255 pooled 91.402
+splicing_connectors 7 direct structural_anomalies hits 65 alarms 2 mean 53.475 pooled 85.368
+splicing_connectors 7 direct combined hits 173 alarms 2 mean 65.662 pooled 91.089
+splicing_connectors 7 adjusted logical_anomalies hits 108 alarms 2 mean 75.255 pooled 91.402
+splicing_connectors 7 adjusted structural_anomalies hits 66 alarms 2 mean 53.777 pooled 85.425
+splicing_connectors 7 adjusted combined hits 174 alarms 2 mean 65.795 pooled 91.092
+splicing_connectors 7 bright logical_anomalies hits 108 alarms 2 mean 75.255 pooled 91.402
+splicing_connectors 7 bright structural_anomalies hits 64 alarms 2 mean 52.009 pooled 85.277
+splicing_connectors 7 bright combined hits 172 alarms 2 mean 65.017 pooled 91.085
+splicing_connectors 7 union logical_anomalies hits 108 alarms 2 mean 75.255 pooled 91.402
+splicing_connectors 7 union structural_anomalies hits 66 alarms 2 mean 53.730 pooled 85.410
+splicing_connectors 7 union combined hits 174 alarms 2 mean 65.775 pooled 91.092
+splicing_connectors 7 combined logical_anomalies hits 108 alarms 2 mean 75.255 pooled 91.402
+splicing_connectors 7 combined structural_anomalies hits 66 alarms 2 mean 53.952 pooled 85.460
+splicing_connectors 7 combined combined hits 174 alarms 2 mean 65.873 pooled 91.094
