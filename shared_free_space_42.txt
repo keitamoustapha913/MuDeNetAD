@@ -1,0 +1,10 @@
+42 juice_bottle ineligible
+42 breakfast_box ineligible
+42 screw_bag prior 93.073 137 85.724 78 92.930 1 77.202 0 85.635 0 0
+42 screw_bag region 93.073 137 85.724 78 92.930 1 77.202 0 85.635 0 0
+42 screw_bag occupied 94.816 137 85.724 78 94.632 1 77.202 48 86.283 45 3
+42 screw_bag frame 93.937 137 85.724 78 93.779 1 77.202 48 85.949 46 2
+42 screw_bag joint 95.623 137 85.724 78 95.424 1 77.202 48 86.578 47 1
+42 screw_bag network 95.286 137 85.724 78 95.093 1 77.202 48 86.454 46 2
+42 pushpins ineligible
+42 splicing_connectors ineligible

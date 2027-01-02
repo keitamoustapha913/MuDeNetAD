@@ -113,6 +113,8 @@ The [pairing experiment](SHARED_SPLIT_PAIRS.md) showed that enlarging two alread
 
 The [inventory view study](SHARED_ROLE_VIEWS.md) removed a manual choice about how to recognize items. Both runs chose surface color and texture for breakfast boxes and brightness around each center plus size for screw bags. The same test ran on all five products. Only those two supplied stable inventories. The selected models reproduced the earlier inventory warning areas and overlaps on 616 test photos per run.
 
+The [free space study](SHARED_FREE_SPACE.md) improved the outline on 47 of 48 screw bags with broad inventory warnings in both runs. The inspector follows the bag and leaves out places already occupied by visible parts. One outline got slightly worse. All other products kept their previous results.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
@@ -121,7 +123,7 @@ The [inventory view study](SHARED_ROLE_VIEWS.md) removed a manual choice about h
 |---|---:|---:|
 | Juice bottle [42](shared_fragment_match_42.txt) / [7](shared_fragment_match_7.txt) | 84.708 / 84.766% | 76.484 / 75.159% |
 | Breakfast box [42](shared_surface_shapes_42.txt) / [7](shared_surface_shapes_7.txt) | 83.369 / 81.299% | 70.991 / 68.020% |
-| Screw bag [42](shared_thread_extent_42.txt) / [7](shared_thread_extent_7.txt) | 85.635 / 85.969% | 77.202 / 76.769% |
+| Screw bag [42](shared_free_space_42.txt) / [7](shared_free_space_7.txt) | 86.578 / 87.039% | 77.202 / 76.769% |
 | Pushpins [42](shared_curvature_42.txt) / [7](shared_curvature_7.txt) | 83.500 / 83.630% | 80.242 / 80.441% |
 | Splicing connectors [42](shared_tile_review_42.txt) / [7](shared_tile_review_7.txt) | 82.682 / 82.679% | 73.268 / 73.169% |
 
@@ -401,7 +403,7 @@ Each pair shows seeds 42 and 7. All five products exceeded 80% logical, 85% stru
 |---|---:|---:|---:|
 | Juice bottle | 86.892 / 86.293% | 86.685 / 86.496% | 86.868 / 86.321% |
 | Breakfast box | 88.813 / 87.362% | 89.110 / 88.983% | 88.898 / 87.751% |
-| Screw bag | 93.073 / 92.788% | 85.724 / 85.850% | 92.930 / 92.653% |
+| Screw bag | 95.623 / 95.639% | 85.724 / 85.850% | 95.424 / 95.442% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
 | Splicing connectors | 92.495 / 92.504% | 88.341 / 88.528% | 92.268 / 92.286% |
 
