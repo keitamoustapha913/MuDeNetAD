@@ -1,0 +1,12 @@
+42 hard shape 255 5 255 207 55.381
+42 soft shape 255 5 255 189 57.853
+42 hard network 255 7 255 210 68.517
+42 soft network 255 7 255 164 55.181
+42 hard joint 255 0 255 189 62.323
+42 soft joint 255 0 255 151 52.007
+7 hard shape 255 5 255 207 55.381
+7 soft shape 255 5 255 189 57.853
+7 hard network 255 0 255 207 65.854
+7 soft network 255 0 255 98 32.675
+7 hard joint 255 0 255 189 60.270
+7 soft joint 255 0 255 93 31.116
