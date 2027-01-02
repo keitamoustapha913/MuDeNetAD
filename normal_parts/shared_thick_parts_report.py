@@ -38,6 +38,8 @@ def evaluate(
     contact=None,
     surplus=None,
     study=None,
+    *,
+    capture=None,
 ):
     train = sorted(root.glob("train/good/*.png"))[:96]
     valid = sorted(root.glob("validation/good/*.png"))
@@ -215,6 +217,8 @@ def evaluate(
                             if proposal is not None
                             else prior_mask
                         )
+                if capture is not None:
+                    capture(seed, path, outputs)
                 add(rows[seed], label, truth, outputs)
     for seed, group in rows.items():
         prefix = f"{root.name} net{seed}"

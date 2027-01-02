@@ -391,6 +391,8 @@ The [wire tip study](SHARED_LINK_TIPS.md) compared the two ends of a connection 
 
 The [wire profile study](SHARED_LINK_PROFILE.md) predicted how each slice of a wire should look from neighboring slices and checked for loose material beside an intact wire. The standalone neural version located all 108 logical connector defects and 62 / 63 of 85 physical defects, up from 106 and 51 / 52. Healthy alarms stayed at 0 / 2. Structural Dice reached 82.668 / 80.688%. Averaging neighboring slices found one more damaged photo per run with slightly lower pooled overlap.
 
+The [part boundary study](SHARED_PART_BOUNDARY.md) refined 12 housing outlines and 12 lever outlines in each standalone connector run. Following visible edges worked better than the neural shift predictor. The detector learned where the lever material starts and used the spacing between repeated parts to size each warning. Pooled structural Dice rose to **86.288 / 85.234%**, meeting all three pooled connector targets in both runs. Mean structural Dice per damaged photo was 52.031 / 51.754%. Both runs still missed more than 20 damaged photos.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
