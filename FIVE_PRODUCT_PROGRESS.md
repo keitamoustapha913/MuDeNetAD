@@ -23,7 +23,9 @@ The [patch detector](SHARED_SURFACE_SWAP.md) learned by pasting small patches fr
 
 The [mixture and coverage checks](SHARED_SURFACE_PRESENCE.md) recovered all four remaining logical breakfast box misses in both runs. Three boxes lacked a recurring ingredient and one was underfilled. Both runs now highlight part of every logical breakfast box defect. Mean logical Dice per photo rose from 79.704 / 77.681% to 83.369 / 81.299%. Physical predictions and healthy alarms stayed unchanged.
 
-The [latest bottle study](SHARED_NESTED_MOTION.md) tracked the fruit picture separately from its frame. Both runs recovered all ten shifted icons and one displaced label without adding healthy alarms. The remaining 11 / 13 logical bottle misses all involve fill levels.
+The [label study](SHARED_NESTED_MOTION.md) tracked the fruit picture separately from its frame. Both runs recovered all ten shifted icons and one displaced label without adding healthy alarms. The remaining 11 / 13 logical bottle misses all involved fill levels.
+
+The [fill study](SHARED_MATERIAL_EDGE.md) learned where liquid usually starts by comparing healthy photos. Both runs now highlight part of all 142 logical bottle defects. Mean logical Dice per photo rose from 78.302 / 77.054% to 84.708 / 84.766%. If the entire scene moves too far, the inspector skips this check and can miss a genuine fill problem.
 
 ### What that means for each product
 
@@ -31,7 +33,7 @@ Imagine drawing around a defect with a marker. Dice measures how closely the dra
 
 | Product | What the inspector checks | Physical defects missed entirely |
 |---|---|---:|
-| Juice bottles | Does the fruit label match the drink, and are the labels in place? | 5–6 of 94 |
+| Juice bottles | Do the label, its position and the fill level look right? | 5–6 of 94 |
 | Breakfast boxes | Is each food in the right compartment, and is anything unusual mixed in? | 29–38 of 90 |
 | Screw bags | Are the right kinds and lengths of parts present in the right quantities? | 9 of 82 |
 | Pushpins | Are the pins in their expected places, and do they look intact? | 0 of 81 |
@@ -151,7 +153,7 @@ The [wire tip study](SHARED_LINK_TIPS.md) compared the two ends of a connection 
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
 
-The [surplus check](SHARED_SURPLUS.md) searches for extra elongated parts even when touching objects merge into one outline. It improved six / eight logical bag photos, including two / one complete misses. Mean logical Dice exceeds 80% across 561 photos. Three products remain below 80% individually.
+The [surplus check](SHARED_SURPLUS.md) searches for extra elongated parts even when touching objects merge into one outline. It improved six / eight logical bag photos, including two / one complete misses. Mean logical Dice exceeds 80% across 561 photos. At that stage three products were below 80% individually.
 
 The [previous inventory network](SHARED_ROLES.md) learned two groups for breakfast boxes and four for complete screw bags. Only 163 of 341 bag test photos had complete sets. The additional check still uses engineered shape measurements and thresholds. These results are retrospective. Generalization to unseen products remains open.
 
@@ -293,11 +295,11 @@ The [corner study](SHARED_CORNER.md) extended two incomplete tear outlines to ne
 
 ### Shared inspector results
 
-Each pair shows seeds 42 and 7. All five products exceeded 80% logical, 85% structural and 80% combined Dice. The smallest structural margins were 0.065 percentage points for pushpins and 0.139 for screw bags. The [surface network](SHARED_SCARS.md) learned simulated damage on 288 automatically located items. It recovered four and two previously missed breakfast boxes without adding healthy alarms. The [spatial support experiment](SHARED_DEPTH.md) replaced fixed circular weighting with a learned depth estimate and calibrated the outline using artificial damage. A median depth estimate performed just as well. The [group-specific comparison](SHARED_EXPERTS.md) recovered one more damaged box per run, on different photos. It also found part of a logical defect in the first run. The [independent endpoint study](SHARED_SHORTFALL.md) measured each shaft before using the pair relationship. It recovered 19 and 15 logical screw bag misses without adding healthy alarms. Mean logical Dice per bag rose from 58.996 / 59.814% to 67.668 / 66.476%. The [shaft pairing study](SHARED_PAIRING.md) learned which terminal appearances occur together. It recovered nine and seven more logical defects, raising mean logical Dice per bag to 73.385 / 70.724%. The [wire interruption study](SHARED_BREAKS.md) recovered 12 logical connector defects in each run and 10 and 9 physical defects. The [thin object study](SHARED_FILAMENTS.md) recovered three damaged breakfast boxes in the first run and one in the second. The [surface patch study](SHARED_SURFACE_SWAP.md) recovered three more damaged boxes per run without adding healthy alarms. The latest evaluation retrained the bottle checks and retained archived scores for the four other products after checking eligibility on healthy examples. Mean logical Dice per bottle rose from 71.985 / 70.737% to 78.302 / 77.054%.
+Each pair shows seeds 42 and 7. All five products exceeded 80% logical, 85% structural and 80% combined Dice. The smallest structural margins were 0.065 percentage points for pushpins and 0.139 for screw bags. The [surface network](SHARED_SCARS.md) learned simulated damage on 288 automatically located items. It recovered four and two previously missed breakfast boxes without adding healthy alarms. The [spatial support experiment](SHARED_DEPTH.md) replaced fixed circular weighting with a learned depth estimate and calibrated the outline using artificial damage. A median depth estimate performed just as well. The [group-specific comparison](SHARED_EXPERTS.md) recovered one more damaged box per run, on different photos. It also found part of a logical defect in the first run. The [independent endpoint study](SHARED_SHORTFALL.md) measured each shaft before using the pair relationship. It recovered 19 and 15 logical screw bag misses without adding healthy alarms. Mean logical Dice per bag rose from 58.996 / 59.814% to 67.668 / 66.476%. The [shaft pairing study](SHARED_PAIRING.md) learned which terminal appearances occur together. It recovered nine and seven more logical defects, raising mean logical Dice per bag to 73.385 / 70.724%. The [wire interruption study](SHARED_BREAKS.md) recovered 12 logical connector defects in each run and 10 and 9 physical defects. The [thin object study](SHARED_FILAMENTS.md) recovered three damaged breakfast boxes in the first run and one in the second. The [surface patch study](SHARED_SURFACE_SWAP.md) recovered three more damaged boxes per run without adding healthy alarms. The latest evaluation retrained the bottle checks and retained archived scores for the four other products after checking eligibility on healthy examples. The label and fill checks together raised mean logical Dice per bottle from 71.985 / 70.737% to 84.708 / 84.766%.
 
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
-| Juice bottle | 86.522 / 85.793% | 86.327 / 85.819% | 86.523 / 85.877% |
+| Juice bottle | 86.864 / 86.202% | 86.327 / 85.819% | 86.822 / 86.235% |
 | Breakfast box | 88.813 / 87.310% | 87.883 / 87.268% | 88.610 / 87.347% |
 | Screw bag | 92.460 / 91.540% | 85.139 / 85.218% | 92.319 / 91.416% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
@@ -309,7 +311,7 @@ Each entry counts photos with at least one correctly highlighted pixel in runs 4
 
 | Product | Logical hits | Physical damage hits | False alarms |
 |---|---:|---:|---:|
-| Juice bottle | 131 / 129 of 142 | 89 / 88 of 94 | 6 / 6 of 94 |
+| Juice bottle | 142 / 142 of 142 | 89 / 88 of 94 | 6 / 6 of 94 |
 | Breakfast box | 83 / 83 of 83 | 61 / 52 of 90 | 1 / 3 of 102 |
 | Screw bag | 128 / 122 of 137 | 73 / 73 of 82 | 1 / 1 of 122 |
 | Pushpins | 91 / 91 of 91 | 81 / 81 of 81 | 0 / 0 of 138 |
@@ -321,7 +323,7 @@ These pooled results give more weight to large defects. The detector still misse
 
 ## How did the results change?
 
-A [network trained on intact sets](SHARED_BALANCE.md) learned a two-to-one split within normal breakfast boxes and recovered four logical misses per run. A [neural surface detector](SHARED_INJURY.md) recovered two / five missed damaged boxes. The [continuity check](SHARED_CONTINUITY.md) recovered four logical and two physical connector defects per run. Mean logical Dice over 561 photos now exceeds 80% in both runs. Three products remain below 80% individually. The [attachment check](SHARED_ATTACHMENT.md) recovered 16 / 17 missed connectors. A direct distance comparison matched the neural alarms at the learned location. The [texture estimate](SHARED_AMOUNT.md) recovered four more missed bags in the first run and three in the second. It only acts on empty predictions. The earlier [length review](SHARED_MATE.md) recovered 13 / 16 missed logical screw bag defects. It infers missing length from the other parts and checks whether the expected space is empty. Simple counting matched the neural inventory predictions on accepted projections.
+A [network trained on intact sets](SHARED_BALANCE.md) learned a two-to-one split within normal breakfast boxes and recovered four logical misses per run. A [neural surface detector](SHARED_INJURY.md) recovered two / five missed damaged boxes. The [continuity check](SHARED_CONTINUITY.md) recovered four logical and two physical connector defects per run. Mean logical Dice over 561 photos now exceeds 80% in both runs. At that stage three products were below 80% individually. The [attachment check](SHARED_ATTACHMENT.md) recovered 16 / 17 missed connectors. A direct distance comparison matched the neural alarms at the learned location. The [texture estimate](SHARED_AMOUNT.md) recovered four more missed bags in the first run and three in the second. It only acts on empty predictions. The earlier [length review](SHARED_MATE.md) recovered 13 / 16 missed logical screw bag defects. It infers missing length from the other parts and checks whether the expected space is empty. Simple counting matched the neural inventory predictions on accepted projections.
 
 The [shared region classifier](SHARED_ZONE.md) recovered two previously missed breakfast boxes in both runs without adding healthy alarms. It used the same training task on every product.
 

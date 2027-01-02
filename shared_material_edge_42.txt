@@ -1,0 +1,11 @@
+42 juice_bottle translation 54/0 0/0 54/0 54
+42 juice_bottle prior 86.522 131 86.327 89 86.523 6 74.860 0 78.302
+42 juice_bottle aligned 86.522 131 86.327 89 86.523 6 74.860 0 78.302
+42 juice_bottle strict 86.864 142 86.358 91 86.826 6 75.601 0 84.708
+42 juice_bottle empty 86.864 142 86.327 89 86.822 6 74.860 0 84.708
+42 juice_bottle joint 86.864 142 86.327 89 86.822 6 74.860 0 84.708
+42 juice_bottle unguarded 86.864 142 86.327 89 86.822 6 74.860 0 84.708
+42 breakfast_box unchanged 88.813 83 87.883 61 88.610 1
+42 screw_bag unchanged 92.460 128 85.139 73 92.319 1
+42 pushpins unchanged 86.732 91 85.065 81 86.708 0
+42 splicing_connectors unchanged 87.385 103 86.337 56 87.327 0
