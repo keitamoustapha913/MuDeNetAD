@@ -413,6 +413,8 @@ The [replacement study](SHARED_PATCH_ANCHOR.md) marked the interval between the 
 
 The [second count](SHARED_PATCH_RECOUNT.md) learned to recognize partly hidden items. Requiring agreement on their location narrowed two whole-bag warnings per run. Combined screw bag Dice in this standalone experiment reached 80.805 / 81.721% with logical Dice unchanged. Structural Dice remains only 1.868 / 1.655%. This experiment has no general physical damage detector yet.
 
+The [shared color experiment](SHARED_PATCH_PALETTE.md) learned from simulated stains across all five products. It touched 140 / 143 of 432 damaged photos, up from 55 / 61 with the same network trained on relocated material. Leaving the target product out of neural training gave 142 / 142 hits with healthy target photos for reference and calibration. Direct color distance still beat the tint network on mean Dice per damaged photo. These standalone results leave the main inspector unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.

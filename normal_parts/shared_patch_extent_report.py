@@ -28,15 +28,17 @@ def collect(root):
 
 
 def evaluate(root, support, models):
-    names = ["ratio", *models]
-    maxima = dict.fromkeys(names, 0.0)
-
     def fields(im):
         x = support.features(describe(im))
         yield "ratio", np.expm1(x[:, :, 10])
         for name, predict in models.items():
             yield name, predict(x)
 
+    yield from evaluate_maps(root, ["ratio", *models], fields, {"ratio"})
+
+
+def evaluate_maps(root, names, fields, distances):
+    maxima = dict.fromkeys(names, 0.0)
     for path in sorted(root.glob("validation/good/*.png")):
         for name, field in fields(read(path)):
             maxima[name] = max(maxima[name], float(field.max()))
@@ -46,7 +48,9 @@ def evaluate(root, support, models):
     for path in sorted(root.glob("test/*/*.png")):
         im = read(path)
         for name, field in fields(im):
-            results[name].append(field - maxima[name] / 2 if name == "ratio" else field)
+            results[name].append(
+                field - maxima[name] / 2 if name in distances else field
+            )
         label = path.parent.name
         labels.append(label)
         truth.append(
@@ -55,7 +59,7 @@ def evaluate(root, support, models):
             else load_mask(root, label, path, im.shape[:2])
         )
     for name in names:
-        limit = maxima[name] / 2 if name == "ratio" else maxima[name]
+        limit = maxima[name] / 2 if name in distances else maxima[name]
         for group in ("logical", "structural", "combined"):
             ids = [
                 j
