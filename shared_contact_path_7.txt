@@ -1,0 +1,15 @@
+7 juice_bottle unchanged 86.202 142 85.819 88 86.235 6
+7 breakfast_box unchanged 87.310 83 87.268 52 87.347 3
+7 screw_bag unchanged 92.059 130 85.218 73 91.926 1
+7 pushpins unchanged 86.828 91 85.272 81 86.804 0
+7 splicing_connectors prior 87.378 102 86.305 55 87.319 0 52.684 0 67.666
+7 splicing_connectors unchecked 90.489 107 77.416 55 89.758 0 50.530 0 76.984
+7 splicing_connectors measured 88.548 102 86.305 55 88.425 0 52.684 0 70.872
+7 splicing_connectors partner 88.538 102 86.305 55 88.415 0 52.684 0 70.844
+7 splicing_connectors distance 91.138 107 86.305 55 90.879 0 52.684 0 77.898
+7 splicing_connectors path 91.138 107 86.305 55 90.879 0 52.684 0 77.898
+7 splicing_connectors terminals 91.269 107 86.305 55 91.005 0 52.684 0 78.183
+7 splicing_connectors surplus 87.535 103 86.305 55 87.467 0 52.684 0 68.983
+7 splicing_connectors direct 87.374 102 86.423 64 87.325 1 58.084 0 67.666
+7 splicing_connectors neural 87.378 102 86.500 64 87.329 0 58.076 0 67.666
+7 splicing_connectors joint 92.504 108 86.500 64 92.183 0 58.076 0 82.679
