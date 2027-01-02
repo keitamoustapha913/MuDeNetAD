@@ -115,7 +115,7 @@ def recurring_lengths(rows):
     return sizes, count
 
 
-def parts(im, spec, lengths):
+def landmarks(im, spec, lengths):
     small = mc.gray_image(im)
     points = mc.candidates(small, spec)
     if len(points) != spec[4]:
@@ -130,12 +130,67 @@ def parts(im, spec, lengths):
         for _, ii in group:
             points = np.vstack([points, np.median(r[ii, 2:4], axis=0) * 0.5])
             scale.append(np.median(r[ii, 0]) * 0.25)
-    return signature(small, points, scale)
+    return small, points, scale
 
 
-def complete(images, spec, lengths):
-    records = [s for im in images if (s := parts(im, spec, lengths)) is not None]
-    return np.stack(records) if len(records) >= max(8, len(images) / 2) else None
+def mobile_frames(image, spec, lengths):
+    found = landmarks(image, spec, lengths)
+    if found is None:
+        return None
+    _, points, scale = found
+    radius = np.asarray(scale) * 2
+    frames = np.zeros((len(radius), 2, 3))
+    frames[:, 0, 0] = frames[:, 1, 1] = radius / 32
+    frames[:, :, 2] = points * 2 - radius[:, None]
+    return frames
+
+
+def fixed_frames(image, cell, params):
+    frames = dent.items.dep.depth.crops(image[None], cell, params)[1][0]
+    return frames if np.isfinite(frames).all() else None
+
+
+def measurements(image, frames, view):
+    if view == "surface":
+        return itcode(dent.items.dep.views(image[None], frames[None]))
+    if view == "radial":
+        centers = frames @ np.array([32, 32, 1])
+        radius = np.linalg.norm(frames[:, 0, :2], axis=1) * 32
+        return signature(mc.gray_image(image), centers * 0.5, radius * 0.5)
+    raise ValueError(view)
+
+
+VIEWS = ("surface", "radial")
+
+
+def complete(images, locate, args, *, require_all=False):
+    rows = []
+    for im in images:
+        frames = locate(im, *args)
+        if frames is None:
+            if require_all:
+                return None
+            continue
+        rows.append([measurements(im, frames, v) for v in VIEWS])
+    if not rows or (not require_all and len(rows) < max(8, len(images) / 2)):
+        return None
+    return {
+        key: np.stack(vals)
+        for key, vals in zip(VIEWS, zip(*rows, strict=True), strict=True)
+    }
+
+
+def choose(trees):
+    """Prefer more stable roles, breaking ties in favor of fewer input measurements."""
+    return max(VIEWS, key=lambda name: len(leaves(trees[name])))
+
+
+def learn_view(x, v, seed, control=False):
+    trees = {key: fit_sets(x[key], v[key], seed, control) for key in VIEWS}
+    view = choose(trees)
+    if control:
+        print(seed, "selected", view, leaves(trees[view]), flush=True)
+    return view, trees[view]
 
 
 def fit_sets(x, v, seed, control):
@@ -172,36 +227,43 @@ class Roles:
         self = cls()
         self.fixed = []
         self.mobile = None
-        for cell, params, bank, val in dent.banks(train, valid):
-            x, v = [itcode(b).reshape(-1, params[0], 8) for b in (bank, val)]
-            tree = fit_sets(x, v, seed, control)
+        for cell, params in dent.items.discover(train):
+            x, v = [
+                complete(b, fixed_frames, (cell, params), require_all=True)
+                for b in (train, valid)
+            ]
+            if x is None or v is None:
+                continue
+            view, tree = learn_view(x, v, seed, control)
             if not isinstance(tree, int):
-                self.fixed.append((cell, params, tree))
+                self.fixed.append((cell, params, view, tree))
         lengths = recurring_lengths([ext.proposals(im) for im in train[::3]])
         if lengths is not None:
             a = np.stack([mc.gray_image(im) for im in train])
             spec = mc.discover(a[:64])
             if spec[0] >= 0.6:
-                x, v = [complete(b, spec, lengths) for b in (train, valid)]
+                x, v = [
+                    complete(b, mobile_frames, (spec, lengths)) for b in (train, valid)
+                ]
                 if x is not None and v is not None:
-                    tree = fit_sets(x, v, seed, control)
+                    view, tree = learn_view(x, v, seed, control)
                     margin = margins(
                         a, [gray(im) for im in train], spec, radius_scale=2
                     )
                     if not isinstance(tree, int) and margin is not None:
-                        self.mobile = (spec, lengths, tree, margin)
+                        self.mobile = (spec, lengths, view, tree, margin)
         return self if self.fixed or self.mobile else None
 
     def observations(self, image):
-        for cell, params, tree in self.fixed:
-            bank, frames = dent.items.crops(image[None], cell, params)
-            if np.isfinite(frames).all():
-                yield tree, itcode(bank), (frames[0], cell)
+        for cell, params, view, tree in self.fixed:
+            frames = fixed_frames(image, cell, params)
+            if frames is not None:
+                yield tree, measurements(image, frames, view), (frames, cell)
         if self.mobile is not None:
-            spec, lengths, tree, _ = self.mobile
-            x = parts(image, spec, lengths)
-            if x is not None:
-                yield tree, x, None
+            spec, lengths, view, tree, _ = self.mobile
+            frames = mobile_frames(image, spec, lengths)
+            if frames is not None:
+                yield tree, measurements(image, frames, view), None
 
     def options(self, image):
         masks = {}

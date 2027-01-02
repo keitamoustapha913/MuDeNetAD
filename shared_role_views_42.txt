@@ -1,0 +1,13 @@
+42 juice_bottle inactive
+42 breakfast_box surface 351 62 275 1,2 0 17 2
+42 breakfast_box radial 351 62 275 3 0 0 0
+42 breakfast_box combined 351 62 275 1,2 0 6 0
+42 breakfast_box selected surface
+42 breakfast_box held surface 31 0 21
+42 screw_bag surface 236 34 163 2,4 0 0 0
+42 screw_bag radial 236 34 163 1,1,2,2 0 46 3
+42 screw_bag combined 236 34 163 1,1,2,2 1 44 2
+42 screw_bag selected radial
+42 screw_bag held radial 17 0 17
+42 pushpins inactive
+42 splicing_connectors inactive

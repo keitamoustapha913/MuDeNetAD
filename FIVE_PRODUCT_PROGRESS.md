@@ -111,6 +111,8 @@ The [split study](SHARED_SURFACE_SHAPES.md) taught the network to recognize thin
 
 The [pairing experiment](SHARED_SPLIT_PAIRS.md) showed that enlarging two already strong marks can cover healthy pixels. Expanding only when a pair adds a weaker mark improved mean Dice on fresh simulated double cuts by 2.051 / 2.092 percentage points. All 550 real box masks stayed the same. A learned pairing check did slightly better on those simulated cuts but flagged one additional healthy box in the second run, so it remains experimental.
 
+The [inventory view study](SHARED_ROLE_VIEWS.md) removed a manual choice about how to recognize items. Both runs chose surface color and texture for breakfast boxes and brightness around each center plus size for screw bags. The same test ran on all five products. Only those two supplied stable inventories. The selected models reproduced the earlier inventory warning areas and overlaps on 616 test photos per run.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.

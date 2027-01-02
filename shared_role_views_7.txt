@@ -1,0 +1,13 @@
+7 juice_bottle inactive
+7 breakfast_box surface 351 62 275 1,2 0 16 2
+7 breakfast_box radial 351 62 275 3 0 0 0
+7 breakfast_box combined 351 62 275 1,2 0 18 2
+7 breakfast_box selected surface
+7 breakfast_box held surface 31 0 13
+7 screw_bag surface 236 34 163 2,4 0 0 0
+7 screw_bag radial 236 34 163 1,1,2,2 0 44 3
+7 screw_bag combined 236 34 163 2,2,2 0 15 1
+7 screw_bag selected radial
+7 screw_bag held radial 17 0 17
+7 pushpins inactive
+7 splicing_connectors inactive
