@@ -1,0 +1,40 @@
+juice_bottle 42 validation_rmse 19.262
+juice_bottle 42 readout fixed peaks 40 hits 3 alarms 0 mean 1.727 pooled 3.000
+juice_bottle 42 readout near peaks 38 hits 13 alarms 0 mean 4.911 pooled 11.539
+juice_bottle 42 readout scaled peaks 35 hits 18 alarms 4 mean 6.443 pooled 14.402
+juice_bottle 7 validation_rmse 18.970
+juice_bottle 7 readout fixed peaks 40 hits 11 alarms 0 mean 5.976 pooled 8.002
+juice_bottle 7 readout near peaks 34 hits 15 alarms 1 mean 7.416 pooled 10.558
+juice_bottle 7 readout scaled peaks 34 hits 18 alarms 2 mean 8.089 pooled 11.900
+breakfast_box 42 validation_rmse 29.830
+breakfast_box 42 readout fixed peaks 21 hits 2 alarms 0 mean 0.762 pooled 0.758
+breakfast_box 42 readout near peaks 23 hits 4 alarms 0 mean 1.616 pooled 0.590
+breakfast_box 42 readout scaled peaks 17 hits 2 alarms 0 mean 1.005 pooled 0.367
+breakfast_box 7 validation_rmse 26.545
+breakfast_box 7 readout fixed peaks 23 hits 1 alarms 0 mean 0.371 pooled 0.198
+breakfast_box 7 readout near peaks 23 hits 3 alarms 0 mean 1.288 pooled 0.824
+breakfast_box 7 readout scaled peaks 23 hits 1 alarms 0 mean 0.347 pooled 0.181
+screw_bag 42 validation_rmse 10.825
+screw_bag 42 readout fixed peaks 5 hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 42 readout near peaks 5 hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 42 readout scaled peaks 6 hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 7 validation_rmse 16.375
+screw_bag 7 readout fixed peaks 2 hits 0 alarms 1 mean 0.000 pooled 0.000
+screw_bag 7 readout near peaks 3 hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 7 readout scaled peaks 3 hits 0 alarms 1 mean 0.000 pooled 0.000
+pushpins 42 validation_rmse 17.955
+pushpins 42 readout fixed peaks 1 hits 0 alarms 7 mean 0.000 pooled 0.000
+pushpins 42 readout near peaks 1 hits 0 alarms 3 mean 0.000 pooled 0.000
+pushpins 42 readout scaled peaks 1 hits 0 alarms 5 mean 0.000 pooled 0.000
+pushpins 7 validation_rmse 10.760
+pushpins 7 readout fixed peaks 1 hits 0 alarms 3 mean 0.000 pooled 0.000
+pushpins 7 readout near peaks 1 hits 0 alarms 3 mean 0.000 pooled 0.000
+pushpins 7 readout scaled peaks 0 hits 0 alarms 4 mean 0.000 pooled 0.000
+splicing_connectors 42 validation_rmse 17.350
+splicing_connectors 42 readout fixed peaks 18 hits 4 alarms 5 mean 2.274 pooled 8.414
+splicing_connectors 42 readout near peaks 18 hits 2 alarms 0 mean 1.315 pooled 4.555
+splicing_connectors 42 readout scaled peaks 15 hits 3 alarms 1 mean 1.583 pooled 5.104
+splicing_connectors 7 validation_rmse 19.557
+splicing_connectors 7 readout fixed peaks 9 hits 2 alarms 4 mean 0.994 pooled 3.182
+splicing_connectors 7 readout near peaks 7 hits 2 alarms 0 mean 0.839 pooled 2.602
+splicing_connectors 7 readout scaled peaks 10 hits 1 alarms 2 mean 0.255 pooled 0.720

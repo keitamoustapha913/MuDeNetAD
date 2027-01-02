@@ -169,6 +169,8 @@ The [five-product transfer study](SHARED_DENSE_TRANSFER.md) trained a surface ne
 
 The [image size study](SHARED_DENSE_SCALE.md) tested why the separate surface network missed real damage. Enlarging the view from 160 to 640 pixels on the long edge improved its strongest guesses from 27 / 15 to 58 / 37 correct locations out of 432. Most guesses still missed. The main inspector stayed unchanged.
 
+The [nearby patch study](SHARED_DENSE_NEIGHBORS.md) let the separate network match healthy patches a few pixels away. Neural hits increased from 22 / 17 to 28 / 19 out of 432 damaged photos. Direct color matching improved from 20 to 64. Most of the gain came from bottles. The main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
