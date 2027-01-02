@@ -241,6 +241,8 @@ The [color study](SHARED_DENSE_REPAINT.md) trained one network across five produ
 
 The [crowded compartment study](SHARED_DENSE_RESIDENT.md) separated eight foreign objects from nearby healthy pins in both runs. Standalone pushpin structural Dice rose to 65.150 / 64.083%. A simple shape rule matched the neural decisions. Both runs still missed 36 of 81 damaged trays. The main inspector stayed unchanged.
 
+The [extension study](SHARED_DENSE_EXTENSION.md) estimated how far a thin part normally continues beyond its colored body and trained a classifier on simulated bends and cuts. Standalone pushpin damage hits rose from 45 to 70 / 69 of 81, with zero healthy alarms. Structural Dice reached 68.977 / 67.167%. All logical predictions and the main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.

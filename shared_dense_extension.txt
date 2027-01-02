@@ -1,0 +1,90 @@
+pushpins 42 span (45, 81) single 2.515 robust 2.472
+pushpins 42 test/structural_anomalies/001.png overlap 54 predicted 116 actual 88
+pushpins 42 test/structural_anomalies/003.png overlap 72 predicted 90 actual 92
+pushpins 42 test/structural_anomalies/005.png overlap 0 predicted 176 actual 134
+pushpins 42 test/structural_anomalies/006.png overlap 66 predicted 86 actual 102
+pushpins 42 test/structural_anomalies/008.png overlap 0 predicted 180 actual 161
+pushpins 42 test/structural_anomalies/009.png overlap 90 predicted 134 actual 184
+pushpins 42 test/structural_anomalies/010.png overlap 0 predicted 95 actual 300
+pushpins 42 test/structural_anomalies/011.png overlap 0 predicted 180 actual 228
+pushpins 42 test/structural_anomalies/013.png overlap 128 predicted 160 actual 207
+pushpins 42 test/structural_anomalies/016.png overlap 101 predicted 169 actual 106
+pushpins 42 test/structural_anomalies/020.png overlap 74 predicted 125 actual 101
+pushpins 42 test/structural_anomalies/023.png overlap 121 predicted 159 actual 144
+pushpins 42 test/structural_anomalies/025.png overlap 72 predicted 116 actual 83
+pushpins 42 test/structural_anomalies/026.png overlap 54 predicted 70 actual 64
+pushpins 42 test/structural_anomalies/058.png overlap 32 predicted 181 actual 727
+pushpins 42 test/structural_anomalies/065.png overlap 222 predicted 538 actual 273
+pushpins 42 test/structural_anomalies/066.png overlap 77 predicted 182 actual 211
+pushpins 42 test/structural_anomalies/069.png overlap 64 predicted 182 actual 173
+pushpins 42 test/structural_anomalies/070.png overlap 151 predicted 179 actual 273
+pushpins 42 test/structural_anomalies/071.png overlap 65 predicted 180 actual 121
+pushpins 42 test/structural_anomalies/072.png overlap 212 predicted 297 actual 266
+pushpins 42 test/structural_anomalies/073.png overlap 177 predicted 384 actual 204
+pushpins 42 test/structural_anomalies/074.png overlap 243 predicted 517 actual 247
+pushpins 42 test/structural_anomalies/075.png overlap 197 predicted 497 actual 257
+pushpins 42 test/structural_anomalies/076.png overlap 237 predicted 295 actual 257
+pushpins 42 test/structural_anomalies/077.png overlap 262 predicted 595 actual 295
+pushpins 42 test/structural_anomalies/078.png overlap 183 predicted 298 actual 185
+pushpins 42 test/structural_anomalies/079.png overlap 199 predicted 316 actual 223
+pushpins 42 test/structural_anomalies/080.png overlap 181 predicted 309 actual 202
+pushpins 42 prior logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 prior structural_anomalies hits 45 alarms 0 mean 41.898 pooled 65.150
+pushpins 42 prior combined hits 136 alarms 0 mean 65.248 pooled 91.968
+pushpins 42 single logical_anomalies hits 91 alarms 5 mean 86.032 pooled 92.304
+pushpins 42 single structural_anomalies hits 70 alarms 5 mean 61.207 pooled 67.896
+pushpins 42 single combined hits 161 alarms 5 mean 74.341 pooled 91.957
+pushpins 42 robust logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 robust structural_anomalies hits 70 alarms 0 mean 61.207 pooled 68.977
+pushpins 42 robust combined hits 161 alarms 0 mean 74.341 pooled 91.978
+pushpins 42 straight logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 straight structural_anomalies hits 70 alarms 0 mean 59.181 pooled 68.154
+pushpins 42 straight combined hits 161 alarms 0 mean 73.387 pooled 91.975
+pushpins 42 trace logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 trace structural_anomalies hits 70 alarms 0 mean 61.207 pooled 68.977
+pushpins 42 trace combined hits 161 alarms 0 mean 74.341 pooled 91.978
+pushpins 7 span (45, 81) single 2.355 robust 2.292
+pushpins 7 test/structural_anomalies/001.png overlap 57 predicted 115 actual 88
+pushpins 7 test/structural_anomalies/003.png overlap 80 predicted 90 actual 92
+pushpins 7 test/structural_anomalies/005.png overlap 0 predicted 171 actual 134
+pushpins 7 test/structural_anomalies/006.png overlap 63 predicted 85 actual 102
+pushpins 7 test/structural_anomalies/008.png overlap 0 predicted 181 actual 161
+pushpins 7 test/structural_anomalies/009.png overlap 86 predicted 134 actual 184
+pushpins 7 test/structural_anomalies/010.png overlap 0 predicted 159 actual 300
+pushpins 7 test/structural_anomalies/011.png overlap 0 predicted 178 actual 228
+pushpins 7 test/structural_anomalies/013.png overlap 134 predicted 166 actual 207
+pushpins 7 test/structural_anomalies/014.png overlap 0 predicted 150 actual 275
+pushpins 7 test/structural_anomalies/020.png overlap 75 predicted 125 actual 101
+pushpins 7 test/structural_anomalies/023.png overlap 118 predicted 160 actual 144
+pushpins 7 test/structural_anomalies/025.png overlap 56 predicted 114 actual 83
+pushpins 7 test/structural_anomalies/026.png overlap 54 predicted 70 actual 64
+pushpins 7 test/structural_anomalies/058.png overlap 33 predicted 181 actual 727
+pushpins 7 test/structural_anomalies/065.png overlap 222 predicted 538 actual 273
+pushpins 7 test/structural_anomalies/066.png overlap 85 predicted 181 actual 211
+pushpins 7 test/structural_anomalies/069.png overlap 61 predicted 181 actual 173
+pushpins 7 test/structural_anomalies/070.png overlap 153 predicted 179 actual 273
+pushpins 7 test/structural_anomalies/071.png overlap 106 predicted 590 actual 121
+pushpins 7 test/structural_anomalies/072.png overlap 207 predicted 298 actual 266
+pushpins 7 test/structural_anomalies/073.png overlap 68 predicted 100 actual 204
+pushpins 7 test/structural_anomalies/074.png overlap 227 predicted 520 actual 247
+pushpins 7 test/structural_anomalies/075.png overlap 202 predicted 495 actual 257
+pushpins 7 test/structural_anomalies/076.png overlap 240 predicted 293 actual 257
+pushpins 7 test/structural_anomalies/077.png overlap 260 predicted 597 actual 295
+pushpins 7 test/structural_anomalies/078.png overlap 183 predicted 296 actual 185
+pushpins 7 test/structural_anomalies/079.png overlap 205 predicted 311 actual 223
+pushpins 7 test/structural_anomalies/080.png overlap 186 predicted 343 actual 202
+pushpins 7 prior logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 prior structural_anomalies hits 45 alarms 0 mean 42.890 pooled 64.083
+pushpins 7 prior combined hits 136 alarms 0 mean 65.159 pooled 91.431
+pushpins 7 single logical_anomalies hits 91 alarms 3 mean 84.981 pooled 91.788
+pushpins 7 single structural_anomalies hits 70 alarms 3 mean 61.612 pooled 66.462
+pushpins 7 single combined hits 161 alarms 3 mean 73.976 pooled 91.413
+pushpins 7 robust logical_anomalies hits 91 alarms 2 mean 84.981 pooled 91.792
+pushpins 7 robust structural_anomalies hits 69 alarms 2 mean 60.840 pooled 66.561
+pushpins 7 robust combined hits 160 alarms 2 mean 73.612 pooled 91.417
+pushpins 7 straight logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 straight structural_anomalies hits 69 alarms 0 mean 59.347 pooled 66.868
+pushpins 7 straight combined hits 160 alarms 0 mean 72.909 pooled 91.436
+pushpins 7 trace logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 trace structural_anomalies hits 69 alarms 0 mean 60.840 pooled 67.167
+pushpins 7 trace combined hits 160 alarms 0 mean 73.612 pooled 91.429
