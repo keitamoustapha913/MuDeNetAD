@@ -1,0 +1,26 @@
+42 level 1
+42 deformed previous 523 92 12.273
+42 deformed default 523 92 14.087
+42 deformed union 523 92 14.022
+42 deformed joint 523 92 14.512
+42 chip previous 523 115 20.238
+42 chip default 523 116 19.506
+42 chip union 523 115 19.894
+42 chip joint 523 115 19.749
+42 reflected previous 523 117 19.376
+42 reflected default 523 117 19.466
+42 reflected union 523 117 19.328
+42 reflected joint 523 117 19.641
+7 level 1
+7 deformed previous 508 111 14.864
+7 deformed default 508 111 16.624
+7 deformed union 508 111 17.274
+7 deformed joint 508 111 17.559
+7 chip previous 508 131 23.918
+7 chip default 508 131 21.991
+7 chip union 508 131 23.113
+7 chip joint 508 131 22.895
+7 reflected previous 508 129 22.270
+7 reflected default 508 129 21.321
+7 reflected union 508 129 22.068
+7 reflected joint 508 129 21.932

@@ -79,7 +79,7 @@ def edit(pose, end, rng, *, pixels):
 
 
 @torch.random.fork_rng(devices=[])
-def train(rows, seed, *, pixels):
+def train(rows, seed, *, pixels, augment=None, steps=None):
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     channels = 48 if pixels else 32
@@ -93,9 +93,11 @@ def train(rows, seed, *, pixels):
         nn.Conv1d(channels, 24 if pixels else 2, 5, padding=2),
     )
     opt = torch.optim.AdamW(net.parameters(), lr=0.003)
-    for _ in range(400 if pixels else 500):
+    for _ in range(steps if steps is not None else (400 if pixels else 500)):
         pairs = [
             edit(*rows[idx], rng, pixels=pixels)
+            if augment is None
+            else augment(*rows[idx], rng)
             for idx in rng.integers(len(rows), size=16)
         ]
         inputs, labels = zip(*pairs, strict=True)
