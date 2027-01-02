@@ -1,0 +1,37 @@
+juice_bottle 42 coverage
+juice_bottle 7 coverage
+breakfast_box 42 coverage
+breakfast_box 7 coverage
+screw_bag 42 coverage
+screw_bag 7 coverage
+pushpins 42 shared count 15 train 93 validation 68
+pushpins 42 shared logical hits 78 alarms 4 mean 66.695 pooled 81.983
+pushpins 42 shared structural hits 8 alarms 4 mean 5.884 pooled 6.639
+pushpins 42 shared combined hits 86 alarms 4 mean 38.057 pooled 80.526
+pushpins 42 contrast count 15 train 96 validation 69
+pushpins 42 contrast logical hits 78 alarms 3 mean 67.534 pooled 82.775
+pushpins 42 contrast structural hits 10 alarms 3 mean 7.214 pooled 10.260
+pushpins 42 contrast combined hits 88 alarms 3 mean 39.127 pooled 81.297
+pushpins 42 chroma count 15 train 96 validation 69
+pushpins 42 chroma logical hits 78 alarms 3 mean 68.102 pooled 82.939
+pushpins 42 chroma structural hits 9 alarms 3 mean 6.623 pooled 11.128
+pushpins 42 chroma combined hits 87 alarms 3 mean 39.149 pooled 81.723
+pushpins 42 selected contrast
+pushpins 42 selected logical hits 78 alarms 3 mean 67.534 pooled 82.775
+pushpins 42 selected structural hits 10 alarms 3 mean 7.214 pooled 10.260
+pushpins 42 selected combined hits 88 alarms 3 mean 39.127 pooled 81.297
+pushpins 7 shared rejected
+pushpins 7 contrast count 15 train 96 validation 69
+pushpins 7 contrast logical hits 78 alarms 2 mean 67.314 pooled 82.732
+pushpins 7 contrast structural hits 9 alarms 2 mean 6.446 pooled 9.283
+pushpins 7 contrast combined hits 87 alarms 2 mean 38.649 pooled 81.247
+pushpins 7 chroma count 15 train 96 validation 69
+pushpins 7 chroma logical hits 78 alarms 3 mean 68.102 pooled 82.939
+pushpins 7 chroma structural hits 9 alarms 3 mean 6.623 pooled 11.128
+pushpins 7 chroma combined hits 87 alarms 3 mean 39.149 pooled 81.723
+pushpins 7 selected contrast
+pushpins 7 selected logical hits 78 alarms 2 mean 67.314 pooled 82.732
+pushpins 7 selected structural hits 9 alarms 2 mean 6.446 pooled 9.283
+pushpins 7 selected combined hits 87 alarms 2 mean 38.649 pooled 81.247
+splicing_connectors 42 coverage
+splicing_connectors 7 coverage

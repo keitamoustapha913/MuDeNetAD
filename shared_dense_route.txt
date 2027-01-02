@@ -1,0 +1,250 @@
+juice_bottle 42 coverage logical hits 94 alarms 1 mean 46.405 pooled 56.174
+juice_bottle 42 coverage structural hits 34 alarms 1 mean 22.246 pooled 58.201
+juice_bottle 42 coverage combined hits 128 alarms 1 mean 36.782 pooled 56.488
+juice_bottle 42 chroma logical hits 94 alarms 1 mean 46.405 pooled 56.174
+juice_bottle 42 chroma structural hits 34 alarms 1 mean 22.246 pooled 58.201
+juice_bottle 42 chroma combined hits 128 alarms 1 mean 36.782 pooled 56.488
+juice_bottle 42 random logical hits 94 alarms 1 mean 46.405 pooled 56.174
+juice_bottle 42 random structural hits 34 alarms 1 mean 22.246 pooled 58.201
+juice_bottle 42 random combined hits 128 alarms 1 mean 36.782 pooled 56.488
+juice_bottle 42 local logical hits 94 alarms 1 mean 46.405 pooled 56.174
+juice_bottle 42 local structural hits 34 alarms 1 mean 22.246 pooled 58.201
+juice_bottle 42 local combined hits 128 alarms 1 mean 36.782 pooled 56.488
+juice_bottle 42 shared logical hits 94 alarms 1 mean 46.405 pooled 56.174
+juice_bottle 42 shared structural hits 34 alarms 1 mean 22.246 pooled 58.201
+juice_bottle 42 shared combined hits 128 alarms 1 mean 36.782 pooled 56.488
+juice_bottle 42 union logical hits 94 alarms 1 mean 46.405 pooled 56.174
+juice_bottle 42 union structural hits 34 alarms 1 mean 22.246 pooled 58.201
+juice_bottle 42 union combined hits 128 alarms 1 mean 36.782 pooled 56.488
+juice_bottle 42 select logical hits 94 alarms 1 mean 46.405 pooled 56.174
+juice_bottle 42 select structural hits 34 alarms 1 mean 22.246 pooled 58.201
+juice_bottle 42 select combined hits 128 alarms 1 mean 36.782 pooled 56.488
+juice_bottle 7 coverage logical hits 97 alarms 0 mean 47.524 pooled 55.792
+juice_bottle 7 coverage structural hits 31 alarms 0 mean 20.466 pooled 57.126
+juice_bottle 7 coverage combined hits 128 alarms 0 mean 36.747 pooled 55.986
+juice_bottle 7 chroma logical hits 97 alarms 0 mean 47.524 pooled 55.792
+juice_bottle 7 chroma structural hits 31 alarms 0 mean 20.466 pooled 57.126
+juice_bottle 7 chroma combined hits 128 alarms 0 mean 36.747 pooled 55.986
+juice_bottle 7 random logical hits 97 alarms 0 mean 47.524 pooled 55.792
+juice_bottle 7 random structural hits 31 alarms 0 mean 20.466 pooled 57.126
+juice_bottle 7 random combined hits 128 alarms 0 mean 36.747 pooled 55.986
+juice_bottle 7 local logical hits 97 alarms 0 mean 47.524 pooled 55.792
+juice_bottle 7 local structural hits 31 alarms 0 mean 20.466 pooled 57.126
+juice_bottle 7 local combined hits 128 alarms 0 mean 36.747 pooled 55.986
+juice_bottle 7 shared logical hits 97 alarms 0 mean 47.524 pooled 55.792
+juice_bottle 7 shared structural hits 31 alarms 0 mean 20.466 pooled 57.126
+juice_bottle 7 shared combined hits 128 alarms 0 mean 36.747 pooled 55.986
+juice_bottle 7 union logical hits 97 alarms 0 mean 47.524 pooled 55.792
+juice_bottle 7 union structural hits 31 alarms 0 mean 20.466 pooled 57.126
+juice_bottle 7 union combined hits 128 alarms 0 mean 36.747 pooled 55.986
+juice_bottle 7 select logical hits 97 alarms 0 mean 47.524 pooled 55.792
+juice_bottle 7 select structural hits 31 alarms 0 mean 20.466 pooled 57.126
+juice_bottle 7 select combined hits 128 alarms 0 mean 36.747 pooled 55.986
+juice_bottle 42 chroma inactive
+juice_bottle 42 random inactive
+juice_bottle 42 local inactive
+juice_bottle 42 shared inactive
+juice_bottle 7 chroma inactive
+juice_bottle 7 random inactive
+juice_bottle 7 local inactive
+juice_bottle 7 shared inactive
+breakfast_box 42 coverage logical hits 37 alarms 1 mean 35.442 pooled 59.201
+breakfast_box 42 coverage structural hits 12 alarms 1 mean 8.930 pooled 12.340
+breakfast_box 42 coverage combined hits 49 alarms 1 mean 21.650 pooled 50.386
+breakfast_box 42 chroma logical hits 29 alarms 0 mean 20.122 pooled 43.577
+breakfast_box 42 chroma structural hits 3 alarms 0 mean 0.566 pooled 2.540
+breakfast_box 42 chroma combined hits 32 alarms 0 mean 9.948 pooled 37.367
+breakfast_box 42 random logical hits 34 alarms 0 mean 20.753 pooled 42.263
+breakfast_box 42 random structural hits 6 alarms 0 mean 3.355 pooled 34.546
+breakfast_box 42 random combined hits 40 alarms 0 mean 11.702 pooled 40.773
+breakfast_box 42 local logical hits 37 alarms 2 mean 22.810 pooled 42.094
+breakfast_box 42 local structural hits 6 alarms 2 mean 0.663 pooled 2.343
+breakfast_box 42 local combined hits 43 alarms 2 mean 11.289 pooled 35.723
+breakfast_box 42 shared logical hits 30 alarms 1 mean 17.027 pooled 38.561
+breakfast_box 42 shared structural hits 1 alarms 1 mean 0.275 pooled 1.243
+breakfast_box 42 shared combined hits 31 alarms 1 mean 8.312 pooled 33.113
+breakfast_box 42 union logical hits 39 alarms 2 mean 26.671 pooled 46.646
+breakfast_box 42 union structural hits 12 alarms 2 mean 8.744 pooled 12.389
+breakfast_box 42 union combined hits 51 alarms 2 mean 17.344 pooled 41.467
+breakfast_box 42 select logical hits 37 alarms 1 mean 35.442 pooled 59.201
+breakfast_box 42 select structural hits 12 alarms 1 mean 8.930 pooled 12.340
+breakfast_box 42 select combined hits 49 alarms 1 mean 21.650 pooled 50.386
+breakfast_box 7 coverage logical hits 52 alarms 2 mean 44.691 pooled 65.849
+breakfast_box 7 coverage structural hits 26 alarms 2 mean 17.509 pooled 41.996
+breakfast_box 7 coverage combined hits 78 alarms 2 mean 30.550 pooled 61.026
+breakfast_box 7 chroma logical hits 29 alarms 0 mean 20.122 pooled 43.577
+breakfast_box 7 chroma structural hits 3 alarms 0 mean 0.566 pooled 2.540
+breakfast_box 7 chroma combined hits 32 alarms 0 mean 9.948 pooled 37.367
+breakfast_box 7 random logical hits 35 alarms 3 mean 18.529 pooled 37.866
+breakfast_box 7 random structural hits 2 alarms 3 mean 0.452 pooled 1.847
+breakfast_box 7 random combined hits 37 alarms 3 mean 9.125 pooled 32.427
+breakfast_box 7 local logical hits 42 alarms 2 mean 25.881 pooled 43.837
+breakfast_box 7 local structural hits 3 alarms 2 mean 0.529 pooled 2.235
+breakfast_box 7 local combined hits 45 alarms 2 mean 12.692 pooled 38.714
+breakfast_box 7 shared logical hits 32 alarms 3 mean 18.249 pooled 37.710
+breakfast_box 7 shared structural hits 1 alarms 3 mean 0.283 pooled 1.110
+breakfast_box 7 shared combined hits 33 alarms 3 mean 8.903 pooled 32.210
+breakfast_box 7 union logical hits 56 alarms 5 mean 38.236 pooled 54.197
+breakfast_box 7 union structural hits 26 alarms 5 mean 17.405 pooled 38.580
+breakfast_box 7 union combined hits 82 alarms 5 mean 27.399 pooled 51.904
+breakfast_box 7 select logical hits 52 alarms 2 mean 44.691 pooled 65.849
+breakfast_box 7 select structural hits 26 alarms 2 mean 17.509 pooled 41.996
+breakfast_box 7 select combined hits 78 alarms 2 mean 30.550 pooled 61.026
+breakfast_box 42 chroma objects 2 train 94 validation 62 similar 0
+breakfast_box 42 random objects 2 train 96 validation 61 similar 1
+breakfast_box 42 local objects 2 train 96 validation 62 similar 0
+breakfast_box 42 shared objects 3 train 96 validation 61 similar 0
+breakfast_box 7 chroma objects 2 train 94 validation 62 similar 0
+breakfast_box 7 random objects 3 train 95 validation 61 similar 0
+breakfast_box 7 local objects 2 train 96 validation 62 similar 0
+breakfast_box 7 shared objects 3 train 96 validation 61 similar 0
+screw_bag 42 coverage logical hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 42 coverage structural hits 6 alarms 0 mean 4.381 pooled 11.879
+screw_bag 42 coverage combined hits 6 alarms 0 mean 1.640 pooled 0.273
+screw_bag 42 chroma logical hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 42 chroma structural hits 6 alarms 0 mean 4.381 pooled 11.879
+screw_bag 42 chroma combined hits 6 alarms 0 mean 1.640 pooled 0.273
+screw_bag 42 random logical hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 42 random structural hits 6 alarms 0 mean 4.381 pooled 11.879
+screw_bag 42 random combined hits 6 alarms 0 mean 1.640 pooled 0.273
+screw_bag 42 local logical hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 42 local structural hits 6 alarms 0 mean 4.381 pooled 11.879
+screw_bag 42 local combined hits 6 alarms 0 mean 1.640 pooled 0.273
+screw_bag 42 shared logical hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 42 shared structural hits 6 alarms 0 mean 4.381 pooled 11.879
+screw_bag 42 shared combined hits 6 alarms 0 mean 1.640 pooled 0.273
+screw_bag 42 union logical hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 42 union structural hits 6 alarms 0 mean 4.381 pooled 11.879
+screw_bag 42 union combined hits 6 alarms 0 mean 1.640 pooled 0.273
+screw_bag 42 select logical hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 42 select structural hits 6 alarms 0 mean 4.381 pooled 11.879
+screw_bag 42 select combined hits 6 alarms 0 mean 1.640 pooled 0.273
+screw_bag 7 coverage logical hits 1 alarms 2 mean 0.031 pooled 0.086
+screw_bag 7 coverage structural hits 7 alarms 2 mean 4.238 pooled 13.664
+screw_bag 7 coverage combined hits 8 alarms 2 mean 1.606 pooled 0.585
+screw_bag 7 chroma logical hits 1 alarms 2 mean 0.031 pooled 0.086
+screw_bag 7 chroma structural hits 7 alarms 2 mean 4.238 pooled 13.664
+screw_bag 7 chroma combined hits 8 alarms 2 mean 1.606 pooled 0.585
+screw_bag 7 random logical hits 1 alarms 2 mean 0.031 pooled 0.086
+screw_bag 7 random structural hits 7 alarms 2 mean 4.238 pooled 13.664
+screw_bag 7 random combined hits 8 alarms 2 mean 1.606 pooled 0.585
+screw_bag 7 local logical hits 1 alarms 2 mean 0.031 pooled 0.086
+screw_bag 7 local structural hits 7 alarms 2 mean 4.238 pooled 13.664
+screw_bag 7 local combined hits 8 alarms 2 mean 1.606 pooled 0.585
+screw_bag 7 shared logical hits 1 alarms 2 mean 0.031 pooled 0.086
+screw_bag 7 shared structural hits 7 alarms 2 mean 4.238 pooled 13.664
+screw_bag 7 shared combined hits 8 alarms 2 mean 1.606 pooled 0.585
+screw_bag 7 union logical hits 1 alarms 2 mean 0.031 pooled 0.086
+screw_bag 7 union structural hits 7 alarms 2 mean 4.238 pooled 13.664
+screw_bag 7 union combined hits 8 alarms 2 mean 1.606 pooled 0.585
+screw_bag 7 select logical hits 1 alarms 2 mean 0.031 pooled 0.086
+screw_bag 7 select structural hits 7 alarms 2 mean 4.238 pooled 13.664
+screw_bag 7 select combined hits 8 alarms 2 mean 1.606 pooled 0.585
+screw_bag 42 chroma inactive
+screw_bag 42 random inactive
+screw_bag 42 local inactive
+screw_bag 42 shared inactive
+screw_bag 7 chroma inactive
+screw_bag 7 random inactive
+screw_bag 7 local inactive
+screw_bag 7 shared inactive
+pushpins 42 coverage logical hits 9 alarms 8 mean 2.078 pooled 7.497
+pushpins 42 coverage structural hits 3 alarms 8 mean 1.462 pooled 3.008
+pushpins 42 coverage combined hits 12 alarms 8 mean 1.788 pooled 7.304
+pushpins 42 chroma logical hits 75 alarms 3 mean 62.770 pooled 82.069
+pushpins 42 chroma structural hits 8 alarms 3 mean 5.592 pooled 10.542
+pushpins 42 chroma combined hits 83 alarms 3 mean 35.843 pooled 80.880
+pushpins 42 random logical hits 76 alarms 2 mean 63.335 pooled 82.348
+pushpins 42 random structural hits 10 alarms 2 mean 6.822 pooled 14.614
+pushpins 42 random combined hits 86 alarms 2 mean 36.721 pooled 81.192
+pushpins 42 local logical hits 77 alarms 3 mean 64.899 pooled 82.562
+pushpins 42 local structural hits 9 alarms 3 mean 5.990 pooled 12.518
+pushpins 42 local combined hits 86 alarms 3 mean 37.157 pooled 81.327
+pushpins 42 shared logical hits 78 alarms 9 mean 63.792 pooled 81.891
+pushpins 42 shared structural hits 9 alarms 9 mean 5.530 pooled 8.928
+pushpins 42 shared combined hits 87 alarms 9 mean 36.355 pooled 80.386
+pushpins 42 union logical hits 78 alarms 17 mean 61.645 pooled 78.191
+pushpins 42 union structural hits 12 alarms 17 mean 6.010 pooled 5.920
+pushpins 42 union combined hits 90 alarms 17 mean 35.444 pooled 75.357
+pushpins 42 select logical hits 78 alarms 9 mean 63.792 pooled 81.891
+pushpins 42 select structural hits 9 alarms 9 mean 5.530 pooled 8.928
+pushpins 42 select combined hits 87 alarms 9 mean 36.355 pooled 80.386
+pushpins 7 coverage logical hits 13 alarms 8 mean 4.896 pooled 9.054
+pushpins 7 coverage structural hits 4 alarms 8 mean 0.796 pooled 1.647
+pushpins 7 coverage combined hits 17 alarms 8 mean 2.965 pooled 8.627
+pushpins 7 chroma logical hits 75 alarms 3 mean 62.770 pooled 82.069
+pushpins 7 chroma structural hits 8 alarms 3 mean 5.592 pooled 10.542
+pushpins 7 chroma combined hits 83 alarms 3 mean 35.843 pooled 80.880
+pushpins 7 random logical hits 77 alarms 4 mean 64.366 pooled 82.247
+pushpins 7 random structural hits 9 alarms 4 mean 5.492 pooled 10.926
+pushpins 7 random combined hits 86 alarms 4 mean 36.640 pooled 80.734
+pushpins 7 local logical hits 70 alarms 4 mean 54.664 pooled 79.287
+pushpins 7 local structural hits 8 alarms 4 mean 4.505 pooled 4.377
+pushpins 7 local combined hits 78 alarms 4 mean 31.043 pooled 77.035
+pushpins 7 shared logical hits 72 alarms 6 mean 56.956 pooled 79.707
+pushpins 7 shared structural hits 11 alarms 6 mean 5.094 pooled 4.983
+pushpins 7 shared combined hits 83 alarms 6 mean 32.533 pooled 77.079
+pushpins 7 union logical hits 78 alarms 14 mean 58.381 pooled 74.127
+pushpins 7 union structural hits 14 alarms 14 mean 4.568 pooled 3.397
+pushpins 7 union combined hits 92 alarms 14 mean 33.039 pooled 70.194
+pushpins 7 select logical hits 72 alarms 6 mean 56.956 pooled 79.707
+pushpins 7 select structural hits 11 alarms 6 mean 5.094 pooled 4.983
+pushpins 7 select combined hits 83 alarms 6 mean 32.533 pooled 77.079
+pushpins 42 chroma objects 15 train 90 validation 62 similar 1
+pushpins 42 random objects 15 train 96 validation 69 similar 1
+pushpins 42 local objects 15 train 94 validation 67 similar 1
+pushpins 42 shared objects 15 train 93 validation 67 similar 1
+pushpins 7 chroma objects 15 train 90 validation 62 similar 1
+pushpins 7 random objects 15 train 93 validation 67 similar 1
+pushpins 7 local objects 15 train 93 validation 63 similar 1
+pushpins 7 shared objects 15 train 88 validation 59 similar 1
+splicing_connectors 42 coverage logical hits 19 alarms 1 mean 4.707 pooled 17.675
+splicing_connectors 42 coverage structural hits 10 alarms 1 mean 5.975 pooled 21.769
+splicing_connectors 42 coverage combined hits 29 alarms 1 mean 5.266 pooled 17.944
+splicing_connectors 42 chroma logical hits 19 alarms 1 mean 4.707 pooled 17.675
+splicing_connectors 42 chroma structural hits 10 alarms 1 mean 5.975 pooled 21.769
+splicing_connectors 42 chroma combined hits 29 alarms 1 mean 5.266 pooled 17.944
+splicing_connectors 42 random logical hits 19 alarms 1 mean 4.707 pooled 17.675
+splicing_connectors 42 random structural hits 10 alarms 1 mean 5.975 pooled 21.769
+splicing_connectors 42 random combined hits 29 alarms 1 mean 5.266 pooled 17.944
+splicing_connectors 42 local logical hits 19 alarms 1 mean 4.707 pooled 17.675
+splicing_connectors 42 local structural hits 10 alarms 1 mean 5.975 pooled 21.769
+splicing_connectors 42 local combined hits 29 alarms 1 mean 5.266 pooled 17.944
+splicing_connectors 42 shared logical hits 19 alarms 1 mean 4.707 pooled 17.675
+splicing_connectors 42 shared structural hits 10 alarms 1 mean 5.975 pooled 21.769
+splicing_connectors 42 shared combined hits 29 alarms 1 mean 5.266 pooled 17.944
+splicing_connectors 42 union logical hits 19 alarms 1 mean 4.707 pooled 17.675
+splicing_connectors 42 union structural hits 10 alarms 1 mean 5.975 pooled 21.769
+splicing_connectors 42 union combined hits 29 alarms 1 mean 5.266 pooled 17.944
+splicing_connectors 42 select logical hits 19 alarms 1 mean 4.707 pooled 17.675
+splicing_connectors 42 select structural hits 10 alarms 1 mean 5.975 pooled 21.769
+splicing_connectors 42 select combined hits 29 alarms 1 mean 5.266 pooled 17.944
+splicing_connectors 7 coverage logical hits 22 alarms 2 mean 5.813 pooled 19.234
+splicing_connectors 7 coverage structural hits 13 alarms 2 mean 8.146 pooled 29.308
+splicing_connectors 7 coverage combined hits 35 alarms 2 mean 6.841 pooled 19.908
+splicing_connectors 7 chroma logical hits 22 alarms 2 mean 5.813 pooled 19.234
+splicing_connectors 7 chroma structural hits 13 alarms 2 mean 8.146 pooled 29.308
+splicing_connectors 7 chroma combined hits 35 alarms 2 mean 6.841 pooled 19.908
+splicing_connectors 7 random logical hits 22 alarms 2 mean 5.813 pooled 19.234
+splicing_connectors 7 random structural hits 13 alarms 2 mean 8.146 pooled 29.308
+splicing_connectors 7 random combined hits 35 alarms 2 mean 6.841 pooled 19.908
+splicing_connectors 7 local logical hits 22 alarms 2 mean 5.813 pooled 19.234
+splicing_connectors 7 local structural hits 13 alarms 2 mean 8.146 pooled 29.308
+splicing_connectors 7 local combined hits 35 alarms 2 mean 6.841 pooled 19.908
+splicing_connectors 7 shared logical hits 22 alarms 2 mean 5.813 pooled 19.234
+splicing_connectors 7 shared structural hits 13 alarms 2 mean 8.146 pooled 29.308
+splicing_connectors 7 shared combined hits 35 alarms 2 mean 6.841 pooled 19.908
+splicing_connectors 7 union logical hits 22 alarms 2 mean 5.813 pooled 19.234
+splicing_connectors 7 union structural hits 13 alarms 2 mean 8.146 pooled 29.308
+splicing_connectors 7 union combined hits 35 alarms 2 mean 6.841 pooled 19.908
+splicing_connectors 7 select logical hits 22 alarms 2 mean 5.813 pooled 19.234
+splicing_connectors 7 select structural hits 13 alarms 2 mean 8.146 pooled 29.308
+splicing_connectors 7 select combined hits 35 alarms 2 mean 6.841 pooled 19.908
+splicing_connectors 42 chroma inactive
+splicing_connectors 42 random inactive
+splicing_connectors 42 local inactive
+splicing_connectors 42 shared inactive
+splicing_connectors 7 chroma inactive
+splicing_connectors 7 random inactive
+splicing_connectors 7 local inactive
+splicing_connectors 7 shared inactive

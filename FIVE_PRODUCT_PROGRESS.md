@@ -179,6 +179,8 @@ The [learned grouping study](SHARED_DENSE_SLOTS.md) used one network to group pa
 
 The [lighting study](SHARED_DENSE_TONES.md) found that brightening healthy pushpin photos by two color levels triggered alarms on all 69 validation photos in both runs. Estimating brightness from stable areas and sharing evidence between similar shades cut healthy test alarms from 60 to eight on pushpins. Physical pushpin hits also fell from 38 / 27 to 3 / 4. This experiment remains separate from the main inspector.
 
+The [object occupancy study](SHARED_DENSE_OBJECTS.md) learned 15 pushpin positions and rechecked the count at higher resolution. Logical pushpin hits rose from 9 / 13 to 78 / 78 of 91 and healthy alarms fell from 8 / 8 to 3 / 2. Simple color contrast matched the neural hit count. Only pushpins qualified for the recheck and physical damage remains difficult. This study is separate from the main inspector.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
