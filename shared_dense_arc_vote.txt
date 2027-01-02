@@ -1,0 +1,22 @@
+screw_bag width 55 count 4 band (15, 23) floor 6.7487
+screw_bag 42 limit 23
+screw_bag 42 test/structural_anomalies/017.png span 37 vote 8.107 area 2496 to 342
+screw_bag 42 test/structural_anomalies/032.png span 71 vote 9.661 area 1676 to 656
+screw_bag 42 test/structural_anomalies/055.png span 67 vote 9.006 area 643 to 619
+screw_bag 42 prior logical hits 137 alarms 0 mean 87.098 pooled 95.637
+screw_bag 42 prior structural hits 79 alarms 0 mean 76.064 pooled 83.832
+screw_bag 42 prior combined hits 216 alarms 0 mean 82.967 pooled 95.395
+screw_bag 42 vote logical hits 137 alarms 0 mean 87.098 pooled 95.637
+screw_bag 42 vote structural hits 79 alarms 0 mean 76.837 pooled 84.569
+screw_bag 42 vote combined hits 216 alarms 0 mean 83.256 pooled 95.413
+screw_bag 7 limit 26
+screw_bag 7 test/structural_anomalies/017.png span 37 vote 8.107 area 2496 to 342
+screw_bag 7 test/structural_anomalies/018.png span 60 vote 11.393 area 1287 to 554
+screw_bag 7 test/structural_anomalies/032.png span 71 vote 9.661 area 543 to 656
+screw_bag 7 test/structural_anomalies/055.png span 68 vote 9.006 area 643 to 628
+screw_bag 7 prior logical hits 137 alarms 0 mean 85.449 pooled 95.535
+screw_bag 7 prior structural hits 78 alarms 0 mean 75.023 pooled 83.398
+screw_bag 7 prior combined hits 215 alarms 0 mean 81.545 pooled 95.286
+screw_bag 7 vote logical hits 137 alarms 0 mean 85.449 pooled 95.535
+screw_bag 7 vote structural hits 79 alarms 0 mean 76.720 pooled 84.401
+screw_bag 7 vote combined hits 216 alarms 0 mean 82.181 pooled 95.309

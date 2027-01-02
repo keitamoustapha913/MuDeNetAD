@@ -227,6 +227,8 @@ The [short and duplicate length study](SHARED_DENSE_PREFIX.md) recovered the las
 
 The [damage along each side](SHARED_DENSE_FLANK.md) and [color changes along a shaft](SHARED_DENSE_GRADIENT.md) studies recovered three damaged bags in each run. The experimental inventory detector now overlaps 79 / 78 of 82 physical defects with pooled structural Dice of 83.832 / 83.398%. Both runs retained all 137 logical hits and zero alarms on 122 healthy bags. The main inspector is unchanged.
 
+The [broken ring study](SHARED_DENSE_ARC_VOTE.md) used the remaining curved edges to find the center of a damaged part. It improved three screw bag outlines in the first run and four in the second, including one complete miss. Standalone structural Dice rose to 84.569 / 84.401%. The main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
