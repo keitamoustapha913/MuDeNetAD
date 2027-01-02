@@ -229,6 +229,8 @@ The [damage along each side](SHARED_DENSE_FLANK.md) and [color changes along a s
 
 The [broken ring study](SHARED_DENSE_ARC_VOTE.md) used the remaining curved edges to find the center of a damaged part. It improved three screw bag outlines in the first run and four in the second, including one complete miss. Standalone structural Dice rose to 84.569 / 84.401%. The main inspector stayed unchanged.
 
+The [torn edge study](SHARED_DENSE_FRAY.md) learned from exposed edges on intact bags. Five damaged outlines improved per run. Standalone structural Dice reached 85.067 / 85.003%. When we retrained just the edge classifier, only two of ten trials exceeded 85% on the second set of saved predictions. Both main inspector runs remain unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.

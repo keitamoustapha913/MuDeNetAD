@@ -1,0 +1,47 @@
+screw_bag margin 12.0 radius 4
+screw_bag 42 test/structural_anomalies/000.png fraction 0.3728 added 345
+screw_bag 42 test/structural_anomalies/003.png fraction 0.5630 added 778
+screw_bag 42 test/structural_anomalies/004.png fraction 0.4842 added 491
+screw_bag 42 test/structural_anomalies/010.png fraction 0.3963 added 14
+screw_bag 42 test/structural_anomalies/011.png fraction 0.5799 added 58
+screw_bag 42 prior logical hits 137 alarms 0 mean 87.098 pooled 95.637
+screw_bag 42 prior structural hits 79 alarms 0 mean 76.837 pooled 84.569
+screw_bag 42 prior combined hits 216 alarms 0 mean 83.256 pooled 95.413
+screw_bag 42 all_edges logical hits 137 alarms 0 mean 87.098 pooled 95.637
+screw_bag 42 all_edges structural hits 79 alarms 0 mean 77.385 pooled 84.601
+screw_bag 42 all_edges combined hits 216 alarms 0 mean 83.461 pooled 95.406
+screw_bag 42 interior logical hits 137 alarms 0 mean 87.098 pooled 95.637
+screw_bag 42 interior structural hits 79 alarms 0 mean 77.801 pooled 85.276
+screw_bag 42 interior combined hits 216 alarms 0 mean 83.617 pooled 95.423
+screw_bag 42 mixed75 logical hits 137 alarms 0 mean 87.098 pooled 95.637
+screw_bag 42 mixed75 structural hits 79 alarms 0 mean 77.617 pooled 85.127
+screw_bag 42 mixed75 combined hits 216 alarms 0 mean 83.548 pooled 95.422
+screw_bag 42 mixed90 logical hits 137 alarms 0 mean 87.098 pooled 95.637
+screw_bag 42 mixed90 structural hits 79 alarms 0 mean 77.549 pooled 85.067
+screw_bag 42 mixed90 combined hits 216 alarms 0 mean 83.523 pooled 95.422
+screw_bag 42 mixed98 logical hits 137 alarms 0 mean 87.098 pooled 95.637
+screw_bag 42 mixed98 structural hits 79 alarms 0 mean 77.243 pooled 84.849
+screw_bag 42 mixed98 combined hits 216 alarms 0 mean 83.408 pooled 95.418
+screw_bag 7 test/structural_anomalies/000.png fraction 0.3728 added 481
+screw_bag 7 test/structural_anomalies/003.png fraction 0.5630 added 1048
+screw_bag 7 test/structural_anomalies/004.png fraction 0.4962 added 753
+screw_bag 7 test/structural_anomalies/010.png fraction 0.3963 added 93
+screw_bag 7 test/structural_anomalies/011.png fraction 0.5799 added 184
+screw_bag 7 prior logical hits 137 alarms 0 mean 85.449 pooled 95.535
+screw_bag 7 prior structural hits 79 alarms 0 mean 76.720 pooled 84.401
+screw_bag 7 prior combined hits 216 alarms 0 mean 82.181 pooled 95.309
+screw_bag 7 all_edges logical hits 137 alarms 0 mean 85.449 pooled 95.535
+screw_bag 7 all_edges structural hits 79 alarms 0 mean 77.072 pooled 83.673
+screw_bag 7 all_edges combined hits 216 alarms 0 mean 82.313 pooled 95.283
+screw_bag 7 interior logical hits 137 alarms 0 mean 85.449 pooled 95.535
+screw_bag 7 interior structural hits 79 alarms 0 mean 77.646 pooled 84.904
+screw_bag 7 interior combined hits 216 alarms 0 mean 82.528 pooled 95.313
+screw_bag 7 mixed75 logical hits 137 alarms 0 mean 85.449 pooled 95.535
+screw_bag 7 mixed75 structural hits 79 alarms 0 mean 77.543 pooled 84.987
+screw_bag 7 mixed75 combined hits 216 alarms 0 mean 82.489 pooled 95.318
+screw_bag 7 mixed90 logical hits 137 alarms 0 mean 85.449 pooled 95.535
+screw_bag 7 mixed90 structural hits 79 alarms 0 mean 77.545 pooled 85.003
+screw_bag 7 mixed90 combined hits 216 alarms 0 mean 82.490 pooled 95.319
+screw_bag 7 mixed98 logical hits 137 alarms 0 mean 85.449 pooled 95.535
+screw_bag 7 mixed98 structural hits 79 alarms 0 mean 77.478 pooled 84.942
+screw_bag 7 mixed98 combined hits 216 alarms 0 mean 82.465 pooled 95.318
