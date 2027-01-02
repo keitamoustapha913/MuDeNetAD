@@ -1,0 +1,155 @@
+juice_bottle inactive
+breakfast_box inactive
+screw_bag inactive
+pushpins average_42 count 15 support 96 level 90.000 validation_mae 0.04809
+pushpins others_42 count 15 support 96 level 90.000 validation_mae 0.05021
+pushpins shuffled_42 count 15 support 96 level 90.000 validation_mae 0.04855
+pushpins network_42 count 15 support 96 level 90.000 validation_mae 0.04835
+pushpins selected_42 average
+pushpins average_7 count 15 support 96 level 90.000 validation_mae 0.04809
+pushpins others_7 count 15 support 96 level 90.000 validation_mae 0.05021
+pushpins shuffled_7 count 15 support 96 level 90.000 validation_mae 0.04881
+pushpins network_7 count 15 support 96 level 90.000 validation_mae 0.04869
+pushpins selected_7 average
+pushpins prior_42 logical hits 25 gained 0 lost 0 alarms 25 mean 5.602 pooled 10.977
+pushpins average_42 logical hits 78 gained 65 lost 12 alarms 3 mean 68.102 pooled 82.939
+pushpins average_first_42 logical hits 90 gained 65 lost 0 alarms 26 mean 70.237 pooled 79.795
+pushpins others_42 logical hits 67 gained 60 lost 18 alarms 2 mean 56.195 pooled 51.508
+pushpins others_first_42 logical hits 85 gained 60 lost 0 alarms 25 mean 59.761 pooled 52.886
+pushpins shuffled_42 logical hits 73 gained 62 lost 14 alarms 3 mean 63.262 pooled 57.668
+pushpins shuffled_first_42 logical hits 87 gained 62 lost 0 alarms 26 mean 66.194 pooled 58.322
+pushpins network_42 logical hits 73 gained 62 lost 14 alarms 3 mean 63.262 pooled 57.668
+pushpins network_first_42 logical hits 87 gained 62 lost 0 alarms 26 mean 66.194 pooled 58.322
+pushpins selected_42 logical hits 90 gained 65 lost 0 alarms 26 mean 70.237 pooled 79.795
+pushpins bounded_42 logical hits 90 gained 65 lost 0 alarms 26 mean 70.237 pooled 79.795
+pushpins prior_7 logical hits 25 gained 0 lost 0 alarms 17 mean 5.519 pooled 10.055
+pushpins average_7 logical hits 78 gained 65 lost 12 alarms 3 mean 68.102 pooled 82.939
+pushpins average_first_7 logical hits 90 gained 65 lost 0 alarms 20 mean 70.562 pooled 80.557
+pushpins others_7 logical hits 67 gained 60 lost 18 alarms 2 mean 56.195 pooled 51.508
+pushpins others_first_7 logical hits 85 gained 60 lost 0 alarms 19 mean 59.946 pooled 53.243
+pushpins shuffled_7 logical hits 73 gained 62 lost 14 alarms 2 mean 63.614 pooled 58.014
+pushpins shuffled_first_7 logical hits 87 gained 62 lost 0 alarms 19 mean 66.829 pooled 59.109
+pushpins network_7 logical hits 73 gained 62 lost 14 alarms 2 mean 63.721 pooled 58.172
+pushpins network_first_7 logical hits 87 gained 62 lost 0 alarms 19 mean 66.936 pooled 59.255
+pushpins selected_7 logical hits 90 gained 65 lost 0 alarms 20 mean 70.562 pooled 80.557
+pushpins bounded_7 logical hits 90 gained 65 lost 0 alarms 20 mean 70.562 pooled 80.557
+pushpins prior_42 structural hits 30 gained 0 lost 0 alarms 25 mean 4.713 pooled 4.249
+pushpins average_42 structural hits 10 gained 6 lost 26 alarms 3 mean 7.238 pooled 12.102
+pushpins average_first_42 structural hits 35 gained 6 lost 1 alarms 26 mean 10.464 pooled 4.986
+pushpins others_42 structural hits 9 gained 6 lost 27 alarms 2 mean 6.623 pooled 8.835
+pushpins others_first_42 structural hits 35 gained 6 lost 1 alarms 25 mean 10.162 pooled 4.870
+pushpins shuffled_42 structural hits 10 gained 6 lost 26 alarms 3 mean 7.238 pooled 11.984
+pushpins shuffled_first_42 structural hits 35 gained 6 lost 1 alarms 26 mean 10.464 pooled 4.985
+pushpins network_42 structural hits 10 gained 6 lost 26 alarms 3 mean 7.238 pooled 11.984
+pushpins network_first_42 structural hits 35 gained 6 lost 1 alarms 26 mean 10.464 pooled 4.985
+pushpins selected_42 structural hits 35 gained 6 lost 1 alarms 26 mean 10.464 pooled 4.986
+pushpins bounded_42 structural hits 35 gained 6 lost 1 alarms 26 mean 10.464 pooled 4.986
+pushpins prior_7 structural hits 28 gained 0 lost 0 alarms 17 mean 6.082 pooled 5.193
+pushpins average_7 structural hits 10 gained 6 lost 24 alarms 3 mean 7.238 pooled 12.102
+pushpins average_first_7 structural hits 33 gained 6 lost 1 alarms 20 mean 11.554 pooled 5.951
+pushpins others_7 structural hits 9 gained 6 lost 25 alarms 2 mean 6.623 pooled 8.835
+pushpins others_first_7 structural hits 33 gained 6 lost 1 alarms 19 mean 11.302 pooled 5.756
+pushpins shuffled_7 structural hits 10 gained 6 lost 24 alarms 2 mean 7.238 pooled 12.222
+pushpins shuffled_first_7 structural hits 33 gained 6 lost 1 alarms 19 mean 11.554 pooled 5.961
+pushpins network_7 structural hits 10 gained 6 lost 24 alarms 2 mean 7.238 pooled 12.222
+pushpins network_first_7 structural hits 33 gained 6 lost 1 alarms 19 mean 11.554 pooled 5.961
+pushpins selected_7 structural hits 33 gained 6 lost 1 alarms 20 mean 11.554 pooled 5.951
+pushpins bounded_7 structural hits 33 gained 6 lost 1 alarms 20 mean 11.554 pooled 5.951
+pushpins prior_42 combined hits 55 gained 0 lost 0 alarms 25 mean 5.183 pooled 9.647
+pushpins average_42 combined hits 88 gained 71 lost 38 alarms 3 mean 39.439 pooled 81.746
+pushpins average_first_42 combined hits 125 gained 71 lost 1 alarms 26 mean 42.088 pooled 71.596
+pushpins others_42 combined hits 76 gained 66 lost 45 alarms 2 mean 32.850 pooled 50.159
+pushpins others_first_42 combined hits 120 gained 66 lost 1 alarms 25 mean 36.404 pooled 45.768
+pushpins shuffled_42 combined hits 83 gained 68 lost 40 alarms 3 mean 36.879 pooled 56.643
+pushpins shuffled_first_42 combined hits 122 gained 68 lost 1 alarms 26 mean 39.949 pooled 50.984
+pushpins network_42 combined hits 83 gained 68 lost 40 alarms 3 mean 36.879 pooled 56.643
+pushpins network_first_42 combined hits 122 gained 68 lost 1 alarms 26 mean 39.949 pooled 50.984
+pushpins selected_42 combined hits 125 gained 71 lost 1 alarms 26 mean 42.088 pooled 71.596
+pushpins bounded_42 combined hits 125 gained 71 lost 1 alarms 26 mean 42.088 pooled 71.596
+pushpins prior_7 combined hits 53 gained 0 lost 0 alarms 17 mean 5.784 pooled 9.231
+pushpins average_7 combined hits 88 gained 71 lost 36 alarms 3 mean 39.439 pooled 81.746
+pushpins average_first_7 combined hits 123 gained 71 lost 1 alarms 20 mean 42.774 pooled 73.542
+pushpins others_7 combined hits 76 gained 66 lost 43 alarms 2 mean 32.850 pooled 50.159
+pushpins others_first_7 combined hits 118 gained 66 lost 1 alarms 19 mean 37.038 pooled 47.084
+pushpins shuffled_7 combined hits 83 gained 68 lost 38 alarms 2 mean 37.065 pooled 56.987
+pushpins shuffled_first_7 combined hits 120 gained 68 lost 1 alarms 19 mean 40.798 pooled 52.721
+pushpins network_7 combined hits 83 gained 68 lost 38 alarms 2 mean 37.122 pooled 57.142
+pushpins network_first_7 combined hits 120 gained 68 lost 1 alarms 19 mean 40.855 pooled 52.855
+pushpins selected_7 combined hits 123 gained 71 lost 1 alarms 20 mean 42.774 pooled 73.542
+pushpins bounded_7 combined hits 123 gained 71 lost 1 alarms 20 mean 42.774 pooled 73.542
+splicing_connectors average_42 count 2 support 90 level 177.500 validation_mae 0.35968
+splicing_connectors others_42 count 2 support 90 level 177.500 validation_mae 0.02542
+splicing_connectors shuffled_42 count 2 support 90 level 177.500 validation_mae 0.31838
+splicing_connectors network_42 count 2 support 90 level 177.500 validation_mae 0.02523
+splicing_connectors selected_42 network
+splicing_connectors average_7 count 2 support 90 level 177.500 validation_mae 0.35968
+splicing_connectors others_7 count 2 support 90 level 177.500 validation_mae 0.02542
+splicing_connectors shuffled_7 count 2 support 90 level 177.500 validation_mae 0.35471
+splicing_connectors network_7 count 2 support 90 level 177.500 validation_mae 0.02510
+splicing_connectors selected_7 network
+splicing_connectors prior_42 logical hits 10 gained 0 lost 0 alarms 2 mean 4.203 pooled 17.728
+splicing_connectors average_42 logical hits 19 gained 16 lost 7 alarms 0 mean 4.992 pooled 17.871
+splicing_connectors average_first_42 logical hits 26 gained 16 lost 0 alarms 2 mean 7.736 pooled 29.075
+splicing_connectors others_42 logical hits 21 gained 18 lost 7 alarms 1 mean 3.771 pooled 7.289
+splicing_connectors others_first_42 logical hits 28 gained 18 lost 0 alarms 3 mean 6.514 pooled 18.604
+splicing_connectors shuffled_42 logical hits 22 gained 19 lost 7 alarms 0 mean 5.493 pooled 17.987
+splicing_connectors shuffled_first_42 logical hits 29 gained 19 lost 0 alarms 2 mean 8.236 pooled 28.675
+splicing_connectors network_42 logical hits 21 gained 18 lost 7 alarms 1 mean 3.771 pooled 7.289
+splicing_connectors network_first_42 logical hits 28 gained 18 lost 0 alarms 3 mean 6.514 pooled 18.604
+splicing_connectors selected_42 logical hits 28 gained 18 lost 0 alarms 3 mean 6.514 pooled 18.604
+splicing_connectors bounded_42 logical hits 28 gained 18 lost 0 alarms 3 mean 6.706 pooled 18.577
+splicing_connectors prior_7 logical hits 12 gained 0 lost 0 alarms 3 mean 4.754 pooled 20.697
+splicing_connectors average_7 logical hits 19 gained 16 lost 9 alarms 0 mean 4.992 pooled 17.871
+splicing_connectors average_first_7 logical hits 28 gained 16 lost 0 alarms 3 mean 8.304 pooled 31.122
+splicing_connectors others_7 logical hits 21 gained 18 lost 9 alarms 1 mean 3.771 pooled 7.289
+splicing_connectors others_first_7 logical hits 30 gained 18 lost 0 alarms 4 mean 7.082 pooled 20.649
+splicing_connectors shuffled_7 logical hits 18 gained 15 lost 9 alarms 0 mean 4.851 pooled 17.869
+splicing_connectors shuffled_first_7 logical hits 27 gained 15 lost 0 alarms 3 mean 8.162 pooled 31.313
+splicing_connectors network_7 logical hits 21 gained 18 lost 9 alarms 1 mean 3.771 pooled 7.289
+splicing_connectors network_first_7 logical hits 30 gained 18 lost 0 alarms 4 mean 7.082 pooled 20.649
+splicing_connectors selected_7 logical hits 30 gained 18 lost 0 alarms 4 mean 7.082 pooled 20.649
+splicing_connectors bounded_7 logical hits 30 gained 18 lost 0 alarms 4 mean 7.274 pooled 20.808
+splicing_connectors prior_42 structural hits 28 gained 0 lost 0 alarms 2 mean 15.674 pooled 29.307
+splicing_connectors average_42 structural hits 17 gained 6 lost 17 alarms 0 mean 3.205 pooled 15.680
+splicing_connectors average_first_42 structural hits 34 gained 6 lost 0 alarms 2 mean 10.730 pooled 16.680
+splicing_connectors others_42 structural hits 30 gained 19 lost 17 alarms 1 mean 3.705 pooled 10.427
+splicing_connectors others_first_42 structural hits 47 gained 19 lost 0 alarms 3 mean 11.230 pooled 11.376
+splicing_connectors shuffled_42 structural hits 18 gained 7 lost 17 alarms 0 mean 3.138 pooled 14.755
+splicing_connectors shuffled_first_42 structural hits 35 gained 7 lost 0 alarms 2 mean 10.663 pooled 15.802
+splicing_connectors network_42 structural hits 30 gained 19 lost 17 alarms 1 mean 3.705 pooled 10.427
+splicing_connectors network_first_42 structural hits 47 gained 19 lost 0 alarms 3 mean 11.230 pooled 11.376
+splicing_connectors selected_42 structural hits 47 gained 19 lost 0 alarms 3 mean 11.230 pooled 11.376
+splicing_connectors bounded_42 structural hits 47 gained 19 lost 0 alarms 3 mean 12.575 pooled 13.944
+splicing_connectors prior_7 structural hits 27 gained 0 lost 0 alarms 3 mean 16.222 pooled 30.010
+splicing_connectors average_7 structural hits 17 gained 7 lost 17 alarms 0 mean 3.205 pooled 15.680
+splicing_connectors average_first_7 structural hits 34 gained 7 lost 0 alarms 3 mean 12.047 pooled 17.293
+splicing_connectors others_7 structural hits 30 gained 19 lost 16 alarms 1 mean 3.705 pooled 10.427
+splicing_connectors others_first_7 structural hits 46 gained 19 lost 0 alarms 4 mean 11.886 pooled 11.418
+splicing_connectors shuffled_7 structural hits 17 gained 7 lost 17 alarms 0 mean 3.187 pooled 15.627
+splicing_connectors shuffled_first_7 structural hits 34 gained 7 lost 0 alarms 3 mean 12.029 pooled 17.242
+splicing_connectors network_7 structural hits 30 gained 19 lost 16 alarms 1 mean 3.705 pooled 10.427
+splicing_connectors network_first_7 structural hits 46 gained 19 lost 0 alarms 4 mean 11.886 pooled 11.418
+splicing_connectors selected_7 structural hits 46 gained 19 lost 0 alarms 4 mean 11.886 pooled 11.418
+splicing_connectors bounded_7 structural hits 46 gained 19 lost 0 alarms 4 mean 13.232 pooled 14.011
+splicing_connectors prior_42 combined hits 38 gained 0 lost 0 alarms 2 mean 9.255 pooled 19.391
+splicing_connectors average_42 combined hits 36 gained 22 lost 24 alarms 0 mean 4.205 pooled 17.351
+splicing_connectors average_first_42 combined hits 60 gained 22 lost 0 alarms 2 mean 9.055 pooled 26.448
+splicing_connectors others_42 combined hits 51 gained 37 lost 24 alarms 1 mean 3.742 pooled 8.446
+splicing_connectors others_first_42 combined hits 75 gained 37 lost 0 alarms 3 mean 8.591 pooled 16.520
+splicing_connectors shuffled_42 combined hits 40 gained 26 lost 24 alarms 0 mean 4.456 pooled 17.213
+splicing_connectors shuffled_first_42 combined hits 64 gained 26 lost 0 alarms 2 mean 9.305 pooled 25.883
+splicing_connectors network_42 combined hits 51 gained 37 lost 24 alarms 1 mean 3.742 pooled 8.446
+splicing_connectors network_first_42 combined hits 75 gained 37 lost 0 alarms 3 mean 8.591 pooled 16.520
+splicing_connectors selected_42 combined hits 75 gained 37 lost 0 alarms 3 mean 8.591 pooled 16.520
+splicing_connectors bounded_42 combined hits 75 gained 37 lost 0 alarms 3 mean 9.291 pooled 17.743
+splicing_connectors prior_7 combined hits 39 gained 0 lost 0 alarms 3 mean 9.805 pooled 22.210
+splicing_connectors average_7 combined hits 36 gained 23 lost 26 alarms 0 mean 4.205 pooled 17.351
+splicing_connectors average_first_7 combined hits 62 gained 23 lost 0 alarms 3 mean 9.952 pooled 28.199
+splicing_connectors others_7 combined hits 51 gained 37 lost 25 alarms 1 mean 3.742 pooled 8.446
+splicing_connectors others_first_7 combined hits 76 gained 37 lost 0 alarms 4 mean 9.198 pooled 17.953
+splicing_connectors shuffled_7 combined hits 35 gained 22 lost 26 alarms 0 mean 4.118 pooled 17.329
+splicing_connectors shuffled_first_7 combined hits 61 gained 22 lost 0 alarms 3 mean 9.865 pooled 28.293
+splicing_connectors network_7 combined hits 51 gained 37 lost 25 alarms 1 mean 3.742 pooled 8.446
+splicing_connectors network_first_7 combined hits 76 gained 37 lost 0 alarms 4 mean 9.198 pooled 17.953
+splicing_connectors selected_7 combined hits 76 gained 37 lost 0 alarms 4 mean 9.198 pooled 17.953
+splicing_connectors bounded_7 combined hits 76 gained 37 lost 0 alarms 4 mean 9.898 pooled 19.466

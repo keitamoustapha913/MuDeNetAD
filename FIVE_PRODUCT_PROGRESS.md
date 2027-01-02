@@ -425,6 +425,8 @@ The [joint evaluation](SHARED_PATCH_JOINT.md) integrated the learned inventory c
 
 The [surviving part study](SHARED_PATCH_SURVIVAL.md) checked for a broken rim, a blocked opening or a remaining screw shaft before highlighting an entire bag. Standalone screw bag structural Dice rose to **30.641 / 32.211%**. The checks recovered four / seven more damaged bags with unchanged logical scores and healthy alarm counts. Including the four unchanged categories gives 171 / 178 physical hits out of 432. The main inspector above is unchanged.
 
+The [regional prediction study](SHARED_PATCH_BALANCE.md) discovered 15 regions on pushpin trays and two on connectors. Healthy validation favored a fixed average on trays and a network predicting from the opposite side on connectors. With the surface fallback, the standalone experiment reached **348 / 349 logical hits** and **195 / 202 physical hits**, with 40 / 34 healthy alarms. This recovered 83 logical misses per run. Connector structural Dice fell to 13.944 / 14.011% because most pixels in the new warnings were healthy.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
