@@ -1,0 +1,36 @@
+pushpins 42 blank 062.png difference 50.834 neural 83.124
+pushpins 42 blank 063.png difference 66.738 neural 70.221
+pushpins 42 blank 064.png difference 32.653 neural 82.247
+pushpins 42 blank 065.png difference 64.996 neural 80.280
+pushpins 42 blank 066.png difference 46.584 neural 88.496
+pushpins 42 blank 067.png difference 47.096 neural 75.160
+pushpins 42 blank 068.png difference 57.201 neural 75.693
+pushpins 42 blank 069.png difference 8.579 neural 63.614
+pushpins 42 blank 076.png difference 36.036 neural 79.740
+pushpins 42 blank 077.png difference 44.951 neural 81.221
+pushpins 42 blank 078.png difference 47.500 neural 82.073
+pushpins 42 blank 079.png difference 20.931 neural 82.253
+pushpins 42 blank 080.png difference 7.651 neural 78.724
+pushpins 42 blank mean difference 40.904 neural 78.681
+pushpins 42 turns 0 logical_anomalies hits 91 recovered 13 alarms 2 area 2510484 actual 2078659 overlap 1917274 dice 83.557
+pushpins 42 turns 0 structural_anomalies hits 11 recovered 0 alarms 2 area 91040 actual 32867 overlap 6562 dice 10.592
+pushpins 42 turns 1 logical_anomalies hits 91 recovered 13 alarms 2 area 2511472 actual 2078659 overlap 1917497 dice 83.549
+pushpins 42 turns 1 structural_anomalies hits 11 recovered 0 alarms 2 area 90376 actual 32867 overlap 6562 dice 10.649
+pushpins 7 blank 062.png difference 50.834 neural 75.905
+pushpins 7 blank 063.png difference 66.738 neural 66.205
+pushpins 7 blank 064.png difference 32.653 neural 79.641
+pushpins 7 blank 065.png difference 64.996 neural 71.007
+pushpins 7 blank 066.png difference 46.584 neural 81.012
+pushpins 7 blank 067.png difference 47.096 neural 78.206
+pushpins 7 blank 068.png difference 57.201 neural 75.654
+pushpins 7 blank 069.png difference 8.579 neural 54.598
+pushpins 7 blank 076.png difference 36.036 neural 77.618
+pushpins 7 blank 077.png difference 44.951 neural 80.455
+pushpins 7 blank 078.png difference 47.500 neural 74.102
+pushpins 7 blank 079.png difference 20.931 neural 79.624
+pushpins 7 blank 080.png difference 7.651 neural 75.087
+pushpins 7 blank mean difference 40.904 neural 74.547
+pushpins 7 turns 0 logical_anomalies hits 91 recovered 13 alarms 2 area 2510884 actual 2078659 overlap 1915305 dice 83.464
+pushpins 7 turns 0 structural_anomalies hits 10 recovered 0 alarms 2 area 89976 actual 32867 overlap 5876 dice 9.567
+pushpins 7 turns 1 logical_anomalies hits 89 recovered 11 alarms 2 area 2513284 actual 2078659 overlap 1913729 dice 83.352
+pushpins 7 turns 1 structural_anomalies hits 10 recovered 0 alarms 2 area 89120 actual 32867 overlap 5876 dice 9.634

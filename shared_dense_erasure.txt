@@ -1,0 +1,138 @@
+juice_bottle 42 shared limits 117.8246 0.99559
+juice_bottle 42 shared logical hits 15 alarms 0 mean 4.457 pooled 5.808
+juice_bottle 42 shared structural hits 1 alarms 0 mean 0.348 pooled 0.305
+juice_bottle 42 shared combined hits 16 alarms 0 mean 2.821 pooled 5.107
+breakfast_box 42 shared limits 928.4643 0.99993
+breakfast_box 42 shared logical hits 0 alarms 0 mean 0.000 pooled 0.000
+breakfast_box 42 shared structural hits 0 alarms 0 mean 0.000 pooled 0.000
+breakfast_box 42 shared combined hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 42 shared limits 495.6712 0.94599
+screw_bag 42 shared logical hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 42 shared structural hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 42 shared combined hits 0 alarms 0 mean 0.000 pooled 0.000
+pushpins 42 prior logical hits 78 alarms 3 mean 67.534 pooled 82.775
+pushpins 42 prior structural hits 10 alarms 3 mean 7.214 pooled 10.260
+pushpins 42 prior combined hits 88 alarms 3 mean 39.127 pooled 81.297
+pushpins 42 aligned logical hits 78 alarms 2 mean 67.972 pooled 83.304
+pushpins 42 aligned structural hits 11 alarms 2 mean 7.310 pooled 10.649
+pushpins 42 aligned combined hits 89 alarms 2 mean 39.404 pooled 81.736
+pushpins 42 difference logical hits 91 alarms 2 mean 73.815 pooled 83.404
+pushpins 42 difference structural hits 11 alarms 2 mean 7.310 pooled 10.649
+pushpins 42 difference combined hits 102 alarms 2 mean 42.496 pooled 81.834
+pushpins 42 shared limits 14.0575 0.71179
+pushpins 42 shared logical hits 13 alarms 0 mean 11.240 pooled 1.355
+pushpins 42 shared structural hits 0 alarms 0 mean 0.000 pooled 0.000
+pushpins 42 shared combined hits 13 alarms 0 mean 5.947 pooled 1.334
+pushpins 42 shared_aligned logical hits 91 alarms 2 mean 79.212 pooled 83.557
+pushpins 42 shared_aligned structural hits 11 alarms 2 mean 7.310 pooled 10.592
+pushpins 42 shared_aligned combined hits 102 alarms 2 mean 45.351 pooled 81.978
+pushpins 42 shared_review logical hits 91 alarms 3 mean 78.774 pooled 83.028
+pushpins 42 shared_review structural hits 10 alarms 3 mean 7.214 pooled 10.203
+pushpins 42 shared_review combined hits 101 alarms 3 mean 45.074 pooled 81.540
+pushpins 42 shared changed test/logical_anomalies/062.png 303
+pushpins 42 shared changed test/logical_anomalies/063.png 285
+pushpins 42 shared changed test/logical_anomalies/064.png 304
+pushpins 42 shared changed test/logical_anomalies/065.png 316
+pushpins 42 shared changed test/logical_anomalies/066.png 305
+pushpins 42 shared changed test/logical_anomalies/067.png 256
+pushpins 42 shared changed test/logical_anomalies/068.png 315
+pushpins 42 shared changed test/logical_anomalies/069.png 222
+pushpins 42 shared changed test/logical_anomalies/076.png 584
+pushpins 42 shared changed test/logical_anomalies/077.png 556
+pushpins 42 shared changed test/logical_anomalies/078.png 636
+pushpins 42 shared changed test/logical_anomalies/079.png 556
+pushpins 42 shared changed test/logical_anomalies/080.png 423
+pushpins 42 shared changed test/structural_anomalies/002.png 73
+pushpins 42 shared changed test/structural_anomalies/042.png 93
+pushpins 42 excluded limits 29.8009 0.77909
+pushpins 42 excluded logical hits 8 alarms 0 mean 4.720 pooled 0.597
+pushpins 42 excluded structural hits 0 alarms 0 mean 0.000 pooled 0.000
+pushpins 42 excluded combined hits 8 alarms 0 mean 2.497 pooled 0.588
+pushpins 42 excluded_aligned logical hits 84 alarms 2 mean 72.454 pooled 83.394
+pushpins 42 excluded_aligned structural hits 11 alarms 2 mean 7.310 pooled 10.649
+pushpins 42 excluded_aligned combined hits 95 alarms 2 mean 41.776 pooled 81.825
+pushpins 42 excluded_review logical hits 84 alarms 3 mean 72.016 pooled 82.865
+pushpins 42 excluded_review structural hits 10 alarms 3 mean 7.214 pooled 10.260
+pushpins 42 excluded_review combined hits 94 alarms 3 mean 41.499 pooled 81.386
+pushpins 42 excluded changed test/logical_anomalies/062.png 178
+pushpins 42 excluded changed test/logical_anomalies/065.png 214
+pushpins 42 excluded changed test/logical_anomalies/066.png 176
+pushpins 42 excluded changed test/logical_anomalies/068.png 203
+pushpins 42 excluded changed test/logical_anomalies/077.png 170
+pushpins 42 excluded changed test/logical_anomalies/078.png 220
+splicing_connectors 42 shared limits 113.3199 0.97107
+splicing_connectors 42 shared logical hits 0 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors 42 shared structural hits 0 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors 42 shared combined hits 0 alarms 0 mean 0.000 pooled 0.000
+juice_bottle 7 shared limits 423.1142 1.00000
+juice_bottle 7 shared logical hits 14 alarms 0 mean 5.771 pooled 8.276
+juice_bottle 7 shared structural hits 1 alarms 0 mean 0.419 pooled 0.597
+juice_bottle 7 shared combined hits 15 alarms 0 mean 3.639 pooled 7.303
+breakfast_box 7 shared limits 1618.4766 1.00000
+breakfast_box 7 shared logical hits 0 alarms 0 mean 0.000 pooled 0.000
+breakfast_box 7 shared structural hits 0 alarms 0 mean 0.000 pooled 0.000
+breakfast_box 7 shared combined hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 7 shared limits 354.9738 0.98390
+screw_bag 7 shared logical hits 2 alarms 0 mean 0.011 pooled 0.030
+screw_bag 7 shared structural hits 2 alarms 0 mean 1.355 pooled 4.709
+screw_bag 7 shared combined hits 4 alarms 0 mean 0.514 pooled 0.168
+pushpins 7 prior logical hits 78 alarms 2 mean 67.314 pooled 82.732
+pushpins 7 prior structural hits 9 alarms 2 mean 6.446 pooled 9.283
+pushpins 7 prior combined hits 87 alarms 2 mean 38.649 pooled 81.247
+pushpins 7 aligned logical hits 78 alarms 2 mean 67.758 pooled 83.248
+pushpins 7 aligned structural hits 10 alarms 2 mean 6.534 pooled 9.634
+pushpins 7 aligned combined hits 88 alarms 2 mean 38.926 pooled 81.672
+pushpins 7 difference logical hits 91 alarms 2 mean 73.601 pooled 83.347
+pushpins 7 difference structural hits 10 alarms 2 mean 6.534 pooled 9.634
+pushpins 7 difference combined hits 101 alarms 2 mean 42.017 pooled 81.770
+pushpins 7 shared limits 57.6249 0.95148
+pushpins 7 shared logical hits 13 alarms 0 mean 10.650 pooled 1.388
+pushpins 7 shared structural hits 0 alarms 0 mean 0.000 pooled 0.000
+pushpins 7 shared combined hits 13 alarms 0 mean 5.634 pooled 1.366
+pushpins 7 shared_aligned logical hits 91 alarms 2 mean 78.408 pooled 83.464
+pushpins 7 shared_aligned structural hits 10 alarms 2 mean 6.534 pooled 9.567
+pushpins 7 shared_aligned combined hits 101 alarms 2 mean 44.560 pooled 81.876
+pushpins 7 shared_review logical hits 91 alarms 2 mean 77.963 pooled 82.950
+pushpins 7 shared_review structural hits 9 alarms 2 mean 6.446 pooled 9.215
+pushpins 7 shared_review combined hits 100 alarms 2 mean 44.284 pooled 81.452
+pushpins 7 shared changed test/logical_anomalies/062.png 366
+pushpins 7 shared changed test/logical_anomalies/063.png 314
+pushpins 7 shared changed test/logical_anomalies/064.png 332
+pushpins 7 shared changed test/logical_anomalies/065.png 398
+pushpins 7 shared changed test/logical_anomalies/066.png 356
+pushpins 7 shared changed test/logical_anomalies/067.png 261
+pushpins 7 shared changed test/logical_anomalies/068.png 386
+pushpins 7 shared changed test/logical_anomalies/069.png 253
+pushpins 7 shared changed test/logical_anomalies/076.png 624
+pushpins 7 shared changed test/logical_anomalies/077.png 607
+pushpins 7 shared changed test/logical_anomalies/078.png 765
+pushpins 7 shared changed test/logical_anomalies/079.png 640
+pushpins 7 shared changed test/logical_anomalies/080.png 478
+pushpins 7 shared changed test/structural_anomalies/029.png 214
+pushpins 7 excluded limits 0.0000 0.00000
+pushpins 7 excluded logical hits 12 alarms 0 mean 6.874 pooled 0.568
+pushpins 7 excluded structural hits 0 alarms 0 mean 0.000 pooled 0.000
+pushpins 7 excluded combined hits 12 alarms 0 mean 3.637 pooled 0.559
+pushpins 7 excluded_aligned logical hits 90 alarms 2 mean 74.632 pooled 83.369
+pushpins 7 excluded_aligned structural hits 10 alarms 2 mean 6.534 pooled 9.634
+pushpins 7 excluded_aligned combined hits 100 alarms 2 mean 42.563 pooled 81.793
+pushpins 7 excluded_review logical hits 90 alarms 2 mean 74.188 pooled 82.853
+pushpins 7 excluded_review structural hits 9 alarms 2 mean 6.446 pooled 9.283
+pushpins 7 excluded_review combined hits 99 alarms 2 mean 42.286 pooled 81.368
+pushpins 7 excluded changed test/logical_anomalies/062.png 193
+pushpins 7 excluded changed test/logical_anomalies/063.png 128
+pushpins 7 excluded changed test/logical_anomalies/064.png 41
+pushpins 7 excluded changed test/logical_anomalies/065.png 203
+pushpins 7 excluded changed test/logical_anomalies/066.png 187
+pushpins 7 excluded changed test/logical_anomalies/067.png 58
+pushpins 7 excluded changed test/logical_anomalies/068.png 206
+pushpins 7 excluded changed test/logical_anomalies/069.png 14
+pushpins 7 excluded changed test/logical_anomalies/076.png 167
+pushpins 7 excluded changed test/logical_anomalies/077.png 239
+pushpins 7 excluded changed test/logical_anomalies/078.png 269
+pushpins 7 excluded changed test/logical_anomalies/079.png 172
+pushpins 7 excluded changed test/logical_anomalies/080.png 16
+splicing_connectors 7 shared limits 267.0337 0.99859
+splicing_connectors 7 shared logical hits 1 alarms 1 mean 0.081 pooled 0.061
+splicing_connectors 7 shared structural hits 0 alarms 1 mean 0.000 pooled 0.000
+splicing_connectors 7 shared combined hits 1 alarms 1 mean 0.045 pooled 0.058

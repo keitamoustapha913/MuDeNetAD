@@ -233,6 +233,8 @@ The [torn edge study](SHARED_DENSE_FRAY.md) learned from exposed edges on intact
 
 The [edge calibration study](SHARED_DENSE_EDGE_RANK.md) reviewed more torn bags and used healthy validation photos to judge which edge scores were unusual. Standalone structural Dice rose to 85.497 / 85.367%. All 20 classifier starts exceeded 85% on both frozen inputs. Reviewing more tears explained most of the gain. The same three physical misses remain in each run. The main inspector stayed unchanged.
 
+The [erasure study](SHARED_DENSE_ERASURE.md) trained one network on simulated removals across all five products. It recovered all 13 missing-divider photos that the standalone pushpin counter missed. Mean logical Dice on pushpins rose from 67.534 / 67.314% to 79.212 / 78.408% after alignment and erasure review. A brightness check recovered the same photos with less accurate outlines. Transfer to other products remains weak. The main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
