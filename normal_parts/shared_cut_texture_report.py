@@ -13,16 +13,16 @@ from .shared_cut_texture import Check, cut, ordered
 from .shared_landmark_filter import Inspector
 
 
-def challenge(check, paths, seed):
+def challenge(check, paths, seed, *, edit=cut.slit, label="challenge", trial_seed=815):
     """Report per-crop alarms and overlap on paired clean and edited crops."""
-    rng = np.random.default_rng(815)
+    rng = np.random.default_rng(trial_seed)
     bank = cut.collect((read(path) for path in paths), check.base.parts)
-    rows = {key: [] for key in ("sorted", "texture", "compact", "joint")}
+    rows = {key: [] for key in check.methods if key != "prior"}
     for role in ordered(bank):
         if role not in check.base.calibration.mean:
             continue
         row = bank[role]
-        edits = [cut.slit(c, c, rng) for c in row]
+        edits = [edit(c, c, rng) for c in row]
         clean = cut.scores(check.base.net, row)
         changed = cut.scores(check.base.net, [c for c, _ in edits])
 
@@ -32,9 +32,9 @@ def challenge(check, paths, seed):
                 masks[name] |= m
             return masks
 
-        for c, (edit, truth), a, b in zip(row, edits, clean, changed, strict=True):
+        for c, (altered, truth), a, b in zip(row, edits, clean, changed, strict=True):
             alarms = predict(c, a)
-            for key, mask in predict(edit, b).items():
+            for key, mask in predict(altered, b).items():
                 hits = (truth & mask).sum()
                 rows[key].append(
                     (
@@ -48,7 +48,7 @@ def challenge(check, paths, seed):
             clean, hits, dice = zip(*records, strict=True)
             print(
                 seed,
-                "challenge",
+                label,
                 key,
                 len(records),
                 sum(clean),

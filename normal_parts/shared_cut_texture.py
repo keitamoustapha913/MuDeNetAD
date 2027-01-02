@@ -54,6 +54,29 @@ def roundness(m):
     return small / large
 
 
+def healthy_regions(bank, validation, train, val):
+    for role in ordered(bank):
+        for crops, fields in [
+            (bank[role], train[role]),
+            (validation.get(role, []), val.get(role, [])),
+        ]:
+            for c, z in zip(crops, fields, strict=True):
+                for _, m in regions(z):
+                    yield c, m
+
+
+def edited_regions(net, bank, seed, edit):
+    rng = np.random.default_rng(seed)
+    pairs = [edit(c, c, rng) for role in ordered(bank) for c in bank[role]]
+    if not pairs:
+        return
+    responses = cut.scores(net, [c for c, _ in pairs])
+    for (c, target), z in zip(pairs, responses, strict=True):
+        for _, m in regions(z):
+            if target[m].mean() > 0.25:
+                yield c, m
+
+
 @dataclass
 class Gate:
     score: Callable
@@ -64,29 +87,13 @@ class Gate:
     def learn(cls, net, bank, validation, train, val, seed):
         negative = []
         ratios = []
-        edits = []
-        masks = []
-        rng = np.random.default_rng(seed + 1000)
-        for r in ordered(bank):
-            for crops, fields in [
-                (bank[r], train[r]),
-                (validation.get(r, []), val.get(r, [])),
-            ]:
-                for c, z in zip(crops, fields, strict=True):
-                    for _, m in regions(z):
-                        negative.append(texture(c, m))
-                        ratios.append(roundness(m))
-            for c in bank[r]:
-                altered, mask = cut.slit(c, c, rng)
-                edits.append(altered)
-                masks.append(mask)
+        for c, m in healthy_regions(bank, validation, train, val):
+            negative.append(texture(c, m))
+            ratios.append(roundness(m))
         if not negative:
             return None
         positive = [
-            texture(c, m)
-            for c, target, z in zip(edits, masks, cut.scores(net, edits), strict=True)
-            for _, m in regions(z)
-            if target[m].mean() > 0.25
+            texture(c, m) for c, m in edited_regions(net, bank, seed + 1000, cut.slit)
         ]
         if not positive:
             return None
@@ -101,6 +108,9 @@ class Gate:
 
 @dataclass
 class Check:
+    gate_type = Gate
+    methods = ("prior", "sorted", "texture", "compact", "joint")
+
     base: cut.Fissure
     gate: Gate | None
 
@@ -124,7 +134,7 @@ class Check:
         train = {r: cut.scores(net, row) for r, row in bank.items()}
         val = {r: cut.scores(net, row) for r, row in validation.items() if r in bank}
         base = cut.Fissure(parts, net, cut.Calibration.learn(train, val))
-        return cls(base, Gate.learn(net, bank, validation, train, val, seed))
+        return cls(base, cls.gate_type.learn(net, bank, validation, train, val, seed))
 
     def patches(self, role, c, z, w):
         signal = self.base.calibration.triggers(role, z)["joint"]
@@ -143,7 +153,7 @@ class Check:
                         yield name, patch
 
     def options(self, image, prior):
-        out = dict.fromkeys(("prior", "sorted", "texture", "compact", "joint"), prior)
+        out = dict.fromkeys(self.methods, prior)
         if prior.any():
             return out
         for role, crops in cut.groups(image, self.base.parts):

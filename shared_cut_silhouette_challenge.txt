@@ -1,0 +1,16 @@
+42 challenge sorted 763 2 650 64.377
+42 challenge texture 763 2 645 63.869
+42 challenge silhouette 763 0 157 15.552
+42 challenge joint 763 2 646 63.956
+42 dents sorted 763 2 516 47.472
+42 dents texture 763 2 491 45.244
+42 dents silhouette 763 0 387 36.183
+42 dents joint 763 2 513 47.260
+7 challenge sorted 763 3 674 66.937
+7 challenge texture 763 1 669 66.503
+7 challenge silhouette 763 2 157 15.822
+7 challenge joint 763 2 670 66.601
+7 dents sorted 763 3 626 57.225
+7 dents texture 763 1 606 55.418
+7 dents silhouette 763 2 503 45.917
+7 dents joint 763 2 623 56.982
