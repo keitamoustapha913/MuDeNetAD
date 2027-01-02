@@ -197,6 +197,8 @@ The [torn packaging experiment](SHARED_DENSE_SILHOUETTE.md) recovered ten damage
 
 The [opening boundary experiment](SHARED_DENSE_RIM.md) used repeated brightness changes around healthy openings to teach a network where a part ends. An unusually large opening identified seven bags in both runs. Combining the network and brightness evidence raised experimental structural Dice from 47.636 / 41.901% to 62.834 / 57.360%. This remains separate from the main inspector.
 
+The [line position study](SHARED_DENSE_LINES.md) taught a network to ignore recurring markings. It found two missed long objects in both runs, bringing experimental structural Dice to 65.996 / 60.419%. Counting recurring lines gave the same result. The main results below are unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.

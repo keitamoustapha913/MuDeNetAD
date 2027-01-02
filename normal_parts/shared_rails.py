@@ -51,10 +51,10 @@ def parallel(segments, width):
                 )
 
 
-def strongest(gray, depth, width):
+def strips(gray, depth, width):
     lines = cv.createLineSegmentDetector().detect(gray)[0]
     if lines is None:
-        return None
+        return []
     segments = []
     for a, b in lines.reshape(-1, 2, 2):
         length = np.linalg.norm(b - a)
@@ -64,7 +64,11 @@ def strongest(gray, depth, width):
         x, y = center.astype(int)
         if depth[y, x] > width:
             segments.append(Segment(float(length), center, (b - a) / length))
-    return max(parallel(segments, width), key=lambda row: row.overlap, default=None)
+    return list(parallel(segments, width))
+
+
+def strongest(gray, depth, width):
+    return max(strips(gray, depth, width), key=lambda row: row.overlap, default=None)
 
 
 def profiles(gray, strip, width):

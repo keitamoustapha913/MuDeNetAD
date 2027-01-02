@@ -1,0 +1,38 @@
+screw_bag 42 raw width 31 limit 346.0023 replaced []
+screw_bag 42 count width 31 limit 138.5893 replaced [321, 323]
+screw_bag 42 permissive width 31 limit 164.6315 replaced [108, 256, 301]
+screw_bag 42 learned width 31 limit 138.5893 replaced [321, 323]
+screw_bag 42 prior logical hits 130 alarms 1 mean 77.349 pooled 93.186
+screw_bag 42 prior structural hits 53 alarms 1 mean 45.092 pooled 62.834
+screw_bag 42 prior combined hits 183 alarms 1 mean 65.271 pooled 92.596
+screw_bag 42 raw logical hits 130 alarms 1 mean 77.349 pooled 93.186
+screw_bag 42 raw structural hits 53 alarms 1 mean 45.092 pooled 62.834
+screw_bag 42 raw combined hits 183 alarms 1 mean 65.271 pooled 92.596
+screw_bag 42 count logical hits 130 alarms 1 mean 77.349 pooled 93.186
+screw_bag 42 count structural hits 55 alarms 1 mean 47.185 pooled 65.996
+screw_bag 42 count combined hits 185 alarms 1 mean 66.055 pooled 92.644
+screw_bag 42 permissive logical hits 130 alarms 2 mean 76.662 pooled 92.059
+screw_bag 42 permissive structural hits 53 alarms 2 mean 45.092 pooled 60.044
+screw_bag 42 permissive combined hits 183 alarms 2 mean 64.841 pooled 91.438
+screw_bag 42 learned logical hits 130 alarms 1 mean 77.349 pooled 93.186
+screw_bag 42 learned structural hits 55 alarms 1 mean 47.185 pooled 65.996
+screw_bag 42 learned combined hits 185 alarms 1 mean 66.055 pooled 92.644
+screw_bag 7 raw width 31 limit 346.0023 replaced []
+screw_bag 7 count width 31 limit 138.5893 replaced [321, 323]
+screw_bag 7 permissive width 31 limit 268.5257 replaced [20, 44, 51, 85, 103, 115, 135, 145, 153, 217, 256, 289, 325]
+screw_bag 7 learned width 31 limit 138.5893 replaced [321, 323]
+screw_bag 7 prior logical hits 117 alarms 2 mean 70.236 pooled 92.856
+screw_bag 7 prior structural hits 50 alarms 2 mean 42.531 pooled 57.360
+screw_bag 7 prior combined hits 167 alarms 2 mean 59.863 pooled 92.121
+screw_bag 7 raw logical hits 117 alarms 2 mean 70.236 pooled 92.856
+screw_bag 7 raw structural hits 50 alarms 2 mean 42.531 pooled 57.360
+screw_bag 7 raw combined hits 167 alarms 2 mean 59.863 pooled 92.121
+screw_bag 7 count logical hits 117 alarms 2 mean 70.236 pooled 92.856
+screw_bag 7 count structural hits 52 alarms 2 mean 44.625 pooled 60.419
+screw_bag 7 count combined hits 169 alarms 2 mean 60.647 pooled 92.169
+screw_bag 7 permissive logical hits 114 alarms 8 mean 68.022 pooled 91.144
+screw_bag 7 permissive structural hits 50 alarms 8 mean 42.531 pooled 46.936
+screw_bag 7 permissive combined hits 164 alarms 8 mean 58.477 pooled 90.342
+screw_bag 7 learned logical hits 117 alarms 2 mean 70.236 pooled 92.856
+screw_bag 7 learned structural hits 52 alarms 2 mean 44.625 pooled 60.419
+screw_bag 7 learned combined hits 169 alarms 2 mean 60.647 pooled 92.169
