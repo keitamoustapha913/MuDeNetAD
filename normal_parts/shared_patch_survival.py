@@ -121,7 +121,20 @@ def select(old, whole, opening, broken, tip):
 
 
 def inspect(
-    root, seed, images, band, measured, n, nt, held, area, first, small, prior, surface
+    root,
+    seed,
+    images,
+    band,
+    measured,
+    n,
+    nt,
+    held,
+    area,
+    first,
+    small,
+    prior,
+    surface,
+    review=None,
 ):
     shape = images[0].shape[:2]
     whole = cv.resize(area, shape[::-1], interpolation=cv.INTER_NEAREST) > 0
@@ -140,6 +153,12 @@ def inspect(
         )
         labels.append(label)
         choices = select(old, whole, op, gap, ends.get(i))
+        if review is not None:
+            obj = choices["combined"]
+            previous = color if color.any() else (obj if obj.any() else material)
+            for name, mask in review(i + held, previous).items():
+                rows.setdefault(name, []).append(joint.m.statistics(mask, gt))
+            continue
         for name, obj in choices.items():
             mask = color if color.any() else (obj if obj.any() else material)
             rows.setdefault(name, []).append(joint.m.statistics(mask, gt))
@@ -154,7 +173,7 @@ def inspect(
             yield f"{root.name} {name}_{seed} {group} {joint.m.summarize(stats, subset['prior'])}"
 
 
-def run(roots, seeds=(42, 7)):
+def run(roots, seeds=(42, 7), review=None):
     refs, models = joint.train(roots, seeds)
     cache = {}
     results = []
@@ -202,6 +221,7 @@ def run(roots, seeds=(42, 7)):
                 small,
                 masks,
                 surface,
+                None if review is None else review(images, scan, nt, held, seed),
             )
         )
 

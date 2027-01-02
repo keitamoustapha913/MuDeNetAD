@@ -433,6 +433,8 @@ The [connector relationship study](SHARED_PATCH_RELATION.md) learned to predict 
 
 The [continuity study](SHARED_PATCH_CONTINUITY.md) trained on simulated breaks, shifts and overlaps in healthy connections. Filtering out stray color matches helped the standalone detector find part of **all 108 logical connector defects in both runs**. Mean logical Dice per connector rose from 62.421 / 62.370% to 69.510 / 68.995%. Physical hits rose to 61 / 62 of 85. Healthy connector alarms increased from 3 / 4 to 5 / 5. Across five products, the standalone experiment reached 428 / 427 logical hits and 209 / 218 physical hits.
 
+The [shaft length study](SHARED_PATCH_SHAFT.md) learned to measure an individual screw from its head to its tip. It used the repeating thread texture to choose the direction and rejected pairs that appeared to measure one screw twice. Logical screw bag hits rose from 88 / 85 to **105 / 105 of 137**. Mean logical Dice per bag rose to 56.056 / 56.795%. Healthy and physical predictions stayed unchanged. Across all five products the standalone detector reached **445 / 447 logical hits**, with 209 / 218 physical hits and 42 / 35 healthy alarms.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
