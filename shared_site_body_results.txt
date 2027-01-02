@@ -1,0 +1,42 @@
+juice_bottle 1 86 53 0
+breakfast_box 2 90 53 0
+screw_bag 3 34 13 0
+pushpins 15 96 69 1
+pushpins coverage 32867 10077 14984 0 23 17
+pushpins 42 bound region 49 11 16.577 21.490
+pushpins 42 bound expected 47 9 22.029 22.977
+pushpins 42 bound previous 38 0 19.570 19.570
+pushpins 42 bound average 30 15 4.907 23.117
+pushpins 42 bound repair 27 14 6.008 23.568
+pushpins 42 previous_raw 0.030 11 8.871 37 0.247 136 19.214
+pushpins 42 previous 0.000 0 1.661 3 0.027 0 1.970
+pushpins 42 average_raw 0.785 16 9.212 24 0.995 137 4.726
+pushpins 42 average 0.760 9 10.718 19 0.954 0 4.073
+pushpins 42 repair_raw 0.780 15 11.969 24 1.021 99 5.756
+pushpins 42 repair 0.754 8 12.729 22 0.993 4 5.666
+pushpins 42 average_union 0.760 9 11.794 21 0.980 0 5.923
+pushpins 42 repair_union 0.754 8 13.735 24 1.019 4 7.503
+pushpins 42 site 85.200 78 25.479 14 84.534 0 7.541
+pushpins 42 average_fill 85.200 78 25.934 28 84.488 0 10.808
+pushpins 42 average_add 85.175 78 25.632 31 84.429 0 10.980
+pushpins 42 repair_fill 85.193 78 26.547 28 84.488 4 11.774
+pushpins 42 repair_add 85.171 78 26.308 31 84.431 4 11.938
+pushpins 7 bound region 49 11 16.577 21.324
+pushpins 7 bound expected 47 9 22.039 23.016
+pushpins 7 bound previous 38 0 19.635 19.635
+pushpins 7 bound average 30 15 4.907 23.160
+pushpins 7 bound repair 28 15 6.041 23.673
+pushpins 7 previous_raw 0.028 11 8.543 34 0.238 137 18.497
+pushpins 7 previous 0.000 0 2.017 4 0.033 0 2.246
+pushpins 7 average_raw 0.785 16 9.212 24 0.995 137 4.726
+pushpins 7 average 0.760 9 10.718 19 0.954 0 4.073
+pushpins 7 repair_raw 0.781 15 11.990 26 1.022 98 5.845
+pushpins 7 repair 0.754 8 12.768 23 0.994 2 5.632
+pushpins 7 average_union 0.760 9 12.016 21 0.986 0 6.084
+pushpins 7 repair_union 0.754 8 13.979 25 1.026 2 7.603
+pushpins 7 site 85.041 78 24.197 16 84.332 1 8.022
+pushpins 7 average_fill 85.041 78 24.424 27 84.291 1 10.298
+pushpins 7 average_add 85.015 78 24.506 30 84.226 1 10.671
+pushpins 7 repair_fill 85.037 78 24.866 27 84.292 3 11.004
+pushpins 7 repair_add 85.013 78 25.052 30 84.226 3 11.376
+splicing_connectors 1 68 40 0

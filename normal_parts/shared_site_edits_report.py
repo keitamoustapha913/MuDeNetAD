@@ -35,7 +35,9 @@ def vacancy_audit(net, bank, limit):
     return len(bank), int(plain) * len(bank), int(detected.sum())
 
 
-def evaluate(root, soft, dedicated, detail=None, preserve="none", audit=False):
+def evaluate(
+    root, soft, dedicated, detail=None, preserve="none", audit=False, collect=None
+):
     train = [chroma(read(p)) for p in sorted(root.glob("train/good/*.png"))[:96]]
     valid = [chroma(read(p)) for p in sorted(root.glob("validation/good/*.png"))]
     if not train or not valid:
@@ -125,6 +127,8 @@ def evaluate(root, soft, dedicated, detail=None, preserve="none", audit=False):
                 "joint": whole | damage,
                 "fallback": fixed if fixed.any() else damage,
             }
+            if collect is not None:
+                collect(seed, path, resize(masks["joint"], shape))
             label = path.parent.name
             truth = (
                 load_mask(root, label, path, shape)

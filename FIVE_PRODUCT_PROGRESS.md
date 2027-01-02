@@ -35,6 +35,8 @@ A photo escapes the miss count if even one highlighted pixel is correct. The str
 
 ### Experiments toward learning more of the inspection rules
 
+The [body reconstruction study](SHARED_SITE_BODY.md) traced 32 of 43 pushpin misses to damage outside all proposed exterior regions. Adding body and exterior masks to the experimental position model increased structural hits from 14 / 16 to 31 / 30 of 81. A mean shape matched the neural hit counts with fewer healthy alarms. Reconstruction gave better mean structural Dice. The shared inspector remains unchanged.
+
 The [candidate ranking study](SHARED_SITE_RANK.md) found that 43 of 81 damaged pushpin trays had no overlapping exterior outline at any rank. The earlier score already placed a useful outline in the top three on all 38 remaining trays. Two learned alternatives failed to improve calibrated results consistently. The shared inspector remains unchanged.
 
 The [exterior prediction study](SHARED_SITE_COMPLETION.md) learned where bright features extend beyond colored parts. Compared with an average template, neural predictions increased uncalibrated structural hits from 24 to 37 / 34 pushpin trays. Calibration reduced this to 3 / 4 of 81, with no healthy alarms. This remains separate from the shared inspector.
