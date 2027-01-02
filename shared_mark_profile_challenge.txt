@@ -1,0 +1,8 @@
+breakfast_box 42 (0, 0) slit items 251 located prior network contrast joint 222 3 3 3 3
+breakfast_box 42 (0, 0) cavity items 251 located prior network contrast joint 235 19 32 24 22
+breakfast_box 42 (0, 1) slit items 512 located prior network contrast joint 341 0 0 0 0
+breakfast_box 42 (0, 1) cavity items 512 located prior network contrast joint 459 0 0 0 0
+breakfast_box 7 (0, 0) slit items 512 located prior network contrast joint 341 0 0 0 0
+breakfast_box 7 (0, 0) cavity items 512 located prior network contrast joint 459 0 0 0 0
+breakfast_box 7 (0, 1) slit items 251 located prior network contrast joint 222 3 3 3 3
+breakfast_box 7 (0, 1) cavity items 251 located prior network contrast joint 235 19 30 24 23

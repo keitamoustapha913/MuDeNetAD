@@ -11,14 +11,14 @@ from .data import read
 from .shared_surface_pit import MODES, Review
 
 
-def audit(root, seed):
+def audit(root, seed, review_type=Review, modes=MODES):
     paths = sorted(root.glob("train/good/*.png"))
     images = [read(p) for p in paths[:96]]
     valid = [read(p) for p in sorted(root.glob("validation/good/*.png"))]
-    review = Review.learn(images, valid, seed)
+    review = review_type.learn(images, valid, seed)
     if review is None:
         return f"{root.name} {seed} inactive"
-    counts = dict.fromkeys(MODES, 0)
+    counts = dict.fromkeys(modes, 0)
     for path in paths[96:]:
         image = read(path)
         fields = review.options(image, np.zeros(image.shape[:2], bool))

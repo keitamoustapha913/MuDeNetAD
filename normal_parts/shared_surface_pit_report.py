@@ -20,7 +20,7 @@ from .shared_surface_pit import Review
 from .shared_texture_consistency_report import add
 
 
-def run(root, archive, seeds=(42, 7)):
+def run(root, archive, seeds=(42, 7), review_type=Review):
     train = [read(p) for p in sorted(root.glob("train/good/*.png"))[:96]]
     valid = [read(p) for p in sorted(root.glob("validation/good/*.png"))]
     reviews = {}
@@ -31,7 +31,7 @@ def run(root, archive, seeds=(42, 7)):
             Material.learn(train, valid, s),
             Link.learn(train, valid, s),
             contrast,
-            Review.learn(train, valid, s, contrast.parts) if contrast else None,
+            review_type.learn(train, valid, s, contrast.parts) if contrast else None,
         )
 
     for seed, (_, _, _, _, review) in reviews.items():
@@ -63,7 +63,7 @@ def run(root, archive, seeds=(42, 7)):
             if review is not None:
                 opts = review.options(image, prior)
                 predictions[seed].update(opts)
-                if not np.array_equal(opts["joint"], prior):
+                if not np.array_equal(opts["joint"], predictions[seed]["prior"]):
                     fired[seed].append(key)
         label = path.parent.name
         truth = (

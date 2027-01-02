@@ -1,0 +1,58 @@
+juice_bottle 42 inactive
+juice_bottle 7 inactive
+juice_bottle 42 prior 88.222 142 86.685 91 88.027 5 76.484
+juice_bottle 42 logical_mean prior 85.831
+juice_bottle 7 prior 87.491 142 86.496 89 87.367 5 75.159
+juice_bottle 7 logical_mean prior 85.731
+breakfast_box 42 (0, 0) axis [-0.2257, -0.6235, 0.7485] limits [2.0465, 1.0612, 0.6619, 0.4646]
+breakfast_box 42 (0, 1) axis [-0.4477, -0.7095, 0.5443] limits [3.0183, 2.7882, 2.422, 1.8931]
+breakfast_box 7 (0, 0) axis [-0.4477, -0.7095, 0.5443] limits [3.0183, 2.7882, 2.422, 1.8931]
+breakfast_box 7 (0, 1) axis [-0.2257, -0.6235, 0.7485] limits [2.0465, 1.0612, 0.6619, 0.4646]
+breakfast_box 42 changed 2 test/structural_anomalies/049.png test/structural_anomalies/063.png
+breakfast_box 42 prior 89.419 83 90.346 86 89.653 1 74.682
+breakfast_box 42 network 89.407 83 90.330 88 89.649 3 76.248
+breakfast_box 42 contrast 89.419 83 90.369 88 89.659 1 76.248
+breakfast_box 42 local 89.419 83 90.346 88 89.653 1 75.782
+breakfast_box 42 joint 89.419 83 90.369 88 89.659 1 76.248
+breakfast_box 42 change network 0 0 2 0
+breakfast_box 42 change contrast 0 0 2 0
+breakfast_box 42 change local 0 0 2 0
+breakfast_box 42 change joint 0 0 2 0
+breakfast_box 42 logical_mean prior 84.144
+breakfast_box 42 logical_mean network 84.144
+breakfast_box 42 logical_mean contrast 84.144
+breakfast_box 42 logical_mean local 84.144
+breakfast_box 42 logical_mean joint 84.144
+breakfast_box 7 changed 2 test/structural_anomalies/049.png test/structural_anomalies/063.png
+breakfast_box 7 prior 88.096 83 90.304 85 88.623 1 72.179
+breakfast_box 7 network 88.085 83 90.288 87 88.620 3 73.745
+breakfast_box 7 contrast 88.096 83 90.326 87 88.629 1 73.745
+breakfast_box 7 local 88.096 83 90.305 87 88.624 1 73.251
+breakfast_box 7 joint 88.096 83 90.326 87 88.629 1 73.745
+breakfast_box 7 change network 0 0 2 0
+breakfast_box 7 change contrast 0 0 2 0
+breakfast_box 7 change local 0 0 2 0
+breakfast_box 7 change joint 0 0 2 0
+breakfast_box 7 logical_mean prior 82.203
+breakfast_box 7 logical_mean network 82.203
+breakfast_box 7 logical_mean contrast 82.203
+breakfast_box 7 logical_mean local 82.203
+breakfast_box 7 logical_mean joint 82.203
+screw_bag 42 inactive
+screw_bag 7 inactive
+screw_bag 42 prior 96.331 137 85.724 78 96.117 1 77.202
+screw_bag 42 logical_mean prior 86.837
+screw_bag 7 prior 96.393 137 85.850 78 96.180 1 76.769
+screw_bag 7 logical_mean prior 87.315
+pushpins 42 inactive
+pushpins 7 inactive
+pushpins 42 prior 86.732 91 85.065 81 86.708 0 80.242
+pushpins 42 logical_mean prior 83.500
+pushpins 7 prior 86.828 91 85.272 81 86.804 0 80.441
+pushpins 7 logical_mean prior 83.630
+splicing_connectors 42 inactive
+splicing_connectors 7 inactive
+splicing_connectors 42 prior 94.752 108 88.341 83 94.407 0 73.268
+splicing_connectors 42 logical_mean prior 87.225
+splicing_connectors 7 prior 94.751 108 88.528 83 94.416 0 73.169
+splicing_connectors 7 logical_mean prior 87.201

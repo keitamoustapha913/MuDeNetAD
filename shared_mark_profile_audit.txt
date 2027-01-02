@@ -1,0 +1,2 @@
+breakfast_box 42 reserved 255 prior 0 network 2 contrast 2 local 0 joint 0
+breakfast_box 7 reserved 255 prior 0 network 1 contrast 2 local 0 joint 0
