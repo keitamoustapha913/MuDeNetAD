@@ -35,6 +35,8 @@ A photo escapes the miss count if even one highlighted pixel is correct. The str
 
 ### Experiments toward learning more of the inspection rules
 
+The [regional composition study](SHARED_REGIONAL_TALLY.md) evaluated every photo independently of the earlier alarm. Regional matching with learned material outlines touched 91 / 87 additional logical defects and raised 33 / 64 additional healthy alarms. Most of the gain came from pushpins. Broad masks lowered logical Dice on bottles and breakfast boxes.
+
 The [pixel error audit](SHARED_FINE_MARGIN.md) found that the experimental photo alarm excludes enough defect pixels to put 10 / 11 of the 15 targets out of reach, even with perfect outlines on alerted photos. Harder healthy examples helped some structural outlines but reduced recall. These limits apply only to the experimental branch.
 
 The [192 by 192 decoder](SHARED_FINE_DECODE.md) combines learned coarse context with fine image measurements. With the earlier alarm it reached 138 / 140 damaged photos compared with 116 / 118 originally. Averaging the same fine logits back to 24 by 24 changed pooled structural Dice by less than 0.6 percentage points on every product. Accurate boundaries remain unresolved.
