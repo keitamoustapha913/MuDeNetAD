@@ -251,6 +251,8 @@ The [handle end study](SHARED_DENSE_CAP.md) trained a classifier on simulated ch
 
 The [bend study](SHARED_DENSE_CURVE.md) trained a network to outline both the displaced tip and its expected path. Combined with a centerline check and a dark gap check, the standalone detector now finds part of all 81 physical and 91 logical defects in both runs, with no healthy alarms. Structural Dice reached 83.142 / 83.098%, still below the 85% target. The main inspector stayed unchanged.
 
+The [whole object study](SHARED_DENSE_WHOLE.md) completed eight partial color warnings per run. Standalone pushpins now meet all three pooled targets, with structural Dice of 85.217 / 85.353%, logical Dice of 92.322 / 91.800% and combined Dice of 92.206 / 91.695%. A brightness check tied the learned direction check on these photos. Mean structural Dice per damaged tray remains 81.162 / 81.090%. The main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.

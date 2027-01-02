@@ -1,0 +1,86 @@
+pushpins 42 positive pairs 1035 neural 0.92323 reverse accepted 0 brightness 1.00000 reverse accepted 20
+pushpins 42 test/structural_anomalies/045.png shape 0.871 brightness 1.000 neural 0.99999 prior 633 saved 910
+pushpins 42 test/structural_anomalies/046.png shape 0.757 brightness 0.067 neural 0.00000 prior 834 saved 834
+pushpins 42 test/structural_anomalies/047.png shape 0.777 brightness 0.067 neural 0.00004 prior 770 saved 770
+pushpins 42 test/structural_anomalies/048.png shape 0.800 brightness 0.133 neural 0.01432 prior 726 saved 726
+pushpins 42 test/structural_anomalies/049.png shape 0.772 brightness 0.467 neural 0.00025 prior 775 saved 775
+pushpins 42 test/structural_anomalies/051.png shape 0.885 brightness 1.000 neural 0.99962 prior 663 saved 909
+pushpins 42 test/structural_anomalies/052.png shape 0.778 brightness 1.000 neural 0.99999 prior 929 saved 1114
+pushpins 42 test/structural_anomalies/053.png shape 0.795 brightness 0.000 neural 0.16412 prior 630 saved 630
+pushpins 42 test/structural_anomalies/054.png shape 0.887 brightness 1.000 neural 0.99990 prior 645 saved 904
+pushpins 42 test/structural_anomalies/055.png shape 0.766 brightness 0.667 neural 0.00001 prior 803 saved 803
+pushpins 42 test/structural_anomalies/057.png shape 0.762 brightness 0.133 neural 0.02106 prior 800 saved 800
+pushpins 42 test/structural_anomalies/058.png shape 0.724 brightness 0.267 neural 0.00068 prior 809 saved 809
+pushpins 42 test/structural_anomalies/060.png shape 0.858 brightness 1.000 neural 0.99999 prior 777 saved 975
+pushpins 42 test/structural_anomalies/061.png shape 0.856 brightness 1.000 neural 0.99999 prior 782 saved 951
+pushpins 42 test/structural_anomalies/062.png shape 0.879 brightness 1.000 neural 0.99893 prior 610 saved 883
+pushpins 42 test/structural_anomalies/063.png shape 0.861 brightness 1.000 neural 0.99980 prior 771 saved 970
+pushpins 42 test/structural_anomalies/064.png shape 0.801 brightness 0.000 neural 0.26432 prior 727 saved 727
+pushpins 42 prior logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 prior structural_anomalies hits 81 alarms 0 mean 80.279 pooled 83.142
+pushpins 42 prior combined hits 172 alarms 0 mean 83.323 pooled 92.177
+pushpins 42 shape logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 shape structural_anomalies hits 81 alarms 0 mean 79.759 pooled 82.410
+pushpins 42 shape combined hits 172 alarms 0 mean 83.078 pooled 92.154
+pushpins 42 direct logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 direct structural_anomalies hits 81 alarms 0 mean 81.162 pooled 85.217
+pushpins 42 direct combined hits 172 alarms 0 mean 83.739 pooled 92.206
+pushpins 42 rigid logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 rigid structural_anomalies hits 81 alarms 0 mean 81.078 pooled 85.014
+pushpins 42 rigid combined hits 172 alarms 0 mean 83.699 pooled 92.203
+pushpins 42 aligned logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 aligned structural_anomalies hits 81 alarms 0 mean 81.162 pooled 85.217
+pushpins 42 aligned combined hits 172 alarms 0 mean 83.739 pooled 92.206
+pushpins 42 classifier 0 cut 0.93826 accepted 8 hits 81 alarms 0 mean 81.162 pooled 85.217
+pushpins 42 classifier 1 cut 0.95475 accepted 8 hits 81 alarms 0 mean 81.162 pooled 85.217
+pushpins 42 classifier 2 cut 0.94586 accepted 8 hits 81 alarms 0 mean 81.162 pooled 85.217
+pushpins 42 classifier 3 cut 0.88280 accepted 8 hits 81 alarms 0 mean 81.162 pooled 85.217
+pushpins 42 classifier 4 cut 0.91391 accepted 8 hits 81 alarms 0 mean 81.162 pooled 85.217
+pushpins 42 classifier 5 cut 0.97525 accepted 8 hits 81 alarms 0 mean 81.162 pooled 85.217
+pushpins 42 classifier 6 cut 0.92308 accepted 8 hits 81 alarms 0 mean 81.162 pooled 85.217
+pushpins 42 classifier 7 cut 0.97108 accepted 8 hits 81 alarms 0 mean 81.162 pooled 85.217
+pushpins 42 classifier 8 cut 0.95624 accepted 8 hits 81 alarms 0 mean 81.162 pooled 85.217
+pushpins 42 classifier 9 cut 0.91167 accepted 8 hits 81 alarms 0 mean 81.162 pooled 85.217
+pushpins 7 positive pairs 1035 neural 0.95072 reverse accepted 1 brightness 1.00000 reverse accepted 20
+pushpins 7 test/structural_anomalies/045.png shape 0.860 brightness 1.000 neural 1.00000 prior 603 saved 900
+pushpins 7 test/structural_anomalies/046.png shape 0.755 brightness 0.067 neural 0.00000 prior 830 saved 830
+pushpins 7 test/structural_anomalies/047.png shape 0.776 brightness 0.067 neural 0.00003 prior 766 saved 766
+pushpins 7 test/structural_anomalies/048.png shape 0.801 brightness 0.200 neural 0.01276 prior 717 saved 717
+pushpins 7 test/structural_anomalies/049.png shape 0.769 brightness 0.467 neural 0.00034 prior 775 saved 775
+pushpins 7 test/structural_anomalies/051.png shape 0.882 brightness 1.000 neural 0.99989 prior 653 saved 906
+pushpins 7 test/structural_anomalies/052.png shape 0.773 brightness 1.000 neural 1.00000 prior 927 saved 1121
+pushpins 7 test/structural_anomalies/053.png shape 0.798 brightness 0.000 neural 0.08737 prior 622 saved 622
+pushpins 7 test/structural_anomalies/054.png shape 0.884 brightness 1.000 neural 0.99999 prior 633 saved 907
+pushpins 7 test/structural_anomalies/055.png shape 0.763 brightness 0.133 neural 0.01720 prior 799 saved 799
+pushpins 7 test/structural_anomalies/057.png shape 0.761 brightness 0.133 neural 0.02705 prior 796 saved 796
+pushpins 7 test/structural_anomalies/058.png shape 0.722 brightness 0.267 neural 0.00028 prior 804 saved 804
+pushpins 7 test/structural_anomalies/060.png shape 0.854 brightness 1.000 neural 1.00000 prior 775 saved 981
+pushpins 7 test/structural_anomalies/061.png shape 0.852 brightness 1.000 neural 1.00000 prior 780 saved 957
+pushpins 7 test/structural_anomalies/062.png shape 0.869 brightness 1.000 neural 0.99974 prior 586 saved 881
+pushpins 7 test/structural_anomalies/063.png shape 0.857 brightness 1.000 neural 0.99995 prior 772 saved 978
+pushpins 7 test/structural_anomalies/064.png shape 0.806 brightness 0.000 neural 0.19889 prior 711 saved 711
+pushpins 7 prior logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 prior structural_anomalies hits 81 alarms 0 mean 80.119 pooled 83.098
+pushpins 7 prior combined hits 172 alarms 0 mean 82.692 pooled 91.663
+pushpins 7 shape logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 shape structural_anomalies hits 81 alarms 0 mean 79.663 pooled 82.490
+pushpins 7 shape combined hits 172 alarms 0 mean 82.477 pooled 91.643
+pushpins 7 direct logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 direct structural_anomalies hits 81 alarms 0 mean 81.090 pooled 85.353
+pushpins 7 direct combined hits 172 alarms 0 mean 83.149 pooled 91.695
+pushpins 7 rigid logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 rigid structural_anomalies hits 81 alarms 0 mean 80.998 pooled 85.136
+pushpins 7 rigid combined hits 172 alarms 0 mean 83.106 pooled 91.692
+pushpins 7 aligned logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 aligned structural_anomalies hits 81 alarms 0 mean 81.090 pooled 85.353
+pushpins 7 aligned combined hits 172 alarms 0 mean 83.149 pooled 91.695
+pushpins 7 classifier 0 cut 0.93595 accepted 8 hits 81 alarms 0 mean 81.090 pooled 85.353
+pushpins 7 classifier 1 cut 0.97675 accepted 8 hits 81 alarms 0 mean 81.090 pooled 85.353
+pushpins 7 classifier 2 cut 0.96727 accepted 8 hits 81 alarms 0 mean 81.090 pooled 85.353
+pushpins 7 classifier 3 cut 0.90960 accepted 8 hits 81 alarms 0 mean 81.090 pooled 85.353
+pushpins 7 classifier 4 cut 0.66788 accepted 8 hits 81 alarms 0 mean 81.090 pooled 85.353
+pushpins 7 classifier 5 cut 0.94063 accepted 8 hits 81 alarms 0 mean 81.090 pooled 85.353
+pushpins 7 classifier 6 cut 0.84132 accepted 8 hits 81 alarms 0 mean 81.090 pooled 85.353
+pushpins 7 classifier 7 cut 0.95072 accepted 8 hits 81 alarms 0 mean 81.090 pooled 85.353
+pushpins 7 classifier 8 cut 0.94429 accepted 8 hits 81 alarms 0 mean 81.090 pooled 85.353
+pushpins 7 classifier 9 cut 0.91743 accepted 8 hits 81 alarms 0 mean 81.090 pooled 85.353
