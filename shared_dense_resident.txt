@@ -1,0 +1,84 @@
+pushpins 42 median 154.0 solidity 0.70149
+pushpins 42 test/logical_anomalies/000.png raw -8.007 scaled -9.108 solidity 0.614
+pushpins 42 test/logical_anomalies/001.png raw -9.056 scaled -9.722 solidity 0.584
+pushpins 42 test/logical_anomalies/002.png raw -8.792 scaled -9.940 solidity 0.585
+pushpins 42 test/logical_anomalies/003.png raw -9.432 scaled -10.128 solidity 0.570
+pushpins 42 test/logical_anomalies/004.png raw -8.755 scaled -10.303 solidity 0.594
+pushpins 42 test/logical_anomalies/005.png raw -8.670 scaled -10.286 solidity 0.585
+pushpins 42 test/logical_anomalies/006.png raw -8.674 scaled -10.346 solidity 0.579
+pushpins 42 test/logical_anomalies/007.png raw -8.951 scaled -10.433 solidity 0.574
+pushpins 42 test/logical_anomalies/008.png raw -5.877 scaled -8.719 solidity 0.597
+pushpins 42 test/logical_anomalies/009.png raw -7.206 scaled -10.249 solidity 0.607
+pushpins 42 test/logical_anomalies/010.png raw -8.752 scaled -10.760 solidity 0.598
+pushpins 42 test/logical_anomalies/011.png raw -8.433 scaled -10.508 solidity 0.587
+pushpins 42 test/structural_anomalies/046.png raw -1.392 scaled 10.884 solidity 0.962
+pushpins 42 test/structural_anomalies/047.png raw -3.731 scaled 5.688 solidity 0.936
+pushpins 42 test/structural_anomalies/048.png raw -5.040 scaled 12.916 solidity 0.904
+pushpins 42 test/structural_anomalies/049.png raw -4.040 scaled 16.205 solidity 0.988
+pushpins 42 test/structural_anomalies/053.png raw -4.664 scaled 14.165 solidity 0.884
+pushpins 42 test/structural_anomalies/055.png raw -3.556 scaled 7.021 solidity 0.923
+pushpins 42 test/structural_anomalies/057.png raw -4.358 scaled 14.281 solidity 0.928
+pushpins 42 test/structural_anomalies/064.png raw -4.256 scaled 15.468 solidity 0.926
+pushpins 42 prior logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 prior structural_anomalies hits 45 alarms 0 mean 38.737 pooled 57.784
+pushpins 42 prior combined hits 136 alarms 0 mean 63.759 pooled 91.837
+pushpins 42 subtract logical_anomalies hits 91 alarms 0 mean 82.158 pooled 92.116
+pushpins 42 subtract structural_anomalies hits 45 alarms 0 mean 41.436 pooled 63.548
+pushpins 42 subtract combined hits 136 alarms 0 mean 62.981 pooled 91.750
+pushpins 42 raw logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 raw structural_anomalies hits 45 alarms 0 mean 38.737 pooled 57.784
+pushpins 42 raw combined hits 136 alarms 0 mean 63.759 pooled 91.837
+pushpins 42 solid logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 solid structural_anomalies hits 45 alarms 0 mean 41.436 pooled 63.548
+pushpins 42 solid combined hits 136 alarms 0 mean 65.031 pooled 91.954
+pushpins 42 scaled logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 scaled structural_anomalies hits 45 alarms 0 mean 41.436 pooled 63.548
+pushpins 42 scaled combined hits 136 alarms 0 mean 65.031 pooled 91.954
+pushpins 42 filled logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 filled structural_anomalies hits 45 alarms 0 mean 41.695 pooled 64.330
+pushpins 42 filled combined hits 136 alarms 0 mean 65.152 pooled 91.962
+pushpins 42 expanded logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 expanded structural_anomalies hits 45 alarms 0 mean 41.898 pooled 65.150
+pushpins 42 expanded combined hits 136 alarms 0 mean 65.248 pooled 91.968
+pushpins 7 median 151.0 solidity 0.70335
+pushpins 7 test/logical_anomalies/000.png raw -8.480 scaled -10.346 solidity 0.606
+pushpins 7 test/logical_anomalies/001.png raw -9.548 scaled -11.979 solidity 0.581
+pushpins 7 test/logical_anomalies/002.png raw -9.156 scaled -12.718 solidity 0.585
+pushpins 7 test/logical_anomalies/003.png raw -10.305 scaled -13.860 solidity 0.559
+pushpins 7 test/logical_anomalies/004.png raw -9.373 scaled -13.170 solidity 0.594
+pushpins 7 test/logical_anomalies/005.png raw -9.283 scaled -12.898 solidity 0.573
+pushpins 7 test/logical_anomalies/006.png raw -9.946 scaled -13.667 solidity 0.556
+pushpins 7 test/logical_anomalies/007.png raw -9.806 scaled -13.619 solidity 0.562
+pushpins 7 test/logical_anomalies/008.png raw -5.976 scaled -10.170 solidity 0.597
+pushpins 7 test/logical_anomalies/009.png raw -7.733 scaled -12.615 solidity 0.606
+pushpins 7 test/logical_anomalies/010.png raw -9.340 scaled -13.230 solidity 0.596
+pushpins 7 test/logical_anomalies/011.png raw -8.907 scaled -12.893 solidity 0.579
+pushpins 7 test/structural_anomalies/046.png raw -1.033 scaled 11.296 solidity 0.962
+pushpins 7 test/structural_anomalies/047.png raw -3.333 scaled 5.960 solidity 0.931
+pushpins 7 test/structural_anomalies/048.png raw -4.971 scaled 13.643 solidity 0.892
+pushpins 7 test/structural_anomalies/049.png raw -3.115 scaled 17.451 solidity 0.988
+pushpins 7 test/structural_anomalies/053.png raw -4.714 scaled 14.582 solidity 0.882
+pushpins 7 test/structural_anomalies/055.png raw -2.973 scaled 7.523 solidity 0.892
+pushpins 7 test/structural_anomalies/057.png raw -3.480 scaled 15.225 solidity 0.927
+pushpins 7 test/structural_anomalies/064.png raw -3.992 scaled 16.677 solidity 0.919
+pushpins 7 prior logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 prior structural_anomalies hits 45 alarms 0 mean 39.714 pooled 56.900
+pushpins 7 prior combined hits 136 alarms 0 mean 63.663 pooled 91.300
+pushpins 7 subtract logical_anomalies hits 91 alarms 0 mean 81.119 pooled 91.595
+pushpins 7 subtract structural_anomalies hits 45 alarms 0 mean 42.382 pooled 62.400
+pushpins 7 subtract combined hits 136 alarms 0 mean 62.876 pooled 91.212
+pushpins 7 raw logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 raw structural_anomalies hits 45 alarms 0 mean 39.714 pooled 56.900
+pushpins 7 raw combined hits 136 alarms 0 mean 63.663 pooled 91.300
+pushpins 7 solid logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 solid structural_anomalies hits 45 alarms 0 mean 42.382 pooled 62.400
+pushpins 7 solid combined hits 136 alarms 0 mean 64.920 pooled 91.416
+pushpins 7 scaled logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 scaled structural_anomalies hits 45 alarms 0 mean 42.382 pooled 62.400
+pushpins 7 scaled combined hits 136 alarms 0 mean 64.920 pooled 91.416
+pushpins 7 filled logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 filled structural_anomalies hits 45 alarms 0 mean 42.674 pooled 63.265
+pushpins 7 filled combined hits 136 alarms 0 mean 65.057 pooled 91.425
+pushpins 7 expanded logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 expanded structural_anomalies hits 45 alarms 0 mean 42.890 pooled 64.083
+pushpins 7 expanded combined hits 136 alarms 0 mean 65.159 pooled 91.431
