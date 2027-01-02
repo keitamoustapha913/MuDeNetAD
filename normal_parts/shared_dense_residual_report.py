@@ -1,5 +1,6 @@
 """Refit the part detectors and measure residual texture on mobile inventory photos."""
 
+import lzma
 import sys
 from pathlib import Path
 
@@ -9,6 +10,7 @@ import torch
 
 from . import shared_occurrences as occ
 from .data import read
+from .shared_dense_archive import write_masks
 from .shared_dense_residual import compare, surplus
 from .shared_dense_silhouette_report import report
 from .shared_dense_spans import fit_space, learn, measure
@@ -17,7 +19,7 @@ from .shared_palette_refine_report import load_prior, unpack
 from .shared_rhythm import spectrum
 
 
-def evaluate(root, archives):
+def evaluate(root, archives, save_to=None):
     train = sorted(root.glob("train/good/*.png"))[:96]
     valid = sorted(root.glob("validation/good/*.png"))
     test = sorted(root.glob("test/*/*.png"))
@@ -80,15 +82,24 @@ def evaluate(root, archives):
             ):
                 yield f"{root.name} {seed} {name} changed {changed}"
                 results[name] = out
+        if save_to is not None:
+            with lzma.open(
+                save_to / f"shared_dense_residual_{seed}.txt.xz", "xt"
+            ) as stream:
+                write_masks(root, seed, results["distinct"], stream)
         yield from report(root, seed, test, results)
 
 
 if __name__ == "__main__":
     cv.setNumThreads(1)
     torch.set_num_threads(1)
+    args = sys.argv[2:]
+    destination = None
+    if args[:1] == ["--save-to"]:
+        destination = Path(args[1])
+        args = args[2:]
     archives = [
-        (int(seed), path)
-        for seed, path in zip(sys.argv[2::2], sys.argv[3::2], strict=True)
+        (int(seed), path) for seed, path in zip(args[::2], args[1::2], strict=True)
     ]
-    for line in evaluate(Path(sys.argv[1]), archives):
+    for line in evaluate(Path(sys.argv[1]), archives, destination):
         print(line, flush=True)
