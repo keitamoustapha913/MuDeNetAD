@@ -1,0 +1,13 @@
+42 juice_bottle prior 86.892 142 86.563 91 86.852 5 75.610
+42 juice_bottle fixed 86.892 142 86.614 91 86.859 5 76.090
+42 juice_bottle learned 86.892 142 86.657 91 86.864 5 76.337
+42 breakfast_box prior 88.813 83 89.076 81 88.890 1 69.488
+42 breakfast_box fixed 88.813 83 89.076 81 88.890 1 69.488
+42 breakfast_box learned 88.813 83 89.076 81 88.890 1 69.488
+42 screw_bag prior 93.073 137 85.724 78 92.930 1 77.202
+42 screw_bag fixed 93.073 137 85.724 78 92.930 1 77.202
+42 screw_bag learned 93.073 137 85.724 78 92.930 1 77.202
+42 pushpins unchanged 86.732 91 85.065 81 86.708 0
+42 splicing_connectors prior 92.495 108 88.341 83 92.268 0 73.268
+42 splicing_connectors fixed 92.495 108 88.341 83 92.268 0 73.268
+42 splicing_connectors learned 92.495 108 88.341 83 92.268 0 73.268
