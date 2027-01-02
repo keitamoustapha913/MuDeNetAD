@@ -35,6 +35,8 @@ A photo escapes the miss count if even one highlighted pixel is correct. The str
 
 ### Experiments toward learning more of the inspection rules
 
+The [distant patch experiment](SHARED_WITNESS.md) learned which areas vary together on healthy products. Across five collections the neural predictor touched 200 logical defects versus 174 for the local check. It improved healthy prediction on every product but lost ten logical hits on connectors. It remains separate from the shared inspector.
+
 A [standalone network trained across all five collections](SHARED_STROKES.md) located thin marks in a few photos. It touched only 5 and 13 of 432 physical defects across the two runs. It remains separate from the inspector above.
 
 Two follow-up experiments tested how to predict missing information. [Hidden tiles](SHARED_CONTEXT_TILES.md) improved prediction of healthy regions, and [appearance groups](SHARED_ROLE_CONTEXT.md) let us compare coverage even when parts moved. The latter still missed most screw bag inventory errors. Both are separate from the inspector above.

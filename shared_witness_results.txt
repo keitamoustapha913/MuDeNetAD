@@ -1,0 +1,60 @@
+juice_bottle net42 local healthy_mse 0.49614
+juice_bottle net42 average healthy_mse 0.176
+juice_bottle net42 learned healthy_mse 0.14761
+juice_bottle net7 local healthy_mse 0.49614
+juice_bottle net7 average healthy_mse 0.176
+juice_bottle net7 learned healthy_mse 0.14906
+juice_bottle net42 local 31.382 71 8.837 15 28.755 15 5.294
+juice_bottle net42 average 47.808 99 25.821 31 44.829 3 13.415
+juice_bottle net42 learned 45.725 104 24.376 39 42.665 7 13.959
+juice_bottle net7 local 31.382 71 8.837 15 28.755 15 5.294
+juice_bottle net7 average 47.808 99 25.821 31 44.829 3 13.415
+juice_bottle net7 learned 46.236 104 24.619 40 43.090 6 14.197
+breakfast_box net42 local healthy_mse 1.29964
+breakfast_box net42 average healthy_mse 0.98499
+breakfast_box net42 learned healthy_mse 0.94643
+breakfast_box net7 local healthy_mse 1.29964
+breakfast_box net7 average healthy_mse 0.98499
+breakfast_box net7 learned healthy_mse 0.94163
+breakfast_box net42 local 53.552 37 18.011 14 46.979 7 4.685
+breakfast_box net42 average 55.075 39 16.128 17 47.805 10 5.609
+breakfast_box net42 learned 53.032 44 18.526 20 46.715 16 6.608
+breakfast_box net7 local 53.552 37 18.011 14 46.979 7 4.685
+breakfast_box net7 average 55.075 39 16.128 17 47.805 10 5.609
+breakfast_box net7 learned 53.557 44 18.335 20 47.094 16 6.584
+screw_bag net42 local healthy_mse 0.82999
+screw_bag net42 average healthy_mse 0.61177
+screw_bag net42 learned healthy_mse 0.55649
+screw_bag net7 local healthy_mse 0.82999
+screw_bag net7 average healthy_mse 0.61177
+screw_bag net7 learned healthy_mse 0.55811
+screw_bag net42 local 1.394 10 2.780 8 1.672 30 1.135
+screw_bag net42 average 1.377 11 2.803 8 1.616 24 1.125
+screw_bag net42 learned 1.312 8 3.321 11 1.595 18 1.248
+screw_bag net7 local 1.394 10 2.780 8 1.672 30 1.135
+screw_bag net7 average 1.377 11 2.803 8 1.616 24 1.125
+screw_bag net7 learned 1.259 8 3.520 10 1.560 18 1.257
+pushpins net42 local healthy_mse 1.05318
+pushpins net42 average healthy_mse 0.77637
+pushpins net42 learned healthy_mse 0.73706
+pushpins net7 local healthy_mse 1.05318
+pushpins net7 average healthy_mse 0.77637
+pushpins net7 learned healthy_mse 0.74099
+pushpins net42 local 3.166 31 0.578 37 2.215 37 0.542
+pushpins net42 average 2.874 28 0.670 32 2.169 41 0.715
+pushpins net42 learned 3.803 29 0.692 31 2.805 41 0.729
+pushpins net7 local 3.166 31 0.578 37 2.215 37 0.542
+pushpins net7 average 2.874 28 0.670 32 2.169 41 0.715
+pushpins net7 learned 3.668 29 0.652 31 2.688 44 0.706
+splicing_connectors net42 local healthy_mse 0.91242
+splicing_connectors net42 average healthy_mse 0.35871
+splicing_connectors net42 learned healthy_mse 0.31573
+splicing_connectors net7 local healthy_mse 0.91242
+splicing_connectors net7 average healthy_mse 0.35871
+splicing_connectors net7 learned healthy_mse 0.31506
+splicing_connectors net42 local 28.390 25 2.219 15 24.420 25 1.243
+splicing_connectors net42 average 18.368 21 4.997 10 17.596 18 2.212
+splicing_connectors net42 learned 13.233 15 5.117 10 12.923 19 2.417
+splicing_connectors net7 local 28.390 25 2.219 15 24.420 25 1.243
+splicing_connectors net7 average 18.368 21 4.997 10 17.596 18 2.212
+splicing_connectors net7 learned 13.253 15 5.252 10 12.959 19 2.422
