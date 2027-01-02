@@ -1,0 +1,10 @@
+7 juice_bottle unchanged 86.202 142 85.819 88 86.235 6
+7 breakfast_box prior 87.310 83 87.321 57 87.359 3 48.165 5 81.299
+7 breakfast_box median 87.310 83 87.373 59 87.371 3 50.186 5 81.299
+7 breakfast_box neural 87.310 83 87.371 59 87.371 3 50.142 5 81.299
+7 breakfast_box agreement 87.310 83 87.373 59 87.371 3 50.186 5 81.299
+7 breakfast_box interior 87.310 83 87.338 59 87.363 3 49.916 5 81.299
+7 breakfast_box joint 87.310 83 87.390 61 87.375 3 51.937 5 81.299
+7 screw_bag unchanged 92.059 130 85.218 73 91.926 1
+7 pushpins unchanged 86.828 91 85.272 81 86.804 0
+7 splicing_connectors unchanged 92.504 108 86.500 64 92.183 0
