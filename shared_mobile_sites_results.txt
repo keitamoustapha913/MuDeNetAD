@@ -1,0 +1,319 @@
+juice_bottle color 59.0 1 86 53 0
+inventory juice_bottle 42 0 13 20 12
+inventory juice_bottle 7 0 13 26 22
+juice_bottle net42 union 24.347 75 16.191 17 23.300 0 10.071
+juice_bottle net42 mobile 0.000 0 0.000 0 0.000 0 0.000
+juice_bottle net42 nearest_first 24.347 75 16.191 17 23.300 0 10.071
+juice_bottle net42 field_first 24.347 75 16.191 17 23.300 0 10.071
+juice_bottle net42 inventory_first 24.347 75 16.191 17 23.300 0 10.071
+juice_bottle net42 selected 24.347 75 16.191 17 23.300 0 10.071
+juice_bottle net42 logical_detail union 25.265 36 8
+juice_bottle net42 logical_detail mobile 0.000 0 0
+juice_bottle net42 logical_detail nearest_first 25.265 36 8
+juice_bottle net42 logical_detail field_first 25.265 36 8
+juice_bottle net42 logical_detail inventory_first 25.265 36 8
+juice_bottle net42 logical_detail selected 25.265 36 8
+juice_bottle net7 union 25.539 76 16.056 17 24.329 0 10.445
+juice_bottle net7 mobile 0.000 0 0.000 0 0.000 0 0.000
+juice_bottle net7 nearest_first 25.539 76 16.056 17 24.329 0 10.445
+juice_bottle net7 field_first 25.539 76 16.056 17 24.329 0 10.445
+juice_bottle net7 inventory_first 25.539 76 16.056 17 24.329 0 10.445
+juice_bottle net7 selected 25.539 76 16.056 17 24.329 0 10.445
+juice_bottle net7 logical_detail union 25.810 36 8
+juice_bottle net7 logical_detail mobile 0.000 0 0
+juice_bottle net7 logical_detail nearest_first 25.810 36 8
+juice_bottle net7 logical_detail field_first 25.810 36 8
+juice_bottle net7 logical_detail inventory_first 25.810 36 8
+juice_bottle net7 logical_detail selected 25.810 36 8
+juice_bottle stability union logical_anomalies 72 3 4 63
+juice_bottle stability union structural_anomalies 16 1 1 76
+juice_bottle stability union good 0 0 0 94
+juice_bottle stability mobile logical_anomalies 0 0 0 142
+juice_bottle stability mobile structural_anomalies 0 0 0 94
+juice_bottle stability mobile good 0 0 0 94
+juice_bottle stability nearest_first logical_anomalies 72 3 4 63
+juice_bottle stability nearest_first structural_anomalies 16 1 1 76
+juice_bottle stability nearest_first good 0 0 0 94
+juice_bottle stability field_first logical_anomalies 72 3 4 63
+juice_bottle stability field_first structural_anomalies 16 1 1 76
+juice_bottle stability field_first good 0 0 0 94
+juice_bottle stability inventory_first logical_anomalies 72 3 4 63
+juice_bottle stability inventory_first structural_anomalies 16 1 1 76
+juice_bottle stability inventory_first good 0 0 0 94
+juice_bottle stability selected logical_anomalies 72 3 4 63
+juice_bottle stability selected structural_anomalies 16 1 1 76
+juice_bottle stability selected good 0 0 0 94
+breakfast_box color 70.0 2 90 53 1
+inventory breakfast_box 42 0 20 13 14
+inventory breakfast_box 7 0 20 10 13
+breakfast_box net42 rotation nearest 1.00000 1.00000
+breakfast_box net42 rotation neural 0.99612 0.99564
+breakfast_box net42 sites nearest 96 62 1
+breakfast_box net42 sites neural 96 62 1
+breakfast_box net7 rotation nearest 1.00000 1.00000
+breakfast_box net7 rotation neural 0.99258 0.99165
+breakfast_box net7 sites nearest 96 62 1
+breakfast_box net7 sites neural 96 62 1
+breakfast_box net42 union 58.294 40 24.655 16 51.768 0 8.974
+breakfast_box net42 mobile 0.000 0 0.000 0 0.000 0 0.000
+breakfast_box net42 count 18.437 21 7.979 21 15.631 11 2.496
+breakfast_box net42 nearest 31.784 14 0.000 0 26.275 0 0.000
+breakfast_box net42 neural 32.466 14 0.000 0 26.892 0 0.000
+breakfast_box net42 nearest_first 51.884 40 24.655 16 47.186 0 8.974
+breakfast_box net42 field_first 58.294 40 24.655 16 51.768 0 8.974
+breakfast_box net42 inventory_first 52.273 40 24.655 16 47.547 0 8.974
+breakfast_box net42 selected 58.294 40 24.655 16 51.768 0 8.974
+breakfast_box net42 unchanged_count union 26 61
+breakfast_box net42 unchanged_count mobile 0 61
+breakfast_box net42 unchanged_count count 0 61
+breakfast_box net42 unchanged_count nearest 5 61
+breakfast_box net42 unchanged_count neural 5 61
+breakfast_box net42 unchanged_count nearest_first 26 61
+breakfast_box net42 unchanged_count field_first 26 61
+breakfast_box net42 unchanged_count inventory_first 26 61
+breakfast_box net42 unchanged_count selected 26 61
+breakfast_box net42 logical_detail union 37.591 39 19
+breakfast_box net42 logical_detail mobile 0.000 0 0
+breakfast_box net42 logical_detail count 7.771 4 0
+breakfast_box net42 logical_detail nearest 10.490 13 0
+breakfast_box net42 logical_detail neural 10.628 14 0
+breakfast_box net42 logical_detail nearest_first 33.573 38 9
+breakfast_box net42 logical_detail field_first 37.591 39 19
+breakfast_box net42 logical_detail inventory_first 33.711 39 9
+breakfast_box net42 logical_detail selected 37.591 39 19
+breakfast_box net7 union 57.988 40 21.998 13 51.041 0 7.397
+breakfast_box net7 mobile 0.000 0 0.000 0 0.000 0 0.000
+breakfast_box net7 count 18.437 21 7.979 21 15.631 11 2.496
+breakfast_box net7 nearest 31.784 14 0.000 0 26.275 0 0.000
+breakfast_box net7 neural 32.447 14 0.000 0 26.878 0 0.000
+breakfast_box net7 nearest_first 51.841 40 21.998 13 46.751 0 7.397
+breakfast_box net7 field_first 57.988 40 21.998 13 51.041 0 7.397
+breakfast_box net7 inventory_first 52.205 40 21.998 13 47.097 0 7.397
+breakfast_box net7 selected 57.988 40 21.998 13 51.041 0 7.397
+breakfast_box net7 unchanged_count union 26 61
+breakfast_box net7 unchanged_count mobile 0 61
+breakfast_box net7 unchanged_count count 0 61
+breakfast_box net7 unchanged_count nearest 5 61
+breakfast_box net7 unchanged_count neural 5 61
+breakfast_box net7 unchanged_count nearest_first 26 61
+breakfast_box net7 unchanged_count field_first 26 61
+breakfast_box net7 unchanged_count inventory_first 26 61
+breakfast_box net7 unchanged_count selected 26 61
+breakfast_box net7 logical_detail union 37.424 38 20
+breakfast_box net7 logical_detail mobile 0.000 0 0
+breakfast_box net7 logical_detail count 7.771 4 0
+breakfast_box net7 logical_detail nearest 10.490 13 0
+breakfast_box net7 logical_detail neural 10.619 14 0
+breakfast_box net7 logical_detail nearest_first 33.634 38 10
+breakfast_box net7 logical_detail field_first 37.424 38 20
+breakfast_box net7 logical_detail inventory_first 33.762 39 10
+breakfast_box net7 logical_detail selected 37.424 38 20
+breakfast_box stability union logical_anomalies 40 0 0 43
+breakfast_box stability union structural_anomalies 13 3 0 74
+breakfast_box stability union good 0 0 0 102
+breakfast_box stability mobile logical_anomalies 0 0 0 83
+breakfast_box stability mobile structural_anomalies 0 0 0 90
+breakfast_box stability mobile good 0 0 0 102
+breakfast_box stability count logical_anomalies 21 0 0 62
+breakfast_box stability count structural_anomalies 21 0 0 69
+breakfast_box stability count good 11 0 0 91
+breakfast_box stability nearest logical_anomalies 14 0 0 69
+breakfast_box stability nearest structural_anomalies 0 0 0 90
+breakfast_box stability nearest good 0 0 0 102
+breakfast_box stability neural logical_anomalies 14 0 0 69
+breakfast_box stability neural structural_anomalies 0 0 0 90
+breakfast_box stability neural good 0 0 0 102
+breakfast_box stability nearest_first logical_anomalies 40 0 0 43
+breakfast_box stability nearest_first structural_anomalies 13 3 0 74
+breakfast_box stability nearest_first good 0 0 0 102
+breakfast_box stability field_first logical_anomalies 40 0 0 43
+breakfast_box stability field_first structural_anomalies 13 3 0 74
+breakfast_box stability field_first good 0 0 0 102
+breakfast_box stability inventory_first logical_anomalies 40 0 0 43
+breakfast_box stability inventory_first structural_anomalies 13 3 0 74
+breakfast_box stability inventory_first good 0 0 0 102
+breakfast_box stability selected logical_anomalies 40 0 0 43
+breakfast_box stability selected structural_anomalies 13 3 0 74
+breakfast_box stability selected good 0 0 0 102
+screw_bag color 7.0 3 34 13 0
+inventory screw_bag 42 1 4 86 57 96 58
+inventory screw_bag 7 1 4 86 57 96 59
+screw_bag net42 union 0.119 2 20.145 12 0.750 2 7.464
+screw_bag net42 mobile 90.698 116 55.673 35 90.111 1 30.926
+screw_bag net42 nearest_first 90.631 117 52.623 36 89.967 3 31.507
+screw_bag net42 field_first 89.625 116 47.576 33 88.799 3 27.018
+screw_bag net42 inventory_first 90.631 117 52.623 36 89.967 3 31.507
+screw_bag net42 selected 90.698 116 55.673 35 90.111 1 30.926
+screw_bag net42 logical_detail union 0.172 0 0
+screw_bag net42 logical_detail mobile 68.374 108 78
+screw_bag net42 logical_detail nearest_first 68.516 108 78
+screw_bag net42 logical_detail field_first 67.632 107 77
+screw_bag net42 logical_detail inventory_first 68.516 108 78
+screw_bag net42 logical_detail selected 68.374 108 78
+screw_bag net7 union 0.000 0 14.699 13 0.436 2 7.240
+screw_bag net7 mobile 89.669 115 56.460 37 89.078 0 31.851
+screw_bag net7 nearest_first 89.625 115 54.523 39 88.993 2 32.804
+screw_bag net7 field_first 89.625 115 46.585 37 88.779 2 27.661
+screw_bag net7 inventory_first 89.625 115 54.523 39 88.993 2 32.804
+screw_bag net7 selected 89.669 115 56.460 37 89.078 0 31.851
+screw_bag net7 logical_detail union 0.000 0 0
+screw_bag net7 logical_detail mobile 67.163 104 74
+screw_bag net7 logical_detail nearest_first 67.163 104 74
+screw_bag net7 logical_detail field_first 67.163 104 74
+screw_bag net7 logical_detail inventory_first 67.163 104 74
+screw_bag net7 logical_detail selected 67.163 104 74
+screw_bag stability union logical_anomalies 0 2 0 135
+screw_bag stability union structural_anomalies 11 1 2 68
+screw_bag stability union good 2 0 0 120
+screw_bag stability mobile logical_anomalies 108 8 7 14
+screw_bag stability mobile structural_anomalies 34 1 3 44
+screw_bag stability mobile good 0 1 0 121
+screw_bag stability nearest_first logical_anomalies 108 9 7 13
+screw_bag stability nearest_first structural_anomalies 35 1 4 42
+screw_bag stability nearest_first good 2 1 0 119
+screw_bag stability field_first logical_anomalies 107 9 8 13
+screw_bag stability field_first structural_anomalies 32 1 5 44
+screw_bag stability field_first good 2 1 0 119
+screw_bag stability inventory_first logical_anomalies 108 9 7 13
+screw_bag stability inventory_first structural_anomalies 35 1 4 42
+screw_bag stability inventory_first good 2 1 0 119
+screw_bag stability selected logical_anomalies 108 8 7 14
+screw_bag stability selected structural_anomalies 34 1 3 44
+screw_bag stability selected good 0 1 0 121
+pushpins color 90.0 15 96 69 1
+inventory pushpins 42 0 4 26 15
+inventory pushpins 7 0 4 27 15
+pushpins net42 rotation nearest 1.00000 1.00000
+pushpins net42 rotation neural 0.93730 0.85819
+pushpins net42 sites nearest 95 68 1
+pushpins net42 sites neural 96 69 1
+pushpins net7 rotation nearest 1.00000 1.00000
+pushpins net7 rotation neural 0.91480 0.82430
+pushpins net7 sites nearest 95 68 1
+pushpins net7 sites neural 96 69 1
+pushpins net42 union 0.865 13 14.499 19 1.439 3 7.280
+pushpins net42 mobile 0.000 0 0.000 0 0.000 0 0.000
+pushpins net42 count 32.493 66 2.392 7 31.611 0 0.786
+pushpins net42 nearest 82.853 78 9.617 11 80.958 4 6.831
+pushpins net42 neural 85.413 78 19.448 12 84.176 0 6.929
+pushpins net42 nearest_first 82.685 91 12.354 27 80.441 7 12.715
+pushpins net42 field_first 85.011 90 16.758 26 83.180 3 10.876
+pushpins net42 inventory_first 85.226 91 20.836 29 83.578 3 13.070
+pushpins net42 selected 85.226 91 20.836 29 83.578 3 13.070
+pushpins net42 unchanged_count union 13 25
+pushpins net42 unchanged_count mobile 0 25
+pushpins net42 unchanged_count count 0 25
+pushpins net42 unchanged_count nearest 12 25
+pushpins net42 unchanged_count neural 12 25
+pushpins net42 unchanged_count nearest_first 25 25
+pushpins net42 unchanged_count field_first 25 25
+pushpins net42 unchanged_count inventory_first 25 25
+pushpins net42 unchanged_count selected 25 25
+pushpins net42 logical_detail union 6.711 5 0
+pushpins net42 logical_detail mobile 0.000 0 0
+pushpins net42 logical_detail count 23.190 12 6
+pushpins net42 logical_detail nearest 69.288 78 45
+pushpins net42 logical_detail neural 71.629 78 60
+pushpins net42 logical_detail nearest_first 75.999 83 45
+pushpins net42 logical_detail field_first 77.453 82 59
+pushpins net42 logical_detail inventory_first 78.340 83 60
+pushpins net42 logical_detail selected 78.340 83 60
+pushpins net7 union 0.851 13 17.801 21 1.614 3 8.938
+pushpins net7 mobile 0.000 0 0.000 0 0.000 0 0.000
+pushpins net7 count 32.493 66 2.392 7 31.611 0 0.786
+pushpins net7 nearest 82.853 78 9.617 11 80.958 4 6.831
+pushpins net7 neural 85.291 78 23.083 11 84.358 0 6.862
+pushpins net7 nearest_first 82.682 91 13.001 28 80.414 7 13.401
+pushpins net7 field_first 84.834 89 18.806 25 83.273 3 11.077
+pushpins net7 inventory_first 85.101 91 24.080 29 83.725 3 13.676
+pushpins net7 selected 85.101 91 24.080 29 83.725 3 13.676
+pushpins net7 unchanged_count union 13 25
+pushpins net7 unchanged_count mobile 0 25
+pushpins net7 unchanged_count count 0 25
+pushpins net7 unchanged_count nearest 12 25
+pushpins net7 unchanged_count neural 12 25
+pushpins net7 unchanged_count nearest_first 25 25
+pushpins net7 unchanged_count field_first 25 25
+pushpins net7 unchanged_count inventory_first 25 25
+pushpins net7 unchanged_count selected 25 25
+pushpins net7 logical_detail union 6.645 5 0
+pushpins net7 logical_detail mobile 0.000 0 0
+pushpins net7 logical_detail count 23.190 12 6
+pushpins net7 logical_detail nearest 69.288 78 45
+pushpins net7 logical_detail neural 71.535 78 62
+pushpins net7 logical_detail nearest_first 75.933 83 45
+pushpins net7 logical_detail field_first 76.412 81 61
+pushpins net7 logical_detail inventory_first 78.180 83 62
+pushpins net7 logical_detail selected 78.180 83 62
+pushpins stability union logical_anomalies 13 0 0 78
+pushpins stability union structural_anomalies 19 0 2 60
+pushpins stability union good 3 0 0 135
+pushpins stability mobile logical_anomalies 0 0 0 91
+pushpins stability mobile structural_anomalies 0 0 0 81
+pushpins stability mobile good 0 0 0 138
+pushpins stability count logical_anomalies 66 0 0 25
+pushpins stability count structural_anomalies 7 0 0 74
+pushpins stability count good 0 0 0 138
+pushpins stability nearest logical_anomalies 78 0 0 13
+pushpins stability nearest structural_anomalies 11 0 0 70
+pushpins stability nearest good 4 0 0 134
+pushpins stability neural logical_anomalies 78 0 0 13
+pushpins stability neural structural_anomalies 11 1 0 69
+pushpins stability neural good 0 0 0 138
+pushpins stability nearest_first logical_anomalies 91 0 0 0
+pushpins stability nearest_first structural_anomalies 27 0 1 53
+pushpins stability nearest_first good 7 0 0 131
+pushpins stability field_first logical_anomalies 89 1 0 1
+pushpins stability field_first structural_anomalies 24 2 1 54
+pushpins stability field_first good 3 0 0 135
+pushpins stability inventory_first logical_anomalies 91 0 0 0
+pushpins stability inventory_first structural_anomalies 28 1 1 51
+pushpins stability inventory_first good 3 0 0 135
+pushpins stability selected logical_anomalies 91 0 0 0
+pushpins stability selected structural_anomalies 28 1 1 51
+pushpins stability selected good 3 0 0 135
+splicing_connectors color 100.0 1 68 40 0
+inventory splicing_connectors 42 0 2 20 10
+inventory splicing_connectors 7 0 2 21 11
+splicing_connectors net42 union 3.043 4 7.744 4 3.322 0 2.394
+splicing_connectors net42 mobile 0.000 0 0.000 0 0.000 0 0.000
+splicing_connectors net42 nearest_first 3.043 4 7.744 4 3.322 0 2.394
+splicing_connectors net42 field_first 3.043 4 7.744 4 3.322 0 2.394
+splicing_connectors net42 inventory_first 3.043 4 7.744 4 3.322 0 2.394
+splicing_connectors net42 selected 3.043 4 7.744 4 3.322 0 2.394
+splicing_connectors net42 logical_detail union 0.909 0 0
+splicing_connectors net42 logical_detail mobile 0.000 0 0
+splicing_connectors net42 logical_detail nearest_first 0.909 0 0
+splicing_connectors net42 logical_detail field_first 0.909 0 0
+splicing_connectors net42 logical_detail inventory_first 0.909 0 0
+splicing_connectors net42 logical_detail selected 0.909 0 0
+splicing_connectors net7 union 3.046 4 9.128 5 3.413 0 3.095
+splicing_connectors net7 mobile 0.000 0 0.000 0 0.000 0 0.000
+splicing_connectors net7 nearest_first 3.046 4 9.128 5 3.413 0 3.095
+splicing_connectors net7 field_first 3.046 4 9.128 5 3.413 0 3.095
+splicing_connectors net7 inventory_first 3.046 4 9.128 5 3.413 0 3.095
+splicing_connectors net7 selected 3.046 4 9.128 5 3.413 0 3.095
+splicing_connectors net7 logical_detail union 0.909 0 0
+splicing_connectors net7 logical_detail mobile 0.000 0 0
+splicing_connectors net7 logical_detail nearest_first 0.909 0 0
+splicing_connectors net7 logical_detail field_first 0.909 0 0
+splicing_connectors net7 logical_detail inventory_first 0.909 0 0
+splicing_connectors net7 logical_detail selected 0.909 0 0
+splicing_connectors stability union logical_anomalies 4 0 0 104
+splicing_connectors stability union structural_anomalies 4 0 1 80
+splicing_connectors stability union good 0 0 0 119
+splicing_connectors stability mobile logical_anomalies 0 0 0 108
+splicing_connectors stability mobile structural_anomalies 0 0 0 85
+splicing_connectors stability mobile good 0 0 0 119
+splicing_connectors stability nearest_first logical_anomalies 4 0 0 104
+splicing_connectors stability nearest_first structural_anomalies 4 0 1 80
+splicing_connectors stability nearest_first good 0 0 0 119
+splicing_connectors stability field_first logical_anomalies 4 0 0 104
+splicing_connectors stability field_first structural_anomalies 4 0 1 80
+splicing_connectors stability field_first good 0 0 0 119
+splicing_connectors stability inventory_first logical_anomalies 4 0 0 104
+splicing_connectors stability inventory_first structural_anomalies 4 0 1 80
+splicing_connectors stability inventory_first good 0 0 0 119
+splicing_connectors stability selected logical_anomalies 4 0 0 104
+splicing_connectors stability selected structural_anomalies 4 0 1 80
+splicing_connectors stability selected good 0 0 0 119

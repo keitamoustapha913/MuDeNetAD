@@ -65,6 +65,8 @@ The [regional calibration study](SHARED_FIELD_REGIONS.md) checked why defects we
 
 The [measurement agreement study](SHARED_FIELD_CHANNELS.md) learned which color, texture and contrast readings go together. Keeping extra warnings when two networks pointed to a common location raised standalone physical hits from 27 / 28 to 68 / 69 of 432. Logical hits rose from 131 / 131 to 134 / 133 of 561 and healthy alarms from four to five per run. Pooled structural Dice improved on every product, but both runs missed 358 physical defects. The main inspector is unchanged.
 
+The [moving object study](SHARED_MOBILE_SITES.md) learned 15 pushpin regions from healthy object positions without specifying a grid. Combining that model with the earlier appearance and screw bag inventory detectors raised standalone logical hits to 326 of 561 and physical hits to 101 of 432 in both runs, with 4 / 3 healthy alarms. This experiment clears the logical and combined targets for pushpins and screw bags. No structural target was met. The main inspector is unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
