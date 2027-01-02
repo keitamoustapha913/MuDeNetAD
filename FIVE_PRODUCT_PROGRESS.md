@@ -127,6 +127,8 @@ The [predictive group study](SHARED_PREDICTIVE_GROUPS.md) learned which location
 
 The [healthy reference study](SHARED_GROUP_REFERENCE.md) asked whether one healthy photo could explain a whole group of related patches. This improved logical overlap on connectors and physical overlap on breakfast boxes, but increased false alarms across the five products. A network trained on the other four products struggled to combine the clues. These experiments remain separate from the main inspector.
 
+The [stable totals experiment](SHARED_CONSERVED.md) trained a network to find measurements that stay constant as parts move. On all five products it distinguished healthy photos from artificial mixtures better than both controls in both runs. It also improved average logical ranking on real photos, but still missed most logical screw bag defects. Lowering its warning threshold raised false alarms. The main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
