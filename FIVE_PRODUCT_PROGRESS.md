@@ -35,6 +35,8 @@ A photo escapes the miss count if even one highlighted pixel is correct. The str
 
 ### Experiments toward learning more of the inspection rules
 
+The [simulated damage study](SHARED_SITE_EDITS.md) found that a network could recognize simulated cuts and still miss every affected pixel. Training its outline predictor only on partial damage with an added Dice loss improved simulated Dice from zero to 13.55 / 12.08%. That predictor alone reached just 2 / 4 of 81 real damaged trays. The shared inspector remains unchanged.
+
 The [pushpin occupancy study](SHARED_SITE_LIMITS.md) compared counting centers with measuring how much color appeared in each learned position. Learning the limits from healthy examples kept 78 of 91 logical hits in both runs. It found more physical defects but drew less accurate outlines. The shared inspector is unchanged.
 
 The [counting comparison](SHARED_COUNT_ROUTE.md) found that only screw bags qualified for the earlier individual part inventory. Giving it priority recovered 98 / 104 logical misses over regional composition. Adding the regional fallback to the inventory alone yielded just one extra logical hit per run at the cost of 7 / 10 healthy alarms. The inventory alone had better pooled Dice.

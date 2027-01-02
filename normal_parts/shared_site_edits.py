@@ -1,0 +1,157 @@
+"""Learn whole-site and partial loss from healthy foreground masks."""
+
+import cv2 as cv
+import numpy as np
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+
+def regions(ids):
+    result = []
+    for i in range(ids.max() + 1):
+        y, x = np.where(ids == i)
+        if not len(x):
+            raise ValueError("Empty position")
+        box = np.s_[y.min() : y.max() + 1, x.min() : x.max() + 1]
+        result.append((box, ids[box] == i))
+    return result
+
+
+def crops(mask, boxes):
+    return np.stack(
+        [
+            cv.resize(
+                (mask[box] & inside).astype("f"), (32, 32), interpolation=cv.INTER_AREA
+            )
+            for box, inside in boxes
+        ]
+    )
+
+
+def edits(bank, batch, soft=False):
+    x = bank[torch.randint(len(bank), (batch,))]
+    other = bank[torch.randint(len(bank), (batch,))]
+    kind = torch.randint(4, (batch,))
+    # Remove a random fraction along a random direction through the foreground.
+    direction = torch.randn(batch, 2)
+    coord = torch.arange(x.size(-1))
+    proj = (
+        direction[:, 0, None, None] * coord[:, None]
+        + direction[:, 1, None, None] * coord
+    )
+    lo = proj.masked_fill(x < 0.5, torch.inf).flatten(1).amin(1)
+    hi = proj.masked_fill(x < 0.5, -torch.inf).flatten(1).amax(1)
+    boundary = lo + (hi - lo) * (0.1 + 0.55 * torch.rand(batch))
+    margin = boundary[:, None, None] - proj
+    scale = direction.norm(dim=1)[:, None, None].clamp_min(1e-6)
+    lost = x * ((0.5 + margin / scale).clamp(0, 1) if soft else margin > 0)
+    combined = torch.maximum(x, other)
+    idx = torch.arange(batch)
+    observed = torch.stack([x, torch.zeros_like(x), combined, x - lost], 1)[idx, kind]
+    target = torch.stack([torch.zeros_like(x), torch.ones_like(x), combined, lost], 1)[
+        idx, kind
+    ]
+    return observed[:, None], kind, target
+
+
+class EditNet(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.encode = nn.Sequential(
+            nn.Conv2d(1, 12, 3, 2, 1),
+            nn.ReLU(),
+            nn.Conv2d(12, 24, 3, 2, 1),
+            nn.ReLU(),
+            nn.Conv2d(24, 32, 3, 1, 1),
+            nn.ReLU(),
+            nn.Conv2d(32, 32, 3, 1, 2, dilation=2),
+            nn.ReLU(),
+        )
+        self.classify = nn.Linear(32, 4)
+        self.decode = nn.Sequential(
+            nn.Conv2d(32, 32, 3, 1, 1),
+            nn.ReLU(),
+            nn.Conv2d(32, 16, 1),
+            nn.PixelShuffle(4),
+        )
+
+    def forward(self, x):
+        z = self.encode(x)
+        return self.classify(z.mean((2, 3))), self.decode(z)[:, 0]
+
+
+@torch.random.fork_rng(devices=[])
+def train_net(bank, seed, steps=700, soft=False, dedicated=False):
+    torch.manual_seed(seed)
+    bank = torch.from_numpy(bank)
+    bank = bank[(bank >= 0.5).flatten(1).any(1)]
+    net = EditNet()
+    opt = torch.optim.AdamW(net.parameters(), lr=0.003)
+    for _ in range(steps):
+        x, kind, truth = edits(bank, 48, soft)
+        scores, mask = net(x)
+        loss = F.cross_entropy(scores, kind)
+        if dedicated:
+            loss = loss + partial_loss(mask, truth, kind)
+        else:
+            loss = loss + F.binary_cross_entropy_with_logits(
+                mask, truth, pos_weight=torch.tensor(3.0)
+            )
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    return net.eval()
+
+
+@torch.no_grad()
+def infer(net, bank):
+    scores, mask = net(torch.from_numpy(bank)[:, None])
+    return (scores[:, 1:] - scores[:, :1]).numpy(), mask.numpy()
+
+
+def localize(material, boxes, scores, masks, limit):
+    whole = np.zeros_like(material)
+    damage = np.zeros_like(material)
+    for (box, inside), row, mask in zip(boxes, scores, masks, strict=True):
+        k = row.argmax()
+        if row[k] <= max(0, limit[k]):
+            continue
+        if k == 0:
+            whole[box] |= inside
+        elif k == 1:
+            whole[box] |= inside & material[box]
+        else:
+            damage[box] |= inside & (cv.resize(mask, inside.shape[::-1]) > 0)
+    return whole, damage
+
+
+@torch.random.fork_rng(devices=[])
+@torch.no_grad()
+def challenge(net, bank, limit, seed, soft):
+    """Reuse the same held-out edits across both training variants."""
+    torch.manual_seed(seed + 1000)
+    x, kind, truth = edits(torch.from_numpy(bank), 1024, soft)
+    scores, mask = infer(net, x[:, 0].numpy())
+    idx = kind.numpy() == 3
+    alarm = (scores.argmax(1) == 2) & (scores[:, 2] > max(0, limit[2]))
+    pred = (mask[idx] > 0) & alarm[idx, None, None]
+    actual = truth[idx].numpy() > 0.5
+    return (
+        int(idx.sum()),
+        int(alarm[idx].sum()),
+        100 * 2 * (pred & actual).sum() / (pred.sum() + actual.sum()),
+    )
+
+
+def partial_loss(mask, truth, kind):
+    """Supervise the decoder only where its output is used at inference."""
+    weight = (kind == 3).float()
+    pred = mask.sigmoid()
+    overlap = (pred * truth).sum((1, 2))
+    total = (pred + truth).sum((1, 2))
+    dice = 1 - (2 * overlap + 1) / (total + 1)
+    pixel = F.binary_cross_entropy_with_logits(
+        mask, truth, pos_weight=mask.new_tensor(3.0), reduction="none"
+    ).mean((1, 2))
+    return ((dice + pixel) * weight).sum() / weight.sum().clamp_min(1)
