@@ -101,19 +101,27 @@ def normalize(x):
     return delta / np.linalg.norm(delta, axis=-1, keepdims=True).clip(0.01)
 
 
-def templates(model, images, rows):
+def aligned_medians(model, images, rows):
     bank = [(im, v) for im, row in zip(images, rows, strict=True) for v in row]
     crops = np.stack([extract(im, v) for im, v in bank])
     flip = (crops * model.axis).mean((1, 2)) < 0
     crops[flip] = crops[flip, :, ::-1]
     widths = np.array([v[0] for _, v in bank])
+    return [
+        np.median(
+            crops[abs(widths - length) <= max(1, model.radius // 4)], axis=0
+        ).astype("f")
+        for length in model.sizes
+    ]
+
+
+def templates(model, images, rows):
     r = model.radius
     yy, xx = np.mgrid[-12:13:3, -12 : model.sizes[-1] + 8 : 3].astype("f")
     samples = []
-    for length in model.sizes:
-        median = np.median(
-            crops[abs(widths - length) <= max(1, r // 4)], axis=0
-        ).astype("f")
+    for length, median in zip(
+        model.sizes, aligned_medians(model, images, rows), strict=True
+    ):
         patch = cv.remap(
             median,
             ((xx + r // 2) * 64 / length + 16).astype("f"),
