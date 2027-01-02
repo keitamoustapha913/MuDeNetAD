@@ -1,0 +1,109 @@
+"""Replay the pair experiment on the same appearance masks as the site study."""
+
+import sys
+from pathlib import Path
+
+import cv2 as cv
+import numpy as np
+import torch
+
+from localization_metrics import load_mask
+
+from .data import read
+from .shared_field_agreement import agreement
+from .shared_field_channels_cache import NAMES
+from .shared_field_regions import resize
+from .shared_mobile_sites import chroma
+from .shared_texture_consistency_report import add, summary
+from .shared_thick_parts import Inspector, discover, learn, measure
+
+
+def evaluate(root):
+    train = sorted(root.glob("train/good/*.png"))[:96]
+    valid = sorted(root.glob("validation/good/*.png"))
+    images = [read(path) for path in train + valid]
+    xs = list(map(chroma, images))
+    n = len(train)
+    cut, scores, k = discover(xs[:n], xs[n:])
+    yield f"{root.name} cutoff {cut} sizes {scores} selected {k}"
+    prior = [
+        line
+        for line in Path("shared_mobile_sites_results.txt").read_text().splitlines()
+        if line.startswith(root.name + " net") and line.split()[2] == "selected"
+    ]
+    if len(prior) != 2:
+        raise ValueError("Missing prior runs")
+    if k is None:
+        for line in prior:
+            yield line.replace(" selected ", " retained ")
+        return
+    healthy = [measure(im, x, cut, k) for im, x in zip(images, xs, strict=True)]
+    models = {}
+    rows = {42: {}, 7: {}}
+    for seed in rows:
+        models[seed] = {"geometry": Inspector(healthy)}
+        for name in ("shuffled", "learned"):
+            pred = learn(healthy[:n], seed, name == "shuffled")
+            error = np.mean([abs(pred(p) - p.widths.mean()) for p in healthy[n:]])
+            yield f"{root.name} net{seed} validation_mae {name} {error:.4f}"
+            models[seed][name] = Inspector(healthy, pred)
+    with np.load(Path(".artifacts/channel_masks") / f"{root.name}.npz") as cache:
+        paths = sorted(root.glob("test/*/*.png"))
+        expected = [
+            (seed, str(path.relative_to(root))) for path in paths for seed in rows
+        ]
+        if list(zip(cache["seeds"], cache["paths"], strict=True)) != expected:
+            raise ValueError("Cache mismatch")
+        masks = cache["masks"]
+        shapes = cache["shapes"]
+        for i, path in enumerate(paths):
+            im = read(path)
+            x = chroma(im)
+            p = measure(im, x, cut, k)
+            label = path.parent.name
+            shape = im.shape[:2]
+            truth = (
+                load_mask(root, label, path, shape)
+                if label != "good"
+                else np.zeros(shape, bool)
+            )
+            for j, seed in enumerate(rows):
+                index = i * len(rows) + j
+                if tuple(shapes[index]) != shape:
+                    raise ValueError("Resolution mismatch")
+                channels = dict(
+                    zip(
+                        NAMES,
+                        np.unpackbits(masks[index], axis=-1).astype(bool),
+                        strict=True,
+                    )
+                )
+                field = resize(agreement(channels)["union"], shape)
+                outputs = {"selected": field}
+                for name, model in models[seed].items():
+                    mask = model.mask(p, x.shape)
+                    outputs[name] = resize(mask, shape) if mask.any() else field
+                add(rows[seed], label, truth, outputs)
+    for seed, group in rows.items():
+        prefix = f"{root.name} net{seed}"
+        lines = list(summary(prefix, group))
+        if lines[0] not in prior:
+            raise ValueError("Prior selection differs from appearance cache")
+        yield from lines
+        for method, records in group.items():
+            avg = np.mean(
+                [
+                    200 * h / (a + b)
+                    for label, a, h, b in records
+                    if label == "logical_anomalies"
+                ]
+            )
+            yield f"{prefix} mean_logical {method} {avg:.3f}"
+
+
+if __name__ == "__main__":
+    cv.setNumThreads(1)
+    torch.set_num_threads(1)
+    for root in map(Path, sys.argv[1:]):
+        for line in evaluate(root):
+            print(line, flush=True)

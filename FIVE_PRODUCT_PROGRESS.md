@@ -67,6 +67,8 @@ The [measurement agreement study](SHARED_FIELD_CHANNELS.md) learned which color,
 
 The [moving object study](SHARED_MOBILE_SITES.md) learned 15 pushpin regions from healthy object positions without specifying a grid. Combining that model with the earlier appearance and screw bag inventory detectors raised standalone logical hits to 326 of 561 and physical hits to 101 of 432 in both runs, with 4 / 3 healthy alarms. This experiment clears the logical and combined targets for pushpins and screw bags. No structural target was met. The main inspector is unchanged.
 
+The [connected parts experiment](SHARED_THICK_PARTS.md) separated the two thick ends in all 156 healthy connector examples examined. Learning how wire color predicts end size raised logical hits from 53 with geometry alone to 72 of 108 in both runs. Pooled logical Dice reached 86.299%, but mean logical Dice per photo was only 46.369 / 46.371%. It found just 16 of 85 physical defects. The shared inspector remains unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
