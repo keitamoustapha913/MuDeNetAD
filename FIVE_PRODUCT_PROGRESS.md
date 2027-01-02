@@ -35,6 +35,8 @@ A photo escapes the miss count if even one highlighted pixel is correct. The str
 
 ### Experiments toward learning more of the inspection rules
 
+The [surviving tip study](SHARED_SITE_ANCHOR.md) trained a network to reject misleading directions when estimating where a piece broke off. Experimental pushpin structural Dice rose from 74.338 / 70.563% to 74.513 / 72.206%. Both runs preserved all earlier hits and the second recovered one more damaged tray. The shared inspector remains unchanged.
+
 The [fragment study](SHARED_SITE_FRAGMENT.md) used simulated breaks to teach a network which side of a surviving piece was missing. Experimental pushpin structural Dice rose from 70.818 / 66.818% to 74.338 / 70.563%. Both runs reached 71 of 81 damaged trays. One gained and one lost detection canceled out in the second run. The shared inspector remains unchanged.
 
 The [contact study](SHARED_SITE_CONTACT.md) separated foreign objects from healthy pins touching them on four trays. A network decided when to replace the earlier warning, and an average healthy shape helped draw the outline. Experimental structural Dice rose from 67.916 / 64.282% to 70.818 / 66.818% with the same 71 of 81 damaged trays reached. The shared inspector remains unchanged.
