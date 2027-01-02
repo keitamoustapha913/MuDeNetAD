@@ -44,3 +44,16 @@ do
 done
 python -m unittest tests.test_shared_dense_extent
 ```
+
+## Replay the calibrated masks
+
+The [exporter](normal_parts/shared_dense_archive.py) saves the calibrated predictions during a full refit. Each row gives the product, seed, relative test path and packed pixels in row order. Only the screw bags passed the inventory check. The two archives contain 341 masks each, including empty predictions. Use fresh output filenames.
+
+```bash
+for seed in 42 7; do
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/vision/bin/python -B \
+    -m normal_parts.shared_dense_archive "$seed" "/tmp/extent_$seed.txt.xz" \
+    ~/Downloads/juice_bottle .artifacts/cross/{breakfast_box,screw_bag} \
+    .artifacts/five/{pushpins,splicing_connectors}
+done
+```
