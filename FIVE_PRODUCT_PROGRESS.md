@@ -191,6 +191,8 @@ The [damage classifier](SHARED_DENSE_CORRUPTION.md) learned from artificial hole
 
 The [long part study](SHARED_DENSE_SPANS.md) discovered one 57-pixel and one 83-pixel component per healthy bag at half resolution. The experimental inspector learned from 78 automatically aligned sets. Logical hits rose from 51 / 50 to 97 / 103 of 137. Checking remaining material alongside the number of visible ends protected damaged bags from broad shortage warnings. Structural Dice still fell slightly after adding extra-part and length warnings. The main inspector stayed unchanged.
 
+The [endpoint study](SHARED_DENSE_EXTENT.md) learned how far each long part extends. The direct check found 131 / 128 of 137 logical defects with 3 / 6 healthy alarms. Calibration reduced healthy alarms to 1 / 2 and logical hits to 130 / 117. Pooled combined Dice reached 92.254 / 91.334%, while structural Dice remained at 37.475 / 26.729%. This experimental result is separate from the main inspector.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
