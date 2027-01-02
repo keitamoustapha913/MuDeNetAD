@@ -6,12 +6,12 @@ from pathlib import Path
 import cv2 as cv
 import numpy as np
 import torch
-from torch import nn
 
 from localization_metrics import load_mask
 
 from .data import read
 from .shared_free_space import Review, gray
+from .shared_occupancy_net import fit
 from .shared_pigment_report import recount
 from .shared_texture_consistency_report import add
 
@@ -27,32 +27,6 @@ def features(g, ref):
             for v in maps
         ]
     )
-
-
-@torch.random.fork_rng(devices=[])
-def fit(xs, ys, seed):
-    torch.manual_seed(seed)
-    x = torch.tensor(np.stack(xs))
-    y = torch.tensor(np.stack(ys))
-    net = nn.Sequential(
-        nn.Conv2d(4, 12, 3, padding=1),
-        nn.SiLU(),
-        nn.Conv2d(12, 12, 3, padding=1),
-        nn.SiLU(),
-        nn.Conv2d(12, 12, 3, padding=2, dilation=2),
-        nn.SiLU(),
-        nn.Conv2d(12, 1, 1),
-    )
-    opt = torch.optim.AdamW(net.parameters(), lr=0.007)
-    for _ in range(200):
-        ids = torch.randint(len(x), (4,))
-        d = [k for k in (1, 2) if torch.rand(()) > 0.5]
-        z = net(x[ids].flip([k + 1 for k in d]))[:, 0]
-        loss = nn.functional.binary_cross_entropy_with_logits(z, y[ids].flip(d))
-        opt.zero_grad()
-        loss.backward()
-        opt.step()
-    return net.eval()
 
 
 def control(train, review, seed):
@@ -79,6 +53,24 @@ def report(root, seed, cache=None, save=None, *, others=()):
         print(seed, root.name, "ineligible", flush=True)
         return
     net = control(train, review, seed)
+
+    def predict(image, prior):
+        choices = review.options(image, prior)
+        choices["network"] = prior
+        if choices["frame"] is not prior:
+            with torch.no_grad():
+                logits = net(
+                    torch.tensor(features(gray(image), review.reference))[None]
+                )[0, 0].numpy()
+            choices["network"] = choices["frame"] & (
+                cv.resize(logits, prior.shape[::-1]) <= 0
+            )
+        return choices
+
+    evaluate(root, seed, train, valid, others, cache, save, predict, "prior")
+
+
+def evaluate(root, seed, train, valid, others, cache, save, predict, baseline):
     if cache is None:
         from .shared_split_pairs import Inspector
 
@@ -105,16 +97,7 @@ def report(root, seed, cache=None, save=None, *, others=()):
             .reshape(image.shape[:2])
             .astype(bool)
         )
-        choices = review.options(image, prior)
-        choices["network"] = prior
-        if choices["frame"] is not prior:
-            with torch.no_grad():
-                logits = net(
-                    torch.tensor(features(gray(image), review.reference))[None]
-                )[0, 0].numpy()
-            choices["network"] = choices["frame"] & (
-                cv.resize(logits, prior.shape[::-1]) <= 0
-            )
+        choices = predict(image, prior)
         if save is not None:
             save[key] = np.packbits(choices["joint"])
         label = path.parent.name
@@ -125,10 +108,12 @@ def report(root, seed, cache=None, save=None, *, others=()):
         )
         add(rows, label, truth, choices)
         for name, value in choices.items():
-            changed[name] = changed.get(name, 0) + int(not np.array_equal(prior, value))
+            changed[name] = changed.get(name, 0) + int(
+                not np.array_equal(choices[baseline], value)
+            )
     for name, group in rows.items():
         logical = scores(group, "logical_anomalies")
-        delta = logical - scores(rows["prior"], "logical_anomalies")
+        delta = logical - scores(rows[baseline], "logical_anomalies")
         structural = scores(group, "structural_anomalies")
         print(
             seed,

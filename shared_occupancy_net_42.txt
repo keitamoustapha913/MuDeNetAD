@@ -1,0 +1,14 @@
+42 juice_bottle ineligible
+42 breakfast_box ineligible
+42 screw_bag glare previous 16473.60 33387.97 16914.37
+42 screw_bag glare teacher 15382.60 15820.25 701.05
+42 screw_bag glare network 14170.60 13826.32 441.98
+42 screw_bag glare edges 18546.87 18484.55 283.55
+42 screw_bag glare joint 15739.10 15409.77 443.37
+42 screw_bag previous 95.623 137 85.724 78 95.424 1 77.202 0 86.578 0 0
+42 screw_bag teacher 96.214 137 85.724 78 96.004 1 77.202 48 86.794 46 2
+42 screw_bag network 95.906 137 85.724 78 95.702 1 77.202 48 86.680 29 19
+42 screw_bag edges 96.090 137 85.724 78 95.880 1 77.202 48 86.751 42 6
+42 screw_bag joint 96.331 137 85.724 78 96.117 1 77.202 48 86.837 44 4
+42 pushpins ineligible
+42 splicing_connectors ineligible
