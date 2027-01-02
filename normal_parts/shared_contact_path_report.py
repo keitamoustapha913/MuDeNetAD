@@ -20,7 +20,7 @@ def run(roots, seed, cache=None):
     evaluate(roots, seed, cache, "shared_repeat_pose", Inspector, Contact.learn)
 
 
-def evaluate(roots, seed, cache, archive, base, fit, *, audit=None):
+def evaluate(roots, seed, cache, archive, base, fit, *, audit=None, fit_on_base=None):
     """Refit eligible collections and verify retained metrics against the prior stage."""
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Provide five distinct roots")
@@ -49,6 +49,12 @@ def evaluate(roots, seed, cache, archive, base, fit, *, audit=None):
                 [x for i, x in enumerate(images) if i != j], images[j], valid, seed
             )
 
+        if fit_on_base is not None:
+            checks = fit_on_base(
+                model if cache is None else None, images[j], valid, seed
+            )
+            if checks is None:
+                raise ValueError("Missing dependent inspection model")
         rows = {}
         for path in sorted(root.glob("test/*/*.png")):
             im = read(path)
