@@ -15,7 +15,7 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Latest results for the shared inspector
 
-**All 15 pooled Dice targets were met in both runs.** The [latest results and photo counts](#shared-inspector-results) show how often the inspector actually found a defect. Both runs highlighted at least one correct pixel in **all 561 photos with logical defects**. They still missed 18 and 22 of the 432 physically damaged products. Large defects contribute more pixels to the scores.
+**All 15 pooled Dice targets were met in both runs.** The [latest results and photo counts](#shared-inspector-results) show how often the inspector actually found a defect. Both runs highlighted at least one correct pixel in **all 561 photos with logical defects**. They still missed 17 and 21 of the 432 physically damaged products. Large defects contribute more pixels to the scores.
 
 The shared inspector learns from healthy photos and uses hand-designed checks. Benchmark failures guided development. Generalization to unfamiliar products remains unproven. The earlier hybrid inspector below is a separate comparison.
 
@@ -97,11 +97,13 @@ The [opposite-side check](SHARED_THREAD_CONTEXT.md) looked for intact threads ac
 
 The [distorted thread study](SHARED_THREAD_EXTENT.md) taught the inspector to outline bent threads beside a chip. It improved the outlines on both affected bags in both runs. The number of defects found stayed the same. The new outlines were less accurate on simple simulated chips.
 
-The [patch training comparison](SHARED_PATCH_MIXTURE.md) improved where the strongest warning landed, but raised too many healthy alarms on its own. The [color and context check](SHARED_CHROMA_CONTEXT.md) requires unusually strong color and neural support at the same point. It recovered two damaged bottles in the first run and one in the second. No new healthy alarms appeared. The inspector now finds part of 414 / 410 of 432 physical defects.
+The [patch training comparison](SHARED_PATCH_MIXTURE.md) improved where the strongest warning landed, but raised too many healthy alarms on its own. The [color and context check](SHARED_CHROMA_CONTEXT.md) requires unusually strong color and neural support at the same point. It recovered two damaged bottles in the first run and one in the second. No new healthy alarms appeared. At that stage the inspector found part of 414 / 410 of 432 physical defects.
 
 The [fragment outline study](SHARED_FRAGMENT_EXTENT.md) trained a network on the other four products to choose how far a color warning should extend. It improved average overlap on simulated fragments across all five products. Only two real bottles qualified. Mean structural Dice per bottle improved in both runs, while pooled structural Dice slipped 0.006 percentage points in the second run. Detection counts stayed the same.
 
 The [reference comparison study](SHARED_FRAGMENT_MATCH.md) let the network choose whether to compare with the usual color, another healthy appearance or a nearby pixel. It removed 349 incorrectly highlighted pixels from bottle 024 while losing 15 correct pixels. Dice on that photo rose from 65.78% to 79.55% in both runs. No other real prediction changed. All five products improved in the simulated outline exercises.
+
+The [shading study](SHARED_SURFACE_SHADING.md) taught a network to recognize uneven lighting across simulated cuts. Checking fine texture and calibrating on 255 more healthy boxes recovered a gouge on box 059 in both runs without adding healthy alarms. This stricter check missed more simulated damage. The inspector now finds part of 415 / 411 of 432 physical defects.
 
 ### How well does the outline fit a typical defective photo?
 
@@ -110,7 +112,7 @@ The [reference comparison study](SHARED_FRAGMENT_MATCH.md) let the network choos
 | Product and source reports | Mean logical Dice | Mean structural Dice |
 |---|---:|---:|
 | Juice bottle [42](shared_fragment_match_42.txt) / [7](shared_fragment_match_7.txt) | 84.708 / 84.766% | 76.484 / 75.159% |
-| Breakfast box [42](shared_outline_choice_42.txt) / [7](shared_outline_choice_7.txt) | 83.369 / 81.299% | 69.488 / 66.593% |
+| Breakfast box [42](shared_surface_shading_42.txt) / [7](shared_surface_shading_7.txt) | 83.369 / 81.299% | 70.305 / 67.367% |
 | Screw bag [42](shared_thread_extent_42.txt) / [7](shared_thread_extent_7.txt) | 85.635 / 85.969% | 77.202 / 76.769% |
 | Pushpins [42](shared_curvature_42.txt) / [7](shared_curvature_7.txt) | 83.500 / 83.630% | 80.242 / 80.441% |
 | Splicing connectors [42](shared_tile_review_42.txt) / [7](shared_tile_review_7.txt) | 82.682 / 82.679% | 73.268 / 73.169% |
@@ -390,7 +392,7 @@ Each pair shows seeds 42 and 7. All five products exceeded 80% logical, 85% stru
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 86.892 / 86.293% | 86.685 / 86.496% | 86.868 / 86.321% |
-| Breakfast box | 88.813 / 87.362% | 89.076 / 88.951% | 88.890 / 87.743% |
+| Breakfast box | 88.813 / 87.362% | 89.093 / 88.966% | 88.894 / 87.747% |
 | Screw bag | 93.073 / 92.788% | 85.724 / 85.850% | 92.930 / 92.653% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
 | Splicing connectors | 92.495 / 92.504% | 88.341 / 88.528% | 92.268 / 92.286% |
@@ -402,12 +404,12 @@ Each entry counts photos with at least one correctly highlighted pixel in runs 4
 | Product | Logical hits | Physical damage hits | False alarms |
 |---|---:|---:|---:|
 | Juice bottle | 142 / 142 of 142 | 91 / 89 of 94 | 5 / 5 of 94 |
-| Breakfast box | 83 / 83 of 83 | 81 / 79 of 90 | 1 / 1 of 102 |
+| Breakfast box | 83 / 83 of 83 | 82 / 80 of 90 | 1 / 1 of 102 |
 | Screw bag | 137 / 137 of 137 | 78 / 78 of 82 | 1 / 1 of 122 |
 | Pushpins | 91 / 91 of 91 | 81 / 81 of 81 | 0 / 0 of 138 |
 | Splicing connectors | 108 / 108 of 108 | 83 / 83 of 85 | 0 / 0 of 119 |
 
-Breakfast boxes show why both measures matter. The inspector exceeded 85% structural Dice in both runs while missing every damaged pixel in 9 and 11 of the 90 photos. The [warning classifier and outline check](SHARED_SURFACE_RANK.md) raised mean Dice per damaged photo from 50.117 / 43.477% to 50.649 / 43.752%. Each run recovered a different photo. The [learned outline](SHARED_SURFACE_EXTENT.md) then raised mean Dice to 51.080 / 44.562% with unchanged hit counts. Logical Dice fell by 0.016 percentage points in the second run. A simpler calibrated rule performed similarly. The subsequent [material and inventory check](SHARED_SURFACE_ORIGIN.md) raised mean logical Dice per photo from 76.229 / 75.039% to 79.704 / 77.681%. One large defect accounted for more than half of the pooled logical gain in each run.
+Breakfast boxes show why both measures matter. The inspector exceeded 85% structural Dice in both runs while missing every damaged pixel in 8 and 10 of the 90 photos. The [warning classifier and outline check](SHARED_SURFACE_RANK.md) raised mean Dice per damaged photo from 50.117 / 43.477% to 50.649 / 43.752%. Each run recovered a different photo. The [learned outline](SHARED_SURFACE_EXTENT.md) then raised mean Dice to 51.080 / 44.562% with unchanged hit counts. Logical Dice fell by 0.016 percentage points in the second run. A simpler calibrated rule performed similarly. The subsequent [material and inventory check](SHARED_SURFACE_ORIGIN.md) raised mean logical Dice per photo from 76.229 / 75.039% to 79.704 / 77.681%. One large defect accounted for more than half of the pooled logical gain in each run.
 
 These pooled results give more weight to large defects. The detector still missed 3 / 5 of 94 damaged bottles. It also relies on engineered rules for finding candidate regions and combining predictions. Blind generalization remains unproven.
 

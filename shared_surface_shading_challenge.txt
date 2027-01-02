@@ -1,0 +1,16 @@
+42 breakfast_box tear neural 186 140 53.559
+42 breakfast_box tear texture 186 0 0.000
+42 breakfast_box tear combined 186 98 37.301
+42 breakfast_box tear calibrated 186 98 37.301
+42 breakfast_box pit neural 186 125 51.458
+42 breakfast_box pit texture 186 3 0.929
+42 breakfast_box pit combined 186 115 46.515
+42 breakfast_box pit calibrated 186 115 46.515
+7 breakfast_box tear neural 186 159 57.172
+7 breakfast_box tear texture 186 3 0.954
+7 breakfast_box tear combined 186 110 39.638
+7 breakfast_box tear calibrated 186 105 37.933
+7 breakfast_box pit neural 186 157 59.169
+7 breakfast_box pit texture 186 2 0.739
+7 breakfast_box pit combined 186 122 46.404
+7 breakfast_box pit calibrated 186 118 44.792
