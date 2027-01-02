@@ -1,0 +1,36 @@
+juice_bottle 42 inactive
+breakfast_box 42 inactive
+screw_bag 42 family 23x1,33x1 76 51
+screw_bag 42 misses 89 13
+screw_bag 42 single prior 76.839 48 1.356 8 71.622 0 28.467
+screw_bag 42 single classifier 74.002 59 1.338 10 68.471 9 31.172
+screw_bag 42 single shortage 81.179 62 1.356 8 76.406 0 34.114
+screw_bag 42 single amount 81.296 74 1.327 8 76.442 0 38.348
+screw_bag 42 single combined 80.935 71 1.396 9 76.191 7 36.744
+screw_bag 42 single amount_mix 81.050 78 1.395 9 76.207 3 38.948
+screw_bag 42 joint prior 76.839 48 1.356 8 71.622 0 28.467
+screw_bag 42 joint classifier 72.432 74 1.288 9 67.147 6 34.958
+screw_bag 42 joint shortage 81.179 62 1.356 8 76.406 0 34.114
+screw_bag 42 joint amount 81.348 73 1.324 8 76.474 0 38.408
+screw_bag 42 joint combined 80.951 83 1.322 8 76.215 4 40.442
+screw_bag 42 joint amount_mix 80.967 86 1.304 8 76.151 3 41.471
+pushpins 42 inactive
+splicing_connectors 42 inactive
+juice_bottle 7 inactive
+breakfast_box 7 inactive
+screw_bag 7 family 23x1,33x1 76 50
+screw_bag 7 misses 90 13
+screw_bag 7 single prior 76.883 47 1.073 6 72.491 0 28.406
+screw_bag 7 single classifier 74.942 59 1.452 10 69.934 8 32.007
+screw_bag 7 single shortage 81.219 61 1.073 6 77.209 0 34.053
+screw_bag 7 single amount 81.350 74 1.046 6 77.255 0 38.594
+screw_bag 7 single combined 81.062 71 1.319 9 76.957 7 37.613
+screw_bag 7 single amount_mix 81.191 78 1.136 7 77.069 2 39.620
+screw_bag 7 joint prior 76.883 47 1.073 6 72.491 0 28.406
+screw_bag 7 joint classifier 71.048 75 1.095 7 66.663 8 35.671
+screw_bag 7 joint shortage 81.219 61 1.073 6 77.209 0 34.053
+screw_bag 7 joint amount 81.418 73 1.045 6 77.311 0 38.852
+screw_bag 7 joint combined 81.027 83 1.028 6 77.047 6 41.143
+screw_bag 7 joint amount_mix 81.063 85 1.019 6 76.978 3 41.673
+pushpins 7 inactive
+splicing_connectors 7 inactive

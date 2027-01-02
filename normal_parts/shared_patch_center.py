@@ -100,9 +100,9 @@ def summarize(rows):
     return f"{recount(rows)} {avg:.3f}"
 
 
-def evaluate(row, trained, seed, data, method):
+def inventory(row, trained, seed, data, method):
     k, n = row[:2]
-    batches, samples, gray, truth, test_gray = data
+    batches, samples, gray, _truth, _test_gray = data
     _, _, net, weight = trained
     crops = [
         b[2] if method == "original" else s[0 if method == "fixed" else 1]
@@ -136,21 +136,38 @@ def evaluate(row, trained, seed, data, method):
     area = support(gray, pts[:, :n])
     if area is None:
         area = occ.search_region(pts, n, k)
+    return f"{prefix} {int((val == 0).sum())}", area, a, pts, c, xy, violations
+
+
+def predictions(state, n, k, shapes):
+    _, area, a, pts, c, xy, violations = state
+    for i, shape in enumerate(shapes):
+        mask = occ.outline(a, pts, n, k, c[i], xy[i], shape)
+        large = c[i, n - 1] < a[:, n - 1].min() or (not mask.any() and violations[i])
+        if large:
+            mask = cv.resize(area, shape[::-1], interpolation=cv.INTER_NEAREST) > 0
+        yield mask, large
+
+
+def evaluate(row, trained, seed, data, method):
+    state = inventory(row, trained, seed, data, method)
+    if isinstance(state, str):
+        return state
+    prefix, area = state[:2]
+    k, n = row[:2]
+    _, _, gray, truth, test_gray = data
     rows = []
     trimmed = []
     free = vacant(gray, test_gray, area, k)
-    for i, (label, gt) in enumerate(truth):
-        mask = occ.outline(a, pts, n, k, c[i], xy[i], gt.shape)
-        large = c[i, n - 1] < a[:, n - 1].min() or (not mask.any() and violations[i])
-        if large:
-            mask = cv.resize(area, gt.shape[::-1], interpolation=cv.INTER_NEAREST) > 0
+    masks = predictions(state, n, k, [gt.shape for _, gt in truth])
+    for i, ((label, gt), (mask, large)) in enumerate(zip(truth, masks, strict=True)):
         rows.append((label, gt.sum(), (mask & gt).sum(), mask.sum()))
         if large:
             mask = (
                 cv.resize(free[i], gt.shape[::-1], interpolation=cv.INTER_NEAREST) > 0
             )
         trimmed.append((label, gt.sum(), (mask & gt).sum(), mask.sum()))
-    return f"{prefix} {int((val == 0).sum())} {summarize(rows)} {summarize(trimmed)}"
+    return f"{prefix} {summarize(rows)} {summarize(trimmed)}"
 
 
 def sort_template(batch):

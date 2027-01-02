@@ -407,6 +407,8 @@ The [identity study](SHARED_PATCH_IDENTITIES.md) learned a two-and-two inventory
 
 The [centering experiment](SHARED_PATCH_CENTER.md) checked nearby positions for each recurring part. Refining the crops and ranking them again reduced healthy alarms from 5 / 2 to 0 / 0 of 122 screw bags with the shared encoder. Pooled logical Dice rose to 76.839 / 76.883%, but logical hits fell from 50 / 48 to 48 / 47 of 137. The main inspector stayed unchanged.
 
+The [second family study](SHARED_PATCH_FAMILY.md) found one part of each of two recurring sizes after accounting for the compact items. Checking remaining material with learned outlines raised pooled logical Dice to 81.348 / 81.418% with 73 / 73 hits and no healthy alarms. Including size conflicts found 86 / 85 logical defects but flagged three healthy bags per run. Only screw bags qualified. Combined and structural scores remain below target for this standalone detector.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
