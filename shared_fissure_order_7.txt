@@ -1,0 +1,11 @@
+7 juice_bottle unchanged 86.202 142 85.819 88 86.235 6
+7 breakfast_box prior 87.310 83 88.068 71 87.535 3 59.201 5 81.299
+7 breakfast_box original 87.310 83 88.076 72 87.537 3 59.952 5 81.299
+7 breakfast_box reverse 87.302 83 88.055 73 87.532 5 60.227 5 81.299
+7 breakfast_box average 87.301 83 88.049 73 87.531 5 60.226 5 81.299
+7 breakfast_box minimum 87.305 83 88.061 72 87.534 4 59.987 5 81.299
+7 breakfast_box maximum 87.301 83 88.049 73 87.531 6 60.204 5 81.299
+7 breakfast_box learned 87.305 83 88.062 72 87.534 5 59.973 5 81.299
+7 screw_bag unchanged 92.788 137 85.218 73 92.641 1
+7 pushpins unchanged 86.828 91 85.272 81 86.804 0
+7 splicing_connectors unchanged 92.504 108 88.528 83 92.286 0
