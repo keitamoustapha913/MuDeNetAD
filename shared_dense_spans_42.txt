@@ -1,0 +1,60 @@
+juice_bottle 42 count 13 unstable
+breakfast_box 42 count 20 unstable
+screw_bag 42 inventory [2, 0, 2, 0] agreement (96, 58)
+screw_bag 42 coverage logical hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 42 coverage structural hits 6 alarms 0 mean 4.381 pooled 11.879
+screw_bag 42 coverage combined hits 6 alarms 0 mean 1.640 pooled 0.273
+screw_bag 42 raw validation alarms 4 test decisions [283, 16, 15, 27]
+screw_bag 42 raw logical hits 51 alarms 0 mean 33.579 pooled 81.484
+screw_bag 42 raw structural hits 12 alarms 0 mean 4.952 pooled 2.649
+screw_bag 42 raw combined hits 63 alarms 0 mean 22.860 pooled 75.505
+screw_bag 42 single limit 2.4348 replaced [112, 195, 216, 275, 276, 277, 278, 282, 284, 286, 287, 288, 291, 292, 297, 298, 300, 302, 303, 305, 306, 307, 309, 310, 311, 312, 313, 314, 315, 316, 317, 320, 330, 332, 333]
+screw_bag 42 single logical hits 51 alarms 1 mean 32.877 pooled 80.158
+screw_bag 42 single structural hits 39 alarms 1 mean 25.680 pooled 36.357
+screw_bag 42 single combined hits 90 alarms 1 mean 30.182 pooled 79.303
+screw_bag 42 single_guard limit 2.4348 replaced [112, 195, 216, 275, 276, 277, 278, 282, 284, 286, 287, 288, 291, 292, 297, 298, 300, 302, 303, 305, 306, 307, 309, 310, 311, 312, 313, 314, 315, 316, 317, 320, 330, 332, 333]
+screw_bag 42 single_guard logical hits 51 alarms 1 mean 32.877 pooled 80.158
+screw_bag 42 single_guard structural hits 39 alarms 1 mean 25.680 pooled 36.357
+screw_bag 42 single_guard combined hits 90 alarms 1 mean 30.182 pooled 79.303
+screw_bag 42 average limit 5.3102 replaced [195, 276, 277, 278, 284, 286, 287, 291, 298, 300, 302, 303, 305, 306, 307, 309, 310, 311, 312, 313, 314, 315, 316, 317, 320, 330, 332, 333]
+screw_bag 42 average logical hits 51 alarms 0 mean 32.877 pooled 80.192
+screw_bag 42 average structural hits 35 alarms 0 mean 24.620 pooled 23.804
+screw_bag 42 average combined hits 86 alarms 0 mean 29.786 pooled 78.538
+screw_bag 42 average_guard limit 5.3102 replaced [195, 275, 276, 277, 278, 284, 286, 287, 291, 298, 300, 302, 303, 305, 306, 307, 309, 310, 311, 312, 313, 314, 315, 316, 317, 320, 330, 332, 333]
+screw_bag 42 average_guard logical hits 51 alarms 0 mean 32.877 pooled 80.192
+screw_bag 42 average_guard structural hits 35 alarms 0 mean 25.020 pooled 37.710
+screw_bag 42 average_guard combined hits 86 alarms 0 mean 29.935 pooled 79.390
+screw_bag 42 positive limit 0.0000 replaced [195, 275, 276, 277, 278, 284, 286, 287, 291, 298, 300, 302, 303, 305, 306, 307, 309, 310, 311, 312, 313, 314, 315, 316, 317, 320, 330, 332, 333]
+screw_bag 42 positive logical hits 51 alarms 0 mean 32.877 pooled 80.192
+screw_bag 42 positive structural hits 35 alarms 0 mean 27.113 pooled 39.240
+screw_bag 42 positive combined hits 86 alarms 0 mean 30.719 pooled 79.475
+screw_bag 42 spans_count sizes [57, 83] examples 78
+screw_bag 42 spans_count logical hits 63 alarms 0 mean 41.443 pooled 92.438
+screw_bag 42 spans_count structural hits 39 alarms 0 mean 25.427 pooled 8.775
+screw_bag 42 spans_count combined hits 102 alarms 0 mean 35.446 pooled 86.669
+screw_bag 42 spans_material sizes [57, 83] examples 78
+screw_bag 42 spans_material logical hits 65 alarms 0 mean 40.113 pooled 86.882
+screw_bag 42 spans_material structural hits 35 alarms 0 mean 27.113 pooled 39.240
+screw_bag 42 spans_material combined hits 100 alarms 0 mean 35.245 pooled 86.179
+screw_bag 42 spans_shortage sizes [57, 83] examples 78
+screw_bag 42 spans_shortage logical hits 59 alarms 0 mean 39.970 pooled 92.186
+screw_bag 42 spans_shortage structural hits 35 alarms 0 mean 27.113 pooled 39.240
+screw_bag 42 spans_shortage combined hits 94 alarms 0 mean 35.156 pooled 91.355
+screw_bag 42 spans_quantity sizes [57, 83] examples 78
+screw_bag 42 spans_quantity logical hits 69 alarms 0 mean 45.740 pooled 92.591
+screw_bag 42 spans_quantity structural hits 36 alarms 0 mean 27.613 pooled 38.314
+screw_bag 42 spans_quantity combined hits 105 alarms 0 mean 38.953 pooled 91.706
+screw_bag 42 spans_length sizes [57, 83] examples 78
+screw_bag 42 spans_length logical hits 81 alarms 0 mean 47.658 pooled 80.589
+screw_bag 42 spans_length structural hits 35 alarms 0 mean 27.113 pooled 39.240
+screw_bag 42 spans_length combined hits 116 alarms 0 mean 39.965 pooled 79.869
+screw_bag 42 spans_joint sizes [57, 83] examples 78
+screw_bag 42 spans_joint logical hits 97 alarms 0 mean 60.510 pooled 92.897
+screw_bag 42 spans_joint structural hits 36 alarms 0 mean 27.613 pooled 38.314
+screw_bag 42 spans_joint combined hits 133 alarms 0 mean 48.192 pooled 92.011
+screw_bag 42 relaxed limit -2.0000 replaced [195, 275, 276, 277, 278, 284, 286, 287, 291, 298, 300, 302, 303, 305, 306, 307, 309, 310, 311, 312, 313, 314, 315, 316, 317, 320, 330, 332, 333]
+screw_bag 42 relaxed logical hits 51 alarms 0 mean 32.877 pooled 80.192
+screw_bag 42 relaxed structural hits 35 alarms 0 mean 26.810 pooled 39.275
+screw_bag 42 relaxed combined hits 86 alarms 0 mean 30.606 pooled 79.462
+pushpins 42 count 4 unstable
+splicing_connectors 42 count 2 unstable

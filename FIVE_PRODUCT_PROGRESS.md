@@ -189,6 +189,8 @@ The [color review](SHARED_DENSE_REPAIR.md) used simulated tints and healthy colo
 
 The [damage classifier](SHARED_DENSE_CORRUPTION.md) learned from artificial holes in healthy components. Averaging three classifiers and checking identity uncertainty raised physical screw bag hits to 35 / 32 of 82 without new healthy alarms. The 516 of 531 damaged pixels covered on bag 016 came with a large rectangle. A separate [segmentation study](SHARED_DENSE_CUTOUT.md) used the simulated holes to train a pixel classifier. Mean structural Dice rose from 25.020 / 22.716% to 27.113 / 24.289% with no change in detection counts. These results belong to the experimental inspector.
 
+The [long part study](SHARED_DENSE_SPANS.md) discovered one 57-pixel and one 83-pixel component per healthy bag at half resolution. The experimental inspector learned from 78 automatically aligned sets. Logical hits rose from 51 / 50 to 97 / 103 of 137. Checking remaining material alongside the number of visible ends protected damaged bags from broad shortage warnings. Structural Dice still fell slightly after adding extra-part and length warnings. The main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
