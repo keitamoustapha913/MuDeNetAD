@@ -93,9 +93,9 @@ def score(scan, prob, held, prior, truth, area, mass):
     return [center.summarize(group) for group in groups]
 
 
-def evaluate(state, row, valid_pts, data, valid, seed):
+def prepare(state, row, valid_pts, data, valid):
     k, n = row[:2]
-    _, _, train, truth, test = data
+    _, _, train, _, test = data
     nt = len(train)
     held = nt + len(valid)
     points = torch.cat([state[3], valid_pts, state[5]])[:, :n].numpy()
@@ -103,6 +103,14 @@ def evaluate(state, row, valid_pts, data, valid, seed):
     area = state[1]
     result = rem.scan(images, area, points, k, nt)
     mass = rem.material(images, area, points, k, nt, held)
+    return result, mass, nt, held
+
+
+def evaluate(state, row, valid_pts, data, valid, seed):
+    result, mass, nt, held = prepare(state, row, valid_pts, data, valid)
+    k, n = row[:2]
+    truth = data[3]
+    area = state[1]
     if result is None or mass is None:
         yield "no_family"
         return
@@ -130,7 +138,7 @@ def evaluate(state, row, valid_pts, data, valid, seed):
             yield f"{'joint' if joint else 'single'} {name} {value}"
 
 
-def run(roots, seeds=(42, 7)):
+def run(roots, seeds=(42, 7), evaluator=evaluate):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
     rows = [q.prepare(root) for root in roots]
@@ -160,7 +168,7 @@ def run(roots, seeds=(42, 7)):
             samples = data[1]
             weight = q.fit(q.embed(samples[0][1], net), n)
             _, vp = q.rank((samples[1][2], valid[1], samples[1][1]), net, weight)
-            for line in evaluate(state, row, vp, data, gray, seed):
+            for line in evaluator(state, row, vp, data, gray, seed):
                 yield f"{prefix} {line}"
 
 

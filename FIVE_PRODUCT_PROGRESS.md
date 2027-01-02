@@ -409,6 +409,8 @@ The [centering experiment](SHARED_PATCH_CENTER.md) checked nearby positions for 
 
 The [second family study](SHARED_PATCH_FAMILY.md) found one part of each of two recurring sizes after accounting for the compact items. Checking remaining material with learned outlines raised pooled logical Dice to 81.348 / 81.418% with 73 / 73 hits and no healthy alarms. Including size conflicts found 86 / 85 logical defects but flagged three healthy bags per run. Only screw bags qualified. Combined and structural scores remain below target for this standalone detector.
 
+The [replacement study](SHARED_PATCH_ANCHOR.md) marked the interval between the observed and expected ends of a part. With the previous alarms this raised mean logical Dice per bag from 41.471 / 41.673% to 48.452 / 47.895%. A neural landmark check reached 49.816 / 48.574%. Measuring material beyond the best match reached 85.460 / 85.522% pooled logical Dice but only 79.202 / 80.080% combined Dice. Physical localization remains weak. The main inspector stayed unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.

@@ -1,0 +1,32 @@
+juice_bottle 42 inactive
+breakfast_box 42 inactive
+screw_bag 42 material whole 80.967 86 1.304 8 76.151 3 41.471
+screw_bag 42 material difference 81.527 93 1.314 8 76.661 3 48.452
+screw_bag 42 template whole 79.627 85 1.304 8 74.755 3 40.197
+screw_bag 42 template difference 80.205 91 1.314 8 75.279 3 47.074
+screw_bag 42 neural whole 83.831 87 1.316 10 77.454 3 42.834
+screw_bag 42 neural difference 84.396 94 1.323 10 77.954 3 49.816
+screw_bag 42 remaining whole 84.799 81 1.395 9 78.614 3 40.680
+screw_bag 42 remaining difference 85.460 88 1.404 9 79.202 3 48.108
+screw_bag 42 verified whole 82.317 84 1.226 9 76.479 3 40.828
+screw_bag 42 verified difference 82.946 91 1.234 9 77.042 3 48.256
+screw_bag 42 joint whole 84.411 86 1.395 9 78.550 3 42.190
+screw_bag 42 joint difference 85.036 93 1.404 9 79.109 3 49.618
+pushpins 42 inactive
+splicing_connectors 42 inactive
+juice_bottle 7 inactive
+breakfast_box 7 inactive
+screw_bag 7 material whole 81.063 85 1.019 6 76.978 3 41.673
+screw_bag 7 material difference 81.578 91 1.030 6 77.458 3 47.895
+screw_bag 7 template whole 79.722 83 1.019 6 75.588 3 40.345
+screw_bag 7 template difference 80.273 89 1.030 6 76.100 3 46.830
+screw_bag 7 neural whole 82.922 85 1.108 8 77.281 3 42.352
+screw_bag 7 neural difference 83.443 91 1.118 8 77.752 3 48.574
+screw_bag 7 remaining whole 84.927 79 1.169 7 79.537 3 40.829
+screw_bag 7 remaining difference 85.522 85 1.180 7 80.080 3 47.313
+screw_bag 7 verified whole 82.172 80 1.108 8 76.249 3 40.248
+screw_bag 7 verified difference 82.750 86 1.118 8 76.769 3 46.733
+screw_bag 7 joint whole 83.493 83 1.169 7 78.403 3 41.649
+screw_bag 7 joint difference 84.058 89 1.180 7 78.921 3 48.133
+pushpins 7 inactive
+splicing_connectors 7 inactive
