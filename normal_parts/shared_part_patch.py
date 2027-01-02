@@ -41,7 +41,7 @@ def desc(b, n=7):
 
 
 @torch.random.fork_rng(devices=[])
-def model(data, seed):
+def model(data, seed, *, flat=False):
     torch.manual_seed(seed)
     x = torch.from_numpy(data.reshape(-1, 8))
     mu = x.mean(0)
@@ -66,7 +66,8 @@ def model(data, seed):
 
     @torch.no_grad()
     def predict(x):
-        return net((torch.from_numpy(x) - mu) / sd).numpy().reshape(-1, SIZE, SIZE)
+        result = net((torch.from_numpy(x) - mu) / sd).numpy()
+        return result[..., 0] if flat else result.reshape(-1, SIZE, SIZE)
 
     return predict
 

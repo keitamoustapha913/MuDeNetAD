@@ -395,6 +395,8 @@ The [part boundary study](SHARED_PART_BOUNDARY.md) refined 12 housing outlines a
 
 The [local patch study](SHARED_PART_PATCH.md) trained a network to recognize unusual combinations of color, texture and position on aligned parts. Together with a brightness check it recovered three damaged connectors per standalone run without adding healthy alarms. Structural Dice reached 86.416 / 85.410%, with 65 / 66 of 85 physical defects located. Two recoveries were common to both runs. Some outlines cover only a small fraction of the damage.
 
+The [whole-photo transfer comparison](SHARED_PATCH_TRANSFER.md) measured how well a single learning procedure worked without first locating parts. With each target excluded from neural training, simulated transfers of healthy material produced 89 / 96 logical hits across 561 defective photos. Only four of those hits per run came from screw bags and pushpins combined. Healthy target photos were still used for reference and calibration. This comparison leaves all earlier inspector predictions unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
