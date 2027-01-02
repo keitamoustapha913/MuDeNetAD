@@ -1,0 +1,8 @@
+42 challenge sorted 763 2 650 64.377
+42 challenge texture 763 2 645 63.869
+42 challenge compact 763 0 40 4.079
+42 challenge joint 763 2 645 63.869
+7 challenge sorted 763 3 674 66.937
+7 challenge texture 763 1 669 66.503
+7 challenge compact 763 2 98 9.986
+7 challenge joint 763 2 670 66.601
