@@ -18,7 +18,7 @@ from .shared_texture_consistency_report import add, summary
 from .shared_thick_parts import Inspector, discover, learn, measure
 
 
-def evaluate(root, completion=None):
+def evaluate(root, completion=None, body=None):
     train = sorted(root.glob("train/good/*.png"))[:96]
     valid = sorted(root.glob("validation/good/*.png"))
     images = [read(path) for path in train + valid]
@@ -41,11 +41,20 @@ def evaluate(root, completion=None):
     models = {}
     rows = {42: {}, 7: {}}
     extra = {}
+    texture = {}
     for seed in rows:
         if completion:
             extra[seed] = completion(xs[:n], cut, k, seed)
             for method, total, position, size in extra[seed].validation(xs[n:]):
                 yield f"{root.name} net{seed} hidden {method} {total} {position:.3f} {size:.3f}"
+        if body:
+            texture[seed] = {}
+            for method in ("linear_body", "neural_body"):
+                detector = body(
+                    images, xs, n, extra[seed], seed, method == "linear_body"
+                )
+                texture[seed][method] = detector
+                yield f"{root.name} net{seed} recovered {method} {detector.counts} {int(detector.active)} {getattr(detector, 'minimum', 0):.5f}"
         models[seed] = {"geometry": Inspector(healthy)}
         for name in ("shuffled", "learned"):
             pred = learn(healthy[:n], seed, name == "shuffled")
@@ -97,6 +106,17 @@ def evaluate(root, completion=None):
                             if proposal is None
                             else resize(proposal, shape)
                         )
+                if body:
+                    for method, detector in texture[seed].items():
+                        damage, missing = detector.locate(im, x, count)
+                        previous = outputs["exposed"]
+                        damaged = (
+                            resize(damage, shape) if damage is not None else previous
+                        )
+                        outputs[method + "_damage"] = damaged
+                        outputs[method] = (
+                            resize(missing, shape) if missing is not None else damaged
+                        )
                 add(rows[seed], label, truth, outputs)
     for seed, group in rows.items():
         prefix = f"{root.name} net{seed}"
@@ -107,6 +127,21 @@ def evaluate(root, completion=None):
             archived = Path("shared_thick_parts_results.txt").read_text().splitlines()
             if lines[3] not in archived:
                 raise ValueError("Pair baseline drift")
+        if body:
+            previous = Path("shared_hidden_end_results.txt").read_text().splitlines()
+            if (
+                next(line for line in lines if line.startswith(prefix + " exposed "))
+                not in previous
+            ):
+                raise ValueError("Completion baseline drift")
+            for label in ("logical_anomalies", "structural_anomalies", "good"):
+                for method in ("linear_body", "neural_body"):
+                    changes = [
+                        (b[2] > 0, a[2] > 0)
+                        for a, b in zip(group["exposed"], group[method], strict=True)
+                        if a[0] == label and a != b
+                    ]
+                    yield f"{prefix} changed {method} {label} {len(changes)} {changes.count((True, False))} {changes.count((False, True))}"
         yield from lines
         for method, records in group.items():
             avg = np.mean(

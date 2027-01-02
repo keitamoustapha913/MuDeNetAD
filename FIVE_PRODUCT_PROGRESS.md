@@ -71,6 +71,8 @@ The [connected parts experiment](SHARED_THICK_PARTS.md) separated the two thick 
 
 The [hidden part experiment](SHARED_HIDDEN_END.md) learned where the other end should be when only one end was visible. Allowing extra exposed wire during training raised standalone connector logical hits from 72 to 84 of 108 and physical hits from 16 to 21 of 85. Mean logical Dice rose from 46.369 / 46.371% to 52.982 / 53.253%. The new check still misses most physical damage and leaves the main inspector unchanged.
 
+The [texture experiment](SHARED_TEXTURE_BODY.md) learned to recognize the rest of a part even when it lost most of its color. Standalone connector structural Dice rose from 24.407 / 24.311% to 54.732 / 54.052%. Better outlines accounted for most of the gain. The neural version found 22 of 85 physical defects in each run, while a linear classifier found 24 / 23. The main inspector is unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.

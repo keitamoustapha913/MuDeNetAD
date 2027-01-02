@@ -1,0 +1,101 @@
+juice_bottle cutoff 59.0 sizes [(1, 0, 0), (5, 0, 0), (9, 0, 0), (13, 0, 0), (17, 0, 0), (21, 0, 0), (25, 0, 0)] selected None
+juice_bottle net42 retained 24.347 75 16.191 17 23.300 0 10.071
+juice_bottle net7 retained 25.539 76 16.056 17 24.329 0 10.445
+breakfast_box cutoff 70.0 sizes [(1, 0, 0), (5, 1, 0), (9, 2, 3), (13, 4, 3), (17, 8, 6), (21, 10, 10), (25, 9, 14)] selected None
+breakfast_box net42 retained 58.294 40 24.655 16 51.768 0 8.974
+breakfast_box net7 retained 57.988 40 21.998 13 51.041 0 7.397
+screw_bag cutoff 7.0 sizes [(1, 7, 1), (5, 4, 2), (9, 6, 0), (13, 1, 1), (17, 0, 2), (21, 1, 1), (25, 2, 1)] selected None
+screw_bag net42 retained 90.698 116 55.673 35 90.111 1 30.926
+screw_bag net7 retained 89.669 115 56.460 37 89.078 0 31.851
+pushpins cutoff 90.0 sizes [(1, 0, 0), (5, 0, 0), (9, 0, 0), (13, 0, 0), (17, 0, 0), (21, 0, 0), (25, 0, 0)] selected None
+pushpins net42 retained 85.226 91 20.836 29 83.578 3 13.070
+pushpins net7 retained 85.101 91 24.080 29 83.725 3 13.676
+splicing_connectors cutoff 100.0 sizes [(1, 28, 20), (5, 82, 56), (9, 96, 60), (13, 96, 59), (17, 96, 60), (21, 1, 0), (25, 0, 0)] selected 9
+splicing_connectors net42 hidden average 120 14.547 11.749
+splicing_connectors net42 hidden linear 120 5.953 3.193
+splicing_connectors net42 hidden shuffled_end 120 18.651 12.548
+splicing_connectors net42 hidden neural_end 120 6.422 3.529
+splicing_connectors net42 hidden exposed 120 10.111 3.387
+splicing_connectors net42 hidden exposed_shuffled 120 15.021 10.801
+splicing_connectors net42 recovered linear_body [96, 60] 1 0.38808
+splicing_connectors net42 recovered neural_body [96, 60] 1 0.34421
+splicing_connectors net42 validation_mae shuffled 18.2876
+splicing_connectors net42 validation_mae learned 1.2334
+splicing_connectors net7 hidden average 120 14.547 11.749
+splicing_connectors net7 hidden linear 120 5.953 3.193
+splicing_connectors net7 hidden shuffled_end 120 18.488 13.579
+splicing_connectors net7 hidden neural_end 120 6.826 3.317
+splicing_connectors net7 hidden exposed 120 10.203 3.391
+splicing_connectors net7 hidden exposed_shuffled 120 15.586 12.166
+splicing_connectors net7 recovered linear_body [96, 60] 1 0.38686
+splicing_connectors net7 recovered neural_body [94, 59] 1 0.34637
+splicing_connectors net7 validation_mae shuffled 16.4778
+splicing_connectors net7 validation_mae learned 1.2400
+splicing_connectors net42 changed linear_body logical_anomalies 12 0 0
+splicing_connectors net42 changed neural_body logical_anomalies 12 0 0
+splicing_connectors net42 changed linear_body structural_anomalies 14 3 0
+splicing_connectors net42 changed neural_body structural_anomalies 12 1 0
+splicing_connectors net42 changed linear_body good 0 0 0
+splicing_connectors net42 changed neural_body good 0 0 0
+splicing_connectors net42 selected 3.043 4 7.744 4 3.322 0 2.394
+splicing_connectors net42 geometry 84.786 53 7.193 8 80.848 0 2.191
+splicing_connectors net42 shuffled 84.786 53 8.851 9 80.895 0 2.673
+splicing_connectors net42 learned 86.299 72 13.112 16 82.441 0 4.591
+splicing_connectors net42 average 86.738 83 23.555 21 83.224 0 8.031
+splicing_connectors net42 linear 86.611 84 23.623 21 83.092 0 7.772
+splicing_connectors net42 shuffled_end 86.016 83 20.209 21 82.430 0 7.189
+splicing_connectors net42 neural_end 86.613 84 23.117 21 83.070 0 7.609
+splicing_connectors net42 exposed 87.044 84 24.407 21 83.565 0 8.134
+splicing_connectors net42 exposed_shuffled 86.688 84 23.007 21 83.155 0 7.886
+splicing_connectors net42 linear_body_damage 87.044 84 50.289 24 84.802 0 16.203
+splicing_connectors net42 linear_body 87.265 84 50.289 24 85.017 0 16.203
+splicing_connectors net42 neural_body_damage 87.044 84 54.732 22 85.043 0 16.389
+splicing_connectors net42 neural_body 87.265 84 54.732 22 85.263 0 16.389
+splicing_connectors net42 mean_logical selected 0.909
+splicing_connectors net42 mean_logical geometry 38.435
+splicing_connectors net42 mean_logical shuffled 38.435
+splicing_connectors net42 mean_logical learned 46.369
+splicing_connectors net42 mean_logical average 51.713
+splicing_connectors net42 mean_logical linear 50.924
+splicing_connectors net42 mean_logical shuffled_end 49.514
+splicing_connectors net42 mean_logical neural_end 50.839
+splicing_connectors net42 mean_logical exposed 52.982
+splicing_connectors net42 mean_logical exposed_shuffled 51.421
+splicing_connectors net42 mean_logical linear_body_damage 52.982
+splicing_connectors net42 mean_logical linear_body 54.193
+splicing_connectors net42 mean_logical neural_body_damage 52.982
+splicing_connectors net42 mean_logical neural_body 54.385
+splicing_connectors net7 changed linear_body logical_anomalies 12 0 0
+splicing_connectors net7 changed neural_body logical_anomalies 12 0 0
+splicing_connectors net7 changed linear_body structural_anomalies 13 2 0
+splicing_connectors net7 changed neural_body structural_anomalies 12 1 0
+splicing_connectors net7 changed linear_body good 0 0 0
+splicing_connectors net7 changed neural_body good 0 0 0
+splicing_connectors net7 selected 3.046 4 9.128 5 3.413 0 3.095
+splicing_connectors net7 geometry 84.786 53 7.192 8 80.848 0 2.188
+splicing_connectors net7 shuffled 84.786 53 9.457 10 80.843 0 2.904
+splicing_connectors net7 learned 86.299 72 13.099 16 82.437 0 4.564
+splicing_connectors net7 average 86.738 83 23.531 21 83.220 0 8.004
+splicing_connectors net7 linear 86.611 84 23.600 21 83.088 0 7.746
+splicing_connectors net7 shuffled_end 86.275 82 18.484 20 82.475 0 6.587
+splicing_connectors net7 neural_end 86.577 84 23.223 21 83.044 0 7.652
+splicing_connectors net7 exposed 87.128 84 24.311 21 83.636 0 8.092
+splicing_connectors net7 exposed_shuffled 86.682 83 22.292 21 83.104 0 7.669
+splicing_connectors net7 linear_body_damage 87.128 84 50.111 23 84.893 0 15.678
+splicing_connectors net7 linear_body 87.287 84 50.111 23 85.049 0 15.678
+splicing_connectors net7 neural_body_damage 87.128 84 54.052 22 85.087 0 16.228
+splicing_connectors net7 neural_body 87.303 84 54.052 22 85.264 0 16.228
+splicing_connectors net7 mean_logical selected 0.909
+splicing_connectors net7 mean_logical geometry 38.435
+splicing_connectors net7 mean_logical shuffled 38.435
+splicing_connectors net7 mean_logical learned 46.371
+splicing_connectors net7 mean_logical average 51.714
+splicing_connectors net7 mean_logical linear 50.926
+splicing_connectors net7 mean_logical shuffled_end 50.007
+splicing_connectors net7 mean_logical neural_end 50.842
+splicing_connectors net7 mean_logical exposed 53.253
+splicing_connectors net7 mean_logical exposed_shuffled 51.270
+splicing_connectors net7 mean_logical linear_body_damage 53.253
+splicing_connectors net7 mean_logical linear_body 54.194
+splicing_connectors net7 mean_logical neural_body_damage 53.253
+splicing_connectors net7 mean_logical neural_body 54.476
