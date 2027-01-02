@@ -9,20 +9,20 @@ import torch
 
 from .data import read
 from .shared_contact_path_report import evaluate
-from .shared_overlay import Check, collect, content, review, scores, simulated
+from .shared_overlay import Check, collect, content, scores, simulated
 from .shared_patch_completion import Inspector
 
 
-def challenge(check, crops, seed):
+def challenge(check, crops, seed, *, trial_seed=998, label="overlay", analyze=None):
     clean = scores(check.net, crops)
-    edited, targets = simulated(check.net, crops, 998)
+    edited, targets = simulated(check.net, crops, trial_seed)
     rows = {name: [] for name in check.methods if name != "prior"}
     for a, b, truth, u, v in zip(
         clean,
         edited,
         targets,
-        review(check.reviewers, clean),
-        review(check.reviewers, edited),
+        check.decisions(clean),
+        check.decisions(edited),
         strict=True,
     ):
         alarms = dict(check.patches(a, 80, u))
@@ -37,11 +37,13 @@ def challenge(check, crops, seed):
                     200 * hits / (mask.sum() + truth.sum()),
                 )
             )
+    if analyze is not None:
+        analyze(seed, label, targets, rows)
     for name, row in rows.items():
         false, hits, dice = zip(*row, strict=True)
         print(
             seed,
-            "overlay",
+            label,
             name,
             check.level,
             len(row),
@@ -53,17 +55,34 @@ def challenge(check, crops, seed):
         )
 
 
-def run(roots, seed, cache=None, *, audit=None):
+def run(
+    roots,
+    seed,
+    cache=None,
+    *,
+    audit=None,
+    model=Check,
+    trials=(("overlay", 998),),
+    analyze=None,
+):
     it = iter(roots)
 
     def fit(images, valid, seed):
         root = next(it)
-        check = Check.learn(images, valid, seed)
+        check = model.learn(images, valid, seed)
         if check is not None:
             paths = sorted(root.glob("train/good/*.png"))[96:]
             crops = content(collect((read(p) for p in paths), check.parts))
             if crops:
-                challenge(check, crops, seed)
+                for label, trial_seed in trials:
+                    challenge(
+                        check,
+                        crops,
+                        seed,
+                        label=label,
+                        trial_seed=trial_seed,
+                        analyze=analyze,
+                    )
         return check
 
     evaluate(roots, seed, cache, "shared_patch_completion", Inspector, fit, audit=audit)

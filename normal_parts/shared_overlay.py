@@ -30,10 +30,14 @@ def veil(c, rng):
 
 
 @torch.random.fork_rng(devices=[])
-def train(healthy, edited, seed):
+def train(healthy, edited, seed, *, grid=10):
     torch.manual_seed(seed)
     net = nn.Sequential(
-        nn.AvgPool2d(4), nn.Flatten(), nn.Linear(100, 24), nn.SiLU(), nn.Linear(24, 1)
+        nn.AvgPool2d(4) if grid == 10 else nn.AdaptiveAvgPool2d(grid),
+        nn.Flatten(),
+        nn.Linear(grid * grid, 24),
+        nn.SiLU(),
+        nn.Linear(24, 1),
     )
     x = torch.from_numpy(np.concatenate([healthy, edited]))[:, None] / 5
     opt = torch.optim.AdamW(net.parameters(), lr=0.004)
@@ -122,6 +126,10 @@ class Check:
         net = surface.train(
             crops, crops, seed, steps=650, edit=lambda c, _, rng: veil(c, rng)
         )
+        return cls.fit_reviewers(parts, net, crops, validation, seed)
+
+    @classmethod
+    def fit_reviewers(cls, parts, net, crops, validation, seed):
         healthy = scores(net, crops + validation)
         edits, targets = simulated(net, validation, seed + 4000)
         return cls.calibrate(parts, net, healthy, edits, targets, seed)
@@ -149,6 +157,9 @@ class Check:
             yield "fixed", outline(z, 0, w)
             yield "joint", outline(z, self.level, w)
 
+    def decisions(self, fields):
+        return review(self.reviewers, fields)
+
     def options(self, image, prior):
         out = dict.fromkeys(self.methods, prior)
         if prior.any():
@@ -158,7 +169,7 @@ class Check:
             return out
         fields = surface.response(self.net, crops)
         for (x, y, w, _), z, value in zip(
-            crops, fields, review(self.reviewers, fields), strict=True
+            crops, fields, self.decisions(fields), strict=True
         ):
             for name, m in self.patches(z, w, value):
                 if out[name] is prior:
