@@ -35,6 +35,8 @@ A photo escapes the miss count if even one highlighted pixel is correct. The str
 
 ### Experiments toward learning more of the inspection rules
 
+The [patch tally study](SHARED_PATCH_TALLY.md) learned appearance groups whose totals stay stable in healthy photos. Copying a large block scored higher than swapping the same two blocks in 1,976 / 2,081 of 2,440 trials. Adding this check after patch matching reached 116 / 115 more real logical defects but added 86 / 84 healthy alarms. It remains experimental.
+
 The [patch matching study](SHARED_SITE_EXCHANGE.md) trained a classifier to find alternative locations for healthy examples. With the same error scoring, physical touches rose from 134 to 167 / 172 and healthy alarms fell from 73 to 68 / 70. This method still struggles to outline small defects and allows multiple patches to reuse one reference.
 
 The [patch prediction audit](SHARED_WITNESS_AUDIT.md) found that 228 / 229 of 432 damaged photos had no overlapping proposal even before the photo alarm. Accounting for color and texture changes that normally occur together improved structural Dice on all five products in both runs. Logical Dice fell on four products, so this remains an experiment.
