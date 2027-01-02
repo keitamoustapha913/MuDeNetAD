@@ -1,5 +1,6 @@
 """Learn within-image color differences at recurring compact parts."""
 
+import lzma
 import sys
 from pathlib import Path
 
@@ -9,6 +10,7 @@ import torch
 
 from . import shared_occurrences as occ
 from .data import read
+from .shared_dense_archive import write_masks
 from .shared_dense_color_context import SIDE, calibrate, preserve_shapes, review, train
 from .shared_dense_silhouette_report import report
 from .shared_palette_refine_report import load_prior, unpack
@@ -55,7 +57,7 @@ def compare(path, old, center, limit):
     return old & (lab != ids[distance.argmin()])
 
 
-def evaluate(root, archives):
+def evaluate(root, archives, save_to=None):
     training = sorted(root.glob("train/good/*.png"))[:96]
     valid = sorted(root.glob("validation/good/*.png"))
     test = sorted(root.glob("test/*/*.png"))
@@ -80,6 +82,11 @@ def evaluate(root, archives):
             outputs["joint"].append(
                 pair if refined is old else compare(path, refined, center, limit)
             )
+        if save_to is not None:
+            with lzma.open(
+                save_to / f"shared_dense_color_pairs_{seed}.txt.xz", "xt"
+            ) as stream:
+                write_masks(root, seed, outputs["joint"], stream)
         for key in ("shape", "pair", "joint"):
             changed = [
                 str(p.relative_to(root))
@@ -94,8 +101,12 @@ if __name__ == "__main__":
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     args = sys.argv[2:]
+    save_to = None
+    if args[:1] == ["--save-to"]:
+        save_to = Path(args[1])
+        args = args[2:]
     archives = [
         (int(seed), path) for seed, path in zip(args[::2], args[1::2], strict=True)
     ]
-    for line in evaluate(Path(sys.argv[1]), archives):
+    for line in evaluate(Path(sys.argv[1]), archives, save_to):
         print(line, flush=True)
