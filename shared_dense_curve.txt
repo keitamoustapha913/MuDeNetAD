@@ -1,0 +1,79 @@
+pushpins 42 longest healthy gap 21
+pushpins 42 bounds (45, 81) count 15 area 616.0 maxima 229.671 3.252 112.124
+pushpins 42 test/structural_anomalies/065.png mass 324.513 departure 1.565 prior 538 new 278
+pushpins 42 test/structural_anomalies/066.png mass 338.573 departure 0.000 prior 182 new 266
+pushpins 42 test/structural_anomalies/067.png mass 218.658 departure 1.098 prior 0 new 167
+pushpins 42 test/structural_anomalies/068.png mass 213.316 departure 1.042 prior 100 new 183
+pushpins 42 test/structural_anomalies/069.png mass 253.672 departure 1.536 prior 182 new 181
+pushpins 42 test/structural_anomalies/070.png mass 315.624 departure 0.000 prior 179 new 229
+pushpins 42 test/structural_anomalies/071.png mass 231.132 departure 1.367 prior 180 new 159
+pushpins 42 test/structural_anomalies/072.png mass 300.375 departure 1.461 prior 297 new 267
+pushpins 42 test/structural_anomalies/073.png mass 320.777 departure 0.422 prior 384 new 277
+pushpins 42 test/structural_anomalies/074.png mass 350.821 departure 0.845 prior 517 new 299
+pushpins 42 test/structural_anomalies/075.png mass 359.991 departure 1.226 prior 497 new 313
+pushpins 42 test/structural_anomalies/076.png mass 289.711 departure 0.267 prior 295 new 246
+pushpins 42 test/structural_anomalies/077.png mass 365.346 departure 1.157 prior 595 new 309
+pushpins 42 test/structural_anomalies/078.png mass 288.687 departure 0.524 prior 298 new 236
+pushpins 42 test/structural_anomalies/079.png mass 301.688 departure 1.130 prior 316 new 264
+pushpins 42 test/structural_anomalies/080.png mass 262.610 departure 3.033 prior 309 new 226
+pushpins 42 prior logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 prior structural_anomalies hits 79 alarms 0 mean 76.002 pooled 80.849
+pushpins 42 prior combined hits 170 alarms 0 mean 81.309 pooled 92.138
+pushpins 42 network logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 network structural_anomalies hits 79 alarms 0 mean 78.671 pooled 82.764
+pushpins 42 network combined hits 170 alarms 0 mean 82.566 pooled 92.171
+pushpins 42 line logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 line structural_anomalies hits 79 alarms 0 mean 78.671 pooled 82.764
+pushpins 42 line combined hits 170 alarms 0 mean 82.566 pooled 92.171
+pushpins 42 trace logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 trace structural_anomalies hits 81 alarms 0 mean 77.299 pooled 81.048
+pushpins 42 trace combined hits 172 alarms 0 mean 81.919 pooled 92.140
+pushpins 42 half logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 half structural_anomalies hits 81 alarms 0 mean 79.851 pooled 82.784
+pushpins 42 half combined hits 172 alarms 0 mean 83.121 pooled 92.169
+pushpins 42 joint logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 joint structural_anomalies hits 81 alarms 0 mean 80.279 pooled 83.142
+pushpins 42 joint combined hits 172 alarms 0 mean 83.323 pooled 92.177
+pushpins 42 complete logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 complete structural_anomalies hits 81 alarms 0 mean 80.279 pooled 83.142
+pushpins 42 complete combined hits 172 alarms 0 mean 83.323 pooled 92.177
+pushpins 7 longest healthy gap 21
+pushpins 7 bounds (45, 81) count 15 area 604.0 maxima 318.907 3.142 100.187
+pushpins 7 test/structural_anomalies/016.png gap 24 pixels
+pushpins 7 test/structural_anomalies/065.png mass 329.214 departure 1.565 prior 538 new 284
+pushpins 7 test/structural_anomalies/066.png mass 312.294 departure 0.000 prior 181 new 259
+pushpins 7 test/structural_anomalies/067.png mass 123.460 departure 1.063 prior 0 new 79
+pushpins 7 test/structural_anomalies/068.png mass 197.974 departure 0.995 prior 92 new 163
+pushpins 7 test/structural_anomalies/069.png mass 261.336 departure 1.629 prior 181 new 191
+pushpins 7 test/structural_anomalies/070.png mass 308.820 departure 0.000 prior 179 new 231
+pushpins 7 test/structural_anomalies/071.png mass 152.954 departure 0.342 prior 590 new 105
+pushpins 7 test/structural_anomalies/072.png mass 260.125 departure 1.461 prior 298 new 234
+pushpins 7 test/structural_anomalies/073.png mass 294.436 departure 0.395 prior 100 new 243
+pushpins 7 test/structural_anomalies/074.png mass 333.586 departure 1.490 prior 520 new 283
+pushpins 7 test/structural_anomalies/075.png mass 330.486 departure 1.048 prior 495 new 281
+pushpins 7 test/structural_anomalies/076.png mass 265.240 departure 0.264 prior 293 new 226
+pushpins 7 test/structural_anomalies/077.png mass 350.739 departure 1.213 prior 597 new 305
+pushpins 7 test/structural_anomalies/078.png mass 275.282 departure 0.524 prior 296 new 230
+pushpins 7 test/structural_anomalies/079.png mass 264.495 departure 1.165 prior 311 new 224
+pushpins 7 test/structural_anomalies/080.png mass 240.826 departure 2.935 prior 343 new 209
+pushpins 7 prior logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 prior structural_anomalies hits 78 alarms 0 mean 74.620 pooled 80.233
+pushpins 7 prior combined hits 169 alarms 0 mean 80.102 pooled 91.613
+pushpins 7 network logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 network structural_anomalies hits 78 alarms 0 mean 77.842 pooled 82.672
+pushpins 7 network combined hits 169 alarms 0 mean 81.619 pooled 91.656
+pushpins 7 line logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 line structural_anomalies hits 78 alarms 0 mean 77.842 pooled 82.672
+pushpins 7 line combined hits 169 alarms 0 mean 81.619 pooled 91.656
+pushpins 7 trace logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 trace structural_anomalies hits 80 alarms 0 mean 76.305 pooled 80.520
+pushpins 7 trace combined hits 171 alarms 0 mean 80.895 pooled 91.616
+pushpins 7 half logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 half structural_anomalies hits 80 alarms 0 mean 79.075 pooled 82.806
+pushpins 7 half combined hits 171 alarms 0 mean 82.200 pooled 91.657
+pushpins 7 joint logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 joint structural_anomalies hits 80 alarms 0 mean 79.212 pooled 82.992
+pushpins 7 joint combined hits 171 alarms 0 mean 82.264 pooled 91.661
+pushpins 7 complete logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 complete structural_anomalies hits 81 alarms 0 mean 80.119 pooled 83.098
+pushpins 7 complete combined hits 172 alarms 0 mean 82.692 pooled 91.663

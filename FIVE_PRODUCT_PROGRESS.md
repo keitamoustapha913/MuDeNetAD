@@ -249,6 +249,8 @@ The [fine texture study](SHARED_DENSE_FLECK.md) recovered a missed metal screw a
 
 The [handle end study](SHARED_DENSE_CAP.md) trained a classifier on simulated chips and checked unusually colored stains separately. Standalone pushpin damage hits rose to 79 / 78 of 81. Mean combined Dice per defective photo reached 81.309 / 80.102%. Pooled structural Dice reached 80.849 / 80.233%, below the 85% target. The main inspector stayed unchanged.
 
+The [bend study](SHARED_DENSE_CURVE.md) trained a network to outline both the displaced tip and its expected path. Combined with a centerline check and a dark gap check, the standalone detector now finds part of all 81 physical and 91 logical defects in both runs, with no healthy alarms. Structural Dice reached 83.142 / 83.098%, still below the 85% target. The main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
