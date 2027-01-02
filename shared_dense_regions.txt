@@ -1,0 +1,120 @@
+juice_bottle 42 geometry validation_rmse 12.873
+juice_bottle 42 geometry logical peaks 130 hits 68 alarms 1 mean 30.159 pooled 45.669
+juice_bottle 42 geometry structural peaks 62 hits 36 alarms 1 mean 23.055 pooled 56.536
+juice_bottle 42 geometry combined peaks 192 hits 104 alarms 1 mean 27.329 pooled 47.867
+juice_bottle 42 appearance validation_rmse 14.058
+juice_bottle 42 appearance logical peaks 131 hits 59 alarms 1 mean 26.278 pooled 42.443
+juice_bottle 42 appearance structural peaks 60 hits 35 alarms 1 mean 21.905 pooled 55.405
+juice_bottle 42 appearance combined peaks 191 hits 94 alarms 1 mean 24.536 pooled 44.980
+juice_bottle 42 variation validation_rmse 11.722
+juice_bottle 42 variation logical peaks 131 hits 60 alarms 1 mean 27.677 pooled 43.585
+juice_bottle 42 variation structural peaks 61 hits 37 alarms 1 mean 23.391 pooled 55.201
+juice_bottle 42 variation combined peaks 192 hits 97 alarms 1 mean 25.970 pooled 45.936
+juice_bottle 7 geometry validation_rmse 12.955
+juice_bottle 7 geometry logical peaks 129 hits 90 alarms 2 mean 39.093 pooled 53.107
+juice_bottle 7 geometry structural peaks 62 hits 44 alarms 2 mean 27.295 pooled 58.067
+juice_bottle 7 geometry combined peaks 191 hits 134 alarms 2 mean 34.394 pooled 54.364
+juice_bottle 7 appearance validation_rmse 13.697
+juice_bottle 7 appearance logical peaks 128 hits 66 alarms 1 mean 30.725 pooled 45.275
+juice_bottle 7 appearance structural peaks 64 hits 37 alarms 1 mean 23.408 pooled 56.582
+juice_bottle 7 appearance combined peaks 192 hits 103 alarms 1 mean 27.811 pooled 47.631
+juice_bottle 7 variation validation_rmse 12.013
+juice_bottle 7 variation logical peaks 132 hits 64 alarms 1 mean 30.311 pooled 44.929
+juice_bottle 7 variation structural peaks 61 hits 38 alarms 1 mean 24.325 pooled 55.282
+juice_bottle 7 variation combined peaks 193 hits 102 alarms 1 mean 27.927 pooled 47.034
+breakfast_box 42 geometry validation_rmse 24.496
+breakfast_box 42 geometry logical peaks 44 hits 1 alarms 1 mean 0.841 pooled 4.355
+breakfast_box 42 geometry structural peaks 30 hits 3 alarms 1 mean 1.939 pooled 2.547
+breakfast_box 42 geometry combined peaks 74 hits 4 alarms 1 mean 1.412 pooled 3.925
+breakfast_box 42 appearance validation_rmse 27.207
+breakfast_box 42 appearance logical peaks 39 hits 2 alarms 1 mean 1.876 pooled 7.180
+breakfast_box 42 appearance structural peaks 28 hits 4 alarms 1 mean 1.409 pooled 2.749
+breakfast_box 42 appearance combined peaks 67 hits 6 alarms 1 mean 1.633 pooled 6.100
+breakfast_box 42 variation validation_rmse 24.590
+breakfast_box 42 variation logical peaks 42 hits 1 alarms 1 mean 0.841 pooled 4.361
+breakfast_box 42 variation structural peaks 31 hits 3 alarms 1 mean 1.922 pooled 2.547
+breakfast_box 42 variation combined peaks 73 hits 4 alarms 1 mean 1.403 pooled 3.930
+breakfast_box 7 geometry validation_rmse 24.389
+breakfast_box 7 geometry logical peaks 41 hits 1 alarms 1 mean 0.846 pooled 4.376
+breakfast_box 7 geometry structural peaks 33 hits 3 alarms 1 mean 1.864 pooled 2.538
+breakfast_box 7 geometry combined peaks 74 hits 4 alarms 1 mean 1.376 pooled 3.937
+breakfast_box 7 appearance validation_rmse 27.078
+breakfast_box 7 appearance logical peaks 41 hits 2 alarms 1 mean 1.816 pooled 6.784
+breakfast_box 7 appearance structural peaks 29 hits 4 alarms 1 mean 1.381 pooled 2.756
+breakfast_box 7 appearance combined peaks 70 hits 6 alarms 1 mean 1.590 pooled 5.800
+breakfast_box 7 variation validation_rmse 24.396
+breakfast_box 7 variation logical peaks 44 hits 1 alarms 1 mean 0.837 pooled 4.315
+breakfast_box 7 variation structural peaks 28 hits 3 alarms 1 mean 1.914 pooled 2.534
+breakfast_box 7 variation combined peaks 72 hits 4 alarms 1 mean 1.397 pooled 3.889
+screw_bag 42 geometry validation_rmse 23.958
+screw_bag 42 geometry logical peaks 22 hits 1 alarms 0 mean 0.019 pooled 0.057
+screw_bag 42 geometry structural peaks 7 hits 6 alarms 0 mean 2.236 pooled 13.939
+screw_bag 42 geometry combined peaks 29 hits 7 alarms 0 mean 0.849 pooled 0.541
+screw_bag 42 appearance validation_rmse 23.967
+screw_bag 42 appearance logical peaks 20 hits 1 alarms 1 mean 0.265 pooled 0.098
+screw_bag 42 appearance structural peaks 8 hits 9 alarms 1 mean 2.947 pooled 17.786
+screw_bag 42 appearance combined peaks 28 hits 10 alarms 1 mean 1.269 pooled 0.907
+screw_bag 42 variation validation_rmse 24.008
+screw_bag 42 variation logical peaks 21 hits 1 alarms 0 mean 0.019 pooled 0.055
+screw_bag 42 variation structural peaks 9 hits 6 alarms 0 mean 2.382 pooled 14.293
+screw_bag 42 variation combined peaks 30 hits 7 alarms 0 mean 0.904 pooled 0.540
+screw_bag 7 geometry validation_rmse 24.013
+screw_bag 7 geometry logical peaks 24 hits 2 alarms 0 mean 0.310 pooled 0.204
+screw_bag 7 geometry structural peaks 9 hits 7 alarms 0 mean 2.483 pooled 13.332
+screw_bag 7 geometry combined peaks 33 hits 9 alarms 0 mean 1.124 pooled 0.691
+screw_bag 7 appearance validation_rmse 23.932
+screw_bag 7 appearance logical peaks 23 hits 2 alarms 0 mean 0.308 pooled 0.225
+screw_bag 7 appearance structural peaks 8 hits 7 alarms 0 mean 2.813 pooled 18.153
+screw_bag 7 appearance combined peaks 31 hits 9 alarms 0 mean 1.246 pooled 1.008
+screw_bag 7 variation validation_rmse 23.976
+screw_bag 7 variation logical peaks 26 hits 2 alarms 0 mean 0.338 pooled 0.306
+screw_bag 7 variation structural peaks 10 hits 7 alarms 0 mean 2.313 pooled 13.225
+screw_bag 7 variation combined peaks 36 hits 9 alarms 0 mean 1.078 pooled 0.793
+pushpins 42 geometry validation_rmse 26.925
+pushpins 42 geometry logical peaks 17 hits 2 alarms 15 mean 0.465 pooled 0.153
+pushpins 42 geometry structural peaks 7 hits 15 alarms 15 mean 3.716 pooled 6.844
+pushpins 42 geometry combined peaks 24 hits 17 alarms 15 mean 1.996 pooled 0.802
+pushpins 42 appearance validation_rmse 26.207
+pushpins 42 appearance logical peaks 13 hits 3 alarms 14 mean 0.460 pooled 0.241
+pushpins 42 appearance structural peaks 5 hits 14 alarms 14 mean 2.902 pooled 6.180
+pushpins 42 appearance combined peaks 18 hits 17 alarms 14 mean 1.610 pooled 0.777
+pushpins 42 variation validation_rmse 26.749
+pushpins 42 variation logical peaks 17 hits 1 alarms 7 mean 0.182 pooled 0.074
+pushpins 42 variation structural peaks 6 hits 10 alarms 7 mean 3.644 pooled 7.715
+pushpins 42 variation combined peaks 23 hits 11 alarms 7 mean 1.812 pooled 0.548
+pushpins 7 geometry validation_rmse 27.003
+pushpins 7 geometry logical peaks 19 hits 2 alarms 14 mean 0.245 pooled 0.160
+pushpins 7 geometry structural peaks 6 hits 15 alarms 14 mean 3.489 pooled 6.743
+pushpins 7 geometry combined peaks 25 hits 17 alarms 14 mean 1.773 pooled 0.747
+pushpins 7 appearance validation_rmse 26.240
+pushpins 7 appearance logical peaks 13 hits 1 alarms 7 mean 0.187 pooled 0.074
+pushpins 7 appearance structural peaks 7 hits 12 alarms 7 mean 4.390 pooled 8.558
+pushpins 7 appearance combined peaks 20 hits 13 alarms 7 mean 2.167 pooled 0.624
+pushpins 7 variation validation_rmse 26.792
+pushpins 7 variation logical peaks 15 hits 1 alarms 6 mean 0.190 pooled 0.074
+pushpins 7 variation structural peaks 8 hits 10 alarms 6 mean 3.796 pooled 8.637
+pushpins 7 variation combined peaks 23 hits 11 alarms 6 mean 1.888 pooled 0.538
+splicing_connectors 42 geometry validation_rmse 43.486
+splicing_connectors 42 geometry logical peaks 50 hits 12 alarms 1 mean 6.395 pooled 35.452
+splicing_connectors 42 geometry structural peaks 25 hits 12 alarms 1 mean 1.561 pooled 7.401
+splicing_connectors 42 geometry combined peaks 75 hits 24 alarms 1 mean 4.266 pooled 31.508
+splicing_connectors 42 appearance validation_rmse 43.214
+splicing_connectors 42 appearance logical peaks 50 hits 9 alarms 1 mean 5.096 pooled 29.491
+splicing_connectors 42 appearance structural peaks 27 hits 11 alarms 1 mean 1.692 pooled 7.853
+splicing_connectors 42 appearance combined peaks 77 hits 20 alarms 1 mean 3.597 pooled 26.638
+splicing_connectors 42 variation validation_rmse 35.663
+splicing_connectors 42 variation logical peaks 54 hits 8 alarms 2 mean 2.968 pooled 13.910
+splicing_connectors 42 variation structural peaks 25 hits 10 alarms 2 mean 4.127 pooled 12.150
+splicing_connectors 42 variation combined peaks 79 hits 18 alarms 2 mean 3.479 pooled 14.005
+splicing_connectors 7 geometry validation_rmse 43.383
+splicing_connectors 7 geometry logical peaks 53 hits 11 alarms 2 mean 5.001 pooled 25.773
+splicing_connectors 7 geometry structural peaks 22 hits 13 alarms 2 mean 1.720 pooled 6.484
+splicing_connectors 7 geometry combined peaks 75 hits 24 alarms 2 mean 3.556 pooled 23.056
+splicing_connectors 7 appearance validation_rmse 42.998
+splicing_connectors 7 appearance logical peaks 57 hits 9 alarms 1 mean 3.991 pooled 20.057
+splicing_connectors 7 appearance structural peaks 24 hits 11 alarms 1 mean 1.728 pooled 7.645
+splicing_connectors 7 appearance combined peaks 81 hits 20 alarms 1 mean 2.994 pooled 18.618
+splicing_connectors 7 variation validation_rmse 35.987
+splicing_connectors 7 variation logical peaks 55 hits 5 alarms 2 mean 1.807 pooled 8.913
+splicing_connectors 7 variation structural peaks 22 hits 10 alarms 2 mean 2.600 pooled 9.274
+splicing_connectors 7 variation combined peaks 77 hits 15 alarms 2 mean 2.156 pooled 9.108

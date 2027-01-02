@@ -175,6 +175,8 @@ The [shared color network](SHARED_DENSE_FUSION.md) learned from artificial chang
 
 The [hidden region study](SHARED_DENSE_ATTENTION.md) compared a patch with what the rest of the product predicted. A 4 × 4 grid raised logical hits from 69 / 75 with position alone to 86 / 107 of 561, while healthy alarms fell from 19 / 24 to 12 / 17. Equal region weights produced almost as many logical hits. Most gains came from bottles. The main inspector stayed unchanged.
 
+The [learned grouping study](SHARED_DENSE_SLOTS.md) used one network to group patches across five products. Comparing the amount of each color inside these groups raised logical hits from 144 / 150 with a grid to 159 / 192 with learned groups, using the same reference weighting. Healthy alarms fell from 67 / 74 to 62 / 70. Pushpins accounted for 60 in each run, even after extra calibration. The main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.

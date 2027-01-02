@@ -22,13 +22,15 @@ def regions(h, w, side=4):
     ]
 
 
-def describe(images, centers, side=4):
+def describe(images, centers, side=4, areas=None):
     x = torch.from_numpy(np.stack(images))
     labels = torch.cat(
         [torch.cdist(t, centers).argmin(1) for t in x.reshape(-1, 3).split(8192)]
     ).reshape(x.shape[:-1])
     hist = []
-    for i, j in regions(*labels.shape[1:], side):
+    if areas is None:
+        areas = regions(*labels.shape[1:], side)
+    for i, j in areas:
         ids = labels[:, i, j].flatten(1)
         counts = torch.zeros(len(x), len(centers))
         counts.scatter_add_(1, ids, torch.ones_like(ids, dtype=torch.float))
@@ -63,10 +65,12 @@ def learn(hist, steps=160):
     return weights.detach().abs().fill_diagonal_(0)
 
 
-def fields(train, images, nvalid, seed, side=4):
+def fields(train, images, nvalid, seed, side=4, areas=None):
+    if areas is None:
+        areas = regions(*train.shape[1:3], side)
     centers = palette(train, seed)
-    ids, hist = describe(train, centers, side)
-    _, query = describe(images, centers, side)
+    ids, hist = describe(train, centers, side, areas)
+    _, query = describe(images, centers, side, areas)
     diff = distances(query, hist)
     weights = learn(hist)
     learned = attend(diff, weights)
@@ -84,7 +88,7 @@ def fields(train, images, nvalid, seed, side=4):
     for name, alpha in [("equal", equal), ("learned", learned)]:
         scores = torch.empty(x.shape[:-1])
         err = 0.0
-        for t, (i, j) in enumerate(regions(*ids.shape[1:], side)):
+        for t, (i, j) in enumerate(areas):
             onehot = torch.nn.functional.one_hot(ids[:, i, j], len(centers)).float()
             p = (alpha[t] @ onehot.flatten(1)).reshape(len(images), *onehot.shape[1:])
             p = (len(train) * p + base) / (len(train) + 1)

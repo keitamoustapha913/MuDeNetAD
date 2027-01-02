@@ -68,11 +68,14 @@ def fields(state, train, images, nvalid):
     return scores, {k: 127.5 * np.sqrt(v / nvalid) for k, v in errors.items()}
 
 
-def evaluate(root, predictor=None):
+def evaluate(root, predictor=None, extra=0):
     train = np.stack(
         [grid(read(p)) for p in sorted(root.glob("train/good/*.png"))[:96]]
     )
     valid = [grid(read(p)) for p in sorted(root.glob("validation/good/*.png"))]
+    if extra:
+        paths = sorted(root.glob("train/good/*.png"))[96 : 96 + extra]
+        valid.extend(grid(read(p)) for p in paths)
     images = valid.copy()
     labels = []
     truth = []
@@ -92,7 +95,8 @@ def evaluate(root, predictor=None):
         else:
             scores, errors = predictor(train, images, len(valid), seed)
         for name, values in scores.items():
-            yield f"{root.name} {seed} {name} validation_rmse {errors[name]:.3f}"
+            if errors is not None:
+                yield f"{root.name} {seed} {name} validation_rmse {errors[name]:.3f}"
             half = max(float(v.max()) for v in values[: len(valid)]) / 2
             for kind in ("logical", "structural", "combined"):
                 idx = [
