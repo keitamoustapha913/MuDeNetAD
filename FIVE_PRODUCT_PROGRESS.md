@@ -171,6 +171,8 @@ The [image size study](SHARED_DENSE_SCALE.md) tested why the separate surface ne
 
 The [nearby patch study](SHARED_DENSE_NEIGHBORS.md) let the separate network match healthy patches a few pixels away. Neural hits increased from 22 / 17 to 28 / 19 out of 432 damaged photos. Direct color matching improved from 20 to 64. Most of the gain came from bottles. The main inspector stayed unchanged.
 
+The [shared color network](SHARED_DENSE_FUSION.md) learned from artificial changes to healthy photos. Separate networks trained on color differences found 73 / 80 damaged photos, up from 64 with direct matching. Healthy alarms rose from four to 6 / 13. A single set of weights for all five products found 49 / 62 of 432 damaged photos. These experiments remain separate from the main inspector.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
