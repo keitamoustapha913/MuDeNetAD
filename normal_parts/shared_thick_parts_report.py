@@ -18,7 +18,18 @@ from .shared_texture_consistency_report import add, summary
 from .shared_thick_parts import Inspector, discover, learn, measure
 
 
-def evaluate(root, completion=None, body=None):
+def changed(prefix, group, baseline, methods):
+    for label in ("logical_anomalies", "structural_anomalies", "good"):
+        for method in methods:
+            changes = [
+                (b[2] > 0, a[2] > 0)
+                for a, b in zip(group[baseline], group[method], strict=True)
+                if a[0] == label and a != b
+            ]
+            yield f"{prefix} changed {method} {label} {len(changes)} {changes.count((True, False))} {changes.count((False, True))}"
+
+
+def evaluate(root, completion=None, body=None, local=None):
     train = sorted(root.glob("train/good/*.png"))[:96]
     valid = sorted(root.glob("validation/good/*.png"))
     images = [read(path) for path in train + valid]
@@ -42,6 +53,7 @@ def evaluate(root, completion=None, body=None):
     rows = {42: {}, 7: {}}
     extra = {}
     texture = {}
+    sections = {}
     for seed in rows:
         if completion:
             extra[seed] = completion(xs[:n], cut, k, seed)
@@ -55,6 +67,12 @@ def evaluate(root, completion=None, body=None):
                 )
                 texture[seed][method] = detector
                 yield f"{root.name} net{seed} recovered {method} {detector.counts} {int(detector.active)} {getattr(detector, 'minimum', 0):.5f}"
+        if local:
+            section = local(images, xs, n, texture[seed]["neural_body"], seed)
+            sections[seed] = section
+            yield f"{root.name} net{seed} spacing {section.step} {getattr(section, 'matches', None)} {getattr(section, 'border', None)}"
+            for name, limit in section.limits.items():
+                yield f"{root.name} net{seed} limit {name} {limit:.5f} validation_mae {section.errors[name]:.5f}"
         models[seed] = {"geometry": Inspector(healthy)}
         for name in ("shuffled", "learned"):
             pred = learn(healthy[:n], seed, name == "shuffled")
@@ -117,6 +135,13 @@ def evaluate(root, completion=None, body=None):
                         outputs[method] = (
                             resize(missing, shape) if missing is not None else damaged
                         )
+                if local:
+                    for method, proposal in sections[seed].locate(im, x).items():
+                        outputs[method] = (
+                            resize(proposal, shape)
+                            if proposal is not None and proposal.any()
+                            else outputs["neural_body"]
+                        )
                 add(rows[seed], label, truth, outputs)
     for seed, group in rows.items():
         prefix = f"{root.name} net{seed}"
@@ -134,14 +159,17 @@ def evaluate(root, completion=None, body=None):
                 not in previous
             ):
                 raise ValueError("Completion baseline drift")
-            for label in ("logical_anomalies", "structural_anomalies", "good"):
-                for method in ("linear_body", "neural_body"):
-                    changes = [
-                        (b[2] > 0, a[2] > 0)
-                        for a, b in zip(group["exposed"], group[method], strict=True)
-                        if a[0] == label and a != b
-                    ]
-                    yield f"{prefix} changed {method} {label} {len(changes)} {changes.count((True, False))} {changes.count((False, True))}"
+            yield from changed(prefix, group, "exposed", ("linear_body", "neural_body"))
+        if local:
+            previous = Path("shared_texture_body_results.txt").read_text().splitlines()
+            if (
+                next(
+                    line for line in lines if line.startswith(prefix + " neural_body ")
+                )
+                not in previous
+            ):
+                raise ValueError("Body baseline drift")
+            yield from changed(prefix, group, "neural_body", sections[seed].limits)
         yield from lines
         for method, records in group.items():
             avg = np.mean(

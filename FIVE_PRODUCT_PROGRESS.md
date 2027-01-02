@@ -73,6 +73,8 @@ The [hidden part experiment](SHARED_HIDDEN_END.md) learned where the other end s
 
 The [texture experiment](SHARED_TEXTURE_BODY.md) learned to recognize the rest of a part even when it lost most of its color. Standalone connector structural Dice rose from 24.407 / 24.311% to 54.732 / 54.052%. Better outlines accounted for most of the gain. The neural version found 22 of 85 physical defects in each run, while a linear classifier found 24 / 23. The main inspector is unchanged.
 
+The [repeated section experiment](SHARED_PART_ROWS.md) found a 15-pixel spacing inside healthy connector parts in both runs. Comparing each section with its training average recovered 11 / 12 physical misses and raised standalone structural Dice to 59.665 / 58.661%, with 0 / 1 healthy alarms. Predicting from the opposite section improved healthy prediction error but gave weaker pooled localization. The main inspector is unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
