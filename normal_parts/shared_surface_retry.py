@@ -45,6 +45,12 @@ class Check:
             base = getattr(base, "base", getattr(base, "previous", None))
         return None
 
+    @staticmethod
+    def select(prior, fine):
+        if agree(prior, fine["joint"]) and agree(fine["statistical"], fine["neural"]):
+            return fine["joint"]
+        return prior
+
     def options(self, image, prior):
         blank = np.zeros_like(prior)
         fine = self.loose.options(image, blank)
@@ -53,7 +59,7 @@ class Check:
         if not prior.any():
             retry = proposal | self.extent.options(image, blank)["learned"]
         overlap = proposal if agree(prior, proposal) else retry
-        joint = overlap if agree(fine["statistical"], fine["neural"]) else retry
+        joint = self.select(prior, fine) if prior.any() else retry
         return {"prior": prior, "retry": retry, "overlap": overlap, "joint": joint}
 
 
