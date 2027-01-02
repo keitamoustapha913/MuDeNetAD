@@ -1,0 +1,50 @@
+juice_bottle 42 template 13 31 15 inactive
+juice_bottle 42 pixels 13 33 15 inactive
+juice_bottle 42 random 13 35 15 inactive
+juice_bottle 42 shared 13 29 13 inactive
+juice_bottle 42 excluded 13 31 14 inactive
+breakfast_box 42 template 20 25 16 inactive
+breakfast_box 42 pixels 20 31 25 inactive
+breakfast_box 42 random 20 31 24 inactive
+breakfast_box 42 shared 20 29 17 inactive
+breakfast_box 42 excluded 20 27 17 inactive
+screw_bag 42 template 4 86 51 20.218 21 0.565 2 19.286 1 26.178 24 5.581 5 24.434 1
+screw_bag 42 pixels 4 93 56 24.178 23 1.200 2 23.454 0 27.637 25 0.882 4 26.165 0
+screw_bag 42 random 4 92 57 27.999 25 1.161 3 26.894 0 27.999 25 1.306 4 26.605 0
+screw_bag 42 shared 4 90 59 27.900 26 1.582 3 26.820 1 27.566 26 1.217 5 25.943 2
+screw_bag 42 excluded 4 90 58 27.926 24 0.977 4 26.519 1 27.926 24 0.956 5 26.227 1
+pushpins 42 template 4 25 22 inactive
+pushpins 42 pixels 4 31 22 inactive
+pushpins 42 random 4 28 22 inactive
+pushpins 42 shared 4 26 18 inactive
+pushpins 42 excluded 4 28 24 inactive
+splicing_connectors 42 template 2 28 16 inactive
+splicing_connectors 42 pixels 2 25 13 inactive
+splicing_connectors 42 random 2 22 17 inactive
+splicing_connectors 42 shared 2 24 16 inactive
+splicing_connectors 42 excluded 2 25 14 inactive
+juice_bottle 7 template 13 31 15 inactive
+juice_bottle 7 pixels 13 33 15 inactive
+juice_bottle 7 random 13 36 15 inactive
+juice_bottle 7 shared 13 34 15 inactive
+juice_bottle 7 excluded 13 29 13 inactive
+breakfast_box 7 template 20 25 16 inactive
+breakfast_box 7 pixels 20 31 25 inactive
+breakfast_box 7 random 20 35 16 inactive
+breakfast_box 7 shared 20 30 19 inactive
+breakfast_box 7 excluded 20 29 18 inactive
+screw_bag 7 template 4 86 51 20.218 21 0.565 2 19.286 1 26.178 24 5.581 5 24.434 1
+screw_bag 7 pixels 4 93 56 24.178 23 1.200 2 23.454 0 27.637 25 0.882 4 26.165 0
+screw_bag 7 random 4 90 56 22.550 21 1.183 1 22.143 0 26.207 23 1.414 3 25.173 0
+screw_bag 7 shared 4 92 56 20.721 21 1.183 1 20.345 0 27.999 25 1.224 5 26.313 0
+screw_bag 7 excluded 4 92 57 12.532 17 1.183 1 12.303 0 27.444 26 1.213 4 26.018 0
+pushpins 7 template 4 25 22 inactive
+pushpins 7 pixels 4 31 22 inactive
+pushpins 7 random 4 26 18 inactive
+pushpins 7 shared 4 25 22 inactive
+pushpins 7 excluded 4 28 22 inactive
+splicing_connectors 7 template 2 28 16 inactive
+splicing_connectors 7 pixels 2 25 13 inactive
+splicing_connectors 7 random 2 27 19 inactive
+splicing_connectors 7 shared 2 24 12 inactive
+splicing_connectors 7 excluded 2 24 14 inactive

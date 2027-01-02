@@ -401,6 +401,8 @@ The [visual inventory study](SHARED_PATCH_INVENTORY.md) checked how much of each
 
 The [shared counter experiment](SHARED_PATCH_COUNTER.md) compared a neural network trained across products with one trained separately on each collection. Only screw bags had a reliable repeating count. The local counter touched 21 / 15 of 137 logical defects, up from 0 / 1 with visual area alone. A shared network passed the healthy count check in only one run. Excluding bags from network training failed in both runs. These are standalone results.
 
+The [many-patch matcher](SHARED_PATCH_QUERIES.md) trained a network to recognize transformed copies of healthy patches. With screw bags excluded from encoder training, a classifier fitted on healthy bag features counted correctly on 58 / 57 of 60 validation photos. Adjusting the shortage threshold gave 24 / 26 logical hits of 137. A pixel classifier found 25 / 25. Only bags qualified, and the main inspector stayed unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
