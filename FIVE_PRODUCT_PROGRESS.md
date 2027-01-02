@@ -399,6 +399,8 @@ The [whole-photo transfer comparison](SHARED_PATCH_TRANSFER.md) measured how wel
 
 The [visual inventory study](SHARED_PATCH_INVENTORY.md) checked how much of each learned color and texture appeared across the photo. Compared with checking the same patterns at fixed locations, logical hits rose from 98 / 89 to 162 / 177 of 561. Healthy alarms changed from 14 / 15 to 14 / 18 of 575. The new check found only 0 / 1 logical screw bag defects. The main inspector stayed unchanged.
 
+The [shared counter experiment](SHARED_PATCH_COUNTER.md) compared a neural network trained across products with one trained separately on each collection. Only screw bags had a reliable repeating count. The local counter touched 21 / 15 of 137 logical defects, up from 0 / 1 with visual area alone. A shared network passed the healthy count check in only one run. Excluding bags from network training failed in both runs. These are standalone results.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
