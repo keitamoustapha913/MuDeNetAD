@@ -47,9 +47,10 @@ def edit(im, gap, radius, rng):
     return out, truth
 
 
-def features(strength, gap, radius):
+def features(strength, gap, radius, *, seed=None):
     """Describe each candidate pixel relative to warnings and gap boundaries."""
-    seed = strength > 1
+    if seed is None:
+        seed = strength > 1
     if not seed.any():
         return None
     distance = cv.distanceTransform((~seed).astype("B"), cv.DIST_L2, 5)

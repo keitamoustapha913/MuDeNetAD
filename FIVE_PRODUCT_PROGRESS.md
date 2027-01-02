@@ -47,6 +47,8 @@ The [gap study](SHARED_GAP.md) inspected the exposed tray between moving pieces 
 
 The [gap outline network](SHARED_GAP_EXTENT.md) learned from simulated translucent objects on healthy trays. It improved the average outline across the same four boxes in both runs. It drew too wide an outline on photo 019 in both runs and found no additional defects.
 
+The [learned gap alarm](SHARED_GAP_TRIGGER.md) found 72 and 78 additional simulated inserts on 255 held-out trays. It also flagged one and three unedited trays. It reproduced the existing masks on real test boxes, so it remains an experiment and the headline results are unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
