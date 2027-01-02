@@ -1,0 +1,80 @@
+pushpins 42 training and validation maximum 0.06938 count 15 threshold 0.10000
+pushpins 42 test/good/025.png gain 0.08433 sides 1 1 1 1
+pushpins 42 test/good/031.png gain 0.07143 sides 1 1 1 1
+pushpins 42 test/good/034.png gain 0.07096 sides 1 1 1 1
+pushpins 42 test/structural_anomalies/000.png gain 0.31506 sides 1 1 1 1
+pushpins 42 test/structural_anomalies/002.png gain 0.30048 sides 1 1 1 1
+pushpins 42 test/structural_anomalies/004.png gain 0.23833 sides -1 1 -1 -1
+pushpins 42 test/structural_anomalies/007.png gain 0.44607 sides 1 1 1 1
+pushpins 42 test/structural_anomalies/008.png gain 0.23202 sides 1 1 1 1
+pushpins 42 test/structural_anomalies/010.png gain 0.18550 sides 1 1 1 1
+pushpins 42 test/structural_anomalies/012.png gain 0.19679 sides 1 1 1 1
+pushpins 42 test/structural_anomalies/014.png gain 0.24249 sides 1 1 1 1
+pushpins 42 test/structural_anomalies/015.png gain 0.28808 sides -1 1 1 1
+pushpins 42 test/structural_anomalies/017.png gain 0.24496 sides -1 1 1 1
+pushpins 42 test/structural_anomalies/018.png gain 0.28292 sides -1 -1 -1 -1
+pushpins 42 test/structural_anomalies/019.png gain 0.20809 sides -1 -1 -1 -1
+pushpins 42 test/structural_anomalies/021.png gain 0.27358 sides -1 -1 -1 -1
+pushpins 42 test/structural_anomalies/022.png gain 0.25953 sides 1 -1 1 1
+pushpins 42 test/structural_anomalies/027.png gain 0.16128 sides 1 1 1 1
+pushpins 42 test/structural_anomalies/028.png gain 0.17097 sides -1 -1 -1 -1
+pushpins 42 prior logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 prior structural_anomalies hits 70 alarms 0 mean 61.207 pooled 68.977
+pushpins 42 prior combined hits 161 alarms 0 mean 74.341 pooled 91.978
+pushpins 42 calibrated logical_anomalies hits 91 alarms 3 mean 86.032 pooled 92.316
+pushpins 42 calibrated structural_anomalies hits 75 alarms 3 mean 68.242 pooled 72.940
+pushpins 42 calibrated combined hits 166 alarms 3 mean 77.654 pooled 92.023
+pushpins 42 shape logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 shape structural_anomalies hits 73 alarms 0 mean 66.305 pooled 70.641
+pushpins 42 shape combined hits 164 alarms 0 mean 76.742 pooled 91.987
+pushpins 42 brightness logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 brightness structural_anomalies hits 75 alarms 0 mean 68.415 pooled 73.432
+pushpins 42 brightness combined hits 166 alarms 0 mean 77.736 pooled 92.031
+pushpins 42 neural logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 neural structural_anomalies hits 75 alarms 0 mean 68.191 pooled 73.163
+pushpins 42 neural combined hits 166 alarms 0 mean 77.631 pooled 92.027
+pushpins 42 joint logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 joint structural_anomalies hits 75 alarms 0 mean 68.242 pooled 73.221
+pushpins 42 joint combined hits 166 alarms 0 mean 77.654 pooled 92.028
+pushpins 42 body logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 body structural_anomalies hits 75 alarms 0 mean 67.816 pooled 72.774
+pushpins 42 body combined hits 166 alarms 0 mean 77.454 pooled 92.026
+pushpins 7 training and validation maximum 0.07032 count 15 threshold 0.10000
+pushpins 7 test/good/025.png gain 0.08320 sides 1 1 1 1
+pushpins 7 test/structural_anomalies/000.png gain 0.30990 sides 1 1 1 1
+pushpins 7 test/structural_anomalies/002.png gain 0.29407 sides 1 1 1 1
+pushpins 7 test/structural_anomalies/004.png gain 0.24524 sides -1 -1 -1 -1
+pushpins 7 test/structural_anomalies/007.png gain 0.43482 sides 1 1 1 1
+pushpins 7 test/structural_anomalies/008.png gain 0.22868 sides 1 1 1 1
+pushpins 7 test/structural_anomalies/010.png gain 0.18273 sides 1 1 1 1
+pushpins 7 test/structural_anomalies/012.png gain 0.20713 sides 1 1 1 1
+pushpins 7 test/structural_anomalies/014.png gain 0.23712 sides 1 1 1 1
+pushpins 7 test/structural_anomalies/015.png gain 0.28706 sides -1 1 1 1
+pushpins 7 test/structural_anomalies/017.png gain 0.25792 sides -1 1 1 1
+pushpins 7 test/structural_anomalies/018.png gain 0.28851 sides 1 -1 -1 -1
+pushpins 7 test/structural_anomalies/019.png gain 0.20127 sides -1 -1 -1 -1
+pushpins 7 test/structural_anomalies/021.png gain 0.27088 sides -1 -1 -1 -1
+pushpins 7 test/structural_anomalies/022.png gain 0.25782 sides 1 -1 -1 -1
+pushpins 7 test/structural_anomalies/027.png gain 0.16465 sides 1 1 1 1
+pushpins 7 test/structural_anomalies/028.png gain 0.17113 sides -1 -1 -1 -1
+pushpins 7 prior logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 prior structural_anomalies hits 69 alarms 0 mean 60.840 pooled 67.167
+pushpins 7 prior combined hits 160 alarms 0 mean 73.612 pooled 91.429
+pushpins 7 calibrated logical_anomalies hits 91 alarms 1 mean 84.981 pooled 91.798
+pushpins 7 calibrated structural_anomalies hits 73 alarms 1 mean 66.521 pooled 71.110
+pushpins 7 calibrated combined hits 164 alarms 1 mean 76.288 pooled 91.476
+pushpins 7 shape logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 shape structural_anomalies hits 71 alarms 0 mean 64.316 pooled 68.383
+pushpins 7 shape combined hits 162 alarms 0 mean 75.249 pooled 91.435
+pushpins 7 brightness logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 brightness structural_anomalies hits 73 alarms 0 mean 66.628 pooled 71.287
+pushpins 7 brightness combined hits 164 alarms 0 mean 76.338 pooled 91.479
+pushpins 7 neural logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 neural structural_anomalies hits 73 alarms 0 mean 66.521 pooled 71.197
+pushpins 7 neural combined hits 164 alarms 0 mean 76.288 pooled 91.478
+pushpins 7 joint logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 joint structural_anomalies hits 73 alarms 0 mean 66.521 pooled 71.197
+pushpins 7 joint combined hits 164 alarms 0 mean 76.288 pooled 91.478
+pushpins 7 body logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 body structural_anomalies hits 73 alarms 0 mean 65.954 pooled 70.557
+pushpins 7 body combined hits 164 alarms 0 mean 76.021 pooled 91.474
