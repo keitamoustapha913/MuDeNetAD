@@ -1,0 +1,13 @@
+screw_bag 7 radius limit 17.7935 replaced [320, 322, 328, 334, 337, 338, 339]
+screw_bag 7 connected logical hits 117 alarms 2 mean 70.236 pooled 92.856
+screw_bag 7 connected structural hits 44 alarms 2 mean 35.839 pooled 41.901
+screw_bag 7 connected combined hits 161 alarms 2 mean 57.357 pooled 91.860
+screw_bag 7 edge logical hits 117 alarms 2 mean 70.236 pooled 92.856
+screw_bag 7 edge structural hits 50 alarms 2 mean 41.580 pooled 53.399
+screw_bag 7 edge combined hits 167 alarms 2 mean 59.506 pooled 92.060
+screw_bag 7 network logical hits 117 alarms 2 mean 70.236 pooled 92.856
+screw_bag 7 network structural hits 50 alarms 2 mean 41.847 pooled 53.999
+screw_bag 7 network combined hits 167 alarms 2 mean 59.607 pooled 92.070
+screw_bag 7 joint logical hits 117 alarms 2 mean 70.236 pooled 92.856
+screw_bag 7 joint structural hits 50 alarms 2 mean 42.531 pooled 57.360
+screw_bag 7 joint combined hits 167 alarms 2 mean 59.863 pooled 92.121

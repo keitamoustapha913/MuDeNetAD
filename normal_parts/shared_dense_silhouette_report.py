@@ -17,7 +17,7 @@ from .shared_palette_refine_report import load_prior, unpack
 from .shared_rimloss import background
 
 
-def evaluate(root, seed, archive):
+def predictions(root, seed, archive):
     train = list(map(read, sorted(root.glob("train/good/*.png"))[:96]))
     valid = list(map(read, sorted(root.glob("validation/good/*.png"))))
     test = sorted(root.glob("test/*/*.png"))
@@ -44,6 +44,11 @@ def evaluate(root, seed, archive):
         edge = model.options(im, np.zeros(shape, bool))["complete"]
         for name, m in options(old, loss, edge, p, limit):
             outputs.setdefault(name, []).append(m)
+    return train, valid, test, model.fp, outputs
+
+
+def report(root, seed, test, outputs):
+    shape = next(iter(outputs.values()))[0].shape
     labels = [p.parent.name for p in test]
     truth = [
         np.zeros(shape, bool) if l == "good" else load_mask(root, l, p, shape)
@@ -51,6 +56,11 @@ def evaluate(root, seed, archive):
     ]
     for name, masks in outputs.items():
         yield from summary(root, seed, name, masks, truth, labels)
+
+
+def evaluate(root, seed, archive):
+    _, _, test, _, outputs = predictions(root, seed, archive)
+    yield from report(root, seed, test, outputs)
 
 
 if __name__ == "__main__":
