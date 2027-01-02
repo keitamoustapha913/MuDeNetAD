@@ -1,0 +1,10 @@
+7 juice_bottle shuffle 94 94 23 17 1 1.895 3.530
+7 juice_bottle mixture 94 94 43 23 1 6.002 9.775
+7 breakfast_box shuffle 90 102 23 5 1 0.086 0.447
+7 breakfast_box mixture 90 102 34 7 0 0.361 2.577
+7 screw_bag shuffle 82 122 5 0 1 0.000 0.000
+7 screw_bag mixture 82 122 31 17 1 12.152 11.616
+7 pushpins shuffle 81 138 0 0 1 0.000 0.000
+7 pushpins mixture 81 138 25 28 6 31.959 16.567
+7 splicing_connectors shuffle 85 119 9 8 1 1.377 0.588
+7 splicing_connectors mixture 85 119 29 12 1 10.641 6.967
