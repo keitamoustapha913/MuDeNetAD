@@ -123,6 +123,8 @@ The [stroke weighting study](SHARED_STROKE_WEIGHTS.md) learned how much to trust
 
 The [full-resolution stroke study](SHARED_STROKE_DETAIL.md) taught the network to predict each pixel in a two by two block separately. It improved three existing outlines across the two runs, adding 84 correctly marked pixels and three incorrect pixels. Simply expanding by one pixel achieved higher Dice on these three warnings but added 119 incorrect pixels. No new defect was found.
 
+The [predictive group study](SHARED_PREDICTIVE_GROUPS.md) learned which locations help explain one another without predefined product regions. On all five products the learned connections predicted hidden healthy patches better than immediate neighbors. The standalone model still missed most real anomalies. It remains separate from the scores below.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
