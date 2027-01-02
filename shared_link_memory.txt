@@ -1,0 +1,56 @@
+juice_bottle 42 inactive
+juice_bottle 7 inactive
+juice_bottle 42 prior 88.222 142 86.685 91 88.027 5 76.484
+juice_bottle 42 logical_mean prior 85.831
+juice_bottle 7 prior 87.491 142 86.496 89 87.367 5 75.159
+juice_bottle 7 logical_mean prior 85.731
+breakfast_box 42 inactive
+breakfast_box 7 inactive
+breakfast_box 42 prior 89.419 83 90.193 83 89.617 1 71.678
+breakfast_box 42 logical_mean prior 84.144
+breakfast_box 7 prior 88.096 83 90.153 82 88.587 1 69.428
+breakfast_box 7 logical_mean prior 82.203
+screw_bag 42 inactive
+screw_bag 7 inactive
+screw_bag 42 prior 96.331 137 85.724 78 96.117 1 77.202
+screw_bag 42 logical_mean prior 86.837
+screw_bag 7 prior 96.393 137 85.850 78 96.180 1 76.769
+screw_bag 7 logical_mean prior 87.315
+pushpins 42 inactive
+pushpins 7 inactive
+pushpins 42 prior 86.732 91 85.065 81 86.708 0 80.242
+pushpins 42 logical_mean prior 83.500
+pushpins 7 prior 86.828 91 85.272 81 86.804 0 80.441
+pushpins 7 logical_mean prior 83.630
+splicing_connectors 42 validation_mae 1.583 tolerance 6.175 mean_limit 4.696 novelty 27.845
+splicing_connectors 7 validation_mae 1.583 tolerance 6.175 mean_limit 4.696 novelty 27.845
+splicing_connectors 42 direct 12 changed 0 test/logical_anomalies/071.png test/logical_anomalies/072.png test/logical_anomalies/073.png test/logical_anomalies/074.png test/logical_anomalies/075.png test/logical_anomalies/076.png test/logical_anomalies/077.png test/logical_anomalies/078.png test/logical_anomalies/079.png test/logical_anomalies/080.png test/logical_anomalies/081.png test/logical_anomalies/082.png
+splicing_connectors 42 prior 94.752 108 88.341 83 94.407 0 73.268
+splicing_connectors 42 unchecked 90.751 108 72.733 83 89.602 0 69.793
+splicing_connectors 42 average 94.514 108 85.036 83 94.182 2 73.268
+splicing_connectors 42 memory 94.722 108 88.341 83 94.379 0 73.268
+splicing_connectors 42 independent 94.752 108 88.341 83 94.407 0 73.268
+splicing_connectors 42 change unchecked 3 16 0 4
+splicing_connectors 42 change average 3 8 0 0
+splicing_connectors 42 change memory 3 8 0 0
+splicing_connectors 42 change independent 0 0 0 0
+splicing_connectors 42 logical_mean prior 87.225
+splicing_connectors 42 logical_mean unchecked 82.168
+splicing_connectors 42 logical_mean average 87.211
+splicing_connectors 42 logical_mean memory 87.211
+splicing_connectors 42 logical_mean independent 87.225
+splicing_connectors 7 direct 12 changed 0 test/logical_anomalies/071.png test/logical_anomalies/072.png test/logical_anomalies/073.png test/logical_anomalies/074.png test/logical_anomalies/075.png test/logical_anomalies/076.png test/logical_anomalies/077.png test/logical_anomalies/078.png test/logical_anomalies/079.png test/logical_anomalies/080.png test/logical_anomalies/081.png test/logical_anomalies/082.png
+splicing_connectors 7 prior 94.751 108 88.528 83 94.416 0 73.169
+splicing_connectors 7 unchecked 90.759 108 72.873 83 89.619 0 69.694
+splicing_connectors 7 average 94.525 108 85.212 83 94.203 2 73.169
+splicing_connectors 7 memory 94.734 108 88.528 83 94.400 0 73.169
+splicing_connectors 7 independent 94.751 108 88.528 83 94.416 0 73.169
+splicing_connectors 7 change unchecked 3 15 0 4
+splicing_connectors 7 change average 3 7 0 0
+splicing_connectors 7 change memory 3 7 0 0
+splicing_connectors 7 change independent 0 0 0 0
+splicing_connectors 7 logical_mean prior 87.201
+splicing_connectors 7 logical_mean unchecked 82.166
+splicing_connectors 7 logical_mean average 87.208
+splicing_connectors 7 logical_mean memory 87.208
+splicing_connectors 7 logical_mean independent 87.201

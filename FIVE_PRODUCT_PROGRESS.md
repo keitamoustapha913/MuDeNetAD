@@ -157,6 +157,8 @@ The [material outline study](SHARED_MATERIAL_OUTLINE.md) used the learned appear
 
 The [connector study](SHARED_PARTNER_EXTENT.md) learned which housing sizes usually go with each wire color. Protecting the occupied opening while considering either end of each housing improved 12 logical outlines in both runs. Every other prediction stayed unchanged. The tables use the neural version. Comparing the five closest healthy colors scored slightly higher.
 
+The [independent connector check](SHARED_LINK_MEMORY.md) learned when a wire color provides reliable evidence about housing size. It flagged the same 12 mismatches directly from the photos without reading an earlier warning. All final masks stayed identical in both runs.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
