@@ -95,7 +95,8 @@ def sample(images, parts, seed):
 def response(net, crops):
     k = len(crops)
     batch = [np.rot90(c[-1], i) for i in range(4) for c in crops]
-    z = net(scarin(batch))[:, 0].reshape(4, k, 40, 40).numpy()
+    scores = net(scarin(batch))[:, 0]
+    z = scores.reshape(4, k, *scores.shape[-2:]).numpy()
     return np.mean([np.rot90(a, -i, axes=(1, 2)) for i, a in enumerate(z)], 0)
 
 
@@ -179,12 +180,15 @@ class Swap:
         return cls(parts, net, references, limits)
 
     def options(self, image, prior):
+        return self.from_groups(groups(image, self.parts), prior)
+
+    def from_groups(self, items, prior):
         masks = dict.fromkeys(
             ("prior", "raw", "wide", "relative", "scaled", "agree", "strong"), prior
         )
         if prior.any():
             return masks
-        for role, crops in groups(image, self.parts):
+        for role, crops in items:
             if role not in self.references:
                 continue
             for (a, b, side, _), z in zip(
