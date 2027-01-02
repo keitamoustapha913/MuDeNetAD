@@ -105,6 +105,8 @@ The [reference comparison study](SHARED_FRAGMENT_MATCH.md) let the network choos
 
 The [shading study](SHARED_SURFACE_SHADING.md) taught a network to recognize uneven lighting across simulated cuts. Checking fine texture and calibrating on 255 more healthy boxes recovered a gouge on box 059 in both runs without adding healthy alarms. This stricter check missed more simulated damage. The inspector now finds part of 415 / 411 of 432 physical defects.
 
+The [shading confidence experiment](SHARED_SHADING_CONFIDENCE.md) learned how much weight to give shading and texture. It found 41 and 96 additional simulated defects but no extra real defects. It also flagged one and two more healthy boxes. We kept the earlier rule. Before filtering, the network proposed marks that touched six of eight missed defects in the first run and only two of ten in the second.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
@@ -123,8 +125,8 @@ Imagine drawing around a defect with a marker. Dice measures how closely the dra
 
 | Product | What the inspector checks | Physical defects missed entirely |
 |---|---|---:|
-| Juice bottles | Do the label, its position and the fill level look right? | 5–6 of 94 |
-| Breakfast boxes | Is each food in the right compartment, and is anything unusual mixed in? | 9–11 of 90 |
+| Juice bottles | Do the label, its position and the fill level look right? | 3–5 of 94 |
+| Breakfast boxes | Is each food in the right compartment, and is anything unusual mixed in? | 8–10 of 90 |
 | Screw bags | Are the right kinds and lengths of parts present in the right quantities? | 4 of 82 |
 | Pushpins | Are the pins in their expected places, and do they look intact? | 0 of 81 |
 | Splicing connectors | Are the wires arranged correctly, and are there gaps or damage? | 2 of 85 |

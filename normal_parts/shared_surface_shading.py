@@ -158,6 +158,7 @@ def collect(images, parts):
 
 @dataclass
 class Review:
+    modes = ("neural", "texture", "combined", "calibrated")
     parts: list
     net: nn.Module
     thresholds: dict
@@ -196,9 +197,7 @@ class Review:
             yield mask, (*list(values > limit), values[2] > cutoff)
 
     def options(self, image, prior):
-        result = dict.fromkeys(
-            ("prior", "neural", "texture", "combined", "calibrated"), prior
-        )
+        result = dict.fromkeys(("prior", *self.modes), prior)
         if prior.any():
             return result
         for role, crops in groups(image, self.parts):
@@ -208,7 +207,7 @@ class Review:
             for (x, y, w, c), z in zip(crops, scores, strict=True):
                 for mask, flags in self.decisions(role, c, z):
                     for name, accepted in zip(
-                        ("neural", "texture", "combined", "calibrated"),
+                        self.modes,
                         flags,
                         strict=True,
                     ):

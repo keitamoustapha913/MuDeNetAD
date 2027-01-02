@@ -14,8 +14,6 @@ from .shared_pigment_report import recount
 from .shared_surface_shading import Previous, Review, collect, edit, response
 from .shared_texture_consistency_report import add
 
-MODES = ("neural", "texture", "combined", "calibrated")
-
 
 def challenge(root, seed, review, valid):
     held = collect(valid, review.parts)
@@ -31,14 +29,14 @@ def challenge(root, seed, review, valid):
             for image, target, z in zip(
                 edited, truth, response(review.net, edited), strict=True
             ):
-                out = np.zeros((len(MODES), *target.shape), bool)
+                out = np.zeros((len(review.modes), *target.shape), bool)
                 for mask, flags in review.decisions(role, image, z):
                     patch = cv.resize(mask.astype("f"), target.shape[::-1]) > 0.5
                     out[list(flags)] |= patch
                 hits = (out * target).sum((1, 2))
                 rows.append(200 * hits / (target.sum() + out.sum((1, 2))))
         if rows:
-            for name, col in zip(MODES, np.stack(rows).T, strict=True):
+            for name, col in zip(review.modes, np.stack(rows).T, strict=True):
                 print(
                     seed,
                     root.name,
@@ -81,7 +79,7 @@ def evaluate(root, seed, review, predict, baseline, audit=None):
         yield f"{seed} {root.name} {name} {result}"
 
 
-def run(roots, seed):
+def run(roots, seed, *, compare=False):
     baseline = {
         row[1]: " ".join(row[3:])
         for row in (
@@ -103,6 +101,19 @@ def run(roots, seed):
             yield f"{seed} {root.name} unchanged {baseline[root.name]}"
             continue
         review.calibrate(map(read, paths[j][96:]))
+        if compare:
+            from .shared_shading_confidence import WEIGHTS, Comparison
+
+            review = Comparison.from_review(
+                review, originals[j], valid, map(read, paths[j][96:]), seed
+            )
+            print(
+                seed,
+                root.name,
+                "weight",
+                f"{WEIGHTS[review.index]:.2f}",
+                file=sys.stderr,
+            )
         challenge(root, seed, review, valid)
         model = Previous.learn(
             [b for i, b in enumerate(originals) if i != j],
@@ -111,17 +122,40 @@ def run(roots, seed):
             seed,
             extra=map(read, paths[j][96:]),
         )
+
+        def audit(path, results, truth, review=review, root=root):
+            from .shared_shading_confidence import diagnose
+
+            if (
+                path.parent.name == "structural_anomalies"
+                and not (results["calibrated"] & truth).any()
+            ):
+                counts = diagnose(review, read(path), results["prior"], truth)
+                print(seed, root.name, "miss", path.stem, *counts, file=sys.stderr)
+
         yield from evaluate(
             root,
             seed,
             review,
             lambda _, im, model=model: model.predict(im),
             baseline[root.name],
+            audit if compare else None,
         )
 
 
 if __name__ == "__main__":
     cv.setNumThreads(1)
     torch.set_num_threads(1)
-    for line in run(list(map(Path, sys.argv[2:])), int(sys.argv[1])):
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("seed", type=int)
+    parser.add_argument("roots", nargs=5, type=Path)
+    parser.add_argument(
+        "--compare",
+        action="store_true",
+        help="compare learned shading confidence and reflection agreement",
+    )
+    args = parser.parse_args()
+    for line in run(args.roots, args.seed, compare=args.compare):
         print(line, flush=True)

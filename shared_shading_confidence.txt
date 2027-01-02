@@ -1,0 +1,38 @@
+42 breakfast_box prior 88.813 83 89.076 81 88.890 1 69.488
+42 breakfast_box calibrated 88.813 83 89.093 82 88.894 1 70.305
+42 breakfast_box learned 88.813 83 89.090 82 88.893 2 70.305
+42 breakfast_box agreement 88.813 83 89.093 82 88.894 1 70.305
+42 breakfast_box tear calibrated 186 98 37.301
+42 breakfast_box tear learned 186 128 48.685
+42 breakfast_box tear agreement 186 127 48.301
+42 breakfast_box pit calibrated 186 115 46.515
+42 breakfast_box pit learned 186 126 51.047
+42 breakfast_box pit agreement 186 124 50.174
+7 breakfast_box prior 87.362 83 88.951 79 87.743 1 66.593
+7 breakfast_box calibrated 87.362 83 88.966 80 87.747 1 67.367
+7 breakfast_box learned 87.341 83 88.896 80 87.731 3 67.367
+7 breakfast_box agreement 87.341 83 88.896 80 87.731 3 67.367
+7 breakfast_box tear calibrated 186 105 37.933
+7 breakfast_box tear learned 186 159 57.169
+7 breakfast_box tear agreement 186 159 57.169
+7 breakfast_box pit calibrated 186 118 44.792
+7 breakfast_box pit learned 186 160 60.293
+7 breakfast_box pit agreement 186 159 59.973
+42 breakfast_box miss 005 0 0 1 0
+42 breakfast_box miss 009 0 0 0 0
+42 breakfast_box miss 047 0 1 2 1
+42 breakfast_box miss 049 0 1 2 2
+42 breakfast_box miss 052 0 1 1 1
+42 breakfast_box miss 063 0 1 1 1
+42 breakfast_box miss 066 0 1 1 1
+42 breakfast_box miss 069 0 1 1 1
+7 breakfast_box miss 005 0 0 0 0
+7 breakfast_box miss 009 0 0 0 0
+7 breakfast_box miss 031 0 0 0 0
+7 breakfast_box miss 047 1 0 0 0
+7 breakfast_box miss 049 0 1 0 0
+7 breakfast_box miss 052 0 1 0 0
+7 breakfast_box miss 054 0 1 1 0
+7 breakfast_box miss 063 0 1 0 0
+7 breakfast_box miss 066 0 1 1 1
+7 breakfast_box miss 069 0 1 2 1
