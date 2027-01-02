@@ -38,7 +38,7 @@ def exchange(image, donor, rng):
 
 
 @torch.random.fork_rng(devices=[])
-def train(bank, donors, seed, steps=350):
+def train(bank, donors, seed, steps=350, *, edit=exchange):
     rng = np.random.default_rng(seed)
     torch.manual_seed(seed)
     net = nn.Sequential(
@@ -59,7 +59,7 @@ def train(bank, donors, seed, steps=350):
     optimizer = torch.optim.AdamW(net.parameters(), lr=0.003)
     for _ in range(steps):
         pairs = [
-            exchange(bank[i], donors[j], rng)
+            edit(bank[i], donors[j], rng)
             for i, j in zip(
                 rng.integers(len(bank), size=12),
                 rng.integers(len(donors), size=12),
@@ -143,7 +143,7 @@ class Swap:
     limits: dict
 
     @classmethod
-    def learn(cls, images, valid, seed):
+    def learn(cls, images, valid, seed, *, edit=exchange, steps=350):
         regions = select(images, Blends.learn(images, valid, seed))
         parts = Portions.learn(regions, images, valid, seed)
         if not parts:
@@ -151,7 +151,13 @@ class Swap:
         bank, donors = sample(images, parts, seed)
         if not bank:
             return None
-        net = train([im for crops in bank.values() for im in crops], donors, seed)
+        net = train(
+            [im for crops in bank.values() for im in crops],
+            donors,
+            seed,
+            steps=steps,
+            edit=edit,
+        )
         references = {}
         limits = {}
         for role, crops in bank.items():
