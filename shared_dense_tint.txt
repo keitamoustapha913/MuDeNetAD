@@ -1,0 +1,48 @@
+screw_bag 42 prior changed []
+screw_bag 42 color changed [141, 279, 290, 301, 304, 306, 308, 311, 318, 319]
+screw_bag 42 joint changed [279, 290, 301, 304, 306, 308, 311, 318, 319]
+screw_bag 42 sharp changed [279, 290, 301, 304, 306, 308, 311, 318, 319]
+screw_bag 42 faded changed [279, 290, 301, 304, 306, 308, 311, 318, 319]
+screw_bag 42 combined changed [279, 290, 301, 304, 306, 308, 311, 318, 319]
+screw_bag 42 prior logical hits 133 alarms 1 mean 79.326 pooled 95.294
+screw_bag 42 prior structural hits 58 alarms 1 mean 49.906 pooled 69.995
+screw_bag 42 prior combined hits 191 alarms 1 mean 68.310 pooled 94.798
+screw_bag 42 color logical hits 132 alarms 1 mean 78.732 pooled 95.272
+screw_bag 42 color structural hits 62 alarms 1 mean 56.066 pooled 73.625
+screw_bag 42 color combined hits 194 alarms 1 mean 70.245 pooled 94.859
+screw_bag 42 joint logical hits 133 alarms 1 mean 79.326 pooled 95.294
+screw_bag 42 joint structural hits 62 alarms 1 mean 56.066 pooled 73.625
+screw_bag 42 joint combined hits 195 alarms 1 mean 70.617 pooled 94.880
+screw_bag 42 sharp logical hits 133 alarms 1 mean 79.326 pooled 95.294
+screw_bag 42 sharp structural hits 62 alarms 1 mean 54.590 pooled 72.791
+screw_bag 42 sharp combined hits 195 alarms 1 mean 70.064 pooled 94.867
+screw_bag 42 faded logical hits 133 alarms 1 mean 79.326 pooled 95.294
+screw_bag 42 faded structural hits 62 alarms 1 mean 55.617 pooled 73.286
+screw_bag 42 faded combined hits 195 alarms 1 mean 70.449 pooled 94.875
+screw_bag 42 combined logical hits 133 alarms 1 mean 79.326 pooled 95.294
+screw_bag 42 combined structural hits 62 alarms 1 mean 56.089 pooled 73.635
+screw_bag 42 combined combined hits 195 alarms 1 mean 70.625 pooled 94.880
+screw_bag 7 prior changed []
+screw_bag 7 color changed [141, 279, 290, 301, 304, 306, 308, 311, 316, 318, 319]
+screw_bag 7 joint changed [279, 290, 301, 304, 306, 308, 311, 316, 318, 319]
+screw_bag 7 sharp changed [279, 290, 301, 304, 306, 308, 311, 316, 318, 319]
+screw_bag 7 faded changed [279, 290, 301, 304, 306, 308, 311, 316, 318, 319]
+screw_bag 7 combined changed [279, 290, 301, 304, 306, 308, 311, 316, 318, 319]
+screw_bag 7 prior logical hits 120 alarms 2 mean 72.118 pooled 94.956
+screw_bag 7 prior structural hits 55 alarms 2 mean 47.346 pooled 64.138
+screw_bag 7 prior combined hits 175 alarms 2 mean 62.843 pooled 94.316
+screw_bag 7 color logical hits 119 alarms 2 mean 71.525 pooled 94.935
+screw_bag 7 color structural hits 61 alarms 2 mean 55.062 pooled 70.888
+screw_bag 7 color combined hits 180 alarms 2 mean 65.360 pooled 94.476
+screw_bag 7 joint logical hits 120 alarms 2 mean 72.118 pooled 94.956
+screw_bag 7 joint structural hits 61 alarms 2 mean 55.062 pooled 70.888
+screw_bag 7 joint combined hits 181 alarms 2 mean 65.732 pooled 94.497
+screw_bag 7 sharp logical hits 120 alarms 2 mean 72.118 pooled 94.956
+screw_bag 7 sharp structural hits 61 alarms 2 mean 53.940 pooled 70.238
+screw_bag 7 sharp combined hits 181 alarms 2 mean 65.312 pooled 94.487
+screw_bag 7 faded logical hits 120 alarms 2 mean 72.118 pooled 94.956
+screw_bag 7 faded structural hits 61 alarms 2 mean 54.562 pooled 70.618
+screw_bag 7 faded combined hits 181 alarms 2 mean 65.545 pooled 94.493
+screw_bag 7 combined logical hits 120 alarms 2 mean 72.118 pooled 94.956
+screw_bag 7 combined structural hits 61 alarms 2 mean 55.100 pooled 71.018
+screw_bag 7 combined combined hits 181 alarms 2 mean 65.746 pooled 94.499

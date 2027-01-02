@@ -203,6 +203,8 @@ The [faint texture study](SHARED_DENSE_TEXTURE.md) found two damaged bags by che
 
 The [inventory recheck](SHARED_DENSE_RESIDUAL.md) looked for thread patterns outside the strongest long part and checked that a third proposed part occupied a distinct area. Each run recovered two shortages and one extra part. Experimental logical Dice reached 95.294 / 94.956% with unchanged structural scores. The main inspector below is unchanged.
 
+The [color and texture study](SHARED_DENSE_TINT.md) recovered four and six damaged bags while preserving previous logical hits. Teaching a network to outline gradually fading stains helped slightly when combined with the existing outlines. Experimental structural Dice reached 73.635 / 71.018%. The main results below are unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
