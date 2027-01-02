@@ -151,21 +151,26 @@ def replace(patterns, modes, source, target, affine, shape):
 
 
 def review(scan, prob, mass, prior, truth, area, nt, held, seed, peaks=None):
-    modes, patterns, frames, _, rows = scan
+    modes, patterns, frames, _, _rows = scan
     count = sum(n for _, n in modes)
     if peaks is None:
         peaks = [locate(frames, filters(patterns), count), detect(scan, nt, seed)]
     tests = [mass < mass[:held].min()] + [
         shortage(mass, p, count, nt, held) for p in peaks
     ]
-    abundant = mass > mass[:held].max()
-    _, _, conflict, change = family.alarms(prob, modes, held)
     other = remaining(scan, area, nt)
     combined = other + mass
     tests.append(combined < combined[:held].min())
     visible = (prob[:, :, -1] < 0.5).sum(1).numpy()
     tests.append(tests[2] & (visible < count))
     tests.append(shortage(np.column_stack([mass, other]), peaks[1], count, nt, held))
+    return compare(scan, prob, mass, prior, truth, area, held, tests)
+
+
+def compare(scan, prob, mass, prior, truth, area, held, tests):
+    modes, patterns, _, _, rows = scan
+    abundant = mass > mass[:held].max()
+    _, _, conflict, change = family.alarms(prob, modes, held)
     groups = [[] for _ in range(2 * len(tests))]
     for i, ((base, _), (label, gt)) in enumerate(
         zip(prior, truth, strict=True), start=held

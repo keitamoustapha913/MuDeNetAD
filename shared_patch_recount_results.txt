@@ -1,0 +1,18 @@
+juice_bottle 42 inactive
+breakfast_box 42 inactive
+screw_bag 42 baseline 0 85.460 88 1.404 9 79.202 3 48.108
+screw_bag 42 intact_alone 0 85.460 88 1.404 9 79.202 3 48.108
+screw_bag 42 intact_agreement 0 85.460 88 1.404 9 79.202 3 48.108
+screw_bag 42 obscured_alone 2 85.460 88 1.868 9 80.805 3 48.108
+screw_bag 42 obscured_agreement 2 85.460 88 1.868 9 80.805 3 48.108
+pushpins 42 inactive
+splicing_connectors 42 inactive
+juice_bottle 7 inactive
+breakfast_box 7 inactive
+screw_bag 7 baseline 0 85.522 85 1.180 7 80.080 3 47.313
+screw_bag 7 intact_alone 0 85.522 85 1.180 7 80.080 3 47.313
+screw_bag 7 intact_agreement 0 85.522 85 1.180 7 80.080 3 47.313
+screw_bag 7 obscured_alone 4 83.465 85 1.655 7 79.679 3 46.014
+screw_bag 7 obscured_agreement 2 85.522 85 1.655 7 81.721 3 47.313
+pushpins 7 inactive
+splicing_connectors 7 inactive
