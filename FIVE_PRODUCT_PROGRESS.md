@@ -389,6 +389,8 @@ The [internal split experiment](SHARED_PART_SPLIT.md) recovered one large physic
 
 The [wire tip study](SHARED_LINK_TIPS.md) compared the two ends of a connection and traced loose material. It recovered seven physical misses in each standalone connector run with no additional healthy alarms. Including the predicted contact area raised mean structural Dice from 39.157 / 38.301% to 43.651 / 42.794% and pooled structural Dice to 82.381 / 80.374%. The neural predictor estimated healthy distances more accurately but added alarms in the second run. The main inspector is unchanged.
 
+The [wire profile study](SHARED_LINK_PROFILE.md) predicted how each slice of a wire should look from neighboring slices and checked for loose material beside an intact wire. The standalone neural version located all 108 logical connector defects and 62 / 63 of 85 physical defects, up from 106 and 51 / 52. Healthy alarms stayed at 0 / 2. Structural Dice reached 82.668 / 80.688%. Averaging neighboring slices found one more damaged photo per run with slightly lower pooled overlap.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
