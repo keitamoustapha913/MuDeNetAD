@@ -47,7 +47,7 @@ def evaluate(state, row, valid_pts, data, valid, seed):
         yield "no_family"
         return
     k, n = row[:2]
-    _, area, a, pts, c, xy, _ = state
+    _, area, a, _, c, _, _ = state
     _, _, train, truth, test = data
     prob = family.classify(*family.descriptors(scan), scan[0], nt, seed, True)
     total = mass + anchor.remaining(scan, area, nt)
@@ -61,21 +61,34 @@ def evaluate(state, row, valid_pts, data, valid, seed):
     ids = torch.where(c[:, n - 1] < a[:, n - 1].min())[0]
     if not len(ids):
         return
+    for aug in (False, True):
+        for method, count, masks in recheck(
+            state, prior, train, valid, test, n, k, seed, aug
+        ):
+            name = "obscured" if aug else "intact"
+            yield f"{name}_{method} {count} {score(masks)}"
+
+
+def recheck(state, prior, train, valid, test, n, k, seed, aug):
+    _, area, a, pts, c, xy, _ = state
+    ids = torch.where(c[:, n - 1] < a[:, n - 1].min())[0]
+    if not len(ids):
+        for method in ("alone", "agreement"):
+            yield method, 0, prior
+        return
     x = normalize(train, k)
     query = normalize(torch.cat([valid, test[ids]]), k)
-    for aug in (False, True):
-        # The reused fitter doubles its input coordinates for a finer grid.
-        net = rec.fit(x, pts / 2, k, n, seed, aug)
-        scores, centers = rec.scan(net, query, area, k)
-        choices = supported(scores, centers, xy[ids], len(valid), n, k)
-        for method, keep in zip(("alone", "agreement"), choices, strict=True):
-            masks = prior.copy()
-            for j in torch.where(keep)[0].tolist():
-                i = int(ids[j])
-                point = centers[len(valid) + j, n - 1].tolist()
-                masks[i] = (window(area, point, k, prior[i][0].shape), False)
-            name = "obscured" if aug else "intact"
-            yield f"{name}_{method} {int(keep.sum())} {score(masks)}"
+    # The reused fitter doubles its input coordinates for a finer grid.
+    net = rec.fit(x, pts / 2, k, n, seed, aug)
+    scores, centers = rec.scan(net, query, area, k)
+    choices = supported(scores, centers, xy[ids], len(valid), n, k)
+    for method, keep in zip(("alone", "agreement"), choices, strict=True):
+        masks = prior.copy()
+        for j in torch.where(keep)[0].tolist():
+            i = int(ids[j])
+            point = centers[len(valid) + j, n - 1].tolist()
+            masks[i] = (window(area, point, k, prior[i][0].shape), False)
+        yield method, int(keep.sum()), masks
 
 
 if __name__ == "__main__":

@@ -168,14 +168,21 @@ def review(scan, prob, mass, prior, truth, area, nt, held, seed, peaks=None):
 
 
 def compare(scan, prob, mass, prior, truth, area, held, tests):
+    groups = [[] for _ in range(2 * len(tests))]
+    predictions = outlines(scan, prob, mass, prior, area, held, tests)
+    for (label, gt), masks in zip(truth, predictions, strict=True):
+        for group, mask in zip(groups, masks, strict=True):
+            group.append((label, gt.sum(), (mask & gt).sum(), mask.sum()))
+    return [center.summarize(group) for group in groups]
+
+
+def outlines(scan, prob, mass, prior, area, held, tests):
+    """Emit the whole and replacement-interval masks without using defect labels."""
     modes, patterns, _, _, rows = scan
     abundant = mass > mass[:held].max()
     _, _, conflict, change = family.alarms(prob, modes, held)
-    groups = [[] for _ in range(2 * len(tests))]
-    for i, ((base, _), (label, gt)) in enumerate(
-        zip(prior, truth, strict=True), start=held
-    ):
-        masks = [base] * len(groups)
+    for i, (base, _) in enumerate(prior, start=held):
+        masks = [base] * (2 * len(tests))
         if not base.any():
             category = int(change[i].argmax())
             target = int(change[i].argmin())
@@ -200,14 +207,12 @@ def compare(scan, prob, mass, prior, truth, area, held, tests):
                     masks[2 * j + index] = (
                         cv.resize(
                             region.astype("B"),
-                            gt.shape[::-1],
+                            base.shape[::-1],
                             interpolation=cv.INTER_NEAREST,
                         )
                         > 0
                     )
-        for group, mask in zip(groups, masks, strict=True):
-            group.append((label, gt.sum(), (mask & gt).sum(), mask.sum()))
-    return [center.summarize(group) for group in groups]
+        yield masks
 
 
 def remaining(scan, area, nt):

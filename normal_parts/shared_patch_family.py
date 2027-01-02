@@ -138,7 +138,7 @@ def evaluate(state, row, valid_pts, data, valid, seed):
             yield f"{'joint' if joint else 'single'} {name} {value}"
 
 
-def run(roots, seeds=(42, 7), evaluator=evaluate):
+def run(roots, seeds=(42, 7), evaluator=evaluate, on_inventory=None):
     if len(roots) != 5 or len({p.resolve() for p in roots}) != 5:
         raise ValueError("Expected five different collections")
     rows = [q.prepare(root) for root in roots]
@@ -157,7 +157,7 @@ def run(roots, seeds=(42, 7), evaluator=evaluate):
                 continue
             if i not in tests:
                 tests[i] = (
-                    center.load(root, row),
+                    center.load(root, row, annotated=on_inventory is None),
                     center.occ.gray(sorted(root.glob("validation/good/*.png"))),
                 )
             data, gray = tests[i]
@@ -168,6 +168,9 @@ def run(roots, seeds=(42, 7), evaluator=evaluate):
             samples = data[1]
             weight = q.fit(q.embed(samples[0][1], net), n)
             _, vp = q.rank((samples[1][2], valid[1], samples[1][1]), net, weight)
+            if on_inventory is not None:
+                on_inventory(root, state, row, vp, data, gray, seed)
+                continue
             for line in evaluator(state, row, vp, data, gray, seed):
                 yield f"{prefix} {line}"
 

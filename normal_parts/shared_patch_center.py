@@ -56,17 +56,22 @@ def collect(paths, batch, pattern):
     return tuple(torch.cat(series) for series in zip(*results, strict=True))
 
 
-def load(root, row):
-    test, truth = q.inspect(root, row)
+def load(root, row, *, annotated=True):
+    paths_test = sorted(root.glob("test/*/*.png"))
+    if annotated:
+        test, targets = q.inspect(root, row)
+    else:
+        test = q.candidates(occ.gray(paths_test), row[-1])
+        targets = [q.read(path).shape[:2] for path in paths_test]
     train = sorted(root.glob("train/good/*.png"))[:96]
     paths = [
         train,
         sorted(root.glob("validation/good/*.png")),
-        sorted(root.glob("test/*/*.png")),
+        paths_test,
     ]
     batches = [row[2], row[3], test]
     samples = [collect(p, b, row[-1]) for p, b in zip(paths, batches, strict=True)]
-    return batches, samples, occ.gray(train), truth, occ.gray(paths[-1])
+    return batches, samples, occ.gray(train), targets, occ.gray(paths[-1])
 
 
 def ordered(batch, crops, net, weight, n):
