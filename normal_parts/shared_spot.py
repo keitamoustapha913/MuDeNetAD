@@ -80,10 +80,8 @@ class Spot:
             }
         return cls(parts, models, limits, reduced)
 
-    def options(self, image, prior):
-        out = dict.fromkeys(("prior", "raw", "ratio", "joint"), prior)
-        if prior.any():
-            return out
+    def proposals(self, image):
+        out = {}
         found = [
             c
             for c in candidates(image, groups(image, self.parts), reduced=self.reduced)
@@ -96,7 +94,14 @@ class Spot:
         for mode, z in margins(values, roles, self.models, self.limits).items():
             i = z.argmax()
             if z[i] > 0:
-                out[mode] = segment(image, centers[i], sizes[i])[1]
+                out[mode] = centers[i], sizes[i]
+        return out
+
+    def options(self, image, prior):
+        out = dict.fromkeys(("prior", "raw", "ratio", "joint"), prior)
+        if not prior.any():
+            for mode, (center, size) in self.proposals(image).items():
+                out[mode] = segment(image, center, size)[1]
         return out
 
 
