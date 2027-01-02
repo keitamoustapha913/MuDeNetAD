@@ -221,6 +221,8 @@ The [stand-alone inventory review](SHARED_DENSE_CONFLICT.md) cleared the remaini
 
 The [color and shape study](SHARED_DENSE_COLOR_CONTEXT.md) removed incorrect highlights on two damaged bags without losing any correctly highlighted pixels. Stand-alone structural Dice rose to 83.016 / 82.653%. On an earlier five-product snapshot, checking for repeated outlines protected rows of pins and wire ends from incorrect removal. The main inspector remains unchanged.
 
+The [smaller part experiment](SHARED_DENSE_MINIATURE.md) found an extra ring missed in both runs. Searching several sizes recovered the part. The brightness method drew the best outline on that photo. With neural outlines the experimental inventory detector now finds damage in 76 / 75 of 82 bags. It still misses six / seven. The main inspector is unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.

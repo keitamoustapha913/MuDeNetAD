@@ -1,0 +1,58 @@
+screw_bag count 4 width 55 limit 0.586100
+screw_bag fixed_limit 0.887761 extra 264 alarms 3 max 0.668080
+screw_bag 42 simulated 0.5 of 60 hits 52 means 72.619 80.836 81.709
+screw_bag 42 fixed 0.5 of 60 hits 0
+screw_bag 42 expanded 0.5 of 60 hits 49 means 68.418 76.807 77.029 fixed_top 0
+screw_bag 42 simulated 0.625 of 60 hits 51 means 70.167 76.887 79.291
+screw_bag 42 fixed 0.625 of 60 hits 0
+screw_bag 42 expanded 0.625 of 60 hits 40 means 55.648 62.123 63.213 fixed_top 0
+screw_bag 42 simulated 0.75 of 60 hits 51 means 70.167 79.352 80.808
+screw_bag 42 fixed 0.75 of 60 hits 0
+screw_bag 42 expanded 0.75 of 60 hits 47 means 64.795 73.573 74.793 fixed_top 0
+screw_bag 42 candidate test/structural_anomalies/070.png score 0.782756 box (165, 172, 34)
+screw_bag 42 area template 520
+screw_bag 42 area contrast 637
+screw_bag 42 area network 515
+screw_bag 42 prior logical hits 134 alarms 0 mean 85.369 pooled 95.602
+screw_bag 42 prior structural hits 75 alarms 0 mean 72.109 pooled 83.016
+screw_bag 42 prior combined hits 209 alarms 0 mean 80.404 pooled 95.347
+screw_bag 42 template logical hits 134 alarms 0 mean 85.369 pooled 95.602
+screw_bag 42 template structural hits 76 alarms 0 mean 73.162 pooled 83.225
+screw_bag 42 template combined hits 210 alarms 0 mean 80.798 pooled 95.350
+screw_bag 42 contrast logical hits 134 alarms 0 mean 85.369 pooled 95.602
+screw_bag 42 contrast structural hits 76 alarms 0 mean 73.218 pooled 83.248
+screw_bag 42 contrast combined hits 210 alarms 0 mean 80.819 pooled 95.351
+screw_bag 42 network logical hits 134 alarms 0 mean 85.369 pooled 95.602
+screw_bag 42 network structural hits 76 alarms 0 mean 73.156 pooled 83.223
+screw_bag 42 network combined hits 210 alarms 0 mean 80.796 pooled 95.350
+screw_bag 42 expanded logical hits 134 alarms 0 mean 85.369 pooled 95.602
+screw_bag 42 expanded structural hits 76 alarms 0 mean 73.156 pooled 83.223
+screw_bag 42 expanded combined hits 210 alarms 0 mean 80.796 pooled 95.350
+screw_bag 7 simulated 0.5 of 60 hits 52 means 72.619 80.836 80.097
+screw_bag 7 fixed 0.5 of 60 hits 0
+screw_bag 7 expanded 0.5 of 60 hits 49 means 68.418 76.807 75.582 fixed_top 0
+screw_bag 7 simulated 0.625 of 60 hits 51 means 70.167 76.887 78.523
+screw_bag 7 fixed 0.625 of 60 hits 0
+screw_bag 7 expanded 0.625 of 60 hits 40 means 55.648 62.123 62.507 fixed_top 0
+screw_bag 7 simulated 0.75 of 60 hits 51 means 70.167 79.352 80.159
+screw_bag 7 fixed 0.75 of 60 hits 0
+screw_bag 7 expanded 0.75 of 60 hits 47 means 64.795 73.573 74.204 fixed_top 0
+screw_bag 7 candidate test/structural_anomalies/070.png score 0.782756 box (165, 172, 34)
+screw_bag 7 area template 520
+screw_bag 7 area contrast 637
+screw_bag 7 area network 511
+screw_bag 7 prior logical hits 134 alarms 0 mean 83.718 pooled 95.490
+screw_bag 7 prior structural hits 74 alarms 0 mean 71.248 pooled 82.653
+screw_bag 7 prior combined hits 208 alarms 0 mean 79.049 pooled 95.229
+screw_bag 7 template logical hits 134 alarms 0 mean 83.718 pooled 95.490
+screw_bag 7 template structural hits 75 alarms 0 mean 72.301 pooled 82.862
+screw_bag 7 template combined hits 209 alarms 0 mean 79.443 pooled 95.232
+screw_bag 7 contrast logical hits 134 alarms 0 mean 83.718 pooled 95.490
+screw_bag 7 contrast structural hits 75 alarms 0 mean 72.357 pooled 82.884
+screw_bag 7 contrast combined hits 209 alarms 0 mean 79.464 pooled 95.233
+screw_bag 7 network logical hits 134 alarms 0 mean 83.718 pooled 95.490
+screw_bag 7 network structural hits 75 alarms 0 mean 72.290 pooled 82.858
+screw_bag 7 network combined hits 209 alarms 0 mean 79.439 pooled 95.232
+screw_bag 7 expanded logical hits 134 alarms 0 mean 83.718 pooled 95.490
+screw_bag 7 expanded structural hits 75 alarms 0 mean 72.290 pooled 82.858
+screw_bag 7 expanded combined hits 209 alarms 0 mean 79.439 pooled 95.232
