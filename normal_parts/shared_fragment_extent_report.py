@@ -43,7 +43,9 @@ def challenge(root, seed, images, model, valid):
         )
 
 
-def evaluate(root, seed, images, model, predict, expected):
+def evaluate(
+    root, seed, images, model, predict, expected, *, modes=("prior", "fixed", "learned")
+):
     rows = {}
     for path in sorted(root.glob("test/*/*.png")):
         im = read(path)
@@ -51,7 +53,7 @@ def evaluate(root, seed, images, model, predict, expected):
         if earlier.any():
             if not np.array_equal(earlier, warning):
                 raise ValueError("Previous check modified a nonempty prediction")
-            results = dict.fromkeys(("prior", "fixed", "learned"), warning)
+            results = dict.fromkeys(modes, warning)
         else:
             results = model.options(im, images, warning)
         label = path.parent.name

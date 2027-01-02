@@ -35,7 +35,9 @@ def difference(c, ref):
     return np.linalg.norm((c.astype("f") - typical) / 64, axis=2)
 
 
-def example(images, rng, valid=None, *, irregular=False):
+def example(
+    images, rng, valid=None, *, irregular=False, compare=difference, donor_image=None
+):
     """Paste a partly visible patch and expose only a small interior hint."""
     h, w = images.shape[1:3]
     x, y = rng.integers([32, 32], [w - 31, h - 31])
@@ -64,7 +66,7 @@ def example(images, rng, valid=None, *, irregular=False):
     ) & truth
     bg = rng.uniform(0, 255, 3).astype("f")
     fg = rng.uniform(0, 255, 3).astype("f")
-    donor = ref[0].astype("f")
+    donor = (ref[0] if donor_image is None else crop(donor_image, x, y)).astype("f")
     overlay = donor * 0.32 + bg * 0.68 + noise[:, :, None] * 12
     overlay[prompt] = 0.85 * overlay[prompt] + 0.15 * fg
     if irregular:
@@ -73,7 +75,7 @@ def example(images, rng, valid=None, *, irregular=False):
         :, :, None
     ] * rng.uniform(0.4, 1)
     edited = np.clip(c + (overlay - c) * alpha, 0, 255).astype("B")
-    return difference(edited, ref), prompt, truth
+    return compare(edited, ref), prompt, truth
 
 
 def proposals(field, prompt):
@@ -131,13 +133,20 @@ class Ranker:
     model: nn.Module
     fixed: int
 
+    compare = staticmethod(difference)
+
+    @staticmethod
+    def candidates(field, prompt):
+        masks = list(proposals(field, prompt))
+        return masks, describe(field, prompt, masks)
+
     @classmethod
     def learn(cls, groups, seed):
         x, y = [torch.from_numpy(np.concatenate(a)) for a in zip(*groups, strict=True)]
         with torch.random.fork_rng(devices=[]):
             torch.manual_seed(seed)
             model = nn.Sequential(
-                nn.Linear(12, 48),
+                nn.Linear(x.shape[-1], 48),
                 nn.SiLU(),
                 nn.Linear(48, 24),
                 nn.SiLU(),
@@ -172,11 +181,11 @@ class Ranker:
             or 2 * y + 64 > warning.shape[0]
         ):
             return out
-        field = difference(crop(resize(image), x, y), crop(images, x, y))
-        if np.median(field[prompt]) <= 0:
+        field = self.compare(crop(resize(image), x, y), crop(images, x, y))
+        if np.median(field[..., prompt]) <= 0:
             return out
-        masks = list(proposals(field, prompt))
-        winner = self.choose(describe(field, prompt, masks))
+        masks, features = self.candidates(field, prompt)
+        winner = self.choose(features)
         for name, index in [("fixed", self.fixed), ("learned", winner)]:
             if index:
                 mask = warning.copy()

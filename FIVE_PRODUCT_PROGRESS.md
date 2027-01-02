@@ -101,13 +101,15 @@ The [patch training comparison](SHARED_PATCH_MIXTURE.md) improved where the stro
 
 The [fragment outline study](SHARED_FRAGMENT_EXTENT.md) trained a network on the other four products to choose how far a color warning should extend. It improved average overlap on simulated fragments across all five products. Only two real bottles qualified. Mean structural Dice per bottle improved in both runs, while pooled structural Dice slipped 0.006 percentage points in the second run. Detection counts stayed the same.
 
+The [reference comparison study](SHARED_FRAGMENT_MATCH.md) let the network choose whether to compare with the usual color, another healthy appearance or a nearby pixel. It removed 349 incorrectly highlighted pixels from bottle 024 while losing 15 correct pixels. Dice on that photo rose from 65.78% to 79.55% in both runs. No other real prediction changed. All five products improved in the simulated outline exercises.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
 
 | Product and source reports | Mean logical Dice | Mean structural Dice |
 |---|---:|---:|
-| Juice bottle [42](shared_fragment_extent_42.txt) / [7](shared_fragment_extent_7.txt) | 84.708 / 84.766% | 76.337 / 75.013% |
+| Juice bottle [42](shared_fragment_match_42.txt) / [7](shared_fragment_match_7.txt) | 84.708 / 84.766% | 76.484 / 75.159% |
 | Breakfast box [42](shared_outline_choice_42.txt) / [7](shared_outline_choice_7.txt) | 83.369 / 81.299% | 69.488 / 66.593% |
 | Screw bag [42](shared_thread_extent_42.txt) / [7](shared_thread_extent_7.txt) | 85.635 / 85.969% | 77.202 / 76.769% |
 | Pushpins [42](shared_curvature_42.txt) / [7](shared_curvature_7.txt) | 83.500 / 83.630% | 80.242 / 80.441% |
@@ -387,7 +389,7 @@ Each pair shows seeds 42 and 7. All five products exceeded 80% logical, 85% stru
 
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
-| Juice bottle | 86.892 / 86.293% | 86.657 / 86.467% | 86.864 / 86.317% |
+| Juice bottle | 86.892 / 86.293% | 86.685 / 86.496% | 86.868 / 86.321% |
 | Breakfast box | 88.813 / 87.362% | 89.076 / 88.951% | 88.890 / 87.743% |
 | Screw bag | 93.073 / 92.788% | 85.724 / 85.850% | 92.930 / 92.653% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
