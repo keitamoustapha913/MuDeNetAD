@@ -183,6 +183,8 @@ The [object occupancy study](SHARED_DENSE_OBJECTS.md) learned 15 pushpin positio
 
 The [moving inventory study](SHARED_DENSE_MOBILE.md) taught a network to recognize removals, additions and replacements by editing healthy sets of detections. Only screw bags qualified. Logical hits rose from 0 / 1 to 51 / 50 of 137, with no additional healthy alarms. Structural Dice fell because the network sometimes treated damaged parts as missing. This experiment remains separate from the main inspector.
 
+The [recount study](SHARED_DENSE_RECOUNT.md) trained a second network to recognize partially hidden parts. Compared with intact training, structural Dice rose from 2.910 / 6.108% to 4.410 / 7.587% on screw bags. The change came from two photos and one photo respectively. Logical Dice stayed just above 80% in both runs. The main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.

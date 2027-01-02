@@ -32,7 +32,7 @@ def masks(images, base, mix, review, k, points, prob, pred):
             yield prior
 
 
-def evaluate(root, cols, train):
+def evaluate(root, cols, train, review_raw=None):
     paths = sorted(root.glob("train/good/*.png"))[: len(train)]
     valid = sorted(root.glob("validation/good/*.png"))
     nt = len(paths)
@@ -100,6 +100,28 @@ def evaluate(root, cols, train):
                 masks(images, base, mix, review, k, xy, types[held:], pred[held:])
             )
             yield from summary(root, seed, label, results, truth, labels)
+            if label == "raw" and review_raw is not None:
+                variants = review_raw(
+                    images,
+                    healthy,
+                    points,
+                    nt,
+                    k,
+                    n,
+                    seed,
+                    review.area,
+                    raw[held:],
+                    xy,
+                    types[held:],
+                    mix.confidence,
+                )
+                for mode, limit, changes in variants:
+                    refined = results.copy()
+                    for i, local in changes.items():
+                        refined[i] = base[i] | local
+                    yield f"{name} {mode} limit {limit:.4f} replaced {sorted(changes)}"
+                    yield from summary(root, seed, mode, refined, truth, labels)
+                break
 
 
 if __name__ == "__main__":
