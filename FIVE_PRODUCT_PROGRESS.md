@@ -131,6 +131,8 @@ The [stable totals experiment](SHARED_CONSERVED.md) trained a network to find me
 
 The [moving parts experiment](SHARED_MOBILE_TEMPLATES.md) found four recurring items in screw bags and learned two pairs without supplied item labels. Checking the pairs separately raised logical hits from 26 to 50 of 137 in both runs. The search abstained on the other four products. This standalone experiment did not change the main inspector.
 
+The [remaining material check](SHARED_MOBILE_REMAINDER.md) learned how much texture and brightness usually remain outside those four matches. The standalone inventory experiment now overlaps 66 / 65 of 137 logical bag defects, up from 50 / 50. It added no new healthy alarms. Pooled logical Dice reached 88.628 / 88.266%, while mean logical Dice per bag remained below 40%. The main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.

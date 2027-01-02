@@ -1,0 +1,17 @@
+screw_bag single 214 0.111621 0.770935
+screw_bag equal 214 0.158347 0.580725
+screw_bag learned 214 0.092655 0.760611
+screw_bag 42 prior 80.188 50 0.632 6 73.470 0 31.917
+screw_bag 42 single 83.294 71 0.507 6 77.659 2 39.925
+screw_bag 42 equal 87.544 56 0.632 6 80.637 0 36.131
+screw_bag 42 learned 88.628 66 0.632 6 82.260 0 39.781
+screw_bag 42 guard 86.707 62 0.755 5 81.876 0 37.901
+screw_bag 7 prior 76.503 50 0.671 8 68.583 4 30.879
+screw_bag 7 single 83.092 72 0.570 8 76.183 6 40.274
+screw_bag 7 equal 84.155 56 0.671 8 75.943 4 35.093
+screw_bag 7 learned 88.266 65 0.671 8 80.341 4 39.414
+screw_bag 7 guard 87.689 63 0.719 6 82.048 0 38.558
+breakfast_box inactive
+juice_bottle inactive
+pushpins inactive
+splicing_connectors inactive
