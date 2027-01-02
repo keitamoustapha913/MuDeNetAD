@@ -1,0 +1,140 @@
+juice_bottle 42 cutoff 0.85745
+juice_bottle 42 prior 86.892 142 86.685 91 86.868 5 76.484
+juice_bottle 42 union 86.939 142 85.989 91 86.817 5 76.256
+juice_bottle 42 empty 86.892 142 86.685 91 86.868 5 76.484
+juice_bottle 42 touch 86.942 142 85.991 91 86.821 5 76.242
+juice_bottle 42 agreement 86.911 142 86.690 91 86.884 5 76.625
+juice_bottle 42 confident 86.938 142 86.074 91 86.828 5 76.263
+juice_bottle 42 edge 86.898 142 86.731 91 86.879 5 76.516
+juice_bottle 42 change union 13 3 20 11
+juice_bottle 42 change empty 0 0 0 0
+juice_bottle 42 change touch 13 0 21 9
+juice_bottle 42 change agreement 8 0 14 6
+juice_bottle 42 change confident 12 0 20 8
+juice_bottle 42 change edge 12 0 21 7
+juice_bottle 7 cutoff 0.67808
+juice_bottle 7 prior 86.293 142 86.496 89 86.321 5 75.159
+juice_bottle 7 union 86.346 142 85.907 90 86.292 5 74.988
+juice_bottle 7 empty 86.293 142 86.492 90 86.320 5 75.182
+juice_bottle 7 touch 86.348 142 85.910 89 86.295 5 74.943
+juice_bottle 7 agreement 86.313 142 86.495 89 86.338 5 75.290
+juice_bottle 7 confident 86.344 142 85.956 89 86.297 5 74.952
+juice_bottle 7 edge 86.297 142 86.536 89 86.330 5 75.184
+juice_bottle 7 change union 12 3 17 9
+juice_bottle 7 change empty 0 0 1 0
+juice_bottle 7 change touch 12 1 17 8
+juice_bottle 7 change agreement 9 1 10 5
+juice_bottle 7 change confident 12 1 16 7
+juice_bottle 7 change edge 12 1 16 7
+breakfast_box 42 cutoff 0.60981
+breakfast_box 42 prior 88.813 83 89.113 83 88.898 1 71.116
+breakfast_box 42 union 88.797 83 89.102 83 88.883 1 71.029
+breakfast_box 42 empty 88.813 83 89.113 83 88.898 1 71.116
+breakfast_box 42 touch 88.797 83 89.105 83 88.884 1 71.108
+breakfast_box 42 agreement 88.810 83 89.112 83 88.896 1 71.117
+breakfast_box 42 confident 88.800 83 89.107 83 88.887 1 71.108
+breakfast_box 42 edge 88.814 83 89.110 83 88.899 1 71.114
+breakfast_box 42 change union 0 3 5 2
+breakfast_box 42 change empty 0 0 0 0
+breakfast_box 42 change touch 0 3 5 1
+breakfast_box 42 change agreement 1 2 2 1
+breakfast_box 42 change confident 0 3 4 1
+breakfast_box 42 change edge 2 1 4 1
+breakfast_box 7 cutoff 0.57172
+breakfast_box 7 prior 87.362 83 88.998 82 87.755 1 68.846
+breakfast_box 7 union 87.346 83 88.984 82 87.739 1 68.732
+breakfast_box 7 empty 87.362 83 88.998 82 87.755 1 68.846
+breakfast_box 7 touch 87.346 83 88.989 82 87.740 1 68.840
+breakfast_box 7 agreement 87.358 83 88.997 82 87.752 1 68.849
+breakfast_box 7 confident 87.349 83 88.991 82 87.743 1 68.838
+breakfast_box 7 edge 87.363 83 88.995 82 87.754 1 68.844
+breakfast_box 7 change union 0 3 3 3
+breakfast_box 7 change empty 0 0 0 0
+breakfast_box 7 change touch 0 3 3 2
+breakfast_box 7 change agreement 1 2 2 1
+breakfast_box 7 change confident 0 3 2 1
+breakfast_box 7 change edge 2 1 2 1
+screw_bag 42 cutoff 0.88579
+screw_bag 42 prior 96.331 137 85.724 78 96.117 1 77.202
+screw_bag 42 union 96.331 137 85.759 78 96.118 1 77.589
+screw_bag 42 empty 96.331 137 85.724 78 96.117 1 77.202
+screw_bag 42 touch 96.331 137 85.711 78 96.117 1 77.211
+screw_bag 42 agreement 96.331 137 85.726 78 96.117 1 77.218
+screw_bag 42 confident 96.331 137 85.727 78 96.117 1 77.216
+screw_bag 42 edge 96.331 137 85.733 78 96.118 1 77.226
+screw_bag 42 change union 0 0 10 3
+screw_bag 42 change empty 0 0 0 0
+screw_bag 42 change touch 0 0 9 4
+screw_bag 42 change agreement 0 0 7 1
+screw_bag 42 change confident 0 0 7 1
+screw_bag 42 change edge 0 0 7 1
+screw_bag 7 cutoff 0.77103
+screw_bag 7 prior 96.393 137 85.850 78 96.180 1 76.769
+screw_bag 7 union 96.393 137 85.913 78 96.181 1 77.230
+screw_bag 7 empty 96.393 137 85.850 78 96.180 1 76.769
+screw_bag 7 touch 96.393 137 85.865 78 96.180 1 76.830
+screw_bag 7 agreement 96.393 137 85.855 78 96.180 1 76.796
+screw_bag 7 confident 96.393 137 85.860 78 96.180 1 76.816
+screw_bag 7 edge 96.393 137 85.862 78 96.180 1 76.818
+screw_bag 7 change union 0 0 9 1
+screw_bag 7 change empty 0 0 0 0
+screw_bag 7 change touch 0 0 9 1
+screw_bag 7 change agreement 0 0 7 0
+screw_bag 7 change confident 0 0 9 1
+screw_bag 7 change edge 0 0 9 1
+pushpins 42 cutoff 1.20138
+pushpins 42 prior 86.732 91 85.065 81 86.708 0 80.242
+pushpins 42 union 86.729 91 84.409 81 86.697 1 79.945
+pushpins 42 empty 86.729 91 84.872 81 86.705 1 80.242
+pushpins 42 touch 86.732 91 85.039 81 86.707 0 80.267
+pushpins 42 agreement 86.732 91 85.049 81 86.707 0 80.294
+pushpins 42 confident 86.732 91 85.067 81 86.708 0 80.283
+pushpins 42 edge 86.732 91 85.067 81 86.708 0 80.283
+pushpins 42 change union 0 0 5 13
+pushpins 42 change empty 0 0 0 0
+pushpins 42 change touch 0 0 5 8
+pushpins 42 change agreement 0 0 4 8
+pushpins 42 change confident 0 0 2 3
+pushpins 42 change edge 0 0 2 3
+pushpins 7 cutoff 1.01390
+pushpins 7 prior 86.828 91 85.272 81 86.804 0 80.441
+pushpins 7 union 86.825 91 84.766 81 86.797 1 80.097
+pushpins 7 empty 86.825 91 85.135 81 86.802 1 80.441
+pushpins 7 touch 86.828 91 85.263 81 86.804 0 80.408
+pushpins 7 agreement 86.828 91 85.266 81 86.804 0 80.419
+pushpins 7 confident 86.828 91 85.269 81 86.804 0 80.445
+pushpins 7 edge 86.828 91 85.269 81 86.804 0 80.445
+pushpins 7 change union 0 0 4 11
+pushpins 7 change empty 0 0 0 0
+pushpins 7 change touch 0 0 4 6
+pushpins 7 change agreement 0 0 4 6
+pushpins 7 change confident 0 0 2 3
+pushpins 7 change edge 0 0 2 3
+splicing_connectors 42 cutoff 1.50917
+splicing_connectors 42 prior 92.495 108 88.341 83 92.268 0 73.268
+splicing_connectors 42 union 92.494 108 88.428 83 92.272 2 73.964
+splicing_connectors 42 empty 92.494 108 88.334 83 92.267 2 73.268
+splicing_connectors 42 touch 92.495 108 88.435 83 92.273 0 73.962
+splicing_connectors 42 agreement 92.495 108 88.403 83 92.271 0 73.628
+splicing_connectors 42 confident 92.495 108 88.394 83 92.270 0 73.651
+splicing_connectors 42 edge 92.495 108 88.370 83 92.269 0 73.448
+splicing_connectors 42 change union 0 1 17 5
+splicing_connectors 42 change empty 0 0 0 0
+splicing_connectors 42 change touch 0 1 15 3
+splicing_connectors 42 change agreement 0 1 13 3
+splicing_connectors 42 change confident 0 1 11 2
+splicing_connectors 42 change edge 0 1 11 2
+splicing_connectors 7 cutoff 0.55668
+splicing_connectors 7 prior 92.504 108 88.528 83 92.286 0 73.169
+splicing_connectors 7 union 92.504 108 88.646 83 92.293 2 73.953
+splicing_connectors 7 empty 92.504 108 88.523 83 92.286 2 73.169
+splicing_connectors 7 touch 92.504 108 88.646 83 92.293 0 73.953
+splicing_connectors 7 agreement 92.504 108 88.617 83 92.291 0 73.706
+splicing_connectors 7 confident 92.504 108 88.623 83 92.291 0 73.822
+splicing_connectors 7 edge 92.504 108 88.569 83 92.289 0 73.505
+splicing_connectors 7 change union 0 0 17 5
+splicing_connectors 7 change empty 0 0 0 0
+splicing_connectors 7 change touch 0 0 15 3
+splicing_connectors 7 change agreement 0 0 14 3
+splicing_connectors 7 change confident 0 0 14 2
+splicing_connectors 7 change edge 0 0 14 2

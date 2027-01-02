@@ -147,6 +147,8 @@ The [part visibility study](SHARED_MOBILE_VISIBILITY.md) adjusted for lighting o
 
 The [local color study](SHARED_LOCAL_PALETTE.md) tested the same procedure on all five products. With the same neural outlines, checking whether colors belonged near each location raised physical hits from 88 to 136 of 432 and reduced healthy alarms from 11 to five in both runs. Pushpins lost two hits. This standalone check leaves the main inspector unchanged.
 
+The [color refinement study](SHARED_PALETTE_REFINE.md) compared the local network with frozen main inspector predictions on all 1,568 photos. Adding every warning found one extra damaged bottle in the second run but added three healthy alarms per run. Allowing confident one-pixel extensions improved 45 / 43 physical outlines and worsened 14 / 14. Detection counts stayed unchanged. This optional review leaves the main results below unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
