@@ -19,7 +19,9 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 The shared inspector learns from healthy photos and uses hand-designed checks. Benchmark failures guided development. Generalization to unfamiliar products remains unproven. The earlier hybrid inspector below is a separate comparison.
 
-The [patch detector](SHARED_SURFACE_SWAP.md) learned by pasting small patches from healthy photos onto automatically discovered items. It found three additional damaged breakfast boxes in each run, with no new false alarms. The [warning classifier](SHARED_SURFACE_RANK.md) learned to recognize the shape and strength of warnings from simulated damage. It found one additional damaged box per run without increasing healthy alarms. The [outline study](SHARED_SURFACE_EXTENT.md) used simulated damage to learn how much of each warning to highlight. The [latest material and inventory check](SHARED_SURFACE_ORIGIN.md) learned to recognize food from another compartment and measured how much space familiar items occupied. It recovered three and one logical misses, reaching 79 of 83 in both runs. Only breakfast boxes qualified for these checks.
+The [patch detector](SHARED_SURFACE_SWAP.md) learned by pasting small patches from healthy photos onto automatically discovered items. It found three additional damaged breakfast boxes in each run, with no new false alarms. The [warning classifier](SHARED_SURFACE_RANK.md) learned to recognize the shape and strength of warnings from simulated damage. It found one additional damaged box per run without increasing healthy alarms. The [outline study](SHARED_SURFACE_EXTENT.md) used simulated damage to learn how much of each warning to highlight. The [material and inventory check](SHARED_SURFACE_ORIGIN.md) learned to recognize food from another compartment and measured how much space familiar items occupied. It recovered three and one logical misses, reaching 79 of 83 in both runs. Only breakfast boxes qualified for these checks.
+
+The [latest mixture and coverage checks](SHARED_SURFACE_PRESENCE.md) recovered all four remaining logical breakfast box misses in both runs. Three boxes lacked a recurring ingredient and one was underfilled. Both runs now highlight part of every logical breakfast box defect. Mean logical Dice per photo rose from 79.704 / 77.681% to 83.369 / 81.299%. Physical predictions and healthy alarms stayed unchanged.
 
 ### What that means for each product
 
@@ -294,7 +296,7 @@ Each pair shows seeds 42 and 7. All five products exceeded 80% logical, 85% stru
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 86.141 / 85.411% | 86.327 / 85.819% | 86.191 / 85.544% |
-| Breakfast box | 87.805 / 86.336% | 87.883 / 87.268% | 87.837 / 86.602% |
+| Breakfast box | 88.813 / 87.310% | 87.883 / 87.268% | 88.610 / 87.347% |
 | Screw bag | 92.460 / 91.540% | 85.139 / 85.218% | 92.319 / 91.416% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
 | Splicing connectors | 87.385 / 87.378% | 86.337 / 86.305% | 87.327 / 87.319% |
@@ -306,7 +308,7 @@ Each entry counts photos with at least one correctly highlighted pixel in runs 4
 | Product | Logical hits | Physical damage hits | False alarms |
 |---|---:|---:|---:|
 | Juice bottle | 120 / 118 of 142 | 89 / 88 of 94 | 6 / 6 of 94 |
-| Breakfast box | 79 / 79 of 83 | 61 / 52 of 90 | 1 / 3 of 102 |
+| Breakfast box | 83 / 83 of 83 | 61 / 52 of 90 | 1 / 3 of 102 |
 | Screw bag | 128 / 122 of 137 | 73 / 73 of 82 | 1 / 1 of 122 |
 | Pushpins | 91 / 91 of 91 | 81 / 81 of 81 | 0 / 0 of 138 |
 | Splicing connectors | 103 / 102 of 108 | 56 / 55 of 85 | 0 / 0 of 119 |

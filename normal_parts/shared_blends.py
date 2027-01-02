@@ -142,12 +142,14 @@ def variability(images, masks, interior=True):
     return values
 
 
+def loose_material(local, fixed, shift):
+    return local > max(5 * fixed, 3 * shift, 1)
+
+
 def exchangeable(values):
     # Within a loose mixture the average image is nearly uniform and
     # individual pixels vary much more than the overall mix does.
-    return (
-        sum(local > max(5 * fixed, 3 * shift, 1) for local, fixed, shift in values) >= 2
-    )
+    return sum(loose_material(*row) for row in values) >= 2
 
 
 def select(images, model):

@@ -1,0 +1,10 @@
+42 juice_bottle unchanged 86.141 120 86.327 89 86.191 6
+42 breakfast_box prior 87.805 79 87.883 61 87.837 1 51.080 0 79.704
+42 breakfast_box pixel 87.805 79 87.883 61 87.837 1 51.080 0 79.704
+42 breakfast_box pooled 88.680 82 87.883 61 88.507 1 51.080 0 82.557
+42 breakfast_box saturation 87.962 80 87.883 61 87.957 1 51.080 0 80.578
+42 breakfast_box coverage 87.941 80 87.883 61 87.942 1 51.080 0 80.516
+42 breakfast_box joint 88.813 83 87.883 61 88.610 1 51.080 0 83.369
+42 screw_bag unchanged 92.460 128 85.139 73 92.319 1
+42 pushpins unchanged 86.732 91 85.065 81 86.708 0
+42 splicing_connectors unchanged 87.385 103 86.337 56 87.327 0
