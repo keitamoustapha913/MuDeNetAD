@@ -1,0 +1,80 @@
+juice_bottle 42 template 13 31 15 inactive
+juice_bottle 42 pixels 13 33 15 inactive
+juice_bottle 42 random 13 35 15 inactive
+juice_bottle 42 shared 13 29 13 inactive
+juice_bottle 42 excluded 13 31 14 inactive
+breakfast_box 42 template 20 25 16 inactive
+breakfast_box 42 pixels 20 31 25 inactive
+breakfast_box 42 random 20 31 24 inactive
+breakfast_box 42 shared 20 29 17 inactive
+breakfast_box 42 excluded 20 27 17 inactive
+screw_bag 42 template 4 86 51 original 2,2 88 54 55 53.499 33 3.896 7 48.314 1 17.948 53.150 33 2.260 6 48.281 1 18.112
+screw_bag 42 template 4 86 51 fixed 2,2 88 54 55 53.499 33 3.896 7 48.314 1 17.948 53.150 33 2.260 6 48.281 1 18.112
+screw_bag 42 template 4 86 51 refined 2,2 92 57 57 57.194 35 5.025 5 53.102 1 19.325 56.917 35 2.844 4 53.026 1 19.502
+screw_bag 42 template 4 86 51 rerank 2,2 93 58 58 60.675 37 2.329 5 56.859 0 20.688 60.492 37 0.935 4 56.844 0 20.884
+screw_bag 42 pixels 4 93 56 original 2,2 89 55 56 71.096 44 0.539 5 67.018 2 26.354 71.149 44 0.414 4 67.271 2 26.553
+screw_bag 42 pixels 4 93 56 fixed 2,2 89 55 56 71.096 44 0.539 5 67.018 2 26.354 71.149 44 0.414 4 67.271 2 26.553
+screw_bag 42 pixels 4 93 56 refined 2,2 94 59 59 68.606 41 0.752 5 64.434 0 24.319 68.553 41 0.577 4 64.605 0 24.530
+screw_bag 42 pixels 4 93 56 rerank 2,2 94 59 59 68.606 41 0.921 7 63.640 0 24.319 68.553 41 0.792 6 63.827 0 24.530
+screw_bag 42 random 4 92 57 original 2,2 82 52 56 54.639 33 0.814 5 51.033 1 18.832 54.439 33 0.688 4 50.996 1 19.016
+screw_bag 42 random 4 92 57 fixed 2,2 82 52 56 56.460 34 0.814 5 52.782 1 19.508 56.225 34 0.688 4 52.710 1 19.683
+screw_bag 42 random 4 92 57 refined 2,2 90 57 59 67.024 40 0.974 5 62.913 0 23.618 66.961 40 0.818 4 63.012 0 23.835
+screw_bag 42 random 4 92 57 rerank 2,2 90 57 59 67.024 40 0.961 6 62.162 0 23.618 66.961 40 0.845 5 62.304 0 23.835
+screw_bag 42 shared 4 90 59 original 2,2 88 55 57 73.700 50 0.603 7 68.374 5 28.931 73.912 50 0.509 6 68.794 5 29.101
+screw_bag 42 shared 4 90 59 fixed 2,2 88 55 57 73.700 50 0.603 7 68.374 5 28.931 73.912 50 0.509 6 68.794 5 29.101
+screw_bag 42 shared 4 90 59 refined 2,2 91 59 59 75.008 49 0.880 7 69.358 2 28.245 75.071 49 0.722 6 69.677 2 28.410
+screw_bag 42 shared 4 90 59 rerank 2,2 91 59 59 76.839 48 1.356 8 71.622 0 28.467 76.858 48 1.182 7 71.840 0 28.661
+screw_bag 42 excluded 4 90 58 original 2,2 86 51 55 66.844 41 0.915 7 61.465 2 23.961 66.824 41 0.736 6 61.666 2 24.134
+screw_bag 42 excluded 4 90 58 fixed 2,2 86 52 55 66.844 41 0.722 6 62.157 2 23.961 66.824 41 0.525 5 62.326 2 24.134
+screw_bag 42 excluded 4 90 58 refined 2,2 88 59 59 69.996 41 0.840 6 65.027 1 24.620 69.966 41 0.608 5 65.205 1 24.834
+screw_bag 42 excluded 4 90 58 rerank 2,2 88 59 59 69.996 42 1.129 6 66.499 1 24.985 69.966 42 0.953 5 66.609 1 25.199
+pushpins 42 template 4 25 22 inactive
+pushpins 42 pixels 4 31 22 inactive
+pushpins 42 random 4 28 22 inactive
+pushpins 42 shared 4 26 18 inactive
+pushpins 42 excluded 4 28 24 inactive
+splicing_connectors 42 template 2 28 16 inactive
+splicing_connectors 42 pixels 2 25 13 inactive
+splicing_connectors 42 random 2 22 17 inactive
+splicing_connectors 42 shared 2 24 16 inactive
+splicing_connectors 42 excluded 2 25 14 inactive
+juice_bottle 7 template 13 31 15 inactive
+juice_bottle 7 pixels 13 33 15 inactive
+juice_bottle 7 random 13 36 15 inactive
+juice_bottle 7 shared 13 34 15 inactive
+juice_bottle 7 excluded 13 29 13 inactive
+breakfast_box 7 template 20 25 16 inactive
+breakfast_box 7 pixels 20 31 25 inactive
+breakfast_box 7 random 20 35 16 inactive
+breakfast_box 7 shared 20 30 19 inactive
+breakfast_box 7 excluded 20 29 18 inactive
+screw_bag 7 template 4 86 51 original 2,2 88 54 55 53.499 33 3.896 7 48.314 1 17.948 53.150 33 2.260 6 48.281 1 18.112
+screw_bag 7 template 4 86 51 fixed 2,2 88 54 55 53.499 33 3.896 7 48.314 1 17.948 53.150 33 2.260 6 48.281 1 18.112
+screw_bag 7 template 4 86 51 refined 2,2 92 57 57 57.194 35 5.025 5 53.102 1 19.325 56.917 35 2.844 4 53.026 1 19.502
+screw_bag 7 template 4 86 51 rerank 2,2 93 58 58 60.675 37 2.329 5 56.859 0 20.688 60.492 37 0.935 4 56.844 0 20.884
+screw_bag 7 pixels 4 93 56 original 2,2 89 55 56 71.096 44 0.539 5 67.018 2 26.354 71.149 44 0.414 4 67.271 2 26.553
+screw_bag 7 pixels 4 93 56 fixed 2,2 89 55 56 71.096 44 0.539 5 67.018 2 26.354 71.149 44 0.414 4 67.271 2 26.553
+screw_bag 7 pixels 4 93 56 refined 2,2 94 59 59 68.606 41 0.752 5 64.434 0 24.319 68.553 41 0.577 4 64.605 0 24.530
+screw_bag 7 pixels 4 93 56 rerank 2,2 94 59 59 68.606 41 0.921 7 63.640 0 24.319 68.553 41 0.792 6 63.827 0 24.530
+screw_bag 7 random 4 90 56 original 2,2 78 46 unstable_mix
+screw_bag 7 random 4 90 56 fixed 2,2 78 45 unstable_mix
+screw_bag 7 random 4 90 56 refined 2,2 86 55 57 71.569 42 1.055 4 68.127 0 25.325 71.471 42 1.019 4 68.166 0 25.512
+screw_bag 7 random 4 90 56 rerank 2,2 88 56 57 71.486 43 0.921 7 66.431 0 25.684 71.469 43 0.792 6 66.648 0 25.895
+screw_bag 7 shared 4 92 56 original 2,2 88 52 56 76.330 48 0.666 7 70.621 2 29.091 76.489 48 0.555 6 70.994 2 29.289
+screw_bag 7 shared 4 92 56 fixed 2,2 88 52 56 76.330 48 0.666 7 70.621 2 29.091 76.489 48 0.555 6 70.994 2 29.289
+screw_bag 7 shared 4 92 56 refined 2,2 91 58 58 79.351 49 0.797 8 72.571 0 29.775 79.421 49 0.675 7 72.915 0 29.967
+screw_bag 7 shared 4 92 56 rerank 2,2 92 58 58 76.883 47 1.073 6 72.491 0 28.406 76.903 47 0.927 5 72.660 0 28.599
+screw_bag 7 excluded 4 92 57 original 2,2 88 52 57 67.532 43 0.896 6 62.928 2 25.039 67.547 43 0.792 5 63.113 2 25.209
+screw_bag 7 excluded 4 92 57 fixed 2,2 88 52 57 67.532 43 0.896 6 62.928 2 25.039 67.547 43 0.792 5 63.113 2 25.209
+screw_bag 7 excluded 4 92 57 refined 2,2 91 57 59 70.709 44 0.974 5 66.572 0 25.738 70.664 44 0.818 4 66.680 0 25.910
+screw_bag 7 excluded 4 92 57 rerank 2,2 91 57 59 69.869 43 1.012 6 65.564 3 25.028 69.856 43 0.870 5 65.707 3 25.244
+pushpins 7 template 4 25 22 inactive
+pushpins 7 pixels 4 31 22 inactive
+pushpins 7 random 4 26 18 inactive
+pushpins 7 shared 4 25 22 inactive
+pushpins 7 excluded 4 28 22 inactive
+splicing_connectors 7 template 2 28 16 inactive
+splicing_connectors 7 pixels 2 25 13 inactive
+splicing_connectors 7 random 2 27 19 inactive
+splicing_connectors 7 shared 2 24 12 inactive
+splicing_connectors 7 excluded 2 24 14 inactive

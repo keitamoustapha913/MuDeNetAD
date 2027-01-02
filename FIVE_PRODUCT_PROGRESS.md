@@ -405,6 +405,8 @@ The [many-patch matcher](SHARED_PATCH_QUERIES.md) trained a network to recognize
 
 The [identity study](SHARED_PATCH_IDENTITIES.md) learned a two-and-two inventory from healthy bags. Using intact groups to train the classifier raised logical hits from 26 / 25 to 50 / 48 of 137 with the shared encoder. Shuffling the groups gave 26 / 26. Healthy alarms rose from 2 / 0 to 5 / 2 with intact training. Only bags qualified, and the main inspector stayed unchanged.
 
+The [centering experiment](SHARED_PATCH_CENTER.md) checked nearby positions for each recurring part. Refining the crops and ranking them again reduced healthy alarms from 5 / 2 to 0 / 0 of 122 screw bags with the shared encoder. Pooled logical Dice rose to 76.839 / 76.883%, but logical hits fell from 50 / 48 to 48 / 47 of 137. The main inspector stayed unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
