@@ -13,11 +13,12 @@ from .data import read
 from .shared_field_regions import resize
 from .shared_mobile_sites import Sites, chroma, discover, learn
 from .shared_pigment_report import recount
+from .shared_site_detail import brightness, features
 from .shared_site_edits import challenge, crops, infer, localize, regions, train_net
 from .shared_texture_consistency_report import add
 
 
-def evaluate(root, soft, dedicated):
+def evaluate(root, soft, dedicated, detail=None):
     train = [chroma(read(p)) for p in sorted(root.glob("train/good/*.png"))[:96]]
     valid = [chroma(read(p)) for p in sorted(root.glob("validation/good/*.png"))]
     if not train or not valid:
@@ -33,16 +34,35 @@ def evaluate(root, soft, dedicated):
         if not base.active:
             raise ValueError("Unstable assignment")
         boxes = regions(ids)
-        net = train_net(
-            np.concatenate([crops(x > cut, boxes) for x in train]),
-            seed,
-            soft=soft,
-            dedicated=dedicated,
-        )
-        limit = infer(net, np.concatenate([crops(x > cut, boxes) for x in valid]))[
-            0
-        ].max(0)
-        valid_bank = np.concatenate([crops(x > cut, boxes) for x in valid])
+        if detail:
+            light = np.stack(
+                [
+                    brightness(read(p), boxes)
+                    for p in sorted(root.glob("train/good/*.png"))[:96]
+                ]
+            )
+            background = np.median(light, axis=0)
+            train_bank = np.concatenate(
+                [
+                    features(x > cut, boxes, v - background, detail)
+                    for x, v in zip(train, light, strict=True)
+                ]
+            )
+            valid_bank = np.concatenate(
+                [
+                    features(
+                        x > cut, boxes, brightness(read(p), boxes) - background, detail
+                    )
+                    for x, p in zip(
+                        valid, sorted(root.glob("validation/good/*.png")), strict=True
+                    )
+                ]
+            )
+        else:
+            train_bank = np.concatenate([crops(x > cut, boxes) for x in train])
+            valid_bank = np.concatenate([crops(x > cut, boxes) for x in valid])
+        net = train_net(train_bank, seed, soft=soft, dedicated=dedicated)
+        limit = infer(net, valid_bank)[0].max(0)
         for smooth in (False, True):
             n_test, hits, dice = challenge(net, valid_bank, limit, seed, smooth)
             print(
@@ -61,9 +81,12 @@ def evaluate(root, soft, dedicated):
             shape = im.shape[:2]
             x = chroma(im)
             material = x > cut
-            whole, damage = localize(
-                material, boxes, *infer(net, crops(material, boxes)), limit
+            site_input = (
+                features(material, boxes, brightness(im, boxes) - background, detail)
+                if detail
+                else crops(material, boxes)
             )
+            whole, damage = localize(material, boxes, *infer(net, site_input), limit)
             fixed = base.predict(x)
             masks = {
                 "fixed": fixed,
@@ -101,7 +124,8 @@ if __name__ == "__main__":
     torch.set_num_threads(1)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("edge", choices=("hard", "soft", "dedicated"))
+    parser.add_argument("--detail", choices=("control", "mean", "fine", "foreground"))
     parser.add_argument("roots", nargs="+", type=Path)
     args = parser.parse_args()
     for folder in args.roots:
-        evaluate(folder, args.edge == "soft", args.edge == "dedicated")
+        evaluate(folder, args.edge == "soft", args.edge == "dedicated", args.detail)

@@ -30,8 +30,9 @@ def crops(mask, boxes):
 
 
 def edits(bank, batch, soft=False):
-    x = bank[torch.randint(len(bank), (batch,))]
-    other = bank[torch.randint(len(bank), (batch,))]
+    first = bank[torch.randint(len(bank), (batch,))]
+    second = bank[torch.randint(len(bank), (batch,))]
+    x, other = (first, second) if bank.ndim == 3 else (first[:, 0], second[:, 0])
     kind = torch.randint(4, (batch,))
     # Remove a random fraction along a random direction through the foreground.
     direction = torch.randn(batch, 2)
@@ -45,18 +46,29 @@ def edits(bank, batch, soft=False):
     boundary = lo + (hi - lo) * (0.1 + 0.55 * torch.rand(batch))
     margin = boundary[:, None, None] - proj
     scale = direction.norm(dim=1)[:, None, None].clamp_min(1e-6)
-    lost = x * ((0.5 + margin / scale).clamp(0, 1) if soft else margin > 0)
+    remove = (0.5 + margin / scale).clamp(0, 1) if soft else margin > 0
+    lost = x * remove
     combined = torch.maximum(x, other)
     idx = torch.arange(batch)
     observed = torch.stack([x, torch.zeros_like(x), combined, x - lost], 1)[idx, kind]
     target = torch.stack([torch.zeros_like(x), torch.ones_like(x), combined, lost], 1)[
         idx, kind
     ]
-    return observed[:, None], kind, target
+    if bank.ndim == 3:
+        return observed[:, None], kind, target
+    detail = first[:, 1:]
+    extra = second[:, 1:]
+    # Apply the same cut to the entire image, including weakly colored extensions.
+    kept = detail * (1 - remove.float()[:, None])
+    overlay = torch.where(extra.abs() > detail.abs(), extra, detail)
+    features = torch.stack([detail, torch.zeros_like(detail), overlay, kept], 1)[
+        idx, kind
+    ]
+    return torch.cat([observed[:, None], features], 1), kind, target
 
 
 class EditNet(nn.Module):
-    def __init__(self):
+    def __init__(self, channels=1):
         super().__init__()
         self.encode = nn.Sequential(
             nn.Conv2d(1, 12, 3, 2, 1),
@@ -76,6 +88,16 @@ class EditNet(nn.Module):
             nn.PixelShuffle(4),
         )
 
+        if channels > 1:
+            # Preserve the original initialization and edit stream.
+            with torch.random.fork_rng(devices=[]):
+                layer = nn.Conv2d(channels, 12, 3, 2, 1)
+            with torch.no_grad():
+                layer.weight.zero_()
+                layer.weight[:, :1].copy_(self.encode[0].weight)
+                layer.bias.copy_(self.encode[0].bias)
+            self.encode[0] = layer
+
     def forward(self, x):
         z = self.encode(x)
         return self.classify(z.mean((2, 3))), self.decode(z)[:, 0]
@@ -85,8 +107,9 @@ class EditNet(nn.Module):
 def train_net(bank, seed, steps=700, soft=False, dedicated=False):
     torch.manual_seed(seed)
     bank = torch.from_numpy(bank)
-    bank = bank[(bank >= 0.5).flatten(1).any(1)]
-    net = EditNet()
+    foreground = bank if bank.ndim == 3 else bank[:, 0]
+    bank = bank[(foreground >= 0.5).flatten(1).any(1)]
+    net = EditNet(1 if bank.ndim == 3 else bank.size(1))
     opt = torch.optim.AdamW(net.parameters(), lr=0.003)
     for _ in range(steps):
         x, kind, truth = edits(bank, 48, soft)
@@ -106,7 +129,8 @@ def train_net(bank, seed, steps=700, soft=False, dedicated=False):
 
 @torch.no_grad()
 def infer(net, bank):
-    scores, mask = net(torch.from_numpy(bank)[:, None])
+    batch = torch.from_numpy(bank)
+    scores, mask = net(batch[:, None] if batch.ndim == 3 else batch)
     return (scores[:, 1:] - scores[:, :1]).numpy(), mask.numpy()
 
 
@@ -132,7 +156,7 @@ def challenge(net, bank, limit, seed, soft):
     """Reuse the same held-out edits across both training variants."""
     torch.manual_seed(seed + 1000)
     x, kind, truth = edits(torch.from_numpy(bank), 1024, soft)
-    scores, mask = infer(net, x[:, 0].numpy())
+    scores, mask = infer(net, x.numpy())
     idx = kind.numpy() == 3
     alarm = (scores.argmax(1) == 2) & (scores[:, 2] > max(0, limit[2]))
     pred = (mask[idx] > 0) & alarm[idx, None, None]

@@ -1,0 +1,80 @@
+control
+juice_bottle 1 86 53 0
+breakfast_box 2 90 53 0
+screw_bag 3 34 13 0
+pushpins 15 96 69 1
+pushpins 42 synthetic 0 238 135 13.546
+pushpins 42 synthetic 1 238 133 12.930
+pushpins 42 fixed 85.413 78 19.448 12 84.176 0 71.629 6.929
+pushpins 42 whole 85.136 78 24.003 13 84.483 5 70.741 7.590
+pushpins 42 partial 0.000 0 1.434 2 0.025 9 0.000 0.499
+pushpins 42 joint 85.117 78 23.273 15 84.420 13 70.741 8.090
+pushpins 42 fallback 85.395 78 19.165 13 84.136 9 71.629 7.183
+pushpins 7 synthetic 0 244 119 12.084
+pushpins 7 synthetic 1 244 123 12.201
+pushpins 7 fixed 85.291 78 23.083 11 84.358 0 71.535 6.862
+pushpins 7 whole 84.973 77 26.864 10 84.389 0 69.499 7.258
+pushpins 7 partial 0.000 0 1.060 4 0.018 4 0.000 0.420
+pushpins 7 joint 84.971 77 26.396 14 84.356 4 69.499 7.678
+pushpins 7 fallback 85.289 78 22.848 14 84.336 4 71.535 7.072
+splicing_connectors 1 68 40 0
+mean
+juice_bottle 1 86 53 0
+breakfast_box 2 90 53 0
+screw_bag 3 34 13 0
+pushpins 15 96 69 1
+pushpins 42 synthetic 0 238 198 29.510
+pushpins 42 synthetic 1 238 197 29.816
+pushpins 42 fixed 85.413 78 19.448 12 84.176 0 71.629 6.929
+pushpins 42 whole 16.834 42 8.146 18 16.298 14 28.177 5.848
+pushpins 42 partial 0.000 0 0.000 0 0.000 0 0.000 0.000
+pushpins 42 joint 16.834 42 8.143 18 16.297 14 28.177 5.848
+pushpins 42 fallback 85.413 78 19.448 12 84.176 0 71.629 6.929
+pushpins 7 synthetic 0 244 184 26.378
+pushpins 7 synthetic 1 244 183 26.093
+pushpins 7 fixed 85.291 78 23.083 11 84.358 0 71.535 6.862
+pushpins 7 whole 16.482 41 9.397 19 16.092 7 27.755 6.092
+pushpins 7 partial 0.005 4 0.000 0 0.005 0 0.001 0.000
+pushpins 7 joint 16.485 45 9.390 19 16.095 7 27.756 6.092
+pushpins 7 fallback 85.291 78 23.047 11 84.356 0 71.535 6.862
+splicing_connectors 1 68 40 0
+fine
+juice_bottle 1 86 53 0
+breakfast_box 2 90 53 0
+screw_bag 3 34 13 0
+pushpins 15 96 69 1
+pushpins 42 synthetic 0 238 193 33.878
+pushpins 42 synthetic 1 238 193 33.709
+pushpins 42 fixed 85.413 78 19.448 12 84.176 0 71.629 6.929
+pushpins 42 whole 17.772 42 9.236 16 17.295 6 27.672 6.285
+pushpins 42 partial 0.001 1 0.000 0 0.001 0 0.000 0.000
+pushpins 42 joint 17.772 43 9.236 16 17.295 6 27.672 6.285
+pushpins 42 fallback 85.413 78 19.448 12 84.176 0 71.629 6.929
+pushpins 7 synthetic 0 244 185 24.085
+pushpins 7 synthetic 1 244 183 23.458
+pushpins 7 fixed 85.291 78 23.083 11 84.358 0 71.535 6.862
+pushpins 7 whole 17.562 42 8.333 19 16.992 8 28.234 5.569
+pushpins 7 partial 0.004 3 0.000 0 0.004 0 0.001 0.000
+pushpins 7 joint 17.565 45 8.333 19 16.994 8 28.235 5.569
+pushpins 7 fallback 85.291 78 23.078 11 84.358 0 71.535 6.862
+splicing_connectors 1 68 40 0
+foreground
+juice_bottle 1 86 53 0
+breakfast_box 2 90 53 0
+screw_bag 3 34 13 0
+pushpins 15 96 69 1
+pushpins 42 synthetic 0 238 113 15.388
+pushpins 42 synthetic 1 238 113 14.994
+pushpins 42 fixed 85.413 78 19.448 12 84.176 0 71.629 6.929
+pushpins 42 whole 85.080 78 22.151 13 84.344 4 70.544 7.447
+pushpins 42 partial 0.000 0 0.648 2 0.011 7 0.000 0.338
+pushpins 42 joint 85.054 78 21.477 15 84.296 10 70.544 7.784
+pushpins 42 fallback 85.388 78 19.014 13 84.135 7 71.629 7.030
+pushpins 7 synthetic 0 244 118 10.552
+pushpins 7 synthetic 1 244 119 10.867
+pushpins 7 fixed 85.291 78 23.083 11 84.358 0 71.535 6.862
+pushpins 7 whole 85.006 77 27.161 12 84.414 0 69.815 7.498
+pushpins 7 partial 0.000 0 0.257 2 0.004 4 0.000 0.145
+pushpins 7 joint 85.000 77 26.588 14 84.391 4 69.815 7.642
+pushpins 7 fallback 85.285 78 22.902 12 84.345 4 71.535 6.966
+splicing_connectors 1 68 40 0
