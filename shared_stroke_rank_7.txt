@@ -1,0 +1,9 @@
+7 breakfast_box prior 87.362 83 88.983 81 87.751 1 68.020
+7 breakfast_box mass 87.362 83 88.983 81 87.751 1 68.020
+7 breakfast_box narrow 87.362 83 88.983 81 87.751 1 68.020
+7 breakfast_box learned 87.352 83 88.950 81 87.743 2 68.020
+7 breakfast_box joint 87.362 83 88.997 82 87.754 1 68.835
+7 strokes mass 248 49 18.268
+7 strokes narrow 248 96 34.637
+7 strokes learned 248 148 52.917
+7 strokes joint 248 154 54.988
