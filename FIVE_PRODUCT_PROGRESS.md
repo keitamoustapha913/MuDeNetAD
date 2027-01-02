@@ -247,6 +247,8 @@ The [fragment orientation study](SHARED_DENSE_FRAGMENT_POSE.md) compared remaini
 
 The [fine texture study](SHARED_DENSE_FLECK.md) recovered a missed metal screw and improved several partial outlines. Standalone pushpin structural Dice reached 79.056 / 77.810%, with 76 / 74 hits among 81 damaged trays. The same check also found one damaged screw bag already covered more accurately by the bag inspector. The main inspector stayed unchanged.
 
+The [handle end study](SHARED_DENSE_CAP.md) trained a classifier on simulated chips and checked unusually colored stains separately. Standalone pushpin damage hits rose to 79 / 78 of 81. Mean combined Dice per defective photo reached 81.309 / 80.102%. Pooled structural Dice reached 80.849 / 80.233%, below the 85% target. The main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
