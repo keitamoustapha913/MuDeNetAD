@@ -193,6 +193,8 @@ The [long part study](SHARED_DENSE_SPANS.md) discovered one 57-pixel and one 83-
 
 The [endpoint study](SHARED_DENSE_EXTENT.md) learned how far each long part extends. The direct check found 131 / 128 of 137 logical defects with 3 / 6 healthy alarms. Calibration reduced healthy alarms to 1 / 2 and logical hits to 130 / 117. Pooled combined Dice reached 92.254 / 91.334%, while structural Dice remained at 37.475 / 26.729%. This experimental result is separate from the main inspector.
 
+The [torn packaging experiment](SHARED_DENSE_SILHOUETTE.md) recovered ten damaged bags per run in the separate experimental inspector. Comparing the outline with healthy bags found the extra cases. A network trained on simulated cuts improved the outlines. Structural Dice rose from 37.475 / 26.729% to 47.636 / 41.901%. The main results below are unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
