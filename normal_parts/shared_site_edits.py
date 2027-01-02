@@ -29,7 +29,7 @@ def crops(mask, boxes):
     )
 
 
-def edits(bank, batch, soft=False):
+def edits(bank, batch, soft=False, preserve="none"):
     first = bank[torch.randint(len(bank), (batch,))]
     second = bank[torch.randint(len(bank), (batch,))]
     x, other = (first, second) if bank.ndim == 3 else (first[:, 0], second[:, 0])
@@ -58,13 +58,30 @@ def edits(bank, batch, soft=False):
         return observed[:, None], kind, target
     detail = first[:, 1:]
     extra = second[:, 1:]
-    # Apply the same cut to the entire image, including weakly colored extensions.
-    kept = detail * (1 - remove.float()[:, None])
-    overlay = torch.where(extra.abs() > detail.abs(), extra, detail)
-    features = torch.stack([detail, torch.zeros_like(detail), overlay, kept], 1)[
-        idx, kind
-    ]
+    blank, overlay, kept = edit_detail(detail, extra, x, other, remove, preserve)
+    features = torch.stack([detail, blank, overlay, kept], 1)[idx, kind]
     return torch.cat([observed[:, None], features], 1), kind, target
+
+
+def edit_detail(detail, extra, x, other, remove, preserve):
+    """Leave residual brightness unchanged outside the edited silhouette."""
+    if preserve not in ("none", "vacancy", "cut", "both", "all"):
+        raise ValueError(preserve)
+    # Zero residual restores the healthy median only at the removed pixels.
+    support = (x > 0)[:, None]
+    blank = (
+        detail.masked_fill(support, 0)
+        if preserve in ("vacancy", "both", "all")
+        else torch.zeros_like(detail)
+    )
+    erased = remove.float()[:, None]
+    if preserve in ("cut", "both", "all"):
+        erased = erased * support
+    kept = detail * (1 - erased)
+    replace = extra.abs() > detail.abs()
+    if preserve == "all":
+        replace = replace & (other > 0)[:, None]
+    return blank, torch.where(replace, extra, detail), kept
 
 
 class EditNet(nn.Module):
@@ -104,7 +121,7 @@ class EditNet(nn.Module):
 
 
 @torch.random.fork_rng(devices=[])
-def train_net(bank, seed, steps=700, soft=False, dedicated=False):
+def train_net(bank, seed, steps=700, soft=False, dedicated=False, preserve="none"):
     torch.manual_seed(seed)
     bank = torch.from_numpy(bank)
     foreground = bank if bank.ndim == 3 else bank[:, 0]
@@ -112,7 +129,7 @@ def train_net(bank, seed, steps=700, soft=False, dedicated=False):
     net = EditNet(1 if bank.ndim == 3 else bank.size(1))
     opt = torch.optim.AdamW(net.parameters(), lr=0.003)
     for _ in range(steps):
-        x, kind, truth = edits(bank, 48, soft)
+        x, kind, truth = edits(bank, 48, soft, preserve)
         scores, mask = net(x)
         loss = F.cross_entropy(scores, kind)
         if dedicated:
@@ -152,10 +169,10 @@ def localize(material, boxes, scores, masks, limit):
 
 @torch.random.fork_rng(devices=[])
 @torch.no_grad()
-def challenge(net, bank, limit, seed, soft):
+def challenge(net, bank, limit, seed, soft, preserve="none"):
     """Reuse the same held-out edits across both training variants."""
     torch.manual_seed(seed + 1000)
-    x, kind, truth = edits(torch.from_numpy(bank), 1024, soft)
+    x, kind, truth = edits(torch.from_numpy(bank), 1024, soft, preserve)
     scores, mask = infer(net, x.numpy())
     idx = kind.numpy() == 3
     alarm = (scores.argmax(1) == 2) & (scores[:, 2] > max(0, limit[2]))

@@ -18,7 +18,24 @@ from .shared_site_edits import challenge, crops, infer, localize, regions, train
 from .shared_texture_consistency_report import add
 
 
-def evaluate(root, soft, dedicated, detail=None):
+def vacancy_audit(net, bank, limit):
+    """Pair completely blank inputs with the same vacancies on real backgrounds."""
+    blank = np.zeros_like(bank)
+    local = bank.copy()
+    local[:, 1:] *= bank[:, :1] == 0
+    local[:, 0] = 0
+
+    def alarms(x):
+        scores, _ = infer(net, x)
+        return (scores.argmax(1) == 0) & (scores[:, 0] > max(0, limit[0]))
+
+    # All blank inputs are identical.
+    plain = bool(alarms(blank[:1])[0])
+    detected = alarms(local)
+    return len(bank), int(plain) * len(bank), int(detected.sum())
+
+
+def evaluate(root, soft, dedicated, detail=None, preserve="none", audit=False):
     train = [chroma(read(p)) for p in sorted(root.glob("train/good/*.png"))[:96]]
     valid = [chroma(read(p)) for p in sorted(root.glob("validation/good/*.png"))]
     if not train or not valid:
@@ -61,7 +78,9 @@ def evaluate(root, soft, dedicated, detail=None):
         else:
             train_bank = np.concatenate([crops(x > cut, boxes) for x in train])
             valid_bank = np.concatenate([crops(x > cut, boxes) for x in valid])
-        net = train_net(train_bank, seed, soft=soft, dedicated=dedicated)
+        net = train_net(
+            train_bank, seed, soft=soft, dedicated=dedicated, preserve=preserve
+        )
         limit = infer(net, valid_bank)[0].max(0)
         for smooth in (False, True):
             n_test, hits, dice = challenge(net, valid_bank, limit, seed, smooth)
@@ -75,6 +94,17 @@ def evaluate(root, soft, dedicated, detail=None):
                 f"{dice:.3f}",
                 flush=True,
             )
+        if audit:
+            print(
+                root.name,
+                seed,
+                "vacancies",
+                *vacancy_audit(net, valid_bank, limit),
+                flush=True,
+            )
+        if preserve != "none" or audit:
+            n_test, hits, dice = challenge(net, valid_bank, limit, seed, False, "all")
+            print(root.name, seed, "local_cut", n_test, hits, f"{dice:.3f}", flush=True)
         rows = {}
         for path in sorted(root.glob("test/*/*.png")):
             im = read(path)
@@ -125,7 +155,20 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("edge", choices=("hard", "soft", "dedicated"))
     parser.add_argument("--detail", choices=("control", "mean", "fine", "foreground"))
+    parser.add_argument(
+        "--preserve", choices=("none", "vacancy", "cut", "both", "all"), default="none"
+    )
+    parser.add_argument("--audit", action="store_true")
     parser.add_argument("roots", nargs="+", type=Path)
     args = parser.parse_args()
+    if (args.preserve != "none" or args.audit) and args.detail != "fine":
+        parser.error("Use --detail fine for background comparisons")
     for folder in args.roots:
-        evaluate(folder, args.edge == "soft", args.edge == "dedicated", args.detail)
+        evaluate(
+            folder,
+            args.edge == "soft",
+            args.edge == "dedicated",
+            args.detail,
+            args.preserve,
+            args.audit,
+        )

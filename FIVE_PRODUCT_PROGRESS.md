@@ -35,6 +35,8 @@ A photo escapes the miss count if even one highlighted pixel is correct. The str
 
 ### Experiments toward learning more of the inspection rules
 
+The [background experiment](SHARED_SITE_BACKGROUND.md) showed that the original brightness model detected only 5 / 11 of 1,035 simulated vacancies when the surrounding photo stayed intact. Preserving background during training restored experimental pushpin logical Dice to 85.20 / 85.04% on real trays. Physical damage remains poorly localized. The shared inspector is unchanged.
+
 The [brightness comparison](SHARED_SITE_DETAIL.md) improved simulated cut outlines but reduced real pushpin logical Dice from about 85% to 17–18% when the network saw fine brightness across each position. Restricting brightness to the foreground restored logical performance without a consistent structural gain. The shared inspector remains unchanged.
 
 The [simulated damage study](SHARED_SITE_EDITS.md) found that a network could recognize simulated cuts and still miss every affected pixel. Training its outline predictor only on partial damage with an added Dice loss improved simulated Dice from zero to 13.55 / 12.08%. That predictor alone reached just 2 / 4 of 81 real damaged trays. The shared inspector remains unchanged.
