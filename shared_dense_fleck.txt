@@ -1,0 +1,78 @@
+juice_bottle healthy maximum 3338.581
+juice_bottle 42 alone logical_anomalies hits 0 alarms 0 mean 0.000 pooled 0.000
+juice_bottle 42 alone structural_anomalies hits 0 alarms 0 mean 0.000 pooled 0.000
+juice_bottle 42 alone combined hits 0 alarms 0 mean 0.000 pooled 0.000
+juice_bottle 7 alone logical_anomalies hits 0 alarms 0 mean 0.000 pooled 0.000
+juice_bottle 7 alone structural_anomalies hits 0 alarms 0 mean 0.000 pooled 0.000
+juice_bottle 7 alone combined hits 0 alarms 0 mean 0.000 pooled 0.000
+breakfast_box healthy maximum 184283.150
+breakfast_box 42 alone logical_anomalies hits 0 alarms 0 mean 0.000 pooled 0.000
+breakfast_box 42 alone structural_anomalies hits 0 alarms 0 mean 0.000 pooled 0.000
+breakfast_box 42 alone combined hits 0 alarms 0 mean 0.000 pooled 0.000
+breakfast_box 7 alone logical_anomalies hits 0 alarms 0 mean 0.000 pooled 0.000
+breakfast_box 7 alone structural_anomalies hits 0 alarms 0 mean 0.000 pooled 0.000
+breakfast_box 7 alone combined hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag healthy maximum 688.293
+screw_bag test/structural_anomalies/054.png mass 1830.124 area 1011
+screw_bag 42 alone logical_anomalies hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 42 alone structural_anomalies hits 1 alarms 0 mean 1.054 pooled 1.108
+screw_bag 42 alone combined hits 1 alarms 0 mean 0.395 pooled 0.023
+screw_bag 7 alone logical_anomalies hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 7 alone structural_anomalies hits 1 alarms 0 mean 1.055 pooled 1.108
+screw_bag 7 alone combined hits 1 alarms 0 mean 0.395 pooled 0.023
+pushpins healthy maximum 415.382
+pushpins test/structural_anomalies/050.png mass 2489.491 area 1765
+pushpins test/structural_anomalies/052.png mass 1559.825 area 1334
+pushpins test/structural_anomalies/056.png mass 953.959 area 889
+pushpins test/structural_anomalies/058.png mass 1303.458 area 1057
+pushpins test/structural_anomalies/059.png mass 4352.542 area 2004
+pushpins test/structural_anomalies/061.png mass 1179.725 area 1161
+pushpins 42 alone logical_anomalies hits 0 alarms 0 mean 0.000 pooled 0.000
+pushpins 42 alone structural_anomalies hits 6 alarms 0 mean 6.437 pooled 27.689
+pushpins 42 alone combined hits 6 alarms 0 mean 3.032 pooled 0.508
+pushpins 42 prior logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 prior structural_anomalies hits 75 alarms 0 mean 68.242 pooled 73.221
+pushpins 42 prior combined hits 166 alarms 0 mean 77.654 pooled 92.028
+pushpins 42 calibrated logical_anomalies hits 90 alarms 1 mean 79.579 pooled 88.577
+pushpins 42 calibrated structural_anomalies hits 74 alarms 1 mean 67.403 pooled 72.778
+pushpins 42 calibrated combined hits 164 alarms 1 mean 73.845 pooled 88.301
+pushpins 42 coarse logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 coarse structural_anomalies hits 76 alarms 0 mean 70.998 pooled 77.475
+pushpins 42 coarse combined hits 167 alarms 0 mean 78.952 pooled 92.072
+pushpins 42 direct logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 direct structural_anomalies hits 76 alarms 0 mean 71.518 pooled 78.880
+pushpins 42 direct combined hits 167 alarms 0 mean 79.197 pooled 92.104
+pushpins 42 neural logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 neural structural_anomalies hits 76 alarms 0 mean 71.449 pooled 78.513
+pushpins 42 neural combined hits 167 alarms 0 mean 79.164 pooled 92.100
+pushpins 42 joint logical_anomalies hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 joint structural_anomalies hits 76 alarms 0 mean 71.598 pooled 79.056
+pushpins 42 joint combined hits 167 alarms 0 mean 79.235 pooled 92.106
+pushpins 7 alone logical_anomalies hits 0 alarms 0 mean 0.000 pooled 0.000
+pushpins 7 alone structural_anomalies hits 6 alarms 0 mean 6.436 pooled 27.690
+pushpins 7 alone combined hits 6 alarms 0 mean 3.031 pooled 0.508
+pushpins 7 prior logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 prior structural_anomalies hits 73 alarms 0 mean 66.521 pooled 71.197
+pushpins 7 prior combined hits 164 alarms 0 mean 76.288 pooled 91.478
+pushpins 7 calibrated logical_anomalies hits 90 alarms 1 mean 78.582 pooled 88.071
+pushpins 7 calibrated structural_anomalies hits 72 alarms 1 mean 65.871 pooled 71.595
+pushpins 7 calibrated combined hits 162 alarms 1 mean 72.596 pooled 87.781
+pushpins 7 coarse logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 coarse structural_anomalies hits 74 alarms 0 mean 69.569 pooled 76.277
+pushpins 7 coarse combined hits 165 alarms 0 mean 77.723 pooled 91.537
+pushpins 7 direct logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 direct structural_anomalies hits 74 alarms 0 mean 70.089 pooled 77.630
+pushpins 7 direct combined hits 165 alarms 0 mean 77.968 pooled 91.569
+pushpins 7 neural logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 neural structural_anomalies hits 74 alarms 0 mean 69.909 pooled 76.948
+pushpins 7 neural combined hits 165 alarms 0 mean 77.883 pooled 91.560
+pushpins 7 joint logical_anomalies hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 joint structural_anomalies hits 74 alarms 0 mean 70.167 pooled 77.810
+pushpins 7 joint combined hits 165 alarms 0 mean 78.005 pooled 91.571
+splicing_connectors healthy maximum 25234.441
+splicing_connectors 42 alone logical_anomalies hits 0 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors 42 alone structural_anomalies hits 0 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors 42 alone combined hits 0 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors 7 alone logical_anomalies hits 0 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors 7 alone structural_anomalies hits 0 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors 7 alone combined hits 0 alarms 0 mean 0.000 pooled 0.000
