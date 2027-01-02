@@ -431,6 +431,8 @@ The [grayscale part study](SHARED_PATCH_BODY.md) used strong color in healthy ex
 
 The [connector relationship study](SHARED_PATCH_RELATION.md) learned to predict body width and material coverage from the color between two parts. It raised standalone connector logical hits from 28 / 30 to **97 / 98 of 108**. Logical Dice reached **87.156 / 87.043%**, combined Dice **83.446 / 83.401%** and structural Dice **38.653 / 38.765%**. Without full-frame overrides for short or missing assemblies, the near-end check achieved only 43.164 / 45.214% logical Dice. Across five products, the standalone experiment reached 417 logical hits in both runs and 200 / 208 physical hits. Healthy alarms stayed at 40 / 34.
 
+The [continuity study](SHARED_PATCH_CONTINUITY.md) trained on simulated breaks, shifts and overlaps in healthy connections. Filtering out stray color matches helped the standalone detector find part of **all 108 logical connector defects in both runs**. Mean logical Dice per connector rose from 62.421 / 62.370% to 69.510 / 68.995%. Physical hits rose to 61 / 62 of 85. Healthy connector alarms increased from 3 / 4 to 5 / 5. Across five products, the standalone experiment reached 428 / 427 logical hits and 209 / 218 physical hits.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
