@@ -29,6 +29,8 @@ The [fill study](SHARED_MATERIAL_EDGE.md) learned where liquid usually starts by
 
 The [screw length and inventory study](SHARED_OCCUPANCY_STRIP.md) learned how far each part extends. Both runs recovered two bags with extra screws. They also recovered three and four bags with unusually short screws. Mean logical Dice per bag rose from 73.385 / 70.724% to 76.303 / 74.238%. Neither run added healthy alarms.
 
+The [duplicate part study](SHARED_REPEAT_POSE.md) learned to tell the two normal screw lengths apart and used the thread pattern to correct each outline. Mean logical Dice per bag rose to **83.068 / 81.019%**. The first run improved 39 logical photos and worsened three. The second improved 40 and worsened one. Neither changed any healthy or physical prediction.
+
 ### What that means for each product
 
 Imagine drawing around a defect with a marker. Dice measures how closely the drawing matches the correct outline. Pooled Dice puts all the photos together, so large defects have more influence. The last column below gives every damaged photo an equal vote and counts complete misses. The ranges cover both training runs.
@@ -303,7 +305,7 @@ Each pair shows seeds 42 and 7. All five products exceeded 80% logical, 85% stru
 |---|---:|---:|---:|
 | Juice bottle | 86.864 / 86.202% | 86.327 / 85.819% | 86.822 / 86.235% |
 | Breakfast box | 88.813 / 87.310% | 87.883 / 87.268% | 88.610 / 87.347% |
-| Screw bag | 92.573 / 91.652% | 85.139 / 85.218% | 92.429 / 91.526% |
+| Screw bag | 93.020 / 92.059% | 85.139 / 85.218% | 92.868 / 91.926% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
 | Splicing connectors | 87.385 / 87.378% | 86.337 / 86.305% | 87.327 / 87.319% |
 
@@ -315,7 +317,7 @@ Each entry counts photos with at least one correctly highlighted pixel in runs 4
 |---|---:|---:|---:|
 | Juice bottle | 142 / 142 of 142 | 89 / 88 of 94 | 6 / 6 of 94 |
 | Breakfast box | 83 / 83 of 83 | 61 / 52 of 90 | 1 / 3 of 102 |
-| Screw bag | 133 / 128 of 137 | 73 / 73 of 82 | 1 / 1 of 122 |
+| Screw bag | 134 / 130 of 137 | 73 / 73 of 82 | 1 / 1 of 122 |
 | Pushpins | 91 / 91 of 91 | 81 / 81 of 81 | 0 / 0 of 138 |
 | Splicing connectors | 103 / 102 of 108 | 56 / 55 of 85 | 0 / 0 of 119 |
 
