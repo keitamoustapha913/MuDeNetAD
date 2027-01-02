@@ -29,7 +29,9 @@ def changed(prefix, group, baseline, methods):
             yield f"{prefix} changed {method} {label} {len(changes)} {changes.count((True, False))} {changes.count((False, True))}"
 
 
-def evaluate(root, completion=None, body=None, local=None, link=None, contact=None):
+def evaluate(
+    root, completion=None, body=None, local=None, link=None, contact=None, surplus=None
+):
     train = sorted(root.glob("train/good/*.png"))[:96]
     valid = sorted(root.glob("validation/good/*.png"))
     images = [read(path) for path in train + valid]
@@ -56,6 +58,7 @@ def evaluate(root, completion=None, body=None, local=None, link=None, contact=No
     sections = {}
     paths_by_seed = {}
     contacts = {}
+    inventories = {}
     for seed in rows:
         if completion:
             extra[seed] = completion(xs[:n], cut, k, seed)
@@ -85,6 +88,13 @@ def evaluate(root, completion=None, body=None, local=None, link=None, contact=No
             contacts[seed] = sites
             for name, matches in sites.matches.items():
                 yield f"{root.name} net{seed} contacts {name} {matches} {int(sites.active[name])}"
+        if surplus:
+            inventory = surplus(
+                images, xs, n, texture[seed]["neural_body"], paths_by_seed[seed], seed
+            )
+            inventories[seed] = inventory
+            for name, (hits, total) in inventory.controls.items():
+                yield f"{root.name} net{seed} synthetic {name} {inventory.k} {inventory.limit:.7f} {hits} {total}"
         models[seed] = {"geometry": Inspector(healthy)}
         for name in ("shuffled", "learned"):
             pred = learn(healthy[:n], seed, name == "shuffled")
@@ -169,6 +179,18 @@ def evaluate(root, completion=None, body=None, local=None, link=None, contact=No
                             if proposal is not None
                             else outputs["continuous"]
                         )
+                if surplus:
+                    for name, proposal in inventories[seed].locate(im, x).items():
+                        outputs[name] = (
+                            resize(proposal, shape)
+                            if proposal is not None
+                            else outputs.get("learned_site", outputs["continuous"])
+                        )
+                    if "neural_pair" in outputs:
+                        earlier = outputs.get("learned_site", outputs["continuous"])
+                        outputs.update(
+                            inventories[seed].combine(earlier, outputs["neural_pair"])
+                        )
                 add(rows[seed], label, truth, outputs)
     for seed, group in rows.items():
         prefix = f"{root.name} net{seed}"
@@ -219,6 +241,18 @@ def evaluate(root, completion=None, body=None, local=None, link=None, contact=No
             ):
                 raise ValueError("Link baseline drift")
             yield from changed(prefix, group, "continuous", contacts[seed].models)
+        if surplus:
+            previous = Path("shared_contacts_results.txt").read_text().splitlines()
+            baseline = "learned_site" if "learned_site" in group else "continuous"
+            if (
+                next(line for line in lines if line.startswith(f"{prefix} {baseline} "))
+                not in previous
+            ):
+                raise ValueError("Contact baseline drift")
+            names = list(inventories[seed].methods)
+            if "neural_pair" in names:
+                names.extend(["fill_empty", "margin"])
+            yield from changed(prefix, group, baseline, names)
         yield from lines
         for method, records in group.items():
             avg = np.mean(
