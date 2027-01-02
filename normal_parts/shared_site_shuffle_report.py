@@ -21,7 +21,7 @@ from .shared_site_solidity_report import summarize
 from .shared_texture_consistency_report import add
 
 
-def evaluate(root, cache=None):
+def evaluate(root, cache=None, collect=None):
     images = [read(p) for p in sorted(root.glob("train/good/*.png"))[:96]]
     valid = [read(p) for p in sorted(root.glob("validation/good/*.png"))]
     if not images or not valid:
@@ -98,6 +98,8 @@ def evaluate(root, cache=None):
                     for name in ("solidity", "direct", "network")
                 ]
             )
+            if collect is not None:
+                collect(seed, path, outputs["network_count"])
             add(values, label, truth, outputs)
     for seed, pairs in different.items():
         print(root.name, seed, "differences", *np.sum(pairs, axis=0), flush=True)
