@@ -1,0 +1,36 @@
+juice_bottle 1 86 53 0
+breakfast_box 2 90 53 0
+screw_bag 3 34 13 0
+pushpins 15 96 69 1
+pushpins coverage 32867 10077 14984 0 23 17
+pushpins 42 cuts 776 2.634 4.641 20.348 22.404 51.743 46.855
+pushpins 42 average_average 0.760 9 10.718 19 0.954 0 4.073
+pushpins 42 average_average_add 85.175 78 25.632 31 84.429 0 10.980
+pushpins 42 repair_repair 0.754 8 12.729 22 0.993 4 5.666
+pushpins 42 repair_repair_add 85.171 78 26.308 31 84.431 4 11.938
+pushpins 42 average_repair 0.752 9 11.983 19 0.972 0 5.098
+pushpins 42 average_repair_add 85.177 78 26.505 31 84.441 0 11.981
+pushpins 42 shift_shift 0.770 8 18.041 18 1.093 4 10.494
+pushpins 42 shift_shift_add 85.174 78 30.784 28 84.523 4 16.690
+pushpins 42 average_shift 0.765 9 17.411 18 1.071 0 10.079
+pushpins 42 average_shift_add 85.178 78 31.017 30 84.529 0 16.798
+pushpins 42 pose_pose 0.755 8 17.586 17 1.066 2 10.166
+pushpins 42 pose_pose_add 85.172 78 30.438 27 84.519 2 16.353
+pushpins 42 average_pose 0.750 9 16.858 15 1.043 0 9.671
+pushpins 42 average_pose_add 85.173 78 30.609 27 84.522 0 16.377
+pushpins 7 cuts 776 2.634 4.641 20.348 22.493 56.835 68.685
+pushpins 7 average_average 0.760 9 10.718 19 0.954 0 4.073
+pushpins 7 average_average_add 85.015 78 24.506 30 84.226 1 10.671
+pushpins 7 repair_repair 0.754 8 12.768 23 0.994 2 5.632
+pushpins 7 repair_repair_add 85.013 78 25.052 30 84.226 3 11.376
+pushpins 7 average_repair 0.752 9 11.820 19 0.968 0 4.964
+pushpins 7 average_repair_add 85.016 78 25.147 30 84.235 1 11.432
+pushpins 7 shift_shift 0.788 11 18.341 19 1.121 5 10.761
+pushpins 7 shift_shift_add 85.009 78 29.102 28 84.305 6 16.078
+pushpins 7 average_shift 0.785 9 18.032 19 1.105 0 10.407
+pushpins 7 average_shift_add 85.019 78 29.549 30 84.323 1 16.209
+pushpins 7 pose_pose 0.771 11 17.809 17 1.093 6 10.290
+pushpins 7 pose_pose_add 85.008 78 28.585 28 84.300 7 15.562
+pushpins 7 average_pose 0.747 9 17.484 18 1.054 0 9.886
+pushpins 7 average_pose_add 85.016 78 29.140 30 84.319 1 15.655
+splicing_connectors 1 68 40 0

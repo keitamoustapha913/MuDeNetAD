@@ -25,7 +25,7 @@ def erase(x):
 
 
 @torch.random.fork_rng(devices=[])
-def train(data, seed, steps=400):
+def train(data, seed, steps=400, realign=None):
     torch.manual_seed(seed)
     side = len(data[0][0]) // 2
     x = inputs([item[0] for item in data]).reshape(-1, side, side)
@@ -44,7 +44,10 @@ def train(data, seed, steps=400):
     opt = torch.optim.AdamW(net.parameters(), lr=0.002)
     for _ in range(steps):
         target = x[torch.randint(len(x), (64,))]
-        loss = F.binary_cross_entropy_with_logits(net(erase(target)), target)
+        observed = erase(target)
+        if realign is not None:
+            observed, target = realign(observed, target)
+        loss = F.binary_cross_entropy_with_logits(net(observed), target)
         opt.zero_grad()
         loss.backward()
         opt.step()

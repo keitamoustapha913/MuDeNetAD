@@ -35,6 +35,8 @@ A photo escapes the miss count if even one highlighted pixel is correct. The str
 
 ### Experiments toward learning more of the inspection rules
 
+The [alignment study](SHARED_SITE_POSE.md) trained on silhouettes recentered after simulated cuts. With an average shape choosing the part, structural Dice improved from 26.505 / 25.147% to 31.017 / 29.549% at the same 0 / 1 healthy alarms. This experimental model reached 30 of 81 damaged trays in both runs. The shared inspector remains unchanged.
+
 The [body reconstruction study](SHARED_SITE_BODY.md) traced 32 of 43 pushpin misses to damage outside all proposed exterior regions. Adding body and exterior masks to the experimental position model increased structural hits from 14 / 16 to 31 / 30 of 81. A mean shape matched the neural hit counts with fewer healthy alarms. Reconstruction gave better mean structural Dice. The shared inspector remains unchanged.
 
 The [candidate ranking study](SHARED_SITE_RANK.md) found that 43 of 81 damaged pushpin trays had no overlapping exterior outline at any rank. The earlier score already placed a useful outline in the top three on all 38 remaining trays. Two learned alternatives failed to improve calibrated results consistently. The shared inspector remains unchanged.

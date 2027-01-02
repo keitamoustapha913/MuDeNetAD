@@ -34,11 +34,7 @@ def audit(values, items, truth):
     return best
 
 
-def evaluate(root):
-    group = dataset(root)
-    if group is None:
-        return
-    data, calibration, tests, _ = group
+def positions(root):
     sites = {}
 
     def collect(seed, path, mask):
@@ -46,6 +42,15 @@ def evaluate(root):
 
     with redirect_stdout(io.StringIO()):
         site_evaluation(root, False, True, "fine", "all", collect=collect)
+    return sites
+
+
+def evaluate(root):
+    group = dataset(root)
+    if group is None:
+        return
+    data, calibration, tests, _ = group
+    sites = positions(root)
     paths = sorted(root.glob("test/*/*.png"))
     for seed in (42, 7):
         model = train(data, seed)
