@@ -1,0 +1,63 @@
+pushpins 42 interiors 15 area 42506 score 0.11 minimum 128 surplus 232.50
+pushpins 42 validation cut 0.75 simulated dice 86.799
+pushpins 42 nearest healthy train alarms 1 validation 0
+pushpins 42 brightness healthy train alarms 0 validation 0
+pushpins 42 interiors healthy train alarms 0 validation 0
+pushpins 42 repair test/structural_anomalies/000.png size 82 predicted 27
+pushpins 42 repair test/structural_anomalies/002.png size 85 predicted 62
+pushpins 42 repair test/structural_anomalies/004.png size 100 predicted 60
+pushpins 42 repair test/structural_anomalies/007.png size 62 predicted 98
+pushpins 42 repair test/structural_anomalies/015.png size 80 predicted 14
+pushpins 42 repair test/structural_anomalies/017.png size 88 predicted 30
+pushpins 42 repair test/structural_anomalies/018.png size 99 predicted 64
+pushpins 42 repair test/structural_anomalies/019.png size 112 predicted 50
+pushpins 42 repair test/structural_anomalies/021.png size 93 predicted 54
+pushpins 42 repair test/structural_anomalies/022.png size 112 predicted 56
+pushpins 42 repair test/structural_anomalies/028.png size 113 predicted 53
+pushpins 42 prior logical hits 91 alarms 2 mean 79.212 pooled 83.557
+pushpins 42 prior structural hits 11 alarms 2 mean 7.310 pooled 10.592
+pushpins 42 prior combined hits 102 alarms 2 mean 45.351 pooled 81.978
+pushpins 42 nearest logical hits 91 alarms 1 mean 79.629 pooled 83.351
+pushpins 42 nearest structural hits 10 alarms 1 mean 7.225 pooled 7.363
+pushpins 42 nearest combined hits 101 alarms 1 mean 45.532 pooled 81.028
+pushpins 42 brightness logical hits 91 alarms 0 mean 85.298 pooled 91.048
+pushpins 42 brightness structural hits 10 alarms 0 mean 7.225 pooled 26.542
+pushpins 42 brightness combined hits 101 alarms 0 mean 48.531 pooled 90.286
+pushpins 42 interiors logical hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 interiors structural hits 10 alarms 0 mean 7.225 pooled 26.542
+pushpins 42 interiors combined hits 101 alarms 0 mean 48.920 pooled 91.557
+pushpins 42 complete logical hits 91 alarms 0 mean 86.032 pooled 92.322
+pushpins 42 complete structural hits 21 alarms 0 mean 14.511 pooled 33.910
+pushpins 42 complete combined hits 112 alarms 0 mean 52.351 pooled 91.614
+pushpins 7 interiors 15 area 42088 score 0.13 minimum 125 surplus 228.00
+pushpins 7 validation cut 0.70 simulated dice 86.934
+pushpins 7 nearest healthy train alarms 1 validation 0
+pushpins 7 brightness healthy train alarms 0 validation 0
+pushpins 7 interiors healthy train alarms 0 validation 0
+pushpins 7 repair test/structural_anomalies/000.png size 81 predicted 28
+pushpins 7 repair test/structural_anomalies/002.png size 85 predicted 62
+pushpins 7 repair test/structural_anomalies/004.png size 98 predicted 60
+pushpins 7 repair test/structural_anomalies/007.png size 60 predicted 108
+pushpins 7 repair test/structural_anomalies/012.png size 123 predicted 34
+pushpins 7 repair test/structural_anomalies/015.png size 79 predicted 35
+pushpins 7 repair test/structural_anomalies/017.png size 86 predicted 27
+pushpins 7 repair test/structural_anomalies/018.png size 97 predicted 73
+pushpins 7 repair test/structural_anomalies/019.png size 108 predicted 61
+pushpins 7 repair test/structural_anomalies/021.png size 92 predicted 63
+pushpins 7 repair test/structural_anomalies/022.png size 112 predicted 59
+pushpins 7 repair test/structural_anomalies/028.png size 111 predicted 59
+pushpins 7 prior logical hits 91 alarms 2 mean 78.408 pooled 83.464
+pushpins 7 prior structural hits 10 alarms 2 mean 6.534 pooled 9.567
+pushpins 7 prior combined hits 101 alarms 2 mean 44.560 pooled 81.876
+pushpins 7 nearest logical hits 91 alarms 1 mean 78.823 pooled 83.256
+pushpins 7 nearest structural hits 10 alarms 1 mean 7.002 pooled 7.043
+pushpins 7 nearest combined hits 101 alarms 1 mean 45.000 pooled 80.930
+pushpins 7 brightness logical hits 91 alarms 0 mean 84.490 pooled 90.933
+pushpins 7 brightness structural hits 10 alarms 0 mean 7.002 pooled 25.437
+pushpins 7 brightness combined hits 101 alarms 0 mean 47.998 pooled 90.161
+pushpins 7 interiors logical hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 interiors structural hits 10 alarms 0 mean 7.002 pooled 25.437
+pushpins 7 interiors combined hits 101 alarms 0 mean 48.258 pooled 91.029
+pushpins 7 complete logical hits 91 alarms 0 mean 84.981 pooled 91.800
+pushpins 7 complete structural hits 22 alarms 0 mean 15.740 pooled 33.758
+pushpins 7 complete combined hits 113 alarms 0 mean 52.374 pooled 91.086

@@ -235,6 +235,8 @@ The [edge calibration study](SHARED_DENSE_EDGE_RANK.md) reviewed more torn bags 
 
 The [erasure study](SHARED_DENSE_ERASURE.md) trained one network on simulated removals across all five products. It recovered all 13 missing-divider photos that the standalone pushpin counter missed. Mean logical Dice on pushpins rose from 67.534 / 67.314% to 79.212 / 78.408% after alignment and erasure review. A brightness check recovered the same photos with less accurate outlines. Transfer to other products remains weak. The main inspector stayed unchanged.
 
+The [compartment study](SHARED_DENSE_COMPARTMENT.md) learned where whole parts belong and practiced predicting the missing ends of healthy parts. Standalone pushpin logical Dice rose to 92.322 / 91.800%. Both runs kept all 91 logical hits and cleared both healthy alarms. Physical hits rose to 21 / 22 of 81. Structural Dice remains low at 33.910 / 33.758%. The main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
