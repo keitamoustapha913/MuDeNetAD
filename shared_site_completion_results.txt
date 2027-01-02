@@ -1,0 +1,48 @@
+juice_bottle 1 86 53 0
+breakfast_box 2 90 53 0
+screw_bag 3 34 13 0
+pushpins 15 96 69 1
+pushpins coverage 32867 10077 14984 0 23 17
+pushpins 42 prediction 104 1440 1035 208 0.24483 0.17884
+pushpins 42 mean1_raw 0.061 14 4.766 25 0.249 138 10.557
+pushpins 42 mean1 0.000 0 0.451 1 0.007 1 0.240
+pushpins 42 mean4_raw 0.065 15 4.666 24 0.247 138 10.304
+pushpins 42 mean4 0.000 0 0.451 1 0.007 1 0.240
+pushpins 42 neural1_raw 0.028 12 8.518 32 0.231 129 18.021
+pushpins 42 neural1 0.000 0 0.944 2 0.015 0 1.154
+pushpins 42 neural4_raw 0.030 11 8.871 37 0.247 136 19.214
+pushpins 42 neural4 0.000 0 1.661 3 0.027 0 1.970
+pushpins 42 mean_either_raw 0.065 15 4.666 24 0.247 138 10.304
+pushpins 42 mean_either 0.000 0 0.451 1 0.007 1 0.240
+pushpins 42 neural_either_raw 0.031 12 8.874 37 0.247 136 19.214
+pushpins 42 neural_either 0.000 0 0.274 1 0.004 0 0.161
+pushpins 42 mean_half_raw 0.075 15 3.719 21 0.218 138 7.850
+pushpins 42 mean_half 0.000 0 0.451 1 0.007 1 0.240
+pushpins 42 neural_half_raw 0.032 10 5.542 21 0.156 122 10.905
+pushpins 42 neural_half 0.000 0 0.273 1 0.004 1 0.161
+pushpins 42 mean_contrast_raw 0.060 17 5.986 32 0.281 138 12.680
+pushpins 42 mean_contrast 0.000 0 0.000 0 0.000 0 0.000
+pushpins 42 neural_contrast_raw 0.017 11 8.709 31 0.213 107 15.950
+pushpins 42 neural_contrast 0.000 0 0.000 0 0.000 0 0.000
+pushpins 7 prediction 104 1440 1035 208 0.24483 0.17971
+pushpins 7 mean1_raw 0.061 14 4.766 25 0.249 138 10.557
+pushpins 7 mean1 0.000 0 0.451 1 0.007 1 0.240
+pushpins 7 mean4_raw 0.065 15 4.666 24 0.247 138 10.304
+pushpins 7 mean4 0.000 0 0.451 1 0.007 1 0.240
+pushpins 7 neural1_raw 0.035 12 8.254 31 0.234 126 17.531
+pushpins 7 neural1 0.000 0 1.101 2 0.018 0 1.235
+pushpins 7 neural4_raw 0.028 11 8.543 34 0.238 137 18.497
+pushpins 7 neural4 0.000 0 2.017 4 0.033 0 2.246
+pushpins 7 mean_either_raw 0.065 15 4.666 24 0.247 138 10.304
+pushpins 7 mean_either 0.000 0 0.451 1 0.007 1 0.240
+pushpins 7 neural_either_raw 0.035 12 8.686 35 0.248 137 18.691
+pushpins 7 neural_either 0.000 0 0.440 1 0.007 0 0.244
+pushpins 7 mean_half_raw 0.075 15 3.719 21 0.218 138 7.850
+pushpins 7 mean_half 0.000 0 0.451 1 0.007 1 0.240
+pushpins 7 neural_half_raw 0.031 10 5.782 21 0.160 119 11.118
+pushpins 7 neural_half 0.000 0 0.439 1 0.007 1 0.244
+pushpins 7 mean_contrast_raw 0.060 17 5.986 32 0.281 138 12.680
+pushpins 7 mean_contrast 0.000 0 0.000 0 0.000 0 0.000
+pushpins 7 neural_contrast_raw 0.018 10 8.833 31 0.218 106 16.048
+pushpins 7 neural_contrast 0.000 0 0.000 0 0.000 0 0.000
+splicing_connectors 1 68 40 0

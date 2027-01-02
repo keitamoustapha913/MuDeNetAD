@@ -35,6 +35,8 @@ A photo escapes the miss count if even one highlighted pixel is correct. The str
 
 ### Experiments toward learning more of the inspection rules
 
+The [exterior prediction study](SHARED_SITE_COMPLETION.md) learned where bright features extend beyond colored parts. Compared with an average template, neural predictions increased uncalibrated structural hits from 24 to 37 / 34 pushpin trays. Calibration reduced this to 3 / 4 of 81, with no healthy alarms. This remains separate from the shared inspector.
+
 The [background experiment](SHARED_SITE_BACKGROUND.md) showed that the original brightness model detected only 5 / 11 of 1,035 simulated vacancies when the surrounding photo stayed intact. Preserving background during training restored experimental pushpin logical Dice to 85.20 / 85.04% on real trays. Physical damage remains poorly localized. The shared inspector is unchanged.
 
 The [brightness comparison](SHARED_SITE_DETAIL.md) improved simulated cut outlines but reduced real pushpin logical Dice from about 85% to 17–18% when the network saw fine brightness across each position. Restricting brightness to the foreground restored logical performance without a consistent structural gain. The shared inspector remains unchanged.
