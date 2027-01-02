@@ -1,0 +1,9 @@
+7 juice_bottle unchanged 85.411 118 85.819 88 85.544 6
+7 breakfast_box prior 84.730 78 87.268 52 85.375 3 44.562 5 75.039
+7 breakfast_box add 84.831 78 87.268 52 85.452 3 44.562 5 76.024
+7 breakfast_box local 85.362 78 87.268 52 85.861 3 44.562 5 76.520
+7 breakfast_box area 84.764 79 80.081 53 84.806 5 44.574 5 77.681
+7 breakfast_box joint 86.336 79 87.268 52 86.602 3 44.562 5 77.681
+7 screw_bag unchanged 91.540 122 85.218 73 91.416 1
+7 pushpins unchanged 86.828 91 85.272 81 86.804 0
+7 splicing_connectors unchanged 87.378 102 86.305 55 87.319 0

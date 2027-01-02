@@ -19,7 +19,7 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 The shared inspector learns from healthy photos and uses hand-designed checks. Benchmark failures guided development. Generalization to unfamiliar products remains unproven. The earlier hybrid inspector below is a separate comparison.
 
-The [patch detector](SHARED_SURFACE_SWAP.md) learned by pasting small patches from healthy photos onto automatically discovered items. It found three additional damaged breakfast boxes in each run, with no new false alarms. The [warning classifier](SHARED_SURFACE_RANK.md) learned to recognize the shape and strength of warnings from simulated damage. It found one additional damaged box per run without increasing healthy alarms. The [latest outline study](SHARED_SURFACE_EXTENT.md) used simulated damage to learn how much of each warning to highlight. Only breakfast boxes qualified for these checks.
+The [patch detector](SHARED_SURFACE_SWAP.md) learned by pasting small patches from healthy photos onto automatically discovered items. It found three additional damaged breakfast boxes in each run, with no new false alarms. The [warning classifier](SHARED_SURFACE_RANK.md) learned to recognize the shape and strength of warnings from simulated damage. It found one additional damaged box per run without increasing healthy alarms. The [outline study](SHARED_SURFACE_EXTENT.md) used simulated damage to learn how much of each warning to highlight. The [latest material and inventory check](SHARED_SURFACE_ORIGIN.md) learned to recognize food from another compartment and measured how much space familiar items occupied. It recovered three and one logical misses, reaching 79 of 83 in both runs. Only breakfast boxes qualified for these checks.
 
 ### What that means for each product
 
@@ -294,7 +294,7 @@ Each pair shows seeds 42 and 7. All five products exceeded 80% logical, 85% stru
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 86.141 / 85.411% | 86.327 / 85.819% | 86.191 / 85.544% |
-| Breakfast box | 86.107 / 84.730% | 87.883 / 87.268% | 86.541 / 85.375% |
+| Breakfast box | 87.805 / 86.336% | 87.883 / 87.268% | 87.837 / 86.602% |
 | Screw bag | 92.460 / 91.540% | 85.139 / 85.218% | 92.319 / 91.416% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
 | Splicing connectors | 87.385 / 87.378% | 86.337 / 86.305% | 87.327 / 87.319% |
@@ -306,12 +306,12 @@ Each entry counts photos with at least one correctly highlighted pixel in runs 4
 | Product | Logical hits | Physical damage hits | False alarms |
 |---|---:|---:|---:|
 | Juice bottle | 120 / 118 of 142 | 89 / 88 of 94 | 6 / 6 of 94 |
-| Breakfast box | 76 / 78 of 83 | 61 / 52 of 90 | 1 / 3 of 102 |
+| Breakfast box | 79 / 79 of 83 | 61 / 52 of 90 | 1 / 3 of 102 |
 | Screw bag | 128 / 122 of 137 | 73 / 73 of 82 | 1 / 1 of 122 |
 | Pushpins | 91 / 91 of 91 | 81 / 81 of 81 | 0 / 0 of 138 |
 | Splicing connectors | 103 / 102 of 108 | 56 / 55 of 85 | 0 / 0 of 119 |
 
-Breakfast boxes show why both measures matter. The inspector exceeded 85% structural Dice in both runs while missing every damaged pixel in 29 and 38 of the 90 photos. The [warning classifier and outline check](SHARED_SURFACE_RANK.md) raised mean Dice per damaged photo from 50.117 / 43.477% to 50.649 / 43.752%. Each run recovered a different photo. The [learned outline](SHARED_SURFACE_EXTENT.md) then raised mean Dice to 51.080 / 44.562% with unchanged hit counts. Logical Dice fell by 0.016 percentage points in the second run. A simpler calibrated rule performed similarly.
+Breakfast boxes show why both measures matter. The inspector exceeded 85% structural Dice in both runs while missing every damaged pixel in 29 and 38 of the 90 photos. The [warning classifier and outline check](SHARED_SURFACE_RANK.md) raised mean Dice per damaged photo from 50.117 / 43.477% to 50.649 / 43.752%. Each run recovered a different photo. The [learned outline](SHARED_SURFACE_EXTENT.md) then raised mean Dice to 51.080 / 44.562% with unchanged hit counts. Logical Dice fell by 0.016 percentage points in the second run. A simpler calibrated rule performed similarly. The subsequent [material and inventory check](SHARED_SURFACE_ORIGIN.md) raised mean logical Dice per photo from 76.229 / 75.039% to 79.704 / 77.681%. One large defect accounted for more than half of the pooled logical gain in each run.
 
 These pooled results give more weight to large defects. The detector still missed 5 / 6 of 94 damaged bottles. It also relies on engineered rules for finding candidate regions and combining predictions. Blind generalization remains unproven.
 
