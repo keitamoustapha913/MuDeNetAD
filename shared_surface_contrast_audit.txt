@@ -1,0 +1,2 @@
+breakfast_box 42 reserved 255 context 10 opposing 1 joint 0
+breakfast_box 7 reserved 255 context 7 opposing 1 joint 0
