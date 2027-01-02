@@ -20,7 +20,7 @@ from .shared_site_shuffle_report import evaluate as previous
 from .shared_texture_consistency_report import add
 
 
-def evaluate(root, cache=None):
+def evaluate(root, cache=None, collect=None):
     group = dataset(root)
     if group is None:
         return
@@ -124,6 +124,8 @@ def evaluate(root, cache=None):
                             masks[i], flip[i], region, items[i][-1], truth.shape
                         )
                 outputs[name] = prior | extra
+            if collect is not None:
+                collect(seed, p, outputs["combined_body_strict"])
             add(rows, label, truth, outputs)
         for name, group in rows.items():
             damage = [
