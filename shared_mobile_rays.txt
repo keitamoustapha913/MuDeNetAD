@@ -1,0 +1,14 @@
+screw_bag 42 examples 490 validation 4 0
+screw_bag 42 prior 92.356 123 0.875 9 85.360 1 64.490
+screw_bag 42 open 92.299 133 0.900 10 85.307 9 67.947
+screw_bag 42 confident 92.376 131 0.873 9 85.376 1 67.350
+screw_bag 42 replace 90.158 127 0.867 9 83.189 1 65.380
+screw_bag 7 examples 484 validation 1 0
+screw_bag 7 prior 89.361 121 0.752 10 81.168 5 62.229
+screw_bag 7 open 89.425 133 0.818 11 81.229 7 67.919
+screw_bag 7 confident 89.443 132 0.820 11 81.243 5 67.444
+screw_bag 7 replace 85.108 130 0.792 11 77.004 5 66.253
+breakfast_box inactive
+juice_bottle inactive
+pushpins inactive
+splicing_connectors inactive

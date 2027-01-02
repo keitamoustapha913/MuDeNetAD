@@ -18,7 +18,7 @@ from .shared_mobile_templates_report import gray
 from .shared_texture_consistency_report import add
 
 
-def study(search, images, n, m, seeds):
+def fitted(search, images, n, m, seeds):
     p, _ = search.observe(images)
     space = Space.learn(search, images[:n], p[:n])
     rows = [
@@ -34,6 +34,11 @@ def study(search, images, n, m, seeds):
         extra = Extra.learn(pairs, space, images[:n], rows[:n], int(title))
         if extra is None:
             continue
+        yield title, baseline, pairs, extra, rows
+
+
+def study(search, images, n, m, seeds):
+    for title, baseline, pairs, extra, rows in fitted(search, images, n, m, seeds):
         choices = [extra.options(im) for im in images[n:]]
         masks = []
         for old, opts, image, row in zip(

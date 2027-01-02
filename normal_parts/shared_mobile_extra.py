@@ -37,11 +37,12 @@ def views(image, points, r):
     )
 
 
-def targets(model, image, row, points):
+def alignments(model, image, row, points):
     """Match the two earlier region estimates to two distinct brightness peaks."""
     if len(points) < 2:
         return None
     ids = []
+    headings = []
     for length in model.sizes:
         near = [v for v in row if abs(v[0] - length) <= max(1, model.radius // 4)]
         if not near:
@@ -59,7 +60,13 @@ def targets(model, image, row, points):
         if distances.min() >= round(model.radius * 0.6):
             return None
         ids.append(distances.argmin())
-    return ids if len(set(ids)) == 2 else None
+        headings.append((a + 180 * flip[j]) % 360)
+    return (ids, headings) if len(set(ids)) == 2 else None
+
+
+def targets(model, image, row, points):
+    matched = alignments(model, image, row, points)
+    return None if matched is None else matched[0]
 
 
 @torch.random.fork_rng(devices=[])
@@ -187,10 +194,10 @@ class Extra:
             len(bank),
         )
 
-    def options(self, image):
+    def candidates(self, image):
         points = maxima(image, self.space)
-        if len(points) < 3:
-            return {}
+        if not len(points):
+            return points, np.empty(0)
         x = (
             torch.tensor(views(image, points, self.space.radius), dtype=torch.float32)
             / 128
@@ -203,6 +210,12 @@ class Extra:
             .mean(0)
             .numpy()
         )
+        return points, score
+
+    def options(self, image):
+        points, score = self.candidates(image)
+        if len(points) < 3:
+            return {}
         ids = np.argsort(-score)[:3]
         if score[ids].min() <= 0:
             return {}

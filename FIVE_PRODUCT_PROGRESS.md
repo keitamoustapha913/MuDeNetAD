@@ -137,6 +137,8 @@ The [paired length study](SHARED_MOBILE_LENGTHS.md) found two recurring lengths 
 
 The [extra part study](SHARED_MOBILE_EXTRA.md) trained a convolutional network to find a third elongated item in bags. Checking the three matches against healthy examples raised logical hits in the standalone experiment to 123 / 121 of 137 without adding healthy alarms. Mean logical Dice reached 64.490 / 62.229%. The main inspector stayed unchanged.
 
+The [directional coverage study](SHARED_MOBILE_RAYS.md) trained a network to follow a part from its visible end. Filling empty predictions with confident warnings raised logical hits in the standalone bag experiment to 131 / 132 of 137 without adding healthy alarms. Mean logical Dice reached 67.350 / 67.444%. The main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
