@@ -421,6 +421,8 @@ The [material mixture study](SHARED_PATCH_MATERIAL.md) learned how much of each 
 
 The [reference choice study](SHARED_PATCH_RELEVANCE.md) found that changing the allowed variation alone lost all logical connector hits. Using only the group mean found six per run. A separate rule that requires improvement at all four scales on healthy photos kept the bottle gains and restored 4 / 5 logical connector hits in the mixture network. Combined with color, the five-product experiment reached 177 / 182 logical and 160 / 166 physical hits. It flagged 35 / 27 healthy photos, and connector structural Dice fell.
 
+The [joint evaluation](SHARED_PATCH_JOINT.md) integrated the learned inventory check with color and material inspection. Only screw bags qualified for inventory checks. Giving color priority raised five-product logical hits from 177 / 182 to 265 / 266, with three more healthy alarms per run. Screw bag logical Dice reached 85.431 / 85.470% and combined Dice reached 81.469 / 82.422%. Structural Dice fell to 13.641 / 16.998%. Three / two whole-bag warnings accounted for 73.61 / 66.89% of the false positive pixels in the structural evaluation.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
