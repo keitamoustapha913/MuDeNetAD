@@ -15,7 +15,7 @@ We tested 1,568 photographs. There were 575 good products, 561 with logical prob
 
 ## Latest results for the shared inspector
 
-**All 15 pooled Dice targets were met in both runs.** The [latest results and photo counts](#shared-inspector-results) show how often the inspector actually found a defect. Both runs found part of every pushpin defect, yet missed 9 and 10 of 85 damaged connectors. Large defects contribute more pixels to the scores.
+**All 15 pooled Dice targets were met in both runs.** The [latest results and photo counts](#shared-inspector-results) show how often the inspector actually found a defect. Both runs found part of every pushpin defect, yet missed the same 4 of 85 damaged connectors. Large defects contribute more pixels to the scores.
 
 The shared inspector learns from healthy photos and uses hand-designed checks. Benchmark failures guided development. Generalization to unfamiliar products remains unproven. The earlier hybrid inspector below is a separate comparison.
 
@@ -51,6 +51,8 @@ The [learned gap alarm](SHARED_GAP_TRIGGER.md) found 72 and 78 additional simula
 
 The [housing study](SHARED_HOUSING.md) aligned the two ends of each connector with healthy examples of the same size. It found 11 more damaged connectors per run without flagging any of the 119 healthy connectors. A network trained on simulated marks improved the average outline. The smallest remaining defects include marks along wires.
 
+The [wire surface study](SHARED_STRAND.md) followed the curve of each wire and trained a network on simulated marks. Both runs recovered five missed surface defects. A statistical check recovered one additional break in the second run. Neither run flagged any of the 119 healthy connectors. The four remaining misses involve housing damage and foreign objects.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
@@ -61,7 +63,7 @@ The [housing study](SHARED_HOUSING.md) aligned the two ends of each connector wi
 | Breakfast box [42](shared_gap_extent_42.txt) / [7](shared_gap_extent_7.txt) | 83.369 / 81.299% | 61.529 / 58.307% |
 | Screw bag [42](shared_repeat_pose_42.txt) / [7](shared_repeat_pose_7.txt) | 83.068 / 81.019% | 72.395 / 71.891% |
 | Pushpins [42](shared_curvature_42.txt) / [7](shared_curvature_7.txt) | 83.500 / 83.630% | 80.242 / 80.441% |
-| Splicing connectors [42](shared_housing_42.txt) / [7](shared_housing_7.txt) | 82.682 / 82.679% | 67.098 / 65.880% |
+| Splicing connectors [42](shared_strand_42.txt) / [7](shared_strand_7.txt) | 82.682 / 82.679% | 71.310 / 71.138% |
 
 ### What that means for each product
 
@@ -73,7 +75,7 @@ Imagine drawing around a defect with a marker. Dice measures how closely the dra
 | Breakfast boxes | Is each food in the right compartment, and is anything unusual mixed in? | 16–20 of 90 |
 | Screw bags | Are the right kinds and lengths of parts present in the right quantities? | 9 of 82 |
 | Pushpins | Are the pins in their expected places, and do they look intact? | 0 of 81 |
-| Splicing connectors | Are the wires arranged correctly, and are there gaps or damage? | 9–10 of 85 |
+| Splicing connectors | Are the wires arranged correctly, and are there gaps or damage? | 4 of 85 |
 
 A photo escapes the miss count if even one highlighted pixel is correct. The strongest evidence of consistency comes from pushpins, where both runs also found part of all 91 logical defects. Smaller physical defects in breakfast boxes and connectors still need attention.
 
@@ -331,7 +333,7 @@ The [corner study](SHARED_CORNER.md) extended two incomplete tear outlines to ne
 
 ### Shared inspector results
 
-Each pair shows seeds 42 and 7. All five products exceeded 80% logical, 85% structural and 80% combined Dice. The smallest structural margins were 0.065 percentage points for pushpins and 0.139 for screw bags. The [surface network](SHARED_SCARS.md) learned simulated damage on 288 automatically located items. It recovered four and two previously missed breakfast boxes without adding healthy alarms. The [spatial support experiment](SHARED_DEPTH.md) replaced fixed circular weighting with a learned depth estimate and calibrated the outline using artificial damage. A median depth estimate performed just as well. The [group-specific comparison](SHARED_EXPERTS.md) recovered one more damaged box per run, on different photos. It also found part of a logical defect in the first run. The [independent endpoint study](SHARED_SHORTFALL.md) measured each shaft before using the pair relationship. It recovered 19 and 15 logical screw bag misses without adding healthy alarms. Mean logical Dice per bag rose from 58.996 / 59.814% to 67.668 / 66.476%. The [shaft pairing study](SHARED_PAIRING.md) learned which terminal appearances occur together. It recovered nine and seven more logical defects, raising mean logical Dice per bag to 73.385 / 70.724%. The [wire interruption study](SHARED_BREAKS.md) recovered 12 logical connector defects in each run and 10 and 9 physical defects. The [thin object study](SHARED_FILAMENTS.md) recovered three damaged breakfast boxes in the first run and one in the second. The [surface patch study](SHARED_SURFACE_SWAP.md) recovered three more damaged boxes per run without adding healthy alarms. The latest evaluation refit the connector housing checks and outline network using saved prior masks and retained archived scores for the four other products after checking eligibility on healthy examples. The label and fill checks together raised mean logical Dice per bottle from 71.985 / 70.737% to 84.708 / 84.766%.
+Each pair shows seeds 42 and 7. All five products exceeded 80% logical, 85% structural and 80% combined Dice. The smallest structural margins were 0.065 percentage points for pushpins and 0.139 for screw bags. The [surface network](SHARED_SCARS.md) learned simulated damage on 288 automatically located items. It recovered four and two previously missed breakfast boxes without adding healthy alarms. The [spatial support experiment](SHARED_DEPTH.md) replaced fixed circular weighting with a learned depth estimate and calibrated the outline using artificial damage. A median depth estimate performed just as well. The [group-specific comparison](SHARED_EXPERTS.md) recovered one more damaged box per run, on different photos. It also found part of a logical defect in the first run. The [independent endpoint study](SHARED_SHORTFALL.md) measured each shaft before using the pair relationship. It recovered 19 and 15 logical screw bag misses without adding healthy alarms. Mean logical Dice per bag rose from 58.996 / 59.814% to 67.668 / 66.476%. The [shaft pairing study](SHARED_PAIRING.md) learned which terminal appearances occur together. It recovered nine and seven more logical defects, raising mean logical Dice per bag to 73.385 / 70.724%. The [wire interruption study](SHARED_BREAKS.md) recovered 12 logical connector defects in each run and 10 and 9 physical defects. The [thin object study](SHARED_FILAMENTS.md) recovered three damaged breakfast boxes in the first run and one in the second. The [surface patch study](SHARED_SURFACE_SWAP.md) recovered three more damaged boxes per run without adding healthy alarms. The latest evaluation refit the connector attachment and wire surface models using saved prior masks and retained archived scores for the four other products after checking eligibility on healthy examples. The label and fill checks together raised mean logical Dice per bottle from 71.985 / 70.737% to 84.708 / 84.766%.
 
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
@@ -339,7 +341,7 @@ Each pair shows seeds 42 and 7. All five products exceeded 80% logical, 85% stru
 | Breakfast box | 88.813 / 87.310% | 88.515 / 88.062% | 88.757 / 87.534% |
 | Screw bag | 93.020 / 92.059% | 85.139 / 85.218% | 92.868 / 91.926% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
-| Splicing connectors | 92.495 / 92.504% | 87.342 / 87.394% | 92.216 / 92.228% |
+| Splicing connectors | 92.495 / 92.504% | 87.407 / 87.537% | 92.219 / 92.235% |
 
 ### How often did the newer inspector find any part of the defect?
 
@@ -351,7 +353,7 @@ Each entry counts photos with at least one correctly highlighted pixel in runs 4
 | Breakfast box | 83 / 83 of 83 | 74 / 70 of 90 | 1 / 3 of 102 |
 | Screw bag | 134 / 130 of 137 | 73 / 73 of 82 | 1 / 1 of 122 |
 | Pushpins | 91 / 91 of 91 | 81 / 81 of 81 | 0 / 0 of 138 |
-| Splicing connectors | 108 / 108 of 108 | 76 / 75 of 85 | 0 / 0 of 119 |
+| Splicing connectors | 108 / 108 of 108 | 81 / 81 of 85 | 0 / 0 of 119 |
 
 Breakfast boxes show why both measures matter. The inspector exceeded 85% structural Dice in both runs while missing every damaged pixel in 16 and 20 of the 90 photos. The [warning classifier and outline check](SHARED_SURFACE_RANK.md) raised mean Dice per damaged photo from 50.117 / 43.477% to 50.649 / 43.752%. Each run recovered a different photo. The [learned outline](SHARED_SURFACE_EXTENT.md) then raised mean Dice to 51.080 / 44.562% with unchanged hit counts. Logical Dice fell by 0.016 percentage points in the second run. A simpler calibrated rule performed similarly. The subsequent [material and inventory check](SHARED_SURFACE_ORIGIN.md) raised mean logical Dice per photo from 76.229 / 75.039% to 79.704 / 77.681%. One large defect accounted for more than half of the pooled logical gain in each run.
 

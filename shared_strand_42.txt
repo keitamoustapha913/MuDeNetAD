@@ -1,0 +1,10 @@
+42 juice_bottle unchanged 86.864 142 86.327 89 86.822 6
+42 breakfast_box unchanged 88.813 83 88.515 74 88.757 1
+42 screw_bag unchanged 93.020 134 85.139 73 92.868 1
+42 pushpins unchanged 86.732 91 85.065 81 86.708 0
+42 splicing_connectors prior 92.495 108 87.342 76 92.216 0 67.098 0 82.682
+42 splicing_connectors pooled 92.495 108 87.394 79 92.219 0 69.515 0 82.682
+42 splicing_connectors grouped 92.491 108 87.310 81 92.214 3 70.948 0 82.682
+42 splicing_connectors zero 92.495 108 87.407 81 92.219 0 71.310 0 82.682
+42 splicing_connectors calibrated 92.495 108 87.425 81 92.220 0 71.235 0 82.682
+42 splicing_connectors joint 92.495 108 87.407 81 92.219 0 71.310 0 82.682
