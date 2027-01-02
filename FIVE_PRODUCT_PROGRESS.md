@@ -403,6 +403,8 @@ The [shared counter experiment](SHARED_PATCH_COUNTER.md) compared a neural netwo
 
 The [many-patch matcher](SHARED_PATCH_QUERIES.md) trained a network to recognize transformed copies of healthy patches. With screw bags excluded from encoder training, a classifier fitted on healthy bag features counted correctly on 58 / 57 of 60 validation photos. Adjusting the shortage threshold gave 24 / 26 logical hits of 137. A pixel classifier found 25 / 25. Only bags qualified, and the main inspector stayed unchanged.
 
+The [identity study](SHARED_PATCH_IDENTITIES.md) learned a two-and-two inventory from healthy bags. Using intact groups to train the classifier raised logical hits from 26 / 25 to 50 / 48 of 137 with the shared encoder. Shuffling the groups gave 26 / 26. Healthy alarms rose from 2 / 0 to 5 / 2 with intact training. Only bags qualified, and the main inspector stayed unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
