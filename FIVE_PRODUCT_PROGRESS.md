@@ -143,6 +143,8 @@ The [tip alignment experiment](SHARED_MOBILE_ALIGNMENT.md) compared the neural d
 
 The [simulated damage study](SHARED_MOBILE_DAMAGE.md) taught a network to recognize partially erased parts. The standalone bag experiment found five more damaged bags in each run without adding healthy alarms. It still found only 14 / 16 of 82, compared with 78 in both runs for the main inspector. The main inspector stayed unchanged.
 
+The [part visibility study](SHARED_MOBILE_VISIBILITY.md) adjusted for lighting on each moving part and checked where surface detail disappeared. In each run eight damaged bag outlines improved, including two new detections. No physical outline worsened. The standalone experiment still missed 66 / 64 of 82 damaged bags. The main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
