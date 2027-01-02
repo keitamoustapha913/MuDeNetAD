@@ -35,6 +35,8 @@ A photo escapes the miss count if even one highlighted pixel is correct. The str
 
 ### Experiments toward learning more of the inspection rules
 
+The [shuffled silhouette study](SHARED_SITE_SHUFFLE.md) trained a network to distinguish intact objects from pictures cut into strips and rearranged. With a check against the usual object count, it matched the hand-designed shape rule pixel for pixel on all 310 pushpin trays in both runs. It retained the same misses. Only pushpins qualified for this experiment.
+
 The [shape study](SHARED_SITE_SOLIDITY.md) separated foreign objects from healthy pins on four trays. Checking for an extra object before comparing outlines raised experimental pushpin structural Dice from 63.538 / 60.467% to 66.200 / 62.789%. It found no additional damaged trays. The shared inspector remains unchanged.
 
 The [border study](SHARED_SITE_GROWTH.md) learned to distinguish a separate object from a partial color change using healthy component examples. Following connected pixels without bridging gaps raised experimental pushpin structural Dice from 51.227 / 50.020% to 63.538 / 60.467%. It kept the same 59 / 63 structural hits and two healthy alarms per run. The shared inspector remains unchanged.

@@ -71,6 +71,10 @@ def evaluate(root, cache=None):
                     "surplus": extra if extra.any() else prior,
                 },
             )
+    summarize(root, rows)
+
+
+def summarize(root, rows):
     for seed, values in rows.items():
         for name, group in values.items():
             damage = [
