@@ -29,7 +29,7 @@ def changed(prefix, group, baseline, methods):
             yield f"{prefix} changed {method} {label} {len(changes)} {changes.count((True, False))} {changes.count((False, True))}"
 
 
-def evaluate(root, completion=None, body=None, local=None):
+def evaluate(root, completion=None, body=None, local=None, link=None):
     train = sorted(root.glob("train/good/*.png"))[:96]
     valid = sorted(root.glob("validation/good/*.png"))
     images = [read(path) for path in train + valid]
@@ -54,6 +54,7 @@ def evaluate(root, completion=None, body=None, local=None):
     extra = {}
     texture = {}
     sections = {}
+    paths_by_seed = {}
     for seed in rows:
         if completion:
             extra[seed] = completion(xs[:n], cut, k, seed)
@@ -73,6 +74,11 @@ def evaluate(root, completion=None, body=None, local=None):
             yield f"{root.name} net{seed} spacing {section.step} {getattr(section, 'matches', None)} {getattr(section, 'border', None)}"
             for name, limit in section.limits.items():
                 yield f"{root.name} net{seed} limit {name} {limit:.5f} validation_mae {section.errors[name]:.5f}"
+        if link:
+            links = link(images, healthy, n, cut, seed)
+            paths_by_seed[seed] = links
+            for method, check in links.checks.items():
+                yield f"{root.name} net{seed} calibration {method} {links.width:.4f} {links.gap} {check.minimum:.5f} {check.limit:.5f}"
         models[seed] = {"geometry": Inspector(healthy)}
         for name in ("shuffled", "learned"):
             pred = learn(healthy[:n], seed, name == "shuffled")
@@ -142,6 +148,14 @@ def evaluate(root, completion=None, body=None, local=None):
                             if proposal is not None and proposal.any()
                             else outputs["neural_body"]
                         )
+                if link:
+                    prior_map = outputs.get("average_row", outputs["neural_body"])
+                    for name, proposal in paths_by_seed[seed].locate(im, p).items():
+                        outputs[name] = (
+                            resize(proposal, shape)
+                            if proposal is not None
+                            else prior_map
+                        )
                 add(rows[seed], label, truth, outputs)
     for seed, group in rows.items():
         prefix = f"{root.name} net{seed}"
@@ -170,6 +184,20 @@ def evaluate(root, completion=None, body=None, local=None):
             ):
                 raise ValueError("Body baseline drift")
             yield from changed(prefix, group, "neural_body", sections[seed].limits)
+        if link:
+            previous = Path("shared_part_rows_results.txt").read_text().splitlines()
+            baseline = "average_row" if "average_row" in group else "neural_body"
+            if (
+                next(line for line in lines if line.startswith(f"{prefix} {baseline} "))
+                not in previous
+            ):
+                raise ValueError("Section baseline drift")
+            yield from changed(
+                prefix,
+                group,
+                baseline,
+                ["gaps", *paths_by_seed[seed].checks, "continuous"],
+            )
         yield from lines
         for method, records in group.items():
             avg = np.mean(

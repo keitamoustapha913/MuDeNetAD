@@ -75,6 +75,8 @@ The [texture experiment](SHARED_TEXTURE_BODY.md) learned to recognize the rest o
 
 The [repeated section experiment](SHARED_PART_ROWS.md) found a 15-pixel spacing inside healthy connector parts in both runs. Comparing each section with its training average recovered 11 / 12 physical misses and raised standalone structural Dice to 59.665 / 58.661%, with 0 / 1 healthy alarms. Predicting from the opposite section improved healthy prediction error but gave weaker pooled localization. The main inspector is unchanged.
 
+The [connection experiment](SHARED_LINK_TRACE.md) learned to follow a wire from grayscale texture and checked for local gaps. Standalone connector logical hits rose from 84 to 92 of 108 in both runs. Physical hits rose from 33 / 34 to 38 / 40 of 85 and structural Dice reached 75.370 / 73.657%, with no extra healthy alarms. Most of the pooled improvement came from better outlines. The main inspector is unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
