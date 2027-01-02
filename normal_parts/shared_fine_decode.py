@@ -67,24 +67,27 @@ class Detail:
         return torch.from_numpy(np.dstack([fine, c, c - c.max()]))
 
 
-def fit(detail, images, truth, context, seed):
+def fit(detail, images, truth, context, seed, *, sample_indices=None):
     rng = np.random.default_rng(seed)
     xs = []
     ys = []
     for im, mask, c in zip(images, truth, context):
         x = detail.inputs(im, c).reshape(-1, 23)
-        idx = np.concatenate(
-            [
-                rng.choice(np.flatnonzero(mask), 256),
-                rng.choice(np.flatnonzero(~mask), 768),
-            ]
-        )
+        if sample_indices is None:
+            idx = np.concatenate(
+                [
+                    rng.choice(np.flatnonzero(mask), 256),
+                    rng.choice(np.flatnonzero(~mask), 768),
+                ]
+            )
+        else:
+            idx = sample_indices(mask, x, rng)
         xs.append(x[idx])
         ys.append(mask.ravel()[idx])
     data = torch.cat(xs)
     y = torch.from_numpy(np.concatenate(ys)).float()
     models = {}
-    for name in ("detail", "joint"):
+    for name in ("detail", "joint") if sample_indices is None else ("joint",):
         with torch.random.fork_rng():
             torch.manual_seed(seed)
             net = nn.Sequential(nn.Linear(23, 24), nn.SiLU(), nn.Linear(24, 1))

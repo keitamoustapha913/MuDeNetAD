@@ -35,6 +35,8 @@ A photo escapes the miss count if even one highlighted pixel is correct. The str
 
 ### Experiments toward learning more of the inspection rules
 
+The [pixel error audit](SHARED_FINE_MARGIN.md) found that the experimental photo alarm excludes enough defect pixels to put 10 / 11 of the 15 targets out of reach, even with perfect outlines on alerted photos. Harder healthy examples helped some structural outlines but reduced recall. These limits apply only to the experimental branch.
+
 The [192 by 192 decoder](SHARED_FINE_DECODE.md) combines learned coarse context with fine image measurements. With the earlier alarm it reached 138 / 140 damaged photos compared with 116 / 118 originally. Averaging the same fine logits back to 24 by 24 changed pooled structural Dice by less than 0.6 percentage points on every product. Accurate boundaries remain unresolved.
 
 The [outline and resolution study](SHARED_PATCH_CONTOUR.md) found a hard limit on the experimental grid. Even perfect selection of whole cells at 24 by 24 cannot reach 85% structural Dice on pushpins, screw bags or connectors. Of four sizes tested, 192 by 192 was the first with enough resolution for all five. These are theoretical limits, separate from measured predictions.

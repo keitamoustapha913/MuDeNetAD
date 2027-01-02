@@ -1,0 +1,180 @@
+juice_bottle net42 joint_prior 57.589 98 54.849 41 57.420 3 25.415
+juice_bottle net42 joint_prior_cal 35.142 97 39.823 41 35.795 3 23.831
+juice_bottle net42 boundary 46.727 98 42.057 41 46.255 3 22.611
+juice_bottle net42 boundary_cal 16.111 93 13.848 37 15.824 3 13.961
+juice_bottle net42 mined 45.667 98 37.020 41 44.596 3 23.536
+juice_bottle net42 mined_cal 35.835 98 25.748 41 34.582 3 19.591
+juice_bottle net42 joint_prior logical_anomalies 3291084 1607522 657848 26246 1118661 70.148 48.845
+juice_bottle net42 joint_prior structural_anomalies 493257 261839 173429 26246 100931 56.735 53.084
+juice_bottle net42 joint_prior_cal logical_anomalies 3291084 708038 28307 2166 1118661 95.874 21.514
+juice_bottle net42 joint_prior_cal structural_anomalies 493257 126371 12868 2166 100931 89.368 25.620
+juice_bottle net42 boundary logical_anomalies 3291084 1105348 312702 21990 1118661 76.758 33.586
+juice_bottle net42 boundary structural_anomalies 493257 162608 95422 21990 100931 58.070 32.966
+juice_bottle net42 boundary_cal logical_anomalies 3291084 288942 5089 1779 1118661 97.678 8.780
+juice_bottle net42 boundary_cal structural_anomalies 493257 37086 3485 1779 100931 87.570 7.519
+juice_bottle net42 mined logical_anomalies 3291084 1001448 88235 5070 1118661 91.477 30.429
+juice_bottle net42 mined structural_anomalies 493257 120302 31305 5070 100931 76.783 24.389
+juice_bottle net42 mined_cal logical_anomalies 3291084 723806 22963 1849 1118661 96.686 21.993
+juice_bottle net42 mined_cal structural_anomalies 493257 74673 10261 1849 100931 86.046 15.139
+juice_bottle net7 joint_prior 60.061 106 53.480 51 59.577 6 28.993
+juice_bottle net7 joint_prior_cal 35.749 104 33.428 49 35.477 6 25.198
+juice_bottle net7 boundary 47.799 105 43.145 51 47.409 6 28.353
+juice_bottle net7 boundary_cal 22.806 103 17.973 43 22.202 6 18.114
+juice_bottle net7 mined 47.338 105 39.308 51 46.397 6 29.217
+juice_bottle net7 mined_cal 37.160 104 26.123 50 35.816 6 22.962
+juice_bottle net7 joint_prior logical_anomalies 3291084 1900303 1067693 68835 1027370 62.575 57.741
+juice_bottle net7 joint_prior structural_anomalies 493257 314144 298579 68835 57550 46.092 63.688
+juice_bottle net7 joint_prior_cal logical_anomalies 3291084 724790 34838 4173 1027370 94.893 22.023
+juice_bottle net7 joint_prior_cal structural_anomalies 493257 102236 12006 4173 57550 86.337 20.727
+juice_bottle net7 boundary logical_anomalies 3291084 1152915 349082 30960 1027370 75.209 35.031
+juice_bottle net7 boundary structural_anomalies 493257 169295 91263 30960 57550 58.074 34.322
+juice_bottle net7 boundary_cal logical_anomalies 3291084 426194 16871 3434 1027370 95.452 12.950
+juice_bottle net7 boundary_cal structural_anomalies 493257 49621 5848 3434 57550 84.242 10.060
+juice_bottle net7 mined logical_anomalies 3291084 1064998 132408 11015 1027370 88.131 32.360
+juice_bottle net7 mined structural_anomalies 493257 131672 33998 11015 57550 74.524 26.694
+juice_bottle net7 mined_cal logical_anomalies 3291084 761486 41252 4550 1027370 94.326 23.138
+juice_bottle net7 mined_cal structural_anomalies 493257 76446 11015 4550 57550 83.084 15.498
+breakfast_box net42 joint_prior 56.150 38 10.826 11 48.297 2 5.075
+breakfast_box net42 joint_prior_cal 47.001 38 3.055 11 38.455 2 5.257
+breakfast_box net42 boundary 54.907 38 6.668 11 45.942 2 5.941
+breakfast_box net42 boundary_cal 43.192 38 2.120 11 35.001 2 4.733
+breakfast_box net42 mined 56.325 38 6.791 11 47.239 2 6.364
+breakfast_box net42 mined_cal 51.527 38 4.124 11 42.495 2 5.811
+breakfast_box net42 joint_prior logical_anomalies 4566898 2110697 815930 24552 1931904 71.520 46.217
+breakfast_box net42 joint_prior structural_anomalies 1447627 86994 48010 24552 1071119 54.523 6.009
+breakfast_box net42 joint_prior_cal logical_anomalies 4566898 1437868 110052 3658 1931904 92.671 31.485
+breakfast_box net42 joint_prior_cal structural_anomalies 1447627 22624 7216 3658 1071119 67.538 1.563
+breakfast_box net42 boundary logical_anomalies 4566898 1821195 232852 12787 1931904 88.115 39.878
+breakfast_box net42 boundary structural_anomalies 1447627 50989 17886 12787 1071119 62.439 3.522
+breakfast_box net42 boundary_cal logical_anomalies 4566898 1270756 43546 3039 1931904 96.464 27.825
+breakfast_box net42 boundary_cal structural_anomalies 1447627 15569 2764 3039 1071119 72.848 1.075
+breakfast_box net42 mined logical_anomalies 4566898 1896240 260906 9188 1931904 87.532 41.521
+breakfast_box net42 mined structural_anomalies 1447627 51718 14651 9188 1071119 68.449 3.573
+breakfast_box net42 mined_cal logical_anomalies 4566898 1623055 105820 4028 1931904 93.661 35.540
+breakfast_box net42 mined_cal structural_anomalies 1447627 30666 4972 4028 1071119 77.311 2.118
+breakfast_box net7 joint_prior 56.670 38 13.456 11 49.306 3 5.284
+breakfast_box net7 joint_prior_cal 47.104 37 2.444 11 38.463 3 5.219
+breakfast_box net7 boundary 57.490 38 7.799 11 48.506 3 6.220
+breakfast_box net7 boundary_cal 49.529 38 3.339 11 40.642 3 5.731
+breakfast_box net7 mined 57.645 38 8.697 11 48.735 3 6.551
+breakfast_box net7 mined_cal 52.007 38 4.404 11 42.987 3 6.111
+breakfast_box net7 joint_prior logical_anomalies 4566898 2213336 984681 46384 1931904 68.220 48.465
+breakfast_box net7 joint_prior structural_anomalies 1447627 112248 62110 46384 1071119 50.850 7.754
+breakfast_box net7 joint_prior_cal logical_anomalies 4566898 1442486 111085 4196 1931904 92.600 31.586
+breakfast_box net7 joint_prior_cal structural_anomalies 1447627 18012 4090 4196 1071119 68.492 1.244
+breakfast_box net7 boundary logical_anomalies 4566898 1988975 341185 22272 1931904 84.550 43.552
+breakfast_box net7 boundary structural_anomalies 1447627 60583 23142 22272 1071119 57.155 4.185
+breakfast_box net7 boundary_cal logical_anomalies 4566898 1532684 85074 4331 1931904 94.488 33.561
+breakfast_box net7 boundary_cal structural_anomalies 1447627 24695 2555 4331 1071119 78.196 1.706
+breakfast_box net7 mined logical_anomalies 4566898 1982029 312982 14772 1931904 85.810 43.400
+breakfast_box net7 mined structural_anomalies 1447627 67334 18672 14772 1071119 66.814 4.651
+breakfast_box net7 mined_cal logical_anomalies 4566898 1650708 125465 4934 1931904 92.679 36.145
+breakfast_box net7 mined_cal structural_anomalies 1447627 32800 4270 4934 1071119 78.088 2.266
+screw_bag net42 joint_prior 0.825 15 13.960 21 1.872 6 4.681
+screw_bag net42 joint_prior_cal 0.064 6 14.914 11 0.479 6 6.383
+screw_bag net42 boundary 0.483 14 13.858 20 1.164 6 5.221
+screw_bag net42 boundary_cal 0.041 7 9.965 11 0.282 6 5.691
+screw_bag net42 mined 0.025 6 18.660 14 0.578 5 7.307
+screw_bag net42 mined_cal 0.005 3 16.466 11 0.423 4 7.069
+screw_bag net42 joint_prior logical_anomalies 6974841 29641 131928 51028 5961026 13.942 0.425
+screw_bag net42 joint_prior structural_anomalies 148078 42922 372922 51028 74104 9.194 28.986
+screw_bag net42 joint_prior_cal logical_anomalies 6974841 2247 8576 3769 5961026 15.399 0.032
+screw_bag net42 joint_prior_cal structural_anomalies 148078 14967 33903 3769 74104 28.433 10.108
+screw_bag net42 boundary logical_anomalies 6974841 17094 64160 26096 5961026 15.924 0.245
+screw_bag net42 boundary structural_anomalies 148078 26159 177187 26096 74104 11.401 17.666
+screw_bag net42 boundary_cal logical_anomalies 6974841 1442 3864 2008 5961026 19.716 0.021
+screw_bag net42 boundary_cal structural_anomalies 148078 8655 14962 2008 74104 33.776 5.845
+screw_bag net42 mined logical_anomalies 6974841 875 15414 3659 5961026 4.386 0.013
+screw_bag net42 mined structural_anomalies 148078 19939 42029 3659 74104 30.382 13.465
+screw_bag net42 mined_cal logical_anomalies 6974841 186 8430 1766 5961026 1.792 0.003
+screw_bag net42 mined_cal structural_anomalies 148078 14957 16869 1766 74104 44.525 10.101
+screw_bag net7 joint_prior 1.213 12 13.605 16 2.240 8 3.650
+screw_bag net7 joint_prior_cal 0.026 6 14.015 11 0.417 7 6.019
+screw_bag net7 boundary 0.483 12 15.451 16 1.264 8 4.409
+screw_bag net7 boundary_cal 0.035 5 11.183 11 0.307 7 5.249
+screw_bag net7 mined 0.050 7 18.941 13 0.648 7 6.689
+screw_bag net7 mined_cal 0.001 1 15.316 11 0.366 6 6.596
+screw_bag net7 joint_prior logical_anomalies 6974841 44146 177547 79997 5985732 14.633 0.633
+screw_bag net7 joint_prior structural_anomalies 148078 43634 369728 79997 80717 8.844 29.467
+screw_bag net7 joint_prior_cal logical_anomalies 6974841 923 8612 7600 5985732 5.387 0.013
+screw_bag net7 joint_prior_cal structural_anomalies 148078 14067 30997 7600 80717 26.711 9.500
+screw_bag net7 boundary logical_anomalies 6974841 17154 76492 39362 5985732 12.897 0.246
+screw_bag net7 boundary structural_anomalies 148078 29975 170577 39362 80717 12.494 20.243
+screw_bag net7 boundary_cal logical_anomalies 6974841 1205 3568 5750 5985732 11.451 0.017
+screw_bag net7 boundary_cal structural_anomalies 148078 9760 10958 5750 80717 36.875 6.591
+screw_bag net7 mined logical_anomalies 6974841 1757 21095 11730 5985732 5.081 0.025
+screw_bag net7 mined structural_anomalies 148078 21640 47048 11730 80717 26.909 14.614
+screw_bag net7 mined_cal logical_anomalies 6974841 19 3760 3883 5985732 0.248 0.000
+screw_bag net7 mined_cal structural_anomalies 148078 13082 5790 3883 80717 57.491 8.835
+pushpins net42 joint_prior 1.195 16 0.836 45 1.020 16 1.141
+pushpins net42 joint_prior_cal 1.039 14 3.477 20 1.569 16 3.750
+pushpins net42 boundary 1.141 16 2.371 37 1.575 16 3.677
+pushpins net42 boundary_cal 0.942 14 6.491 26 1.577 16 6.920
+pushpins net42 mined 1.131 15 1.933 32 1.455 16 2.985
+pushpins net42 mined_cal 1.015 14 3.592 24 1.520 16 4.816
+pushpins net42 joint_prior logical_anomalies 2078659 16257 251312 374292 1959143 2.533 0.782
+pushpins net42 joint_prior structural_anomalies 32867 19401 4216919 374292 1878 0.421 59.029
+pushpins net42 joint_prior_cal logical_anomalies 2078659 11283 58491 24376 1959143 11.984 0.543
+pushpins net42 joint_prior_cal structural_anomalies 32867 10142 516042 24376 1878 1.842 30.858
+pushpins net42 boundary logical_anomalies 2078659 12821 67519 88099 1959143 7.612 0.617
+pushpins net42 boundary structural_anomalies 32867 12440 916107 88099 1878 1.224 37.850
+pushpins net42 boundary_cal logical_anomalies 2078659 10034 27913 13440 1959143 19.526 0.483
+pushpins net42 boundary_cal structural_anomalies 32867 8787 215663 13440 1878 3.694 26.735
+pushpins net42 mined logical_anomalies 2078659 12811 91967 81737 1959143 6.869 0.616
+pushpins net42 mined structural_anomalies 32867 12435 1159819 81737 1878 0.992 37.834
+pushpins net42 mined_cal logical_anomalies 2078659 10975 49788 22960 1959143 13.109 0.528
+pushpins net42 mined_cal structural_anomalies 32867 9152 444597 22960 1878 1.920 27.846
+pushpins net7 joint_prior 1.159 16 1.008 43 1.112 16 1.114
+pushpins net7 joint_prior_cal 1.066 14 3.719 23 1.624 16 3.601
+pushpins net7 boundary 1.174 15 2.721 37 1.658 16 3.285
+pushpins net7 boundary_cal 0.932 14 8.382 24 1.522 16 7.236
+pushpins net7 mined 1.149 14 2.741 31 1.643 16 3.119
+pushpins net7 mined_cal 1.089 14 4.548 26 1.676 16 5.039
+pushpins net7 joint_prior logical_anomalies 2078659 14758 220988 232329 1933739 3.153 0.710
+pushpins net7 joint_prior structural_anomalies 32867 18182 3324250 232329 1828 0.509 55.320
+pushpins net7 joint_prior_cal logical_anomalies 2078659 11573 56895 24534 1933739 12.444 0.557
+pushpins net7 joint_prior_cal structural_anomalies 32867 10413 492172 24534 1828 1.975 31.682
+pushpins net7 boundary logical_anomalies 2078659 13112 72158 69398 1933739 8.478 0.631
+pushpins net7 boundary structural_anomalies 32867 12353 793432 69398 1828 1.411 37.585
+pushpins net7 boundary_cal logical_anomalies 2078659 9869 19308 11037 1933739 24.541 0.475
+pushpins net7 boundary_cal structural_anomalies 32867 7536 128365 11037 1828 5.129 22.929
+pushpins net7 mined logical_anomalies 2078659 12793 83678 51247 1933739 8.660 0.615
+pushpins net7 mined structural_anomalies 32867 12667 827324 51247 1828 1.421 38.540
+pushpins net7 mined_cal logical_anomalies 2078659 11756 49335 19210 1933739 14.640 0.566
+pushpins net7 mined_cal structural_anomalies 32867 9788 368524 19210 1828 2.462 29.781
+splicing_connectors net42 joint_prior 32.670 39 13.404 20 31.597 22 5.846
+splicing_connectors net42 joint_prior_cal 15.678 34 17.221 16 15.857 22 7.732
+splicing_connectors net42 boundary 20.451 39 18.732 20 20.689 22 8.714
+splicing_connectors net42 boundary_cal 7.328 33 16.266 15 7.911 21 7.903
+splicing_connectors net42 mined 11.733 34 18.440 18 12.233 21 8.057
+splicing_connectors net42 mined_cal 9.881 33 17.514 17 10.406 21 7.705
+splicing_connectors net42 joint_prior logical_anomalies 4550955 1005719 267964 332245 1284711 62.625 22.099
+splicing_connectors net42 joint_prior structural_anomalies 259765 63013 285205 332245 161908 9.260 24.258
+splicing_connectors net42 joint_prior_cal logical_anomalies 4550955 391498 26312 25466 1284711 88.319 8.603
+splicing_connectors net42 joint_prior_cal structural_anomalies 259765 30843 42123 25466 161908 31.334 11.873
+splicing_connectors net42 boundary logical_anomalies 4550955 539818 79018 109224 1284711 74.145 11.862
+splicing_connectors net42 boundary structural_anomalies 259765 48030 95788 109224 161908 18.981 18.490
+splicing_connectors net42 boundary_cal logical_anomalies 4550955 173899 8703 12591 1284711 89.091 3.821
+splicing_connectors net42 boundary_cal structural_anomalies 259765 25951 20782 12591 161908 43.745 9.990
+splicing_connectors net42 mined logical_anomalies 4550955 286229 20170 21592 1284711 87.267 6.289
+splicing_connectors net42 mined structural_anomalies 259765 32257 36238 21592 161908 35.806 12.418
+splicing_connectors net42 mined_cal logical_anomalies 4550955 238045 14140 15131 1284711 89.050 5.231
+splicing_connectors net42 mined_cal structural_anomalies 259765 29234 29702 15131 161908 39.470 11.254
+splicing_connectors net7 joint_prior 31.196 29 19.197 19 30.710 13 7.047
+splicing_connectors net7 joint_prior_cal 12.406 26 18.076 17 12.804 13 7.956
+splicing_connectors net7 boundary 17.789 29 22.983 19 18.449 13 9.193
+splicing_connectors net7 boundary_cal 4.905 26 14.114 17 5.481 13 6.685
+splicing_connectors net7 mined 10.689 29 20.746 19 11.401 13 8.985
+splicing_connectors net7 mined_cal 6.827 26 16.829 18 7.464 13 8.105
+splicing_connectors net7 joint_prior logical_anomalies 4550955 917293 220238 192436 1813039 68.971 20.156
+splicing_connectors net7 joint_prior structural_anomalies 259765 73090 236190 192436 145544 14.568 28.137
+splicing_connectors net7 joint_prior_cal logical_anomalies 4550955 302956 13974 15964 1813039 91.007 6.657
+splicing_connectors net7 joint_prior_cal structural_anomalies 259765 29742 23609 15964 145544 42.908 11.450
+splicing_connectors net7 boundary logical_anomalies 4550955 457488 64950 70205 1813039 77.195 10.053
+splicing_connectors net7 boundary structural_anomalies 259765 53224 79969 70205 145544 26.167 20.489
+splicing_connectors net7 boundary_cal logical_anomalies 4550955 114814 5575 9980 1813039 88.068 2.523
+splicing_connectors net7 boundary_cal structural_anomalies 259765 21601 14737 9980 145544 46.636 8.316
+splicing_connectors net7 mined logical_anomalies 4550955 258922 14482 20136 1813039 88.207 5.689
+splicing_connectors net7 mined structural_anomalies 259765 35715 28692 20136 145544 42.245 13.749
+splicing_connectors net7 mined_cal logical_anomalies 4550955 161382 5740 9543 1813039 91.349 3.546
+splicing_connectors net7 mined_cal structural_anomalies 259765 26393 17962 9543 145544 48.968 10.160
