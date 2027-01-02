@@ -1,0 +1,6 @@
+splicing_connectors 42 15 same 12 60
+splicing_connectors 42 15 shuffled 5 60
+splicing_connectors 42 15 trained 60 60
+splicing_connectors 7 15 same 12 60
+splicing_connectors 7 15 shuffled 10 60
+splicing_connectors 7 15 trained 60 60

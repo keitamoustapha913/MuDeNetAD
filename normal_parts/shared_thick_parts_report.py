@@ -29,7 +29,7 @@ def changed(prefix, group, baseline, methods):
             yield f"{prefix} changed {method} {label} {len(changes)} {changes.count((True, False))} {changes.count((False, True))}"
 
 
-def evaluate(root, completion=None, body=None, local=None, link=None):
+def evaluate(root, completion=None, body=None, local=None, link=None, contact=None):
     train = sorted(root.glob("train/good/*.png"))[:96]
     valid = sorted(root.glob("validation/good/*.png"))
     images = [read(path) for path in train + valid]
@@ -55,6 +55,7 @@ def evaluate(root, completion=None, body=None, local=None, link=None):
     texture = {}
     sections = {}
     paths_by_seed = {}
+    contacts = {}
     for seed in rows:
         if completion:
             extra[seed] = completion(xs[:n], cut, k, seed)
@@ -79,6 +80,11 @@ def evaluate(root, completion=None, body=None, local=None, link=None):
             paths_by_seed[seed] = links
             for method, check in links.checks.items():
                 yield f"{root.name} net{seed} calibration {method} {links.width:.4f} {links.gap} {check.minimum:.5f} {check.limit:.5f}"
+        if contact:
+            sites = contact(xs, healthy, n, cut, sections[seed].step, seed)
+            contacts[seed] = sites
+            for name, matches in sites.matches.items():
+                yield f"{root.name} net{seed} contacts {name} {matches} {int(sites.active[name])}"
         models[seed] = {"geometry": Inspector(healthy)}
         for name in ("shuffled", "learned"):
             pred = learn(healthy[:n], seed, name == "shuffled")
@@ -156,6 +162,13 @@ def evaluate(root, completion=None, body=None, local=None, link=None):
                             if proposal is not None
                             else prior_map
                         )
+                if contact:
+                    for name, proposal in contacts[seed].locate(x, p).items():
+                        outputs[name] = (
+                            resize(proposal, shape)
+                            if proposal is not None
+                            else outputs["continuous"]
+                        )
                 add(rows[seed], label, truth, outputs)
     for seed, group in rows.items():
         prefix = f"{root.name} net{seed}"
@@ -198,6 +211,14 @@ def evaluate(root, completion=None, body=None, local=None, link=None):
                 baseline,
                 ["gaps", *paths_by_seed[seed].checks, "continuous"],
             )
+        if contact:
+            previous = Path("shared_link_trace_results.txt").read_text().splitlines()
+            if (
+                next(line for line in lines if line.startswith(f"{prefix} continuous "))
+                not in previous
+            ):
+                raise ValueError("Link baseline drift")
+            yield from changed(prefix, group, "continuous", contacts[seed].models)
         yield from lines
         for method, records in group.items():
             avg = np.mean(

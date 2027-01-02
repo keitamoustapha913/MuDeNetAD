@@ -77,6 +77,8 @@ The [repeated section experiment](SHARED_PART_ROWS.md) found a 15-pixel spacing 
 
 The [connection experiment](SHARED_LINK_TRACE.md) learned to follow a wire from grayscale texture and checked for local gaps. Standalone connector logical hits rose from 84 to 92 of 108 in both runs. Physical hits rose from 33 / 34 to 38 / 40 of 85 and structural Dice reached 75.370 / 73.657%, with no extra healthy alarms. Most of the pooled improvement came from better outlines. The main inspector is unchanged.
 
+The [attachment experiment](SHARED_CONTACTS.md) learned which positions on the two ends normally connect. It recovered 11 logical misses per run, reaching 103 of 108 and 91.360 / 91.381% logical Dice on standalone connectors. A same-position rule tied it. When one end’s measurements were reversed, the retrained network matched all 60 validation examples versus 12 for the fixed rule. Physical scores and the main inspector are unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
