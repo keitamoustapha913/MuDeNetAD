@@ -155,6 +155,8 @@ The [component recheck](SHARED_POSE_RECHECK.md) runs the component network again
 
 The [material outline study](SHARED_MATERIAL_OUTLINE.md) used the learned appearance of each loose mixture to trim broad warnings. It improved 18 / 19 logical breakfast-box outlines without lowering Dice on any photo. A separate check for unusually smooth patches improved the outline of one foreign object. That one box accounts for the entire structural gain. The updated results below include this review.
 
+The [connector study](SHARED_PARTNER_EXTENT.md) learned which housing sizes usually go with each wire color. Protecting the occupied opening while considering either end of each housing improved 12 logical outlines in both runs. Every other prediction stayed unchanged. The tables use the neural version. Comparing the five closest healthy colors scored slightly higher.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
@@ -165,7 +167,7 @@ The [material outline study](SHARED_MATERIAL_OUTLINE.md) used the learned appear
 | Breakfast box [both runs](shared_material_outline.txt) | 84.144 / 82.203% | 71.678 / 69.428% |
 | Screw bag [42](shared_occupancy_net_42.txt) / [7](shared_occupancy_net_7.txt) | 86.837 / 87.315% | 77.202 / 76.769% |
 | Pushpins [42](shared_curvature_42.txt) / [7](shared_curvature_7.txt) | 83.500 / 83.630% | 80.242 / 80.441% |
-| Splicing connectors [42](shared_tile_review_42.txt) / [7](shared_tile_review_7.txt) | 82.682 / 82.679% | 73.268 / 73.169% |
+| Splicing connectors [both runs](shared_partner_extent.txt) | 87.225 / 87.201% | 73.268 / 73.169% |
 
 ### What that means for each product
 
@@ -445,7 +447,7 @@ Each pair shows seeds 42 and 7. All five products exceeded 80% logical, 85% stru
 | Breakfast box | 89.419 / 88.096% | 90.193 / 90.153% | 89.617 / 88.587% |
 | Screw bag | 96.331 / 96.393% | 85.724 / 85.850% | 96.117 / 96.180% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
-| Splicing connectors | 92.495 / 92.504% | 88.341 / 88.528% | 92.268 / 92.286% |
+| Splicing connectors | 94.752 / 94.751% | 88.341 / 88.528% | 94.407 / 94.416% |
 
 ### How often did the newer inspector find any part of the defect?
 
