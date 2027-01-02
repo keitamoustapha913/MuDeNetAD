@@ -17,16 +17,16 @@ from .shared_dense_slots import load_collections
 from .shared_dense_spans import evaluate_spans
 
 
+def write_masks(root, seed, masks, stream):
+    for path, mask in zip(sorted(root.glob("test/*/*.png")), masks, strict=True):
+        key = path.relative_to(root).as_posix()
+        stream.write(f"{root.name} {seed} {key} {np.packbits(mask).tobytes().hex()}\n")
+
+
 def capture(*args, root, seed, stream):
     for name, masks in compare(*args):
         if name.split()[0] == "extent_calibrated":
-            for path, mask in zip(
-                sorted(root.glob("test/*/*.png")), masks, strict=True
-            ):
-                key = path.relative_to(root).as_posix()
-                stream.write(
-                    f"{root.name} {seed} {key} {np.packbits(mask).tobytes().hex()}\n"
-                )
+            write_masks(root, seed, masks, stream)
         yield name, masks
 
 

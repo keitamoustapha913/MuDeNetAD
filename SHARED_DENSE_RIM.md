@@ -39,3 +39,5 @@ for seed in 42 7; do
     "shared_dense_extent_$seed.txt.xz" .artifacts/cross/screw_bag
 done
 ```
+
+To save all 341 joint predictions, append a fresh archive path such as `"/tmp/rim_$seed.txt.xz"` after the product directory. The [seed 42 archive](shared_dense_rim_42.txt.xz) and [seed 7 archive](shared_dense_rim_7.txt.xz) use the same packed format as the [endpoint archives](SHARED_DENSE_EXTENT.md).
