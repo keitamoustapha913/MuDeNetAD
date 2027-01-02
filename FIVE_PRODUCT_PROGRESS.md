@@ -207,6 +207,8 @@ The [color and texture study](SHARED_DENSE_TINT.md) recovered four and six damag
 
 The [rim study](SHARED_DENSE_SECTOR.md) taught the experimental network to find gaps by dimming pieces of intact parts. Checking the opening separately helped it distinguish blocked centers from broken edges. It found three additional damaged bags in each run, reaching 65 / 64 of 82 without changing healthy or logical predictions. This study remains separate from the main inspector.
 
+The [pair ranking study](SHARED_DENSE_PAIR_RANK.md) separated warnings for two short parts from warnings for two long ones. Requiring agreement with a network trained on healthy pairs raised logical hits from 120 to 128 of 137 in the second run. Separate cutoffs alone recovered the same eight cases. The first run stayed at 133. The agreement check changed no physical or healthy predictions. This study remains separate from the main inspector.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.

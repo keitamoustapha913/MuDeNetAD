@@ -1,0 +1,30 @@
+screw_bag 42 direct changed []
+screw_bag 42 rank changed ['test/good/025.png']
+screw_bag 42 both changed []
+screw_bag 42 prior logical hits 133 alarms 1 mean 79.326 pooled 95.294
+screw_bag 42 prior structural hits 65 alarms 1 mean 61.143 pooled 75.078
+screw_bag 42 prior combined hits 198 alarms 1 mean 72.518 pooled 94.917
+screw_bag 42 direct logical hits 133 alarms 1 mean 79.326 pooled 95.294
+screw_bag 42 direct structural hits 65 alarms 1 mean 61.143 pooled 75.078
+screw_bag 42 direct combined hits 198 alarms 1 mean 72.518 pooled 94.917
+screw_bag 42 rank logical hits 133 alarms 2 mean 79.326 pooled 95.276
+screw_bag 42 rank structural hits 65 alarms 2 mean 61.143 pooled 74.376
+screw_bag 42 rank combined hits 198 alarms 2 mean 72.518 pooled 94.900
+screw_bag 42 both logical hits 133 alarms 1 mean 79.326 pooled 95.294
+screw_bag 42 both structural hits 65 alarms 1 mean 61.143 pooled 75.078
+screw_bag 42 both combined hits 198 alarms 1 mean 72.518 pooled 94.917
+screw_bag 7 direct changed ['test/logical_anomalies/023.png', 'test/logical_anomalies/024.png', 'test/logical_anomalies/028.png', 'test/logical_anomalies/037.png', 'test/logical_anomalies/038.png', 'test/logical_anomalies/039.png', 'test/logical_anomalies/090.png', 'test/logical_anomalies/106.png', 'test/structural_anomalies/021.png', 'test/structural_anomalies/034.png']
+screw_bag 7 rank changed ['test/good/104.png', 'test/logical_anomalies/023.png', 'test/logical_anomalies/024.png', 'test/logical_anomalies/028.png', 'test/logical_anomalies/036.png', 'test/logical_anomalies/037.png', 'test/logical_anomalies/038.png', 'test/logical_anomalies/039.png', 'test/logical_anomalies/090.png', 'test/logical_anomalies/100.png', 'test/logical_anomalies/106.png']
+screw_bag 7 both changed ['test/logical_anomalies/023.png', 'test/logical_anomalies/024.png', 'test/logical_anomalies/028.png', 'test/logical_anomalies/037.png', 'test/logical_anomalies/038.png', 'test/logical_anomalies/039.png', 'test/logical_anomalies/090.png', 'test/logical_anomalies/106.png']
+screw_bag 7 prior logical hits 120 alarms 2 mean 72.118 pooled 94.956
+screw_bag 7 prior structural hits 64 alarms 2 mean 60.278 pooled 74.091
+screw_bag 7 prior combined hits 184 alarms 2 mean 67.685 pooled 94.580
+screw_bag 7 direct logical hits 128 alarms 2 mean 75.774 pooled 94.983
+screw_bag 7 direct structural hits 65 alarms 2 mean 60.693 pooled 73.172
+screw_bag 7 direct combined hits 193 alarms 2 mean 70.127 pooled 94.580
+screw_bag 7 rank logical hits 130 alarms 3 mean 76.457 pooled 94.970
+screw_bag 7 rank structural hits 64 alarms 3 mean 60.278 pooled 73.403
+screw_bag 7 rank combined hits 194 alarms 3 mean 70.399 pooled 94.594
+screw_bag 7 both logical hits 128 alarms 2 mean 75.774 pooled 94.983
+screw_bag 7 both structural hits 64 alarms 2 mean 60.278 pooled 74.091
+screw_bag 7 both combined hits 192 alarms 2 mean 69.972 pooled 94.607
