@@ -188,6 +188,7 @@ class Review:
 
 @dataclass
 class Inspector:
+    review_type = Review
     base: Previous
     review: Review | None
 
@@ -200,7 +201,9 @@ class Inspector:
             layer = getattr(layer, "base", getattr(layer, "previous", None))
         if layer is None or layer.filaments is None:
             return cls(base, None)
-        return cls(base, Review.learn(layer.filaments.net, images, valid, extra, seed))
+        return cls(
+            base, cls.review_type.learn(layer.filaments.net, images, valid, extra, seed)
+        )
 
     def predict(self, image):
         prior = self.base.predict(image)

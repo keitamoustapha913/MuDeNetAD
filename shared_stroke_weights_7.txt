@@ -1,0 +1,43 @@
+7 benchmark previous 87.362 83 88.997 82 87.754 1 68.835
+7 benchmark unconstrained 87.348 83 88.950 82 87.743 2 68.835
+7 benchmark regularized 87.362 83 88.997 82 87.754 1 68.835
+7 juice_bottle previous 215 118 46.543 216 5
+7 juice_bottle unconstrained 215 127 49.793 216 8
+7 juice_bottle regularized 215 124 48.716 216 12
+7 juice_bottle local_fixed 215 41 17.010 216 0
+7 juice_bottle local_learned 215 63 26.208 216 0
+7 juice_bottle refit_weights 215 92 37.338 216 3
+7 juice_bottle refit_ranker 215 45 18.781 216 0
+7 juice_bottle refit_both 215 96 39.313 216 0
+7 breakfast_box previous 247 165 58.571 248 0
+7 breakfast_box unconstrained 247 172 60.390 248 0
+7 breakfast_box regularized 247 170 60.152 248 0
+7 breakfast_box local_fixed 247 185 64.297 248 1
+7 breakfast_box local_learned 247 182 63.439 248 0
+7 breakfast_box refit_weights 247 194 66.068 248 3
+7 breakfast_box refit_ranker 247 164 58.248 248 2
+7 breakfast_box refit_both 247 182 63.673 248 2
+7 screw_bag previous 239 61 21.136 240 20
+7 screw_bag unconstrained 239 66 21.918 240 36
+7 screw_bag regularized 239 71 23.359 240 39
+7 screw_bag local_fixed 239 24 9.118 240 1
+7 screw_bag local_learned 239 24 9.236 240 2
+7 screw_bag refit_weights 239 27 9.755 240 1
+7 screw_bag refit_ranker 239 57 20.686 240 3
+7 screw_bag refit_both 239 73 25.660 240 4
+7 pushpins previous 275 105 30.133 276 52
+7 pushpins unconstrained 275 109 31.134 276 62
+7 pushpins regularized 275 115 32.078 276 70
+7 pushpins local_fixed 275 1 0.329 276 1
+7 pushpins local_learned 275 47 15.650 276 1
+7 pushpins refit_weights 275 56 18.576 276 1
+7 pushpins refit_ranker 275 86 27.780 276 5
+7 pushpins refit_both 275 106 33.608 276 3
+7 splicing_connectors previous 239 33 9.190 240 19
+7 splicing_connectors unconstrained 239 56 13.940 240 40
+7 splicing_connectors regularized 239 54 13.115 240 40
+7 splicing_connectors local_fixed 239 9 3.133 240 0
+7 splicing_connectors local_learned 239 9 3.198 240 1
+7 splicing_connectors refit_weights 239 10 3.412 240 0
+7 splicing_connectors refit_ranker 239 10 3.612 240 0
+7 splicing_connectors refit_both 239 10 3.412 240 0

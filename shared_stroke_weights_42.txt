@@ -1,0 +1,43 @@
+42 benchmark previous 88.813 83 89.110 83 88.898 1 70.991
+42 benchmark unconstrained 88.813 83 89.110 83 88.898 1 70.991
+42 benchmark regularized 88.813 83 89.110 83 88.898 1 70.991
+42 juice_bottle previous 216 83 33.789 216 1
+42 juice_bottle unconstrained 216 103 40.675 216 9
+42 juice_bottle regularized 216 99 40.016 216 6
+42 juice_bottle local_fixed 216 41 17.111 216 0
+42 juice_bottle local_learned 216 41 17.665 216 0
+42 juice_bottle refit_weights 216 38 15.569 216 0
+42 juice_bottle refit_ranker 216 41 17.062 216 0
+42 juice_bottle refit_both 216 76 30.127 216 0
+42 breakfast_box previous 248 123 44.430 248 0
+42 breakfast_box unconstrained 248 152 54.507 248 0
+42 breakfast_box regularized 248 147 52.782 248 0
+42 breakfast_box local_fixed 248 163 57.107 248 0
+42 breakfast_box local_learned 248 172 59.904 248 0
+42 breakfast_box refit_weights 248 170 59.141 248 0
+42 breakfast_box refit_ranker 248 152 54.275 248 0
+42 breakfast_box refit_both 248 161 57.247 248 0
+42 screw_bag previous 240 34 12.286 240 3
+42 screw_bag unconstrained 240 57 18.949 240 33
+42 screw_bag regularized 240 53 18.398 240 27
+42 screw_bag local_fixed 240 28 10.417 240 2
+42 screw_bag local_learned 240 9 3.451 240 1
+42 screw_bag refit_weights 240 33 11.948 240 2
+42 screw_bag refit_ranker 240 37 13.467 240 0
+42 screw_bag refit_both 240 58 20.458 240 0
+42 pushpins previous 276 70 21.796 276 17
+42 pushpins unconstrained 276 104 28.757 276 74
+42 pushpins regularized 276 96 28.335 276 40
+42 pushpins local_fixed 276 3 0.982 276 0
+42 pushpins local_learned 276 27 9.003 276 0
+42 pushpins refit_weights 276 31 10.208 276 0
+42 pushpins refit_ranker 276 83 26.500 276 0
+42 pushpins refit_both 276 115 34.222 276 3
+42 splicing_connectors previous 240 6 2.150 240 7
+42 splicing_connectors unconstrained 240 28 7.087 240 37
+42 splicing_connectors regularized 240 33 8.430 240 30
+42 splicing_connectors local_fixed 240 4 1.519 240 0
+42 splicing_connectors local_learned 240 2 0.650 240 1
+42 splicing_connectors refit_weights 240 4 1.519 240 0
+42 splicing_connectors refit_ranker 240 5 1.863 240 0
+42 splicing_connectors refit_both 240 12 3.959 240 3

@@ -119,6 +119,8 @@ The [occupancy network](SHARED_OCCUPANCY_NET.md) learned to use local texture to
 
 The [thin object study](SHARED_STROKE_RANK.md) recovered a nail on breakfast box 031 in the second run. A network learned to compare each mark with the material on both sides. The first run already found it. No healthy prediction changed. Both runs now highlight part of **416 / 413 of 432** physical defects respectively.
 
+The [stroke weighting study](SHARED_STROKE_WEIGHTS.md) learned how much to trust a thin mark's shape and appearance. All 550 real box masks stayed unchanged. In a separate five-product exercise, refitting both scoring steps on healthy examples increased mean overlap on artificial strokes, with more false alarms on clean patches. Splicing connectors remained the hardest in that exercise.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
