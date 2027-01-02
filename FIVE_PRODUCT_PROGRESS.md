@@ -219,6 +219,8 @@ The [second end study](SHARED_DENSE_SECOND_END.md) set aside the weaker head pre
 
 The [stand-alone inventory review](SHARED_DENSE_CONFLICT.md) cleared the remaining false alarms on 122 healthy screw bags in both runs and found one additional logical defect in run 7. Physical damage outlines stayed unchanged. Applying the same stricter color check by itself lost hits on every product, so the main inspector remains unchanged.
 
+The [color and shape study](SHARED_DENSE_COLOR_CONTEXT.md) removed incorrect highlights on two damaged bags without losing any correctly highlighted pixels. Stand-alone structural Dice rose to 83.016 / 82.653%. On an earlier five-product snapshot, checking for repeated outlines protected rows of pins and wire ends from incorrect removal. The main inspector remains unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.

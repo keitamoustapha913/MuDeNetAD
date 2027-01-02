@@ -1,0 +1,32 @@
+screw_bag 42 count 4 spread 24.58440 median 16.18651 -1.69983
+screw_bag 42 shape changed ['test/structural_anomalies/056.png']
+screw_bag 42 pair changed ['test/structural_anomalies/072.png']
+screw_bag 42 joint changed ['test/structural_anomalies/056.png', 'test/structural_anomalies/072.png']
+screw_bag 42 prior logical hits 134 alarms 0 mean 85.369 pooled 95.602
+screw_bag 42 prior structural hits 75 alarms 0 mean 71.248 pooled 82.261
+screw_bag 42 prior combined hits 209 alarms 0 mean 80.082 pooled 95.329
+screw_bag 42 shape logical hits 134 alarms 0 mean 85.369 pooled 95.602
+screw_bag 42 shape structural hits 75 alarms 0 mean 71.566 pooled 82.407
+screw_bag 42 shape combined hits 209 alarms 0 mean 80.201 pooled 95.332
+screw_bag 42 pair logical hits 134 alarms 0 mean 85.369 pooled 95.602
+screw_bag 42 pair structural hits 75 alarms 0 mean 71.792 pooled 82.868
+screw_bag 42 pair combined hits 209 alarms 0 mean 80.285 pooled 95.343
+screw_bag 42 joint logical hits 134 alarms 0 mean 85.369 pooled 95.602
+screw_bag 42 joint structural hits 75 alarms 0 mean 72.109 pooled 83.016
+screw_bag 42 joint combined hits 209 alarms 0 mean 80.404 pooled 95.347
+screw_bag 7 count 4 spread 24.91337 median 16.18651 -1.69983
+screw_bag 7 shape changed ['test/structural_anomalies/056.png']
+screw_bag 7 pair changed ['test/structural_anomalies/072.png']
+screw_bag 7 joint changed ['test/structural_anomalies/056.png', 'test/structural_anomalies/072.png']
+screw_bag 7 prior logical hits 134 alarms 0 mean 83.718 pooled 95.490
+screw_bag 7 prior structural hits 74 alarms 0 mean 70.384 pooled 81.901
+screw_bag 7 prior combined hits 208 alarms 0 mean 78.725 pooled 95.211
+screw_bag 7 shape logical hits 134 alarms 0 mean 83.718 pooled 95.490
+screw_bag 7 shape structural hits 74 alarms 0 mean 70.701 pooled 82.046
+screw_bag 7 shape combined hits 208 alarms 0 mean 78.844 pooled 95.214
+screw_bag 7 pair logical hits 134 alarms 0 mean 83.718 pooled 95.490
+screw_bag 7 pair structural hits 74 alarms 0 mean 70.931 pooled 82.506
+screw_bag 7 pair combined hits 208 alarms 0 mean 78.930 pooled 95.225
+screw_bag 7 joint logical hits 134 alarms 0 mean 83.718 pooled 95.490
+screw_bag 7 joint structural hits 74 alarms 0 mean 71.248 pooled 82.653
+screw_bag 7 joint combined hits 208 alarms 0 mean 79.049 pooled 95.229

@@ -1,0 +1,40 @@
+screw_bag 42 threshold 16.69982
+screw_bag 42 peak changed ['test/structural_anomalies/041.png', 'test/structural_anomalies/043.png', 'test/structural_anomalies/044.png', 'test/structural_anomalies/046.png', 'test/structural_anomalies/048.png', 'test/structural_anomalies/050.png', 'test/structural_anomalies/051.png', 'test/structural_anomalies/056.png']
+screw_bag 42 nearby changed ['test/structural_anomalies/056.png']
+screw_bag 42 protected changed []
+screw_bag 42 shape changed ['test/structural_anomalies/056.png']
+screw_bag 42 prior logical hits 134 alarms 0 mean 85.369 pooled 95.602
+screw_bag 42 prior structural hits 75 alarms 0 mean 71.248 pooled 82.261
+screw_bag 42 prior combined hits 209 alarms 0 mean 80.082 pooled 95.329
+screw_bag 42 peak logical hits 134 alarms 0 mean 85.369 pooled 95.602
+screw_bag 42 peak structural hits 75 alarms 0 mean 71.475 pooled 82.402
+screw_bag 42 peak combined hits 209 alarms 0 mean 80.167 pooled 95.332
+screw_bag 42 nearby logical hits 134 alarms 0 mean 85.369 pooled 95.602
+screw_bag 42 nearby structural hits 75 alarms 0 mean 71.566 pooled 82.407
+screw_bag 42 nearby combined hits 209 alarms 0 mean 80.201 pooled 95.332
+screw_bag 42 protected logical hits 134 alarms 0 mean 85.369 pooled 95.602
+screw_bag 42 protected structural hits 75 alarms 0 mean 71.248 pooled 82.261
+screw_bag 42 protected combined hits 209 alarms 0 mean 80.082 pooled 95.329
+screw_bag 42 shape logical hits 134 alarms 0 mean 85.369 pooled 95.602
+screw_bag 42 shape structural hits 75 alarms 0 mean 71.566 pooled 82.407
+screw_bag 42 shape combined hits 209 alarms 0 mean 80.201 pooled 95.332
+screw_bag 7 threshold 16.90885
+screw_bag 7 peak changed ['test/structural_anomalies/041.png', 'test/structural_anomalies/043.png', 'test/structural_anomalies/044.png', 'test/structural_anomalies/046.png', 'test/structural_anomalies/048.png', 'test/structural_anomalies/050.png', 'test/structural_anomalies/051.png', 'test/structural_anomalies/053.png', 'test/structural_anomalies/056.png']
+screw_bag 7 nearby changed ['test/structural_anomalies/056.png']
+screw_bag 7 protected changed []
+screw_bag 7 shape changed ['test/structural_anomalies/056.png']
+screw_bag 7 prior logical hits 134 alarms 0 mean 83.718 pooled 95.490
+screw_bag 7 prior structural hits 74 alarms 0 mean 70.384 pooled 81.901
+screw_bag 7 prior combined hits 208 alarms 0 mean 78.725 pooled 95.211
+screw_bag 7 peak logical hits 134 alarms 0 mean 83.718 pooled 95.490
+screw_bag 7 peak structural hits 74 alarms 0 mean 70.402 pooled 81.995
+screw_bag 7 peak combined hits 208 alarms 0 mean 78.732 pooled 95.214
+screw_bag 7 nearby logical hits 134 alarms 0 mean 83.718 pooled 95.490
+screw_bag 7 nearby structural hits 74 alarms 0 mean 70.701 pooled 82.046
+screw_bag 7 nearby combined hits 208 alarms 0 mean 78.844 pooled 95.214
+screw_bag 7 protected logical hits 134 alarms 0 mean 83.718 pooled 95.490
+screw_bag 7 protected structural hits 74 alarms 0 mean 70.384 pooled 81.901
+screw_bag 7 protected combined hits 208 alarms 0 mean 78.725 pooled 95.211
+screw_bag 7 shape logical hits 134 alarms 0 mean 83.718 pooled 95.490
+screw_bag 7 shape structural hits 74 alarms 0 mean 70.701 pooled 82.046
+screw_bag 7 shape combined hits 208 alarms 0 mean 78.844 pooled 95.214

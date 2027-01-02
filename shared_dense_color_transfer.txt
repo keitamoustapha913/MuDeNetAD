@@ -1,0 +1,200 @@
+juice_bottle 42 threshold 25.89805
+juice_bottle 42 peak changed ['test/structural_anomalies/042.png']
+juice_bottle 42 nearby changed ['test/structural_anomalies/042.png']
+juice_bottle 42 protected changed ['test/structural_anomalies/042.png']
+juice_bottle 42 shape changed ['test/structural_anomalies/042.png']
+juice_bottle 42 prior logical hits 142 alarms 5 mean 84.708 pooled 86.892
+juice_bottle 42 prior structural hits 91 alarms 5 mean 76.484 pooled 86.685
+juice_bottle 42 prior combined hits 233 alarms 5 mean 81.433 pooled 86.868
+juice_bottle 42 peak logical hits 142 alarms 5 mean 84.708 pooled 86.892
+juice_bottle 42 peak structural hits 91 alarms 5 mean 76.669 pooled 86.743
+juice_bottle 42 peak combined hits 233 alarms 5 mean 81.506 pooled 86.875
+juice_bottle 42 nearby logical hits 142 alarms 5 mean 84.708 pooled 86.892
+juice_bottle 42 nearby structural hits 91 alarms 5 mean 76.669 pooled 86.743
+juice_bottle 42 nearby combined hits 233 alarms 5 mean 81.506 pooled 86.875
+juice_bottle 42 protected logical hits 142 alarms 5 mean 84.708 pooled 86.892
+juice_bottle 42 protected structural hits 91 alarms 5 mean 76.669 pooled 86.743
+juice_bottle 42 protected combined hits 233 alarms 5 mean 81.506 pooled 86.875
+juice_bottle 42 shape logical hits 142 alarms 5 mean 84.708 pooled 86.892
+juice_bottle 42 shape structural hits 91 alarms 5 mean 76.669 pooled 86.743
+juice_bottle 42 shape combined hits 233 alarms 5 mean 81.506 pooled 86.875
+juice_bottle 7 threshold 25.63779
+juice_bottle 7 peak changed ['test/structural_anomalies/042.png']
+juice_bottle 7 nearby changed ['test/structural_anomalies/042.png']
+juice_bottle 7 protected changed ['test/structural_anomalies/042.png']
+juice_bottle 7 shape changed ['test/structural_anomalies/042.png']
+juice_bottle 7 prior logical hits 142 alarms 5 mean 84.766 pooled 86.293
+juice_bottle 7 prior structural hits 89 alarms 5 mean 75.159 pooled 86.496
+juice_bottle 7 prior combined hits 231 alarms 5 mean 80.940 pooled 86.321
+juice_bottle 7 peak logical hits 142 alarms 5 mean 84.766 pooled 86.293
+juice_bottle 7 peak structural hits 89 alarms 5 mean 75.344 pooled 86.553
+juice_bottle 7 peak combined hits 231 alarms 5 mean 81.013 pooled 86.328
+juice_bottle 7 nearby logical hits 142 alarms 5 mean 84.766 pooled 86.293
+juice_bottle 7 nearby structural hits 89 alarms 5 mean 75.344 pooled 86.553
+juice_bottle 7 nearby combined hits 231 alarms 5 mean 81.013 pooled 86.328
+juice_bottle 7 protected logical hits 142 alarms 5 mean 84.766 pooled 86.293
+juice_bottle 7 protected structural hits 89 alarms 5 mean 75.344 pooled 86.553
+juice_bottle 7 protected combined hits 231 alarms 5 mean 81.013 pooled 86.328
+juice_bottle 7 shape logical hits 142 alarms 5 mean 84.766 pooled 86.293
+juice_bottle 7 shape structural hits 89 alarms 5 mean 75.344 pooled 86.553
+juice_bottle 7 shape combined hits 231 alarms 5 mean 81.013 pooled 86.328
+breakfast_box 42 threshold 18.17822
+breakfast_box 42 peak changed []
+breakfast_box 42 nearby changed []
+breakfast_box 42 protected changed []
+breakfast_box 42 shape changed []
+breakfast_box 42 prior logical hits 83 alarms 1 mean 83.369 pooled 88.813
+breakfast_box 42 prior structural hits 83 alarms 1 mean 71.116 pooled 89.113
+breakfast_box 42 prior combined hits 166 alarms 1 mean 76.995 pooled 88.898
+breakfast_box 42 peak logical hits 83 alarms 1 mean 83.369 pooled 88.813
+breakfast_box 42 peak structural hits 83 alarms 1 mean 71.116 pooled 89.113
+breakfast_box 42 peak combined hits 166 alarms 1 mean 76.995 pooled 88.898
+breakfast_box 42 nearby logical hits 83 alarms 1 mean 83.369 pooled 88.813
+breakfast_box 42 nearby structural hits 83 alarms 1 mean 71.116 pooled 89.113
+breakfast_box 42 nearby combined hits 166 alarms 1 mean 76.995 pooled 88.898
+breakfast_box 42 protected logical hits 83 alarms 1 mean 83.369 pooled 88.813
+breakfast_box 42 protected structural hits 83 alarms 1 mean 71.116 pooled 89.113
+breakfast_box 42 protected combined hits 166 alarms 1 mean 76.995 pooled 88.898
+breakfast_box 42 shape logical hits 83 alarms 1 mean 83.369 pooled 88.813
+breakfast_box 42 shape structural hits 83 alarms 1 mean 71.116 pooled 89.113
+breakfast_box 42 shape combined hits 166 alarms 1 mean 76.995 pooled 88.898
+breakfast_box 7 threshold 9.90367
+breakfast_box 7 peak changed []
+breakfast_box 7 nearby changed []
+breakfast_box 7 protected changed []
+breakfast_box 7 shape changed []
+breakfast_box 7 prior logical hits 83 alarms 1 mean 81.299 pooled 87.362
+breakfast_box 7 prior structural hits 82 alarms 1 mean 68.846 pooled 88.998
+breakfast_box 7 prior combined hits 165 alarms 1 mean 74.821 pooled 87.755
+breakfast_box 7 peak logical hits 83 alarms 1 mean 81.299 pooled 87.362
+breakfast_box 7 peak structural hits 82 alarms 1 mean 68.846 pooled 88.998
+breakfast_box 7 peak combined hits 165 alarms 1 mean 74.821 pooled 87.755
+breakfast_box 7 nearby logical hits 83 alarms 1 mean 81.299 pooled 87.362
+breakfast_box 7 nearby structural hits 82 alarms 1 mean 68.846 pooled 88.998
+breakfast_box 7 nearby combined hits 165 alarms 1 mean 74.821 pooled 87.755
+breakfast_box 7 protected logical hits 83 alarms 1 mean 81.299 pooled 87.362
+breakfast_box 7 protected structural hits 82 alarms 1 mean 68.846 pooled 88.998
+breakfast_box 7 protected combined hits 165 alarms 1 mean 74.821 pooled 87.755
+breakfast_box 7 shape logical hits 83 alarms 1 mean 81.299 pooled 87.362
+breakfast_box 7 shape structural hits 82 alarms 1 mean 68.846 pooled 88.998
+breakfast_box 7 shape combined hits 165 alarms 1 mean 74.821 pooled 87.755
+screw_bag 42 threshold 16.69982
+screw_bag 42 peak changed ['test/structural_anomalies/041.png', 'test/structural_anomalies/043.png', 'test/structural_anomalies/046.png', 'test/structural_anomalies/047.png', 'test/structural_anomalies/048.png', 'test/structural_anomalies/050.png', 'test/structural_anomalies/051.png', 'test/structural_anomalies/056.png', 'test/structural_anomalies/061.png']
+screw_bag 42 nearby changed ['test/structural_anomalies/056.png']
+screw_bag 42 protected changed []
+screw_bag 42 shape changed ['test/structural_anomalies/056.png']
+screw_bag 42 prior logical hits 137 alarms 1 mean 86.837 pooled 96.331
+screw_bag 42 prior structural hits 78 alarms 1 mean 77.202 pooled 85.724
+screw_bag 42 prior combined hits 215 alarms 1 mean 83.229 pooled 96.117
+screw_bag 42 peak logical hits 137 alarms 1 mean 86.837 pooled 96.331
+screw_bag 42 peak structural hits 78 alarms 1 mean 77.195 pooled 85.837
+screw_bag 42 peak combined hits 215 alarms 1 mean 83.227 pooled 96.120
+screw_bag 42 nearby logical hits 137 alarms 1 mean 86.837 pooled 96.331
+screw_bag 42 nearby structural hits 78 alarms 1 mean 77.520 pooled 85.879
+screw_bag 42 nearby combined hits 215 alarms 1 mean 83.349 pooled 96.121
+screw_bag 42 protected logical hits 137 alarms 1 mean 86.837 pooled 96.331
+screw_bag 42 protected structural hits 78 alarms 1 mean 77.202 pooled 85.724
+screw_bag 42 protected combined hits 215 alarms 1 mean 83.229 pooled 96.117
+screw_bag 42 shape logical hits 137 alarms 1 mean 86.837 pooled 96.331
+screw_bag 42 shape structural hits 78 alarms 1 mean 77.520 pooled 85.879
+screw_bag 42 shape combined hits 215 alarms 1 mean 83.349 pooled 96.121
+screw_bag 7 threshold 16.90885
+screw_bag 7 peak changed ['test/structural_anomalies/041.png', 'test/structural_anomalies/043.png', 'test/structural_anomalies/046.png', 'test/structural_anomalies/048.png', 'test/structural_anomalies/050.png', 'test/structural_anomalies/051.png', 'test/structural_anomalies/053.png', 'test/structural_anomalies/056.png', 'test/structural_anomalies/061.png']
+screw_bag 7 nearby changed ['test/structural_anomalies/056.png']
+screw_bag 7 protected changed []
+screw_bag 7 shape changed ['test/structural_anomalies/056.png']
+screw_bag 7 prior logical hits 137 alarms 1 mean 87.315 pooled 96.393
+screw_bag 7 prior structural hits 78 alarms 1 mean 76.769 pooled 85.850
+screw_bag 7 prior combined hits 215 alarms 1 mean 83.367 pooled 96.180
+screw_bag 7 peak logical hits 137 alarms 1 mean 87.315 pooled 96.393
+screw_bag 7 peak structural hits 78 alarms 1 mean 76.779 pooled 85.949
+screw_bag 7 peak combined hits 215 alarms 1 mean 83.370 pooled 96.183
+screw_bag 7 nearby logical hits 137 alarms 1 mean 87.315 pooled 96.393
+screw_bag 7 nearby structural hits 78 alarms 1 mean 77.086 pooled 86.004
+screw_bag 7 nearby combined hits 215 alarms 1 mean 83.485 pooled 96.183
+screw_bag 7 protected logical hits 137 alarms 1 mean 87.315 pooled 96.393
+screw_bag 7 protected structural hits 78 alarms 1 mean 76.769 pooled 85.850
+screw_bag 7 protected combined hits 215 alarms 1 mean 83.367 pooled 96.180
+screw_bag 7 shape logical hits 137 alarms 1 mean 87.315 pooled 96.393
+screw_bag 7 shape structural hits 78 alarms 1 mean 77.086 pooled 86.004
+screw_bag 7 shape combined hits 215 alarms 1 mean 83.485 pooled 96.183
+pushpins 42 threshold 10.65479
+pushpins 42 peak changed ['test/logical_anomalies/017.png', 'test/logical_anomalies/059.png', 'test/structural_anomalies/059.png']
+pushpins 42 nearby changed ['test/logical_anomalies/017.png', 'test/logical_anomalies/059.png']
+pushpins 42 protected changed []
+pushpins 42 shape changed []
+pushpins 42 prior logical hits 91 alarms 0 mean 83.500 pooled 86.732
+pushpins 42 prior structural hits 81 alarms 0 mean 80.242 pooled 85.065
+pushpins 42 prior combined hits 172 alarms 0 mean 81.966 pooled 86.708
+pushpins 42 peak logical hits 91 alarms 0 mean 82.191 pooled 82.612
+pushpins 42 peak structural hits 81 alarms 0 mean 80.244 pooled 85.070
+pushpins 42 peak combined hits 172 alarms 0 mean 81.274 pooled 82.650
+pushpins 42 nearby logical hits 91 alarms 0 mean 82.967 pooled 86.687
+pushpins 42 nearby structural hits 81 alarms 0 mean 80.242 pooled 85.065
+pushpins 42 nearby combined hits 172 alarms 0 mean 81.684 pooled 86.663
+pushpins 42 protected logical hits 91 alarms 0 mean 83.500 pooled 86.732
+pushpins 42 protected structural hits 81 alarms 0 mean 80.242 pooled 85.065
+pushpins 42 protected combined hits 172 alarms 0 mean 81.966 pooled 86.708
+pushpins 42 shape logical hits 91 alarms 0 mean 83.500 pooled 86.732
+pushpins 42 shape structural hits 81 alarms 0 mean 80.242 pooled 85.065
+pushpins 42 shape combined hits 172 alarms 0 mean 81.966 pooled 86.708
+pushpins 7 threshold 12.57209
+pushpins 7 peak changed ['test/logical_anomalies/059.png', 'test/logical_anomalies/060.png', 'test/structural_anomalies/036.png']
+pushpins 7 nearby changed ['test/logical_anomalies/059.png', 'test/logical_anomalies/060.png', 'test/structural_anomalies/036.png']
+pushpins 7 protected changed ['test/structural_anomalies/036.png']
+pushpins 7 shape changed ['test/structural_anomalies/036.png']
+pushpins 7 prior logical hits 91 alarms 0 mean 83.630 pooled 86.828
+pushpins 7 prior structural hits 81 alarms 0 mean 80.441 pooled 85.272
+pushpins 7 prior combined hits 172 alarms 0 mean 82.128 pooled 86.804
+pushpins 7 peak logical hits 91 alarms 0 mean 82.212 pooled 79.374
+pushpins 7 peak structural hits 81 alarms 0 mean 80.471 pooled 85.284
+pushpins 7 peak combined hits 172 alarms 0 mean 81.392 pooled 79.469
+pushpins 7 nearby logical hits 91 alarms 0 mean 83.193 pooled 84.093
+pushpins 7 nearby structural hits 81 alarms 0 mean 80.471 pooled 85.284
+pushpins 7 nearby combined hits 172 alarms 0 mean 81.911 pooled 84.111
+pushpins 7 protected logical hits 91 alarms 0 mean 83.630 pooled 86.828
+pushpins 7 protected structural hits 81 alarms 0 mean 80.471 pooled 85.284
+pushpins 7 protected combined hits 172 alarms 0 mean 82.142 pooled 86.805
+pushpins 7 shape logical hits 91 alarms 0 mean 83.630 pooled 86.828
+pushpins 7 shape structural hits 81 alarms 0 mean 80.471 pooled 85.284
+pushpins 7 shape combined hits 172 alarms 0 mean 82.142 pooled 86.805
+splicing_connectors 42 threshold 11.04579
+splicing_connectors 42 peak changed ['test/structural_anomalies/067.png', 'test/structural_anomalies/068.png', 'test/structural_anomalies/069.png', 'test/structural_anomalies/070.png', 'test/structural_anomalies/071.png', 'test/structural_anomalies/072.png']
+splicing_connectors 42 nearby changed ['test/structural_anomalies/067.png', 'test/structural_anomalies/068.png', 'test/structural_anomalies/069.png', 'test/structural_anomalies/070.png', 'test/structural_anomalies/071.png', 'test/structural_anomalies/072.png']
+splicing_connectors 42 protected changed []
+splicing_connectors 42 shape changed []
+splicing_connectors 42 prior logical hits 108 alarms 0 mean 82.682 pooled 92.495
+splicing_connectors 42 prior structural hits 83 alarms 0 mean 73.268 pooled 88.341
+splicing_connectors 42 prior combined hits 191 alarms 0 mean 78.536 pooled 92.268
+splicing_connectors 42 peak logical hits 108 alarms 0 mean 82.682 pooled 92.495
+splicing_connectors 42 peak structural hits 83 alarms 0 mean 73.118 pooled 88.222
+splicing_connectors 42 peak combined hits 191 alarms 0 mean 78.470 pooled 92.262
+splicing_connectors 42 nearby logical hits 108 alarms 0 mean 82.682 pooled 92.495
+splicing_connectors 42 nearby structural hits 83 alarms 0 mean 73.118 pooled 88.222
+splicing_connectors 42 nearby combined hits 191 alarms 0 mean 78.470 pooled 92.262
+splicing_connectors 42 protected logical hits 108 alarms 0 mean 82.682 pooled 92.495
+splicing_connectors 42 protected structural hits 83 alarms 0 mean 73.268 pooled 88.341
+splicing_connectors 42 protected combined hits 191 alarms 0 mean 78.536 pooled 92.268
+splicing_connectors 42 shape logical hits 108 alarms 0 mean 82.682 pooled 92.495
+splicing_connectors 42 shape structural hits 83 alarms 0 mean 73.268 pooled 88.341
+splicing_connectors 42 shape combined hits 191 alarms 0 mean 78.536 pooled 92.268
+splicing_connectors 7 threshold 12.41154
+splicing_connectors 7 peak changed ['test/structural_anomalies/067.png', 'test/structural_anomalies/068.png', 'test/structural_anomalies/069.png', 'test/structural_anomalies/070.png', 'test/structural_anomalies/071.png', 'test/structural_anomalies/072.png']
+splicing_connectors 7 nearby changed ['test/structural_anomalies/067.png', 'test/structural_anomalies/068.png', 'test/structural_anomalies/069.png', 'test/structural_anomalies/070.png', 'test/structural_anomalies/071.png', 'test/structural_anomalies/072.png']
+splicing_connectors 7 protected changed []
+splicing_connectors 7 shape changed []
+splicing_connectors 7 prior logical hits 108 alarms 0 mean 82.679 pooled 92.504
+splicing_connectors 7 prior structural hits 83 alarms 0 mean 73.169 pooled 88.528
+splicing_connectors 7 prior combined hits 191 alarms 0 mean 78.491 pooled 92.286
+splicing_connectors 7 peak logical hits 108 alarms 0 mean 82.679 pooled 92.504
+splicing_connectors 7 peak structural hits 83 alarms 0 mean 73.019 pooled 88.410
+splicing_connectors 7 peak combined hits 191 alarms 0 mean 78.425 pooled 92.281
+splicing_connectors 7 nearby logical hits 108 alarms 0 mean 82.679 pooled 92.504
+splicing_connectors 7 nearby structural hits 83 alarms 0 mean 73.019 pooled 88.410
+splicing_connectors 7 nearby combined hits 191 alarms 0 mean 78.425 pooled 92.281
+splicing_connectors 7 protected logical hits 108 alarms 0 mean 82.679 pooled 92.504
+splicing_connectors 7 protected structural hits 83 alarms 0 mean 73.169 pooled 88.528
+splicing_connectors 7 protected combined hits 191 alarms 0 mean 78.491 pooled 92.286
+splicing_connectors 7 shape logical hits 108 alarms 0 mean 82.679 pooled 92.504
+splicing_connectors 7 shape structural hits 83 alarms 0 mean 73.169 pooled 88.528
+splicing_connectors 7 shape combined hits 191 alarms 0 mean 78.491 pooled 92.286
