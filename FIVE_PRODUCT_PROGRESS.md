@@ -181,6 +181,8 @@ The [lighting study](SHARED_DENSE_TONES.md) found that brightening healthy pushp
 
 The [object occupancy study](SHARED_DENSE_OBJECTS.md) learned 15 pushpin positions and rechecked the count at higher resolution. Logical pushpin hits rose from 9 / 13 to 78 / 78 of 91 and healthy alarms fell from 8 / 8 to 3 / 2. Simple color contrast matched the neural hit count. Only pushpins qualified for the recheck and physical damage remains difficult. This study is separate from the main inspector.
 
+The [moving inventory study](SHARED_DENSE_MOBILE.md) taught a network to recognize removals, additions and replacements by editing healthy sets of detections. Only screw bags qualified. Logical hits rose from 0 / 1 to 51 / 50 of 137, with no additional healthy alarms. Structural Dice fell because the network sometimes treated damaged parts as missing. This experiment remains separate from the main inspector.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.

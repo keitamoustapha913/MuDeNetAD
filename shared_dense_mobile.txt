@@ -1,0 +1,40 @@
+juice_bottle 42 count 13 unstable
+juice_bottle 7 count 13 unstable
+breakfast_box 42 count 20 unstable
+breakfast_box 7 count 20 unstable
+screw_bag 42 inventory [2, 0, 2, 0] agreement (96, 58)
+screw_bag 42 coverage logical hits 0 alarms 0 mean 0.000 pooled 0.000
+screw_bag 42 coverage structural hits 6 alarms 0 mean 4.381 pooled 11.879
+screw_bag 42 coverage combined hits 6 alarms 0 mean 1.640 pooled 0.273
+screw_bag 42 raw validation alarms 4 test decisions [283, 16, 15, 27]
+screw_bag 42 raw logical hits 51 alarms 0 mean 33.579 pooled 81.484
+screw_bag 42 raw structural hits 12 alarms 0 mean 4.952 pooled 2.649
+screw_bag 42 raw combined hits 63 alarms 0 mean 22.860 pooled 75.505
+screw_bag 42 count validation alarms 1 test decisions [316, 10, 15, 0]
+screw_bag 42 count logical hits 22 alarms 0 mean 13.317 pooled 27.081
+screw_bag 42 count structural hits 8 alarms 0 mean 4.921 pooled 5.059
+screw_bag 42 count combined hits 30 alarms 0 mean 10.173 pooled 25.917
+screw_bag 42 verified validation alarms 1 test decisions [293, 10, 15, 23]
+screw_bag 42 verified logical hits 45 alarms 0 mean 29.360 pooled 73.478
+screw_bag 42 verified structural hits 8 alarms 0 mean 4.921 pooled 5.059
+screw_bag 42 verified combined hits 53 alarms 0 mean 20.209 pooled 70.848
+screw_bag 7 inventory [0, 2, 0, 2] agreement (96, 59)
+screw_bag 7 coverage logical hits 1 alarms 2 mean 0.031 pooled 0.086
+screw_bag 7 coverage structural hits 7 alarms 2 mean 4.238 pooled 13.664
+screw_bag 7 coverage combined hits 8 alarms 2 mean 1.606 pooled 0.585
+screw_bag 7 raw validation alarms 1 test decisions [286, 16, 13, 26]
+screw_bag 7 raw logical hits 50 alarms 2 mean 33.551 pooled 81.334
+screw_bag 7 raw structural hits 12 alarms 2 mean 4.799 pooled 4.392
+screw_bag 7 raw combined hits 62 alarms 2 mean 22.785 pooled 75.752
+screw_bag 7 count validation alarms 0 test decisions [318, 10, 13, 0]
+screw_bag 7 count logical hits 21 alarms 2 mean 13.281 pooled 27.081
+screw_bag 7 count structural hits 9 alarms 2 mean 4.779 pooled 7.180
+screw_bag 7 count combined hits 30 alarms 2 mean 10.097 pooled 25.827
+screw_bag 7 verified validation alarms 0 test decisions [296, 10, 13, 22]
+screw_bag 7 verified logical hits 43 alarms 2 mean 28.636 pooled 71.865
+screw_bag 7 verified structural hits 9 alarms 2 mean 4.779 pooled 7.180
+screw_bag 7 verified combined hits 52 alarms 2 mean 19.703 pooled 68.845
+pushpins 42 count 4 unstable
+pushpins 7 count 4 unstable
+splicing_connectors 42 count 2 unstable
+splicing_connectors 7 count 2 unstable
