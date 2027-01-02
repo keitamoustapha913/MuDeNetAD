@@ -1,0 +1,17 @@
+42 juice_bottle prior 86.892 142 86.518 89 86.846 5 74.860
+42 juice_bottle color 86.892 142 86.563 91 86.852 5 75.610
+42 juice_bottle shuffle 86.892 142 86.563 91 86.852 5 75.610
+42 juice_bottle mixture 86.892 142 86.563 91 86.852 5 75.610
+42 breakfast_box prior 88.813 83 89.076 81 88.890 1 69.488
+42 breakfast_box color 88.813 83 89.076 81 88.890 1 69.488
+42 breakfast_box shuffle 88.813 83 89.076 81 88.890 1 69.488
+42 breakfast_box mixture 88.813 83 89.076 81 88.890 1 69.488
+42 screw_bag prior 93.073 137 85.724 78 92.930 1 77.202
+42 screw_bag color 93.070 137 85.588 78 92.928 2 77.202
+42 screw_bag shuffle 93.073 137 85.724 78 92.930 1 77.202
+42 screw_bag mixture 93.073 137 85.724 78 92.930 1 77.202
+42 pushpins unchanged 86.732 91 85.065 81 86.708 0
+42 splicing_connectors prior 92.495 108 88.341 83 92.268 0 73.268
+42 splicing_connectors color 92.495 108 88.341 83 92.268 0 73.268
+42 splicing_connectors shuffle 92.495 108 88.341 83 92.268 0 73.268
+42 splicing_connectors mixture 92.495 108 88.341 83 92.268 0 73.268
