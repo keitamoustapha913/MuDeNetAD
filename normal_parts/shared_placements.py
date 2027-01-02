@@ -162,7 +162,10 @@ class Placements:
         return body
 
     def options(self, image, prior):
-        x, shift = variants.register(image)
+        return self.registered(*variants.register(image), prior)
+
+    def registered(self, x, shift, prior):
+        """Score components on an aligned image and restore the original coordinates."""
         points, scores = locate(self.net, x)
         missing = scores < 0
         moved = ((points < self.low) | (points > self.high)).any(1) & ~missing
