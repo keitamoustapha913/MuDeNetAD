@@ -1,0 +1,115 @@
+screw_bag training 360 validation pixels 30720 candidates 15
+run 96 42 42 limits 0.687671 0.966509 fixed 85.06728 rank 85.47343 overlap 125828 total 294426 paired 85.43355
+run 96 7 42 limits 0.687671 0.966509 fixed 84.89634 rank 85.30087 overlap 126421 total 296412 paired 85.26072
+run 96 42 7 limits 0.920117 0.993466 fixed 85.17389 rank 85.47648 overlap 125959 total 294722 paired 85.35569
+run 96 7 7 limits 0.920117 0.993466 fixed 85.00274 rank 85.30407 overlap 126552 total 296708 paired 85.18468
+run 96 42 0 limits 0.865464 0.986144 fixed 85.06829 rank 85.40584 overlap 125708 total 294378 paired 85.37047
+run 96 7 0 limits 0.865464 0.986144 fixed 84.89761 rank 85.23370 overlap 126301 total 296364 paired 85.19859
+run 96 42 1 limits 0.851028 0.989902 fixed 85.15326 rank 85.45911 overlap 126018 total 294920 paired 85.41055
+run 96 7 1 limits 0.851028 0.989902 fixed 84.98213 rank 85.28693 overlap 126611 total 296906 paired 85.23884
+run 96 42 2 limits 0.910276 0.991380 fixed 85.17170 rank 85.50568 overlap 126011 total 294743 paired 85.41353
+run 96 7 2 limits 0.910276 0.991380 fixed 85.00053 rank 85.33308 overlap 126604 total 296729 paired 85.24196
+run 96 42 3 limits 0.810698 0.975456 fixed 85.10640 rank 85.49665 overlap 125766 total 294201 paired 85.47268
+run 96 7 3 limits 0.810698 0.975456 fixed 84.93530 rank 85.32380 overlap 126359 total 296187 paired 85.29972
+run 96 42 4 limits 0.695804 0.956573 fixed 85.05535 rank 85.47514 overlap 125813 total 294385 paired 85.45151
+run 96 7 4 limits 0.695804 0.956573 fixed 84.88446 rank 85.30254 overlap 126406 total 296371 paired 85.27840
+run 96 42 5 limits 0.849172 0.984723 fixed 85.12883 rank 85.48995 overlap 125810 total 294327 paired 85.46335
+run 96 7 5 limits 0.849172 0.984723 fixed 84.95771 rank 85.31722 overlap 126403 total 296313 paired 85.29080
+run 96 42 6 limits 0.847579 0.985406 fixed 85.08089 rank 85.45664 overlap 125708 total 294203 paired 85.40741
+run 96 7 6 limits 0.847579 0.985406 fixed 84.91001 rank 85.28406 overlap 126301 total 296189 paired 85.23516
+run 96 42 8 limits 0.901670 0.987680 fixed 85.15938 rank 85.46794 overlap 125893 total 294597 paired 85.41823
+run 96 7 8 limits 0.901670 0.987680 fixed 84.98823 rank 85.29552 overlap 126486 total 296583 paired 85.24643
+run 96 42 10 limits 0.957223 0.995850 fixed 85.17572 rank 85.53231 overlap 125561 total 293599 paired 85.42306
+run 96 7 10 limits 0.957223 0.995850 fixed 85.00452 rank 85.35886 overlap 126154 total 295585 paired 85.25139
+run 96 42 11 limits 0.828842 0.982007 fixed 85.13445 rank 85.51812 overlap 125987 total 294644 paired 85.47926
+run 96 7 11 limits 0.828842 0.982007 fixed 84.96328 rank 85.34538 overlap 126580 total 296630 paired 85.30666
+run 96 42 12 limits 0.794652 0.975220 fixed 85.10405 rank 85.48795 overlap 125775 total 294252 paired 85.45563
+run 96 7 12 limits 0.794652 0.975220 fixed 84.93294 rank 85.31519 overlap 126368 total 296238 paired 85.28283
+run 96 42 13 limits 0.941557 0.994910 fixed 85.16803 rank 85.51966 overlap 125861 total 294344 paired 85.38194
+run 96 7 13 limits 0.941557 0.994910 fixed 84.99692 rank 85.34674 overlap 126454 total 296330 paired 85.21070
+run 96 42 14 limits 0.899168 0.991996 fixed 85.17064 rank 85.52899 overlap 126015 total 294672 paired 85.42618
+run 96 7 14 limits 0.899168 0.991996 fixed 84.99939 rank 85.35620 overlap 126608 total 296658 paired 85.25440
+run 96 42 15 limits 0.879233 0.987163 fixed 85.14996 rank 85.48637 overlap 125974 total 294723 paired 85.44266
+run 96 7 15 limits 0.879233 0.987163 fixed 84.97881 rank 85.31389 overlap 126567 total 296709 paired 85.27060
+run 96 42 16 limits 0.839657 0.984639 fixed 85.15054 rank 85.46570 overlap 125979 total 294806 paired 85.43947
+run 96 7 16 limits 0.839657 0.984639 fixed 84.97941 rank 85.29340 overlap 126572 total 296792 paired 85.26738
+run 96 42 17 limits 0.740391 0.971624 fixed 85.08153 rank 85.50141 overlap 125829 total 294332 paired 85.44692
+run 96 7 17 limits 0.740391 0.971624 fixed 84.91053 rank 85.32860 overlap 126422 total 296318 paired 85.27408
+run 96 42 18 limits 0.886779 0.990111 fixed 85.14359 rank 85.50360 overlap 125807 total 294273 paired 85.47483
+run 96 7 18 limits 0.886779 0.990111 fixed 84.97240 rank 85.33074 overlap 126400 total 296259 paired 85.30236
+run 96 42 19 limits 0.852979 0.990670 fixed 85.12809 rank 85.46790 overlap 125872 total 294548 paired 85.36082
+run 96 7 19 limits 0.852979 0.990670 fixed 84.95705 rank 85.29545 overlap 126465 total 296534 paired 85.18931
+change 42 test/structural_anomalies/000.png 58.661 80.790
+change 42 test/structural_anomalies/001.png 56.090 59.693
+change 42 test/structural_anomalies/002.png 83.898 87.243
+change 42 test/structural_anomalies/003.png 73.068 86.429
+change 42 test/structural_anomalies/004.png 63.831 89.034
+change 42 test/structural_anomalies/005.png 77.144 78.477
+change 42 test/structural_anomalies/006.png 90.785 91.431
+change 42 test/structural_anomalies/007.png 80.851 83.874
+change 42 test/structural_anomalies/008.png 89.248 90.423
+change 42 test/structural_anomalies/009.png 88.686 91.473
+change 42 test/structural_anomalies/010.png 73.660 76.779
+change 42 test/structural_anomalies/011.png 88.504 90.073
+change 42 test/structural_anomalies/013.png 75.305 88.644
+change 42 test/structural_anomalies/015.png 84.626 83.778
+run 360 42 42 limits 0.768798 0.971384 fixed 85.08474 rank 85.49750 overlap 125922 total 294563 paired 85.45787
+archive 42 logical_anomalies hits 137 alarms 0 mean 87.098 pooled 95.637
+archive 42 structural_anomalies hits 79 alarms 0 mean 77.981 pooled 85.497
+archive 42 combined hits 216 alarms 0 mean 83.684 pooled 95.428
+run 360 7 42 limits 0.768798 0.971384 fixed 84.91379 rank 85.32485 overlap 126515 total 296549 paired 85.28507
+run 360 42 7 limits 0.915585 0.990440 fixed 85.17240 rank 85.54015 overlap 125963 total 294512 paired 85.43883
+change 7 test/structural_anomalies/000.png 58.661 81.007
+change 7 test/structural_anomalies/001.png 42.718 45.409
+change 7 test/structural_anomalies/002.png 83.327 87.583
+change 7 test/structural_anomalies/003.png 73.068 86.950
+change 7 test/structural_anomalies/004.png 64.385 90.387
+change 7 test/structural_anomalies/005.png 75.407 76.360
+change 7 test/structural_anomalies/006.png 90.785 92.016
+change 7 test/structural_anomalies/007.png 80.404 83.479
+change 7 test/structural_anomalies/008.png 88.417 89.290
+change 7 test/structural_anomalies/009.png 88.886 91.558
+change 7 test/structural_anomalies/010.png 73.660 77.077
+change 7 test/structural_anomalies/011.png 88.504 90.783
+change 7 test/structural_anomalies/013.png 75.351 89.461
+change 7 test/structural_anomalies/015.png 89.372 88.482
+run 360 7 7 limits 0.915585 0.990440 fixed 85.00122 rank 85.36719 overlap 126556 total 296498 paired 85.26701
+archive 7 logical_anomalies hits 137 alarms 0 mean 85.449 pooled 95.535
+archive 7 structural_anomalies hits 79 alarms 0 mean 77.901 pooled 85.367
+archive 7 combined hits 216 alarms 0 mean 82.623 pooled 95.325
+run 360 42 0 limits 0.864681 0.985891 fixed 85.14327 rank 85.51015 overlap 125909 total 294489 paired 85.45938
+run 360 7 0 limits 0.864681 0.985891 fixed 84.97213 rank 85.33738 overlap 126502 total 296475 paired 85.28705
+run 360 42 1 limits 0.949049 0.995129 fixed 85.14683 rank 85.49589 overlap 125661 total 293958 paired 85.40550
+run 360 7 1 limits 0.949049 0.995129 fixed 84.97573 rank 85.32290 overlap 126254 total 295944 paired 85.23382
+run 360 42 2 limits 0.890941 0.987654 fixed 85.13339 rank 85.49221 overlap 125777 total 294242 paired 85.45674
+run 360 7 2 limits 0.890941 0.987654 fixed 84.96226 rank 85.31942 overlap 126370 total 296228 paired 85.28435
+run 360 42 3 limits 0.856387 0.982289 fixed 85.12779 rank 85.50322 overlap 125871 total 294424 paired 85.45967
+run 360 7 3 limits 0.856387 0.982289 fixed 84.95672 rank 85.33045 overlap 126464 total 296410 paired 85.28714
+run 360 42 4 limits 0.808881 0.969085 fixed 85.10368 rank 85.47833 overlap 125860 total 294484 paired 85.49820
+run 360 7 4 limits 0.808881 0.969085 fixed 84.93261 rank 85.30576 overlap 126453 total 296470 paired 85.32511
+run 360 42 5 limits 0.948196 0.992581 fixed 85.12833 rank 85.44202 overlap 125481 total 293722 paired 85.42892
+run 360 7 5 limits 0.948196 0.992581 fixed 84.95733 rank 85.26925 overlap 126074 total 295708 paired 85.25685
+run 360 42 6 limits 0.749780 0.969542 fixed 85.03080 rank 85.43779 overlap 125720 total 294296 paired 85.39310
+run 360 7 6 limits 0.749780 0.969542 fixed 84.86014 rank 85.26539 overlap 126313 total 296282 paired 85.22051
+run 360 42 8 limits 0.876163 0.984958 fixed 85.13715 rank 85.51676 overlap 125861 total 294354 paired 85.47776
+run 360 7 8 limits 0.876163 0.984958 fixed 84.96606 rank 85.34386 overlap 126454 total 296340 paired 85.30521
+run 360 42 10 limits 0.844065 0.984722 fixed 85.11408 rank 85.54026 overlap 125763 total 294044 paired 85.46223
+run 360 7 10 limits 0.844065 0.984722 fixed 84.94299 rank 85.36702 overlap 126356 total 296030 paired 85.28952
+run 360 42 11 limits 0.898682 0.988225 fixed 85.14344 rank 85.49324 overlap 125864 total 294442 paired 85.44131
+run 360 7 11 limits 0.898682 0.988225 fixed 84.97228 rank 85.32055 overlap 126457 total 296428 paired 85.26921
+run 360 42 12 limits 0.892313 0.987814 fixed 85.14840 rank 85.50303 overlap 125816 total 294296 paired 85.47581
+run 360 7 12 limits 0.892313 0.987814 fixed 84.97720 rank 85.33019 overlap 126409 total 296282 paired 85.30333
+run 360 42 13 limits 0.963043 0.996180 fixed 85.14898 rank 85.49340 overlap 125406 total 293370 paired 85.45649
+run 360 7 13 limits 0.963043 0.996180 fixed 84.97792 rank 85.32009 overlap 125999 total 295356 paired 85.28439
+run 360 42 14 limits 0.700745 0.956273 fixed 85.07385 rank 85.46266 overlap 125910 total 294655 paired 85.46485
+run 360 7 14 limits 0.700745 0.956273 fixed 84.90287 rank 85.29030 overlap 126503 total 296641 paired 85.29185
+run 360 42 15 limits 0.761687 0.968773 fixed 85.09010 rank 85.48580 overlap 125927 total 294615 paired 85.47746
+run 360 7 15 limits 0.761687 0.968773 fixed 84.91910 rank 85.31327 overlap 126520 total 296601 paired 85.30449
+run 360 42 16 limits 0.872641 0.987554 fixed 85.15203 rank 85.52035 overlap 125927 total 294496 paired 85.46204
+run 360 7 16 limits 0.872641 0.987554 fixed 84.98087 rank 85.34751 overlap 126520 total 296482 paired 85.28980
+run 360 42 17 limits 0.867145 0.988089 fixed 85.15390 rank 85.52624 overlap 125919 total 294457 paired 85.45875
+run 360 7 17 limits 0.867145 0.988089 fixed 84.98271 rank 85.35334 overlap 126512 total 296443 paired 85.28652
+run 360 42 18 limits 0.878554 0.988333 fixed 85.14663 rank 85.49925 overlap 125925 total 294564 paired 85.42249
+run 360 7 18 limits 0.878554 0.988333 fixed 84.97547 rank 85.32659 overlap 126518 total 296550 paired 85.25056
+run 360 42 19 limits 0.870873 0.987722 fixed 85.10348 rank 85.46165 overlap 125841 total 294497 paired 85.40202
+run 360 7 19 limits 0.870873 0.987722 fixed 84.93257 rank 85.28921 overlap 126434 total 296483 paired 85.23005
