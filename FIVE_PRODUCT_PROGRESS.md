@@ -153,6 +153,8 @@ The [alignment study](SHARED_POSE_ANCHOR.md) trained a network to locate a produ
 
 The [component recheck](SHARED_POSE_RECHECK.md) runs the component network again after correcting alignment. It cleared an incorrect warning on an intact label in bottle 075 while keeping every correctly marked pixel. The other 1,567 photos stayed unchanged per run. The updated results below include both alignment and the recheck on frozen earlier predictions.
 
+The [material outline study](SHARED_MATERIAL_OUTLINE.md) used the learned appearance of each loose mixture to trim broad warnings. It improved 18 / 19 logical breakfast-box outlines without lowering Dice on any photo. A separate check for unusually smooth patches improved the outline of one foreign object. That one box accounts for the entire structural gain. The updated results below include this review.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
@@ -160,7 +162,7 @@ The [component recheck](SHARED_POSE_RECHECK.md) runs the component network again
 | Product and source reports | Mean logical Dice | Mean structural Dice |
 |---|---:|---:|
 | Juice bottle [both runs](shared_pose_recheck.txt) | 85.831 / 85.731% | 76.484 / 75.159% |
-| Breakfast box [42](shared_stroke_detail_42.txt) / [7](shared_stroke_detail_7.txt) | 83.369 / 81.299% | 71.116 / 68.846% |
+| Breakfast box [both runs](shared_material_outline.txt) | 84.144 / 82.203% | 71.678 / 69.428% |
 | Screw bag [42](shared_occupancy_net_42.txt) / [7](shared_occupancy_net_7.txt) | 86.837 / 87.315% | 77.202 / 76.769% |
 | Pushpins [42](shared_curvature_42.txt) / [7](shared_curvature_7.txt) | 83.500 / 83.630% | 80.242 / 80.441% |
 | Splicing connectors [42](shared_tile_review_42.txt) / [7](shared_tile_review_7.txt) | 82.682 / 82.679% | 73.268 / 73.169% |
@@ -440,7 +442,7 @@ Each pair shows seeds 42 and 7. All five products exceeded 80% logical, 85% stru
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 88.222 / 87.491% | 86.685 / 86.496% | 88.027 / 87.367% |
-| Breakfast box | 88.813 / 87.362% | 89.113 / 88.998% | 88.898 / 87.755% |
+| Breakfast box | 89.419 / 88.096% | 90.193 / 90.153% | 89.617 / 88.587% |
 | Screw bag | 96.331 / 96.393% | 85.724 / 85.850% | 96.117 / 96.180% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
 | Splicing connectors | 92.495 / 92.504% | 88.341 / 88.528% | 92.268 / 92.286% |
