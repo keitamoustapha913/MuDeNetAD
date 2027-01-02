@@ -14,8 +14,7 @@ from .shared_witness import heat
 from .shared_witness_audit import dataset, results, whiten
 
 
-def evaluate(root, data):
-    t, v, q, actual, area, labels = data
+def predictions(t, v, q, *, contour=False):
     fit, reference, calibration = t[:-128], t[-128:-64], t[-64:]
     center = fit.mean((0, 2), keepdim=True)
     scale = fit.std((0, 2), keepdim=True).clamp_min(3)
@@ -26,11 +25,9 @@ def evaluate(root, data):
     learning = encode(fit)
     bank = encode(reference)
     fake, target = simulate(fit[:64], 123)
-    probe, truth = simulate(v, 987)
+    probe, truth = simulate(fit[64:128], 456) if contour else simulate(v, 987)
     query = encode(torch.cat([calibration, v, q, fake, probe]))
-    archive = Path("shared_tally_gate_results.txt").read_text().splitlines()
     for seed in (42, 7):
-        prefix = f"{root.name} net{seed}"
         classifier, choices = routes(learning, seed)
         e, source = match(bank, query, choices["learned"])
         adjusted = whiten(e[:32], e[32:])
@@ -52,6 +49,14 @@ def evaluate(root, data):
             "stronger": branch.amax(1),
             "combined": branch.square().sum(1).sqrt(),
         }
+        yield seed, tests, binary, separate, held, truth
+
+
+def evaluate(root, data):
+    t, v, q, actual, area, labels = data
+    archive = Path("shared_tally_gate_results.txt").read_text().splitlines()
+    for seed, tests, binary, separate, held, truth in predictions(t, v, q):
+        prefix = f"{root.name} net{seed}"
         values = {}
         for name, raw in tests.items():
             calibrated = scale_maps(raw, 32)[32:]

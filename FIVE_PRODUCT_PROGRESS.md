@@ -35,6 +35,8 @@ A photo escapes the miss count if even one highlighted pixel is correct. The str
 
 ### Experiments toward learning more of the inspection rules
 
+The [outline and resolution study](SHARED_PATCH_CONTOUR.md) found a hard limit on the experimental grid. Even perfect selection of whole cells at 24 by 24 cannot reach 85% structural Dice on pushpins, screw bags or connectors. Of four sizes tested, 192 by 192 was the first with enough resolution for all five. These are theoretical limits, separate from measured predictions.
+
 The [separate output study](SHARED_PATCH_HEADS.md) trained a classifier to distinguish copied material from surface changes. Its highest score touched 157 / 163 real physical defects, up from 151 / 147 for patch matching. After thresholding it reached fewer damaged photos, 116 / 118 versus 129 / 132. It remains separate from the inspector.
 
 The [common alarm budget study](SHARED_TALLY_GATE.md) found that learned totals improved logical ranking from 196 / 196 to 234 / 226 touches when each product had the same 5% allowance across methods. This was an evaluation-only comparison. With healthy validation thresholds the weighted method raised 60 / 83 false alarms, down from 154 / 154 for the earlier fallback, but also found fewer defective photos.

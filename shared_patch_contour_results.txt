@@ -1,0 +1,240 @@
+juice_bottle net42 peak_fixed rank 103 49
+juice_bottle net42 peak_relative rank 102 49
+juice_bottle net42 peak_learned rank 103 49
+juice_bottle net42 mass_fixed rank 104 45
+juice_bottle net42 mass_relative rank 103 45
+juice_bottle net42 mass_learned rank 104 45
+juice_bottle net42 peak_fixed 51.204 98 51.117 41 51.223 3 25.168
+juice_bottle net42 peak_relative 11.488 97 21.188 41 12.842 3 14.774
+juice_bottle net42 peak_learned 50.642 98 53.447 41 51.086 3 25.524
+juice_bottle net42 mass_fixed 51.304 98 50.985 39 51.277 1 23.690
+juice_bottle net42 mass_relative 11.653 97 21.096 39 12.969 1 13.297
+juice_bottle net42 mass_learned 50.892 98 53.209 39 51.250 1 24.168
+juice_bottle net42 peak_fixed logical_anomalies 125 108 98 28 10 34
+juice_bottle net42 peak_fixed structural_anomalies 63 57 41 22 16 37
+juice_bottle net42 peak_relative logical_anomalies 125 137 97 28 40 5
+juice_bottle net42 peak_relative structural_anomalies 63 84 41 22 43 10
+juice_bottle net42 peak_learned logical_anomalies 125 131 98 28 33 11
+juice_bottle net42 peak_learned structural_anomalies 63 74 41 22 33 20
+juice_bottle net42 mass_fixed logical_anomalies 125 108 98 28 10 34
+juice_bottle net42 mass_fixed structural_anomalies 63 57 39 24 18 37
+juice_bottle net42 mass_relative logical_anomalies 125 137 97 28 40 5
+juice_bottle net42 mass_relative structural_anomalies 63 84 39 24 45 10
+juice_bottle net42 mass_learned logical_anomalies 125 131 98 28 33 11
+juice_bottle net42 mass_learned structural_anomalies 63 74 39 24 35 20
+juice_bottle net7 peak_fixed rank 103 50
+juice_bottle net7 peak_relative rank 102 50
+juice_bottle net7 peak_learned rank 103 50
+juice_bottle net7 mass_fixed rank 106 45
+juice_bottle net7 mass_relative rank 105 45
+juice_bottle net7 mass_learned rank 106 45
+juice_bottle net7 peak_fixed 58.484 104 55.422 51 58.143 6 29.049
+juice_bottle net7 peak_relative 13.791 103 24.279 51 15.287 6 19.921
+juice_bottle net7 peak_learned 48.057 104 53.922 51 49.028 6 30.512
+juice_bottle net7 mass_fixed 58.491 104 53.921 38 57.883 1 21.823
+juice_bottle net7 mass_relative 13.685 103 21.317 38 14.750 1 13.218
+juice_bottle net7 mass_learned 47.934 104 51.876 38 48.515 1 23.114
+juice_bottle net7 peak_fixed logical_anomalies 123 114 104 20 10 28
+juice_bottle net7 peak_fixed structural_anomalies 65 64 51 14 13 30
+juice_bottle net7 peak_relative logical_anomalies 123 136 103 20 33 6
+juice_bottle net7 peak_relative structural_anomalies 65 85 51 14 34 9
+juice_bottle net7 peak_learned logical_anomalies 123 132 104 20 28 10
+juice_bottle net7 peak_learned structural_anomalies 65 75 51 14 24 19
+juice_bottle net7 mass_fixed logical_anomalies 123 114 104 21 10 28
+juice_bottle net7 mass_fixed structural_anomalies 65 64 38 28 26 30
+juice_bottle net7 mass_relative logical_anomalies 123 136 103 21 33 6
+juice_bottle net7 mass_relative structural_anomalies 65 85 38 28 47 9
+juice_bottle net7 mass_learned logical_anomalies 123 132 104 21 28 10
+juice_bottle net7 mass_learned structural_anomalies 65 75 38 28 37 19
+breakfast_box net42 peak_fixed rank 38 11
+breakfast_box net42 peak_relative rank 38 11
+breakfast_box net42 peak_learned rank 38 11
+breakfast_box net42 mass_fixed rank 39 11
+breakfast_box net42 mass_relative rank 41 18
+breakfast_box net42 mass_learned rank 41 19
+breakfast_box net42 peak_fixed 48.098 38 4.009 11 39.726 2 4.184
+breakfast_box net42 peak_relative 33.216 38 2.188 11 26.689 2 3.486
+breakfast_box net42 peak_learned 53.305 38 10.034 11 45.633 2 5.148
+breakfast_box net42 mass_fixed 48.144 39 3.848 10 39.736 2 3.597
+breakfast_box net42 mass_relative 33.646 40 4.246 14 27.426 3 3.876
+breakfast_box net42 mass_learned 54.160 40 17.433 14 47.470 3 5.790
+breakfast_box net42 peak_fixed logical_anomalies 50 39 38 14 1 44
+breakfast_box net42 peak_fixed structural_anomalies 37 13 11 26 2 77
+breakfast_box net42 peak_relative logical_anomalies 50 64 38 14 26 19
+breakfast_box net42 peak_relative structural_anomalies 37 60 11 26 49 30
+breakfast_box net42 peak_learned logical_anomalies 50 59 38 14 21 24
+breakfast_box net42 peak_learned structural_anomalies 37 57 11 26 46 33
+breakfast_box net42 mass_fixed logical_anomalies 50 39 39 13 0 44
+breakfast_box net42 mass_fixed structural_anomalies 37 13 10 28 3 77
+breakfast_box net42 mass_relative logical_anomalies 50 64 40 12 24 19
+breakfast_box net42 mass_relative structural_anomalies 37 60 14 24 46 30
+breakfast_box net42 mass_learned logical_anomalies 50 59 40 12 19 24
+breakfast_box net42 mass_learned structural_anomalies 37 57 14 24 43 33
+breakfast_box net7 peak_fixed rank 39 11
+breakfast_box net7 peak_relative rank 39 11
+breakfast_box net7 peak_learned rank 39 11
+breakfast_box net7 mass_fixed rank 39 11
+breakfast_box net7 mass_relative rank 41 18
+breakfast_box net7 mass_learned rank 41 20
+breakfast_box net7 peak_fixed 49.856 38 4.012 11 41.563 3 4.464
+breakfast_box net7 peak_relative 36.651 38 2.742 11 29.672 3 3.341
+breakfast_box net7 peak_learned 52.596 38 11.534 11 45.401 3 5.181
+breakfast_box net7 mass_fixed 49.952 39 3.997 11 41.641 2 4.287
+breakfast_box net7 mass_relative 36.998 40 5.126 15 30.388 2 4.110
+breakfast_box net7 mass_learned 53.482 40 20.046 15 47.406 2 6.767
+breakfast_box net7 peak_fixed logical_anomalies 45 39 38 12 1 44
+breakfast_box net7 peak_fixed structural_anomalies 36 13 11 25 2 77
+breakfast_box net7 peak_relative logical_anomalies 45 68 38 12 30 15
+breakfast_box net7 peak_relative structural_anomalies 36 57 11 25 46 33
+breakfast_box net7 peak_learned logical_anomalies 45 64 38 12 26 19
+breakfast_box net7 peak_learned structural_anomalies 36 57 11 25 46 33
+breakfast_box net7 mass_fixed logical_anomalies 45 39 39 11 0 44
+breakfast_box net7 mass_fixed structural_anomalies 36 13 11 26 2 77
+breakfast_box net7 mass_relative logical_anomalies 45 68 40 10 28 15
+breakfast_box net7 mass_relative structural_anomalies 36 57 15 22 42 33
+breakfast_box net7 mass_learned logical_anomalies 45 64 40 10 24 19
+breakfast_box net7 mass_learned structural_anomalies 36 57 15 22 42 33
+screw_bag net42 peak_fixed rank 12 12
+screw_bag net42 peak_relative rank 10 12
+screw_bag net42 peak_learned rank 12 12
+screw_bag net42 mass_fixed rank 8 11
+screw_bag net42 mass_relative rank 6 12
+screw_bag net42 mass_learned rank 8 11
+screw_bag net42 peak_fixed 0.377 11 11.928 12 0.980 6 4.469
+screw_bag net42 peak_relative 0.150 9 9.633 12 0.463 6 4.842
+screw_bag net42 peak_learned 0.384 11 10.964 12 0.881 6 4.464
+screw_bag net42 mass_fixed 0.178 5 11.458 10 0.779 4 3.193
+screw_bag net42 mass_relative 0.165 3 8.272 11 0.493 4 3.591
+screw_bag net42 mass_learned 0.207 5 9.786 10 0.700 4 3.071
+screw_bag net42 peak_fixed logical_anomalies 37 28 11 30 17 109
+screw_bag net42 peak_fixed structural_anomalies 13 25 12 7 13 57
+screw_bag net42 peak_relative logical_anomalies 37 93 9 30 84 44
+screw_bag net42 peak_relative structural_anomalies 13 42 12 7 30 40
+screw_bag net42 peak_learned logical_anomalies 37 56 11 30 45 81
+screw_bag net42 peak_learned structural_anomalies 13 30 12 7 18 52
+screw_bag net42 mass_fixed logical_anomalies 37 28 5 36 23 109
+screw_bag net42 mass_fixed structural_anomalies 13 25 10 8 15 57
+screw_bag net42 mass_relative logical_anomalies 37 93 3 36 90 44
+screw_bag net42 mass_relative structural_anomalies 13 42 11 8 31 40
+screw_bag net42 mass_learned logical_anomalies 37 56 5 36 51 81
+screw_bag net42 mass_learned structural_anomalies 13 30 10 8 20 52
+screw_bag net7 peak_fixed rank 7 8
+screw_bag net7 peak_relative rank 7 7
+screw_bag net7 peak_learned rank 7 7
+screw_bag net7 mass_fixed rank 8 13
+screw_bag net7 mass_relative rank 8 12
+screw_bag net7 mass_learned rank 8 12
+screw_bag net7 peak_fixed 0.471 9 10.928 11 1.018 8 3.585
+screw_bag net7 peak_relative 0.264 9 10.130 10 0.618 8 4.405
+screw_bag net7 peak_learned 0.430 9 10.375 10 0.940 8 3.974
+screw_bag net7 mass_fixed 0.268 6 9.775 12 0.794 6 2.864
+screw_bag net7 mass_relative 0.208 6 8.430 11 0.566 6 3.432
+screw_bag net7 mass_learned 0.264 6 8.809 11 0.757 6 3.165
+screw_bag net7 peak_fixed logical_anomalies 40 33 9 34 24 104
+screw_bag net7 peak_fixed structural_anomalies 18 28 11 10 17 54
+screw_bag net7 peak_relative logical_anomalies 40 101 9 34 92 36
+screw_bag net7 peak_relative structural_anomalies 18 48 10 10 38 34
+screw_bag net7 peak_learned logical_anomalies 40 69 9 34 60 68
+screw_bag net7 peak_learned structural_anomalies 18 35 10 10 25 47
+screw_bag net7 mass_fixed logical_anomalies 40 33 6 39 27 104
+screw_bag net7 mass_fixed structural_anomalies 18 28 12 12 16 54
+screw_bag net7 mass_relative logical_anomalies 40 101 6 39 95 36
+screw_bag net7 mass_relative structural_anomalies 18 48 11 12 37 34
+screw_bag net7 mass_learned logical_anomalies 40 69 6 39 63 68
+screw_bag net7 mass_learned structural_anomalies 18 35 11 12 24 47
+pushpins net42 peak_fixed rank 14 31
+pushpins net42 peak_relative rank 14 15
+pushpins net42 peak_learned rank 14 23
+pushpins net42 mass_fixed rank 13 34
+pushpins net42 mass_relative rank 13 18
+pushpins net42 mass_learned rank 13 26
+pushpins net42 peak_fixed 1.189 14 1.264 32 1.248 16 1.157
+pushpins net42 peak_relative 0.606 14 2.800 16 1.019 16 4.459
+pushpins net42 peak_learned 1.089 14 1.790 24 1.389 16 2.097
+pushpins net42 mass_fixed 1.166 14 1.226 34 1.229 24 1.193
+pushpins net42 mass_relative 0.579 14 2.094 18 0.965 24 4.480
+pushpins net42 mass_learned 1.044 14 1.612 26 1.332 24 2.119
+pushpins net42 peak_fixed logical_anomalies 37 27 14 23 13 64
+pushpins net42 peak_fixed structural_anomalies 8 34 32 0 2 47
+pushpins net42 peak_relative logical_anomalies 37 67 14 23 53 24
+pushpins net42 peak_relative structural_anomalies 8 18 16 0 2 63
+pushpins net42 peak_learned logical_anomalies 37 47 14 23 33 44
+pushpins net42 peak_learned structural_anomalies 8 26 24 0 2 55
+pushpins net42 mass_fixed logical_anomalies 37 27 14 23 13 64
+pushpins net42 mass_fixed structural_anomalies 8 34 34 0 0 47
+pushpins net42 mass_relative logical_anomalies 37 67 14 23 53 24
+pushpins net42 mass_relative structural_anomalies 8 18 18 0 0 63
+pushpins net42 mass_learned logical_anomalies 37 47 14 23 33 44
+pushpins net42 mass_learned structural_anomalies 8 26 26 0 0 55
+pushpins net7 peak_fixed rank 14 26
+pushpins net7 peak_relative rank 14 13
+pushpins net7 peak_learned rank 14 22
+pushpins net7 mass_fixed rank 12 30
+pushpins net7 mass_relative rank 12 17
+pushpins net7 mass_learned rank 12 26
+pushpins net7 peak_fixed 1.102 14 1.422 27 1.264 16 1.270
+pushpins net7 peak_relative 0.538 14 2.913 14 0.904 16 3.794
+pushpins net7 peak_learned 1.106 14 1.790 23 1.376 16 1.834
+pushpins net7 mass_fixed 1.049 13 1.384 30 1.234 28 1.354
+pushpins net7 mass_relative 0.502 13 2.148 17 0.859 28 3.845
+pushpins net7 mass_learned 1.008 13 1.602 26 1.290 28 1.881
+pushpins net7 peak_fixed logical_anomalies 34 25 14 20 11 66
+pushpins net7 peak_fixed structural_anomalies 8 30 27 0 3 51
+pushpins net7 peak_relative logical_anomalies 34 64 14 20 50 27
+pushpins net7 peak_relative structural_anomalies 8 17 14 0 3 64
+pushpins net7 peak_learned logical_anomalies 34 45 14 20 31 46
+pushpins net7 peak_learned structural_anomalies 8 26 23 0 3 55
+pushpins net7 mass_fixed logical_anomalies 34 25 13 21 12 66
+pushpins net7 mass_fixed structural_anomalies 8 30 30 0 0 51
+pushpins net7 mass_relative logical_anomalies 34 64 13 21 51 27
+pushpins net7 mass_relative structural_anomalies 8 17 17 0 0 64
+pushpins net7 mass_learned logical_anomalies 34 45 13 21 32 46
+pushpins net7 mass_learned structural_anomalies 8 26 26 0 0 55
+splicing_connectors net42 peak_fixed rank 23 14
+splicing_connectors net42 peak_relative rank 20 10
+splicing_connectors net42 peak_learned rank 23 13
+splicing_connectors net42 mass_fixed rank 23 14
+splicing_connectors net42 mass_relative rank 21 11
+splicing_connectors net42 mass_learned rank 23 14
+splicing_connectors net42 peak_fixed 35.383 37 13.682 20 33.996 22 5.767
+splicing_connectors net42 peak_relative 8.726 34 11.246 16 9.250 22 7.017
+splicing_connectors net42 peak_learned 23.921 37 15.268 19 23.750 22 7.154
+splicing_connectors net42 mass_fixed 35.446 25 17.040 15 34.085 7 4.739
+splicing_connectors net42 mass_relative 7.156 23 14.924 11 7.756 7 5.862
+splicing_connectors net42 mass_learned 22.776 25 18.983 14 22.697 7 6.018
+splicing_connectors net42 peak_fixed logical_anomalies 53 57 37 25 20 51
+splicing_connectors net42 peak_fixed structural_anomalies 36 46 20 24 26 39
+splicing_connectors net42 peak_relative logical_anomalies 53 96 34 25 62 12
+splicing_connectors net42 peak_relative structural_anomalies 36 68 16 24 52 17
+splicing_connectors net42 peak_learned logical_anomalies 53 83 37 25 46 25
+splicing_connectors net42 peak_learned structural_anomalies 36 57 19 24 38 28
+splicing_connectors net42 mass_fixed logical_anomalies 53 57 25 33 32 51
+splicing_connectors net42 mass_fixed structural_anomalies 36 46 15 26 31 39
+splicing_connectors net42 mass_relative logical_anomalies 53 96 23 33 73 12
+splicing_connectors net42 mass_relative structural_anomalies 36 68 11 26 57 17
+splicing_connectors net42 mass_learned logical_anomalies 53 83 25 33 58 25
+splicing_connectors net42 mass_learned structural_anomalies 36 57 14 26 43 28
+splicing_connectors net7 peak_fixed rank 22 14
+splicing_connectors net7 peak_relative rank 20 13
+splicing_connectors net7 peak_learned rank 23 14
+splicing_connectors net7 mass_fixed rank 22 9
+splicing_connectors net7 mass_relative rank 20 8
+splicing_connectors net7 mass_learned rank 22 9
+splicing_connectors net7 peak_fixed 28.375 27 21.068 18 28.202 13 7.941
+splicing_connectors net7 peak_relative 5.896 25 16.129 17 6.687 13 7.398
+splicing_connectors net7 peak_learned 19.764 28 22.517 18 20.410 13 8.784
+splicing_connectors net7 mass_fixed 28.101 22 18.446 11 27.748 9 5.495
+splicing_connectors net7 mass_relative 5.560 20 12.811 10 6.111 9 5.419
+splicing_connectors net7 mass_learned 19.409 22 18.898 11 19.697 9 5.987
+splicing_connectors net7 peak_fixed logical_anomalies 61 48 27 38 21 60
+splicing_connectors net7 peak_fixed structural_anomalies 36 37 18 23 19 48
+splicing_connectors net7 peak_relative logical_anomalies 61 95 25 38 70 13
+splicing_connectors net7 peak_relative structural_anomalies 36 69 17 23 52 16
+splicing_connectors net7 peak_learned logical_anomalies 61 85 28 38 57 23
+splicing_connectors net7 peak_learned structural_anomalies 36 57 18 23 39 28
+splicing_connectors net7 mass_fixed logical_anomalies 61 48 22 43 26 60
+splicing_connectors net7 mass_fixed structural_anomalies 36 37 11 28 26 48
+splicing_connectors net7 mass_relative logical_anomalies 61 95 20 43 75 13
+splicing_connectors net7 mass_relative structural_anomalies 36 69 10 28 59 16
+splicing_connectors net7 mass_learned logical_anomalies 61 85 22 43 63 23
+splicing_connectors net7 mass_learned structural_anomalies 36 57 11 28 46 28
