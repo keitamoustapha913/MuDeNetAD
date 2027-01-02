@@ -81,6 +81,8 @@ The [attachment experiment](SHARED_CONTACTS.md) learned which positions on the t
 
 The [extra object experiment](SHARED_PAIR_SELECTION.md) selected an expected pair and highlighted remaining regions when previous checks were silent. Standalone connector logical hits rose from 103 to 106 of 108 in both runs. Physical hits rose to 43 / 44 of 85 and structural Dice reached 80.096 / 77.985%. Healthy alarms rose from 0 / 1 to 0 / 2. Distance alone tied the learned ranking on the real photos. The main inspector is unchanged.
 
+The [internal split experiment](SHARED_PART_SPLIT.md) recovered one large physical defect in both runs. Standalone connector structural Dice rose to 81.948 / 79.898%, with 44 / 45 hits of 85 and no added healthy alarms. Testing length alone matched the combined network and length check. The main inspector is unchanged.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.

@@ -30,7 +30,14 @@ def changed(prefix, group, baseline, methods):
 
 
 def evaluate(
-    root, completion=None, body=None, local=None, link=None, contact=None, surplus=None
+    root,
+    completion=None,
+    body=None,
+    local=None,
+    link=None,
+    contact=None,
+    surplus=None,
+    study=None,
 ):
     train = sorted(root.glob("train/good/*.png"))[:96]
     valid = sorted(root.glob("validation/good/*.png"))
@@ -59,6 +66,7 @@ def evaluate(
     paths_by_seed = {}
     contacts = {}
     inventories = {}
+    studies = {}
     for seed in rows:
         if completion:
             extra[seed] = completion(xs[:n], cut, k, seed)
@@ -95,6 +103,11 @@ def evaluate(
             inventories[seed] = inventory
             for name, (hits, total) in inventory.controls.items():
                 yield f"{root.name} net{seed} synthetic {name} {inventory.k} {inventory.limit:.7f} {hits} {total}"
+        if study:
+            experiment = study(images, xs, n, inventories[seed], sections[seed], seed)
+            studies[seed] = experiment
+            for line in experiment.details:
+                yield f"{root.name} net{seed} {line}"
         models[seed] = {"geometry": Inspector(healthy)}
         for name in ("shuffled", "learned"):
             pred = learn(healthy[:n], seed, name == "shuffled")
@@ -191,6 +204,15 @@ def evaluate(
                         outputs.update(
                             inventories[seed].combine(earlier, outputs["neural_pair"])
                         )
+                if study and studies[seed].methods:
+                    experiment = studies[seed]
+                    prior_mask = outputs[experiment.baseline]
+                    for name, proposal in experiment.locate(im, x, prior_mask).items():
+                        outputs[name] = (
+                            resize(proposal, shape)
+                            if proposal is not None
+                            else prior_mask
+                        )
                 add(rows[seed], label, truth, outputs)
     for seed, group in rows.items():
         prefix = f"{root.name} net{seed}"
@@ -253,6 +275,19 @@ def evaluate(
             if "neural_pair" in names:
                 names.extend(["fill_empty", "margin"])
             yield from changed(prefix, group, baseline, names)
+        if study and studies[seed].methods:
+            experiment = studies[seed]
+            previous = Path(experiment.archive).read_text().splitlines()
+            if (
+                next(
+                    line
+                    for line in lines
+                    if line.startswith(f"{prefix} {experiment.baseline} ")
+                )
+                not in previous
+            ):
+                raise ValueError("Study baseline drift")
+            yield from changed(prefix, group, experiment.baseline, experiment.methods)
         yield from lines
         for method, records in group.items():
             avg = np.mean(
