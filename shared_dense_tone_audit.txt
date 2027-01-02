@@ -1,0 +1,46 @@
+juice_bottle 42 hard healthy 0/94 darker 45/54 brighter 1/54
+juice_bottle 42 half healthy 3/94 darker 0/54 brighter 1/54
+juice_bottle 42 gray_half healthy 1/94 darker 0/54 brighter 0/54
+juice_bottle 7 hard healthy 4/94 darker 54/54 brighter 53/54
+juice_bottle 7 peak_group excess bgr [18, 18, 18] count 2
+juice_bottle 7 peak_group excess bgr [30, 30, 31] count 1
+juice_bottle 7 peak_group shortage bgr [13, 11, 11] count 1
+juice_bottle 7 half healthy 0/94 darker 1/54 brighter 1/54
+juice_bottle 7 gray_half healthy 0/94 darker 0/54 brighter 0/54
+breakfast_box 42 hard healthy 0/102 darker 0/62 brighter 17/62
+breakfast_box 42 half healthy 0/102 darker 1/62 brighter 3/62
+breakfast_box 42 gray_half healthy 1/102 darker 0/62 brighter 1/62
+breakfast_box 7 hard healthy 0/102 darker 0/62 brighter 27/62
+breakfast_box 7 half healthy 0/102 darker 0/62 brighter 28/62
+breakfast_box 7 gray_half healthy 2/102 darker 0/62 brighter 0/62
+screw_bag 42 hard healthy 0/122 darker 60/60 brighter 60/60
+screw_bag 42 half healthy 0/122 darker 0/60 brighter 1/60
+screw_bag 42 gray_half healthy 0/122 darker 0/60 brighter 0/60
+screw_bag 7 hard healthy 3/122 darker 60/60 brighter 60/60
+screw_bag 7 peak_group excess bgr [37, 33, 33] count 1
+screw_bag 7 peak_group excess bgr [169, 173, 169] count 1
+screw_bag 7 peak_group excess bgr [86, 87, 88] count 1
+screw_bag 7 half healthy 2/122 darker 1/60 brighter 1/60
+screw_bag 7 gray_half healthy 2/122 darker 0/60 brighter 0/60
+pushpins 42 hard healthy 60/138 darker 15/69 brighter 69/69
+pushpins 42 peak_group shortage bgr [25, 22, 23] count 55
+pushpins 42 peak_group excess bgr [72, 72, 76] count 2
+pushpins 42 peak_group shortage bgr [27, 25, 26] count 1
+pushpins 42 half healthy 8/138 darker 0/69 brighter 24/69
+pushpins 42 gray_half healthy 8/138 darker 0/69 brighter 0/69
+pushpins 7 hard healthy 60/138 darker 24/69 brighter 69/69
+pushpins 7 peak_group shortage bgr [25, 22, 23] count 44
+pushpins 7 peak_group excess bgr [30, 26, 28] count 15
+pushpins 7 peak_group excess bgr [33, 29, 30] count 1
+pushpins 7 half healthy 7/138 darker 0/69 brighter 52/69
+pushpins 7 gray_half healthy 8/138 darker 0/69 brighter 0/69
+splicing_connectors 42 hard healthy 2/119 darker 0/60 brighter 0/60
+splicing_connectors 42 peak_group excess bgr [35, 85, 252] count 2
+splicing_connectors 42 half healthy 3/119 darker 0/60 brighter 0/60
+splicing_connectors 42 gray_half healthy 1/119 darker 0/60 brighter 0/60
+splicing_connectors 7 hard healthy 3/119 darker 0/60 brighter 2/60
+splicing_connectors 7 peak_group excess bgr [40, 60, 141] count 1
+splicing_connectors 7 peak_group excess bgr [98, 121, 166] count 1
+splicing_connectors 7 peak_group excess bgr [35, 85, 253] count 1
+splicing_connectors 7 half healthy 6/119 darker 0/60 brighter 1/60
+splicing_connectors 7 gray_half healthy 2/119 darker 0/60 brighter 0/60
