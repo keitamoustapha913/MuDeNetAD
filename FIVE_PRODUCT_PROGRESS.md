@@ -35,6 +35,8 @@ A photo escapes the miss count if even one highlighted pixel is correct. The str
 
 ### Experiments toward learning more of the inspection rules
 
+The [192 by 192 decoder](SHARED_FINE_DECODE.md) combines learned coarse context with fine image measurements. With the earlier alarm it reached 138 / 140 damaged photos compared with 116 / 118 originally. Averaging the same fine logits back to 24 by 24 changed pooled structural Dice by less than 0.6 percentage points on every product. Accurate boundaries remain unresolved.
+
 The [outline and resolution study](SHARED_PATCH_CONTOUR.md) found a hard limit on the experimental grid. Even perfect selection of whole cells at 24 by 24 cannot reach 85% structural Dice on pushpins, screw bags or connectors. Of four sizes tested, 192 by 192 was the first with enough resolution for all five. These are theoretical limits, separate from measured predictions.
 
 The [separate output study](SHARED_PATCH_HEADS.md) trained a classifier to distinguish copied material from surface changes. Its highest score touched 157 / 163 real physical defects, up from 151 / 147 for patch matching. After thresholding it reached fewer damaged photos, 116 / 118 versus 129 / 132. It remains separate from the inspector.

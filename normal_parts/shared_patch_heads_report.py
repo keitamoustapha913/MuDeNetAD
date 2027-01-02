@@ -14,7 +14,7 @@ from .shared_witness import heat
 from .shared_witness_audit import dataset, results, whiten
 
 
-def predictions(t, v, q, *, contour=False):
+def predictions(t, v, q, *, contour=False, extra=None):
     fit, reference, calibration = t[:-128], t[-128:-64], t[-64:]
     center = fit.mean((0, 2), keepdim=True)
     scale = fit.std((0, 2), keepdim=True).clamp_min(3)
@@ -25,7 +25,10 @@ def predictions(t, v, q, *, contour=False):
     learning = encode(fit)
     bank = encode(reference)
     fake, target = simulate(fit[:64], 123)
-    probe, truth = simulate(fit[64:128], 456) if contour else simulate(v, 987)
+    if extra is None:
+        probe, truth = simulate(fit[64:128], 456) if contour else simulate(v, 987)
+    else:
+        probe, truth = extra
     query = encode(torch.cat([calibration, v, q, fake, probe]))
     for seed in (42, 7):
         classifier, choices = routes(learning, seed)
