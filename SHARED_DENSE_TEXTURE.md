@@ -48,3 +48,5 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/vision/bin/python -B \
   -m normal_parts.shared_dense_texture_report .artifacts/cross/screw_bag \
   42 shared_dense_rim_42.txt.xz 7 shared_dense_rim_7.txt.xz
 ```
+
+To save the confirmed predictions, insert `--save-to /tmp` after the product directory. The destination directory must exist and both output paths must be new. The committed archives for [seed 42](shared_dense_texture_42.txt.xz) and [seed 7](shared_dense_texture_7.txt.xz) contain the 341 test masks each.
