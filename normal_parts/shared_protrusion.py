@@ -168,21 +168,8 @@ class Check:
 
     @classmethod
     def learn(cls, images, valid, seed):
-        if not len(valid):
-            return None
-        model = select(images, Blends.learn(images, valid, seed))
-        parts = Portions.learn(model, images, valid, seed)
-        if len(parts) != 1:
-            return None
-        zone = (
-            cv.resize(
-                parts[0].zone.astype("B"),
-                images[0].shape[1::-1],
-                interpolation=cv.INTER_NEAREST,
-            )
-            > 0
-        )
-        if min(cv.boundingRect(zone.astype("B"))[2:]) < 16:
+        zone = inventory_zone(images, valid, seed)
+        if zone is None:
             return None
         bank = [inputs(im, zone)[0] for im in images]
         net = train(bank, seed)
@@ -221,3 +208,23 @@ class Inspector:
         return (
             prior if self.check is None else self.check.options(image, prior)["joint"]
         )
+
+
+def inventory_zone(images, valid, seed):
+    if not len(valid):
+        return None
+    model = select(images, Blends.learn(images, valid, seed))
+    parts = Portions.learn(model, images, valid, seed)
+    if len(parts) != 1:
+        return None
+    zone = (
+        cv.resize(
+            parts[0].zone.astype("B"),
+            images[0].shape[1::-1],
+            interpolation=cv.INTER_NEAREST,
+        )
+        > 0
+    )
+    if min(cv.boundingRect(zone.astype("B"))[2:]) < 16:
+        return None
+    return zone
