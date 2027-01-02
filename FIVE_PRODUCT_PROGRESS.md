@@ -165,6 +165,8 @@ The [puncture study](SHARED_SURFACE_PIT.md) recovered damaged fruit on boxes 066
 
 The [mark profile study](SHARED_MARK_PROFILE.md) recovered a cut on box 049 and a puncture on 063 in both runs. A neural classifier and a contrast check reviewed marks that were strong at only some sizes. Tracing the connected mark improved both outlines. The isolated review still rejected most simulated cuts and cavities.
 
+The [five-product transfer study](SHARED_DENSE_TRANSFER.md) trained a surface network on four products at a time and tested it on the fifth. Additional practice on healthy target photos improved simulated detection in aggregate. The adapted network found only 5 / 1 of 432 real defects on reduced full photos. This experimental network stays separate from the inspector below.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
