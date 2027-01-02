@@ -1,0 +1,11 @@
+7 juice_bottle unchanged 85.411 118 85.819 88 85.544 6
+7 breakfast_box prior 84.746 78 87.158 51 85.362 3 43.477 5
+7 breakfast_box rank 84.707 78 87.085 52 85.345 8 44.402 5
+7 breakfast_box mass 84.746 78 87.212 52 85.375 3 44.402 5
+7 breakfast_box both 84.746 78 87.212 52 85.375 3 44.402 5
+7 breakfast_box quarter 84.746 78 87.199 52 85.371 3 44.260 5
+7 breakfast_box half 84.746 78 87.182 52 85.367 3 44.001 5
+7 breakfast_box core 84.746 78 87.169 52 85.364 3 43.752 5
+7 screw_bag unchanged 91.540 122 85.218 73 91.416 1
+7 pushpins unchanged 86.828 91 85.272 81 86.804 0
+7 splicing_connectors unchanged 87.378 102 86.305 55 87.319 0
