@@ -1,6 +1,7 @@
 """Compare remaining material after accounting for the mobile inventory."""
 
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 import cv2 as cv
@@ -17,7 +18,24 @@ from .shared_free_space import Review
 from .shared_palette_refine_report import load_prior, unpack
 
 
-def evaluate(root, archives, extension=None):
+@dataclass
+class InventoryRun:
+    seed: int
+    test: list[Path]
+    full: np.ndarray
+    area: np.ndarray
+    centers: np.ndarray
+    rows: np.ndarray
+    angles: np.ndarray
+    lengths: np.ndarray
+    sizes: np.ndarray
+    radius: int
+    nt: int
+    held: int
+    prior: list[np.ndarray]
+
+
+def refits(root, archives):
     train = sorted(root.glob("train/good/*.png"))[:96]
     valid = sorted(root.glob("validation/good/*.png"))
     test = sorted(root.glob("test/*/*.png"))
@@ -64,24 +82,39 @@ def evaluate(root, archives, extension=None):
             ),
         )
         lengths = network.distance[(profiles - 0.5).cumsum(-1).argmax(-1)]
-        outputs = compare(
-            full, review.area, centers, rows, angles, lengths, model.radius, held, prior
+        yield InventoryRun(
+            seed,
+            test,
+            full,
+            review.area,
+            centers,
+            rows,
+            angles,
+            lengths,
+            model.sizes,
+            model.radius,
+            nt,
+            held,
+            prior,
         )
+
+
+def evaluate(root, archives, extension=None):
+    for run in refits(root, archives):
+        seed, test, prior = run.seed, run.test, run.prior
+        inputs = (
+            run.full,
+            run.area,
+            run.centers,
+            run.rows,
+            run.angles,
+            run.lengths,
+            run.radius,
+        )
+        outputs = compare(*inputs, run.held, prior)
         if extension is not None:
             prior = outputs["adaptive"]
-            outputs = extension(
-                full,
-                review.area,
-                centers,
-                rows,
-                angles,
-                lengths,
-                model.radius,
-                nt,
-                held,
-                prior,
-                seed,
-            )
+            outputs = extension(*inputs, run.nt, run.held, prior, seed)
         for name, masks in outputs.items():
             changed = [
                 str(p.relative_to(root))

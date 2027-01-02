@@ -1,0 +1,38 @@
+screw_bag 42 color changed []
+screw_bag 42 overlap changed ['test/good/092.png']
+screw_bag 42 joint changed ['test/good/092.png']
+screw_bag 42 recheck changed ['test/good/092.png']
+screw_bag 42 prior logical hits 134 alarms 1 mean 85.369 pooled 95.584
+screw_bag 42 prior structural hits 75 alarms 1 mean 71.248 pooled 81.530
+screw_bag 42 prior combined hits 209 alarms 1 mean 80.082 pooled 95.311
+screw_bag 42 color logical hits 134 alarms 1 mean 85.369 pooled 95.584
+screw_bag 42 color structural hits 75 alarms 1 mean 71.248 pooled 81.530
+screw_bag 42 color combined hits 209 alarms 1 mean 80.082 pooled 95.311
+screw_bag 42 overlap logical hits 134 alarms 0 mean 85.369 pooled 95.602
+screw_bag 42 overlap structural hits 75 alarms 0 mean 71.248 pooled 82.261
+screw_bag 42 overlap combined hits 209 alarms 0 mean 80.082 pooled 95.329
+screw_bag 42 joint logical hits 134 alarms 0 mean 85.369 pooled 95.602
+screw_bag 42 joint structural hits 75 alarms 0 mean 71.248 pooled 82.261
+screw_bag 42 joint combined hits 209 alarms 0 mean 80.082 pooled 95.329
+screw_bag 42 recheck logical hits 134 alarms 0 mean 85.369 pooled 95.602
+screw_bag 42 recheck structural hits 75 alarms 0 mean 71.248 pooled 82.261
+screw_bag 42 recheck combined hits 209 alarms 0 mean 80.082 pooled 95.329
+screw_bag 7 color changed ['test/good/025.png', 'test/good/068.png', 'test/logical_anomalies/092.png']
+screw_bag 7 overlap changed []
+screw_bag 7 joint changed ['test/good/025.png', 'test/good/068.png', 'test/logical_anomalies/092.png']
+screw_bag 7 recheck changed ['test/good/025.png', 'test/good/068.png', 'test/logical_anomalies/092.png']
+screw_bag 7 prior logical hits 133 alarms 2 mean 83.416 pooled 95.427
+screw_bag 7 prior structural hits 74 alarms 2 mean 70.384 pooled 80.397
+screw_bag 7 prior combined hits 207 alarms 2 mean 78.536 pooled 95.150
+screw_bag 7 color logical hits 133 alarms 0 mean 83.416 pooled 95.490
+screw_bag 7 color structural hits 74 alarms 0 mean 70.384 pooled 81.901
+screw_bag 7 color combined hits 207 alarms 0 mean 78.536 pooled 95.211
+screw_bag 7 overlap logical hits 133 alarms 2 mean 83.416 pooled 95.427
+screw_bag 7 overlap structural hits 74 alarms 2 mean 70.384 pooled 80.397
+screw_bag 7 overlap combined hits 207 alarms 2 mean 78.536 pooled 95.150
+screw_bag 7 joint logical hits 133 alarms 0 mean 83.416 pooled 95.490
+screw_bag 7 joint structural hits 74 alarms 0 mean 70.384 pooled 81.901
+screw_bag 7 joint combined hits 207 alarms 0 mean 78.536 pooled 95.211
+screw_bag 7 recheck logical hits 134 alarms 0 mean 83.718 pooled 95.490
+screw_bag 7 recheck structural hits 74 alarms 0 mean 70.384 pooled 81.901
+screw_bag 7 recheck combined hits 208 alarms 0 mean 78.725 pooled 95.211

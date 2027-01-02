@@ -217,6 +217,8 @@ The [unexplained material study](SHARED_DENSE_UNEXPLAINED.md) checked for groups
 
 The [second end study](SHARED_DENSE_SECOND_END.md) set aside the weaker head prediction so it could examine the shaft again. A network checked for a missing head and a separate size comparison found an unusually broad damaged end. The experiment recovered two and three damaged bags, reaching 75 / 74 of 82 and 81.530 / 80.397% pooled structural Dice. No logical or healthy mask changed. This experiment remains separate from the main inspector.
 
+The [stand-alone inventory review](SHARED_DENSE_CONFLICT.md) cleared the remaining false alarms on 122 healthy screw bags in both runs and found one additional logical defect in run 7. Physical damage outlines stayed unchanged. Applying the same stricter color check by itself lost hits on every product, so the main inspector remains unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
