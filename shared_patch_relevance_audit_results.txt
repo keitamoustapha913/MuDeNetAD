@@ -1,0 +1,7 @@
+juice_bottle train/good photos 96 gain 0.081888 lower 0.074003 upper 0.090030 positive 1.0000
+juice_bottle validation/good photos 54 gain 0.088758 lower 0.078702 upper 0.099003 positive 1.0000
+breakfast_box no_variants
+screw_bag no_variants
+pushpins no_variants
+splicing_connectors train/good photos 96 gain -0.001270 lower -0.002280 upper -0.000251 positive 0.0072
+splicing_connectors validation/good photos 60 gain -0.001846 lower -0.003549 upper -0.000235 positive 0.0124

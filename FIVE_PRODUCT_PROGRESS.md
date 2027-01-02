@@ -419,6 +419,8 @@ The [shared texture study](SHARED_PATCH_GRAIN.md) measured fine detail before re
 
 The [material mixture study](SHARED_PATCH_MATERIAL.md) learned how much of each patch appearance normally occurs in nearby areas. Comparing bottles with their nearest healthy color group raised the mixture network’s pooled logical Dice from 36.206 / 36.786% to 56.792 / 56.712%. The same change lost all 4 / 5 logical connector hits. Across all five products the combination with the color network found 176 / 178 logical and 160 / 165 physical defects, with 33 / 24 healthy alarms. This standalone experiment remains well below the main inspector.
 
+The [reference choice study](SHARED_PATCH_RELEVANCE.md) found that changing the allowed variation alone lost all logical connector hits. Using only the group mean found six per run. A separate rule that requires improvement at all four scales on healthy photos kept the bottle gains and restored 4 / 5 logical connector hits in the mixture network. Combined with color, the five-product experiment reached 177 / 182 logical and 160 / 166 physical hits. It flagged 35 / 27 healthy photos, and connector structural Dice fell.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.

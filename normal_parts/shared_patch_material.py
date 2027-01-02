@@ -112,16 +112,18 @@ class Material:
 
     def features(self, ids, conditional=False, chroma=None):
         normal = self.select(ids, chroma) if conditional else self.normal
-        values = []
-        for x, (mu, spread) in zip(
-            fractions(ids, len(self.prototypes)), normal, strict=True
-        ):
-            z = (x - mu) / spread
-            excess = np.maximum(0, z).max(axis=-1)
-            short = np.maximum(0, -z).max(axis=-1)
-            difference = np.abs(x - mu).sum(axis=-1)
-            values.extend((excess, short, difference))
-        return np.log1p(np.dstack(values))
+        return differences(ids, len(self.prototypes), normal)
+
+
+def differences(ids, n, normal):
+    values = []
+    for x, (mu, spread) in zip(fractions(ids, n), normal, strict=True):
+        z = (x - mu) / spread
+        excess = np.maximum(0, z).max(axis=-1)
+        short = np.maximum(0, -z).max(axis=-1)
+        difference = np.abs(x - mu).sum(axis=-1)
+        values.extend((excess, short, difference))
+    return np.log1p(np.dstack(values))
 
 
 def histogram(ids, n):

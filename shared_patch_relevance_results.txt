@@ -1,0 +1,193 @@
+juice_bottle consistent context
+juice_bottle window 1 gain 0.081888 weight 0.088193 positive 0.655625
+juice_bottle window 5 gain 0.328337 weight 0.181833 positive 0.852500
+juice_bottle window 13 gain 0.513070 weight 0.279676 positive 0.953984
+juice_bottle window 31 gain 0.601428 weight 0.409069 positive 0.995938
+juice_bottle peak shared_42 limit 4.43824 logical_max 13.33944 alarms 81
+juice_bottle peak shared_7 limit 4.31782 logical_max 12.28637 alarms 77
+juice_bottle peak mix_42 limit 7.93765 logical_max 12.44223 alarms 62
+juice_bottle peak mix_7 limit 7.25289 logical_max 12.12641 alarms 62
+juice_bottle peak context_42 limit 4.34096 logical_max 10.09090 alarms 94
+juice_bottle peak context_7 limit 3.69473 logical_max 9.52312 alarms 97
+juice_bottle peak center_42 limit 7.27284 logical_max 12.49576 alarms 85
+juice_bottle peak center_7 limit 6.54430 logical_max 12.28870 alarms 85
+juice_bottle peak scale_42 limit 7.58281 logical_max 9.26658 alarms 37
+juice_bottle peak scale_7 limit 7.00497 logical_max 8.63995 alarms 36
+juice_bottle peak learned_42 limit 6.91929 logical_max 12.15385 alarms 89
+juice_bottle peak learned_7 limit 6.14665 logical_max 11.87842 alarms 89
+juice_bottle shared_42 logical hits 77 gained 0 lost 0 alarms 6 mean 29.416 pooled 38.812
+juice_bottle shared_7 logical hits 75 gained 0 lost 0 alarms 5 mean 28.087 pooled 37.928
+juice_bottle mix_42 logical hits 60 gained 23 lost 40 alarms 0 mean 26.565 pooled 36.206
+juice_bottle plus_mix_42 logical hits 100 gained 23 lost 0 alarms 6 mean 39.334 pooled 48.009
+juice_bottle mix_7 logical hits 60 gained 23 lost 38 alarms 0 mean 27.444 pooled 36.786
+juice_bottle plus_mix_7 logical hits 98 gained 23 lost 0 alarms 5 mean 39.143 pooled 48.676
+juice_bottle context_42 logical hits 93 gained 27 lost 11 alarms 0 mean 48.114 pooled 56.792
+juice_bottle plus_context_42 logical hits 104 gained 27 lost 0 alarms 6 mean 48.689 pooled 57.761
+juice_bottle context_7 logical hits 96 gained 30 lost 9 alarms 0 mean 49.434 pooled 56.712
+juice_bottle plus_context_7 logical hits 105 gained 30 lost 0 alarms 5 mean 49.198 pooled 57.766
+juice_bottle center_42 logical hits 83 gained 23 lost 17 alarms 0 mean 38.624 pooled 51.629
+juice_bottle plus_center_42 logical hits 100 gained 23 lost 0 alarms 6 mean 41.663 pooled 52.475
+juice_bottle center_7 logical hits 83 gained 23 lost 15 alarms 0 mean 39.578 pooled 52.636
+juice_bottle plus_center_7 logical hits 98 gained 23 lost 0 alarms 5 mean 41.633 pooled 53.446
+juice_bottle scale_42 logical hits 37 gained 9 lost 49 alarms 0 mean 16.273 pooled 28.701
+juice_bottle plus_scale_42 logical hits 86 gained 9 lost 0 alarms 6 mean 33.946 pooled 45.565
+juice_bottle scale_7 logical hits 36 gained 10 lost 49 alarms 2 mean 15.285 pooled 25.206
+juice_bottle plus_scale_7 logical hits 85 gained 10 lost 0 alarms 7 mean 32.549 pooled 43.740
+juice_bottle learned_42 logical hits 87 gained 23 lost 13 alarms 0 mean 41.633 pooled 53.918
+juice_bottle plus_learned_42 logical hits 100 gained 23 lost 0 alarms 6 mean 43.550 pooled 54.690
+juice_bottle learned_7 logical hits 87 gained 23 lost 11 alarms 0 mean 42.464 pooled 54.497
+juice_bottle plus_learned_7 logical hits 98 gained 23 lost 0 alarms 5 mean 43.608 pooled 55.574
+juice_bottle consistent_42 logical hits 93 gained 27 lost 11 alarms 0 mean 48.114 pooled 56.792
+juice_bottle plus_consistent_42 logical hits 104 gained 27 lost 0 alarms 6 mean 48.689 pooled 57.761
+juice_bottle consistent_7 logical hits 96 gained 30 lost 9 alarms 0 mean 49.434 pooled 56.712
+juice_bottle plus_consistent_7 logical hits 105 gained 30 lost 0 alarms 5 mean 49.198 pooled 57.766
+juice_bottle shared_42 structural hits 56 gained 0 lost 0 alarms 6 mean 27.292 pooled 53.589
+juice_bottle shared_7 structural hits 56 gained 0 lost 0 alarms 5 mean 28.107 pooled 54.381
+juice_bottle mix_42 structural hits 7 gained 1 lost 50 alarms 0 mean 3.494 pooled 9.379
+juice_bottle plus_mix_42 structural hits 57 gained 1 lost 0 alarms 6 mean 27.047 pooled 49.728
+juice_bottle mix_7 structural hits 9 gained 2 lost 49 alarms 0 mean 4.949 pooled 12.571
+juice_bottle plus_mix_7 structural hits 58 gained 2 lost 0 alarms 5 mean 28.142 pooled 50.944
+juice_bottle context_42 structural hits 25 gained 2 lost 33 alarms 0 mean 16.030 pooled 42.785
+juice_bottle plus_context_42 structural hits 58 gained 2 lost 0 alarms 6 mean 29.065 pooled 52.933
+juice_bottle context_7 structural hits 26 gained 3 lost 33 alarms 0 mean 16.465 pooled 42.366
+juice_bottle plus_context_7 structural hits 59 gained 3 lost 0 alarms 5 mean 30.075 pooled 53.386
+juice_bottle center_42 structural hits 10 gained 2 lost 48 alarms 0 mean 4.732 pooled 12.319
+juice_bottle plus_center_42 structural hits 58 gained 2 lost 0 alarms 6 mean 27.027 pooled 49.438
+juice_bottle center_7 structural hits 11 gained 3 lost 48 alarms 0 mean 5.518 pooled 12.758
+juice_bottle plus_center_7 structural hits 59 gained 3 lost 0 alarms 5 mean 28.198 pooled 50.696
+juice_bottle scale_42 structural hits 0 gained 0 lost 56 alarms 0 mean 0.000 pooled 0.000
+juice_bottle plus_scale_42 structural hits 56 gained 0 lost 0 alarms 6 mean 27.292 pooled 53.589
+juice_bottle scale_7 structural hits 0 gained 0 lost 56 alarms 2 mean 0.000 pooled 0.000
+juice_bottle plus_scale_7 structural hits 56 gained 0 lost 0 alarms 7 mean 28.107 pooled 53.462
+juice_bottle learned_42 structural hits 16 gained 2 lost 42 alarms 0 mean 9.162 pooled 24.276
+juice_bottle plus_learned_42 structural hits 58 gained 2 lost 0 alarms 6 mean 27.832 pooled 50.994
+juice_bottle learned_7 structural hits 17 gained 3 lost 42 alarms 0 mean 10.174 pooled 26.396
+juice_bottle plus_learned_7 structural hits 59 gained 3 lost 0 alarms 5 mean 29.190 pooled 52.752
+juice_bottle consistent_42 structural hits 25 gained 2 lost 33 alarms 0 mean 16.030 pooled 42.785
+juice_bottle plus_consistent_42 structural hits 58 gained 2 lost 0 alarms 6 mean 29.065 pooled 52.933
+juice_bottle consistent_7 structural hits 26 gained 3 lost 33 alarms 0 mean 16.465 pooled 42.366
+juice_bottle plus_consistent_7 structural hits 59 gained 3 lost 0 alarms 5 mean 30.075 pooled 53.386
+juice_bottle shared_42 combined hits 133 gained 0 lost 0 alarms 6 mean 28.570 pooled 41.993
+juice_bottle shared_7 combined hits 131 gained 0 lost 0 alarms 5 mean 28.095 pooled 41.423
+juice_bottle mix_42 combined hits 67 gained 24 lost 90 alarms 0 mean 17.375 pooled 33.244
+juice_bottle plus_mix_42 combined hits 157 gained 24 lost 0 alarms 6 mean 34.440 pooled 48.414
+juice_bottle mix_7 combined hits 69 gained 25 lost 87 alarms 0 mean 18.484 pooled 34.038
+juice_bottle plus_mix_7 combined hits 156 gained 25 lost 0 alarms 5 mean 34.761 pooled 49.180
+juice_bottle context_42 combined hits 118 gained 29 lost 44 alarms 0 mean 35.335 pooled 54.985
+juice_bottle plus_context_42 combined hits 162 gained 29 lost 0 alarms 6 mean 40.872 pooled 56.979
+juice_bottle context_7 combined hits 122 gained 33 lost 42 alarms 0 mean 36.302 pooled 54.836
+juice_bottle plus_context_7 combined hits 164 gained 33 lost 0 alarms 5 mean 41.581 pooled 57.069
+juice_bottle center_42 combined hits 93 gained 25 lost 65 alarms 0 mean 25.125 pooled 47.790
+juice_bottle plus_center_42 combined hits 158 gained 25 lost 0 alarms 6 mean 35.834 pooled 52.067
+juice_bottle center_7 combined hits 94 gained 26 lost 63 alarms 0 mean 26.012 pooled 48.686
+juice_bottle plus_center_7 combined hits 157 gained 26 lost 0 alarms 5 mean 36.282 pooled 53.086
+juice_bottle scale_42 combined hits 37 gained 9 lost 105 alarms 0 mean 9.791 pooled 25.776
+juice_bottle plus_scale_42 combined hits 142 gained 9 lost 0 alarms 6 mean 31.296 pooled 47.176
+juice_bottle scale_7 combined hits 36 gained 10 lost 105 alarms 2 mean 9.197 pooled 22.548
+juice_bottle plus_scale_7 combined hits 141 gained 10 lost 0 alarms 7 mean 30.780 pooled 45.837
+juice_bottle learned_42 combined hits 103 gained 25 lost 55 alarms 0 mean 28.700 pooled 50.704
+juice_bottle plus_learned_42 combined hits 158 gained 25 lost 0 alarms 6 mean 37.289 pooled 54.154
+juice_bottle learned_7 combined hits 104 gained 26 lost 53 alarms 0 mean 29.603 pooled 51.386
+juice_bottle plus_learned_7 combined hits 157 gained 26 lost 0 alarms 5 mean 37.865 pooled 55.188
+juice_bottle consistent_42 combined hits 118 gained 29 lost 44 alarms 0 mean 35.335 pooled 54.985
+juice_bottle plus_consistent_42 combined hits 162 gained 29 lost 0 alarms 6 mean 40.872 pooled 56.979
+juice_bottle consistent_7 combined hits 122 gained 33 lost 42 alarms 0 mean 36.302 pooled 54.836
+juice_bottle plus_consistent_7 combined hits 164 gained 33 lost 0 alarms 5 mean 41.581 pooled 57.069
+breakfast_box no_variants
+screw_bag no_variants
+pushpins no_variants
+splicing_connectors consistent mix
+splicing_connectors window 1 gain -0.001270 weight 0.002818 positive 0.320625
+splicing_connectors window 5 gain 0.042104 weight 0.030170 positive 0.736172
+splicing_connectors window 13 gain 0.138109 weight 0.103884 positive 0.950313
+splicing_connectors window 31 gain 0.265803 weight 0.230654 positive 0.999844
+splicing_connectors peak shared_42 limit 4.94786 logical_max 7.21474 alarms 9
+splicing_connectors peak shared_7 limit 4.92915 logical_max 6.57541 alarms 8
+splicing_connectors peak mix_42 limit 6.89536 logical_max 7.40450 alarms 4
+splicing_connectors peak mix_7 limit 6.40320 logical_max 6.94944 alarms 5
+splicing_connectors peak context_42 limit 5.68179 logical_max 5.67056 alarms 0
+splicing_connectors peak context_7 limit 5.12999 logical_max 5.21348 alarms 1
+splicing_connectors peak center_42 limit 6.90415 logical_max 7.24471 alarms 6
+splicing_connectors peak center_7 limit 6.45593 logical_max 6.75931 alarms 6
+splicing_connectors peak scale_42 limit 5.78966 logical_max 5.36578 alarms 0
+splicing_connectors peak scale_7 limit 5.21468 logical_max 4.90897 alarms 0
+splicing_connectors peak learned_42 limit 6.81118 logical_max 7.30828 alarms 4
+splicing_connectors peak learned_7 limit 6.37460 logical_max 6.84977 alarms 3
+splicing_connectors shared_42 logical hits 9 gained 0 lost 0 alarms 0 mean 2.023 pooled 3.341
+splicing_connectors shared_7 logical hits 8 gained 0 lost 0 alarms 0 mean 1.844 pooled 2.507
+splicing_connectors mix_42 logical hits 4 gained 1 lost 6 alarms 2 mean 2.472 pooled 16.196
+splicing_connectors plus_mix_42 logical hits 10 gained 1 lost 0 alarms 2 mean 4.203 pooled 17.728
+splicing_connectors mix_7 logical hits 5 gained 4 lost 7 alarms 3 mean 3.022 pooled 19.167
+splicing_connectors plus_mix_7 logical hits 12 gained 4 lost 0 alarms 3 mean 4.754 pooled 20.697
+splicing_connectors context_42 logical hits 0 gained 0 lost 9 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors plus_context_42 logical hits 9 gained 0 lost 0 alarms 0 mean 2.023 pooled 3.341
+splicing_connectors context_7 logical hits 0 gained 0 lost 8 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors plus_context_7 logical hits 8 gained 0 lost 0 alarms 0 mean 1.844 pooled 2.503
+splicing_connectors center_42 logical hits 6 gained 3 lost 6 alarms 2 mean 3.777 pooled 24.188
+splicing_connectors plus_center_42 logical hits 12 gained 3 lost 0 alarms 2 mean 5.505 pooled 25.586
+splicing_connectors center_7 logical hits 6 gained 4 lost 6 alarms 3 mean 3.609 pooled 22.676
+splicing_connectors plus_center_7 logical hits 12 gained 4 lost 0 alarms 3 mean 5.271 pooled 23.887
+splicing_connectors scale_42 logical hits 0 gained 0 lost 9 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors plus_scale_42 logical hits 9 gained 0 lost 0 alarms 0 mean 2.023 pooled 3.341
+splicing_connectors scale_7 logical hits 0 gained 0 lost 8 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors plus_scale_7 logical hits 8 gained 0 lost 0 alarms 0 mean 1.844 pooled 2.507
+splicing_connectors learned_42 logical hits 4 gained 1 lost 6 alarms 0 mean 2.316 pooled 15.324
+splicing_connectors plus_learned_42 logical hits 10 gained 1 lost 0 alarms 0 mean 4.076 pooled 17.048
+splicing_connectors learned_7 logical hits 3 gained 2 lost 7 alarms 1 mean 1.800 pooled 12.068
+splicing_connectors plus_learned_7 logical hits 10 gained 2 lost 0 alarms 1 mean 3.533 pooled 13.764
+splicing_connectors consistent_42 logical hits 4 gained 1 lost 6 alarms 2 mean 2.472 pooled 16.196
+splicing_connectors plus_consistent_42 logical hits 10 gained 1 lost 0 alarms 2 mean 4.203 pooled 17.728
+splicing_connectors consistent_7 logical hits 5 gained 4 lost 7 alarms 3 mean 3.022 pooled 19.167
+splicing_connectors plus_consistent_7 logical hits 12 gained 4 lost 0 alarms 3 mean 4.754 pooled 20.697
+splicing_connectors shared_42 structural hits 28 gained 0 lost 0 alarms 0 mean 15.674 pooled 38.265
+splicing_connectors shared_7 structural hits 26 gained 0 lost 0 alarms 0 mean 15.561 pooled 37.753
+splicing_connectors mix_42 structural hits 0 gained 0 lost 28 alarms 2 mean 0.000 pooled 0.000
+splicing_connectors plus_mix_42 structural hits 28 gained 0 lost 0 alarms 2 mean 15.674 pooled 29.307
+splicing_connectors mix_7 structural hits 1 gained 1 lost 26 alarms 3 mean 0.661 pooled 3.665
+splicing_connectors plus_mix_7 structural hits 27 gained 1 lost 0 alarms 3 mean 16.222 pooled 30.010
+splicing_connectors context_42 structural hits 0 gained 0 lost 28 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors plus_context_42 structural hits 28 gained 0 lost 0 alarms 0 mean 15.674 pooled 38.265
+splicing_connectors context_7 structural hits 0 gained 0 lost 26 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors plus_context_7 structural hits 26 gained 0 lost 0 alarms 0 mean 15.561 pooled 37.753
+splicing_connectors center_42 structural hits 1 gained 0 lost 27 alarms 2 mean 0.478 pooled 8.355
+splicing_connectors plus_center_42 structural hits 28 gained 0 lost 0 alarms 2 mean 15.344 pooled 31.125
+splicing_connectors center_7 structural hits 3 gained 2 lost 25 alarms 3 mean 1.575 pooled 13.075
+splicing_connectors plus_center_7 structural hits 28 gained 2 lost 0 alarms 3 mean 16.333 pooled 31.346
+splicing_connectors scale_42 structural hits 0 gained 0 lost 28 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors plus_scale_42 structural hits 28 gained 0 lost 0 alarms 0 mean 15.674 pooled 38.265
+splicing_connectors scale_7 structural hits 0 gained 0 lost 26 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors plus_scale_7 structural hits 26 gained 0 lost 0 alarms 0 mean 15.561 pooled 37.753
+splicing_connectors learned_42 structural hits 0 gained 0 lost 28 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors plus_learned_42 structural hits 28 gained 0 lost 0 alarms 0 mean 15.674 pooled 38.265
+splicing_connectors learned_7 structural hits 1 gained 1 lost 26 alarms 1 mean 0.674 pooled 4.918
+splicing_connectors plus_learned_7 structural hits 27 gained 1 lost 0 alarms 1 mean 16.235 pooled 36.610
+splicing_connectors consistent_42 structural hits 0 gained 0 lost 28 alarms 2 mean 0.000 pooled 0.000
+splicing_connectors plus_consistent_42 structural hits 28 gained 0 lost 0 alarms 2 mean 15.674 pooled 29.307
+splicing_connectors consistent_7 structural hits 1 gained 1 lost 26 alarms 3 mean 0.661 pooled 3.665
+splicing_connectors plus_consistent_7 structural hits 27 gained 1 lost 0 alarms 3 mean 16.222 pooled 30.010
+splicing_connectors shared_42 combined hits 37 gained 0 lost 0 alarms 0 mean 8.035 pooled 6.457
+splicing_connectors shared_7 combined hits 34 gained 0 lost 0 alarms 0 mean 7.885 pooled 5.568
+splicing_connectors mix_42 combined hits 4 gained 1 lost 34 alarms 2 mean 1.383 pooled 15.412
+splicing_connectors plus_mix_42 combined hits 38 gained 1 lost 0 alarms 2 mean 9.255 pooled 19.391
+splicing_connectors mix_7 combined hits 6 gained 5 lost 33 alarms 3 mean 1.982 pooled 18.472
+splicing_connectors plus_mix_7 combined hits 39 gained 5 lost 0 alarms 3 mean 9.805 pooled 22.210
+splicing_connectors context_42 combined hits 0 gained 0 lost 37 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors plus_context_42 combined hits 37 gained 0 lost 0 alarms 0 mean 8.035 pooled 6.457
+splicing_connectors context_7 combined hits 0 gained 0 lost 34 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors plus_context_7 combined hits 34 gained 0 lost 0 alarms 0 mean 7.885 pooled 5.559
+splicing_connectors center_42 combined hits 7 gained 3 lost 33 alarms 2 mean 2.324 pooled 23.401
+splicing_connectors plus_center_42 combined hits 40 gained 3 lost 0 alarms 2 mean 9.838 pooled 26.574
+splicing_connectors center_7 combined hits 9 gained 6 lost 31 alarms 3 mean 2.714 pooled 22.300
+splicing_connectors plus_center_7 combined hits 40 gained 6 lost 0 alarms 3 mean 10.143 pooled 25.242
+splicing_connectors scale_42 combined hits 0 gained 0 lost 37 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors plus_scale_42 combined hits 37 gained 0 lost 0 alarms 0 mean 8.035 pooled 6.457
+splicing_connectors scale_7 combined hits 0 gained 0 lost 34 alarms 0 mean 0.000 pooled 0.000
+splicing_connectors plus_scale_7 combined hits 34 gained 0 lost 0 alarms 0 mean 7.885 pooled 5.568
+splicing_connectors learned_42 combined hits 4 gained 1 lost 34 alarms 0 mean 1.296 pooled 14.557
+splicing_connectors plus_learned_42 combined hits 38 gained 1 lost 0 alarms 0 mean 9.184 pooled 18.820
+splicing_connectors learned_7 combined hits 4 gained 3 lost 33 alarms 1 mean 1.304 pooled 11.717
+splicing_connectors plus_learned_7 combined hits 37 gained 3 lost 0 alarms 1 mean 9.127 pooled 15.956
+splicing_connectors consistent_42 combined hits 4 gained 1 lost 34 alarms 2 mean 1.383 pooled 15.412
+splicing_connectors plus_consistent_42 combined hits 38 gained 1 lost 0 alarms 2 mean 9.255 pooled 19.391
+splicing_connectors consistent_7 combined hits 6 gained 5 lost 33 alarms 3 mean 1.982 pooled 18.472
+splicing_connectors plus_consistent_7 combined hits 39 gained 5 lost 0 alarms 3 mean 9.805 pooled 22.210
