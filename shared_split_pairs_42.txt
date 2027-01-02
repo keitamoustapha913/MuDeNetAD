@@ -1,0 +1,52 @@
+local 42 breakfast_box prior 88.813 83 89.093 82 88.894 1 70.305
+local 42 breakfast_box original 88.813 83 89.110 83 88.898 1 70.991
+local 42 breakfast_box selective 88.813 83 89.110 83 88.898 1 70.991
+local 42 breakfast_box sum 88.813 83 89.110 83 88.898 1 70.991
+local 42 breakfast_box network 88.813 83 89.110 83 88.898 1 70.991
+local 42 breakfast_box joint 88.813 83 89.110 83 88.898 1 70.991
+local 42 17 1 original 186 159 67.582
+local 42 17 1 selective 186 159 67.582
+local 42 17 1 sum 186 162 66.909
+local 42 17 1 network 186 160 67.890
+local 42 17 1 joint 186 160 67.890
+local 42 17 2 original 186 182 73.075
+local 42 17 2 selective 186 182 75.879
+local 42 17 2 sum 186 183 75.500
+local 42 17 2 network 186 183 76.049
+local 42 17 2 joint 186 182 75.845
+local 42 113 1 original 186 163 68.963
+local 42 113 1 selective 186 163 68.963
+local 42 113 1 sum 186 166 67.998
+local 42 113 1 network 186 163 68.895
+local 42 113 1 joint 186 163 68.895
+local 42 113 2 original 186 180 73.014
+local 42 113 2 selective 186 180 75.065
+local 42 113 2 sum 186 180 74.412
+local 42 113 2 network 186 181 75.156
+local 42 113 2 joint 186 180 74.538
+transfer 42 breakfast_box prior 88.813 83 89.093 82 88.894 1 70.305
+transfer 42 breakfast_box original 88.813 83 89.110 83 88.898 1 70.991
+transfer 42 breakfast_box selective 88.813 83 89.110 83 88.898 1 70.991
+transfer 42 breakfast_box sum 88.813 83 89.110 83 88.898 1 70.991
+transfer 42 breakfast_box network 88.813 83 89.110 83 88.898 1 70.991
+transfer 42 breakfast_box joint 88.813 83 89.110 83 88.898 1 70.991
+transfer 42 17 1 original 186 159 67.582
+transfer 42 17 1 selective 186 159 67.582
+transfer 42 17 1 sum 186 162 66.909
+transfer 42 17 1 network 186 165 66.777
+transfer 42 17 1 joint 186 161 67.353
+transfer 42 17 2 original 186 182 73.075
+transfer 42 17 2 selective 186 182 75.879
+transfer 42 17 2 sum 186 183 75.500
+transfer 42 17 2 network 186 182 74.604
+transfer 42 17 2 joint 186 181 75.088
+transfer 42 113 1 original 186 163 68.963
+transfer 42 113 1 selective 186 163 68.963
+transfer 42 113 1 sum 186 166 67.998
+transfer 42 113 1 network 186 164 66.753
+transfer 42 113 1 joint 186 164 68.281
+transfer 42 113 2 original 186 180 73.014
+transfer 42 113 2 selective 186 180 75.065
+transfer 42 113 2 sum 186 180 74.412
+transfer 42 113 2 network 186 182 74.902
+transfer 42 113 2 joint 186 180 74.788

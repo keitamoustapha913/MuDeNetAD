@@ -109,6 +109,8 @@ The [shading confidence experiment](SHARED_SHADING_CONFIDENCE.md) learned how mu
 
 The [split study](SHARED_SURFACE_SHAPES.md) taught the network to recognize thin curved cuts on healthy items. Both runs recovered a split on box 052 without adding healthy alarms. Following weaker neighboring scores recovered another 408 / 362 correct pixels on that box. Only that photo changed. The inspector now highlights part of **416 / 412 of 432** physical defects.
 
+The [pairing experiment](SHARED_SPLIT_PAIRS.md) showed that enlarging two already strong marks can cover healthy pixels. Expanding only when a pair adds a weaker mark improved mean Dice on fresh simulated double cuts by 2.051 / 2.092 percentage points. All 550 real box masks stayed the same. A learned pairing check did slightly better on those simulated cuts but flagged one additional healthy box in the second run, so it remains experimental.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
