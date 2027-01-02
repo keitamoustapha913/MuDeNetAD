@@ -1,0 +1,46 @@
+screw_bag 42 prefix changed ['test/good/045.png', 'test/good/072.png', 'test/good/082.png', 'test/logical_anomalies/052.png', 'test/logical_anomalies/094.png', 'test/logical_anomalies/097.png', 'test/logical_anomalies/104.png', 'test/logical_anomalies/106.png', 'test/logical_anomalies/107.png', 'test/logical_anomalies/111.png', 'test/structural_anomalies/063.png']
+screw_bag 42 strict changed ['test/logical_anomalies/097.png', 'test/logical_anomalies/104.png', 'test/logical_anomalies/106.png', 'test/logical_anomalies/107.png', 'test/logical_anomalies/111.png']
+screw_bag 42 single changed ['test/logical_anomalies/094.png', 'test/logical_anomalies/097.png', 'test/logical_anomalies/104.png', 'test/logical_anomalies/106.png', 'test/logical_anomalies/107.png', 'test/logical_anomalies/111.png']
+screw_bag 42 pair changed ['test/logical_anomalies/094.png', 'test/logical_anomalies/097.png', 'test/logical_anomalies/107.png', 'test/logical_anomalies/111.png']
+screw_bag 42 companion changed ['test/logical_anomalies/094.png', 'test/logical_anomalies/097.png', 'test/logical_anomalies/111.png']
+screw_bag 42 prior logical hits 133 alarms 1 mean 79.326 pooled 95.294
+screw_bag 42 prior structural hits 65 alarms 1 mean 61.143 pooled 75.078
+screw_bag 42 prior combined hits 198 alarms 1 mean 72.518 pooled 94.917
+screw_bag 42 prefix logical hits 133 alarms 4 mean 79.323 pooled 95.247
+screw_bag 42 prefix structural hits 64 alarms 4 mean 60.001 pooled 72.040
+screw_bag 42 prefix combined hits 197 alarms 4 mean 72.088 pooled 94.827
+screw_bag 42 strict logical hits 133 alarms 1 mean 79.583 pooled 95.319
+screw_bag 42 strict structural hits 65 alarms 1 mean 61.143 pooled 75.078
+screw_bag 42 strict combined hits 198 alarms 1 mean 72.678 pooled 94.941
+screw_bag 42 single logical hits 134 alarms 1 mean 79.977 pooled 95.320
+screw_bag 42 single structural hits 65 alarms 1 mean 61.143 pooled 75.078
+screw_bag 42 single combined hits 199 alarms 1 mean 72.925 pooled 94.943
+screw_bag 42 pair logical hits 134 alarms 1 mean 80.296 pooled 95.334
+screw_bag 42 pair structural hits 65 alarms 1 mean 61.143 pooled 75.078
+screw_bag 42 pair combined hits 199 alarms 1 mean 73.125 pooled 94.957
+screw_bag 42 companion logical hits 134 alarms 1 mean 80.574 pooled 95.342
+screw_bag 42 companion structural hits 65 alarms 1 mean 61.143 pooled 75.078
+screw_bag 42 companion combined hits 199 alarms 1 mean 73.299 pooled 94.964
+screw_bag 7 prefix changed ['test/good/019.png', 'test/good/072.png', 'test/good/076.png', 'test/good/083.png', 'test/good/117.png', 'test/logical_anomalies/021.png', 'test/logical_anomalies/091.png', 'test/logical_anomalies/092.png', 'test/logical_anomalies/093.png', 'test/logical_anomalies/094.png', 'test/logical_anomalies/097.png', 'test/logical_anomalies/098.png', 'test/logical_anomalies/100.png', 'test/logical_anomalies/102.png', 'test/logical_anomalies/104.png', 'test/logical_anomalies/106.png', 'test/logical_anomalies/109.png', 'test/logical_anomalies/111.png', 'test/structural_anomalies/063.png']
+screw_bag 7 strict changed ['test/logical_anomalies/091.png', 'test/logical_anomalies/093.png', 'test/logical_anomalies/097.png', 'test/logical_anomalies/098.png', 'test/logical_anomalies/102.png', 'test/logical_anomalies/104.png', 'test/logical_anomalies/106.png', 'test/logical_anomalies/109.png', 'test/logical_anomalies/111.png']
+screw_bag 7 single changed ['test/logical_anomalies/091.png', 'test/logical_anomalies/093.png', 'test/logical_anomalies/094.png', 'test/logical_anomalies/097.png', 'test/logical_anomalies/098.png', 'test/logical_anomalies/100.png', 'test/logical_anomalies/102.png', 'test/logical_anomalies/104.png', 'test/logical_anomalies/106.png', 'test/logical_anomalies/109.png', 'test/logical_anomalies/111.png']
+screw_bag 7 pair changed ['test/logical_anomalies/091.png', 'test/logical_anomalies/093.png', 'test/logical_anomalies/094.png', 'test/logical_anomalies/097.png', 'test/logical_anomalies/098.png', 'test/logical_anomalies/100.png', 'test/logical_anomalies/102.png', 'test/logical_anomalies/104.png', 'test/logical_anomalies/106.png', 'test/logical_anomalies/109.png', 'test/logical_anomalies/111.png']
+screw_bag 7 companion changed ['test/logical_anomalies/091.png', 'test/logical_anomalies/093.png', 'test/logical_anomalies/094.png', 'test/logical_anomalies/097.png', 'test/logical_anomalies/098.png', 'test/logical_anomalies/100.png', 'test/logical_anomalies/102.png', 'test/logical_anomalies/104.png', 'test/logical_anomalies/106.png', 'test/logical_anomalies/107.png', 'test/logical_anomalies/109.png', 'test/logical_anomalies/111.png']
+screw_bag 7 prior logical hits 128 alarms 2 mean 75.774 pooled 94.983
+screw_bag 7 prior structural hits 64 alarms 2 mean 60.278 pooled 74.091
+screw_bag 7 prior combined hits 192 alarms 2 mean 69.972 pooled 94.607
+screw_bag 7 prefix logical hits 134 alarms 7 mean 78.407 pooled 95.194
+screw_bag 7 prefix structural hits 63 alarms 7 mean 59.136 pooled 70.700
+screw_bag 7 prefix combined hits 197 alarms 7 mean 71.191 pooled 94.770
+screw_bag 7 strict logical hits 131 alarms 2 mean 78.005 pooled 95.205
+screw_bag 7 strict structural hits 64 alarms 2 mean 60.278 pooled 74.091
+screw_bag 7 strict combined hits 195 alarms 2 mean 71.367 pooled 94.824
+screw_bag 7 single logical hits 133 alarms 2 mean 78.177 pooled 95.191
+screw_bag 7 single structural hits 64 alarms 2 mean 60.278 pooled 74.091
+screw_bag 7 single combined hits 197 alarms 2 mean 71.475 pooled 94.810
+screw_bag 7 pair logical hits 133 alarms 2 mean 78.177 pooled 95.191
+screw_bag 7 pair structural hits 64 alarms 2 mean 60.278 pooled 74.091
+screw_bag 7 pair combined hits 197 alarms 2 mean 71.475 pooled 94.810
+screw_bag 7 companion logical hits 133 alarms 2 mean 78.477 pooled 95.199
+screw_bag 7 companion structural hits 64 alarms 2 mean 60.278 pooled 74.091
+screw_bag 7 companion combined hits 197 alarms 2 mean 71.663 pooled 94.818
