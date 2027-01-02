@@ -145,6 +145,8 @@ The [simulated damage study](SHARED_MOBILE_DAMAGE.md) taught a network to recogn
 
 The [part visibility study](SHARED_MOBILE_VISIBILITY.md) adjusted for lighting on each moving part and checked where surface detail disappeared. In each run eight damaged bag outlines improved, including two new detections. No physical outline worsened. The standalone experiment still missed 66 / 64 of 82 damaged bags. The main inspector stayed unchanged.
 
+The [local color study](SHARED_LOCAL_PALETTE.md) tested the same procedure on all five products. With the same neural outlines, checking whether colors belonged near each location raised physical hits from 88 to 136 of 432 and reduced healthy alarms from 11 to five in both runs. Pushpins lost two hits. This standalone check leaves the main inspector unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
