@@ -167,6 +167,8 @@ The [mark profile study](SHARED_MARK_PROFILE.md) recovered a cut on box 049 and 
 
 The [five-product transfer study](SHARED_DENSE_TRANSFER.md) trained a surface network on four products at a time and tested it on the fifth. Additional practice on healthy target photos improved simulated detection in aggregate. The adapted network found only 5 / 1 of 432 real defects on reduced full photos. This experimental network stays separate from the inspector below.
 
+The [image size study](SHARED_DENSE_SCALE.md) tested why the separate surface network missed real damage. Enlarging the view from 160 to 640 pixels on the long edge improved its strongest guesses from 27 / 15 to 58 / 37 correct locations out of 432. Most guesses still missed. The main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
