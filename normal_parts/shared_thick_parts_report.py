@@ -18,7 +18,7 @@ from .shared_texture_consistency_report import add, summary
 from .shared_thick_parts import Inspector, discover, learn, measure
 
 
-def evaluate(root):
+def evaluate(root, completion=None):
     train = sorted(root.glob("train/good/*.png"))[:96]
     valid = sorted(root.glob("validation/good/*.png"))
     images = [read(path) for path in train + valid]
@@ -40,7 +40,12 @@ def evaluate(root):
     healthy = [measure(im, x, cut, k) for im, x in zip(images, xs, strict=True)]
     models = {}
     rows = {42: {}, 7: {}}
+    extra = {}
     for seed in rows:
+        if completion:
+            extra[seed] = completion(xs[:n], cut, k, seed)
+            for method, total, position, size in extra[seed].validation(xs[n:]):
+                yield f"{root.name} net{seed} hidden {method} {total} {position:.3f} {size:.3f}"
         models[seed] = {"geometry": Inspector(healthy)}
         for name in ("shuffled", "learned"):
             pred = learn(healthy[:n], seed, name == "shuffled")
@@ -83,12 +88,25 @@ def evaluate(root):
                 for name, model in models[seed].items():
                     mask = model.mask(p, x.shape)
                     outputs[name] = resize(mask, shape) if mask.any() else field
+                if completion:
+                    count = p if isinstance(p, int) else 2
+                    variants = extra[seed].extend(x, count, None)
+                    for method, proposal in variants.items():
+                        outputs[method] = (
+                            outputs["learned"]
+                            if proposal is None
+                            else resize(proposal, shape)
+                        )
                 add(rows[seed], label, truth, outputs)
     for seed, group in rows.items():
         prefix = f"{root.name} net{seed}"
         lines = list(summary(prefix, group))
         if lines[0] not in prior:
             raise ValueError("Prior selection differs from appearance cache")
+        if completion:
+            archived = Path("shared_thick_parts_results.txt").read_text().splitlines()
+            if lines[3] not in archived:
+                raise ValueError("Pair baseline drift")
         yield from lines
         for method, records in group.items():
             avg = np.mean(
