@@ -1,0 +1,12 @@
+breakfast_box 42 reserved intensity 2 train/good/151.png train/good/267.png
+breakfast_box 42 reserved fixed 0
+breakfast_box 42 reserved learned 0
+breakfast_box 42 test intensity 1 test/good/064.png
+breakfast_box 42 test fixed 3 test/structural_anomalies/060.png test/structural_anomalies/066.png test/structural_anomalies/069.png
+breakfast_box 42 test learned 3 test/structural_anomalies/060.png test/structural_anomalies/066.png test/structural_anomalies/069.png
+breakfast_box 7 reserved intensity 2 train/good/151.png train/good/267.png
+breakfast_box 7 reserved fixed 0
+breakfast_box 7 reserved learned 0
+breakfast_box 7 test intensity 1 test/good/064.png
+breakfast_box 7 test fixed 3 test/structural_anomalies/060.png test/structural_anomalies/066.png test/structural_anomalies/069.png
+breakfast_box 7 test learned 3 test/structural_anomalies/060.png test/structural_anomalies/066.png test/structural_anomalies/069.png
