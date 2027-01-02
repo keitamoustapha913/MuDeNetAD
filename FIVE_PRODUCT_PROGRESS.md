@@ -79,6 +79,8 @@ The [overlay detail study](SHARED_OVERLAY_DETAIL.md) gave the reviewers a finer 
 
 The [missing material study](SHARED_PART_LOSS.md) taught the inspector to distinguish a gap in a part from another object covering it. Both runs recovered three damaged bags with no extra healthy alarms. The detector still missed most of the bent material on bag 016.
 
+The [bend study](SHARED_PART_BEND.md) taught the inspector to follow the metal that moved when a part bent. On bag 016 the outline improved from 29.03 / 27.46% to 73.34 / 78.00% Dice. All other predictions stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
@@ -87,7 +89,7 @@ The [missing material study](SHARED_PART_LOSS.md) taught the inspector to distin
 |---|---:|---:|
 | Juice bottle [42](shared_material_edge_42.txt) / [7](shared_material_edge_7.txt) | 84.708 / 84.766% | 74.860 / 74.313% |
 | Breakfast box [42](shared_overlay_detail_42.txt) / [7](shared_overlay_detail_7.txt) | 83.369 / 81.299% | 65.840 / 61.754% |
-| Screw bag [42](shared_part_loss_42.txt) / [7](shared_part_loss_7.txt) | 85.635 / 85.969% | 74.749 / 74.136% |
+| Screw bag [42](shared_part_bend_42.txt) / [7](shared_part_bend_7.txt) | 85.635 / 85.969% | 75.289 / 74.752% |
 | Pushpins [42](shared_curvature_42.txt) / [7](shared_curvature_7.txt) | 83.500 / 83.630% | 80.242 / 80.441% |
 | Splicing connectors [42](shared_lattice_42.txt) / [7](shared_lattice_7.txt) | 82.682 / 82.679% | 73.268 / 73.169% |
 
@@ -361,13 +363,13 @@ The [corner study](SHARED_CORNER.md) extended two incomplete tear outlines to ne
 
 ### Shared inspector results
 
-Each pair shows seeds 42 and 7. All five products exceeded 80% logical, 85% structural and 80% combined Dice. The smallest structural margins were 0.065 percentage points for pushpins and 0.257 for screw bags. The [surface network](SHARED_SCARS.md) learned simulated damage on 288 automatically located items. It recovered four and two previously missed breakfast boxes without adding healthy alarms. The [spatial support experiment](SHARED_DEPTH.md) replaced fixed circular weighting with a learned depth estimate and calibrated the outline using artificial damage. A median depth estimate performed just as well. The [group-specific comparison](SHARED_EXPERTS.md) recovered one more damaged box per run, on different photos. It also found part of a logical defect in the first run. The [independent endpoint study](SHARED_SHORTFALL.md) measured each shaft before using the pair relationship. It recovered 19 and 15 logical screw bag misses without adding healthy alarms. Mean logical Dice per bag rose from 58.996 / 59.814% to 67.668 / 66.476%. The [shaft pairing study](SHARED_PAIRING.md) learned which terminal appearances occur together. It recovered nine and seven more logical defects, raising mean logical Dice per bag to 73.385 / 70.724%. The [wire interruption study](SHARED_BREAKS.md) recovered 12 logical connector defects in each run and 10 and 9 physical defects. The [thin object study](SHARED_FILAMENTS.md) recovered three damaged breakfast boxes in the first run and one in the second. The [surface patch study](SHARED_SURFACE_SWAP.md) recovered three more damaged boxes per run without adding healthy alarms. The latest evaluation reused the saved prior masks and refit the part detector, damage network and three classifiers. The other four products retained their archived scores after eligibility checks on healthy examples. The label and fill checks together raised mean logical Dice per bottle from 71.985 / 70.737% to 84.708 / 84.766%.
+Each pair shows seeds 42 and 7. All five products exceeded 80% logical, 85% structural and 80% combined Dice. The smallest structural margins were 0.065 percentage points for pushpins and 0.345 for screw bags. The [surface network](SHARED_SCARS.md) learned simulated damage on 288 automatically located items. It recovered four and two previously missed breakfast boxes without adding healthy alarms. The [spatial support experiment](SHARED_DEPTH.md) replaced fixed circular weighting with a learned depth estimate and calibrated the outline using artificial damage. A median depth estimate performed just as well. The [group-specific comparison](SHARED_EXPERTS.md) recovered one more damaged box per run, on different photos. It also found part of a logical defect in the first run. The [independent endpoint study](SHARED_SHORTFALL.md) measured each shaft before using the pair relationship. It recovered 19 and 15 logical screw bag misses without adding healthy alarms. Mean logical Dice per bag rose from 58.996 / 59.814% to 67.668 / 66.476%. The [shaft pairing study](SHARED_PAIRING.md) learned which terminal appearances occur together. It recovered nine and seven more logical defects, raising mean logical Dice per bag to 73.385 / 70.724%. The [wire interruption study](SHARED_BREAKS.md) recovered 12 logical connector defects in each run and 10 and 9 physical defects. The [thin object study](SHARED_FILAMENTS.md) recovered three damaged breakfast boxes in the first run and one in the second. The [surface patch study](SHARED_SURFACE_SWAP.md) recovered three more damaged boxes per run without adding healthy alarms. The latest evaluation reused the saved prior masks and refit the part detector, damage network, three classifiers and both bend networks. The other four products retained their archived scores after eligibility checks on healthy examples. The label and fill checks together raised mean logical Dice per bottle from 71.985 / 70.737% to 84.708 / 84.766%.
 
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 86.864 / 86.202% | 86.327 / 85.819% | 86.822 / 86.235% |
 | Breakfast box | 88.813 / 87.310% | 88.761 / 88.301% | 88.815 / 87.591% |
-| Screw bag | 93.073 / 92.788% | 85.257 / 85.328% | 92.922 / 92.643% |
+| Screw bag | 93.073 / 92.788% | 85.345 / 85.430% | 92.924 / 92.645% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
 | Splicing connectors | 92.495 / 92.504% | 88.341 / 88.528% | 92.268 / 92.286% |
 

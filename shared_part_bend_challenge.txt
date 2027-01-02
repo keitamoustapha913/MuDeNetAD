@@ -1,0 +1,16 @@
+42 bend original 1 1056 772 35.546
+42 bend fixed 1 1056 772 58.729
+42 bend always 1 1056 772 60.647
+42 bend joint 1 1056 772 60.362
+42 gap original 1 1055 874 66.577
+42 gap fixed 1 1055 874 60.489
+42 gap always 1 1055 874 63.870
+42 gap joint 1 1055 874 66.417
+7 bend original 1 1056 795 33.799
+7 bend fixed 1 1056 795 60.464
+7 bend always 1 1056 795 62.814
+7 bend joint 1 1056 795 62.365
+7 gap original 1 1056 875 67.971
+7 gap fixed 1 1056 875 60.729
+7 gap always 1 1056 875 64.660
+7 gap joint 1 1056 875 67.816
