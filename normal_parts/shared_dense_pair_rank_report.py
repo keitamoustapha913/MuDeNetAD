@@ -119,6 +119,7 @@ def evaluate(root, archives, extension=None):
                     seed,
                 )
             )
+            prior = outputs.pop("prior", prior)
         for name, masks in outputs.items():
             changed = [
                 str(p.relative_to(root))
