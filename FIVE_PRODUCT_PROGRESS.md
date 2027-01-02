@@ -35,6 +35,8 @@ A photo escapes the miss count if even one highlighted pixel is correct. The str
 
 ### Experiments toward learning more of the inspection rules
 
+The [border study](SHARED_SITE_GROWTH.md) learned to distinguish a separate object from a partial color change using healthy component examples. Following connected pixels without bridging gaps raised experimental pushpin structural Dice from 51.227 / 50.020% to 63.538 / 60.467%. It kept the same 59 / 63 structural hits and two healthy alarms per run. The shared inspector remains unchanged.
+
 The [material study](SHARED_SITE_MATERIAL.md) recovered 21 more damaged pushpin trays in each run by adding unusual colors to existing predictions. Structural Dice rose from 32.962 / 32.774% to 51.227 / 50.020% with two healthy alarms per run. Prioritizing a learned material mask gave higher structural Dice but lower logical and combined Dice. The shared inspector remains unchanged.
 
 The [simulated bend study](SHARED_SITE_BENDS.md) recovered 8 / 12 of 51 missed pushpin trays when brightness and color networks independently flagged the same component. Structural Dice rose to 32.962 / 32.774%, with one healthy alarm per run. Color alone recovered more damage but raised 15 / 12 healthy alarms. This is separate from the shared inspector.
