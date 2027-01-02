@@ -28,16 +28,20 @@ def collect(root):
 
 
 def evaluate(root, ref, nets, seed):
+    return evaluate_fields(root, lambda image: maps(describe(image), ref, nets), seed)
+
+
+def evaluate_fields(root, predict, seed):
     limits = {}
     for p in sorted(root.glob("validation/good/*.png")):
-        for name, value in maps(describe(read(p)), ref, nets).items():
+        for name, value in predict(read(p)).items():
             limits[name] = max(limits.get(name, 0.0), float(value.max()))
     results = {name: [] for name in limits}
     truth = []
     labels = []
     for path in sorted(root.glob("test/*/*.png")):
         im = read(path)
-        fields = maps(describe(im), ref, nets)
+        fields = predict(im)
         for name, value in fields.items():
             results[name].append(value - limits[name] / 2)
         label = path.parent.name
