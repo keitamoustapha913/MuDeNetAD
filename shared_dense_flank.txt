@@ -1,0 +1,56 @@
+screw_bag 42 score -4.20693 depth 12 level 1
+screw_bag 42 score changed ['test/good/015.png', 'test/structural_anomalies/021.png', 'test/structural_anomalies/034.png']
+screw_bag 42 depth changed ['test/good/038.png', 'test/structural_anomalies/021.png', 'test/structural_anomalies/034.png']
+screw_bag 42 unverified changed []
+screw_bag 42 joint changed ['test/structural_anomalies/021.png', 'test/structural_anomalies/034.png']
+screw_bag 42 default changed ['test/structural_anomalies/021.png', 'test/structural_anomalies/034.png']
+screw_bag 42 calibrated changed ['test/structural_anomalies/021.png', 'test/structural_anomalies/034.png']
+screw_bag 42 prior logical hits 137 alarms 0 mean 87.098 pooled 95.637
+screw_bag 42 prior structural hits 76 alarms 0 mean 73.156 pooled 83.223
+screw_bag 42 prior combined hits 213 alarms 0 mean 81.878 pooled 95.385
+screw_bag 42 score logical hits 137 alarms 1 mean 87.098 pooled 95.633
+screw_bag 42 score structural hits 78 alarms 1 mean 74.759 pooled 83.340
+screw_bag 42 score combined hits 215 alarms 1 mean 82.478 pooled 95.386
+screw_bag 42 depth logical hits 137 alarms 1 mean 87.098 pooled 95.636
+screw_bag 42 depth structural hits 78 alarms 1 mean 74.759 pooled 83.475
+screw_bag 42 depth combined hits 215 alarms 1 mean 82.478 pooled 95.389
+screw_bag 42 unverified logical hits 137 alarms 0 mean 87.098 pooled 95.637
+screw_bag 42 unverified structural hits 76 alarms 0 mean 73.156 pooled 83.223
+screw_bag 42 unverified combined hits 213 alarms 0 mean 81.878 pooled 95.385
+screw_bag 42 joint logical hits 137 alarms 0 mean 87.098 pooled 95.637
+screw_bag 42 joint structural hits 78 alarms 0 mean 74.759 pooled 83.507
+screw_bag 42 joint combined hits 215 alarms 0 mean 82.478 pooled 95.390
+screw_bag 42 default logical hits 137 alarms 0 mean 87.098 pooled 95.637
+screw_bag 42 default structural hits 78 alarms 0 mean 75.160 pooled 83.653
+screw_bag 42 default combined hits 215 alarms 0 mean 82.628 pooled 95.392
+screw_bag 42 calibrated logical hits 137 alarms 0 mean 87.098 pooled 95.637
+screw_bag 42 calibrated structural hits 78 alarms 0 mean 75.124 pooled 83.639
+screw_bag 42 calibrated combined hits 215 alarms 0 mean 82.615 pooled 95.392
+screw_bag 7 score -4.14163 depth 14 level 1
+screw_bag 7 score changed ['test/structural_anomalies/021.png', 'test/structural_anomalies/034.png']
+screw_bag 7 depth changed ['test/good/010.png', 'test/good/025.png', 'test/good/093.png', 'test/structural_anomalies/021.png', 'test/structural_anomalies/034.png']
+screw_bag 7 unverified changed ['test/structural_anomalies/021.png', 'test/structural_anomalies/034.png']
+screw_bag 7 joint changed ['test/structural_anomalies/021.png', 'test/structural_anomalies/034.png']
+screw_bag 7 default changed ['test/structural_anomalies/021.png', 'test/structural_anomalies/034.png']
+screw_bag 7 calibrated changed ['test/structural_anomalies/021.png', 'test/structural_anomalies/034.png']
+screw_bag 7 prior logical hits 137 alarms 0 mean 85.449 pooled 95.535
+screw_bag 7 prior structural hits 75 alarms 0 mean 72.290 pooled 82.858
+screw_bag 7 prior combined hits 212 alarms 0 mean 80.522 pooled 95.277
+screw_bag 7 score logical hits 137 alarms 0 mean 85.449 pooled 95.535
+screw_bag 7 score structural hits 77 alarms 0 mean 73.668 pooled 83.067
+screw_bag 7 score combined hits 214 alarms 0 mean 81.038 pooled 95.280
+screw_bag 7 depth logical hits 137 alarms 3 mean 85.449 pooled 95.519
+screw_bag 7 depth structural hits 77 alarms 3 mean 73.668 pooled 82.400
+screw_bag 7 depth combined hits 214 alarms 3 mean 81.038 pooled 95.264
+screw_bag 7 unverified logical hits 137 alarms 0 mean 85.449 pooled 95.535
+screw_bag 7 unverified structural hits 77 alarms 0 mean 73.668 pooled 83.067
+screw_bag 7 unverified combined hits 214 alarms 0 mean 81.038 pooled 95.280
+screw_bag 7 joint logical hits 137 alarms 0 mean 85.449 pooled 95.535
+screw_bag 7 joint structural hits 77 alarms 0 mean 73.668 pooled 83.067
+screw_bag 7 joint combined hits 214 alarms 0 mean 81.038 pooled 95.280
+screw_bag 7 default logical hits 137 alarms 0 mean 85.449 pooled 95.535
+screw_bag 7 default structural hits 77 alarms 0 mean 74.241 pooled 83.254
+screw_bag 7 default combined hits 214 alarms 0 mean 81.253 pooled 95.283
+screw_bag 7 calibrated logical hits 137 alarms 0 mean 85.449 pooled 95.535
+screw_bag 7 calibrated structural hits 77 alarms 0 mean 74.128 pooled 83.228
+screw_bag 7 calibrated combined hits 214 alarms 0 mean 81.210 pooled 95.283

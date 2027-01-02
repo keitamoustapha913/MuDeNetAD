@@ -14,16 +14,20 @@ from .shared_dense_silhouette_report import report
 from .shared_dense_unexplained_report import refits
 
 
+def axes(training, run):
+    ref = prefix.reference(training[: run.nt], run.rows[: run.nt], run.angles[: run.nt])
+    poses, strips = prefix.fields(run.full, run.rows, ref)
+    ends = (run.sizes - run.radius // 2) * 2
+    scores = prefix.occupancy(strips, run.lengths, ends, run.seed, run.nt)
+    lengths = (scores - 0.5).cumsum(-1).argmax(-1) + 1
+    profile = np.median(strips[: run.nt, :, 2:35, 25:60], (0, 1, 3)).astype("B")
+    return poses, lengths, ends, profile
+
+
 def evaluate(root, archives, save_to=None):
     training = sorted(root.glob("train/good/*.png"))
     for run in refits(root, archives):
-        ref = prefix.reference(
-            training[: run.nt], run.rows[: run.nt], run.angles[: run.nt]
-        )
-        poses, strips = prefix.fields(run.full, run.rows, ref)
-        ends = (run.sizes - run.radius // 2) * 2
-        scores = prefix.occupancy(strips, run.lengths, ends, run.seed, run.nt)
-        lengths = (scores - 0.5).cumsum(-1).argmax(-1) + 1
+        poses, lengths, ends, profile = axes(training, run)
         outputs = prefix.compare(
             run.prior,
             run.rows,
@@ -35,7 +39,7 @@ def evaluate(root, archives, save_to=None):
             run.radius,
             run.held,
             run.full,
-            np.median(strips[: run.nt, :, 2:35, 25:60], (0, 1, 3)).astype("B"),
+            profile,
         )
         if save_to is not None:
             with lzma.open(
