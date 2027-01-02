@@ -1,0 +1,56 @@
+juice_bottle inactive
+breakfast_box inactive
+screw_bag inactive
+pushpins inactive
+splicing_connectors network_42 side 11 pairs 156/156 floor 0.39371
+splicing_connectors density_42 side 11 pairs 150/156 floor 0.21655
+splicing_connectors network_7 side 11 pairs 156/156 floor 0.38892
+splicing_connectors density_7 side 11 pairs 150/156 floor 0.21655
+splicing_connectors prior_42 logical hits 28 gained 0 lost 0 alarms 3 mean 6.706 pooled 18.577
+splicing_connectors both_42 logical hits 16 gained 0 lost 12 alarms 3 mean 5.230 pooled 18.300
+splicing_connectors network_42 logical hits 27 gained 0 lost 1 alarms 3 mean 10.071 pooled 20.061
+splicing_connectors density_42 logical hits 27 gained 0 lost 1 alarms 3 mean 10.979 pooled 21.438
+splicing_connectors expanded_42 logical hits 27 gained 0 lost 1 alarms 3 mean 11.412 pooled 21.080
+splicing_connectors tethered_42 logical hits 28 gained 0 lost 0 alarms 3 mean 13.818 pooled 22.281
+splicing_connectors linked_42 logical hits 28 gained 0 lost 0 alarms 3 mean 14.515 pooled 22.872
+splicing_connectors density_linked_42 logical hits 27 gained 0 lost 1 alarms 3 mean 13.713 pooled 23.776
+splicing_connectors prior_7 logical hits 30 gained 0 lost 0 alarms 4 mean 7.274 pooled 20.808
+splicing_connectors both_7 logical hits 18 gained 0 lost 12 alarms 4 mean 5.812 pooled 21.160
+splicing_connectors network_7 logical hits 29 gained 0 lost 1 alarms 4 mean 10.664 pooled 22.901
+splicing_connectors density_7 logical hits 29 gained 0 lost 1 alarms 4 mean 11.546 pooled 24.142
+splicing_connectors expanded_7 logical hits 29 gained 0 lost 1 alarms 4 mean 11.977 pooled 23.835
+splicing_connectors tethered_7 logical hits 30 gained 0 lost 0 alarms 4 mean 14.365 pooled 25.008
+splicing_connectors linked_7 logical hits 30 gained 0 lost 0 alarms 4 mean 15.063 pooled 25.578
+splicing_connectors density_linked_7 logical hits 29 gained 0 lost 1 alarms 4 mean 14.281 pooled 26.375
+splicing_connectors prior_42 structural hits 47 gained 0 lost 0 alarms 3 mean 12.575 pooled 13.944
+splicing_connectors both_42 structural hits 46 gained 0 lost 1 alarms 3 mean 19.251 pooled 30.837
+splicing_connectors network_42 structural hits 46 gained 0 lost 1 alarms 3 mean 23.341 pooled 35.267
+splicing_connectors density_42 structural hits 44 gained 0 lost 3 alarms 3 mean 23.971 pooled 37.269
+splicing_connectors expanded_42 structural hits 46 gained 0 lost 1 alarms 3 mean 25.659 pooled 39.340
+splicing_connectors tethered_42 structural hits 46 gained 0 lost 1 alarms 3 mean 25.659 pooled 39.340
+splicing_connectors linked_42 structural hits 47 gained 0 lost 0 alarms 3 mean 25.624 pooled 38.625
+splicing_connectors density_linked_42 structural hits 45 gained 0 lost 2 alarms 3 mean 21.789 pooled 32.773
+splicing_connectors prior_7 structural hits 46 gained 0 lost 0 alarms 4 mean 13.232 pooled 14.011
+splicing_connectors both_7 structural hits 45 gained 0 lost 1 alarms 4 mean 20.057 pooled 31.120
+splicing_connectors network_7 structural hits 45 gained 0 lost 1 alarms 4 mean 24.182 pooled 35.616
+splicing_connectors density_7 structural hits 43 gained 0 lost 3 alarms 4 mean 24.628 pooled 37.473
+splicing_connectors expanded_7 structural hits 45 gained 0 lost 1 alarms 4 mean 26.438 pooled 39.680
+splicing_connectors tethered_7 structural hits 45 gained 0 lost 1 alarms 4 mean 26.438 pooled 39.680
+splicing_connectors linked_7 structural hits 46 gained 0 lost 0 alarms 4 mean 26.338 pooled 38.871
+splicing_connectors density_linked_7 structural hits 44 gained 0 lost 2 alarms 4 mean 22.445 pooled 32.939
+splicing_connectors prior_42 combined hits 75 gained 0 lost 0 alarms 3 mean 9.291 pooled 17.743
+splicing_connectors both_42 combined hits 62 gained 0 lost 13 alarms 3 mean 11.405 pooled 20.715
+splicing_connectors network_42 combined hits 73 gained 0 lost 2 alarms 3 mean 15.915 pooled 22.690
+splicing_connectors density_42 combined hits 71 gained 0 lost 4 alarms 3 mean 16.701 pooled 24.671
+splicing_connectors expanded_42 combined hits 73 gained 0 lost 2 alarms 3 mean 17.686 pooled 24.509
+splicing_connectors tethered_42 combined hits 74 gained 0 lost 1 alarms 3 mean 19.033 pooled 25.553
+splicing_connectors linked_42 combined hits 75 gained 0 lost 0 alarms 3 mean 19.407 pooled 25.998
+splicing_connectors density_linked_42 combined hits 72 gained 0 lost 3 alarms 3 mean 17.270 pooled 26.119
+splicing_connectors prior_7 combined hits 76 gained 0 lost 0 alarms 4 mean 9.898 pooled 19.466
+splicing_connectors both_7 combined hits 63 gained 0 lost 13 alarms 4 mean 12.086 pooled 23.247
+splicing_connectors network_7 combined hits 74 gained 0 lost 2 alarms 4 mean 16.617 pooled 25.256
+splicing_connectors density_7 combined hits 72 gained 0 lost 4 alarms 4 mean 17.308 pooled 27.011
+splicing_connectors expanded_7 combined hits 74 gained 0 lost 2 alarms 4 mean 18.346 pooled 26.939
+splicing_connectors tethered_7 combined hits 75 gained 0 lost 1 alarms 4 mean 19.682 pooled 27.962
+splicing_connectors linked_7 combined hits 76 gained 0 lost 0 alarms 4 mean 20.028 pooled 28.371
+splicing_connectors density_linked_7 combined hits 73 gained 0 lost 3 alarms 4 mean 17.877 pooled 28.331
