@@ -1,0 +1,65 @@
+42 breakfast_box prior 88.813 83 89.110 83 88.898 1 70.991
+42 breakfast_box dilation 88.813 83 89.114 83 88.899 1 71.205
+42 breakfast_box coarse 88.813 83 89.110 83 88.898 1 70.996
+42 breakfast_box sampled 88.813 83 89.110 83 88.898 1 71.026
+42 breakfast_box full 88.813 83 89.113 83 88.898 1 71.116
+42 juice_bottle original 216 196 44.978 0 0
+42 juice_bottle dilation 216 198 39.708 0 0
+42 juice_bottle raw 216 190 46.346 0 0
+42 juice_bottle sampled 216 195 45.432 0 0
+42 juice_bottle full 216 195 48.403 0 0
+42 juice_bottle grow_raw 216 196 45.200 0 0
+42 juice_bottle grow_sampled 216 198 43.297 0 0
+42 juice_bottle grow_full 216 198 44.763 0 0
+42 juice_bottle clean_original 216 191 258.278
+42 juice_bottle clean_sampled 216 187 219.477
+42 juice_bottle clean_full 216 189 251.130
+42 juice_bottle clean_grow_full 216 191 348.852
+42 breakfast_box original 248 235 64.835 0 0
+42 breakfast_box dilation 248 235 57.918 0 0
+42 breakfast_box raw 248 233 65.690 0 0
+42 breakfast_box sampled 248 228 65.308 0 0
+42 breakfast_box full 248 232 70.671 0 0
+42 breakfast_box grow_raw 248 235 64.988 0 0
+42 breakfast_box grow_sampled 248 235 64.794 0 0
+42 breakfast_box grow_full 248 235 66.361 0 0
+42 breakfast_box clean_original 248 99 22.226
+42 breakfast_box clean_sampled 248 89 13.274
+42 breakfast_box clean_full 248 145 17.581
+42 breakfast_box clean_grow_full 248 99 29.125
+42 screw_bag original 240 212 31.540 0 0
+42 screw_bag dilation 240 222 28.103 0 0
+42 screw_bag raw 240 203 32.460 0 0
+42 screw_bag sampled 240 211 31.826 0 0
+42 screw_bag full 240 205 32.491 0 0
+42 screw_bag grow_raw 240 212 31.624 0 0
+42 screw_bag grow_sampled 240 221 28.903 0 0
+42 screw_bag grow_full 240 216 30.071 0 0
+42 screw_bag clean_original 240 215 567.317
+42 screw_bag clean_sampled 240 216 499.663
+42 screw_bag clean_full 240 223 575.612
+42 screw_bag clean_grow_full 240 215 782.038
+42 pushpins original 276 254 36.794 0 0
+42 pushpins dilation 276 256 31.220 0 0
+42 pushpins raw 276 249 39.423 0 0
+42 pushpins sampled 276 252 36.191 0 0
+42 pushpins full 276 251 36.253 0 0
+42 pushpins grow_raw 276 254 37.005 0 0
+42 pushpins grow_sampled 276 255 32.561 0 0
+42 pushpins grow_full 276 254 33.369 0 0
+42 pushpins clean_original 276 276 461.406
+42 pushpins clean_sampled 276 276 457.210
+42 pushpins clean_full 276 276 541.196
+42 pushpins clean_grow_full 276 276 694.873
+42 splicing_connectors original 240 239 15.162 0 0
+42 splicing_connectors dilation 240 239 12.474 0 0
+42 splicing_connectors raw 240 239 16.203 0 0
+42 splicing_connectors sampled 240 239 16.511 0 0
+42 splicing_connectors full 240 237 15.937 0 0
+42 splicing_connectors grow_raw 240 239 15.232 0 0
+42 splicing_connectors grow_sampled 240 239 13.995 0 0
+42 splicing_connectors grow_full 240 239 14.165 0 0
+42 splicing_connectors clean_original 240 240 1784.367
+42 splicing_connectors clean_sampled 240 240 1517.971
+42 splicing_connectors clean_full 240 240 1788.979
+42 splicing_connectors clean_grow_full 240 240 2293.867

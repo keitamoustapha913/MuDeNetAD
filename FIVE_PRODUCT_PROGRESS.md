@@ -121,6 +121,8 @@ The [thin object study](SHARED_STROKE_RANK.md) recovered a nail on breakfast box
 
 The [stroke weighting study](SHARED_STROKE_WEIGHTS.md) learned how much to trust a thin mark's shape and appearance. All 550 real box masks stayed unchanged. In a separate five-product exercise, refitting both scoring steps on healthy examples increased mean overlap on artificial strokes, with more false alarms on clean patches. Splicing connectors remained the hardest in that exercise.
 
+The [full-resolution stroke study](SHARED_STROKE_DETAIL.md) taught the network to predict each pixel in a two by two block separately. It improved three existing outlines across the two runs, adding 84 correctly marked pixels and three incorrect pixels. Simply expanding by one pixel achieved higher Dice on these three warnings but added 119 incorrect pixels. No new defect was found.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
@@ -128,7 +130,7 @@ The [stroke weighting study](SHARED_STROKE_WEIGHTS.md) learned how much to trust
 | Product and source reports | Mean logical Dice | Mean structural Dice |
 |---|---:|---:|
 | Juice bottle [42](shared_fragment_match_42.txt) / [7](shared_fragment_match_7.txt) | 84.708 / 84.766% | 76.484 / 75.159% |
-| Breakfast box [42](shared_stroke_rank_42.txt) / [7](shared_stroke_rank_7.txt) | 83.369 / 81.299% | 70.991 / 68.835% |
+| Breakfast box [42](shared_stroke_detail_42.txt) / [7](shared_stroke_detail_7.txt) | 83.369 / 81.299% | 71.116 / 68.846% |
 | Screw bag [42](shared_occupancy_net_42.txt) / [7](shared_occupancy_net_7.txt) | 86.837 / 87.315% | 77.202 / 76.769% |
 | Pushpins [42](shared_curvature_42.txt) / [7](shared_curvature_7.txt) | 83.500 / 83.630% | 80.242 / 80.441% |
 | Splicing connectors [42](shared_tile_review_42.txt) / [7](shared_tile_review_7.txt) | 82.682 / 82.679% | 73.268 / 73.169% |
@@ -408,7 +410,7 @@ Each pair shows seeds 42 and 7. All five products exceeded 80% logical, 85% stru
 | Product | Logical Dice | Structural Dice | Combined Dice |
 |---|---:|---:|---:|
 | Juice bottle | 86.892 / 86.293% | 86.685 / 86.496% | 86.868 / 86.321% |
-| Breakfast box | 88.813 / 87.362% | 89.110 / 88.997% | 88.898 / 87.754% |
+| Breakfast box | 88.813 / 87.362% | 89.113 / 88.998% | 88.898 / 87.755% |
 | Screw bag | 96.331 / 96.393% | 85.724 / 85.850% | 96.117 / 96.180% |
 | Pushpins | 86.732 / 86.828% | 85.065 / 85.272% | 86.708 / 86.804% |
 | Splicing connectors | 92.495 / 92.504% | 88.341 / 88.528% | 92.268 / 92.286% |
