@@ -417,6 +417,8 @@ The [shared color experiment](SHARED_PATCH_PALETTE.md) learned from simulated st
 
 The [shared texture study](SHARED_PATCH_GRAIN.md) measured fine detail before reducing the image size. Adding its predictions to the standalone color detector found 15 / 16 more logical defects and 8 / 10 more physical defects. It also flagged 6 / 7 additional healthy photos. Removing position-dependent features reduced the extra logical bottle hits from four to one in both runs. Screw bag structural Dice fell despite additional hits, so combining every warning remains unreliable.
 
+The [material mixture study](SHARED_PATCH_MATERIAL.md) learned how much of each patch appearance normally occurs in nearby areas. Comparing bottles with their nearest healthy color group raised the mixture network’s pooled logical Dice from 36.206 / 36.786% to 56.792 / 56.712%. The same change lost all 4 / 5 logical connector hits. Across all five products the combination with the color network found 176 / 178 logical and 160 / 165 physical defects, with 33 / 24 healthy alarms. This standalone experiment remains well below the main inspector.
+
 ## Earlier hybrid inspector with separate surface checks
 
 **Both runs meet all 15 pooled targets.** The [new surface specialists](SHARED_SPECIALIST.md) learned separate warning limits for the two groups of items discovered in breakfast boxes. They recovered three missed damage cases per run. Only one of those photos was recovered by both runs. Healthy and logical results stayed unchanged.
