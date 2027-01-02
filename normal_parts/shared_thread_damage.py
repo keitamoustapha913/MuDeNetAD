@@ -161,17 +161,25 @@ class Damage:
     segmenter: nn.Module
     limits: tuple
 
-    @classmethod
-    def learn(cls, model, images, valid, seed):
+    @staticmethod
+    def aligned(model, images, valid):
         if (
             model is None
             or not len(valid)
             or not 98 <= model.ends[0] <= 104
             or model.ends[1] > 162
         ):
-            return None
+            return [], []
         rows = [item for image in images for item in poses(image, model)]
         held = [item for image in valid for item in poses(image, model)]
+        return rows, held
+
+    @classmethod
+    def learn(cls, model, images, valid, seed):
+        return cls.fit(model, *cls.aligned(model, images, valid), seed)
+
+    @classmethod
+    def fit(cls, model, rows, held, seed):
         if not rows or not held:
             return None
         detector = train(rows, seed, pixels=False)
