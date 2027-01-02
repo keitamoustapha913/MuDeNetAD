@@ -223,6 +223,8 @@ The [color and shape study](SHARED_DENSE_COLOR_CONTEXT.md) removed incorrect hig
 
 The [smaller part experiment](SHARED_DENSE_MINIATURE.md) found an extra ring missed in both runs. Searching several sizes recovered the part. The brightness method drew the best outline on that photo. With neural outlines the experimental inventory detector now finds damage in 76 / 75 of 82 bags. It still misses six / seven. The main inspector is unchanged.
 
+The [short and duplicate length study](SHARED_DENSE_PREFIX.md) recovered the last three missed logical defects per run in the experimental screw bag detector. Both runs now overlap all 137 logical defects and flag zero of 122 healthy bags. Mean logical Dice rose to 87.098 / 85.449%. The main inspector and all physical predictions stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.

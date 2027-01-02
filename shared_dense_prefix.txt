@@ -1,0 +1,48 @@
+screw_bag 42 ends [100, 152] quality 0.844635 paired 0.811651
+screw_bag 42 raw changed ['test/logical_anomalies/098.png', 'test/logical_anomalies/100.png']
+screw_bag 42 quality changed ['test/logical_anomalies/098.png', 'test/logical_anomalies/100.png']
+screw_bag 42 redirect changed ['test/logical_anomalies/098.png', 'test/logical_anomalies/100.png', 'test/logical_anomalies/110.png']
+screw_bag 42 joint changed ['test/logical_anomalies/098.png', 'test/logical_anomalies/100.png', 'test/logical_anomalies/110.png']
+screw_bag 42 refined changed ['test/logical_anomalies/098.png', 'test/logical_anomalies/100.png', 'test/logical_anomalies/110.png']
+screw_bag 42 prior logical hits 134 alarms 0 mean 85.369 pooled 95.602
+screw_bag 42 prior structural hits 76 alarms 0 mean 73.156 pooled 83.223
+screw_bag 42 prior combined hits 210 alarms 0 mean 80.796 pooled 95.350
+screw_bag 42 raw logical hits 136 alarms 0 mean 86.425 pooled 95.614
+screw_bag 42 raw structural hits 76 alarms 0 mean 73.156 pooled 83.223
+screw_bag 42 raw combined hits 212 alarms 0 mean 81.456 pooled 95.363
+screw_bag 42 quality logical hits 136 alarms 0 mean 86.425 pooled 95.614
+screw_bag 42 quality structural hits 76 alarms 0 mean 73.156 pooled 83.223
+screw_bag 42 quality combined hits 212 alarms 0 mean 81.456 pooled 95.363
+screw_bag 42 redirect logical hits 137 alarms 0 mean 87.026 pooled 95.635
+screw_bag 42 redirect structural hits 76 alarms 0 mean 73.156 pooled 83.223
+screw_bag 42 redirect combined hits 213 alarms 0 mean 81.832 pooled 95.383
+screw_bag 42 joint logical hits 137 alarms 0 mean 87.026 pooled 95.635
+screw_bag 42 joint structural hits 76 alarms 0 mean 73.156 pooled 83.223
+screw_bag 42 joint combined hits 213 alarms 0 mean 81.832 pooled 95.383
+screw_bag 42 refined logical hits 137 alarms 0 mean 87.098 pooled 95.637
+screw_bag 42 refined structural hits 76 alarms 0 mean 73.156 pooled 83.223
+screw_bag 42 refined combined hits 213 alarms 0 mean 81.878 pooled 95.385
+screw_bag 7 ends [100, 152] quality 0.830394 paired 0.804192
+screw_bag 7 raw changed ['test/good/075.png']
+screw_bag 7 quality changed []
+screw_bag 7 redirect changed ['test/logical_anomalies/110.png']
+screw_bag 7 joint changed ['test/logical_anomalies/006.png', 'test/logical_anomalies/036.png', 'test/logical_anomalies/110.png']
+screw_bag 7 refined changed ['test/logical_anomalies/006.png', 'test/logical_anomalies/036.png', 'test/logical_anomalies/110.png']
+screw_bag 7 prior logical hits 134 alarms 0 mean 83.718 pooled 95.490
+screw_bag 7 prior structural hits 75 alarms 0 mean 72.290 pooled 82.858
+screw_bag 7 prior combined hits 209 alarms 0 mean 79.439 pooled 95.232
+screw_bag 7 raw logical hits 134 alarms 1 mean 83.718 pooled 95.476
+screw_bag 7 raw structural hits 75 alarms 1 mean 72.290 pooled 82.267
+screw_bag 7 raw combined hits 209 alarms 1 mean 79.439 pooled 95.218
+screw_bag 7 quality logical hits 134 alarms 0 mean 83.718 pooled 95.490
+screw_bag 7 quality structural hits 75 alarms 0 mean 72.290 pooled 82.858
+screw_bag 7 quality combined hits 209 alarms 0 mean 79.439 pooled 95.232
+screw_bag 7 redirect logical hits 135 alarms 0 mean 84.187 pooled 95.509
+screw_bag 7 redirect structural hits 75 alarms 0 mean 72.290 pooled 82.858
+screw_bag 7 redirect combined hits 210 alarms 0 mean 79.733 pooled 95.251
+screw_bag 7 joint logical hits 137 alarms 0 mean 84.887 pooled 95.510
+screw_bag 7 joint structural hits 75 alarms 0 mean 72.290 pooled 82.858
+screw_bag 7 joint combined hits 212 alarms 0 mean 80.170 pooled 95.252
+screw_bag 7 refined logical hits 137 alarms 0 mean 85.449 pooled 95.535
+screw_bag 7 refined structural hits 75 alarms 0 mean 72.290 pooled 82.858
+screw_bag 7 refined combined hits 212 alarms 0 mean 80.522 pooled 95.277
