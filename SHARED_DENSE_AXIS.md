@@ -43,3 +43,7 @@ python -m normal_parts.shared_dense_axis .artifacts/cross/screw_bag \
   42 shared_dense_tint_42.txt.xz 7 shared_dense_tint_7.txt.xz
 python -m unittest tests.test_shared_dense_axis
 ```
+
+To save the agreement masks, insert `--save-to /tmp` after the product folder.
+Use an existing directory with unused filenames. The [seed 42](shared_dense_axis_42.txt.xz)
+and [seed 7](shared_dense_axis_7.txt.xz) archives each contain all 341 predictions.

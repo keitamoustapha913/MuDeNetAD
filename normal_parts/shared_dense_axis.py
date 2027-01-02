@@ -1,6 +1,8 @@
 """Re-estimate directions inside visible material before projecting missing spans."""
 
+import lzma
 import sys
+from functools import partial
 from pathlib import Path
 
 import cv2 as cv
@@ -9,6 +11,7 @@ import torch
 from torch import nn
 
 from . import shared_dense_tip as tip
+from .shared_dense_archive import write_masks
 from .shared_dense_pair_rank_report import evaluate
 from .shared_dense_spans import paint
 
@@ -169,12 +172,27 @@ def compare(images, profiles, angles, rows, d, sizes, radius, nt, held, prior, s
     ).items()
 
 
+def export(*args, root, save_to):
+    seed = args[-1]
+    for name, masks in compare(*args):
+        if name == "agreement":
+            with lzma.open(
+                save_to / f"shared_dense_axis_{seed}.txt.xz", "xt"
+            ) as stream:
+                write_masks(root, seed, masks, stream)
+        yield name, masks
+
+
 if __name__ == "__main__":
     cv.setNumThreads(1)
     torch.set_num_threads(1)
     args = sys.argv[2:]
+    extension = compare
+    if args[:1] == ["--save-to"]:
+        extension = partial(export, root=Path(sys.argv[1]), save_to=Path(args[1]))
+        args = args[2:]
     archives = [
         (int(seed), path) for seed, path in zip(args[::2], args[1::2], strict=True)
     ]
-    for line in evaluate(Path(sys.argv[1]), archives, extension=compare):
+    for line in evaluate(Path(sys.argv[1]), archives, extension=extension):
         print(line, flush=True)
