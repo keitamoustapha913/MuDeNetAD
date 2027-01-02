@@ -1,0 +1,85 @@
+tear 42 breakfast_box prior 88.813 83 89.093 82 88.894 1 70.305
+tear 42 breakfast_box unfiltered 88.649 83 88.596 88 88.776 64 71.958
+tear 42 breakfast_box strength 88.813 83 89.093 82 88.894 1 70.305
+tear 42 breakfast_box texture_gate 88.813 83 89.093 82 88.894 1 70.305
+42 tear tear unfiltered 186 181 65.325
+42 tear tear strength 186 111 42.071
+42 tear tear texture_gate 186 98 37.301
+42 tear pit unfiltered 186 180 68.123
+42 tear pit strength 186 96 39.475
+42 tear pit texture_gate 186 115 46.515
+42 tear edge unfiltered 186 186 69.814
+42 tear edge strength 186 119 46.114
+42 tear edge texture_gate 186 174 67.462
+42 tear slit unfiltered 186 185 55.191
+42 tear slit strength 186 100 31.181
+42 tear slit texture_gate 186 156 48.382
+flat 42 breakfast_box prior 88.813 83 89.093 82 88.894 1 70.305
+flat 42 breakfast_box unfiltered 88.768 83 88.957 83 88.862 21 70.771
+flat 42 breakfast_box strength 88.813 83 89.093 82 88.894 1 70.305
+flat 42 breakfast_box texture_gate 88.813 83 89.093 82 88.894 1 70.305
+42 flat tear unfiltered 186 101 33.253
+42 flat tear strength 186 61 22.823
+42 flat tear texture_gate 186 57 20.968
+42 flat pit unfiltered 186 164 66.507
+42 flat pit strength 186 117 51.221
+42 flat pit texture_gate 186 101 43.693
+42 flat edge unfiltered 186 183 78.579
+42 flat edge strength 186 166 73.185
+42 flat edge texture_gate 186 161 70.954
+42 flat slit unfiltered 186 164 64.004
+42 flat slit strength 186 113 46.697
+42 flat slit texture_gate 186 123 49.979
+edge 42 breakfast_box prior 88.813 83 89.093 82 88.894 1 70.305
+edge 42 breakfast_box unfiltered 88.655 83 88.594 83 88.775 49 70.781
+edge 42 breakfast_box strength 88.813 83 89.093 82 88.894 1 70.305
+edge 42 breakfast_box texture_gate 88.806 83 89.069 82 88.888 2 70.305
+42 edge tear unfiltered 186 98 28.779
+42 edge tear strength 186 45 15.686
+42 edge tear texture_gate 186 39 13.840
+42 edge pit unfiltered 186 162 64.710
+42 edge pit strength 186 109 48.954
+42 edge pit texture_gate 186 91 40.306
+42 edge edge unfiltered 186 186 80.631
+42 edge edge strength 186 177 79.082
+42 edge edge texture_gate 186 167 74.626
+42 edge slit unfiltered 186 160 55.776
+42 edge slit strength 186 76 31.461
+42 edge slit texture_gate 186 104 40.545
+slit 42 breakfast_box prior 88.813 83 89.093 82 88.894 1 70.305
+slit 42 breakfast_box unfiltered 88.690 83 88.706 86 88.802 65 71.446
+slit 42 breakfast_box strength 88.813 83 89.093 82 88.894 1 70.305
+slit 42 breakfast_box texture_gate 88.812 83 89.095 83 88.894 2 70.604
+42 slit tear unfiltered 186 143 41.144
+42 slit tear strength 186 69 25.228
+42 slit tear texture_gate 186 52 18.889
+42 slit pit unfiltered 186 181 73.983
+42 slit pit strength 186 132 58.539
+42 slit pit texture_gate 186 105 46.713
+42 slit edge unfiltered 186 186 79.460
+42 slit edge strength 186 173 76.737
+42 slit edge texture_gate 186 171 75.614
+42 slit slit unfiltered 186 185 75.494
+42 slit slit strength 186 159 67.582
+42 slit slit texture_gate 186 154 64.767
+split 42 breakfast_box prior 88.813 83 89.093 82 88.894 1 70.305
+split 42 breakfast_box single 88.812 83 89.095 83 88.894 2 70.604
+split 42 breakfast_box paired 88.813 83 89.098 83 88.895 1 70.604
+split 42 breakfast_box extended 88.813 83 89.110 83 88.898 1 70.991
+split 42 breakfast_box joint 88.813 83 89.110 83 88.898 1 70.991
+42 split tear single 186 52 18.889
+42 split tear paired 186 1 0.256
+42 split tear extended 186 1 0.284
+42 split tear joint 186 69 25.255
+42 split pit single 186 105 46.713
+42 split pit paired 186 1 0.365
+42 split pit extended 186 1 0.421
+42 split pit joint 186 132 58.922
+42 split edge single 186 171 75.614
+42 split edge paired 186 1 0.436
+42 split edge extended 186 1 0.385
+42 split edge joint 186 173 76.685
+42 split slit single 186 154 64.767
+42 split slit paired 186 0 0.000
+42 split slit extended 186 0 0.000
+42 split slit joint 186 159 67.582

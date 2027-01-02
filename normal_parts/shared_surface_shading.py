@@ -67,7 +67,7 @@ def edit(c, rng, mode="tear"):
 
 
 @torch.random.fork_rng(devices=[])
-def train(row, seed, mode="tear", steps=500):
+def train(row, seed, mode="tear", steps=500, *, simulate=edit):
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     model = nn.Sequential(
@@ -85,7 +85,7 @@ def train(row, seed, mode="tear", steps=500):
     for step in range(steps):
         x, y = zip(
             *(
-                edit(np.rot90(row[i], step % 4), rng, mode)
+                simulate(np.rot90(row[i], step % 4), rng, mode)
                 for i in rng.integers(len(row), size=10)
             ),
             strict=True,
