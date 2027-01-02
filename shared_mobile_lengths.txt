@@ -1,0 +1,16 @@
+screw_bag 42 lengths 57 83 limit -0.0 validation 6 0
+screw_bag 42 prior 88.628 66 0.632 6 82.260 0 39.781
+screw_bag 42 length 90.732 116 0.732 7 83.748 15 58.826
+screw_bag 42 neural 92.087 120 0.875 9 85.091 1 61.001
+screw_bag 42 calibrated 88.628 66 0.632 6 82.260 0 39.781
+screw_bag 42 fill 88.798 120 0.875 9 82.407 1 59.765
+screw_bag 7 lengths 57 83 limit -0.0 validation 6 0
+screw_bag 7 prior 88.266 65 0.671 8 80.341 4 39.414
+screw_bag 7 length 88.623 117 0.650 8 80.290 19 58.053
+screw_bag 7 neural 89.115 116 0.752 10 80.915 5 58.493
+screw_bag 7 calibrated 88.266 65 0.671 8 80.341 4 39.414
+screw_bag 7 fill 88.452 116 0.752 10 80.526 5 58.674
+breakfast_box inactive
+juice_bottle inactive
+pushpins inactive
+splicing_connectors inactive

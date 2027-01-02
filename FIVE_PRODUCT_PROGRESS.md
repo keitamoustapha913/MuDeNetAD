@@ -133,6 +133,8 @@ The [moving parts experiment](SHARED_MOBILE_TEMPLATES.md) found four recurring i
 
 The [remaining material check](SHARED_MOBILE_REMAINDER.md) learned how much texture and brightness usually remain outside those four matches. The standalone inventory experiment now overlaps 66 / 65 of 137 logical bag defects, up from 50 / 50. It added no new healthy alarms. Pooled logical Dice reached 88.628 / 88.266%, while mean logical Dice per bag remained below 40%. The main inspector stayed unchanged.
 
+The [paired length study](SHARED_MOBILE_LENGTHS.md) found two recurring lengths in healthy bags. A neural classifier learned which elongated regions to compare. Marking missing or extra ends raised logical hits in the standalone experiment from 66 / 65 to 120 / 116 of 137. Mean logical Dice rose to 61.001 / 58.493%. Each run added one healthy alarm. The main inspector stayed unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
