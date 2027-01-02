@@ -44,3 +44,7 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/vision/bin/python -B \
   -m normal_parts.shared_dense_tint_report .artifacts/cross/screw_bag \
   42 shared_dense_residual_42.txt.xz 7 shared_dense_residual_7.txt.xz
 ```
+
+To save the final masks, insert `--save-to /tmp` after the product directory.
+Use an existing directory with unused output filenames. The [seed 42](shared_dense_tint_42.txt.xz)
+and [seed 7](shared_dense_tint_7.txt.xz) archives each contain 341 masks.

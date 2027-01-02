@@ -1,5 +1,6 @@
 """Measure simulated tint localization with and without local texture evidence."""
 
+import lzma
 import sys
 from pathlib import Path
 
@@ -8,6 +9,7 @@ import numpy as np
 import torch
 
 from .data import read
+from .shared_dense_archive import write_masks
 from .shared_aperture import opening
 from .shared_dense_silhouette_report import report
 from .shared_dense_tint import evaluate_group, fit, review
@@ -16,7 +18,7 @@ from .shared_rimloss import Footprint
 from .shared_shade import groups, reference, samples, train
 
 
-def evaluate(root, archives):
+def evaluate(root, archives, save_to=None):
     healthy = list(map(read, sorted(root.glob("train/good/*.png"))[:96]))
     valid = list(map(read, sorted(root.glob("validation/good/*.png"))))
     test = sorted(root.glob("test/*/*.png"))
@@ -64,15 +66,24 @@ def evaluate(root, archives):
                 if not np.array_equal(old, new)
             ]
             yield f"{root.name} {seed} {name} changed {changed}"
+        if save_to is not None:
+            with lzma.open(
+                save_to / f"shared_dense_tint_{seed}.txt.xz", "xt"
+            ) as stream:
+                write_masks(root, seed, outputs["combined"], stream)
         yield from report(root, seed, test, outputs)
 
 
 if __name__ == "__main__":
     cv.setNumThreads(1)
     torch.set_num_threads(1)
+    args = sys.argv[2:]
+    destination = None
+    if args[:1] == ["--save-to"]:
+        destination = Path(args[1])
+        args = args[2:]
     archives = [
-        (int(seed), path)
-        for seed, path in zip(sys.argv[2::2], sys.argv[3::2], strict=True)
+        (int(seed), path) for seed, path in zip(args[::2], args[1::2], strict=True)
     ]
-    for line in evaluate(Path(sys.argv[1]), archives):
+    for line in evaluate(Path(sys.argv[1]), archives, destination):
         print(line, flush=True)
