@@ -35,10 +35,16 @@ def sample(gray, origin, axes, start, stop, radius, step):
 
 
 def extract(im, prob, model, *, threshold=0.24):
-    gray = cv.cvtColor(im, cv.COLOR_BGR2GRAY)
     field = cv.blur(prob[1], (7, 7))
+    return match_centers(im, field, model, threshold, 9)
+
+
+def match_centers(im, field, model, threshold, window):
+    """Align the same healthy template at local maxima of a quarter-scale field."""
+    gray = cv.cvtColor(im, cv.COLOR_BGR2GRAY)
     ys, xs = np.where(
-        (field == cv.dilate(field, np.ones((9, 9), "B"))) & (field > threshold)
+        (field == cv.dilate(field, np.ones((window, window), "B")))
+        & (field > threshold)
     )
     angle = np.arange(180) * np.pi / 90
     axes = np.c_[np.cos(angle), np.sin(angle)].astype("f") * model.scale
@@ -159,12 +165,15 @@ def measure(rows, net):
     return parts
 
 
-def strips(image, model, *, threshold=0.24):
+def probabilities(image, model):
     x = dense.channels(image)
     flips = [(), (1,), (2,), (1, 2)]
     maps = dense.predict_maps(model.residue.net, [np.flip(x, axes) for axes in flips])
-    prob = np.mean([np.flip(a, axes) for a, axes in zip(maps, flips, strict=True)], 0)
-    return extract(image, prob, model, threshold=threshold)
+    return np.mean([np.flip(a, axes) for a, axes in zip(maps, flips, strict=True)], 0)
+
+
+def strips(image, model, *, threshold=0.24):
+    return extract(image, probabilities(image, model), model, threshold=threshold)
 
 
 def early(parts, ends):
