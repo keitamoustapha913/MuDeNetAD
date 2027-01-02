@@ -35,6 +35,8 @@ A photo escapes the miss count if even one highlighted pixel is correct. The str
 
 ### Experiments toward learning more of the inspection rules
 
+The [common alarm budget study](SHARED_TALLY_GATE.md) found that learned totals improved logical ranking from 196 / 196 to 234 / 226 touches when each product had the same 5% allowance across methods. This was an evaluation-only comparison. With healthy validation thresholds the weighted method raised 60 / 83 false alarms, down from 154 / 154 for the earlier fallback, but also found fewer defective photos.
+
 The [patch tally study](SHARED_PATCH_TALLY.md) learned appearance groups whose totals stay stable in healthy photos. Copying a large block scored higher than swapping the same two blocks in 1,976 / 2,081 of 2,440 trials. Adding this check after patch matching reached 116 / 115 more real logical defects but added 86 / 84 healthy alarms. It remains experimental.
 
 The [patch matching study](SHARED_SITE_EXCHANGE.md) trained a classifier to find alternative locations for healthy examples. With the same error scoring, physical touches rose from 134 to 167 / 172 and healthy alarms fell from 73 to 68 / 70. This method still struggles to outline small defects and allows multiple patches to reuse one reference.

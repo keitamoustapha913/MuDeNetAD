@@ -1,0 +1,530 @@
+juice_bottle net42 initial_count rank 26 1
+juice_bottle net42 initial_either rank 96 29
+juice_bottle net42 initial_agreement rank 81 15
+juice_bottle net42 initial_total rank 41 3
+juice_bottle net42 initial_weighted rank 105 45
+juice_bottle net42 stable_match rank 104 46
+juice_bottle net42 stable_count rank 56 14
+juice_bottle net42 stable_either rank 101 34
+juice_bottle net42 stable_agreement rank 87 34
+juice_bottle net42 stable_total rank 61 18
+juice_bottle net42 stable_weighted rank 99 40
+juice_bottle net42 learned_white 57.369 108 40.624 53 55.168 10 21.975
+juice_bottle net42 initial_fallback 56.064 108 33.511 55 52.968 14 21.979
+juice_bottle net42 initial_count 14.891 26 2.042 1 13.575 5 0.373
+juice_bottle net42 initial_either 47.718 98 36.105 32 46.850 5 16.138
+juice_bottle net42 initial_agreement 50.300 88 12.951 18 46.269 8 5.829
+juice_bottle net42 initial_total 23.047 43 2.875 3 21.092 5 0.733
+juice_bottle net42 initial_weighted 61.238 101 47.787 42 59.230 2 20.071
+juice_bottle net42 stable_fallback 50.864 114 24.889 57 48.428 24 21.996
+juice_bottle net42 stable_match 61.293 103 48.299 45 59.417 3 21.508
+juice_bottle net42 stable_count 24.912 73 11.381 28 23.481 17 4.839
+juice_bottle net42 stable_either 38.537 107 21.174 51 36.294 13 15.054
+juice_bottle net42 stable_agreement 42.646 96 24.592 37 40.395 12 11.457
+juice_bottle net42 stable_total 26.560 62 17.528 18 25.956 6 4.583
+juice_bottle net42 stable_weighted 61.799 97 49.242 36 60.139 2 18.940
+juice_bottle net42 learned_white logical_anomalies 118 132 108 19 24 10
+juice_bottle net42 learned_white structural_anomalies 53 81 53 10 28 13
+juice_bottle net42 initial_fallback logical_anomalies 108 120 108 9 12 22
+juice_bottle net42 initial_fallback structural_anomalies 47 62 55 4 7 32
+juice_bottle net42 initial_count logical_anomalies 44 66 26 36 40 76
+juice_bottle net42 initial_count structural_anomalies 9 10 1 9 9 84
+juice_bottle net42 initial_either logical_anomalies 106 115 98 15 17 27
+juice_bottle net42 initial_either structural_anomalies 42 61 32 17 29 33
+juice_bottle net42 initial_agreement logical_anomalies 110 124 88 34 36 18
+juice_bottle net42 initial_agreement structural_anomalies 43 69 18 32 51 25
+juice_bottle net42 initial_total logical_anomalies 44 66 43 24 23 76
+juice_bottle net42 initial_total structural_anomalies 9 10 3 8 7 84
+juice_bottle net42 initial_weighted logical_anomalies 117 125 101 23 24 17
+juice_bottle net42 initial_weighted structural_anomalies 50 72 42 17 30 22
+juice_bottle net42 stable_fallback logical_anomalies 111 129 114 11 15 13
+juice_bottle net42 stable_fallback structural_anomalies 44 64 57 1 7 30
+juice_bottle net42 stable_match logical_anomalies 117 125 103 20 22 17
+juice_bottle net42 stable_match structural_anomalies 50 72 45 14 27 22
+juice_bottle net42 stable_count logical_anomalies 88 117 73 37 44 25
+juice_bottle net42 stable_count structural_anomalies 15 51 28 7 23 43
+juice_bottle net42 stable_either logical_anomalies 109 130 107 15 23 12
+juice_bottle net42 stable_either structural_anomalies 48 77 51 15 26 17
+juice_bottle net42 stable_agreement logical_anomalies 120 128 96 33 32 14
+juice_bottle net42 stable_agreement structural_anomalies 52 79 37 29 42 15
+juice_bottle net42 stable_total logical_anomalies 88 117 62 43 55 25
+juice_bottle net42 stable_total structural_anomalies 15 51 18 7 33 43
+juice_bottle net42 stable_weighted logical_anomalies 117 125 97 25 28 17
+juice_bottle net42 stable_weighted structural_anomalies 50 72 36 22 36 22
+juice_bottle net7 initial_count rank 42 4
+juice_bottle net7 initial_either rank 105 48
+juice_bottle net7 initial_agreement rank 95 23
+juice_bottle net7 initial_total rank 47 3
+juice_bottle net7 initial_weighted rank 102 45
+juice_bottle net7 stable_match rank 105 50
+juice_bottle net7 stable_count rank 43 3
+juice_bottle net7 stable_either rank 84 20
+juice_bottle net7 stable_agreement rank 81 32
+juice_bottle net7 stable_total rank 48 10
+juice_bottle net7 stable_weighted rank 99 40
+juice_bottle net7 learned_white 57.422 109 40.299 54 55.128 10 22.063
+juice_bottle net7 initial_fallback 56.312 111 34.796 56 53.583 15 22.113
+juice_bottle net7 initial_count 28.220 35 5.409 2 26.003 1 0.770
+juice_bottle net7 initial_either 54.272 97 45.900 31 53.432 3 16.892
+juice_bottle net7 initial_agreement 54.350 81 15.855 14 50.386 3 5.091
+juice_bottle net7 initial_total 31.356 37 6.439 3 29.076 1 1.090
+juice_bottle net7 initial_weighted 61.526 99 42.728 31 59.042 2 14.586
+juice_bottle net7 stable_fallback 52.054 113 25.983 57 49.853 23 22.089
+juice_bottle net7 stable_match 61.504 103 48.519 44 59.606 2 20.872
+juice_bottle net7 stable_count 20.722 51 8.808 10 19.707 11 1.886
+juice_bottle net7 stable_either 38.013 101 19.020 36 35.784 13 11.485
+juice_bottle net7 stable_agreement 44.581 78 29.455 25 42.368 3 8.903
+juice_bottle net7 stable_total 20.787 59 10.296 29 19.378 13 4.586
+juice_bottle net7 stable_weighted 61.692 101 46.914 42 59.832 5 20.754
+juice_bottle net7 learned_white logical_anomalies 117 133 109 17 24 9
+juice_bottle net7 learned_white structural_anomalies 54 82 54 10 28 12
+juice_bottle net7 initial_fallback logical_anomalies 110 122 111 8 11 20
+juice_bottle net7 initial_fallback structural_anomalies 45 56 56 1 0 38
+juice_bottle net7 initial_count logical_anomalies 49 87 35 38 52 55
+juice_bottle net7 initial_count structural_anomalies 10 14 2 9 12 80
+juice_bottle net7 initial_either logical_anomalies 107 116 97 16 19 26
+juice_bottle net7 initial_either structural_anomalies 48 61 31 22 30 33
+juice_bottle net7 initial_agreement logical_anomalies 111 121 81 39 40 21
+juice_bottle net7 initial_agreement structural_anomalies 43 56 14 33 42 38
+juice_bottle net7 initial_total logical_anomalies 49 87 37 32 50 55
+juice_bottle net7 initial_total structural_anomalies 10 14 3 8 11 80
+juice_bottle net7 initial_weighted logical_anomalies 116 123 99 24 24 19
+juice_bottle net7 initial_weighted structural_anomalies 50 69 31 27 38 25
+juice_bottle net7 stable_fallback logical_anomalies 111 129 113 11 16 13
+juice_bottle net7 stable_fallback structural_anomalies 45 65 57 1 8 29
+juice_bottle net7 stable_match logical_anomalies 116 123 103 20 20 19
+juice_bottle net7 stable_match structural_anomalies 50 69 44 15 25 25
+juice_bottle net7 stable_count logical_anomalies 85 99 51 47 48 43
+juice_bottle net7 stable_count structural_anomalies 10 45 10 9 35 49
+juice_bottle net7 stable_either logical_anomalies 110 128 101 20 27 14
+juice_bottle net7 stable_either structural_anomalies 43 71 36 18 35 23
+juice_bottle net7 stable_agreement logical_anomalies 118 126 78 48 48 16
+juice_bottle net7 stable_agreement structural_anomalies 49 68 25 31 43 26
+juice_bottle net7 stable_total logical_anomalies 85 99 59 40 40 43
+juice_bottle net7 stable_total structural_anomalies 10 45 29 5 16 49
+juice_bottle net7 stable_weighted logical_anomalies 116 123 101 20 22 19
+juice_bottle net7 stable_weighted structural_anomalies 50 69 42 17 27 25
+breakfast_box net42 initial_count rank 41 6
+breakfast_box net42 initial_either rank 47 16
+breakfast_box net42 initial_agreement rank 48 21
+breakfast_box net42 initial_total rank 46 9
+breakfast_box net42 initial_weighted rank 46 25
+breakfast_box net42 stable_match rank 42 28
+breakfast_box net42 stable_count rank 43 15
+breakfast_box net42 stable_either rank 49 22
+breakfast_box net42 stable_agreement rank 50 20
+breakfast_box net42 stable_total rank 46 7
+breakfast_box net42 stable_weighted rank 49 23
+breakfast_box net42 learned_white 54.126 46 33.798 34 49.863 4 11.249
+breakfast_box net42 initial_fallback 34.497 64 9.724 51 30.621 46 11.827
+breakfast_box net42 initial_count 35.151 48 4.021 11 30.601 11 1.295
+breakfast_box net42 initial_either 39.355 47 15.592 19 35.990 10 5.029
+breakfast_box net42 initial_agreement 41.409 48 19.329 21 37.724 7 6.050
+breakfast_box net42 initial_total 34.697 51 8.158 15 30.630 15 2.623
+breakfast_box net42 initial_weighted 54.247 46 24.991 23 48.865 4 7.937
+breakfast_box net42 stable_fallback 50.862 53 30.339 37 46.863 8 11.591
+breakfast_box net42 stable_match 54.282 44 31.294 29 50.075 7 10.386
+breakfast_box net42 stable_count 37.684 39 18.655 10 34.874 1 3.590
+breakfast_box net42 stable_either 42.383 41 18.371 14 38.928 1 5.359
+breakfast_box net42 stable_agreement 46.365 49 27.492 18 43.365 3 6.035
+breakfast_box net42 stable_total 37.340 34 3.895 2 32.752 0 0.570
+breakfast_box net42 stable_weighted 53.877 43 26.865 16 48.984 2 6.042
+breakfast_box net42 learned_white logical_anomalies 55 73 46 14 27 10
+breakfast_box net42 learned_white structural_anomalies 44 66 34 15 32 24
+breakfast_box net42 initial_fallback logical_anomalies 53 78 64 7 14 5
+breakfast_box net42 initial_fallback structural_anomalies 31 65 51 2 14 25
+breakfast_box net42 initial_count logical_anomalies 29 66 48 6 18 17
+breakfast_box net42 initial_count structural_anomalies 11 37 11 7 26 53
+breakfast_box net42 initial_either logical_anomalies 40 66 47 4 19 17
+breakfast_box net42 initial_either structural_anomalies 30 51 19 14 32 39
+breakfast_box net42 initial_agreement logical_anomalies 48 74 48 14 26 9
+breakfast_box net42 initial_agreement structural_anomalies 33 61 21 15 40 29
+breakfast_box net42 initial_total logical_anomalies 29 66 51 6 15 17
+breakfast_box net42 initial_total structural_anomalies 11 37 15 7 22 53
+breakfast_box net42 initial_weighted logical_anomalies 54 68 46 13 22 15
+breakfast_box net42 initial_weighted structural_anomalies 39 63 23 19 40 27
+breakfast_box net42 stable_fallback logical_anomalies 48 60 53 5 7 23
+breakfast_box net42 stable_fallback structural_anomalies 30 45 37 1 8 45
+breakfast_box net42 stable_match logical_anomalies 54 68 44 13 24 15
+breakfast_box net42 stable_match structural_anomalies 39 63 29 14 34 27
+breakfast_box net42 stable_count logical_anomalies 44 54 39 12 15 29
+breakfast_box net42 stable_count structural_anomalies 17 23 10 7 13 67
+breakfast_box net42 stable_either logical_anomalies 53 58 41 16 17 25
+breakfast_box net42 stable_either structural_anomalies 35 40 14 22 26 50
+breakfast_box net42 stable_agreement logical_anomalies 58 63 49 13 14 20
+breakfast_box net42 stable_agreement structural_anomalies 29 41 18 14 23 49
+breakfast_box net42 stable_total logical_anomalies 44 54 34 16 20 29
+breakfast_box net42 stable_total structural_anomalies 17 23 2 15 21 67
+breakfast_box net42 stable_weighted logical_anomalies 54 68 43 15 25 15
+breakfast_box net42 stable_weighted structural_anomalies 39 63 16 24 47 27
+breakfast_box net7 initial_count rank 51 13
+breakfast_box net7 initial_either rank 52 17
+breakfast_box net7 initial_agreement rank 48 22
+breakfast_box net7 initial_total rank 49 10
+breakfast_box net7 initial_weighted rank 49 25
+breakfast_box net7 stable_match rank 42 25
+breakfast_box net7 stable_count rank 36 15
+breakfast_box net7 stable_either rank 45 17
+breakfast_box net7 stable_agreement rank 43 21
+breakfast_box net7 stable_total rank 29 6
+breakfast_box net7 stable_weighted rank 43 20
+breakfast_box net7 learned_white 53.322 46 32.174 36 48.842 5 10.955
+breakfast_box net7 initial_fallback 39.200 62 12.572 52 34.187 33 11.607
+breakfast_box net7 initial_count 35.481 44 12.114 8 32.049 3 2.259
+breakfast_box net7 initial_either 39.599 46 18.285 15 36.455 4 5.197
+breakfast_box net7 initial_agreement 37.451 52 15.716 27 33.856 12 5.884
+breakfast_box net7 initial_total 36.042 46 7.889 9 31.418 3 1.543
+breakfast_box net7 initial_weighted 54.231 47 25.277 25 48.786 4 8.272
+breakfast_box net7 stable_fallback 52.995 50 31.732 36 48.656 6 10.955
+breakfast_box net7 stable_match 54.134 43 31.856 28 49.967 6 10.233
+breakfast_box net7 stable_count 40.817 26 9.565 8 35.096 1 2.631
+breakfast_box net7 stable_either 49.951 36 9.997 10 43.349 1 3.415
+breakfast_box net7 stable_agreement 50.068 39 22.790 14 45.176 1 5.003
+breakfast_box net7 stable_total 36.307 18 3.255 1 30.334 0 0.330
+breakfast_box net7 stable_weighted 54.522 40 27.408 17 49.486 2 6.336
+breakfast_box net7 learned_white logical_anomalies 57 76 46 15 30 7
+breakfast_box net7 learned_white structural_anomalies 43 69 36 13 33 21
+breakfast_box net7 initial_fallback logical_anomalies 52 74 62 5 12 9
+breakfast_box net7 initial_fallback structural_anomalies 34 66 52 4 14 24
+breakfast_box net7 initial_count logical_anomalies 41 64 44 10 20 19
+breakfast_box net7 initial_count structural_anomalies 17 25 8 11 17 65
+breakfast_box net7 initial_either logical_anomalies 41 66 46 8 20 17
+breakfast_box net7 initial_either structural_anomalies 28 43 15 15 28 47
+breakfast_box net7 initial_agreement logical_anomalies 52 77 52 13 25 6
+breakfast_box net7 initial_agreement structural_anomalies 34 65 27 15 38 25
+breakfast_box net7 initial_total logical_anomalies 41 64 46 8 18 19
+breakfast_box net7 initial_total structural_anomalies 17 25 9 12 16 65
+breakfast_box net7 initial_weighted logical_anomalies 56 68 47 15 21 15
+breakfast_box net7 initial_weighted structural_anomalies 38 64 25 17 39 26
+breakfast_box net7 stable_fallback logical_anomalies 50 60 50 7 10 23
+breakfast_box net7 stable_fallback structural_anomalies 33 49 36 3 13 41
+breakfast_box net7 stable_match logical_anomalies 56 68 43 16 25 15
+breakfast_box net7 stable_match structural_anomalies 38 64 28 13 36 26
+breakfast_box net7 stable_count logical_anomalies 36 47 26 13 21 36
+breakfast_box net7 stable_count structural_anomalies 24 24 8 16 16 66
+breakfast_box net7 stable_either logical_anomalies 47 51 36 13 15 32
+breakfast_box net7 stable_either structural_anomalies 34 33 10 24 23 57
+breakfast_box net7 stable_agreement logical_anomalies 54 61 39 16 22 22
+breakfast_box net7 stable_agreement structural_anomalies 35 43 14 23 29 47
+breakfast_box net7 stable_total logical_anomalies 36 47 18 21 29 36
+breakfast_box net7 stable_total structural_anomalies 24 24 1 23 23 66
+breakfast_box net7 stable_weighted logical_anomalies 56 68 40 18 28 15
+breakfast_box net7 stable_weighted structural_anomalies 38 64 17 24 47 26
+screw_bag net42 initial_count rank 6 2
+screw_bag net42 initial_either rank 6 7
+screw_bag net42 initial_agreement rank 8 10
+screw_bag net42 initial_total rank 5 3
+screw_bag net42 initial_weighted rank 13 13
+screw_bag net42 stable_match rank 6 10
+screw_bag net42 stable_count rank 14 12
+screw_bag net42 stable_either rank 15 12
+screw_bag net42 stable_agreement rank 11 11
+screw_bag net42 stable_total rank 29 20
+screw_bag net42 stable_weighted rank 15 11
+screw_bag net42 learned_white 1.610 10 9.036 12 2.424 10 2.823
+screw_bag net42 initial_fallback 8.566 20 3.273 16 8.034 19 2.878
+screw_bag net42 initial_count 1.999 2 0.041 1 1.892 0 0.001
+screw_bag net42 initial_either 2.130 3 1.504 3 2.086 1 0.392
+screw_bag net42 initial_agreement 2.445 14 3.618 11 2.730 7 1.283
+screw_bag net42 initial_total 2.600 4 0.049 2 2.350 2 0.005
+screw_bag net42 initial_weighted 0.756 6 8.468 9 1.302 2 2.038
+screw_bag net42 stable_fallback 5.626 31 4.352 27 5.571 20 3.328
+screw_bag net42 stable_match 0.545 6 9.875 10 1.354 8 2.633
+screw_bag net42 stable_count 1.882 14 4.200 16 2.356 8 0.959
+screw_bag net42 stable_either 2.074 15 4.259 17 2.532 8 1.321
+screw_bag net42 stable_agreement 1.421 7 9.370 9 2.238 5 1.961
+screw_bag net42 stable_total 1.835 19 5.438 12 2.352 0 0.863
+screw_bag net42 stable_weighted 0.409 5 12.906 5 1.093 2 1.915
+screw_bag net42 learned_white logical_anomalies 43 53 10 37 43 84
+screw_bag net42 learned_white structural_anomalies 12 29 12 10 17 53
+screw_bag net42 initial_fallback logical_anomalies 29 67 20 21 47 70
+screw_bag net42 initial_fallback structural_anomalies 4 29 16 2 13 53
+screw_bag net42 initial_count logical_anomalies 16 18 2 16 16 119
+screw_bag net42 initial_count structural_anomalies 5 4 1 5 3 78
+screw_bag net42 initial_either logical_anomalies 22 24 3 21 21 113
+screw_bag net42 initial_either structural_anomalies 11 13 3 9 10 69
+screw_bag net42 initial_agreement logical_anomalies 27 63 14 25 49 74
+screw_bag net42 initial_agreement structural_anomalies 10 32 11 8 21 50
+screw_bag net42 initial_total logical_anomalies 16 18 4 16 14 119
+screw_bag net42 initial_total structural_anomalies 5 4 2 5 2 78
+screw_bag net42 initial_weighted logical_anomalies 40 44 6 38 38 93
+screw_bag net42 initial_weighted structural_anomalies 14 24 9 11 15 58
+screw_bag net42 stable_fallback logical_anomalies 22 60 31 11 29 77
+screw_bag net42 stable_fallback structural_anomalies 5 33 27 2 6 49
+screw_bag net42 stable_match logical_anomalies 40 44 6 38 38 93
+screw_bag net42 stable_match structural_anomalies 14 24 10 10 14 58
+screw_bag net42 stable_count logical_anomalies 20 46 14 18 32 91
+screw_bag net42 stable_count structural_anomalies 6 26 16 4 10 56
+screw_bag net42 stable_either logical_anomalies 29 50 15 26 35 87
+screw_bag net42 stable_either structural_anomalies 7 30 17 4 13 52
+screw_bag net42 stable_agreement logical_anomalies 41 37 7 39 30 100
+screw_bag net42 stable_agreement structural_anomalies 12 20 9 8 11 62
+screw_bag net42 stable_total logical_anomalies 20 46 19 19 27 91
+screw_bag net42 stable_total structural_anomalies 6 26 12 5 14 56
+screw_bag net42 stable_weighted logical_anomalies 40 44 5 39 39 93
+screw_bag net42 stable_weighted structural_anomalies 14 24 5 12 19 58
+screw_bag net7 initial_count rank 5 4
+screw_bag net7 initial_either rank 7 7
+screw_bag net7 initial_agreement rank 6 10
+screw_bag net7 initial_total rank 8 5
+screw_bag net7 initial_weighted rank 11 12
+screw_bag net7 stable_match rank 5 10
+screw_bag net7 stable_count rank 8 7
+screw_bag net7 stable_either rank 8 7
+screw_bag net7 stable_agreement rank 3 6
+screw_bag net7 stable_total rank 20 12
+screw_bag net7 stable_weighted rank 7 10
+screw_bag net7 learned_white 1.380 9 9.300 13 2.236 10 2.819
+screw_bag net7 initial_fallback 6.312 16 4.839 17 6.300 14 2.949
+screw_bag net7 initial_count 1.940 4 0.027 2 1.805 2 0.001
+screw_bag net7 initial_either 2.199 7 2.789 6 2.293 4 0.764
+screw_bag net7 initial_agreement 1.424 7 5.079 11 1.919 7 1.378
+screw_bag net7 initial_total 3.089 5 1.896 3 3.009 0 0.184
+screw_bag net7 initial_weighted 0.482 4 8.008 9 1.023 2 1.669
+screw_bag net7 stable_fallback 14.132 47 2.258 27 12.254 27 3.120
+screw_bag net7 stable_match 0.744 6 9.402 10 1.516 9 2.614
+screw_bag net7 stable_count 11.847 27 1.880 20 10.330 24 1.307
+screw_bag net7 stable_either 10.953 27 2.602 21 9.736 22 2.037
+screw_bag net7 stable_agreement 3.866 17 4.518 18 4.293 17 2.397
+screw_bag net7 stable_total 17.661 19 1.859 10 15.631 6 0.491
+screw_bag net7 stable_weighted 1.269 12 8.502 13 2.046 15 3.362
+screw_bag net7 learned_white logical_anomalies 43 55 9 38 46 82
+screw_bag net7 learned_white structural_anomalies 11 31 13 9 18 51
+screw_bag net7 initial_fallback logical_anomalies 29 70 16 23 54 67
+screw_bag net7 initial_fallback structural_anomalies 4 29 17 2 12 53
+screw_bag net7 initial_count logical_anomalies 15 27 4 14 23 110
+screw_bag net7 initial_count structural_anomalies 2 9 2 2 7 73
+screw_bag net7 initial_either logical_anomalies 24 38 7 22 31 99
+screw_bag net7 initial_either structural_anomalies 10 20 6 8 14 62
+screw_bag net7 initial_agreement logical_anomalies 28 46 7 25 39 91
+screw_bag net7 initial_agreement structural_anomalies 9 29 11 6 18 53
+screw_bag net7 initial_total logical_anomalies 15 27 5 15 22 110
+screw_bag net7 initial_total structural_anomalies 2 9 3 2 6 73
+screw_bag net7 initial_weighted logical_anomalies 42 46 4 41 42 91
+screw_bag net7 initial_weighted structural_anomalies 11 24 9 8 15 58
+screw_bag net7 stable_fallback logical_anomalies 25 78 47 14 31 59
+screw_bag net7 stable_fallback structural_anomalies 7 36 27 4 9 46
+screw_bag net7 stable_match logical_anomalies 42 46 6 39 40 91
+screw_bag net7 stable_match structural_anomalies 11 24 10 7 14 58
+screw_bag net7 stable_count logical_anomalies 22 76 27 19 49 61
+screw_bag net7 stable_count structural_anomalies 7 31 20 3 11 51
+screw_bag net7 stable_either logical_anomalies 25 84 27 20 57 53
+screw_bag net7 stable_either structural_anomalies 9 37 21 4 16 45
+screw_bag net7 stable_agreement logical_anomalies 35 73 17 30 56 64
+screw_bag net7 stable_agreement structural_anomalies 11 38 18 5 20 44
+screw_bag net7 stable_total logical_anomalies 22 76 19 20 57 61
+screw_bag net7 stable_total structural_anomalies 7 31 10 5 21 51
+screw_bag net7 stable_weighted logical_anomalies 42 46 12 37 34 91
+screw_bag net7 stable_weighted structural_anomalies 11 24 13 7 11 58
+pushpins net42 initial_count rank 32 62
+pushpins net42 initial_either rank 41 62
+pushpins net42 initial_agreement rank 29 67
+pushpins net42 initial_total rank 32 67
+pushpins net42 initial_weighted rank 38 56
+pushpins net42 stable_match rank 28 28
+pushpins net42 stable_count rank 48 2
+pushpins net42 stable_either rank 50 4
+pushpins net42 stable_agreement rank 50 10
+pushpins net42 stable_total rank 64 11
+pushpins net42 stable_weighted rank 51 40
+pushpins net42 learned_white 10.375 32 0.854 49 5.456 18 0.697
+pushpins net42 initial_fallback 23.310 56 0.488 69 14.097 61 0.798
+pushpins net42 initial_count 32.556 34 0.542 65 16.620 15 0.558
+pushpins net42 initial_either 31.962 45 0.618 65 16.555 15 0.626
+pushpins net42 initial_agreement 8.455 36 0.579 74 4.049 20 0.626
+pushpins net42 initial_total 29.198 41 0.494 68 15.524 35 0.574
+pushpins net42 initial_weighted 9.838 44 0.918 60 5.351 34 1.047
+pushpins net42 stable_fallback 21.941 79 0.464 52 16.773 66 0.720
+pushpins net42 stable_match 11.247 30 1.161 32 7.071 9 0.626
+pushpins net42 stable_count 22.197 67 0.235 21 17.892 44 0.294
+pushpins net42 stable_either 22.011 73 0.333 32 16.881 45 0.412
+pushpins net42 stable_agreement 23.786 59 0.529 25 18.480 26 0.330
+pushpins net42 stable_total 20.618 81 0.185 25 15.827 61 0.245
+pushpins net42 stable_weighted 9.543 58 0.946 56 5.568 43 0.987
+pushpins net42 learned_white logical_anomalies 30 64 32 9 32 27
+pushpins net42 learned_white structural_anomalies 12 64 49 0 15 17
+pushpins net42 initial_fallback logical_anomalies 34 73 56 4 17 18
+pushpins net42 initial_fallback structural_anomalies 12 70 69 0 1 11
+pushpins net42 initial_count logical_anomalies 27 53 34 10 19 38
+pushpins net42 initial_count structural_anomalies 3 68 65 1 3 13
+pushpins net42 initial_either logical_anomalies 29 65 45 7 20 26
+pushpins net42 initial_either structural_anomalies 5 68 65 1 3 13
+pushpins net42 initial_agreement logical_anomalies 30 64 36 10 28 27
+pushpins net42 initial_agreement structural_anomalies 6 76 74 0 2 5
+pushpins net42 initial_total logical_anomalies 27 53 41 6 12 38
+pushpins net42 initial_total structural_anomalies 3 68 68 0 0 13
+pushpins net42 initial_weighted logical_anomalies 31 61 44 3 17 30
+pushpins net42 initial_weighted structural_anomalies 13 60 60 0 0 21
+pushpins net42 stable_fallback logical_anomalies 38 89 79 2 10 2
+pushpins net42 stable_fallback structural_anomalies 12 58 52 0 6 23
+pushpins net42 stable_match logical_anomalies 31 61 30 9 31 30
+pushpins net42 stable_match structural_anomalies 13 60 32 3 28 21
+pushpins net42 stable_count logical_anomalies 21 85 67 2 18 6
+pushpins net42 stable_count structural_anomalies 1 29 21 0 8 52
+pushpins net42 stable_either logical_anomalies 26 89 73 2 16 2
+pushpins net42 stable_either structural_anomalies 8 49 32 3 17 32
+pushpins net42 stable_agreement logical_anomalies 28 80 59 5 21 11
+pushpins net42 stable_agreement structural_anomalies 7 52 25 1 27 29
+pushpins net42 stable_total logical_anomalies 21 85 81 0 4 6
+pushpins net42 stable_total structural_anomalies 1 29 25 0 4 52
+pushpins net42 stable_weighted logical_anomalies 31 61 58 1 3 30
+pushpins net42 stable_weighted structural_anomalies 13 60 56 1 4 21
+pushpins net7 initial_count rank 29 70
+pushpins net7 initial_either rank 40 70
+pushpins net7 initial_agreement rank 23 70
+pushpins net7 initial_total rank 18 71
+pushpins net7 initial_weighted rank 27 56
+pushpins net7 stable_match rank 28 26
+pushpins net7 stable_count rank 42 2
+pushpins net7 stable_either rank 49 4
+pushpins net7 stable_agreement rank 50 7
+pushpins net7 stable_total rank 66 17
+pushpins net7 stable_weighted rank 52 39
+pushpins net7 learned_white 10.133 32 0.828 50 5.261 18 0.690
+pushpins net7 initial_fallback 16.456 67 0.327 72 10.932 78 0.760
+pushpins net7 initial_count 28.179 35 0.374 74 11.418 22 0.420
+pushpins net7 initial_either 27.161 47 0.381 74 11.322 22 0.427
+pushpins net7 initial_agreement 7.575 38 0.430 76 3.218 29 0.490
+pushpins net7 initial_total 22.179 40 0.317 75 10.634 59 0.420
+pushpins net7 initial_weighted 9.320 42 0.843 61 4.998 41 0.981
+pushpins net7 stable_fallback 23.588 74 0.523 51 17.731 62 0.710
+pushpins net7 stable_match 10.974 31 1.052 37 6.398 11 0.654
+pushpins net7 stable_count 22.068 67 0.304 16 18.827 45 0.235
+pushpins net7 stable_either 21.636 73 0.447 37 16.261 49 0.513
+pushpins net7 stable_agreement 26.752 56 0.854 12 23.528 18 0.289
+pushpins net7 stable_total 19.190 82 0.213 38 14.363 81 0.343
+pushpins net7 stable_weighted 8.969 57 0.827 54 5.230 53 0.887
+pushpins net7 learned_white logical_anomalies 29 63 32 9 31 28
+pushpins net7 learned_white structural_anomalies 12 64 50 1 14 17
+pushpins net7 initial_fallback logical_anomalies 35 84 67 4 17 7
+pushpins net7 initial_fallback structural_anomalies 11 72 72 0 0 9
+pushpins net7 initial_count logical_anomalies 33 67 35 9 32 24
+pushpins net7 initial_count structural_anomalies 3 75 74 0 1 6
+pushpins net7 initial_either logical_anomalies 39 78 47 9 31 13
+pushpins net7 initial_either structural_anomalies 3 75 74 0 1 6
+pushpins net7 initial_agreement logical_anomalies 27 75 38 8 37 16
+pushpins net7 initial_agreement structural_anomalies 7 77 76 0 1 4
+pushpins net7 initial_total logical_anomalies 33 67 40 9 27 24
+pushpins net7 initial_total structural_anomalies 3 75 75 0 0 6
+pushpins net7 initial_weighted logical_anomalies 31 61 42 4 19 30
+pushpins net7 initial_weighted structural_anomalies 12 61 61 0 0 20
+pushpins net7 stable_fallback logical_anomalies 35 86 74 1 12 5
+pushpins net7 stable_fallback structural_anomalies 11 56 51 0 5 25
+pushpins net7 stable_match logical_anomalies 31 61 31 8 30 30
+pushpins net7 stable_match structural_anomalies 12 61 37 1 24 20
+pushpins net7 stable_count logical_anomalies 30 84 67 4 17 7
+pushpins net7 stable_count structural_anomalies 1 39 16 0 23 42
+pushpins net7 stable_either logical_anomalies 35 88 73 3 15 3
+pushpins net7 stable_either structural_anomalies 10 64 37 1 27 17
+pushpins net7 stable_agreement logical_anomalies 30 78 56 5 22 13
+pushpins net7 stable_agreement structural_anomalies 5 47 12 2 35 34
+pushpins net7 stable_total logical_anomalies 30 84 82 0 2 7
+pushpins net7 stable_total structural_anomalies 1 39 38 0 1 42
+pushpins net7 stable_weighted logical_anomalies 31 61 57 1 4 30
+pushpins net7 stable_weighted structural_anomalies 12 61 54 1 7 20
+splicing_connectors net42 initial_count rank 7 2
+splicing_connectors net42 initial_either rank 17 13
+splicing_connectors net42 initial_agreement rank 12 6
+splicing_connectors net42 initial_total rank 4 4
+splicing_connectors net42 initial_weighted rank 14 10
+splicing_connectors net42 stable_match rank 16 13
+splicing_connectors net42 stable_count rank 49 12
+splicing_connectors net42 stable_either rank 29 11
+splicing_connectors net42 stable_agreement rank 34 13
+splicing_connectors net42 stable_total rank 29 6
+splicing_connectors net42 stable_weighted rank 20 11
+splicing_connectors net42 learned_white 21.778 25 14.321 19 22.218 26 6.765
+splicing_connectors net42 initial_fallback 22.575 37 6.745 22 21.798 34 6.801
+splicing_connectors net42 initial_count 11.522 17 0.313 5 10.179 9 0.052
+splicing_connectors net42 initial_either 21.604 21 18.315 13 21.706 10 5.449
+splicing_connectors net42 initial_agreement 16.780 20 5.565 14 15.790 13 2.351
+splicing_connectors net42 initial_total 4.680 7 0.685 7 4.178 10 0.181
+splicing_connectors net42 initial_weighted 17.785 18 17.401 15 18.201 13 5.850
+splicing_connectors net42 stable_fallback 25.519 60 9.044 24 24.956 36 7.470
+splicing_connectors net42 stable_match 19.095 19 18.692 13 19.444 10 5.639
+splicing_connectors net42 stable_count 33.964 48 13.477 10 31.893 3 2.525
+splicing_connectors net42 stable_either 38.223 47 12.097 16 35.113 11 3.984
+splicing_connectors net42 stable_agreement 29.552 42 19.849 14 28.929 7 5.361
+splicing_connectors net42 stable_total 27.295 38 7.404 8 25.752 9 1.549
+splicing_connectors net42 stable_weighted 18.266 28 20.514 17 18.921 11 6.496
+splicing_connectors net42 learned_white logical_anomalies 63 63 25 45 38 45
+splicing_connectors net42 learned_white structural_anomalies 35 44 19 24 25 41
+splicing_connectors net42 initial_fallback logical_anomalies 43 66 37 17 29 42
+splicing_connectors net42 initial_fallback structural_anomalies 13 36 22 2 14 49
+splicing_connectors net42 initial_count logical_anomalies 47 54 17 34 37 54
+splicing_connectors net42 initial_count structural_anomalies 7 27 5 7 22 58
+splicing_connectors net42 initial_either logical_anomalies 46 52 21 33 31 56
+splicing_connectors net42 initial_either structural_anomalies 24 27 13 15 14 58
+splicing_connectors net42 initial_agreement logical_anomalies 53 74 20 39 54 34
+splicing_connectors net42 initial_agreement structural_anomalies 20 46 14 15 32 39
+splicing_connectors net42 initial_total logical_anomalies 47 54 7 45 47 54
+splicing_connectors net42 initial_total structural_anomalies 7 27 7 7 20 58
+splicing_connectors net42 initial_weighted logical_anomalies 65 43 18 52 25 65
+splicing_connectors net42 initial_weighted structural_anomalies 35 27 15 26 12 58
+splicing_connectors net42 stable_fallback logical_anomalies 53 81 60 12 21 27
+splicing_connectors net42 stable_fallback structural_anomalies 14 31 24 2 7 54
+splicing_connectors net42 stable_match logical_anomalies 65 43 19 52 24 65
+splicing_connectors net42 stable_match structural_anomalies 35 27 13 26 14 58
+splicing_connectors net42 stable_count logical_anomalies 60 74 48 21 26 34
+splicing_connectors net42 stable_count structural_anomalies 8 20 10 4 10 65
+splicing_connectors net42 stable_either logical_anomalies 60 76 47 24 29 32
+splicing_connectors net42 stable_either structural_anomalies 18 32 16 10 16 53
+splicing_connectors net42 stable_agreement logical_anomalies 58 73 42 27 31 35
+splicing_connectors net42 stable_agreement structural_anomalies 22 32 14 11 18 53
+splicing_connectors net42 stable_total logical_anomalies 60 74 38 29 36 34
+splicing_connectors net42 stable_total structural_anomalies 8 20 8 6 12 65
+splicing_connectors net42 stable_weighted logical_anomalies 65 43 28 46 15 65
+splicing_connectors net42 stable_weighted structural_anomalies 35 27 17 23 10 58
+splicing_connectors net7 initial_count rank 16 2
+splicing_connectors net7 initial_either rank 19 13
+splicing_connectors net7 initial_agreement rank 15 6
+splicing_connectors net7 initial_total rank 4 3
+splicing_connectors net7 initial_weighted rank 14 9
+splicing_connectors net7 stable_match rank 16 13
+splicing_connectors net7 stable_count rank 43 11
+splicing_connectors net7 stable_either rank 33 15
+splicing_connectors net7 stable_agreement rank 31 13
+splicing_connectors net7 stable_total rank 26 6
+splicing_connectors net7 stable_weighted rank 25 16
+splicing_connectors net7 learned_white 21.899 28 13.415 19 22.117 27 6.545
+splicing_connectors net7 initial_fallback 26.849 41 8.065 23 25.042 31 6.599
+splicing_connectors net7 initial_count 13.735 14 0.174 2 12.443 3 0.025
+splicing_connectors net7 initial_either 24.821 24 18.333 13 24.590 8 5.458
+splicing_connectors net7 initial_agreement 17.746 20 11.279 7 17.775 10 2.472
+splicing_connectors net7 initial_total 6.662 6 0.207 3 5.765 10 0.031
+splicing_connectors net7 initial_weighted 17.844 17 17.097 15 18.218 13 5.810
+splicing_connectors net7 stable_fallback 26.391 55 8.205 24 25.194 36 7.200
+splicing_connectors net7 stable_match 19.340 19 18.958 13 19.632 8 5.611
+splicing_connectors net7 stable_count 34.276 41 16.312 11 32.361 3 3.246
+splicing_connectors net7 stable_either 37.337 41 15.169 15 34.984 10 4.317
+splicing_connectors net7 stable_agreement 30.879 41 17.321 14 29.716 10 4.655
+splicing_connectors net7 stable_total 27.865 31 7.970 6 26.614 9 1.386
+splicing_connectors net7 stable_weighted 19.530 25 22.333 17 20.152 8 6.798
+splicing_connectors net7 learned_white logical_anomalies 63 64 28 45 36 44
+splicing_connectors net7 learned_white structural_anomalies 35 46 19 24 27 39
+splicing_connectors net7 initial_fallback logical_anomalies 49 82 41 20 41 26
+splicing_connectors net7 initial_fallback structural_anomalies 15 38 23 4 15 47
+splicing_connectors net7 initial_count logical_anomalies 50 59 14 37 45 49
+splicing_connectors net7 initial_count structural_anomalies 10 23 2 10 21 62
+splicing_connectors net7 initial_either logical_anomalies 45 53 24 28 29 55
+splicing_connectors net7 initial_either structural_anomalies 23 30 13 14 17 55
+splicing_connectors net7 initial_agreement logical_anomalies 53 71 20 38 51 37
+splicing_connectors net7 initial_agreement structural_anomalies 24 43 7 19 36 42
+splicing_connectors net7 initial_total logical_anomalies 50 59 6 45 53 49
+splicing_connectors net7 initial_total structural_anomalies 10 23 3 10 20 62
+splicing_connectors net7 initial_weighted logical_anomalies 60 43 17 48 26 65
+splicing_connectors net7 initial_weighted structural_anomalies 36 28 15 27 13 57
+splicing_connectors net7 stable_fallback logical_anomalies 50 83 55 13 28 25
+splicing_connectors net7 stable_fallback structural_anomalies 14 34 24 2 10 51
+splicing_connectors net7 stable_match logical_anomalies 60 43 19 47 24 65
+splicing_connectors net7 stable_match structural_anomalies 36 28 13 27 15 57
+splicing_connectors net7 stable_count logical_anomalies 52 75 41 21 34 33
+splicing_connectors net7 stable_count structural_anomalies 11 17 11 4 6 68
+splicing_connectors net7 stable_either logical_anomalies 52 72 41 21 31 36
+splicing_connectors net7 stable_either structural_anomalies 23 29 15 14 14 56
+splicing_connectors net7 stable_agreement logical_anomalies 58 73 41 27 32 35
+splicing_connectors net7 stable_agreement structural_anomalies 22 35 14 12 21 50
+splicing_connectors net7 stable_total logical_anomalies 52 75 31 27 44 33
+splicing_connectors net7 stable_total structural_anomalies 11 17 6 9 11 68
+splicing_connectors net7 stable_weighted logical_anomalies 60 43 25 44 18 65
+splicing_connectors net7 stable_weighted structural_anomalies 36 28 17 23 11 57
