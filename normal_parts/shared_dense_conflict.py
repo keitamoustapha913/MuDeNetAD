@@ -1,5 +1,6 @@
 """Recheck color warnings and length conflicts using evidence from healthy bags."""
 
+import lzma
 import sys
 from pathlib import Path
 
@@ -8,6 +9,7 @@ import numpy as np
 import torch
 
 from .data import read
+from .shared_dense_archive import write_masks
 from .shared_dense_extent import highlight
 from .shared_dense_route import background
 from .shared_dense_silhouette_report import report
@@ -95,7 +97,7 @@ def compare(prior, original, expanded, rows, angles, lengths, sizes, radius, hel
     return outputs
 
 
-def evaluate(root, archives, roots):
+def evaluate(root, archives, roots, save_to=None):
     collections = load_collections(roots)
     train = collections[[p.resolve() for p in roots].index(root.resolve())]
     for run in refits(root, archives):
@@ -112,6 +114,11 @@ def evaluate(root, archives, roots):
             run.radius,
             run.held,
         )
+        if save_to is not None:
+            with lzma.open(
+                save_to / f"shared_dense_conflict_{seed}.txt.xz", "xt"
+            ) as stream:
+                write_masks(root, seed, outputs["recheck"], stream)
         for name, masks in outputs.items():
             changed = [
                 str(p.relative_to(root))
@@ -128,8 +135,12 @@ if __name__ == "__main__":
     roots = list(map(Path, sys.argv[1:6]))
     root = Path(sys.argv[6])
     args = sys.argv[7:]
+    save_to = None
+    if args[:1] == ["--save-to"]:
+        save_to = Path(args[1])
+        args = args[2:]
     archives = [
         (int(seed), path) for seed, path in zip(args[::2], args[1::2], strict=True)
     ]
-    for line in evaluate(root, archives, roots):
+    for line in evaluate(root, archives, roots, save_to):
         print(line, flush=True)
