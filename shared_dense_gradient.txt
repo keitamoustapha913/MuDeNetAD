@@ -1,0 +1,42 @@
+screw_bag 42 length 100 limit 18.59824
+screw_bag 42 length 152 limit 32.25640
+screw_bag 42 global changed []
+screw_bag 42 conditional changed ['test/structural_anomalies/022.png']
+screw_bag 42 network changed ['test/structural_anomalies/022.png']
+screw_bag 42 split changed ['test/structural_anomalies/022.png']
+screw_bag 42 prior logical hits 137 alarms 0 mean 87.098 pooled 95.637
+screw_bag 42 prior structural hits 78 alarms 0 mean 75.124 pooled 83.639
+screw_bag 42 prior combined hits 215 alarms 0 mean 82.615 pooled 95.392
+screw_bag 42 global logical hits 137 alarms 0 mean 87.098 pooled 95.637
+screw_bag 42 global structural hits 78 alarms 0 mean 75.124 pooled 83.639
+screw_bag 42 global combined hits 215 alarms 0 mean 82.615 pooled 95.392
+screw_bag 42 conditional logical hits 137 alarms 0 mean 87.098 pooled 95.637
+screw_bag 42 conditional structural hits 79 alarms 0 mean 75.779 pooled 83.607
+screw_bag 42 conditional combined hits 216 alarms 0 mean 82.860 pooled 95.390
+screw_bag 42 network logical hits 137 alarms 0 mean 87.098 pooled 95.637
+screw_bag 42 network structural hits 79 alarms 0 mean 75.798 pooled 83.755
+screw_bag 42 network combined hits 216 alarms 0 mean 82.867 pooled 95.394
+screw_bag 42 split logical hits 137 alarms 0 mean 87.098 pooled 95.637
+screw_bag 42 split structural hits 79 alarms 0 mean 76.064 pooled 83.832
+screw_bag 42 split combined hits 216 alarms 0 mean 82.967 pooled 95.395
+screw_bag 7 length 100 limit 18.62716
+screw_bag 7 length 152 limit 32.91167
+screw_bag 7 global changed []
+screw_bag 7 conditional changed ['test/structural_anomalies/022.png']
+screw_bag 7 network changed []
+screw_bag 7 split changed ['test/structural_anomalies/022.png']
+screw_bag 7 prior logical hits 137 alarms 0 mean 85.449 pooled 95.535
+screw_bag 7 prior structural hits 77 alarms 0 mean 74.128 pooled 83.228
+screw_bag 7 prior combined hits 214 alarms 0 mean 81.210 pooled 95.283
+screw_bag 7 global logical hits 137 alarms 0 mean 85.449 pooled 95.535
+screw_bag 7 global structural hits 77 alarms 0 mean 74.128 pooled 83.228
+screw_bag 7 global combined hits 214 alarms 0 mean 81.210 pooled 95.283
+screw_bag 7 conditional logical hits 137 alarms 0 mean 85.449 pooled 95.535
+screw_bag 7 conditional structural hits 78 alarms 0 mean 74.739 pooled 83.167
+screw_bag 7 conditional combined hits 215 alarms 0 mean 81.439 pooled 95.280
+screw_bag 7 network logical hits 137 alarms 0 mean 85.449 pooled 95.535
+screw_bag 7 network structural hits 77 alarms 0 mean 74.128 pooled 83.228
+screw_bag 7 network combined hits 214 alarms 0 mean 81.210 pooled 95.283
+screw_bag 7 split logical hits 137 alarms 0 mean 85.449 pooled 95.535
+screw_bag 7 split structural hits 78 alarms 0 mean 75.023 pooled 83.398
+screw_bag 7 split combined hits 215 alarms 0 mean 81.545 pooled 95.286

@@ -1,0 +1,12 @@
+screw_bag 42 overlap 122688 total 292698 missed 1299 removed 0 ceiling 84.346
+screw_bag 42 partial 068.png incorrect_pixels 2273
+screw_bag 42 partial 017.png incorrect_pixels 2113
+screw_bag 42 partial 059.png incorrect_pixels 1569
+screw_bag 42 partial 076.png incorrect_pixels 1522
+screw_bag 42 partial 007.png incorrect_pixels 1467
+screw_bag 7 overlap 122711 total 294277 missed 1953 removed 543 ceiling 84.322
+screw_bag 7 partial 001.png incorrect_pixels 2470
+screw_bag 7 partial 068.png incorrect_pixels 2273
+screw_bag 7 partial 017.png incorrect_pixels 2113
+screw_bag 7 partial 059.png incorrect_pixels 1574
+screw_bag 7 partial 076.png incorrect_pixels 1522

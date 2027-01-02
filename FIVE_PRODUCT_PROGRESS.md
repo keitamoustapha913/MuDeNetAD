@@ -225,6 +225,8 @@ The [smaller part experiment](SHARED_DENSE_MINIATURE.md) found an extra ring mis
 
 The [short and duplicate length study](SHARED_DENSE_PREFIX.md) recovered the last three missed logical defects per run in the experimental screw bag detector. Both runs now overlap all 137 logical defects and flag zero of 122 healthy bags. Mean logical Dice rose to 87.098 / 85.449%. The main inspector and all physical predictions stayed unchanged.
 
+The [damage along each side](SHARED_DENSE_FLANK.md) and [color changes along a shaft](SHARED_DENSE_GRADIENT.md) studies recovered three damaged bags in each run. The experimental inventory detector now overlaps 79 / 78 of 82 physical defects with pooled structural Dice of 83.832 / 83.398%. Both runs retained all 137 logical hits and zero alarms on 122 healthy bags. The main inspector is unchanged.
+
 ### How well does the outline fit a typical defective photo?
 
 **Every product now exceeds 80% mean logical Dice in both runs.** Each defective photo has the same weight, and a complete miss scores zero. No product reaches 85% mean structural Dice. These are additional checks on consistency, separate from the pooled targets. Each pair shows seeds 42 and 7.
